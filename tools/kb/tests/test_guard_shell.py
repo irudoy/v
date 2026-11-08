@@ -414,7 +414,7 @@ read = "open"
         self.assertIsNotNone(self.denied("Bash", command="env name=kb/names.csv python3 other.py"))
         self.assertIsNotNone(self.denied("Bash", command="name=kb/names.csv; export name; python3 other.py"))
 
-    def test_pipeline_data_becomes_xargs_file_operands(self):
+    def test_xargs_refuses_filesystem_commands_and_preserves_formatting_data(self):
         for command in (
             "echo kb/names.csv | xargs cat",
             "echo kb/names.csv | xargs -I{} cat {}",
@@ -423,15 +423,15 @@ read = "open"
             "echo defs/JK08A.xml | xargs tee",
             "echo open.txt | xargs cat kb/names.csv",
             "xargs -a kb/names.csv echo",
+            "echo open.txt | xargs cat",
+            "echo kb/names.csv; echo open.txt | xargs cat",
+            "rg -l 'kb/names.csv' tools/ | xargs cat",
         ):
             with self.subTest(command=command):
                 self.assertIsNotNone(self.denied("Bash", command=command))
         for command in (
             "echo kb/names.csv | xargs echo",
             "echo kb/names.csv | xargs printf '%s'",
-            "echo open.txt | xargs cat",
-            "echo kb/names.csv; echo open.txt | xargs cat",
-            "rg -l 'kb/names.csv' tools/ | xargs cat",
         ):
             with self.subTest(command=command):
                 self.assertIsNone(self.denied("Bash", command=command))

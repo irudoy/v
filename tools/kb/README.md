@@ -218,10 +218,16 @@ trusted commands run. Absolute patterns retain their root, symbolic links use
 their targets, and subshell directory changes stay in their scope. Git review
 commands remain available; blob reads, message-file reads and worktree writes
 still receive the corresponding file checks.
-Literal pipeline data receives file checks when `xargs` passes it to a command
-that can access files. Python program arguments receive their operand checks.
-Known shell variables expand before those checks; an unresolved operand with
-an absolute prefix outside the repository and its ancestors is permitted.
+`xargs` accepts direct native KB, gate, repository-runner and literal-formatting
+commands, with an optional `--` and no other xargs options. Filesystem and Git
+commands, unknown commands, wrappers, interpreters, file lists and replacement
+modes are refused because their runtime operand roles are not bounded. This subset follows
+the installed `man 1 xargs`; the no-command form invokes `echo`.
+Python program arguments receive their conservative file checks.
+Filesystem profiles resolve known variables whose values remain one literal
+argument; unresolved or splitting expansions are refused. The generic path
+checker permits an unresolved operand with an absolute prefix outside the
+repository and its ancestors.
 Bounded literal `for` lists check each possible value, including nested lists;
 unknown iteration values retain conservative operand checks. Other `for` lists
 contain data; a pattern in them receives read checks. Reserved words such as
@@ -252,7 +258,8 @@ command, brace or pathname expansion. Quote a regular expression or template
 that contains shell metacharacters. Unknown options and unsupported forms of
 these diagnostics receive a refusal instead of a data exception. Other Docker
 subcommands and cross-dialect `ps -C` / `-M` forms have no diagnostic exception.
-Inline scripts and `xargs` retain their existing checks. Shell
+Inline scripts retain their conservative checks; `xargs` uses the direct-command
+subset above. Shell
 redirections, active substitutions, executable paths and symbolic links retain
 their file checks. The hook classifies knowledge-file access; a permitted
 `pkill` operand does not authorize sending a signal.
@@ -283,6 +290,60 @@ Terminal selectors retain device-path checks for each comma-separated item,
 including absolute paths and `/dev` lookup paths with parent traversal.
 The regression invariant covers the accepted names and every long-file-option
 prefix, in separate-value and `=` forms.
+
+Filesystem commands use the closed subsets in `filesystem_profiles()` of
+`hook.py`. Options precede filenames; `--` preserves every later word as a
+filename, including a leading dash or an equals sign. Unknown options and
+abbreviations receive a refusal. A terminator or option after the first
+filename is refused because option permutation differs between utilities.
+
+Each contract uses the installed macOS 27.2 documentation below. The pager
+manuals describe less 668; `xxd -v` identifies the 2025-08-24 implementation.
+The accepted forms are a conservative subset of these manuals.
+
+| Command | File and data boundaries | Local source |
+|---|---|---|
+| `cat` | Input files; documented display flags; `-` reads stdin | `man 1 cat` |
+| `head` | Input files; explicit byte/line counts and their documented long names | `man 1 head` |
+| `tail` | Input files; block/byte/line counts and display/follow flags | `man 1 tail` |
+| `cut` | Input files; literal byte, character, field and delimiter values | `man 1 cut` |
+| `sort` | Input files; key, buffer and separator data; output and temporary paths receive edit checks | `man 1 sort` |
+| `wc` | Input files and count flags | `man 1 wc` |
+| `ls` | Input paths and display flags; default cwd is checked; recursive and nested-link traversal flags are absent | `man 1 ls` |
+| `find` | Explicit paths that are not directories; expressions and traversal are refused; use `./` before a name beginning with `-` | `man 1 find` |
+| `less` | Input files and display flags; startup commands, logging, key and tag files are refused | `man 1 less`, `less -V` |
+| `more` | Input filenames without options or startup commands | `man 1 more` |
+| `od` | Input files; address, skip, length and representation data | `man 1 od` |
+| `xxd` | First file is input, second is output; output receives edit checks; canonical short options and values are separate words | `man 1 xxd`, `xxd -v` |
+| `strings` | Input files, representation data and documented initial `-number`; response files and archive-member syntax are refused | `man 1 strings` |
+| `cp` | Sources and destinations receive edit checks; destination directories also check every constructed filename | `man 1 cp` |
+| `mv` | The same destination checks; directory sources are refused | `man 1 mv` |
+| `rm` | File operands receive edit checks; recursive modes are refused | `man 1 rm` |
+| `tee` | Output files receive edit checks | `man 1 tee` |
+| `touch` | Targets and reference files receive conservative edit checks; time adjustments remain literal data | `man 1 touch` |
+| `truncate` | Targets and reference files receive conservative edit checks; sizes remain literal data | `man 1 truncate` |
+| `install` | Sources, targets and constructed filenames receive edit checks; mode, owner and group remain literal data | `man 1 install` |
+
+The pager subset requires empty option, filter, key, history and compatibility
+environment controls (`PAGER_ENV` in `hook.py`); these controls can introduce
+files or commands outside the visible argv. `sort` checks `TMPDIR` as a
+potential output directory, including inherited values. Prefix assignments
+receive the same checks as the inherited environment.
+
+Copy, move and install sources are literal paths to individual files; directory
+and pattern sources are refused. Backup, metadata-log, external-program and
+indirect file-list options are absent. `@` arguments and pager startup commands
+are refused. A file operand `-` is accepted only for the documented `cat` and
+`xxd` stream forms; use `./-` for an actual filename. Symbolic links and
+constructed destinations retain the ordinary path checks and budgets.
+Explicit executable paths receive read checks before command-name trust,
+including both the `uv` executable and its invoked program.
+
+An option extension requires local documentation of its argument role, a
+review of dialect ambiguity and long-option prefixes, and regressions through
+the complete Guard decision for allowed and refused forms. Fixtures inspect
+synthetic guarded paths without executing filesystem commands or reading
+guarded content.
 
 Inline Python inspection supports literal file paths, simple path bindings and
 captured-response metadata transformations. It conservatively refuses unknown

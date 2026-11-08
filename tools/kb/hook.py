@@ -14,8 +14,9 @@ tools/kb/config.toml (`[guard]`) and tools/kb/projections.toml. `kb guard` recor
 `KB_GUARD=off` in the hook environment disables it.
 
 Shell inspection preserves quotes, operators, subshell directories and raw
-here-documents. Literal pipeline data becomes file operands for reading xargs
-commands. File operands, redirections, substitutions and selected Git
+here-documents. Filesystem commands use closed option contracts; xargs accepts
+only direct trusted commands and literal formatting. File operands,
+redirections, substitutions and selected Git
 operations have access checks; literal draft and message bodies remain data.
 The program text of jq is data apart from module loading, and its input and
 program files are read operands. A brace pattern expands to a bounded number
@@ -541,14 +542,7 @@ class Guard:
         cwd, variables = cwd or self.cwd, dict(os.environ)
         inherited = variables.copy()
         scopes = []
-        pipeline = []
         for words, documents in literal_loops(commands(command)):
-            upstream = pipeline
-            producer, _ = redirections(executed(words))
-            literals = (producer[1:] if producer and os.path.basename(producer[0]) in {"echo", "printf"}
-                        else [])
-            pipeline = ([*upstream, *literals, *(text for text, _ in documents)]
-                        if words and getattr(words[0], "piped", False) else [])
             if words == ["("] and getattr(words[0], "operator", False):
                 scopes.append((cwd, variables.copy()))
                 continue
@@ -579,7 +573,14 @@ class Guard:
             if reason:
                 return reason
             extra_refs = [value for name, value in local.items() if inherited.get(name) != value]
-            leaf = executed(words)
+            executables = []
+            leaf = executed(words, executables)
+            for executable in executables:
+                value = shell_value(executable, variables)
+                if "/" in value:
+                    reason = self.shell_paths([value], "read", cwd)
+                    if reason:
+                        return reason
             if not leaf:
                 variables = local
                 continue
@@ -668,18 +669,26 @@ class Guard:
                         return reason
                     continue
             if program == "xargs":
-                reason = self.shell_paths([shell_value(value, variables)
-                    for value in option_files(clean[1:], {"-a", "--arg-file"})], "read", cwd)
-                if reason:
-                    return reason
-                invoked = xargs_command(clean[1:])
-                if (invoked and os.path.basename(invoked[0]) not in {"printf", "echo", "true", "false", ":"}
-                        and not self.passes(invoked, cwd)):
-                    mode, _ = file_operands(invoked)
-                    reason = self.shell_paths([part for word in [*upstream, *invoked[1:]]
-                        for part in candidates(shell_value(word, variables))], mode, cwd)
-                    if reason:
-                        return reason
+                try:
+                    invoked = xargs_command(clean[1:])
+                except ValueError as error:
+                    return f"cannot inspect xargs: {error}; use explicit paths."
+                if invoked:
+                    if any(getattr(invoked[0], key, False) for key in ("parameter", "expansion")):
+                        return "cannot inspect a dynamic xargs command; use an explicit command."
+                    executable = shell_value(invoked[0], variables)
+                    if "/" in executable or re.search(r"[$`]", executable):
+                        reason = self.shell_paths([executable], "read", cwd)
+                        if reason:
+                            return reason
+                    direct = os.path.basename(executable)
+                    if direct in WRAPPERS or direct == "uv" or INTERPRETER.match(direct):
+                        return "cannot inspect wrapped xargs execution; use a direct command."
+                    trusted = direct in {"kb", "make"} or (
+                        direct not in {"git", *DIRECTORY} and "/" in executable
+                        and (self.relative(executable, cwd) or "").startswith(RUNNERS))
+                    if direct not in {"printf", "echo", "true", "false", ":"} and not trusted:
+                        return "cannot bound filesystem operands supplied by xargs; use explicit paths."
                 continue
             if self.passes(clean, cwd):
                 continue
@@ -704,10 +713,6 @@ class Guard:
                 if reason:
                     return reason
                 continue
-            if program == "sort":
-                reason = self.shell_paths(option_files(clean[1:], {"-o", "--output"}), "edit", cwd)
-                if reason:
-                    return reason
             if program == "ln":
                 reason = self.shell_paths(link_targets([shell_value(word, variables)
                     for word in clean[1:]], cwd), "unknown", cwd)
@@ -728,6 +733,16 @@ class Guard:
                 reason = self.shell_paths([clean[0], *diagnostic], "unknown", cwd)
                 if reason:
                     return reason
+                continue
+            try:
+                filesystem = filesystem_operations(clean, variables, cwd, local)
+            except ValueError as error:
+                return f"cannot inspect filesystem command: {error}; use supported literal operands."
+            if filesystem is not None:
+                for mode, values in filesystem:
+                    reason = self.shell_paths(values, mode, cwd)
+                    if reason:
+                        return reason
                 continue
             mode, values = file_operands(clean)
             values = [shell_value(value, variables) for value in values]
@@ -1123,10 +1138,14 @@ def _assignment(word):
     return bool(sep) and name.isidentifier()
 
 
-def executed(words):
+def executed(words, executables=None):
     words = _unwrap(words)
+    if words and executables is not None:
+        executables.append(words[0])
     if words and os.path.basename(words[0]) == "uv" and words[1:2] == ["run"]:
         words = _uv_run(words[2:])
+        if words and executables is not None:
+            executables.append(words[0])
     return words
 
 
@@ -1141,6 +1160,8 @@ def option_files(words, options):
     while index < len(words):
         word = words[index]
         index += 1
+        if word == "--":
+            break
         if word in options and index < len(words):
             found.append(words[index])
             index += 1
@@ -1169,18 +1190,16 @@ def api_files(words):
 
 
 def xargs_command(words):
-    """The finite xargs option forms before its invoked command."""
-    values = {"-a", "--arg-file", "-d", "--delimiter", "-E", "--eof", "-I", "--replace",
-              "-L", "--max-lines", "-n", "--max-args", "-P", "--max-procs", "-s", "--max-chars"}
-    index = 0
-    while index < len(words):
-        word = words[index]
-        if word == "--":
-            return words[index + 1:]
-        if not word.startswith("-"):
-            return words[index:]
-        index += 2 if word in values else 1
-    return ["echo"]
+    """Only direct xargs commands, with an optional option terminator.
+
+    Option-bearing, file-list, replacement and wrapper forms have no bounded
+    filesystem contract. The no-command form invokes echo, as xargs(1) states.
+    """
+    if words[:1] == ["--"]:
+        return words[1:] or ["echo"]
+    if words and words[0].startswith("-"):
+        raise ValueError("option-bearing xargs forms are unsupported")
+    return words or ["echo"]
 
 
 def redirections(words):
@@ -1217,21 +1236,26 @@ def call_name(node):
 
 
 def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
-                       positional="files", plus=False, file_prefixes=None, terminals=()):
-    """File operands of a closed diagnostic grammar, including short clusters.
+                       positional="files", plus=False, file_prefixes=None, terminals=(),
+                       recorded=None, literal_data=False, options_first=False):
+    """File operands of a closed option grammar, including short clusters.
 
     Optional values are consumed only when their finite lexical form matches.
     An unsupported option never receives a general data exemption.
     """
     optional = optional or {}
-    paths, index, options = [], 0, True
+    paths, index, options, positional_seen = [], 0, True, False
     while index < len(args):
         word = args[index]
         index += 1
         if options and word == "--":
+            if options_first and positional_seen:
+                raise ValueError("option terminator follows a filename")
             options = False
             continue
         if options and word.startswith(("-", "+") if plus else ("-",)) and word != "-":
+            if options_first and positional_seen:
+                raise ValueError("options must precede filenames")
             if word.startswith("--"):
                 option, separator, value = word.partition("=")
                 parts = [(option, value if separator else None)]
@@ -1248,6 +1272,9 @@ def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
                     if value is not None:
                         break
             for option, value in parts:
+                if value is not None:
+                    value = ShellWord(value, **{key: getattr(word, key, False)
+                        for key in ("parameter", "expansion", "brace", "wildcard")})
                 if option in flags:
                     if value is not None:
                         raise ValueError(f"{option} takes no value")
@@ -1257,6 +1284,9 @@ def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
                             raise ValueError(f"{option} requires a value")
                         value = args[index]
                         index += 1
+                    if option in data and literal_data and any(getattr(value, key, False)
+                            for key in ("parameter", "expansion", "brace", "wildcard")):
+                        raise ValueError(f"{option} requires literal data")
                     if option in terminals:
                         # BSD pgrep and ps probe device names; procps ps
                         # also stats absolute paths. Lists and /dev-relative
@@ -1279,13 +1309,141 @@ def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
                         raise ValueError(f"unsupported {option} value")
                 else:
                     raise ValueError(f"unsupported option {option}")
+                if recorded is not None:
+                    recorded.append((option, value))
         elif positional == "files":
             paths.append(word)
+            positional_seen = True
         elif positional == "none":
             raise ValueError("unexpected positional argument")
         elif positional == "ps" and not re.fullmatch(r"[0-9,]+|[aAcdeEfghHjlLmnrSTuvwxXyZ]+", word):
             raise ValueError("unsupported ps selector")
     return paths
+
+
+def filesystem_profiles():
+    """Finite CLI subsets from the installed macOS 27.2 manual pages.
+
+    Unlisted options, abbreviations and indirect modes receive no exemption.
+    Mutating commands conservatively check their source operands as edits too.
+    """
+    def contract(mode, flags="", data="", files=(), long_flags=(), long_data=()):
+        return dict(mode=mode, flags={*("-" + char for char in flags), *long_flags},
+                    data={*("-" + char for char in data), *long_data}, files=set(files))
+
+    return {
+        "cat": contract("read", "belnstuv"),
+        "head": contract("read", data="nc", long_data={"--lines", "--bytes"}),
+        "tail": contract("read", "Ffrqv", "bcn"),
+        "cut": contract("read", "nsw", "bcdf"),
+        "sort": contract("read", "bcCdfghiRMmnrsuVz", "kSt",
+                         {"-o", "--output", "-T", "--temporary-directory"},
+                         {"--help", "--version"}),
+        "wc": contract("read", "Lclmw"),
+        # Recursive/dereferencing and cross-dialect valued flags stay absent.
+        "ls": contract("read", "@ABCFGHOPSUWabcdefghiklmnopqrstuvxy1%,"),
+        "find": contract("read"),
+        # Logging, key files, tags and startup commands are not in the subset.
+        "less": contract("read", "cCeEfFgGiIJmMnNqQrRsSuUVwWX~",
+                         long_flags={"--help", "--version"}),
+        "more": contract("read"),
+        "od": contract("read", "aBbcDdeFfHhIiLlOosvXx", "AjNt"),
+        "xxd": contract("read", "abCdeEhipruv", "cglnosR"),
+        "strings": contract("read", "ao", "nt"),
+        "cp": contract("edit", "cfinpPHLNsvXxl"),
+        "mv": contract("edit", "finhv"),
+        "rm": contract("edit", "fiIvWx"),
+        "tee": contract("edit", "ai"),
+        "touch": contract("edit", "achm", "Adt", {"-r"}),
+        "truncate": contract("edit", "c", "s", {"-r"}),
+        "install": contract("edit", "CcdpUv", "mog"),
+    }
+
+
+PAGER_ENV = ("LESS", "MORE", "LESSOPEN", "LESSCLOSE", "LESSKEY", "LESSKEY_SYSTEM",
+             "LESSKEYIN", "LESSKEYIN_SYSTEM", "LESSKEY_CONTENT", "LESSHISTFILE", "LESS_IS_MORE")
+
+
+def filesystem_operations(words, variables, cwd, environment=None):
+    """Explicit file checks for a supported filesystem command, or None.
+
+    Sources, references and destinations retain path checks. Only confirmed
+    data positions receive exemptions. Directory sources and indirect modes
+    require separate contracts and are refused by this finite subset.
+    """
+    program = os.path.basename(shell_value(words[0], variables))
+    profile = filesystem_profiles().get(program)
+    if profile is None:
+        return None
+    environment = variables if environment is None else environment
+    if program in {"less", "more"}:
+        configured = next((name for name in PAGER_ENV if environment.get(name)), None)
+        if configured:
+            raise ValueError(f"pager configuration via {configured}")
+    resolved = []
+    for word in words:
+        value = shell_value(word, variables)
+        if getattr(word, "expansion", False):
+            raise ValueError("command substitution in a filesystem argument")
+        if getattr(word, "parameter", False) and (
+                re.search(r"[$`\s*?\[{}]", value) or value == word):
+            raise ValueError("unresolved or splitting variable expansion")
+        if value.startswith("@"):
+            raise ValueError("response-file syntax")
+        resolved.append(value)
+    mode = profile.pop("mode")
+    seen = []
+    args = resolved[1:]
+    # strings(1) documents -number before filenames. Other numeric options
+    # use their explicit -n/-c forms in the closed subset.
+    if program == "strings" and args and re.fullmatch(r"-[0-9]+", args[0]):
+        args = args[1:]
+    if program == "xxd":
+        # xxd's lazy option parser does not have getopt short clusters.
+        # Accept separate canonical short options and their next-word values.
+        value_next, terminated = False, False
+        for value in args:
+            if value_next:
+                value_next = False
+            elif value == "--":
+                terminated = True
+            elif not terminated and value.startswith("-") and value != "-":
+                if len(value) != 2:
+                    raise ValueError("xxd requires separate canonical short options")
+                value_next = value in profile["data"]
+    paths = diagnostic_options(args, recorded=seen, literal_data=True, options_first=True, **profile)
+    if program not in {"cat", "xxd"} and "-" in paths:
+        raise ValueError("ambiguous '-' file operand; use an explicit filename")
+    operations = [(mode, paths)]
+    if program == "ls" and not paths:
+        operations.append(("read", [str(cwd)]))
+    if program == "sort":
+        operations.append(("edit", [value for option, value in seen if option in profile["files"]]))
+        if environment.get("TMPDIR"):
+            operations.append(("edit", [environment["TMPDIR"]]))
+    if program == "xxd":
+        if len(paths) > 2:
+            raise ValueError("xxd accepts at most an input and output file")
+        operations.append(("edit", paths[1:]))
+    if program in {"less", "more"} and any(path.startswith("+") for path in paths):
+        raise ValueError("pager startup command")
+    if program == "strings" and any("(" in path or ")" in path for path in paths):
+        raise ValueError("archive-member syntax")
+    if program == "find":
+        if not paths or any(path.startswith("-") or (cwd / path).is_dir() or glob.has_magic(path)
+                            for path in paths):
+            raise ValueError("find requires explicit non-directory paths without expressions")
+    if program in {"cp", "mv", "install"}:
+        mkdir = program == "install" and any(option == "-d" for option, _ in seen)
+        if not mkdir:
+            if len(paths) < 2:
+                raise ValueError(f"{program} requires sources and a destination")
+            sources, target = paths[:-1], paths[-1]
+            if any(glob.has_magic(path) or (cwd / path).is_dir() for path in sources):
+                raise ValueError("copy/move/install requires literal non-directory sources")
+            if (cwd / target).is_dir() or target.endswith("/") or len(sources) > 1:
+                operations.append(("edit", [str(Path(target) / Path(source).name) for source in sources]))
+    return operations
 
 
 def process_diagnostic_options(program):
@@ -1406,26 +1564,10 @@ def file_operands(words):
     if program in {"sed", "awk", "gawk"}:
         mode, files, _ = editor_inputs(words)
         return mode, files
-    readers = {"cat", "head", "tail", "cut", "sort", "wc", "ls", "find", "less", "more", "od", "xxd", "strings"}
-    mode = "read" if program in readers else "edit" if program in {
-        "cp", "mv", "rm", "tee", "touch", "truncate", "install"} else "unknown"
-    value_options = {
-        "head": {"-n", "-c", "--lines", "--bytes"},
-        "tail": {"-n", "-c", "--lines", "--bytes"},
-        "cut": {"-d", "-f", "-c", "-b", "--delimiter", "--fields", "--characters", "--bytes"},
-        "sort": {"-t", "-k", "--field-separator", "--key"},
-    }.get(program, set())
-    values, index = [], 0
-    while index < len(args):
-        word = args[index]
-        index += 1
-        if word in value_options:
-            index += 1
-        elif word.startswith("--") and "=" in word:
-            values.append(word.split("=", 1)[1])
-        elif not word.startswith("-"):
-            values.append(word)
-    return mode, values if mode != "unknown" else [part for word in words for part in candidates(word)]
+    # Registered filesystem tools use filesystem_operations. Unknown commands
+    # have no data-option exemptions; preserve literal post-terminator names.
+    literal = args[args.index("--") + 1:] if "--" in args else []
+    return "unknown", [*literal, *(part for word in words for part in candidates(word))]
 
 
 def link_targets(args, cwd):
