@@ -719,12 +719,19 @@ class Guard:
                 if reason:
                     return reason
             if program in {"sed", "awk", "gawk"}:
-                _, _, sources = editor_inputs(clean)
+                try:
+                    mode, files, sources = editor_inputs(clean)
+                except ValueError as error:
+                    return f"cannot inspect editor operands: {error}; use supported literal options."
+                reason = self.shell_paths([shell_value(value, variables) for value in files], mode, cwd)
+                if reason:
+                    return reason
                 reason = self.shell_paths([part for source in sources
                     if editor_file_actions(source, program)
                     for part in PATHLIKE.findall(shell_value(source, variables))], "unknown", cwd)
                 if reason:
                     return reason
+                continue
             try:
                 diagnostic = diagnostic_files(clean)
             except ValueError as error:
@@ -1342,7 +1349,8 @@ def filesystem_profiles():
         "wc": contract("read", "Lclmw"),
         # Recursive/dereferencing and cross-dialect valued flags stay absent.
         "ls": contract("read", "@ABCFGHOPSUWabcdefghiklmnopqrstuvxy1%,"),
-        "find": contract("read"),
+        "find": dict(mode="read", flags={"-print"}, files=set(),
+                     data={"-name", "-iname", "-path", "-type", "-maxdepth", "-mindepth"}),
         # Logging, key files, tags and startup commands are not in the subset.
         "less": contract("read", "cCeEfFgGiIJmMnNqQrRsSuUVwWX~",
                          long_flags={"--help", "--version"}),
@@ -1362,6 +1370,31 @@ def filesystem_profiles():
 
 PAGER_ENV = ("LESS", "MORE", "LESSOPEN", "LESSCLOSE", "LESSKEY", "LESSKEY_SYSTEM",
              "LESSKEYIN", "LESSKEYIN_SYSTEM", "LESSKEY_CONTENT", "LESSHISTFILE", "LESS_IS_MORE")
+
+
+def find_paths(args, profile):
+    """Starting paths and metadata-only predicates from the installed find(1)."""
+    args = list(args[1:] if args[:1] == ["--"] else args)
+    paths, index = [], 0
+    while index < len(args) and not args[index].startswith("-") and args[index] not in {"!", "(", ")"}:
+        paths.append(args[index])
+        index += 1
+    if not paths:
+        raise ValueError("find requires explicit starting paths; prefix dash names with ./")
+    while index < len(args):
+        option, index = args[index], index + 1
+        if option in profile["flags"]:
+            continue
+        if option not in profile["data"] or index == len(args):
+            raise ValueError(f"unsupported or incomplete find predicate {option}")
+        value, index = args[index], index + 1
+        if any(getattr(value, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+            raise ValueError("find predicates require literal data; quote patterns")
+        if option in {"-maxdepth", "-mindepth"} and not re.fullmatch(r"[0-9]+", value):
+            raise ValueError("find depth requires a nonnegative integer")
+        if option == "-type" and value not in set("bcdflps"):
+            raise ValueError("unsupported find file type")
+    return paths
 
 
 def filesystem_operations(words, variables, cwd, environment=None):
@@ -1392,11 +1425,12 @@ def filesystem_operations(words, variables, cwd, environment=None):
             raise ValueError("response-file syntax")
         resolved.append(value)
     mode = profile.pop("mode")
+    if program == "find":
+        return [(mode, find_paths(resolved[1:], profile))]
     seen = []
     args = resolved[1:]
-    # strings(1) documents -number before filenames. Other numeric options
-    # use their explicit -n/-c forms in the closed subset.
-    if program == "strings" and args and re.fullmatch(r"-[0-9]+", args[0]):
+    # These manuals document the initial legacy -number spelling.
+    if program in {"strings", "head", "tail"} and args and re.fullmatch(r"-[0-9]+", args[0]):
         args = args[1:]
     if program == "xxd":
         # xxd's lazy option parser does not have getopt short clusters.
@@ -1429,10 +1463,6 @@ def filesystem_operations(words, variables, cwd, environment=None):
         raise ValueError("pager startup command")
     if program == "strings" and any("(" in path or ")" in path for path in paths):
         raise ValueError("archive-member syntax")
-    if program == "find":
-        if not paths or any(path.startswith("-") or (cwd / path).is_dir() or glob.has_magic(path)
-                            for path in paths):
-            raise ValueError("find requires explicit non-directory paths without expressions")
     if program in {"cp", "mv", "install"}:
         mkdir = program == "install" and any(option == "-d" for option, _ in seen)
         if not mkdir:
@@ -1558,16 +1588,12 @@ def diagnostic_files(words):
 
 
 def file_operands(words):
-    program, args = os.path.basename(words[0]), words[1:]
+    program = os.path.basename(words[0])
     if program in SEARCHERS:
         return "read", operands(words)
-    if program in {"sed", "awk", "gawk"}:
-        mode, files, _ = editor_inputs(words)
-        return mode, files
-    # Registered filesystem tools use filesystem_operations. Unknown commands
-    # have no data-option exemptions; preserve literal post-terminator names.
-    literal = args[args.index("--") + 1:] if "--" in args else []
-    return "unknown", [*literal, *(part for word in words for part in candidates(word))]
+    # Unknown utilities have no data or option exemptions: BSD utilities may
+    # treat any dash-prefixed word as a file after their option boundary.
+    return "unknown", [part for word in words for part in candidates(word)]
 
 
 def link_targets(args, cwd):
@@ -1595,34 +1621,75 @@ def link_targets(args, cwd):
 
 
 def editor_inputs(words):
-    """Separate sed/awk program text, program files and actual file operands."""
+    """Closed sed/awk option subsets from the installed manual pages.
+
+    A positional program closes option parsing. An explicit terminator keeps
+    later words as filenames; BSD sed may also open the terminator itself.
+    In-place edits accept an empty backup suffix only.
+    """
+    sed = os.path.basename(words[0]) == "sed"
+    flags = set("EHalnru") if sed else set()
+    values = set("efiI") if sed else set("Fvf")
     files, sources, script, index = [], [], False, 1
+    positional_script, inputs, terminated, mode = False, False, False, "read"
     while index < len(words):
         word = words[index]
         index += 1
-        if word in {"-e", "--expression", "-f", "--file", "-v", "-F"} and index < len(words):
-            value = words[index]
-            index += 1
-            if word in {"-e", "--expression"}:
-                sources.append(value)
-                script = True
-            elif word in {"-f", "--file"}:
-                files.append(value)
-                script = True
-        elif word.startswith(("--expression=", "--file=")):
-            (sources if word.startswith("--expression=") else files).append(word.split("=", 1)[1])
-            script = True
-        elif word.startswith(("-e", "-f")) and len(word) > 2:
-            (sources if word.startswith("-e") else files).append(word[2:])
-            script = True
-        elif word.startswith("-") or not word:
+        if not terminated and not inputs and word == "--":
+            if script:
+                files.append(word)
+            terminated = True
             continue
+        if terminated:
+            if script:
+                files.append(word)
+            else:
+                if any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+                    raise ValueError("the editor program must be literal")
+                sources.append(word)
+                script = True
+            continue
+        if word.startswith("-") and word != "-":
+            if positional_script or inputs:
+                raise ValueError("editor options must precede the positional program and input files")
+            rest = word[1:]
+            while rest:
+                option, rest = rest[0], rest[1:]
+                if option in flags:
+                    continue
+                if option not in values:
+                    raise ValueError(f"unsupported editor option -{option}")
+                if rest:
+                    value = ShellWord(rest, **{key: getattr(word, key, False)
+                        for key in ("parameter", "expansion", "brace", "wildcard")})
+                elif index < len(words):
+                    value, index = words[index], index + 1
+                else:
+                    raise ValueError(f"-{option} requires a value")
+                rest = ""
+                if option == "f":
+                    files.append(value)
+                    script = True
+                else:
+                    if any(getattr(value, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+                        raise ValueError("editor options require literal data")
+                    if option == "e":
+                        sources.append(value)
+                        script = True
+                    elif option in {"i", "I"}:
+                        if value:
+                            raise ValueError("editor backup suffixes are unsupported")
+                        mode = "edit"
         elif not script:
+            if any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+                raise ValueError("the editor program must be literal")
             sources.append(word)
-            script = True
+            script, positional_script = True, True
         else:
             files.append(word)
-    mode = "edit" if any(word == "--in-place" or word.startswith(("-i", "--in-place=")) for word in words[1:]) else "read"
+            inputs = True
+    if not script:
+        raise ValueError("an editor program is required")
     return mode, files, sources
 
 
@@ -1958,7 +2025,7 @@ def candidates(word):
     """The word and its path-like parts, such as the value of an option or a
     path in a quoted program."""
     found = [word] + [part for part in PATHLIKE.findall(word) if part != word]
-    return [item for item in found if item and not item.startswith("-")]
+    return [item for item in found if item]
 
 
 def patch_files(command):

@@ -130,11 +130,11 @@ class FilesystemOperandTest(GuardCase):
             with self.subTest(command=command):
                 self.assertIsNone(self.decision(command))
         denied = (
-            "cat --unsupported open.txt", "head --line=2 open.txt", "head -5 open.txt",
-            "tail --follow open.txt", "tail -5 open.txt", "cut --delimiter=x open.txt",
+            "cat --unsupported open.txt", "head --line=2 open.txt",
+            "tail --follow open.txt", "cut --delimiter=x open.txt",
             "sort --out=other.txt open.txt", "sort --files0-from=open.txt",
             "sort --compress-program=other open.txt", "wc --files0-from=open.txt",
-            "ls -R .", "ls -L .", "ls -D format .", "find .", "find open.txt -print",
+            "ls -R .", "ls -L .", "ls -D format .",
             "less -oother.txt open.txt", "less -kopen.txt other.txt", "less -Topen.txt",
             "more +!cat", "xxd -cols 8 open.txt", "xxd -c8 open.txt", "xxd -rp open.txt",
             "strings @open.txt", "strings 'open.txt(member)'", "cp -R open.txt other.txt",
@@ -234,6 +234,86 @@ class FilesystemOperandTest(GuardCase):
                         "uv run /outside/kb brief", "/bin/echo data"):
             with self.subTest(command=command):
                 self.assertIsNone(self.decision(command))
+
+    def test_editor_and_unknown_command_dash_names_keep_path_checks(self):
+        self.alias("-link", "kb/names.csv")
+        self.alias("--x=kb", "kb")
+        for command in (
+            "sed -n p -- -link", "sed -n p -link", "sed -e p -- -link",
+            "sed -i '' -e s/a/b/ -- -link", "sed -n p -- --x=kb/names.csv",
+            "awk '{print}' -link", "awk '{print}' -- -link", "awk -f open.txt -- -link",
+            "gawk -f open.txt -- -link", "sed -f -link open.txt", "sed -f-link open.txt",
+            "awk -f -link open.txt", "awk -f-link open.txt",
+            "sed -n p open.txt -fkb/names.csv", "awk '{print}' open.txt -fkb/names.csv",
+            "cmp open.txt -link", "paste open.txt -link", "comm open.txt -link",
+            "join open.txt -link", "base64 -i -link", "base64 -o -link", "uniq open.txt -link",
+            "cmp -- open.txt -link", "diff open.txt -link", "diff -- open.txt -link",
+            "nl -- -link", "md5 -- -link", "shasum -- -link", "file -- -link",
+            "stat -- -link", "rev -- -link", "fold -- -link", "expand -- -link",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        ordinary = self.alias("-ordinary", "open.txt")
+        for command in (f"sed -n p -- {ordinary}", f"awk '{{print}}' -- {ordinary}",
+                        f"cmp open.txt {ordinary}", f"base64 -i {ordinary}",
+                        f"base64 -o {ordinary}", f"uniq open.txt {ordinary}"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+        projection = self.alias("-projection", "GUIDE.md")
+        for command in (f"sed -n p -- {projection}", f"awk '{{print}}' -- {projection}"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+        self.assertIsNotNone(self.decision(f"sed -i '' -e s/a/b/ -- {projection}"))
+        self.assertIsNotNone(self.decision(f"uniq open.txt {projection}"))
+
+    def test_editor_option_contracts_do_not_hide_file_values(self):
+        for command in ("sed -En p open.txt", "sed -n -e p -f open.txt other.txt",
+                        "sed -i '' -e s/a/b/ other.txt", "awk -F, -v x=1 '{print x}' open.txt",
+                        "awk -fopen.txt other.txt"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+        for command in ("sed --unknown open.txt", "sed -f", "awk -f", "awk -i kb/names.csv",
+                        "sed -i.bak s/a/b/ open.txt", "sed -I .bak -e p open.txt",
+                        "sed -e p open.txt -- other.txt", "awk -f open.txt other.txt -v x=1"):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        self.alias("--", "kb/names.csv")
+        self.assertIsNotNone(self.decision("sed -e p -- open.txt"))
+
+    def test_inline_python_arguments_preserve_dash_prefixed_paths(self):
+        self.alias("-python-protected", "kb/names.csv")
+        self.alias("-python-open", "open.txt")
+        for operation in ("read_text()", "write_text('x')"):
+            source = f"import sys; from pathlib import Path; Path(sys.argv[1]).{operation}"
+            for option in ("-c", "-"):
+                for path, denied in (("-python-protected", True), ("-python-open", False)):
+                    command = (f"python3 -c {shlex.quote(source)} {path}" if option == "-c"
+                               else f"python3 - {path} <<'PY'\n{source}\nPY")
+                    with self.subTest(command=command):
+                        self.assertEqual(self.decision(command) is not None, denied)
+            source = f"import os; from pathlib import Path; Path(os.getenv('SRC')).{operation}"
+            for path, denied in (("-python-protected", True), ("-python-open", False)):
+                command = f"SRC={path} python3 -c {shlex.quote(source)}"
+                with self.subTest(command=command):
+                    self.assertEqual(self.decision(command) is not None, denied)
+
+    def test_legacy_line_counts_and_find_metadata_predicates(self):
+        for command in ("head -5 open.txt", "tail -20 open.txt", "head -0 -- open.txt",
+                        "find .", "find tools -name '*.py'", "find . -iname '*test*' -type f -print",
+                        "find . -path kb/names.csv -maxdepth 2 -mindepth 0 -print",
+                        "find -- open.txt -name '-exec'", "find open.txt -print"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+        self.alias("-5", "kb/names.csv")
+        self.alias("-root", "kb")
+        for command in ("head -5 -- kb/names.csv", "tail -5 -- -5", "head -- -5",
+                        "head open.txt -5", "find kb -print", "find ./-root -name '*.py'",
+                        "find . -exec outside-command", "find . -fprint other.txt",
+                        "find . -newer open.txt", "find . -delete", "find -L .",
+                        "find . -name", "find . -na pattern", "find . -type wrong",
+                        "find . -maxdepth -1", "find . -name kb/*", "find open.txt -- other.txt"):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
 
     def test_utility_environment_cannot_add_unchecked_files_or_options(self):
         for key, value in (("LESS", "-oGUIDE.md"), ("MORE", "+!outside-command"),

@@ -223,7 +223,8 @@ commands, with an optional `--` and no other xargs options. Filesystem and Git
 commands, unknown commands, wrappers, interpreters, file lists and replacement
 modes are refused because their runtime operand roles are not bounded. This subset follows
 the installed `man 1 xargs`; the no-command form invokes `echo`.
-Python program arguments receive their conservative file checks.
+Python program arguments receive conservative file checks for each literal
+word, including dash-prefixed words, and its path-like parts.
 Filesystem profiles resolve known variables whose values remain one literal
 argument; unresolved or splitting expansions are refused. The generic path
 checker permits an unresolved operand with an absolute prefix outside the
@@ -292,10 +293,12 @@ The regression invariant covers the accepted names and every long-file-option
 prefix, in separate-value and `=` forms.
 
 Filesystem commands use the closed subsets in `filesystem_profiles()` of
-`hook.py`. Options precede filenames; `--` preserves every later word as a
-filename, including a leading dash or an equals sign. Unknown options and
-abbreviations receive a refusal. A terminator or option after the first
-filename is refused because option permutation differs between utilities.
+`hook.py`; `find_paths()` separates starting paths from metadata predicates.
+Other options precede filenames. A terminator preserves later filenames,
+including a leading dash or an equals sign. Unknown options and abbreviations
+receive a refusal. A terminator or option after the first filename is refused
+outside the `find` predicate grammar because option permutation differs
+between utilities.
 
 Each contract uses the installed macOS 27.2 documentation below. The pager
 manuals describe less 668; `xxd -v` identifies the 2025-08-24 implementation.
@@ -304,13 +307,13 @@ The accepted forms are a conservative subset of these manuals.
 | Command | File and data boundaries | Local source |
 |---|---|---|
 | `cat` | Input files; documented display flags; `-` reads stdin | `man 1 cat` |
-| `head` | Input files; explicit byte/line counts and their documented long names | `man 1 head` |
-| `tail` | Input files; block/byte/line counts and display/follow flags | `man 1 tail` |
+| `head` | Input files; explicit byte/line counts, their documented long names and initial `-number` | `man 1 head` |
+| `tail` | Input files; block/byte/line counts, initial `-number` and display/follow flags | `man 1 tail` |
 | `cut` | Input files; literal byte, character, field and delimiter values | `man 1 cut` |
 | `sort` | Input files; key, buffer and separator data; output and temporary paths receive edit checks | `man 1 sort` |
 | `wc` | Input files and count flags | `man 1 wc` |
 | `ls` | Input paths and display flags; default cwd is checked; recursive and nested-link traversal flags are absent | `man 1 ls` |
-| `find` | Explicit paths that are not directories; expressions and traversal are refused; use `./` before a name beginning with `-` | `man 1 find` |
+| `find` | Starting paths receive read checks; `-name`, `-iname`, `-path`, `-type`, `-maxdepth`, `-mindepth` and `-print` form a metadata-only subset; use `./` before a starting name beginning with `-` | `man 1 find` |
 | `less` | Input files and display flags; startup commands, logging, key and tag files are refused | `man 1 less`, `less -V` |
 | `more` | Input filenames without options or startup commands | `man 1 more` |
 | `od` | Input files; address, skip, length and representation data | `man 1 od` |
@@ -338,6 +341,21 @@ are refused. A file operand `-` is accepted only for the documented `cat` and
 constructed destinations retain the ordinary path checks and budgets.
 Explicit executable paths receive read checks before command-name trust,
 including both the `uv` executable and its invoked program.
+
+`sed`, `awk` and `gawk` use a closed editor subset from the installed
+`man 1 sed` and `man 1 awk`. A positional program closes option parsing;
+options after it or after an input filename are refused. An explicit `--`
+preserves later filenames, and the marker itself receives a path check
+because BSD sed can read it as a filename. Sed supports its local display
+flags, `-e` program text and `-f` program files; `-i` and `-I` require an empty
+backup suffix. The awk subset supports `-F`, `-v` and `-f`. Program files
+retain path checks, inline program text retains its embedded-I/O checks, and
+unsupported or dynamic option data receives a refusal.
+
+Unknown commands receive conservative read and edit checks for every word,
+including words beginning with `-`, plus their path-like parts. They have no
+data-option exemptions: BSD utilities can interpret dash-prefixed words as
+input or output files after their option boundary.
 
 An option extension requires local documentation of its argument role, a
 review of dialect ambiguity and long-option prefixes, and regressions through
