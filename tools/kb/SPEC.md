@@ -1109,6 +1109,15 @@ rows = 0
   registry, and the `l0` check of `make check` compares the census of the
   manifest with it. A `--from-stage` build with `--batch` requires the same
   rendered registry in the stage.
+- One plan of a batch renders the registries of every census layout.
+  `.kb/cache/registries.json` keeps them with the digest of the batch and
+  of the sources that the plan reads apart from L0: the inputs of the model
+  checks and the source of `kb` (section 13). An export changes only L0, so
+  the export of a further layout by the same batch over unchanged sources
+  takes its registry from that record without a plan, so that export does
+  not check the refusals of the batch over the exported L0. `kb apply <file>`
+  plans the batch over the exported L0 and refuses its issues, and its
+  registries are those of the exports.
 - A census that the L0 manifest of a layout holds and the tracked registry
   does not plan is pending. The graph loader refuses a census outside the
   registry, so while a census is pending a write plans over the model
@@ -1901,7 +1910,11 @@ its last pass and the files that it read beyond those it states in advance.
 
 A write command runs the model checks on its result and refuses the issues
 that the result adds to those of the working tree ([Write
-commands](#123-write-commands)).
+commands](#123-write-commands)). `.kb/cache/issues.json` records the issues
+of the working tree with the digest of the stated inputs of every model
+check, the hardware results of `levels` included, and of the files that they
+read beyond them, as `checks.json` does for a pass, so the plans of writes
+over unchanged sources check the working tree once.
 
 The `homology` check covers the symbols that the entity files of `kb/` own:
 those that only files state and those whose file entry states evidence. It

@@ -7,7 +7,9 @@ qualification operations belong to the local archive.
 import copy
 import csv
 import difflib
+import hashlib
 import io
+import json
 import random
 from pathlib import Path
 import re
@@ -51,6 +53,8 @@ REQUIRED = {'new': ('kind',),
  'retire': ('ref',),
  'rebase-reviews': ('layout', 'from_l0')}
 SEARCH = ("method", "target", "count")
+# The interpolation registries of the last batch that `registries` planned.
+REGISTRIES = repo.STATE / "cache" / "registries.json"
 # The keys of a link besides its type, target, and evidence, and those that
 # choose among the links of one type and target.
 LINK_KEYS = {name: spec for name, spec in store.LINK.keys
@@ -2329,10 +2333,36 @@ def _issues(model):
     return found
 
 
+def _base(root):
+    """The model of the working tree with the digest of the inputs of its
+    checks before it compiles (`kb.passes.checked`). A tree whose check
+    inputs do not read gives no digest, and the issues of its model keep
+    no record; its compilation reports what it lacks."""
+    from kb import passes
+    try:
+        checked = passes.checked(root)
+    except (OSError, ValueError, KbError):
+        checked = None
+    base = compile.build(root)
+    if checked is not None:
+        base.checked = checked
+    return base
+
+
+def _base_issues(model):
+    """`_issues` of a base model; those of the working tree come from the
+    record of the inputs of its checks (`kb.passes.issues`)."""
+    checked = getattr(model, "checked", None)
+    if checked is None or model.overlay:
+        return _issues(model)
+    from kb import passes
+    return passes.issues(model, checked, _issues)
+
+
 def refusals(base, result):
     """The issues of the model checks and the registry disagreements of
     `result` that `base` lacks."""
-    before, after = _issues(base), _issues(result)
+    before, after = _base_issues(base), _issues(result)
     return [issue for key, issue in sorted(after.items()) if key not in before]
 
 
@@ -2390,7 +2420,7 @@ def _planned(ops, root, log, census=True):
         from kb import fingerprint, l0
 
         before = fingerprint.compute(root)
-        base = compile.build(root)
+        base = _base(root)
         change, texts, result = plan(ops, base, model_resolver(base), root, census=census)
         if review_only:
             layouts = {op['layout'] for op in ops}
@@ -2411,7 +2441,7 @@ def _planned(ops, root, log, census=True):
         # The graph loads no census that its registry lacks, so the batch
         # whose L0 export added them plans over the model; the graph loads
         # them with the model of the written batch.
-        base = compile.build(root)
+        base = _base(root)
         change, texts, result = plan(ops, base, model_resolver(base), root, census=census)
         planned = _registry_kernels(result)
         left = [(layout, kernel) for layout, kernels in pending.items()
@@ -2425,7 +2455,7 @@ def _planned(ops, root, log, census=True):
                               f"comes first" for layout, kernel in left), code=3)
     else:
         with graph.fresh(root, log=log, held=True) as session:
-            base = compile.build(root)
+            base = _base(root)
             change, texts, result = plan(ops, base, graph_resolver(session, base, root, log),
                                          root, census=census)
     return change, texts, result
@@ -2478,8 +2508,34 @@ def registries(ops, root=repo.ROOT, log=print):
     batch makes, planned as `apply` plans it with `dry_run`; nothing is
     written. The `census` issues of the change do not refuse it: the L0
     export by these registries adds the census files that they name
-    (`kb.l0.export` with a batch). Every other new issue refuses it."""
+    (`kb.l0.export` with a batch). Every other new issue refuses it.
+
+    `.kb/cache/registries.json` keeps the registries with the digest of the
+    batch and of the sources that its plan reads apart from L0
+    (`kb.passes.sources`). An export by the batch changes only L0, and the
+    registries are projections of the knowledge sources, so the export of a
+    further layout by the same batch takes them from the record."""
+    from kb import passes
     from kb.adapters import interp
+    batch = json.dumps(ops, sort_keys=True, default=str)
     with lock.held(root):
+        sources = passes.sources(root, with_l0=False)
+        key = hashlib.sha256(f"{batch}\n{sources}".encode("utf-8")).hexdigest()
+        path = root / REGISTRIES
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            record = {}
+        if (isinstance(record, dict) and record.get("key") == key
+                and isinstance(record.get("registries"), dict)):
+            log("the registries of the batch come from its plan over the same sources")
+            return record["registries"]
         _, _, result = _planned(ops, root, log, census=False)
-    return interp.render_registries(result)
+        found = interp.render_registries(result)
+        if passes.sources(root, with_l0=False) == sources:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_suffix(".tmp")
+            temporary.write_text(json.dumps({"key": key, "registries": found}, indent=1) + "\n",
+                                 encoding="utf-8")
+            temporary.replace(path)
+    return found

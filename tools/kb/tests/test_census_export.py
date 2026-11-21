@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from kb import adapters, checks, compile, l0, project, repo, store, write
+from kb import adapters, checks, compile, l0, levels, project, repo, store, write
 from kb import ghidra_preparation as preparation
 from kb.adapters import files as file_adapter
 from kb.adapters import interp
@@ -182,3 +182,98 @@ def test_the_census_export_by_the_batch_precedes_the_change(root, tmp_path, monk
     assert write.pending_censuses(root) == {}
     assert checks.census_check(compile.build(root)) == []
     assert l0.check_all(root, only=[LAYOUT]) == []
+
+
+def test_the_exports_of_the_layouts_share_one_plan_of_the_batch(root, tmp_path, monkeypatch):
+    batch = tmp_path / "change.toml"
+    batch.write_text(BATCH.format(cols=16), encoding="utf-8")
+    ops = write.read_batch(batch)
+    plans, original = [], write.plan
+
+    def plan(*args, **keys):
+        plans.append(original(*args, **keys))
+        return plans[-1]
+
+    monkeypatch.setattr(write, "plan", plan)
+    quiet = lambda line: None
+    registry = l0.proposed(LAYOUT, batch, root, log=quiet)
+    assert len(plans) == 1
+    # The export of another census layout by the same batch takes its
+    # registry from that plan.
+    lines = []
+    assert l0.proposed("jk00c", batch, root, log=lines.append) == \
+        write.registries(ops, root, log=quiet)[l0.census("jk00c", root).interp]
+    assert lines == ["the registries of the batch come from its plan over the same sources"]
+    assert len(plans) == 1
+    # Another batch and a changed knowledge source plan again.
+    other = tmp_path / "other.toml"
+    other.write_text(BATCH.format(cols=8), encoding="utf-8")
+    assert l0.proposed(LAYOUT, other, root, log=quiet) != registry
+    assert len(plans) == 2
+    note = [{"cmd": "set", "ref": f"{MEANING}/fn", "keys": {"note": ["Probe note."]}}]
+    write.apply(note, root, log=quiet)
+    assert len(plans) == 3
+    assert l0.proposed(LAYOUT, batch, root, log=quiet) == registry
+    assert len(plans) == 4
+
+    # The export changes only L0 and reuses the plan, so a further layout
+    # takes the same registries.
+    sessions = {"root": root, "arguments": []}
+    monkeypatch.setattr(l0, "resolve_program", lambda image, root: ("PROBE1ME3B.bin", None))
+    monkeypatch.setattr(l0, "run_sessions", ghidra(sessions))
+    stage = tmp_path / "stage"
+    assert l0.export(LAYOUT, stage=stage, batch=batch, root=root, log=quiet)
+    assert (stage / l0.PROPOSED).read_text(encoding="utf-8") == registry
+    assert write.pending_censuses(root) == {LAYOUT: [KERNEL]}
+    exported = write.registries(ops, root, log=quiet)
+    assert len(plans) == 4
+
+    # `kb apply --dry-run` of the batch plans over the exported L0 and makes
+    # the registries of the exports.
+    write.apply(ops, root, dry_run=True, log=quiet)
+    assert len(plans) == 5
+    _, _, result = plans[-1]
+    assert interp.render_registries(result) == exported
+
+
+def test_the_base_issues_of_unchanged_sources_are_checked_once(root, monkeypatch):
+    calls = {name: [] for name in checks.CHECKS}
+
+    def count(name, check):
+        def call(*args, **keys):
+            calls[name].append(args)
+            return check(*args, **keys)
+        return call
+
+    monkeypatch.setattr(checks, "CHECKS", {name: count(name, check)
+                                           for name, check in checks.CHECKS.items()})
+    note = lambda text: [{"cmd": "set", "ref": f"{MEANING}/fn", "keys": {"note": [text]}}]
+    quiet = lambda line: None
+
+    def runs():
+        found = {len(made) for made in calls.values()}
+        assert len(found) == 1
+        return found.pop()
+
+    write.apply(note("Probe note."), root, dry_run=True, log=quiet)
+    assert runs() == 2
+    # A further plan over the same sources checks only its result, and the
+    # recorded base issues are those of the base model.
+    write.apply(note("Probe note."), root, dry_run=True, log=quiet)
+    assert runs() == 3
+    base = write._base(root)
+    assert write._base_issues(base) == write._issues(base)
+    assert runs() == 4
+    write.apply(note("Probe note."), root, log=quiet)
+    assert runs() == 5
+    # The written change is a changed source.
+    write.apply(note("Another probe note."), root, dry_run=True, log=quiet)
+    assert runs() == 7
+    write.apply(note("Another probe note."), root, dry_run=True, log=quiet)
+    assert runs() == 8
+    # The hardware results that the `levels` check reads are an input too.
+    hardware = root / levels.HARDWARE
+    hardware.write_text(hardware.read_text(encoding="utf-8") + "\n# Probe edit.\n",
+                        encoding="utf-8")
+    write.apply(note("Another probe note."), root, dry_run=True, log=quiet)
+    assert runs() == 10

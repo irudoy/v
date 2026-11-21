@@ -316,8 +316,11 @@ of a seeded layout binds its bytes as the census registry input. `kb project`
 then writes the same registry, so the manifest census and preparation inputs
 match the tracked registry. A layout that shares the registry, as `jk00c` and
 `jk00d` do, takes its own export with the same batch before `kb apply`.
-Until the batch is written, the exported census is pending: `kb apply` and
-the next export plan over the model without a graph refresh, so the batch
+One plan of the batch renders the registries of every layout, and the export
+of a further layout by the same batch over unchanged knowledge sources takes
+its registry from that plan. Until the batch is written, the exported census
+is pending: `kb apply` and an export by another batch plan over the model
+without a graph refresh, so the batch
 names meanings by key and symbols by location, and a batch that does not plan
 the pending census is refused.
 

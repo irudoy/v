@@ -474,8 +474,13 @@ def test_actual_owned_file_write_and_dry_run_are_atomic(baseline, tmp_path):
                           for path, doc in docs.items()})
     model = compile.build(tmp_path)
     assert write._issues(model) == {}
-    before = {path.relative_to(tmp_path): path.read_bytes()
-              for path in tmp_path.rglob('*') if path.is_file()}
+    def sources():
+        """The files of the tree; the caches of `.kb/` are no source."""
+        return {path.relative_to(tmp_path): path.read_bytes()
+                for path in tmp_path.rglob('*')
+                if path.is_file() and repo.STATE not in path.relative_to(tmp_path).parents}
+
+    before = sources()
 
     @contextlib.contextmanager
     def fresh(*args, **kwargs):
@@ -486,7 +491,7 @@ def test_actual_owned_file_write_and_dry_run_are_atomic(baseline, tmp_path):
                            side_effect=lambda session, base, *a: write.model_resolver(base)), \
          mock.patch.object(write.graph, 'sync_held') as sync:
         _, dry_texts = write.apply([OP], tmp_path, dry_run=True)
-        assert all((tmp_path / path).read_bytes() == data for path, data in before.items())
+        assert sources() == before
         sync.assert_not_called()
         _, texts = write.apply([OP], tmp_path)
     assert texts == dry_texts
