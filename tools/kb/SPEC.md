@@ -1851,7 +1851,9 @@ writes, with the same arguments, budgets, and exit semantics as errors;
 `kb_apply` takes the path of a batch and `dry_run`. Each call runs in a fresh
 `kb` process, so that its answer follows the current `kb` source and inputs of
 the working tree as the command line does; the tool list describes the
-commands of the source that the server started with. The transport is
+commands of the source that the server started with. `kb_audit`,
+`kb_gaps --catalog` and `kb_check` therefore compile the model on every call,
+as the command line does. The transport is
 newline-delimited JSON-RPC on standard input and output. The local `.mcp.json`
 and tracked `.agents/mcp_config.json` register it; `tools/kb/README.md` gives
 the entry.

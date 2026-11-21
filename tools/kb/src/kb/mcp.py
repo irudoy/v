@@ -139,7 +139,10 @@ def argv(name, arguments, parser=None):
 
 
 def run(name, arguments):
-    """(exit code, text) of one tool call run in this process."""
+    """(exit code, text) of one tool call run in this process; a name that is
+    no tool of this source fails, whatever the server listed."""
+    if name not in COMMANDS:
+        return 2, f"exit 2\nerror: kb {name} is no MCP tool of the current kb source\n"
     out, err = io.StringIO(), io.StringIO()
     with redirect_stdout(out), redirect_stderr(err):
         try:

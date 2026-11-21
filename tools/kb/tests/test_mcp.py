@@ -225,6 +225,11 @@ class FreshProcessTest(unittest.TestCase):
             self.assertEqual(third, self.cli(*line))
             self.assertIn("edited source", third[1])
 
+    def test_a_tool_outside_the_current_source_fails_in_its_process(self):
+        expected = (2, "exit 2\nerror: kb sync is no MCP tool of the current kb source\n")
+        self.assertEqual(mcp.run("sync", {}), expected)
+        self.assertEqual(mcp.call("sync", {}), expected)
+
     def test_a_process_without_an_answer_returns_its_standard_error(self):
         ended = subprocess.CompletedProcess([], 1, b"", b"Traceback: probe\n")
         with mock.patch.object(mcp.subprocess, "run", return_value=ended) as spawn:
