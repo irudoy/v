@@ -218,10 +218,11 @@ trusted commands run. Absolute patterns retain their root, symbolic links use
 their targets, and subshell directory changes stay in their scope. Git review
 commands remain available; blob reads, message-file reads and worktree writes
 still receive the corresponding file checks.
-`xargs` accepts direct native KB, gate, repository-runner and literal-formatting
+`xargs` accepts direct native KB, repository-runner and literal-formatting
 commands, with an optional `--` and no other xargs options. Filesystem and Git
 commands, unknown commands, wrappers, interpreters, file lists and replacement
-modes are refused because their runtime operand roles are not bounded. This subset follows
+modes are refused because their runtime operand roles are not bounded. Make is
+also refused: stdin can supply a makefile option. This subset follows
 the installed `man 1 xargs`; the no-command form invokes `echo`.
 Python program arguments receive conservative file checks for each literal
 word, including dash-prefixed words, and its path-like parts.
@@ -319,6 +320,8 @@ The accepted forms are a conservative subset of these manuals.
 | `od` | Input files; address, skip, length and representation data | `man 1 od` |
 | `xxd` | First file is input, second is output; output receives edit checks; canonical short options and values are separate words | `man 1 xxd`, `xxd -v` |
 | `strings` | Input files, representation data and documented initial `-number`; response files and archive-member syntax are refused | `man 1 strings` |
+| `cmp` | Input files receive read checks; byte limits and offsets are option data; positional offsets conservatively retain path checks | `man 1 cmp` |
+| `diff` | Individual input files and `-X` / `--exclude-from` pattern files receive read checks; labels and comparison/output-format settings are data; directory comparisons, recursion and pagers are refused | `man 1 diff` |
 | `cp` | Sources and destinations receive edit checks; destination directories also check every constructed filename | `man 1 cp` |
 | `mv` | The same destination checks; directory sources are refused | `man 1 mv` |
 | `rm` | File operands receive edit checks; recursive modes are refused | `man 1 rm` |
@@ -352,8 +355,23 @@ backup suffix. The awk subset supports `-F`, `-v` and `-f`. Program files
 retain path checks, inline program text retains its embedded-I/O checks, and
 unsupported or dynamic option data receives a refusal.
 
-Unknown commands receive conservative read and edit checks for every word,
-including words beginning with `-`, plus their path-like parts. They have no
+`grep`, `egrep`, `fgrep` and `rg` use the closed search subsets in
+`search_profile()`, from the installed `man 1 grep` and `rg --help`. Short
+clusters retain the value boundary of `-e` and `-f`: pattern text is data,
+pattern files receive read checks, and explicit patterns preserve every
+positional input. The grep subset requires options before positional arguments;
+rg permits option permutation. `--` ends option parsing. Grep color values are
+attached only, so a following filename is never consumed as color data.
+`--files` is a mode only before the terminator. `--ignore-file` is an rg input
+file. Unknown options, dynamic arguments, external preprocessors and explicit
+link-following options are refused. Nonempty `GREP_OPTIONS` and
+`RIPGREP_CONFIG_PATH` are refused because they can add hidden file inputs.
+Other search dialects have conservative path checks without a pattern exemption.
+
+Unknown commands, including Make, receive conservative read and edit checks for
+every word, including words beginning with `-`, plus their path-like parts.
+Every possible short-cluster value tail and each file reference after `@` also
+receive checks, within the decision's expansion budget. They have no
 data-option exemptions: BSD utilities can interpret dash-prefixed words as
 input or output files after their option boundary.
 

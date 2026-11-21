@@ -2046,8 +2046,8 @@ security boundary: the gates validate every file whatever wrote it.
   `mv`, and `rm`, so diffs stay reviewable. Explicit blob reads, commit message
   files, `grep`, `diff --no-index`, output files and worktree file edits receive
   their file checks before that allow list applies. Index-only operations
-  retain their access. `make` and repository scripts read their inputs as the
-  gates do.
+  retain their access. Repository scripts read their inputs as the gates do.
+  Make arguments retain the conservative file checks of unknown commands.
 - Shell inspection preserves quoted data, actual operators and here-document
   bodies. It checks redirections and active command substitutions before
   trusted runners. Absolute glob operands retain their root and symbolic links

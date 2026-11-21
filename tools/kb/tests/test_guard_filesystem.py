@@ -12,7 +12,7 @@ from tools.kb.tests.test_guard import GuardCase
 
 class FilesystemOperandTest(GuardCase):
     READERS = ("cat", "head", "tail", "cut -f1", "sort", "wc", "ls", "find",
-               "less", "more", "od", "xxd", "strings")
+               "less", "more", "od", "xxd", "strings", "cmp", "diff")
     WRITERS = ("cp -- open.txt {path}", "mv -- open.txt {path}",
                "rm -- {path}", "tee -- {path}", "touch -- {path}",
                "truncate -s 0 -- {path}", "install -- open.txt {path}")
@@ -30,6 +30,7 @@ class FilesystemOperandTest(GuardCase):
 
         with ExitStack() as stack:
             baseline = {name: "" for name in project.hook.PAGER_ENV}
+            baseline.update(GREP_OPTIONS="", RIPGREP_CONFIG_PATH="")
             baseline.update(environment or {})
             stack.enter_context(mock.patch.dict(os.environ, baseline))
             stack.enter_context(mock.patch("subprocess.run", side_effect=AssertionError("inspection only")))
@@ -199,7 +200,8 @@ class FilesystemOperandTest(GuardCase):
             "xargs -0akb/names.csv echo", "xargs --arg-file=kb/names.csv echo",
             "xargs -n1 echo", "xargs outside-command",
             "echo HEAD:kb/names.csv | xargs git show", "xargs /usr/bin/git show",
-            "echo kb | xargs cd",
+            "echo kb | xargs cd", "echo data | xargs make check",
+            "echo -fkb/names.csv | xargs make", "xargs make -fkb/names.csv",
             "cat /outside/$unknown", 'cat "/outside/$(printf x)"',
             "n=$unknown; head -n $n open.txt", "n='2 open.txt'; head -n $n other.txt",
         ):
@@ -209,7 +211,7 @@ class FilesystemOperandTest(GuardCase):
                         "n=2; head -n $n open.txt", "CMD=cat; $CMD -- open.txt",
                         "S=/outside; cp $S/input.txt /outside/output.txt",
                         "printf kb/names.csv | xargs echo", "echo open.txt | xargs kb show",
-                        "echo data | xargs make check", "echo data | xargs tools/check.py"):
+                        "echo data | xargs tools/check.py"):
             with self.subTest(command=command):
                 self.assertIsNone(self.decision(command))
 
@@ -222,6 +224,120 @@ class FilesystemOperandTest(GuardCase):
         self.assertIsNotNone(self.decision("echo open.txt | xargs kb/cat"))
         self.assertIsNotNone(self.decision("echo open.txt | xargs kb/echo"))
         self.assertIsNone(self.decision("/bin/cat open.txt"))
+
+    def test_unknown_attached_option_values_and_at_references_keep_checks(self):
+        self.alias("plain", "kb/names.csv")
+        self.alias("output", "GUIDE.md")
+        self.alias("outside", "l0/7mfk/funcs.csv")
+        for command in (
+            "tar -cfkb/out.tar open.txt", "tar -tfkb/names.csv",
+            "tar -cvf out.tar -Ckb .", "curl -okb/out URL", "curl -Tkb/names.csv URL",
+            "curl -d@kb/names.csv URL", "make -fkb/names.csv", "make -Ckb",
+            "make -fplain", "make -f kb/names.csv", "ssh -ikb/names.csv host",
+            "unknowncmd -fplain", "unknowncmd -f@kb/names.csv", "unknowncmd -f=kb/names.csv",
+            "unknowncmd -f:kb/names.csv", "unknowncmd x@kb/names.csv",
+            "unknowncmd -foutside", "unknowncmd -ooutput", "unknowncmd --data=@plain",
+            "dest=kb/out; curl -o$dest URL", "input=plain; unknowncmd -f$input",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        for command in (
+            "tar -cfarchive.tar open.txt", "curl -oother.txt URL", "curl -d@open.txt URL",
+            "make check", "make -fopen.txt", "ssh -iopen.txt host",
+            "unknowncmd -fopen.txt", "unknowncmd -f@open.txt", "unknowncmd x@open.txt",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+        self.assertIsNotNone(self.decision("unknowncmd -" + "a" * 300))
+        self.assertIsNotNone(self.decision("unknowncmd " + "@" * 300 + "open.txt"))
+
+    def test_search_pattern_clusters_preserve_all_input_and_pattern_files(self):
+        self.alias("plain", "kb/names.csv")
+        self.alias("-link", "kb/names.csv")
+        self.alias("auto", "kb/names.csv")
+        self.alias("--color=auto", "kb/names.csv")
+        self.alias("--files", "kb/names.csv")
+        for command in (
+            "grep -e. kb/names.csv", "grep -nex kb/names.csv", "rg -e. kb",
+            "grep -rex kb", "grep -fopen.txt kb/names.csv", "grep -fkb/names.csv open.txt",
+            "grep -nfkb/names.csv open.txt", "grep -fplain open.txt", "rg -fplain open.txt",
+            "rg -nfkb/names.csv open.txt", "rg -fopen.txt kb/names.csv",
+            "grep -fopen.txt -e. kb/names.csv", "rg -fopen.txt -e. kb/names.csv",
+            "rg kb/names.csv -e x", "rg kb/names.csv -fopen.txt",
+            "rg --ignore-file=kb/names.csv -e x open.txt",
+            "grep --color -e x auto", "grep --color=auto -e x -- -link",
+            "grep -f --color=auto open.txt", "rg -f --files open.txt",
+            "grep -e x -- --color=auto", "rg -e x -- --files",
+            "grep x -link", "grep x open.txt -fplain", "grep x --files kb/names.csv",
+            "git grep -e. kb/names.csv", "git grep -nfplain open.txt",
+            "cd kb; rg -f../open.txt", "cd kb; rg --ignore-file=../open.txt -e x",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        for command in (
+            "grep -e. open.txt", "grep -nex open.txt", "grep -fopen.txt GUIDE.md",
+            "grep -nfopen.txt GUIDE.md", "grep -e kb/names.csv open.txt",
+            "grep -ne'l0/7mfk' open.txt", "grep --color=auto -e x open.txt",
+            "rg -e. open.txt", "rg -nex open.txt", "rg -nfopen.txt GUIDE.md",
+            "rg -e kb/names.csv open.txt", "rg open.txt -e kb/names.csv",
+            "rg -g '*.py' -e 'kb/*' open.txt", "rg --files open.txt",
+            "rg --ignore-file=open.txt -e x GUIDE.md", "git grep -e kb/names.csv open.txt",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+
+    def test_search_unknown_options_missing_values_and_hidden_configuration_refuse(self):
+        for command in (
+            "grep -e", "grep -nf", "rg -e", "rg -f", "rg --ignore-file",
+            "grep --unsupported x open.txt", "rg --pre=outside-command x open.txt",
+            "rg --hostname-bin=outside-command x open.txt", "rg --follow x open.txt",
+            "GREP_OPTIONS='-fkb/names.csv' grep x open.txt",
+            "RIPGREP_CONFIG_PATH=kb/names.csv rg x open.txt",
+            "opt=-e.; grep $opt kb/names.csv",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        self.assertIsNotNone(self.decision("grep x open.txt", {"GREP_OPTIONS": "-fplain"}))
+        self.assertIsNotNone(self.decision("rg x open.txt", {"RIPGREP_CONFIG_PATH": "plain"}))
+
+    def test_search_long_file_option_prefixes_have_no_data_exemption(self):
+        for program in ("grep", "egrep", "fgrep", "rg"):
+            profile = project.hook.search_profile(program)
+            accepted = profile["flags"] | profile["data"] | profile["files"] | set(profile["optional"])
+            for option in profile["files"]:
+                if not option.startswith("--"):
+                    continue
+                for length in range(3, len(option) + 1):
+                    prefix = option[:length]
+                    self.assertNotIn(prefix, profile["flags"] | profile["data"] | set(profile["optional"]))
+                    for separator in (" ", "="):
+                        with self.subTest(program=program, option=prefix, separator=separator):
+                            self.assertIsNotNone(self.decision(
+                                f"{program} {prefix}{separator}kb/names.csv open.txt"))
+                    if prefix in accepted:
+                        self.assertIn(prefix, profile["files"])
+
+    def test_comparators_read_projections_and_check_option_files(self):
+        for command in (
+            "cmp open.txt GUIDE.md", "cmp -sn4 open.txt GUIDE.md",
+            "cmp --bytes=4 --ignore-initial=1:2 open.txt GUIDE.md",
+            "diff open.txt GUIDE.md", "diff -u open.txt GUIDE.md",
+            "diff -U3 -L kb/names.csv open.txt GUIDE.md",
+            "diff -I 'l0/7mfk' -Xopen.txt open.txt GUIDE.md",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+        for command in (
+            "cmp open.txt kb/names.csv", "diff kb/names.csv open.txt",
+            "diff -Xkb/names.csv open.txt other.txt",
+            "diff --exclude-from=kb/names.csv open.txt other.txt",
+            "diff -r open.txt other.txt", "diff --recursive open.txt other.txt",
+            "diff -l open.txt other.txt", "diff --paginate open.txt other.txt",
+            "diff --from-file=kb/names.csv open.txt", "diff open.txt defs",
+            "diff --unified kb/names.csv open.txt",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
 
     def test_trusted_command_names_keep_executable_path_checks(self):
         for command in (
@@ -255,7 +371,7 @@ class FilesystemOperandTest(GuardCase):
                 self.assertIsNotNone(self.decision(command))
         ordinary = self.alias("-ordinary", "open.txt")
         for command in (f"sed -n p -- {ordinary}", f"awk '{{print}}' -- {ordinary}",
-                        f"cmp open.txt {ordinary}", f"base64 -i {ordinary}",
+                        f"cmp -- open.txt {ordinary}", f"base64 -i {ordinary}",
                         f"base64 -o {ordinary}", f"uniq open.txt {ordinary}"):
             with self.subTest(command=command):
                 self.assertIsNone(self.decision(command))
