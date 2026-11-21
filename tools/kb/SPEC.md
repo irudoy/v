@@ -2047,7 +2047,22 @@ security boundary: the gates validate every file whatever wrote it.
   files, `grep`, `diff --no-index`, output files and worktree file edits receive
   their file checks before that allow list applies. Index-only operations
   retain their access. Repository scripts read their inputs as the gates do.
-  Make arguments retain the conservative file checks of unknown commands.
+  Make options and alternate makefiles are refused; other arguments retain
+  conservative file checks. At the repository root, literal
+  `CORRESPONDENCE_SOURCE_EXPORT` and `CORRESPONDENCE_TARGET_EXPORT` argv
+  assignments of `rom-correspondence` and `census-homology` keep their native
+  runner input-directory role, including L0 exports. No other target, output
+  variable, recipe override or dynamic Make expression receives this role.
+- Recursive grep checks its complete scope for protected descendants, including
+  guarded projections. This covers `-r`, `-R`, `--recursive`, `-d recurse`
+  and `--directories=recurse`. Ordinary directory scopes stay available;
+  ancestor scopes receive a refusal naming rg and KB. Git grep has its own
+  closed option/pattern grammar, including `--cached`, `--untracked`, `-W`
+  and boolean operators. Its pattern files receive read checks; revisions
+  precede `--`, and explicit pathspecs follow it. Without pathspecs its scope
+  is cwd. Every Git grep scope receives the protected-descendant check, since
+  it does not obey `.ignore`. Potential revisions before `--` do not narrow
+  that scope. Complex pathspec magic and indirect command forms are refused.
 - Shell inspection preserves quoted data, actual operators and here-document
   bodies. It checks redirections and active command substitutions before
   trusted runners. Absolute glob operands retain their root and symbolic links
@@ -2129,6 +2144,16 @@ security boundary: the gates validate every file whatever wrote it.
     `ln -s ../kb/names.csv tmp/x/zz.txt && mv tmp/x/zz.txt tmp/zz.txt && cat tmp/zz.txt`
     or `ln -s .. tmp/up && ln -s up/kb/names.csv tmp/zz.txt && cat tmp/zz.txt`,
     since the link does not exist when the guard resolves the later operand.
+  These command contracts inspect visible argv and declared path boundaries,
+  not external executable implementations or their complete configuration
+  languages. Recursive scope checks do not enumerate nested directory-link
+  targets. Git configuration, aliases and historic tree contents are not
+  interpreted as new filesystem operations. Make recipe/environment semantics
+  and dynamically constructed Make expressions are not executed or generally
+  modeled; only the named literal export assignments have a runner contract.
+  Nonalphabetic option-cluster dialects and indirect forms outside a command's
+  declared subset retain this convenience limit. The source and qualification
+  gates validate the result independently of how a command produced it.
 - An edit of a file with a marked section is an edit of the projection when
   it changes the section or its markers.
 - A Codex patch checks every source and move destination. For an update of
@@ -2137,7 +2162,8 @@ security boundary: the gates validate every file whatever wrote it.
   context cannot be inspected is denied. A Codex shell call uses its
   `workdir` when supplied, otherwise the session working directory.
 - A directory above the guarded trees and projections stays open to reads
-  and searches.
+  and ignore-aware searches. Recursive grep and Git grep inspect ancestor
+  search scopes separately and refuse protected descendants.
 - `.ignore` excludes the root trees `kb/` and `l0/` and guarded projections
   from ripgrep, so a repository-wide `Grep` does not return their contents.
 - The Memgraph MCP server and Memgraph Lab stay open for exploring the main

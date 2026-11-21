@@ -368,12 +368,45 @@ link-following options are refused. Nonempty `GREP_OPTIONS` and
 `RIPGREP_CONFIG_PATH` are refused because they can add hidden file inputs.
 Other search dialects have conservative path checks without a pattern exemption.
 
+Recursive grep (`-r`, `-R`, `--recursive`, `-d recurse` and
+`--directories=recurse`) checks whether its scope contains a protected tree or
+guarded projection. These searches do not consume `.ignore`; an ancestor scope
+receives a refusal naming rg and KB. Recursion inside an ordinary directory
+remains available. Scope checks use declared paths and fixed glob prefixes,
+without reading the protected files. A directory containing any guarded
+projection requires a narrower scope even if its other files are ordinary code.
+
+`git grep` has a separate closed subset from the installed `man 1 git-grep`.
+It accepts its cached/untracked modes, display and context flags, `-e`/`-f`
+patterns and boolean operators. Pattern files receive read checks. Revisions
+precede `--`; pathspecs follow it, as in `git grep pattern HEAD -- tools/kb`.
+Without explicit pathspecs, its search scope is cwd. All Git grep scopes receive
+the same protected-descendant check, including index and revision searches.
+Potential revisions before `--` cannot narrow that scope. Pathspec magic,
+submodule recursion, text conversion and external pagers are refused.
+
 Unknown commands, including Make, receive conservative read and edit checks for
 every word, including words beginning with `-`, plus their path-like parts.
 Every possible short-cluster value tail and each file reference after `@` also
 receive checks, within the decision's expansion budget. They have no
 data-option exemptions: BSD utilities can interpret dash-prefixed words as
 input or output files after their option boundary.
+
+Make options and alternate makefiles are refused. At the repository root,
+`make rom-correspondence` and `make census-homology` give the literal argv
+assignments `CORRESPONDENCE_SOURCE_EXPORT` and `CORRESPONDENCE_TARGET_EXPORT`
+the input-directory role of their trusted runners, including L0 exports.
+Only these two targets and export variables receive that role. Other targets,
+working directories, outputs, additional arguments and recipe overrides retain
+the conservative checks. Export values cannot contain Make expressions, shell
+syntax, whitespace or dynamic expansions. The documented Make entry points keep
+their runner input access without admitting `-f` or recipe injection.
+
+The guard does not interpret external executable implementations, nested
+directory links, repository Git configuration or the full Make language. These
+limits and same-command filesystem changes are part of the convenience boundary
+in SPEC section 15; explicit native KB operations and source gates remain the
+knowledge authority.
 
 An option extension requires local documentation of its argument role, a
 review of dialect ambiguity and long-option prefixes, and regressions through

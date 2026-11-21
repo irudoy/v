@@ -233,7 +233,7 @@ class FilesystemOperandTest(GuardCase):
             "tar -cfkb/out.tar open.txt", "tar -tfkb/names.csv",
             "tar -cvf out.tar -Ckb .", "curl -okb/out URL", "curl -Tkb/names.csv URL",
             "curl -d@kb/names.csv URL", "make -fkb/names.csv", "make -Ckb",
-            "make -fplain", "make -f kb/names.csv", "ssh -ikb/names.csv host",
+            "make -fplain", "make -f kb/names.csv", "make -fopen.txt", "ssh -ikb/names.csv host",
             "unknowncmd -fplain", "unknowncmd -f@kb/names.csv", "unknowncmd -f=kb/names.csv",
             "unknowncmd -f:kb/names.csv", "unknowncmd x@kb/names.csv",
             "unknowncmd -foutside", "unknowncmd -ooutput", "unknowncmd --data=@plain",
@@ -243,7 +243,7 @@ class FilesystemOperandTest(GuardCase):
                 self.assertIsNotNone(self.decision(command))
         for command in (
             "tar -cfarchive.tar open.txt", "curl -oother.txt URL", "curl -d@open.txt URL",
-            "make check", "make -fopen.txt", "ssh -iopen.txt host",
+            "make check", "ssh -iopen.txt host",
             "unknowncmd -fopen.txt", "unknowncmd -f@open.txt", "unknowncmd x@open.txt",
         ):
             with self.subTest(command=command):
@@ -281,7 +281,7 @@ class FilesystemOperandTest(GuardCase):
             "rg -e. open.txt", "rg -nex open.txt", "rg -nfopen.txt GUIDE.md",
             "rg -e kb/names.csv open.txt", "rg open.txt -e kb/names.csv",
             "rg -g '*.py' -e 'kb/*' open.txt", "rg --files open.txt",
-            "rg --ignore-file=open.txt -e x GUIDE.md", "git grep -e kb/names.csv open.txt",
+            "rg --ignore-file=open.txt -e x GUIDE.md", "git grep -e kb/names.csv -- open.txt",
         ):
             with self.subTest(command=command):
                 self.assertIsNone(self.decision(command))
@@ -338,6 +338,90 @@ class FilesystemOperandTest(GuardCase):
         ):
             with self.subTest(command=command):
                 self.assertIsNotNone(self.decision(command))
+
+    def test_recursive_grep_checks_the_whole_declared_search_scope(self):
+        (self.root / "ordinary").mkdir()
+        (self.root / "ordinary/file.txt").write_text("synthetic\n", encoding="utf-8")
+        self.alias("scope-link", ".")
+        for option in ("-r", "-R", "--recursive", "-d recurse", "--directories=recurse"):
+            for scope in (".", "defs", "scope-link", "'defs/*'", "../" + self.root.name):
+                command = f"grep {option} foo {scope}"
+                with self.subTest(command=command):
+                    reason = self.decision(command)
+                    self.assertIsNotNone(reason)
+                    self.assertRegex(reason, "kb|rg")
+            with self.subTest(option=option):
+                self.assertIsNone(self.decision(f"grep {option} foo ordinary"))
+        for command in ("grep -rn foo .", "egrep -r foo defs", "fgrep -R foo .",
+                        "grep -drecurse foo .", "grep -e foo -fopen.txt -r ."):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        for command in ("grep -rl foo tools", "grep foo open.txt", "grep -d skip foo .",
+                        "rg foo .", "rg -l foo defs"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+        self.guard.projections.append({"path": "tools/generated.csv", "read": "guarded"})
+        for command in ("grep -rl foo tools", "git grep foo -- tools"):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        for command in ("grep -rl foo tools/kb", "git grep foo -- tools/kb"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+
+    def test_git_grep_has_its_own_pattern_revision_and_pathspec_grammar(self):
+        self.alias("pattern-file", "kb/names.csv")
+        for command in (
+            "git grep foo", "git grep --cached foo", "git grep --untracked foo",
+            "git grep foo -- .", "git grep foo -- defs", "git grep foo HEAD",
+            "git grep foo HEAD -- defs", "git -C defs grep foo", "git grep foo -- 'defs/*'",
+            "git grep -W -e foo --and -e bar -- .", "git grep -fpattern-file -- tools",
+            "git grep -nfkb/names.csv -- tools", "git grep foo -- ':(top)kb'",
+            "git grep --textconv foo -- tools", "git grep -Ooutside-pager foo -- tools",
+            "git grep --recurse-submodules foo -- tools", "git grep -e", "git grep -f",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        for command in (
+            "git grep foo -- tools", "git grep foo HEAD -- tools",
+            "git grep --cached foo -- tools", "git grep --untracked foo -- tools",
+            "git grep -W foo -- tools", "git grep -e foo --and -e bar -- tools",
+            "git grep -e foo --or --not -e bar -- tools",
+            "git grep '(' -e foo --and -e bar ')' -- tools",
+            "git grep -nefoo -fopen.txt HEAD~1 -- tools", "git grep --no-index foo -- tools",
+            "git grep --color=auto -e 'kb/names.csv' -- open.txt",
+            "git grep foo -- GUIDE.md", "git grep foo -- 'tools/*.py'", "git -C tools grep foo",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
+
+    def test_make_correspondence_exports_keep_the_native_recipe_input_contract(self):
+        exports = "CORRESPONDENCE_SOURCE_EXPORT=l0/7mfk CORRESPONDENCE_TARGET_EXPORT=l0/jk78c"
+        for target in ("rom-correspondence", "census-homology"):
+            for args in (exports, exports + " CORRESPONDENCE_OUTPUT=tmp/correspondence.csv"):
+                with self.subTest(target=target, args=args):
+                    self.assertIsNone(self.decision(f"make {target} {args}"))
+            for suffix in (
+                " CORRESPONDENCE_OUTPUT=kb/out.csv", " CORRESPONDENCE_OUTPUT=GUIDE.md",
+                " PYTHON='cat kb/names.csv;'", " CORRESPONDENCE_ARGS='--output=kb/out.csv'",
+                " -fopen.txt", " --file=kb/names.csv",
+            ):
+                with self.subTest(target=target, suffix=suffix):
+                    self.assertIsNotNone(self.decision(f"make {target} {exports}{suffix}"))
+        for command in (
+            "make check CORRESPONDENCE_SOURCE_EXPORT=l0/7mfk",
+            "make rom-correspondence check CORRESPONDENCE_SOURCE_EXPORT=l0/7mfk",
+            "cd tools; make rom-correspondence CORRESPONDENCE_SOURCE_EXPORT=../l0/7mfk",
+            "make census-homology CORRESPONDENCE_SOURCE_EXPORT='l0/7mfk; cat open.txt'",
+            "make census-homology CORRESPONDENCE_SOURCE_EXPORT='$(shell cat kb/names.csv)'",
+            "make -C . census-homology CORRESPONDENCE_SOURCE_EXPORT=l0/7mfk",
+            "make check PYTHON='cat kb/names.csv;'",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(self.decision(command))
+        for command in ("make check", "make test", "make test-changed", "make test-full",
+                        "make verify", "make verify-firmware", "make preflash INPUT=tmp/image.bin ROM=JK08A"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.decision(command))
 
     def test_trusted_command_names_keep_executable_path_checks(self):
         for command in (

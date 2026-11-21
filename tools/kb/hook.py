@@ -746,15 +746,22 @@ class Guard:
                         return reason
                 continue
             try:
-                mode, values = file_operands(clean, local)
+                if program == "make":
+                    clean = make_operands(clean, cwd, self.root)
+                recursive = []
+                mode, values = file_operands(clean, local, recursive)
             except ValueError as error:
-                return f"cannot inspect search operands: {error}; use literal supported arguments."
+                return f"cannot inspect command operands: {error}; use literal supported arguments."
             values = [shell_value(value, variables) for value in values]
             if not values and program in {"ls", "find", *SEARCHERS}:
                 values = [str(cwd)]
             reason = self.shell_paths(values, mode, cwd)
             if reason:
                 return reason
+            if recursive and recursive[0]:
+                reason = self.search_scopes(values, cwd)
+                if reason:
+                    return reason
         return None
 
     def substitutions(self, text, cwd):
@@ -831,6 +838,40 @@ class Guard:
                 return reason
         return self.read(path)
 
+    def search_scopes(self, values, cwd):
+        """Refuse non-ignore-aware search above a protected tree or projection.
+
+        Compare declared path boundaries without traversing or reading their
+        contents. A glob has at least the scope of its fixed directory prefix.
+        """
+        protected = [tree.split("/") for tree in self.trees]
+        protected += [pattern.split("/") for entry in self.projections
+                      if entry.get("read") == "guarded" and "#" not in entry["path"]
+                      for pattern in expand(entry["path"])]
+        for value in values:
+            if value.startswith(":"):
+                return "cannot inspect Git pathspec magic; use rg or `uv run kb find <words>`."
+            for option in expand(value):
+                path = os.path.expanduser(option)
+                first = next((index for index, char in enumerate(path) if char in "*?["), None)
+                if first is not None:
+                    prefix = path[:first]
+                    path = prefix if prefix.endswith("/") else str(Path(prefix).parent)
+                scope = (cwd / path).resolve()
+                if self.root.is_relative_to(scope):
+                    relative = []
+                elif scope.is_relative_to(self.root):
+                    relative = list(scope.relative_to(self.root).parts)
+                else:
+                    continue
+                for boundary in protected:
+                    self.overdue()
+                    if (len(relative) <= len(boundary) and all(fnmatch.fnmatchcase(part, pattern)
+                            for part, pattern in zip(relative, boundary))):
+                        return ("the recursive search scope contains protected knowledge; "
+                                "use rg for ordinary sources or `uv run kb find <words>`.")
+        return None
+
     def git_operation(self, words, cwd, environment=None):
         index = 0
         while index < len(words) and words[index].startswith("-"):
@@ -859,10 +900,11 @@ class Guard:
             return self.shell_paths([word for word in args if not word.startswith("-")], "edit", cwd)
         if command == "grep":
             try:
-                paths = operands(["grep", *args], environment)
+                files, scopes = git_grep_operands(args)
             except ValueError as error:
                 return f"cannot inspect git grep operands: {error}; use literal supported arguments."
-            return self.shell_paths(paths or [str(cwd)], "read", cwd)
+            return (self.shell_paths(files + scopes, "read", cwd)
+                    or self.search_scopes(scopes, cwd))
         if command == "diff" and "--no-index" in args:
             return self.shell_paths([word for word in args if not word.startswith("-")], "read", cwd)
         if self.git_passes(words):
@@ -1604,10 +1646,10 @@ def diagnostic_files(words):
                                  files=root_files, positional=positional))
 
 
-def file_operands(words, environment=None):
+def file_operands(words, environment=None, recursive=None):
     program = os.path.basename(words[0])
     if program in SEARCHERS:
-        return "read", operands(words, environment)
+        return "read", operands(words, environment, recursive)
     # Unknown utilities have no data or option exemptions: BSD utilities may
     # treat any dash-prefixed word as a file after their option boundary.
     return "unknown", [part for word in words
@@ -1821,7 +1863,7 @@ def search_profile(program):
                 optional=optional, attached_only=set(optional), options_first=program != "rg")
 
 
-def operands(words, environment=None):
+def operands(words, environment=None, recursive=None):
     """Read paths, preserving explicit patterns and their file operands."""
     unwrapped = _unwrap(words)
     if not unwrapped or os.path.basename(unwrapped[0]) not in SEARCHERS:
@@ -1843,10 +1885,103 @@ def operands(words, environment=None):
     seen, positionals = [], []
     paths = diagnostic_options(args, positional="data", positionals=positionals,
                                recorded=seen, literal_data=True, **profile)
+    if recursive is not None:
+        recursive.append(program != "rg" and any(
+            option in {"-r", "-R", "--recursive"} or
+            option in {"-d", "--directories"} and value == "recurse" for option, value in seen))
     pattern = any(option in {"-e", "--regexp", "-f", "--file", "--files"} for option, _ in seen)
     inputs = positionals if pattern else positionals[1:]
     # Pattern/configuration files do not replace rg's default cwd input.
     return paths + (inputs or ["."])
+
+
+def git_grep_operands(args):
+    """Pattern files and search scopes of the installed git-grep(1) subset.
+
+    Options and explicit expressions precede revisions. Only -- introduces
+    pathspecs; earlier operands may be revisions and cannot narrow the scope.
+    """
+    flags = {*("-" + char for char in "aIiwvhHEGPFnLlzocqprW"),
+             "--text", "--ignore-case", "--word-regexp", "--invert-match", "--full-name",
+             "--extended-regexp", "--basic-regexp", "--perl-regexp", "--fixed-strings",
+             "--line-number", "--column", "--files-with-matches", "--files-without-match",
+             "--null", "--only-matching", "--count", "--all-match", "--quiet", "--break",
+             "--heading", "--show-function", "--function-context", "--cached", "--untracked",
+             "--no-index", "--exclude-standard", "--no-exclude-standard", "--recursive",
+             "--no-recursive", "--no-textconv", "--no-color", "--and", "--or", "--not"}
+    data = {"-e", "-A", "-B", "-C", "-m", "--after-context", "--before-context", "--context",
+            "--max-count", "--max-depth", "--threads"}
+    files = {"-f"}
+    optional = {"--color": "auto|always|never"}
+    if any(any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard"))
+           for word in args):
+        raise ValueError("git grep requires literal arguments; quote patterns and pathspecs")
+    prefix, index = [], 0
+    while index < len(args):
+        word = args[index]
+        if word in {"(", ")"}:
+            index += 1
+            continue
+        if word == "--" or not word.startswith("-") or word == "-":
+            break
+        prefix.append(word)
+        index += 1
+        if word.startswith("--"):
+            option, separator, _ = word.partition("=")
+            needs_value = option in data | files and not separator
+        else:
+            needs_value = False
+            for offset, char in enumerate(word[1:], 2):
+                if "-" + char in data | files:
+                    needs_value = offset == len(word)
+                    break
+        if needs_value:
+            if index == len(args):
+                raise ValueError("missing git grep option value")
+            prefix.append(args[index])
+            index += 1
+    seen = []
+    paths = diagnostic_options(prefix, flags=flags, data=data, files=files, optional=optional,
+                               attached_only=set(optional), recorded=seen, literal_data=True)
+    explicit = any(option in {"-e", "-f"} for option, _ in seen)
+    rest = args[index:]
+    if not explicit:
+        if not rest or rest[0] == "--":
+            raise ValueError("git grep requires a pattern")
+        rest = rest[1:]
+    marker = rest.index("--") if "--" in rest else len(rest)
+    revisions = rest[:marker]
+    if any(not re.fullmatch(r"[A-Za-z0-9_./@~^{}+-]+", value) or value.startswith("-")
+           for value in revisions):
+        raise ValueError("unsupported revision/expression; use explicit -e patterns and -- pathspecs")
+    scopes = rest[marker + 1:] if marker < len(rest) else []
+    return paths, scopes or ["."]
+
+
+def make_operands(words, cwd, root):
+    """Repository correspondence exports keep their native runner input role.
+
+    Other Make arguments retain conservative checks. Export values are single
+    literal argv assignments, never recipe text or Make expressions.
+    """
+    args = words[1:]
+    if any(word.startswith("-") for word in args):
+        raise ValueError("Make options and alternate makefiles are unsupported")
+    targets = [word for word in args if not _assignment(word)]
+    native = (cwd.resolve() == root and targets and
+              all(word in {"rom-correspondence", "census-homology"} for word in targets))
+    kept = [words[0]]
+    for word in args:
+        key, separator, value = word.partition("=")
+        if native and separator and key in {"CORRESPONDENCE_SOURCE_EXPORT", "CORRESPONDENCE_TARGET_EXPORT"}:
+            if (any(getattr(word, name, False) for name in ("parameter", "expansion", "brace", "wildcard"))
+                    or not re.fullmatch(r"[A-Za-z0-9_./-]+", value)):
+                raise ValueError("correspondence exports require literal directory paths")
+            # The trusted recipe consumes these directories as input. No
+            # option, output variable or recipe override receives this role.
+            continue
+        kept.append(word)
+    return kept
 
 
 def commands(command):
