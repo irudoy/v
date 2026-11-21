@@ -23,7 +23,7 @@ def compiler_inputs(tmp_path, monkeypatch, isolated_compiler_cache):
     compile.cached.cache_clear()
 
 
-def test_two_mcp_checks_observe_an_edit_in_the_same_process(tmp_path, monkeypatch, compiler_inputs):
+def test_two_checks_observe_an_edit_in_the_same_process(tmp_path, monkeypatch, compiler_inputs):
     builds = []
     def build(root):
         value = compiler_inputs.read_text()
@@ -36,11 +36,11 @@ def test_two_mcp_checks_observe_an_edit_in_the_same_process(tmp_path, monkeypatc
     monkeypatch.setattr(cli.passes, 'common', lambda root: set())
     original = cli.command_check
     monkeypatch.setattr(cli, 'command_check', lambda args: original(args, tmp_path))
-    assert mcp.call('check', {'only': ['probe']})[0] == 0
-    assert mcp.call('check', {'only': ['probe']})[0] == 0
+    assert mcp.run('check', {'only': ['probe']})[0] == 0
+    assert mcp.run('check', {'only': ['probe']})[0] == 0
     assert builds == ['first']
     compiler_inputs.write_text('second, changed')
-    code, text = mcp.call('check', {'only': ['probe']})
+    code, text = mcp.run('check', {'only': ['probe']})
     assert code == 1 and 'edited source' in text
     assert builds == ['first', 'second, changed']
 

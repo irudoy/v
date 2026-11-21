@@ -1848,7 +1848,10 @@ so the parent reviews one diff.
 
 `kb mcp` exposes one tool `kb_<command>` per read command and `kb_apply` for
 writes, with the same arguments, budgets, and exit semantics as errors;
-`kb_apply` takes the path of a batch and `dry_run`. The transport is
+`kb_apply` takes the path of a batch and `dry_run`. Each call runs in a fresh
+`kb` process, so that its answer follows the current `kb` source and inputs of
+the working tree as the command line does; the tool list describes the
+commands of the source that the server started with. The transport is
 newline-delimited JSON-RPC on standard input and output. The local `.mcp.json`
 and tracked `.agents/mcp_config.json` register it; `tools/kb/README.md` gives
 the entry.

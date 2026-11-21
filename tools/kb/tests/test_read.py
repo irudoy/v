@@ -930,7 +930,7 @@ class ShowTest(unittest.TestCase):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(cli.main(["show", "demo/ram", "--no-sync"]), 0)
-            code, text = mcp.call("show", {"ref": "demo/ram", "no_sync": True})
+            code, text = mcp.run("show", {"ref": "demo/ram", "no_sync": True})
         self.assertEqual((code, text), (0, out.getvalue()))
         self.assertIn("         note: The third load lies at offset 0x21c.\n", text)
 

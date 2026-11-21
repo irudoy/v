@@ -398,7 +398,7 @@ note = "A controlled replacement condition."
     assert apply.call_args.args[0][0] == {**OP, 'selector': {}, 'unset': []}
     assert apply.call_args.kwargs['dry_run'] is True
     with mock.patch.object(write, 'apply', return_value=(stub, {})) as apply:
-        code, _ = mcp.call('apply', {'batch': str(batch), 'dry_run': True})
+        code, _ = mcp.run('apply', {'batch': str(batch), 'dry_run': True})
     assert code == 0
     assert apply.call_args.args[0] == [OP]
     assert apply.call_args.kwargs['dry_run'] is True

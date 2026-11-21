@@ -3,11 +3,15 @@ on standard input and output (tools/kb/SPEC.md, section 12.6).
 
 Each read command is one tool `kb_<command>`, and `kb_apply` applies a batch of
 write operations; the input schema of a tool follows the arguments of its
-command. A call runs the command as `kb <command>` runs it,
-with the same budgets, and returns its standard output; a nonzero exit code
-returns an error result that states the code and the error. The transport is
-newline-delimited JSON-RPC 2.0. Child processes write their output to the
-standard error, so that only protocol messages reach the standard output.
+command. A call runs the command in a fresh `kb` process, as `kb <command>`
+runs it, with the same budgets, so that its answer follows the current `kb`
+source and inputs of the working tree rather than the code and caches of the
+server process. It returns the standard output of the command; a nonzero exit
+code returns an error result that states the code and the error. The tool list
+describes the commands of the source that the server started with. The
+transport is newline-delimited JSON-RPC 2.0. Everything else that the server
+process writes reaches the standard error, so that only protocol messages
+reach the standard output.
 """
 
 import argparse
@@ -15,6 +19,7 @@ from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 import os
+import subprocess
 import sys
 
 from kb import cli
@@ -133,8 +138,8 @@ def argv(name, arguments, parser=None):
     return line + options
 
 
-def call(name, arguments):
-    """(exit code, text) of one command run in process."""
+def run(name, arguments):
+    """(exit code, text) of one tool call run in this process."""
     out, err = io.StringIO(), io.StringIO()
     with redirect_stdout(out), redirect_stderr(err):
         try:
@@ -150,6 +155,18 @@ def call(name, arguments):
     if code == 0:
         return 0, out.getvalue()
     return code, f"exit {code}\n{err.getvalue()}{out.getvalue()}"
+
+
+def call(name, arguments):
+    """(exit code, text) of one tool call run in a fresh process, which loads
+    the current `kb` source. When that process ends without an answer, its
+    standard error follows the exit code."""
+    result = subprocess.run([sys.executable, "-P", "-m", "kb.mcp", name, json.dumps(arguments)],
+                            stdin=subprocess.DEVNULL, capture_output=True)
+    code, text = result.returncode, result.stdout.decode("utf-8", "replace")
+    if code != 0 and not text.startswith(f"exit {code}\n"):
+        text = f"exit {code}\n{result.stderr.decode('utf-8', 'replace')}{text}"
+    return code, text
 
 
 def _error(ident, code, message):
@@ -243,3 +260,22 @@ def serve_stdio():
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     serve(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8"), sink)
     return 0
+
+
+def main(args):
+    """Run the tool call `<name> <arguments as JSON>` of `call` and write its
+    text to the standard output; the exit code is that of the command. The
+    output descriptor of the process leads to the standard error meanwhile, so
+    that the text holds only the answer."""
+    name, arguments = args
+    sink = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
+    sys.stdout.flush()
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    code, text = run(name, json.loads(arguments))
+    with sink:
+        sink.write(text.encode("utf-8"))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

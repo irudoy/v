@@ -1,11 +1,18 @@
 import contextlib
 import io
 import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest import mock
 
-from kb import cli, mcp
+from kb import cli, mcp, repo
 from kb.answer import Answer
+from tools.kb.tests.test_sites import synthetic_root
 
 # Commands that change state or serve, and so are no MCP read tools.
 NOT_READ = {"sync", "instance", "guard", "mcp", "project", "fmt", "new", "set", "bind", "absent",
@@ -58,8 +65,8 @@ class ToolTest(unittest.TestCase):
         answer.data = {"l0": {"literal": {"value_hex": "0001e30c", "matches": []}}}
         with mock.patch.object(cli.reader, "graph_session", return_value=contextlib.nullcontext("graph")) as session, \
                 mock.patch.object(cli.read, "at", return_value=answer) as at:
-            code, text = mcp.call("at", {"ref": "jk78c:0001e30c", "literal": True,
-                                         "json": True, "no_sync": True})
+            code, text = mcp.run("at", {"ref": "jk78c:0001e30c", "literal": True,
+                                        "json": True, "no_sync": True})
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(text), answer.data)
         session.assert_called_once_with(cli.repo.ROOT, True)
@@ -145,7 +152,8 @@ class ProtocolTest(unittest.TestCase):
             {"params": {"name": "kb_at", "arguments": {}}},
         ]
         for wrong in bad + [[]]:
-            with self.subTest(message=wrong), mock.patch.object(cli, "main") as command:
+            with self.subTest(message=wrong), mock.patch.object(cli, "main") as command, \
+                    mock.patch.object(mcp, "call", mcp.run):
                 request = dict(jsonrpc="2.0", id=1, method="tools/call", **wrong) if isinstance(wrong, dict) else wrong
                 source = io.StringIO(json.dumps(request) + '\n' + json.dumps(dict(jsonrpc="2.0", id=2, method="ping")) + '\n')
                 sink = io.StringIO()
@@ -162,12 +170,69 @@ class ProtocolTest(unittest.TestCase):
             attribute = "main" if target is cli else "_version"
             if target is mcp:
                 requests[0] = dict(jsonrpc="2.0", id=1, method="initialize")
-            with mock.patch.object(target, attribute, side_effect=RuntimeError("probe failure")):
+            with mock.patch.object(target, attribute, side_effect=RuntimeError("probe failure")), \
+                    mock.patch.object(mcp, "call", mcp.run):
                 sink = io.StringIO()
                 mcp.serve(io.StringIO(''.join(json.dumps(item) + '\n' for item in requests)), sink)
             failed, ping = map(json.loads, sink.getvalue().splitlines())
             self.assertIn("probe failure", json.dumps(failed))
             self.assertEqual(ping["result"], {})
+
+
+class FreshProcessTest(unittest.TestCase):
+    """A server whose loaded code and caches differ from its working tree:
+    the synthetic root of the `sites` check with a copy of `tools/kb`, read
+    through `PYTHONPATH` by every new process."""
+
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = synthetic_root(scratch.name)
+        shutil.copytree(Path(mcp.__file__).resolve().parents[2], self.root / "tools/kb",
+                        dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__", "tests", "config.toml"))
+        config = self.root / repo.CONFIG
+        config.write_text(config.read_text() + "[lock]\ntimeout = 5\n")
+        environment = mock.patch.dict(os.environ, {"PYTHONPATH": str(self.root / "tools/kb/src")})
+        environment.start()
+        self.addCleanup(environment.stop)
+
+    def cli(self, *line):
+        """(exit code, text) of `kb <line>` as an MCP result states it."""
+        result = subprocess.run([str(Path(sys.executable).with_name("kb")), *line],
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if result.returncode == 0:
+            return 0, result.stdout
+        return result.returncode, f"exit {result.returncode}\n{result.stderr}{result.stdout}"
+
+    def test_answers_follow_l0_and_source_changes_as_the_cli_does(self):
+        line, arguments = ("check", "--only", "sites"), {"only": ["sites"]}
+        with mock.patch.object(mcp, "run", side_effect=AssertionError("loaded code")):
+            first = mcp.call("check", arguments)
+            self.assertEqual(first, self.cli(*line))
+            self.assertEqual(first[0], 1)
+            self.assertIn("site:00000022 lies in the body of 00000020", first[1])
+            tokens = self.root / repo.L0 / "t1/function_tokens.csv"
+            tokens.write_text(tokens.read_text().replace("00000020,00000022,", "0000001a,00000022,"))
+            second = mcp.call("check", arguments)
+            self.assertEqual(second, self.cli(*line))
+            self.assertNotIn("lies in the body of 00000020", second[1])
+            self.assertIn("site:00000022 lies in the body of 0000001a", second[1])
+            source = self.root / "tools/kb/src/kb/cli.py"
+            source.write_text(source.read_text()
+                              + "\nCHECKS['sites'] = lambda root: ['edited source']\n")
+            third = mcp.call("check", arguments)
+            self.assertEqual(third, self.cli(*line))
+            self.assertIn("edited source", third[1])
+
+    def test_a_process_without_an_answer_returns_its_standard_error(self):
+        ended = subprocess.CompletedProcess([], 1, b"", b"Traceback: probe\n")
+        with mock.patch.object(mcp.subprocess, "run", return_value=ended) as spawn:
+            self.assertEqual(mcp.call("brief", {"no_sync": True}), (1, "exit 1\nTraceback: probe\n"))
+        command = spawn.call_args.args[0]
+        self.assertEqual(command[:4], [sys.executable, "-P", "-m", "kb.mcp"])
+        self.assertEqual(command[4:], ["brief", '{"no_sync": true}'])
+        self.assertIs(spawn.call_args.kwargs["stdin"], subprocess.DEVNULL)
 
 
 if __name__ == "__main__":
