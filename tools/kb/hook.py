@@ -748,18 +748,17 @@ class Guard:
             try:
                 if program == "make":
                     clean = make_operands(clean, cwd, self.root)
-                recursive = []
-                mode, values = file_operands(clean, local, recursive)
+                mode, values, search_scopes = file_operands(clean, local)
             except ValueError as error:
                 return f"cannot inspect command operands: {error}; use literal supported arguments."
             values = [shell_value(value, variables) for value in values]
-            if not values and program in {"ls", "find", *SEARCHERS}:
+            if not values and not search_scopes and program in {"ls", "find", *SEARCHERS}:
                 values = [str(cwd)]
             reason = self.shell_paths(values, mode, cwd)
             if reason:
                 return reason
-            if recursive and recursive[0]:
-                reason = self.search_scopes(values, cwd)
+            if search_scopes:
+                reason = self.search_scopes([shell_value(value, variables) for value in search_scopes], cwd)
                 if reason:
                     return reason
         return None
@@ -832,6 +831,8 @@ class Guard:
         if self.checked > PATH_BUDGET:
             raise Overrun(f"the call names more than {PATH_BUDGET} paths; "
                           "use explicit file operands.")
+        if mode == "search":
+            return self.search("Grep", {"path": path})
         if mode in {"edit", "unknown"}:
             reason = self.edit({"file_path": path, "content": ""})
             if reason:
@@ -839,11 +840,14 @@ class Guard:
         return self.read(path)
 
     def search_scopes(self, values, cwd):
-        """Refuse non-ignore-aware search above a protected tree or projection.
+        """Refuse non-ignore-aware search in or above protected paths.
 
-        Compare declared path boundaries without traversing or reading their
-        contents. A glob has at least the scope of its fixed directory prefix.
+        Check explicit operands, then compare declared path boundaries. A glob
+        has at least the scope of its fixed directory prefix.
         """
+        reason = self.shell_paths(values, "search", cwd)
+        if reason:
+            return reason
         protected = [tree.split("/") for tree in self.trees]
         protected += [pattern.split("/") for entry in self.projections
                       if entry.get("read") == "guarded" and "#" not in entry["path"]
@@ -903,7 +907,7 @@ class Guard:
                 files, scopes = git_grep_operands(args)
             except ValueError as error:
                 return f"cannot inspect git grep operands: {error}; use literal supported arguments."
-            return (self.shell_paths(files + scopes, "read", cwd)
+            return (self.shell_paths(files, "read", cwd)
                     or self.search_scopes(scopes, cwd))
         if command == "diff" and "--no-index" in args:
             return self.shell_paths([word for word in args if not word.startswith("-")], "read", cwd)
@@ -1646,14 +1650,15 @@ def diagnostic_files(words):
                                  files=root_files, positional=positional))
 
 
-def file_operands(words, environment=None, recursive=None):
+def file_operands(words, environment=None):
     program = os.path.basename(words[0])
     if program in SEARCHERS:
-        return "read", operands(words, environment, recursive)
+        files, scopes = search_operands(words, environment)
+        return "read", files, scopes
     # Unknown utilities have no data or option exemptions: BSD utilities may
     # treat any dash-prefixed word as a file after their option boundary.
     return "unknown", [part for word in words
-                       for part in candidates(shell_value(word, environment or {}))]
+                       for part in candidates(shell_value(word, environment or {}))], []
 
 
 def link_targets(args, cwd):
@@ -1863,36 +1868,32 @@ def search_profile(program):
                 optional=optional, attached_only=set(optional), options_first=program != "rg")
 
 
-def operands(words, environment=None, recursive=None):
-    """Read paths, preserving explicit patterns and their file operands."""
-    unwrapped = _unwrap(words)
-    if not unwrapped or os.path.basename(unwrapped[0]) not in SEARCHERS:
-        return words
-    program = os.path.basename(unwrapped[0])
+def search_operands(words, environment=None):
+    """Read paths and recursive search scopes, preserving explicit patterns."""
+    program = os.path.basename(words[0])
     profile = search_profile(program)
     if profile is None:
         # No documented pattern exemption for other search dialects.
-        return [part for word in unwrapped[1:] for part in candidates(word)]
+        return [part for word in words[1:] for part in candidates(word)], []
     environment = os.environ if environment is None else environment
     control = "RIPGREP_CONFIG_PATH" if program == "rg" else "GREP_OPTIONS"
     if environment.get(control):
         raise ValueError(f"search configuration via {control}")
     args = []
-    for word in unwrapped[1:]:
+    for word in words[1:]:
         if any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
             raise ValueError("search arguments require literal words; quote patterns")
         args.append(word)
     seen, positionals = [], []
     paths = diagnostic_options(args, positional="data", positionals=positionals,
                                recorded=seen, literal_data=True, **profile)
-    if recursive is not None:
-        recursive.append(program != "rg" and any(
-            option in {"-r", "-R", "--recursive"} or
-            option in {"-d", "--directories"} and value == "recurse" for option, value in seen))
+    recursive = program != "rg" and any(
+        option in {"-r", "-R", "--recursive"} or
+        option in {"-d", "--directories"} and value == "recurse" for option, value in seen)
     pattern = any(option in {"-e", "--regexp", "-f", "--file", "--files"} for option, _ in seen)
-    inputs = positionals if pattern else positionals[1:]
-    # Pattern/configuration files do not replace rg's default cwd input.
-    return paths + (inputs or ["."])
+    # An empty search scope defaults to cwd even with pattern files.
+    inputs = (positionals if pattern else positionals[1:]) or ["."]
+    return (paths, inputs) if recursive else (paths + inputs, [])
 
 
 def git_grep_operands(args):
@@ -1974,6 +1975,8 @@ def make_operands(words, cwd, root):
     for word in args:
         key, separator, value = word.partition("=")
         if native and separator and key in {"CORRESPONDENCE_SOURCE_EXPORT", "CORRESPONDENCE_TARGET_EXPORT"}:
+            if value.startswith("-"):
+                raise ValueError(f"{key} must not start with '-' (prefix the directory with './')")
             if (any(getattr(word, name, False) for name in ("parameter", "expansion", "brace", "wildcard"))
                     or not re.fullmatch(r"[A-Za-z0-9_./-]+", value)):
                 raise ValueError("correspondence exports require literal directory paths")

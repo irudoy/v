@@ -344,12 +344,11 @@ class FilesystemOperandTest(GuardCase):
         (self.root / "ordinary/file.txt").write_text("synthetic\n", encoding="utf-8")
         self.alias("scope-link", ".")
         for option in ("-r", "-R", "--recursive", "-d recurse", "--directories=recurse"):
-            for scope in (".", "defs", "scope-link", "'defs/*'", "../" + self.root.name):
+            for scope in ("kb", "kb/", "l0", "l0/", "l0/7mfk", ".", "defs",
+                          "scope-link", "'defs/*'", "../" + self.root.name):
                 command = f"grep {option} foo {scope}"
                 with self.subTest(command=command):
-                    reason = self.decision(command)
-                    self.assertIsNotNone(reason)
-                    self.assertRegex(reason, "kb|rg")
+                    self.assertIn("uv run kb find", self.decision(command) or "")
             with self.subTest(option=option):
                 self.assertIsNone(self.decision(f"grep {option} foo ordinary"))
         for command in ("grep -rn foo .", "egrep -r foo defs", "fgrep -R foo .",
@@ -372,7 +371,7 @@ class FilesystemOperandTest(GuardCase):
         self.alias("pattern-file", "kb/names.csv")
         for command in (
             "git grep foo", "git grep --cached foo", "git grep --untracked foo",
-            "git grep foo -- .", "git grep foo -- defs", "git grep foo HEAD",
+            "git grep foo HEAD",
             "git grep foo HEAD -- defs", "git -C defs grep foo", "git grep foo -- 'defs/*'",
             "git grep -W -e foo --and -e bar -- .", "git grep -fpattern-file -- tools",
             "git grep -nfkb/names.csv -- tools", "git grep foo -- ':(top)kb'",
@@ -393,6 +392,16 @@ class FilesystemOperandTest(GuardCase):
         ):
             with self.subTest(command=command):
                 self.assertIsNone(self.decision(command))
+
+    def test_git_grep_protected_scopes_name_the_search_command(self):
+        for scope in ("kb", "kb/", "l0", "l0/", "l0/7mfk", ".", "defs"):
+            with self.subTest(scope=scope):
+                self.assertIn("uv run kb find", self.decision(f"git grep foo -- {scope}") or "")
+
+    def test_grep_pattern_files_keep_their_read_denial(self):
+        for command in ("grep -r -f l0/7mfk/funcs.csv tools", "git grep -f l0/7mfk/funcs.csv -- tools"):
+            with self.subTest(command=command):
+                self.assertIn("uv run kb at 7mfk:<address>", self.decision(command) or "")
 
     def test_make_correspondence_exports_keep_the_native_recipe_input_contract(self):
         exports = "CORRESPONDENCE_SOURCE_EXPORT=l0/7mfk CORRESPONDENCE_TARGET_EXPORT=l0/jk78c"
@@ -422,6 +431,17 @@ class FilesystemOperandTest(GuardCase):
                         "make verify", "make verify-firmware", "make preflash INPUT=tmp/image.bin ROM=JK08A"):
             with self.subTest(command=command):
                 self.assertIsNone(self.decision(command))
+
+    def test_make_correspondence_exports_refuse_option_shaped_values(self):
+        for target in ("rom-correspondence", "census-homology"):
+            for key in ("CORRESPONDENCE_SOURCE_EXPORT", "CORRESPONDENCE_TARGET_EXPORT"):
+                for value in ("-", "-export", "--output=out.csv"):
+                    command = f"make {target} {key}={value}"
+                    with self.subTest(command=command):
+                        self.assertIn("must not start with '-'", self.decision(command) or "")
+                command = f"make {target} {key}=./-export"
+                with self.subTest(command=command):
+                    self.assertIsNone(self.decision(command))
 
     def test_trusted_command_names_keep_executable_path_checks(self):
         for command in (

@@ -2051,18 +2051,20 @@ security boundary: the gates validate every file whatever wrote it.
   conservative file checks. At the repository root, literal
   `CORRESPONDENCE_SOURCE_EXPORT` and `CORRESPONDENCE_TARGET_EXPORT` argv
   assignments of `rom-correspondence` and `census-homology` keep their native
-  runner input-directory role, including L0 exports. No other target, output
-  variable, recipe override or dynamic Make expression receives this role.
-- Recursive grep checks its complete scope for protected descendants, including
-  guarded projections. This covers `-r`, `-R`, `--recursive`, `-d recurse`
-  and `--directories=recurse`. Ordinary directory scopes stay available;
-  ancestor scopes receive a refusal naming rg and KB. Git grep has its own
-  closed option/pattern grammar, including `--cached`, `--untracked`, `-W`
-  and boolean operators. Its pattern files receive read checks; revisions
-  precede `--`, and explicit pathspecs follow it. Without pathspecs its scope
-  is cwd. Every Git grep scope receives the protected-descendant check, since
-  it does not obey `.ignore`. Potential revisions before `--` do not narrow
-  that scope. Complex pathspec magic and indirect command forms are refused.
+  runner input-directory role, including L0 exports. A value starting with `-`
+  is refused. Use `./` before a dash-prefixed directory name. No other target,
+  output variable, recipe override or dynamic Make expression receives this role.
+- Recursive grep checks its complete scope for protected trees and guarded
+  projections. This covers `-r`, `-R`, `--recursive`, `-d recurse` and
+  `--directories=recurse`. Ordinary directory scopes stay available. Scopes in
+  or above protected paths receive a refusal naming `uv run kb find`.
+  Git grep has its own closed option/pattern grammar, including `--cached`,
+  `--untracked`, `-W` and boolean operators. Its pattern files receive read
+  checks. Revisions precede `--`, and explicit pathspecs follow it. Without
+  pathspecs its scope is cwd. Every Git grep scope receives the same protected
+  scope checks, since it does not obey `.ignore`. Potential revisions before
+  `--` do not narrow that scope. Complex pathspec magic and indirect command
+  forms are refused.
 - Shell inspection preserves quoted data, actual operators and here-document
   bodies. It checks redirections and active command substitutions before
   trusted runners. Absolute glob operands retain their root and symbolic links

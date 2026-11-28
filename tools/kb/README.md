@@ -369,19 +369,20 @@ link-following options are refused. Nonempty `GREP_OPTIONS` and
 Other search dialects have conservative path checks without a pattern exemption.
 
 Recursive grep (`-r`, `-R`, `--recursive`, `-d recurse` and
-`--directories=recurse`) checks whether its scope contains a protected tree or
-guarded projection. These searches do not consume `.ignore`; an ancestor scope
-receives a refusal naming rg and KB. Recursion inside an ordinary directory
-remains available. Scope checks use declared paths and fixed glob prefixes,
-without reading the protected files. A directory containing any guarded
-projection requires a narrower scope even if its other files are ordinary code.
+`--directories=recurse`) checks its scope for protected trees and guarded
+projections. These searches do not consume `.ignore`. A scope in or above a
+protected path receives a refusal naming `uv run kb find`. Recursion inside
+an ordinary directory remains available. Scope checks use declared paths and
+fixed glob prefixes without reading the protected files. A directory containing
+any guarded projection requires a narrower scope even if its other files are
+ordinary code.
 
 `git grep` has a separate closed subset from the installed `man 1 git-grep`.
 It accepts its cached/untracked modes, display and context flags, `-e`/`-f`
 patterns and boolean operators. Pattern files receive read checks. Revisions
 precede `--`; pathspecs follow it, as in `git grep pattern HEAD -- tools/kb`.
 Without explicit pathspecs, its search scope is cwd. All Git grep scopes receive
-the same protected-descendant check, including index and revision searches.
+the same protected scope checks, including index and revision searches.
 Potential revisions before `--` cannot narrow that scope. Pathspec magic,
 submodule recursion, text conversion and external pagers are refused.
 
@@ -398,9 +399,11 @@ assignments `CORRESPONDENCE_SOURCE_EXPORT` and `CORRESPONDENCE_TARGET_EXPORT`
 the input-directory role of their trusted runners, including L0 exports.
 Only these two targets and export variables receive that role. Other targets,
 working directories, outputs, additional arguments and recipe overrides retain
-the conservative checks. Export values cannot contain Make expressions, shell
-syntax, whitespace or dynamic expansions. The documented Make entry points keep
-their runner input access without admitting `-f` or recipe injection.
+the conservative checks. Export values must be literal directory paths without
+Make expressions, shell syntax, whitespace or dynamic expansions. A value
+starting with `-` is refused. Use `./` before a dash-prefixed directory name.
+The documented Make entry points keep their runner input access without
+admitting `-f` or recipe injection.
 
 The guard does not interpret external executable implementations, nested
 directory links, repository Git configuration or the full Make language. These
