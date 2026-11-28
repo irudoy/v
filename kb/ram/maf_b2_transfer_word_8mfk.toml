@@ -58,7 +58,7 @@ note = "Transfer curve argument construction and call."
 
 [[link]]
 type = "lookup"
-to = "ivory-gecko/tbl"
+to = "maf_sensor_transfer_bank_2/tbl"
 via = ["dual_bank_maf_coordinator/fn"]
 layouts = ["jk00c", "jk00d"]
 

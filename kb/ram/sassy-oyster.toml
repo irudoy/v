@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "outgoing-cuttlefish/tbl"
+to = "exhaust_cvtc_controller_state_gain/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -128,6 +128,13 @@ key = "reference"
 
 [[link]]
 type = "input"
+to = "exhaust_cvtc_controller_state_gain/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "little-marmot/tbl"
 layouts = ["7mfk"]
 relies = "structure"
@@ -136,13 +143,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "oil_temperature_did_source/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "outgoing-cuttlefish/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

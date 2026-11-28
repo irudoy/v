@@ -95,7 +95,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "000125ca"
-name = "thoughtful-whale"
+former = ["thoughtful-whale/tbl/7mfk-000125ca"]
 
 [[symbol.evidence]]
 kind = "l0-context"

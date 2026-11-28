@@ -128,7 +128,7 @@ validation."""
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "wealthy-woodlouse/tbl/7mfk"
+to = "maf_sensor_transfer_bank_1/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -278,7 +278,7 @@ supports = "scale"
 [[symbol]]
 layout = "1ek7a"
 address = "000160d6"
-name = "loud-hippo"
+former = ["loud-hippo/tbl/1ek7a-000160d6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -290,7 +290,7 @@ definition operand 00015996."""
 [[symbol]]
 layout = "1me3b"
 address = "00015996"
-name = "radical-oryx"
+former = ["radical-oryx/tbl/1me3b-00015996"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -304,7 +304,7 @@ table second after 00015916 through the 64-point implicit leaf 0002abec"""
 [[symbol]]
 layout = "1nd"
 address = "00015b42"
-name = "nippy-porcupine"
+former = ["nippy-porcupine/tbl/1nd-00015b42"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -316,7 +316,7 @@ note = "unique structural pair preserves interpolation-call order"
 [[symbol]]
 layout = "7mfk"
 address = "00014274"
-name = "wealthy-woodlouse"
+former = ["wealthy-woodlouse/tbl/7mfk-00014274"]
 
 [[symbol.evidence]]
 kind = "rom-bytes"
@@ -526,7 +526,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk00c"
 address = "00016656"
-name = "purple-tortoise"
+former = ["purple-tortoise/tbl/jk00c-00016656"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -551,7 +551,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00016676"
-name = "imaginary-nautilus"
+former = ["imaginary-nautilus/tbl/jk00d-00016676"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -576,7 +576,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "0001561c"
-name = "passionate-coot"
+former = ["passionate-coot/tbl/jk78c-0001561c"]
 
 [[symbol.evidence]]
 kind = "literal-pool"

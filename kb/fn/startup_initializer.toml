@@ -55,6 +55,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
 to = "fuel_compensation_main/tbl"
 type = "reader"
 end = "to"
@@ -64,14 +72,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "from_map"
 to = "judicious-avocet/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "nice-coucal/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

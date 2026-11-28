@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "exhaust_cvtc_target/tbl"
+to = "exhaust_cvtc_secondary_target_surface/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "meaty-guillemot/tbl"
+to = "exhaust_cvtc_target/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

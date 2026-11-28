@@ -13,7 +13,7 @@ notes = [0]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "nice-coucal/tbl"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -47,7 +47,7 @@ at = "7mfk:0002cc86"
 
 [[link]]
 type = "input"
-to = "nice-coucal/tbl"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

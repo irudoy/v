@@ -231,7 +231,7 @@ lowers \
 Q0.\",\"sign\":\"negative\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "spectral-corgi/tbl"
+from = "maf_scaling_factor/tbl"
 to = "friendly-poodle/ram"
 effect = "feeds"
 sign = "none"
@@ -251,7 +251,7 @@ combines ffff1956, bank state, MAF Factor 0x8A27, K-Value 0x9284, reference \
 unresolved.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_range_model_byte_builder/fn\"]}"""
 
 [[step]]
-from = "active-caracal/tbl"
+from = "maf_fuel_k_value/tbl"
 to = "friendly-poodle/ram"
 effect = "feeds"
 sign = "none"

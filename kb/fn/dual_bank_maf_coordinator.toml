@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ivory-gecko/tbl"
+to = "maf_sensor_transfer_bank_1/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "wealthy-woodlouse/tbl"
+to = "maf_sensor_transfer_bank_2/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

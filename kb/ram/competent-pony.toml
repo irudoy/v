@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "aspiring-chupacabra/tbl"
+to = "ignition_cam_deviation_response_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "thoughtful-whale/tbl"
+to = "ignition_cam_deviation_response_multiplier/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -103,14 +103,14 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "aspiring-chupacabra/tbl"
+to = "ignition_cam_deviation_response_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "thoughtful-whale/tbl"
+to = "ignition_cam_deviation_response_multiplier/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "wealthy-woodlouse/tbl"
+to = "maf_sensor_transfer_bank_1/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -143,7 +143,7 @@ key = "test_maf_coordinate_word_curve_and_both_publications_match_stock"
 
 [[link]]
 type = "lookup"
-to = "wealthy-woodlouse/tbl"
+to = "maf_sensor_transfer_bank_1/tbl"
 via = [
     "dual_bank_maf_coordinator/fn",
     "implicit_1d_u16_64_lookup/fn",

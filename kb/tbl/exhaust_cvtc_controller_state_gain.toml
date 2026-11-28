@@ -70,7 +70,7 @@ supports = "scale"
 [[symbol]]
 layout = "7mfk"
 address = "0001205a"
-name = "outgoing-cuttlefish"
+former = ["outgoing-cuttlefish/tbl/7mfk-0001205a"]
 
 [[symbol.evidence]]
 kind = "l0-context"

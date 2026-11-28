@@ -444,14 +444,14 @@ test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_s
 
 [[link]]
 type = "lookup"
-to = "active-caracal/tbl"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "almond-orca/tbl"
+to = "bfs_rpm_throttle_fallback_grid/tbl"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -476,7 +476,7 @@ test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_s
 
 [[link]]
 type = "lookup"
-to = "lilac-magpie/tbl"
+to = "bfs_rpm_upper_limit_curve/tbl"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -501,7 +501,7 @@ test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_s
 
 [[link]]
 type = "lookup"
-to = "nice-coucal/tbl"
+to = "maf_fuel_k_value/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

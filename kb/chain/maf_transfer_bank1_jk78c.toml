@@ -57,7 +57,7 @@ effect = "indexes"
 sign = "none"
 
 [[step]]
-from = "wealthy-woodlouse/tbl"
+from = "maf_sensor_transfer_bank_1/tbl"
 to = "dual_bank_maf_coordinator/fn"
 effect = "feeds"
 sign = "none"

@@ -151,14 +151,14 @@ supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "apricot-carp/tbl"
+to = "exhaust_cvtc_standstill_override_rpm_ceiling/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "neon-llama/tbl"
+to = "exhaust_cvtc_standstill_override_rpm_floor/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

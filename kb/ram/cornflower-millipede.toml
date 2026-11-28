@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "meaty-guillemot/tbl"
+to = "exhaust_cvtc_secondary_target_surface/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -102,7 +102,7 @@ role = "writes"
 
 [[link]]
 type = "lookup"
-to = "meaty-guillemot/tbl"
+to = "exhaust_cvtc_secondary_target_surface/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

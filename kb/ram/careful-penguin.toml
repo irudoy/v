@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ivory-gecko/tbl"
+to = "maf_sensor_transfer_bank_2/tbl"
 type = "index"
 end = "to"
 relies = "structure"

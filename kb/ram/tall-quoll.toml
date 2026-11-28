@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "nice-coucal/tbl"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -139,7 +139,7 @@ test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_m
 
 [[link]]
 type = "lookup"
-to = "nice-coucal/tbl"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

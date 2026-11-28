@@ -87,7 +87,7 @@ supports = "identity"
 [[symbol]]
 layout = "1ek7a"
 address = "00009294"
-name = "delectable-crocodile"
+former = ["delectable-crocodile/tbl/1ek7a-00009294"]
 scale_level = "pattern"
 note = """
 The unsigned word participates in the airflow-to-BFS product at 0004966c. \
@@ -155,7 +155,7 @@ the word after fixed division."""
 [[symbol]]
 layout = "1me3b"
 address = "00009170"
-name = "sceptical-sambar"
+former = ["sceptical-sambar/tbl/1me3b-00009170"]
 
 [[symbol.evidence]]
 kind = "byte-identical"
@@ -171,7 +171,7 @@ and 00048298 reads it together with the MAF factor"""
 [[symbol]]
 layout = "1nd"
 address = "00009106"
-name = "hissing-seagull"
+former = ["hissing-seagull/tbl/1nd-00009106"]
 
 [[symbol.evidence]]
 kind = "byte-identical"
@@ -184,7 +184,7 @@ note = "homologous Base Fuel Schedule consumers preserve the K-value operand"
 [[symbol]]
 layout = "7mfk"
 address = "00009284"
-name = "active-caracal"
+former = ["active-caracal/tbl/7mfk-00009284"]
 
 [[symbol.evidence]]
 kind = "rom-bytes"
@@ -252,7 +252,7 @@ value = "K-Value|ms/kg|x"
 [[symbol]]
 layout = "jk00c"
 address = "0000930e"
-name = "tangerine-binturong"
+former = ["tangerine-binturong/tbl/jk00c-0000930e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -263,7 +263,7 @@ note = "target literals and reviewed homologous consumer topology"
 [[symbol]]
 layout = "jk00d"
 address = "0000931c"
-name = "glossy-ferret"
+former = ["glossy-ferret/tbl/jk00d-0000931c"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -274,7 +274,7 @@ note = "target literals and reviewed homologous consumer topology"
 [[symbol]]
 layout = "jk78c"
 address = "00008f80"
-name = "raspberry-mamba"
+former = ["raspberry-mamba/tbl/jk78c-00008f80"]
 
 [[symbol.evidence]]
 kind = "literal-pool"

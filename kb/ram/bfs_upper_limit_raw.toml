@@ -38,7 +38,7 @@ at = "jk78c:00040256"
 
 [[link]]
 type = "lookup"
-to = "lilac-magpie/tbl"
+to = "bfs_rpm_upper_limit_curve/tbl"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"

@@ -150,7 +150,7 @@ test_maf_working_copy_mode_previous_word_weight_and_anti_stall_match_stock"""
 
 [[link]]
 type = "lookup"
-to = "wealthy-woodlouse/tbl"
+to = "maf_sensor_transfer_bank_1/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

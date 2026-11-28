@@ -127,7 +127,7 @@ supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "umber-bull/tbl"
+to = "exhaust_cvtc_standstill_override_target/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

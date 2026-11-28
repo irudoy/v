@@ -72,8 +72,8 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "000097c0"
-name = "diligent-cobra"
 level = "code"
+former = ["diligent-cobra/tbl/1me3b-000097c0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -91,8 +91,8 @@ differ from JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "000096dc"
-name = "poetic-teal"
 level = "code"
+former = ["poetic-teal/tbl/1nd-000096dc"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -110,7 +110,7 @@ JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "0000974e"
-name = "almond-orca"
+former = ["almond-orca/tbl/7mfk-0000974e"]
 
 [[symbol.evidence]]
 kind = "unbound-constant"
@@ -201,7 +201,7 @@ value = "97/8=12.125"
 [[symbol]]
 layout = "jk78c"
 address = "0000943e"
-name = "calm-jerboa"
+former = ["calm-jerboa/tbl/jk78c-0000943e"]
 note = """
 Direct 3x4 grid of FUN_000401D4 for the mode-bit-set branch, loaded at \
 0x000402B6. Stock bytes are identical to JK08A 0x0000974E."""

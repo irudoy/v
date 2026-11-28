@@ -108,7 +108,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "righteous-sparrow/tbl"
+to = "exhaust_cvtc_main_target_subtractive_correction/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -381,19 +381,19 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
+to = "exhaust_cvtc_main_target_subtractive_correction/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "from_map"
+
+[[link]]
+type = "depends"
 to = "loose-termite/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "depends"
-to = "righteous-sparrow/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "from_map"
 
 [[link]]
 type = "reader"

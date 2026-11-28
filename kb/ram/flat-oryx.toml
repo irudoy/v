@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "outgoing-cuttlefish/tbl"
+to = "exhaust_cvtc_controller_state_gain/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -155,14 +155,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "maize-chinchilla/ram"
+to = "exhaust_cvtc_controller_state_gain/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "outgoing-cuttlefish/tbl"
+to = "maize-chinchilla/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,37 +1,39 @@
 summary = """
-Vehicle-speed threshold of the standstill exhaust-VTC override. Hysteresis \
-comparator 000259d0 sets ffff24ac bit 7 while coarse vehicle-speed byte \
-ffff110e is at or below this value and clears it above the value plus \
-ROM8[0x86e8]=1; FUN 000bfe88 stores the flag at 000bff4e."""
+Engine-speed floor of the standstill exhaust-VTC override. FUN 000bfe88 sets \
+ffff24ab bit 0 at 000bfee4 when engine-speed byte ffff11ae reaches this \
+value and clears it when the byte plus hysteresis ROM8[0x86e1]=4 falls below \
+it."""
 note = [
     """
-Stock value 2 with release above 3 counts of coarse vehicle-speed byte \
-ffff110e, whose km/h value per count is not established; the 2026-09-17 \
-captures release the override between 8 and 9 km/h of the dashboard speed \
-channel. The flag is one input of override predicate ffff246c bit 1.""",
+Stock value 36 is 1800 RPM with release below 1600 RPM. The flag is one \
+input of override predicate ffff246c bit 1 and has no other consumer, so raw \
+255 keeps the predicate clear at every reachable engine speed and removes \
+the override stroke, its latch ffff2478 bit 4, and the opportunity it gives \
+the exhaust valve timing control learning.""",
 ]
 level = "code"
 role = "table"
 access = "direct-scalar"
 cols = 1
 storage = "uint8"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
 
 [editor]
-name = "Exhaust CVTC Standstill Override - Speed Threshold"
+name = "Exhaust CVTC Standstill Override - RPM Floor"
 category = "Variable Valve Timing / Exhaust Cam"
-order = 16
+order = 14
 emit = true
 format = "0"
-fine = 1
-coarse = 1
-static_axis = ["Counts"]
+fine = 50
+coarse = 200
+static_axis = ["RPM"]
 
 [[ledger]]
 registry = "findings"
-order = 467
+order = 465
 fields = [
     "family",
     "width",
@@ -43,9 +45,11 @@ fields = [
     "units",
     "scale_expr",
     "to_byte",
+    "scale_conf",
 ]
 notes = [0]
-identity = [0, 1, 2, 3, 4, 5]
+identity = [0, 1, 2, 3, 4]
+scale = [5, 6]
 
 [[ledger.dependency]]
 role = "consumer"
@@ -56,16 +60,8 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "consumer"
-to = "signed_compare_with_subtractive_hysteresis/fn"
-type = "reader"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "indexed_by"
-to = "vehicle_speed/ram"
+to = "tough-earwig/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -73,94 +69,107 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "industrious-guillemot/ram"
+to = "silky-coucal/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
 supports = "identity"
 
+[[ledger.dependency]]
+role = "indexed_by"
+to = "tough-earwig/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "scale"
+
 [[symbol]]
 layout = "7mfk"
-address = "00008e3c"
-name = "imported-civet"
+address = "00008e3b"
+former = ["neon-llama/tbl/7mfk-00008e3b"]
 
 [[symbol.evidence]]
 kind = "rom-bytes"
 supports = "identity"
-at = "7mfk:000086e8"
-value = "0x01"
+at = "7mfk:000086e1"
+value = "0x04"
 
 [[symbol.evidence]]
 kind = "rom-bytes"
 supports = "identity"
-at = "7mfk:00008e3c"
-value = "0x02"
+at = "7mfk:00008e3b"
+value = "0x24"
 
 [[symbol.evidence]]
 kind = "l0-context"
 supports = "identity"
-at = "7mfk:000bff1c"
-value = {named = ["000086e8", "00008e3c", "000259d0", "000bfe88", "ffff110e", "ffff24ac"], span = 1}
+at = "7mfk:000bfece"
+value = {named = ["000086e1", "00008e3b", "000bfe88", "ffff11ae", "ffff24ab"], span = 1}
 key = "reference"
 
 [[symbol.evidence]]
 kind = "l0-context"
 supports = "identity"
-at = "7mfk:000bff1e"
-value = {named = ["000086e8", "00008e3c", "000259d0", "000bfe88", "ffff110e", "ffff24ac"], span = 1}
-key = "reference"
+at = "7mfk:000bfed4"
+value = {named = ["000086e1", "00008e3b", "000bfe88", "ffff11ae", "ffff24ab"], span = 1}
+key = "body"
 
 [[symbol.evidence]]
 kind = "l0-context"
 supports = "identity"
-at = "7mfk:000bff34"
-value = {named = ["000086e8", "00008e3c", "000259d0", "000bfe88", "ffff110e", "ffff24ac"], span = 1}
+at = "7mfk:000bfee4"
+value = {named = ["000086e1", "00008e3b", "000bfe88", "ffff11ae", "ffff24ab"], span = 1}
 key = "reference"
 
 [[symbol.evidence]]
 kind = "l0-context"
-supports = "identity"
-at = "7mfk:000bff4e"
-value = {named = ["000086e8", "00008e3c", "000259d0", "000bfe88", "ffff110e", "ffff24ac"], span = 1}
+supports = "scale"
+at = "7mfk:000bfeb4"
+value = {named = ["000086e1", "00008e3b", "000bfe88", "ffff11ae", "ffff24ab"], span = 1}
 key = "reference"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+key = "axis-rpm-x50"
 
 [[symbol]]
 layout = "jk00c"
-address = "00008e7a"
-name = "tough-kiwi"
+address = "00008e79"
+former = ["gigantic-bear/tbl/jk00c-00008e79"]
 
 [[symbol.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk00c:000c5bfa"
+at = "jk00c:000c5baa"
 note = """
-byte 6 of the unique 8-byte constant block at 0x008E74; read by the target \
-exhaust CVTC conditioner 000c5b64 at 000c5bfa through the pool slot 000c5d94 \
-as the source conditioner 000bfe88 reads byte 6 at 000bff1e through \
+byte 5 of the unique 8-byte constant block at 0x008E74; read by the target \
+exhaust CVTC conditioner 000c5b64 at 000c5baa through the pool slot 000c5d94 \
+as the source conditioner 000bfe88 reads byte 5 at 000bfece through \
 000c0034"""
 
 [[symbol]]
 layout = "jk00d"
-address = "00008e89"
-name = "powerful-loon"
+address = "00008e88"
+former = ["savvy-shrew/tbl/jk00d-00008e88"]
 
 [[symbol.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk00d:000c5c32"
+at = "jk00d:000c5be6"
 note = """
-byte 6 of the unique 8-byte constant block at 0x008E83; read by the target \
-exhaust CVTC conditioner 000c5ba0 at 000c5c32 through the pool slot 000c5df0 \
-as the source conditioner 000bfe88 reads byte 6 at 000bff1e through \
+byte 5 of the unique 8-byte constant block at 0x008E83; read by the target \
+exhaust CVTC conditioner 000c5ba0 at 000c5be6 through the pool slot 000c5df0 \
+as the source conditioner 000bfe88 reads byte 5 at 000bfece through \
 000c0034"""
 
 [[status]]
 layout = "1ek7a"
 state = "absent"
 note = """
-The standstill exhaust-CVTC vehicle-speed threshold belongs to the exhaust \
-actuator conditioning and learning path. The 1EK7A stock catalog carries the \
-intake timing and solenoid pairs only for these subsystems. A scan of the \
+The standstill exhaust-CVTC RPM floor belongs to the exhaust actuator \
+conditioning and learning path. The 1EK7A stock catalog carries the intake \
+timing and solenoid pairs only for these subsystems. A scan of the \
 calibrated exhaust reader and conditioner found no matching target shape. \
 The packed 7MFK standstill block 28 14 00 00 50 24 02 02 has no byte match \
 in the 1EK7A image."""
@@ -187,7 +196,7 @@ catalog has no separate P0078 or P0084 exhaust solenoid descriptor."""
 layout = "1me3b"
 state = "absent"
 note = """
-standstill exhaust-VTC override speed threshold is read only by the removed \
+standstill exhaust-VTC override RPM floor is read only by the removed \
 exhaust-target conditioner; 1ME3B declares no P0014 and P0024 descriptor \
 records and the 8-byte constant block 28 14 00 00 50 24 02 02 does not recur \
 in the target image"""
@@ -205,7 +214,7 @@ P0014 and P0024 have no record"""
 layout = "1nd"
 state = "absent"
 note = """
-standstill exhaust-VTC override speed threshold is read only by the removed \
+standstill exhaust-VTC override RPM floor is read only by the removed \
 exhaust-target conditioner; VQ37 removes exhaust camshaft timing control \
 together with its P0014 and P0024 descriptor records so no standstill \
 override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does \
@@ -224,7 +233,7 @@ P0014 and P0024 have no record"""
 layout = "jk78c"
 state = "absent"
 note = """
-standstill exhaust-VTC override speed threshold is read only by the removed \
+standstill exhaust-VTC override RPM floor is read only by the removed \
 exhaust-target conditioner; VQ37 removes exhaust camshaft timing control \
 together with its P0014 and P0024 descriptor records so no standstill \
 override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does \
@@ -241,10 +250,10 @@ P0014 and P0024 have no record"""
 
 [[link]]
 type = "index"
-to = "vehicle_speed/ram"
+to = "tough-earwig/ram"
 layouts = ["7mfk"]
 relies = "structure"
-supports = "identity"
+supports = ["identity", "scale"]
 
 [[link]]
 type = "reader"
@@ -253,10 +262,3 @@ layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 role = "accessor"
-
-[[link]]
-type = "reader"
-to = "signed_compare_with_subtractive_hysteresis/fn"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"

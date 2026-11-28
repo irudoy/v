@@ -114,7 +114,7 @@ supports = "scale"
 [[symbol]]
 layout = "7mfk"
 address = "00008e36"
-name = "umber-bull"
+former = ["umber-bull/tbl/7mfk-00008e36"]
 
 [[symbol.evidence]]
 kind = "rom-bytes"
@@ -223,7 +223,7 @@ relies = "level"
 [[symbol]]
 layout = "jk00c"
 address = "00008e74"
-name = "giga-smilodon"
+former = ["giga-smilodon/tbl/jk00c-00008e74"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -239,7 +239,7 @@ through the pool slot 000c5fd4 as the source conditioner 000bfe88 reads byte \
 [[symbol]]
 layout = "jk00d"
 address = "00008e83"
-name = "pistachio-raven"
+former = ["pistachio-raven/tbl/jk00d-00008e83"]
 
 [[symbol.evidence]]
 kind = "l0"

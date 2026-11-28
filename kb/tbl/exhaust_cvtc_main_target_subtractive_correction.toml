@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "exhaust_cvtc_target/tbl"
+to = "exhaust_cvtc_main_target_subtractive_correction/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "righteous-sparrow/tbl"
+to = "exhaust_cvtc_target/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -107,7 +107,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "exhaust_cvtc_target/tbl"
+to = "exhaust_cvtc_main_target_subtractive_correction/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -116,7 +116,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "righteous-sparrow/tbl"
+to = "exhaust_cvtc_target/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -126,7 +126,7 @@ supports = "scale"
 [[symbol]]
 layout = "7mfk"
 address = "0000ab4a"
-name = "righteous-sparrow"
+former = ["righteous-sparrow/tbl/7mfk-0000ab4a"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -327,7 +327,7 @@ relies = "level"
 [[symbol]]
 layout = "jk00c"
 address = "0000aece"
-name = "ambitious-bumblebee"
+former = ["ambitious-bumblebee/tbl/jk00c-0000aece"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -341,7 +341,7 @@ exhaust-cam correction table in the stock exhaust CVTC descriptor block at \
 [[symbol]]
 layout = "jk00d"
 address = "0000aede"
-name = "miniature-warthog"
+former = ["miniature-warthog/tbl/jk00d-0000aede"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -434,15 +434,7 @@ P0014 and P0024 have no record"""
 
 [[link]]
 type = "depends"
-to = "exhaust_cvtc_target/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = ["identity", "scale"]
-role = "from_map"
-
-[[link]]
-type = "depends"
-to = "righteous-sparrow/tbl"
+to = "exhaust_cvtc_main_target_subtractive_correction/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -450,10 +442,18 @@ role = "from_map"
 
 [[link]]
 type = "depends"
-to = "righteous-sparrow/tbl"
+to = "exhaust_cvtc_main_target_subtractive_correction/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "scale"
+role = "from_map"
+
+[[link]]
+type = "depends"
+to = "exhaust_cvtc_target/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = ["identity", "scale"]
 role = "from_map"
 
 [[link]]

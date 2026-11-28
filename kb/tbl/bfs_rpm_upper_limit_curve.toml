@@ -73,8 +73,8 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "00014416"
-name = "scrupulous-tody"
 level = "code"
+former = ["scrupulous-tody/tbl/1me3b-00014416"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -92,8 +92,8 @@ ffff102e. Stock bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "0001458a"
-name = "greedy-marten"
 level = "code"
+former = ["greedy-marten/tbl/1nd-0001458a"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -111,7 +111,7 @@ ffff102e. Stock bytes equal JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00012c9e"
-name = "lilac-magpie"
+former = ["lilac-magpie/tbl/7mfk-00012c9e"]
 
 [[symbol.evidence]]
 kind = "unverified-site"
@@ -219,7 +219,7 @@ value = "31.875*8=255"
 [[symbol]]
 layout = "jk78c"
 address = "000140e4"
-name = "poetic-kiwi"
+former = ["poetic-kiwi/tbl/jk78c-000140e4"]
 note = """
 Upper-limit curve of FUN_000401D4: with the mode bit clear it caps the \
 summed schedule at the curve byte << 8, looked up by the byte at offset 0x17 \

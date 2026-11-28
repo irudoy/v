@@ -68,7 +68,7 @@ supports = "scale"
 [[symbol]]
 layout = "7mfk"
 address = "000124b2"
-name = "pretty-gecko"
+former = ["pretty-gecko/tbl/7mfk-000124b2"]
 
 [[symbol.evidence]]
 kind = "unbound-constant"

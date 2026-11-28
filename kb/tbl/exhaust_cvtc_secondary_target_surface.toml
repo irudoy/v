@@ -122,7 +122,7 @@ supports = "scale"
 [[symbol]]
 layout = "7mfk"
 address = "0000b2fa"
-name = "meaty-guillemot"
+former = ["meaty-guillemot/tbl/7mfk-0000b2fa"]
 
 [[symbol.evidence]]
 kind = "rom-bytes"
@@ -228,7 +228,7 @@ relies = "level"
 [[symbol]]
 layout = "jk00c"
 address = "0000b67e"
-name = "camouflaged-quail"
+former = ["camouflaged-quail/tbl/jk00c-0000b67e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -242,7 +242,7 @@ cold exhaust-cam target in the stock exhaust CVTC descriptor block at \
 [[symbol]]
 layout = "jk00d"
 address = "0000b68e"
-name = "nimble-binturong"
+former = ["nimble-binturong/tbl/jk00d-0000b68e"]
 
 [[symbol.evidence]]
 kind = "l0"

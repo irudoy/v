@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "aspiring-chupacabra/tbl"
+to = "ignition_cam_deviation_fallback_multiplier/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "marigold-pheasant/tbl"
+to = "ignition_cam_deviation_response_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "thoughtful-whale/tbl"
+to = "ignition_cam_deviation_response_multiplier/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -210,7 +210,7 @@ supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "aspiring-chupacabra/tbl"
+to = "ignition_cam_deviation_fallback_multiplier/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -219,7 +219,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "marigold-pheasant/tbl"
+to = "ignition_cam_deviation_response_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -228,7 +228,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "thoughtful-whale/tbl"
+to = "ignition_cam_deviation_response_multiplier/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

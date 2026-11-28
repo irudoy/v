@@ -140,8 +140,8 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "00016f36"
-name = "gainful-mink"
 level = "code"
+former = ["gainful-mink/tbl/1me3b-00016f36"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -164,8 +164,8 @@ JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00016eb2"
-name = "garrulous-zebu"
 level = "code"
+former = ["garrulous-zebu/tbl/1nd-00016eb2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -184,7 +184,7 @@ JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00015630"
-name = "nice-coucal"
+former = ["nice-coucal/tbl/7mfk-00015630"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -370,7 +370,7 @@ value = "7.79833984375*2048=15971"
 [[symbol]]
 layout = "jk78c"
 address = "00016894"
-name = "mindful-porcupine"
+former = ["mindful-porcupine/tbl/jk78c-00016894"]
 note = """
 Fallback map of FUN_0004068C, looked up by coolant_index 0xFFFF106D << 8 \
 through the literal-pool word loaded at 0x000407EC. The eight stock words \

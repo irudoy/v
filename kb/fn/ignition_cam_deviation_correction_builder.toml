@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "aspiring-chupacabra/tbl"
+to = "ignition_cam_deviation_fallback_multiplier/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "marigold-pheasant/tbl"
+to = "ignition_cam_deviation_normalized_bfs_threshold/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "pretty-gecko/tbl"
+to = "ignition_cam_deviation_response_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -108,7 +108,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "thoughtful-whale/tbl"
+to = "ignition_cam_deviation_response_multiplier/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

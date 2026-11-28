@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "aspiring-chupacabra/tbl"
+to = "ignition_cam_deviation_fallback_multiplier/tbl"
 type = "index"
 end = "to"
 relies = "structure"
@@ -150,17 +150,17 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "marigold-pheasant/tbl"
-type = "index"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "pretty-gecko/tbl"
+to = "ignition_cam_deviation_normalized_bfs_threshold/tbl"
 type = "input"
 end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "ignition_cam_deviation_response_multiplier/tbl"
+type = "index"
+end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -498,7 +498,7 @@ test_load_snapshot_history_length_dispatch_delay_load_and_all_seven_word_stores_
 
 [[link]]
 type = "input"
-to = "pretty-gecko/tbl"
+to = "ignition_cam_deviation_normalized_bfs_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

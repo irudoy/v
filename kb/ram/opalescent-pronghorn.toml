@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ivory-gecko/tbl"
+to = "maf_sensor_transfer_bank_2/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -138,7 +138,7 @@ key = "test_maf_coordinate_word_curve_and_both_publications_match_stock"
 
 [[link]]
 type = "lookup"
-to = "ivory-gecko/tbl"
+to = "maf_sensor_transfer_bank_2/tbl"
 via = [
     "dual_bank_maf_coordinator/fn",
     "implicit_1d_u16_64_lookup/fn",

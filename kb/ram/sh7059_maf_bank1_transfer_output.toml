@@ -67,7 +67,7 @@ at = "1ek7a:0004791c"
 
 [[link]]
 type = "lookup"
-to = "wealthy-woodlouse/tbl"
+to = "maf_sensor_transfer_bank_1/tbl"
 via = ["sh7059_dual_bank_maf_transfer/fn"]
 layouts = ["1me3b", "1ek7a", "1nd"]
 

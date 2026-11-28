@@ -82,7 +82,7 @@ supports = "identity"
 [[symbol]]
 layout = "1ek7a"
 address = "000089d1"
-name = "optimistic-husky"
+former = ["optimistic-husky/tbl/1ek7a-000089d1"]
 scale_level = "pattern"
 note = """
 This unsigned byte is a coefficient of the fixed-point airflow-to-BFS \
@@ -148,7 +148,7 @@ note = "The PID 0x10 formatter uses this RAM base and separate calibration byte.
 [[symbol]]
 layout = "1me3b"
 address = "00008965"
-name = "precise-caribou"
+former = ["precise-caribou/tbl/1me3b-00008965"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -164,7 +164,7 @@ value-3 scalar 0000885c exactly as the 1ND0A consumer 000c188c combines \
 [[symbol]]
 layout = "1nd"
 address = "00008939"
-name = "festive-porpoise"
+former = ["festive-porpoise/tbl/1nd-00008939"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -178,7 +178,7 @@ target Base Fuel Schedule consumer uses the independently recorded value \
 [[symbol]]
 layout = "7mfk"
 address = "00008a27"
-name = "spectral-corgi"
+former = ["spectral-corgi/tbl/7mfk-00008a27"]
 
 [[symbol.evidence]]
 kind = "rom-bytes"
@@ -264,7 +264,7 @@ value = "109*0.0001=0.0109"
 [[symbol]]
 layout = "jk00c"
 address = "00008a4c"
-name = "smart-mastiff"
+former = ["smart-mastiff/tbl/jk00c-00008a4c"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -275,7 +275,7 @@ note = "target literals and reviewed homologous consumer topology"
 [[symbol]]
 layout = "jk00d"
 address = "00008a4d"
-name = "benevolent-muskox"
+former = ["benevolent-muskox/tbl/jk00d-00008a4d"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -286,7 +286,7 @@ note = "target literals and reviewed homologous consumer topology"
 [[symbol]]
 layout = "jk78c"
 address = "00008896"
-name = "shapeless-tortoise"
+former = ["shapeless-tortoise/tbl/jk78c-00008896"]
 
 [[symbol.evidence]]
 kind = "literal-pool"

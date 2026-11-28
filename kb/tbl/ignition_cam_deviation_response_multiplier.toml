@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "pretty-gecko/tbl"
+to = "ignition_cam_deviation_normalized_bfs_threshold/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "thoughtful-whale/tbl"
+to = "ignition_cam_deviation_response_curve/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -100,7 +100,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "0000a4aa"
-name = "aspiring-chupacabra"
+former = ["aspiring-chupacabra/tbl/7mfk-0000a4aa"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -317,7 +317,7 @@ of 0004d2a6."""
 
 [[link]]
 type = "depends"
-to = "pretty-gecko/tbl"
+to = "ignition_cam_deviation_normalized_bfs_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -325,7 +325,7 @@ role = "from_map"
 
 [[link]]
 type = "depends"
-to = "thoughtful-whale/tbl"
+to = "ignition_cam_deviation_response_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

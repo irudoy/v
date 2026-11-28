@@ -128,7 +128,7 @@ validation."""
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "ivory-gecko/tbl/7mfk"
+to = "maf_sensor_transfer_bank_2/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -278,7 +278,7 @@ supports = "scale"
 [[symbol]]
 layout = "1ek7a"
 address = "00016056"
-name = "mauve-python"
+former = ["mauve-python/tbl/1ek7a-00016056"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -290,7 +290,7 @@ definition operand 00015916."""
 [[symbol]]
 layout = "1me3b"
 address = "00015916"
-name = "crazy-bustard"
+former = ["crazy-bustard/tbl/1me3b-00015916"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -304,7 +304,7 @@ table first and 00015996 second through the 64-point implicit leaf 0002abec"""
 [[symbol]]
 layout = "1nd"
 address = "00015ac2"
-name = "devout-axolotl"
+former = ["devout-axolotl/tbl/1nd-00015ac2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -316,7 +316,7 @@ note = "unique structural pair preserves interpolation-call order"
 [[symbol]]
 layout = "7mfk"
 address = "000141f4"
-name = "ivory-gecko"
+former = ["ivory-gecko/tbl/7mfk-000141f4"]
 
 [[symbol.evidence]]
 kind = "rom-bytes"
@@ -526,7 +526,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk00c"
 address = "000165d6"
-name = "hypnotic-collie"
+former = ["hypnotic-collie/tbl/jk00c-000165d6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -551,7 +551,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000165f6"
-name = "calm-stoat"
+former = ["calm-stoat/tbl/jk00d-000165f6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -576,7 +576,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "0001559c"
-name = "active-orangutan"
+former = ["active-orangutan/tbl/jk78c-0001559c"]
 
 [[symbol.evidence]]
 kind = "literal-pool"

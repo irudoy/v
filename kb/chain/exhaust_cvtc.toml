@@ -72,7 +72,7 @@ original = """
 positive.\",\"sign\":\"positive\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
 
 [[step]]
-from = "righteous-sparrow/tbl"
+from = "exhaust_cvtc_main_target_subtractive_correction/tbl"
 to = "illegal-husky/ram"
 effect = "subtracts"
 sign = "negative"
@@ -92,7 +92,7 @@ main = \
 base_main.\",\"sign\":\"negative\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
 
 [[step]]
-from = "meaty-guillemot/tbl"
+from = "exhaust_cvtc_secondary_target_surface/tbl"
 to = "cornflower-millipede/ram"
 effect = "looks-up"
 sign = "positive"
@@ -170,7 +170,7 @@ coolant snapshot chooses cold, blend, or main; the sign follows main - \
 cold.\",\"sign\":\"none\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\"]}"""
 
 [[step]]
-from = "umber-bull/tbl"
+from = "exhaust_cvtc_standstill_override_target/tbl"
 to = "lovely-hyrax/ram"
 effect = "overrides"
 sign = "positive"
@@ -392,7 +392,7 @@ floor(floor(u16*ROM16[0x9212])*gain*2/625), K = 8866, clamped to \
 0.\",\"sign\":\"positive\",\"to\":\"neon-fennec/ram\",\"via\":[\"orange-hamster/fn\"]}"""
 
 [[step]]
-from = "outgoing-cuttlefish/tbl"
+from = "exhaust_cvtc_controller_state_gain/tbl"
 to = "neon-fennec/ram"
 effect = "multiplies"
 sign = "positive"

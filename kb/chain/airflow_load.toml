@@ -77,7 +77,7 @@ uint16(uint16(ffff101e)-c)"""
 
 [[step]]
 from = "ginger-stingray/ram"
-to = "wealthy-woodlouse/tbl"
+to = "maf_sensor_transfer_bank_1/tbl"
 effect = "indexes"
 sign = "none"
 via = [
@@ -89,7 +89,7 @@ note = "x = uint16(ffff1e48<<4); to = min(63,x>>8); frac = uint16(x<<8)"
 
 [[step]]
 from = "careful-penguin/ram"
-to = "ivory-gecko/tbl"
+to = "maf_sensor_transfer_bank_2/tbl"
 effect = "indexes"
 sign = "none"
 via = [
@@ -100,7 +100,7 @@ via = [
 note = "x = uint16(ffff1e4a<<4); to = min(63,x>>8); frac = uint16(x<<8)"
 
 [[step]]
-from = "wealthy-woodlouse/tbl"
+from = "maf_sensor_transfer_bank_1/tbl"
 to = "vague-pony/ram"
 effect = "looks-up"
 sign = "positive"
@@ -113,7 +113,7 @@ via = [
 note = "ffff1054 = uint16(lookup(0x00014274,uint16(ffff1e48<<4)))"
 
 [[step]]
-from = "ivory-gecko/tbl"
+from = "maf_sensor_transfer_bank_2/tbl"
 to = "opalescent-pronghorn/ram"
 effect = "looks-up"
 sign = "positive"
@@ -217,7 +217,7 @@ min(0x726f9,floor(t/(ROM8[0x000088fb]*N))); ffff1e40 = \
 floor(fixed*9163/65536)"""
 
 [[step]]
-from = "active-caracal/tbl"
+from = "maf_fuel_k_value/tbl"
 to = "voracious-oarfish/ram"
 effect = "scales"
 sign = "positive"
@@ -230,7 +230,7 @@ min(0x726f9,floor(t/(ROM8[0x000088fb]*N))); ffff1e40 = \
 floor(fixed*9163/65536)"""
 
 [[step]]
-from = "spectral-corgi/tbl"
+from = "maf_scaling_factor/tbl"
 to = "voracious-oarfish/ram"
 effect = "scales"
 sign = "positive"
@@ -296,7 +296,7 @@ D = (uint8(ffff24b1)>>4)&1; W = \
 C = sat_s16(floor((uint16(ffff1dee)-uint16(ffff1e06))*ROM8[0x0000865a]/64))"""
 
 [[step]]
-from = "lilac-magpie/tbl"
+from = "bfs_rpm_upper_limit_curve/tbl"
 to = "bfs/ram"
 effect = "limits"
 sign = "positive"
