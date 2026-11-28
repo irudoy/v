@@ -13,14 +13,11 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
-KB_SRC = ROOT / "tools" / "kb" / "src"
-for entry in (ROOT, KB_SRC):
-    if str(entry) not in sys.path:
-        sys.path.insert(0, str(entry))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from patches import rolling_launch
 from tools.logs import can_telemetry_schema
-from kb import repo, store
 
 
 DEFAULT_SOURCE = Path(__file__).with_name("can-telemetry-configurations.toml")
@@ -135,7 +132,9 @@ def _slot_source(source, width, signed, context, sources):
         if not isinstance(meaning, str) or not re.fullmatch(r"[a-z0-9_-]+/ram", meaning):
             raise ValueError(f"{context}: ECU RAM needs a KB RAM meaning")
         try:
-            binding = store.load(ROOT, store.path_of("ram", meaning.removesuffix("/ram")))
+            meaning_path = ROOT / "kb" / "ram" / f"{meaning.removesuffix('/ram')}.toml"
+            with meaning_path.open("rb") as handle:
+                binding = tomllib.load(handle)
         except FileNotFoundError as error:
             raise ValueError(f"{context}: unknown KB RAM meaning {meaning!r}") from error
         symbols = () if binding.get("retired") else binding.get("symbol", ())
@@ -242,10 +241,9 @@ def command(opcode, *data):
 def telemetry_targets(canonical_rom):
     """The canonical producer and every relocated telemetry ROM."""
     # The runtime adapter imports the profile generator which imports this catalog.
-    from patches import rom_address_profiles, runtime_targets
+    from patches import rom_address_profiles, runtime_bindings, runtime_targets
 
-    layouts = {rom: layout.id for layout in repo.layouts(ROOT).values() for rom in layout.images}
-    yield Target(canonical_rom, layouts[canonical_rom], RAM_WINDOW, True, 0)
+    yield Target(canonical_rom, runtime_bindings.layout_of(canonical_rom), RAM_WINDOW, True, 0)
     for profile in rom_address_profiles.load_registry().values():
         if not profile.capabilities.can_telemetry:
             continue
@@ -253,7 +251,7 @@ def telemetry_targets(canonical_rom):
             runtime_targets.CAN_DYNAMIC_WINDOW_START, runtime_targets.CAN_DYNAMIC_WINDOW_START
         )
         yield Target(
-            profile.rom, layouts[profile.rom], (0xFF000000 | start, RAM_WINDOW[1]),
+            profile.rom, runtime_bindings.layout_of(profile.rom), (0xFF000000 | start, RAM_WINDOW[1]),
             profile.capabilities.rolling_launch, profile.ram_delta,
         )
 
