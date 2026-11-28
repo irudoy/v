@@ -1432,7 +1432,7 @@ def demo_trc(directory, configuration_id):
     generator = dashboard.DemoGenerator()
     commands = ()
     if configuration_id is not None:
-        frames = json.loads(can_telemetry.DEFAULT_CONFIGURATION_FRAMES.read_text())
+        frames = json.loads(can_telemetry.DEFAULT_CONFIGURATION_FRAMES.read_text())["targets"]["JK08A"]
         _can_id, commands = can_telemetry_schema.configuration_commands(
             frames, generator.profile, generator.can_id, configuration_id
         )

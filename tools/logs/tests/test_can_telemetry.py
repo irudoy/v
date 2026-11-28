@@ -557,7 +557,7 @@ class DynamicPageTest(unittest.TestCase):
         cls.raw = json.loads(can_telemetry.DEFAULT_SCHEMA.read_text(encoding="utf-8"))
         cls.frames = json.loads(
             can_telemetry.DEFAULT_CONFIGURATION_FRAMES.read_text(encoding="utf-8")
-        )
+        )["targets"]["JK08A"]
         cls.profile = can_telemetry.load_schema()[1]["tuning"]
         cls.page = cls.profile["dynamic"]["page"]
 

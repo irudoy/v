@@ -1,14 +1,14 @@
 # Host-defined configurations of the dynamic telemetry page.
 #
 # A configuration fills bytes 1..6 of the dynamic page with RAM slots that
-# the dashboard installs through SET and COMMIT frames. A slot names its
-# JK08A source: a `[[diagnostic]]` view of rolling-launch-layout.toml with an
+# the dashboard installs through SET and COMMIT frames. A slot names a
+# `[[diagnostic]]` view of rolling-launch-layout.toml with an
 # optional byte offset, a field of the Rolling Launch state record or its
 # extension by its name in STATE_FIELDS of patches/rolling_launch.py, or an
-# ECU RAM address and the specification that describes it.
-# can_telemetry_profile.py renders
-# the ROM-neutral slots and configurations into the wire schema and the JK08A
-# slot addresses and command frames of the current configurations into
+# ECU RAM meaning in the knowledge base.
+# can_telemetry_profile.py renders the ROM-neutral slots and configurations
+# into the wire schema. can_telemetry_configurations.py writes the per-ROM
+# slot bindings and command frames of the available current configurations to
 # can-telemetry-configurations.json.
 #
 # A configuration ID names one slot layout for good: a changed layout takes a
@@ -142,7 +142,7 @@ name = "ignition_dwell_angle_raw"
 width = 1
 signed = false
 scale = "raw deg; coil dwell angle in crank degrees, stock range 0 through 114"
-source = { ecu_ram = 0xFFFF237A, specification = "patches/rolling-launch.md" }
+source = { ecu_ram = "ignition_dwell_angle/ram" }
 
 [slot.dashboard]
 label = "Dwell angle"
@@ -157,7 +157,7 @@ name = "speed_frame_receive_age_raw"
 width = 1
 signed = false
 scale = "raw * 10.24 ms; receive age of vehicle-speed frame 0x284, saturating at 255"
-source = { ecu_ram = 0xFFFF3B38, specification = "patches/rolling-launch.md" }
+source = { ecu_ram = "can_vehicle_speed_age/ram" }
 
 [slot.dashboard]
 label = "Speed frame age"

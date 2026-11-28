@@ -1,10 +1,12 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import tomllib
 import unittest
 
 from patches import can_telemetry_configurations as configurations
+from patches import runtime_targets
 from tools.logs import can_telemetry_schema
 
 
@@ -122,7 +124,11 @@ class CatalogTest(unittest.TestCase):
 
     def test_the_slots_bind_the_rolling_launch_state_and_ecu_ram(self):
         catalog = configurations.load_catalog()
-        addresses = {name: slot.address for name, slot in catalog.slots.items()}
+        target = next(configurations.telemetry_targets(catalog.rom))
+        addresses = {
+            name: int(configurations.resolve_slot(slot, target)["address"], 16)
+            for name, slot in catalog.slots.items()
+        }
         self.assertEqual(addresses, {
             "rolling_launch_speed_error_raw": 0xFFFF5D50,
             "rolling_launch_torque_fraction_raw": 0xFFFF5D4E,
@@ -177,12 +183,6 @@ class CatalogTest(unittest.TestCase):
         def widen(raw):
             raw["configuration"][1]["groups"][1] += ["rolling_launch_torque_fraction_raw", "rolling_launch_speed_error_raw"]
 
-        def unaligned(raw):
-            raw["slot"][0]["source"] = {"ecu_ram": 0xFFFF237B, "specification": "patches/rolling-launch.md"}
-
-        def outside(raw):
-            raw["slot"][4]["source"] = {"ecu_ram": 0xFFFFC000, "specification": "patches/rolling-launch.md"}
-
         def beyond_view(raw):
             raw["slot"][3]["source"] = {"rolling_launch": "spark_cut_counters", "byte": 2}
             raw["slot"][3]["width"] = 1
@@ -202,8 +202,8 @@ class CatalogTest(unittest.TestCase):
             "three groups": lambda raw: raw["configuration"][1]["groups"].append(["rolling_launch_cut_counter"]),
             "unknown slot": lambda raw: raw["configuration"][0]["groups"][0].append("x"),
             "width 3": lambda raw: raw["slot"][0].update(width=3),
-            "unaligned word": unaligned,
-            "outside the RAM window": outside,
+            "unknown RAM meaning": lambda raw: raw["slot"][0].update(source={"ecu_ram": "unknown/ram"}),
+            "literal RAM address": lambda raw: raw["slot"][0].update(source={"ecu_ram": 0xFFFF237A}),
             "byte outside its view": beyond_view,
             "unknown view": lambda raw: raw["slot"][0].update(source={"rolling_launch": "x"}),
             "unused slot": unused,
@@ -218,10 +218,68 @@ class CatalogTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.load(change)
 
+    def test_supported_rolling_launch_uses_ram_delta_and_target_bounds(self):
+        catalog = configurations.load_catalog()
+        canonical = next(configurations.telemetry_targets(catalog.rom))
+        slot = catalog.slots["rolling_launch_law_output_raw"]
+        for delta, address in ((0x300, "0xFFFF6416"), (-0x9000, "0xFFFED116")):
+            target = replace(canonical, ram_delta=delta, ram_window=(0xFFFE8000, 0xFFFFC000))
+            with self.subTest(delta=delta):
+                document = configurations.target_document(catalog, target)
+                self.assertEqual(document["slots"][slot.name]["address"], address)
+                frame = bytes.fromhex(document["configurations"][0]["frames"][1])
+                self.assertEqual(frame[3:6].hex().upper(), address[4:])
+        with self.assertRaisesRegex(ValueError, "unaligned or outside"):
+            configurations.resolve_slot(slot, replace(canonical, ram_delta=1))
+        with self.assertRaisesRegex(ValueError, "unaligned or outside"):
+            configurations.resolve_slot(slot, replace(canonical, ram_delta=0x6000))
+
+    def test_every_target_has_resolved_or_explicitly_unavailable_slots(self):
+        catalog = configurations.load_catalog()
+        document = json.loads(configurations.render_frames(catalog))
+        targets = document["targets"]
+        self.assertEqual(set(targets), {"JK08A", *runtime_targets.RELOCATED_ROMS})
+        expected = {
+            "1EK7A": ("1ek7a", "0xFFFEB4E4"), "1ME3B": ("1me3b", "0xFFFEB1AE"),
+            "1ND0A": ("1nd", "0xFFFEB06A"), "1ND3B": ("1nd", "0xFFFEB06A"),
+            "JK00C": ("jk00c", "0xFFFF3C6A"), "JK00D": ("jk00d", "0xFFFF3C7E"),
+            "JK78C": ("jk78c", "0xFFFF3DB6"),
+        }
+        for rom, (layout, speed_age) in expected.items():
+            with self.subTest(rom=rom):
+                target = can_telemetry_schema.configuration_target(document, rom)
+                self.assertEqual(target["layout"], layout)
+                self.assertEqual(target["configurations"], [])
+                self.assertEqual(target["default"], "C00000000000B020")
+                self.assertEqual(set(target["slots"]), set(catalog.slots))
+                for name, binding in target["slots"].items():
+                    if catalog.slots[name].rolling_address is not None:
+                        self.assertEqual(binding["status"], "unsupported_rolling_launch")
+                        self.assertNotIn("address", binding)
+                self.assertEqual(target["slots"]["speed_frame_receive_age_raw"]["address"], speed_age)
+                dwell = target["slots"]["ignition_dwell_angle_raw"]
+                if rom == "JK78C":
+                    self.assertEqual((dwell["status"], dwell["address"]), ("resolved", "0xFFFF22CA"))
+                else:
+                    self.assertEqual(dwell["status"], "unresolved_ecu_ram")
+                    self.assertNotIn("address", dwell)
+
+    def test_stock_only_configurations_use_target_symbols_or_are_excluded(self):
+        catalog = configurations.load_catalog()
+        dwell = configurations.Configuration(7, "dwell", "Dwell", "current", (("ignition_dwell_angle_raw",),))
+        age = configurations.Configuration(8, "age", "Age", "current", (("speed_frame_receive_age_raw",),))
+        catalog = replace(catalog, configurations=(dwell, age))
+        targets = json.loads(configurations.render_frames(catalog))["targets"]
+        self.assertEqual([row["id"] for row in targets["JK00D"]["configurations"]], [8])
+        self.assertEqual([row["id"] for row in targets["JK78C"]["configurations"]], [7, 8])
+        frame = bytes.fromhex(targets["1ME3B"]["configurations"][0]["frames"][0])
+        self.assertEqual(frame[:6].hex(), "c10801feb1ae")
+
     def test_frames_encode_slot_group_width_and_address(self):
         catalog = configurations.load_catalog()
         actuation = next(item for item in catalog.configurations if item.configuration_id == 4)
-        frames = configurations.configuration_frames(catalog, actuation)
+        document = json.loads(configurations.render_frames(catalog))["targets"]["JK08A"]
+        frames = configurations.configuration_frames(catalog, actuation, document["slots"])
         self.assertEqual(len(frames), 7)
         self.assertEqual(frames[0][:6], bytes((0xC1, 4, 0 << 4 | 4, 0xFF, 0x61, 0x10)))
         self.assertEqual(frames[1][:6], bytes((0xC1, 4, 1 << 4 | 1, 0xFF, 0x5D, 0x5D)))
@@ -232,7 +290,6 @@ class CatalogTest(unittest.TestCase):
                 int.from_bytes(frame[6:], "big"),
                 can_telemetry_schema.crc16_ccitt_false(frame[:6]),
             )
-        document = json.loads(configurations.render_frames(catalog))
         self.assertEqual(document["default"], "C00000000000B020")
         rendered = {row["id"]: row for row in document["configurations"]}
         self.assertEqual(sorted(rendered), [3, 4, 5, 6])

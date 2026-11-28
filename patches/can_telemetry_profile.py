@@ -840,7 +840,7 @@ def generate(
     frames=can_telemetry_configurations.DEFAULT_FRAMES,
     check=False,
 ):
-    """Write or check the wire artifacts, the JK08A command frames of the
+    """Write or check the wire artifacts, the per-ROM command frames of the
     dynamic page configurations and, when `specification` names it, the slot
     section of the specification. The assembly gate checks the wire
     artifacts alone; the command line includes the specification."""

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Load the host-defined configurations of the dynamic telemetry page and
-render their ROM-neutral schema entries and their JK08A command frames."""
+"""Generate the dynamic page's schema entries and per-ROM command frames."""
 
 from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 import sys
 import tomllib
 
@@ -17,14 +18,14 @@ if str(ROOT) not in sys.path:
 
 from patches import rolling_launch
 from tools.logs import can_telemetry_schema
+from kb import repo, store
 
 
 DEFAULT_SOURCE = Path(__file__).with_name("can-telemetry-configurations.toml")
 DEFAULT_FRAMES = Path(__file__).with_name("can-telemetry-configurations.json")
 ROLLING_LAUNCH_LAYOUT = Path(__file__).with_name("rolling-launch-layout.toml")
-# The on-chip RAM of the SH7058 that the slot check of JK08A admits: the
-# literals telemetry_dynamic_window_start and _end of can-telemetry-capture.s
-# above the fixed high byte 0xFF of a slot address.
+ROM_IDENTITIES = ROOT / "defs" / "rom-identities.toml"
+# The on-chip RAM bounds of the canonical telemetry capture.
 RAM_WINDOW = (0xFFFF0000, 0xFFFFC000)
 SLOT_WIDTHS = (1, 2, 4)
 OPCODE_DEFAULT = 0xC0
@@ -46,10 +47,19 @@ class Slot:
     width: int
     signed: bool
     scale: str
-    address: int
-    # Where the address comes from: a Rolling Launch view or ECU RAM.
-    origin: str
+    source: str
+    rolling_address: int | None
+    ecu_addresses: dict[str, int]
     dashboard: dict
+
+
+@dataclass(frozen=True)
+class Target:
+    rom: str
+    layout: str
+    ram_window: tuple[int, int]
+    rolling_launch: bool
+    ram_delta: int
 
 
 @dataclass(frozen=True)
@@ -97,8 +107,8 @@ def _layout_sources(path=ROLLING_LAUNCH_LAYOUT):
     return {row["name"]: row for row in layout["diagnostic"]}, state
 
 
-def _slot_address(source, width, signed, context, sources):
-    """Return (address, origin) of the JK08A source of a slot."""
+def _slot_source(source, width, signed, context, sources):
+    """Load a Rolling Launch address or the layout bindings of a RAM meaning."""
     diagnostics, state = sources
     if not isinstance(source, dict):
         raise ValueError(f"{context}: source must be a table")
@@ -109,7 +119,7 @@ def _slot_address(source, width, signed, context, sources):
         address, fmt = state[name]
         if STATE_FORMATS[fmt] != (width, signed):
             raise ValueError(f"{context}: the width or signedness differs from the state field")
-        return address, f"rolling_launch_state.{name}"
+        return f"rolling_launch_state.{name}", address, {}
     if set(source) in ({"rolling_launch"}, {"rolling_launch", "byte"}):
         view = diagnostics.get(source["rolling_launch"])
         byte = source.get("byte", 0)
@@ -117,18 +127,24 @@ def _slot_address(source, width, signed, context, sources):
             raise ValueError(f"{context}: no Rolling Launch view {source['rolling_launch']!r}")
         if type(byte) is not int or not 0 <= byte or byte + width > view["width"]:
             raise ValueError(f"{context}: the slot lies outside its Rolling Launch view")
-        return view["target"] + byte, f"rolling_launch.{view['name']}"
-    if set(source) == {"ecu_ram", "specification"}:
-        specification = source["specification"]
-        if type(source["ecu_ram"]) is not int or not (ROOT / specification).is_file():
-            raise ValueError(f"{context}: ECU RAM needs an address and a specification")
-        return source["ecu_ram"], f"ecu_ram ({specification})"
+        return f"rolling_launch.{view['name']}", view["target"] + byte, {}
+    if set(source) == {"ecu_ram"}:
+        meaning = source["ecu_ram"]
+        if not isinstance(meaning, str) or not re.fullmatch(r"[a-z0-9_-]+/ram", meaning):
+            raise ValueError(f"{context}: ECU RAM needs a KB RAM meaning")
+        try:
+            binding = store.load(ROOT, store.path_of("ram", meaning.removesuffix("/ram")))
+        except FileNotFoundError as error:
+            raise ValueError(f"{context}: unknown KB RAM meaning {meaning!r}") from error
+        symbols = () if binding.get("retired") else binding.get("symbol", ())
+        return meaning, None, {
+            row["layout"]: int(row["address"], 16) for row in symbols
+        }
     raise ValueError(f"{context}: source names no Rolling Launch view, state field or ECU RAM")
 
 
 def load_catalog(path=DEFAULT_SOURCE, layout_path=ROLLING_LAUNCH_LAYOUT):
-    """Load and validate the catalog: unique slots that fit the RAM window
-    at their alignment, and current or historical configuration IDs 1..127
+    """Load and validate unique slots and current or historical IDs 1..127
     with one or two groups of one to six slots that fit six bytes."""
     with Path(path).open("rb") as source:
         raw = tomllib.load(source)
@@ -143,13 +159,13 @@ def load_catalog(path=DEFAULT_SOURCE, layout_path=ROLLING_LAUNCH_LAYOUT):
         name, width = row["name"], row["width"]
         if not isinstance(name, str) or not name or name in slots:
             raise ValueError(f"{context}: missing or repeated name")
-        if width not in SLOT_WIDTHS or type(row["signed"]) is not bool:
+        if type(width) is not int or width not in SLOT_WIDTHS or type(row["signed"]) is not bool:
             raise ValueError(f"{context}: width must be 1, 2 or 4 with a signedness")
-        address, origin = _slot_address(row["source"], width, row["signed"], context, sources)
-        if address % width or not RAM_WINDOW[0] <= address <= RAM_WINDOW[1] - width:
-            raise ValueError(f"{context}: 0x{address:08X} is unaligned or outside the RAM window")
-        slots[name] = Slot(name, width, row["signed"], row["scale"], address, origin,
-                           row["dashboard"])
+        origin, rolling_address, ecu_addresses = _slot_source(
+            row["source"], width, row["signed"], context, sources
+        )
+        slots[name] = Slot(name, width, row["signed"], row["scale"], origin,
+                           rolling_address, ecu_addresses, row["dashboard"])
     configurations = []
     for index, row in enumerate(raw["configuration"]):
         context = f"configuration[{index}]"
@@ -221,14 +237,52 @@ def command(opcode, *data):
     return body + can_telemetry_schema.crc16_ccitt_false(body).to_bytes(2, "big")
 
 
-def configuration_frames(catalog, configuration):
+def telemetry_targets(canonical_rom):
+    """The canonical producer and every relocated telemetry ROM."""
+    # The runtime adapter imports the profile generator which imports this catalog.
+    from patches import rom_address_profiles, runtime_targets
+
+    layouts = {rom: layout.id for layout in repo.layouts(ROOT).values() for rom in layout.images}
+    yield Target(canonical_rom, layouts[canonical_rom], RAM_WINDOW, True, 0)
+    for profile in rom_address_profiles.load_registry().values():
+        if not profile.capabilities.can_telemetry:
+            continue
+        start = runtime_targets.can_dynamic_window_overrides(profile).get(
+            runtime_targets.CAN_DYNAMIC_WINDOW_START, runtime_targets.CAN_DYNAMIC_WINDOW_START
+        )
+        yield Target(
+            profile.rom, layouts[profile.rom], (0xFF000000 | start, RAM_WINDOW[1]),
+            profile.capabilities.rolling_launch, profile.ram_delta,
+        )
+
+
+def resolve_slot(slot, target):
+    """Return a rendered slot binding for this ROM's RAM and runtime features."""
+    binding = {"source": slot.source, "width": slot.width}
+    if slot.rolling_address is not None:
+        if not target.rolling_launch:
+            return {**binding, "status": "unsupported_rolling_launch"}
+        address = slot.rolling_address + target.ram_delta
+    else:
+        address = slot.ecu_addresses.get(target.layout)
+        if address is None:
+            return {**binding, "status": "unresolved_ecu_ram"}
+    start, end = target.ram_window
+    if address % slot.width or not start <= address <= end - slot.width:
+        raise ValueError(
+            f"{target.rom} {slot.name}: 0x{address:08X} is unaligned or outside the RAM window"
+        )
+    return {**binding, "status": "resolved", "address": f"0x{address:08X}"}
+
+
+def configuration_frames(catalog, configuration, bindings):
     """SET for every slot of every group, then COMMIT."""
     frames = []
     groups = catalog.group_slots(configuration)
     for group_index, group in enumerate(groups):
         for slot_index, slot in enumerate(group):
             descriptor = group_index << 7 | slot_index << 4 | slot.width
-            address = (slot.address & 0x00FFFFFF).to_bytes(3, "big")
+            address = (int(bindings[slot.name]["address"], 16) & 0xFFFFFF).to_bytes(3, "big")
             frames.append(command(
                 OPCODE_SET, configuration.configuration_id, descriptor, *address
             ))
@@ -239,37 +293,62 @@ def configuration_frames(catalog, configuration):
     return frames
 
 
-def render_frames(catalog):
-    """The JK08A slot addresses and command frames of every current
-    configuration."""
-    document = {
+def target_document(catalog, target):
+    slots = {name: resolve_slot(slot, target) for name, slot in catalog.slots.items()}
+    return {
         "schema_version": 1,
-        "rom": catalog.rom,
+        "rom": target.rom,
+        "layout": target.layout,
         "profile": catalog.profile,
         "can_id": can_telemetry_schema.CONTROL_CAN_ID_EXPRESSION,
         "default": command(OPCODE_DEFAULT).hex().upper(),
+        "slots": slots,
         "configurations": [
             {
                 "id": item.configuration_id,
                 "name": item.name,
-                "slots": [
-                    {
-                        "group": group_index,
-                        "slot": slot_index,
-                        "name": slot.name,
-                        "address": f"0x{slot.address:08X}",
-                        "width": slot.width,
-                        "source": slot.origin,
-                    }
-                    for group_index, group in enumerate(catalog.group_slots(item))
-                    for slot_index, slot in enumerate(group)
-                ],
+                "groups": [list(group) for group in item.groups],
                 "frames": [
-                    frame.hex().upper() for frame in configuration_frames(catalog, item)
+                    frame.hex().upper() for frame in configuration_frames(catalog, item, slots)
                 ],
             }
             for item in catalog.configurations
             if item.status == "current"
+            and all(slots[name]["status"] == "resolved" for group in item.groups for name in group)
         ],
     }
+
+
+def render_frames(catalog):
+    """The slot bindings and eligible command frames indexed by exact ROM."""
+    with ROM_IDENTITIES.open("rb") as source:
+        identities = tomllib.load(source)["rom"]
+    document = {
+        "schema_version": 2,
+        "targets": {
+            target.rom: {
+                **target_document(catalog, target),
+                "calibration_ids": [target.rom, identities[target.rom]["ecuid"]],
+            }
+            for target in telemetry_targets(catalog.rom)
+        },
+    }
     return json.dumps(document, indent=2, sort_keys=True) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    generated = render_frames(load_catalog()).encode("utf-8")
+    if args.check:
+        if not DEFAULT_FRAMES.is_file() or DEFAULT_FRAMES.read_bytes() != generated:
+            parser.exit(1, f"{DEFAULT_FRAMES.name} is stale; regenerate with {Path(__file__).name}\n")
+    else:
+        DEFAULT_FRAMES.write_bytes(generated)
+    print("status=PASS dynamic telemetry page configurations")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

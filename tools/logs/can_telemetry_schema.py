@@ -152,6 +152,24 @@ def _page_payload(encoded, context):
     return payload
 
 
+def configuration_target(document, rom):
+    """Select the exact ROM's command document from the frame catalog."""
+    if not isinstance(document, dict) or not isinstance(rom, str):
+        return None
+    version = document.get("schema_version")
+    if version == 2:
+        targets = document.get("targets")
+        document = targets.get(rom) if isinstance(targets, dict) else None
+    if (
+        isinstance(document, dict)
+        and document.get("schema_version") == 1
+        and document.get("rom") == rom
+        and isinstance(document.get("configurations"), list)
+    ):
+        return document
+    return None
+
+
 def configuration_commands(frames, profile, data_can_id, configuration_id):
     """Return the control CAN ID and the (command, payload) frames that
     install one configuration of the dynamic page of a profile.

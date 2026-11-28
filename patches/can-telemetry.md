@@ -671,25 +671,39 @@ of a snapshot does not carry is absent from it.
 
 `can-telemetry-configurations.toml` defines the configurations: the ID,
 name, label, status, and groups of slot names of each, and every slot with
-its width, signedness, scale, presentation, and JK08A source. A source is a
+its width, signedness, scale, presentation, and source. A source is a
 `[[diagnostic]]` view of `rolling-launch-layout.toml` with an optional byte
 offset, a field of the Rolling Launch state record or its extension by its
 name in `STATE_FIELDS` of `rolling_launch.py`, whose format fixes the width
-and signedness of the slot, or an ECU RAM address with the specification
-that describes it. `can_telemetry_profile.py` validates the catalog against
-the command rules and the JK08A RAM window and renders the ROM-neutral slot
-fields and every configuration into the profile of the schema, and the JK08A
-slot addresses and command frames of the current configurations into
-`can-telemetry-configurations.json`. A configuration ID names one slot layout
-for good: a changed layout takes a new ID, so a recorded trace decodes with a
-later catalog. A historical configuration keeps its schema entry for
-decoding and has no command frames. The relocated targets have no generated
-slot addresses.
+and signedness of the slot, or a KB RAM meaning. A Rolling Launch source
+uses the target's runtime RAM delta when that target supports the feature.
+An ECU RAM source uses the symbol for the target's layout. The generator
+checks each resolved address against the target's RAM window and the slot's
+alignment.
 
-The dashboard offers the configurations that have command frames, sends the
-frames of a configuration, checks them against the groups of the schema, and
-confirms the echo; the MLVLG recorder and the TRC converter hold the slot
-fields of every configuration.
+`can-telemetry-configurations.json` indexes command documents by exact ROM.
+Each entry records the layout, calibration IDs, and a binding for every
+slot. A binding contains either a resolved address or the status
+`unsupported_rolling_launch` or `unresolved_ecu_ram`. The entry includes the
+DEFAULT frame and SET/COMMIT frames for each current configuration whose
+slots all resolve. All current non-default configurations require Rolling
+Launch, which the JK08A target provides. `make check` checks the complete
+catalog alongside the wire schema. To check the frame catalog alone, run
+`uv run python patches/can_telemetry_configurations.py --check`.
+
+A configuration ID names one slot layout for good. A changed layout takes a
+new ID, so a recorded trace decodes with a later catalog. The wire schema,
+MLVLG recorder, and TRC converter keep the fields of every configuration,
+including historical configurations.
+
+The dashboard verifies the current telemetry profile and reads the engine
+ECU's calibration identity through OBD service `09`, PID `04`. It selects the
+command document whose calibration IDs match the reply and checks the frame
+sequence against the schema before sending. Default also requires a matching
+document. A missing, unknown, or ambiguous calibration identity leaves page
+control unavailable. A new connection or producer run requires verification
+again. The dashboard uses the dynamic page's configuration byte to confirm
+that the ECU installed the request.
 
 ## Queue and interrupt behavior
 
@@ -866,9 +880,9 @@ changed entries.
 | `can_telemetry_profile.py` | producer validator and generator of the pointer table, the neutral host schema, the identity header, and the slot tables of this specification |
 | `can-telemetry-schema.json` | generated ROM-neutral strict host contract |
 | `can-telemetry-schema-profile9.json` | frozen host contract of profile 9, bound to endpoint `schema2-profile9` of `can-telemetry-history.toml` |
-| `can-telemetry-configurations.toml` | host-defined dynamic page configurations and their JK08A slot sources |
+| `can-telemetry-configurations.toml` | host-defined dynamic page configurations and their semantic slot sources |
 | `can_telemetry_configurations.py` | catalog validator and generator of the dynamic page schema entries and JK08A command frames |
-| `can-telemetry-configurations.json` | generated JK08A slot addresses and command frames of the configurations |
+| `can-telemetry-configurations.json` | generated slot bindings and command frames by telemetry ROM |
 | `can-telemetry-identity.h` | generated profile ID, page count, CRC, and harness configuration record |
 | `can-telemetry-layout.toml` | ROM, RAM, hook, configuration, and reserve contract |
 | `can-telemetry-*.s` | wrappers, capture, control receiver, queue, ISR, and generated tables |
