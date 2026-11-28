@@ -18,6 +18,7 @@ from kb.repo import KbError
 from tools.kb.tests import writer_sources
 
 LAYOUT = "1me3b"
+SECOND_LAYOUT = "1nd"
 REGISTRY = "defs/registries/PROBE1ME3B.interp.csv"
 MEANING = "rev_fuel_cut_state_machine"
 KERNEL = "00020008"
@@ -51,6 +52,12 @@ def root(tmp_path, monkeypatch):
         text = text.replace(f"defs/registries/fixture-{layout.id}.interp.csv", registry)
         (root / registry).write_text("wrapper,kernel\n", encoding="utf-8")
     config.write_text(text, encoding="utf-8")
+    for layout in (LAYOUT, SECOND_LAYOUT):
+        functions = root / repo.L0 / layout / "funcs.csv"
+        entries = functions.read_text(encoding="utf-8").splitlines()[1:]
+        functions.write_text(table([name for name, _ in l0.CORE["funcs.csv"]],
+                                   *((entry, "2", "false", "false") for entry in entries)),
+                             encoding="utf-8")
     for name in repo.config(root)["l0"]["scripts"]:
         target = root / repo.GHIDRA_SCRIPTS / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -72,19 +79,20 @@ def root(tmp_path, monkeypatch):
 
 def ghidra(sessions):
     """Headless sessions that write the outputs their scripts name: the core
-    exports of the 1me3b function and one census file per kernel argument."""
-    image = repo.images(sessions["root"])["PROBE1ME3B"].sha256
+    files of the selected layout and one census file per kernel argument."""
+    layouts = {layout.image: layout.id for layout in repo.layouts(sessions["root"]).values()}
+    images = repo.images(sessions["root"])
 
     def run(jobs, root, workers=1, log=print):
-        for _, arguments, _ in jobs:
+        for program, arguments, _ in jobs:
             sessions["arguments"].append(arguments)
             script = arguments[1]
             if script == "ProgramSha256.java":
-                Path(arguments[2]).write_text(image + "\n")
+                image = Path(program).stem
+                Path(arguments[2]).write_text(images[image].sha256 + "\n")
                 stage = Path(arguments[2]).parent
-                for name, columns in l0.CORE.items():
-                    rows = [(KERNEL, "2", "false", "false")] if name == "funcs.csv" else []
-                    (stage / name).write_text(table([column for column, _ in columns], *rows))
+                for name in l0.CORE:
+                    (stage / name).write_bytes((root / repo.L0 / layouts[image] / name).read_bytes())
             else:
                 stage, kernel = Path(arguments[2]), arguments[3]
                 # One call of the fused kernel, which reads a ROM table.
@@ -186,7 +194,8 @@ def test_the_census_export_by_the_batch_precedes_the_change(root, tmp_path, monk
 
 def test_the_exports_of_the_layouts_share_one_plan_of_the_batch(root, tmp_path, monkeypatch):
     batch = tmp_path / "change.toml"
-    batch.write_text(BATCH.format(cols=16), encoding="utf-8")
+    text = BATCH.format(cols=16)
+    batch.write_text(text + text.replace(LAYOUT, SECOND_LAYOUT), encoding="utf-8")
     ops = write.read_batch(batch)
     plans, original = [], write.plan
 
@@ -196,44 +205,140 @@ def test_the_exports_of_the_layouts_share_one_plan_of_the_batch(root, tmp_path, 
 
     monkeypatch.setattr(write, "plan", plan)
     quiet = lambda line: None
-    registry = l0.proposed(LAYOUT, batch, root, log=quiet)
-    assert len(plans) == 1
-    # The export of another census layout by the same batch takes its
-    # registry from that plan.
-    lines = []
-    assert l0.proposed("jk00c", batch, root, log=lines.append) == \
-        write.registries(ops, root, log=quiet)[l0.census("jk00c", root).interp]
-    assert lines == ["the registries of the batch come from its plan over the same sources"]
-    assert len(plans) == 1
-    # Another batch and a changed knowledge source plan again.
-    other = tmp_path / "other.toml"
-    other.write_text(BATCH.format(cols=8), encoding="utf-8")
-    assert l0.proposed(LAYOUT, other, root, log=quiet) != registry
-    assert len(plans) == 2
-    note = [{"cmd": "set", "ref": f"{MEANING}/fn", "keys": {"note": ["Probe note."]}}]
-    write.apply(note, root, log=quiet)
-    assert len(plans) == 3
-    assert l0.proposed(LAYOUT, batch, root, log=quiet) == registry
-    assert len(plans) == 4
-
-    # The export changes only L0 and reuses the plan, so a further layout
-    # takes the same registries.
     sessions = {"root": root, "arguments": []}
-    monkeypatch.setattr(l0, "resolve_program", lambda image, root: ("PROBE1ME3B.bin", None))
+    monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
     monkeypatch.setattr(l0, "run_sessions", ghidra(sessions))
-    stage = tmp_path / "stage"
-    assert l0.export(LAYOUT, stage=stage, batch=batch, root=root, log=quiet)
-    assert (stage / l0.PROPOSED).read_text(encoding="utf-8") == registry
-    assert write.pending_censuses(root) == {LAYOUT: [KERNEL]}
+    for layout, kernel in ((LAYOUT, KERNEL), (SECOND_LAYOUT, "00020006")):
+        stage = tmp_path / layout
+        assert l0.export(layout, stage=stage, batch=batch, root=root, log=quiet)
+        assert (root / repo.L0 / layout / l0.Census.file(kernel)).is_file()
+        assert ["-postScript", "ResolveAccessors.java", str(stage), kernel.lstrip("0"),
+                "fused"] in sessions["arguments"]
+        assert len(plans) == 1
+    assert write.pending_censuses(root) == {LAYOUT: [KERNEL], SECOND_LAYOUT: ["00020006"]}
     exported = write.registries(ops, root, log=quiet)
-    assert len(plans) == 4
+    assert len(plans) == 1
+    for layout in (LAYOUT, SECOND_LAYOUT):
+        assert (tmp_path / layout / l0.PROPOSED).read_text(encoding="utf-8") == \
+            exported[l0.census(layout, root).interp]
 
     # `kb apply --dry-run` of the batch plans over the exported L0 and makes
     # the registries of the exports.
     write.apply(ops, root, dry_run=True, log=quiet)
-    assert len(plans) == 5
+    assert len(plans) == 2
     _, _, result = plans[-1]
     assert interp.render_registries(result) == exported
+
+    manifest = root / repo.L0 / LAYOUT / l0.MANIFEST
+    manifest_text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(manifest_text.replace(f'kernels = ["{KERNEL}"]',
+                                              f'kernels = ["{KERNEL}", "00020010"]'),
+                        encoding="utf-8")
+    with pytest.raises(KbError, match="holds accessors.20010.csv"):
+        l0.proposed(SECOND_LAYOUT, batch, root, log=quiet)
+    assert len(plans) == 2
+    manifest.write_text(manifest_text, encoding="utf-8")
+
+    other = tmp_path / "other.toml"
+    other.write_text(text.replace("cols = 16", "cols = 8") + text.replace(LAYOUT, SECOND_LAYOUT),
+                     encoding="utf-8")
+    assert l0.proposed(LAYOUT, other, root, log=quiet) != exported[REGISTRY]
+    assert len(plans) == 3
+    assert l0.proposed(LAYOUT, batch, root, log=quiet) == exported[REGISTRY]
+    assert len(plans) == 4
+    note = [{"cmd": "set", "ref": f"{MEANING}/fn", "keys": {"note": ["Probe note."]}}]
+    write.apply([*ops, *note], root, dry_run=False, log=quiet)
+    assert l0.proposed(LAYOUT, batch, root, log=quiet) == exported[REGISTRY]
+    assert len(plans) == 6
+
+
+def test_changing_an_l0_signature_invalidates_the_planned_candidate(root, tmp_path, monkeypatch):
+    batch = tmp_path / "change.toml"
+    batch.write_text(BATCH.format(cols=16) + """
+[[op]]
+cmd = "bind"
+meaning = "rev_fuel_cut_state_machine/fn"
+symbol = "jk00c:00020010"
+from = "7mfk"
+""", encoding="utf-8")
+    (root / repo.L0 / "jk00c" / "funcs.csv").write_text("addr\n00020010\n", encoding="utf-8")
+    columns = [name for name, _ in l0.CORE["function_signatures.csv"]]
+    for layout, address in (("7mfk", "00020004"), ("jk00c", "00020010")):
+        signatures = root / repo.L0 / layout / "function_signatures.csv"
+        signatures.write_text(table(columns, (address, "2", "1", "aa", "bb", "cc")),
+                              encoding="utf-8")
+
+    quiet = lambda line: None
+    stage = tmp_path / "stage"
+    monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
+    monkeypatch.setattr(l0, "run_sessions", ghidra({"root": root, "arguments": []}))
+    assert l0.export(LAYOUT, stage=stage, batch=batch, root=root, log=quiet)
+    # Change the actual candidate input while retaining the previous manifest
+    # and on-disk matching index.
+    signatures.write_text(table(columns, ("00020010", "2", "1", "dd", "ee", "ff")),
+                          encoding="utf-8")
+    with pytest.raises(KbError, match="finds no candidate on jk00c") as export:
+        l0.export(SECOND_LAYOUT, batch=batch, root=root, log=quiet)
+    with pytest.raises(KbError) as dry_run:
+        write.apply(write.read_batch(batch), root, dry_run=True, log=quiet)
+    assert str(export.value) == str(dry_run.value)
+
+
+def test_changing_a_tracked_census_input_invalidates_l0_evidence(root, tmp_path, monkeypatch):
+    registry = root / l0.census("7mfk", root).interp
+    registry.write_text("wrapper,kernel\n00020004,00020004\n", encoding="utf-8")
+    accessor = root / repo.L0 / "7mfk" / l0.Census.file("00020004")
+    columns = [name for name, _ in l0.ACCESSORS]
+    row = ("00020004", "00020004", "", "", "00020000", "FUN_00020000",
+           "", "", "", "ffff11bc", "", "", "", "pool", "none", "none", "none", "agree", "")
+    accessor.write_text(table(columns, row), encoding="utf-8")
+    batch = tmp_path / "change.toml"
+    batch.write_text(BATCH.format(cols=16) + """
+[[op]]
+cmd = "set"
+ref = "rpm/ram"
+layout = "7mfk"
+keys.evidence = [{ kind = "l0", supports = "identity", at = "7mfk:00020000" }]
+""", encoding="utf-8")
+    quiet = lambda line: None
+    monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
+    monkeypatch.setattr(l0, "run_sessions", ghidra({"root": root, "arguments": []}))
+    assert l0.export(LAYOUT, batch=batch, root=root, log=quiet)
+
+    accessor.write_text(table(columns), encoding="utf-8")
+    with pytest.raises(KbError, match="l0 .*7mfk:00020000") as export:
+        l0.export(SECOND_LAYOUT, batch=batch, root=root, log=quiet)
+    with pytest.raises(KbError) as dry_run:
+        write.apply(write.read_batch(batch), root, dry_run=True, log=quiet)
+    assert str(export.value) == str(dry_run.value)
+
+
+def test_changing_a_test_evidence_file_invalidates_the_plan(root, tmp_path, monkeypatch):
+    source = root / "tools/kb/tests/test_kernel_evidence.py"
+    source.parent.mkdir()
+    source.write_text("def test_kernel(): pass\n", encoding="utf-8")
+    batch = tmp_path / "change.toml"
+    batch.write_text(BATCH.format(cols=16) + """
+[[op]]
+cmd = "set"
+ref = "rev_fuel_cut_state_machine/fn"
+layout = "1me3b"
+keys.evidence = [
+  { kind = "test", supports = "identity", path = "tools/kb/tests/test_kernel_evidence.py", key = "test_kernel" },
+]
+""", encoding="utf-8")
+
+    quiet = lambda line: None
+    monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
+    monkeypatch.setattr(l0, "run_sessions", ghidra({"root": root, "arguments": []}))
+    assert l0.export(LAYOUT, batch=batch, root=root, log=quiet)
+
+    source.write_text("def test_renamed(): pass\n", encoding="utf-8")
+    with pytest.raises(KbError, match="defines no function test_kernel") as export:
+        l0.export(SECOND_LAYOUT, batch=batch, root=root, log=quiet)
+    with pytest.raises(KbError) as dry_run:
+        write.apply(write.read_batch(batch), root, dry_run=True, log=quiet)
+    assert str(export.value) == str(dry_run.value)
 
 
 def test_the_base_issues_of_unchanged_sources_are_checked_once(root, monkeypatch):

@@ -1,3 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+import os
 import subprocess
 import tempfile
 import unittest
@@ -5,6 +8,32 @@ from pathlib import Path
 
 from kb import compile, fingerprint, repo
 from kb.adapters import architecture, ledgers
+
+
+def test_concurrent_hash_writes_use_distinct_temporary_files(tmp_path, monkeypatch):
+    writers = [fingerprint.Hashes(tmp_path), fingerprint.Hashes(tmp_path)]
+    for number, writer in enumerate(writers):
+        name = f"{number}.txt"
+        (tmp_path / name).write_text(name)
+        writer.of(name)
+
+    ready = Barrier(2, timeout=5)
+    paths, replace = [], Path.replace
+
+    def replace_together(temporary, destination):
+        paths.append(temporary)
+        ready.wait()
+        return replace(temporary, destination)
+
+    monkeypatch.setattr(Path, "replace", replace_together)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for result in [pool.submit(writer.save) for writer in writers]:
+            result.result()
+
+    assert len(set(paths)) == 2
+    assert all(path.parent == writers[0].path.parent and path.suffix == ".tmp" for path in paths)
+    assert all(not path.exists() for path in paths)
+    assert fingerprint.Hashes(tmp_path).entries in [writer.entries for writer in writers]
 
 
 class BlobTest(unittest.TestCase):
@@ -55,6 +84,19 @@ class CacheTest(unittest.TestCase):
             (root / "a.txt").write_text("two, longer\n")
             self.assertNotEqual(reread.of("a.txt"), first)
             self.assertEqual(reread.of("missing.txt"), fingerprint.ABSENT)
+
+    def test_equal_size_and_restored_mtime_do_not_hide_a_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "a.txt"
+            source.write_text("one\n")
+            stat = source.stat()
+            hashes = fingerprint.Hashes(root)
+            first = hashes.of("a.txt")
+            hashes.save()
+            source.write_text("two\n")
+            os.utime(source, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            self.assertNotEqual(fingerprint.Hashes(root).of("a.txt"), first)
 
 
 class FingerprintTest(unittest.TestCase):

@@ -18,6 +18,7 @@ model once (`kb.write.refusals`).
 """
 
 import json
+from pathlib import Path
 
 from kb import checks, fingerprint, l0, levels, match, project, repo, sites
 from kb.model import Issue
@@ -135,11 +136,8 @@ class Passes:
 
     def save(self):
         self.hashes.save()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.passed, indent=1, sort_keys=True) + "\n",
-                             encoding="utf-8")
-        temporary.replace(self.path)
+        with repo.cache_output(self.path) as output:
+            output.write(json.dumps(self.passed, indent=1, sort_keys=True) + "\n")
 
 
 def _model_inputs(record):
@@ -149,16 +147,35 @@ def _model_inputs(record):
     return set().union(*(record.inputs(name) for name in checks.CHECKS))
 
 
-def sources(root=repo.ROOT, read=(), *, with_l0=True):
+def sources(root=repo.ROOT, read=()):
     """The digest of the stated inputs of the model checks and the files
-    `read` beyond them; without the files of L0 unless `with_l0`."""
+    `read` beyond them."""
     record = Passes(root)
-    paths = _model_inputs(record) | set(read)
-    if not with_l0:
-        paths = {path for path in paths if not path.startswith(f"{repo.L0.as_posix()}/")}
-    found = fingerprint.digest((path, record.value(path)) for path in paths)
+    found = fingerprint.digest((path, record.value(path))
+                               for path in _model_inputs(record) | set(read))
     record.hashes.save()
     return found
+
+
+def registry_sources(record):
+    """Stated plan inputs before the plan discovers evidence dependencies.
+
+    Matching and site checks use the accessor files of the tracked census
+    registries. A batch export can publish new files and update its manifest
+    ahead of those registries. Reads of manifests and their listed files by
+    reconciliation or search evidence are recorded separately.
+    """
+    root = record.root
+    paths = _model_inputs(record)
+    census_outputs = {path for path in paths if path.startswith(f"{repo.L0}/")
+                      and (Path(path).name == l0.MANIFEST
+                           or Path(path).name.startswith("accessors."))}
+    paths -= census_outputs
+    for layout in repo.config(root)["l0"].get("census", {}):
+        plan = l0.census(layout, root)
+        paths.update((repo.L0 / layout / l0.Census.file(kernel)).as_posix()
+                     for kernel in plan.kernels)
+    return {path: record.value(path) for path in paths}
 
 
 def _issue_record(root):
@@ -186,6 +203,8 @@ def issues(model, digest, compute):
     root = model.root
     record = _issue_record(root)
     if record.get("digest") == digest:
+        for path in record["read"]:
+            match.record_input(root, path)
         return {tuple(key): Issue(*fields) for key, fields in record["issues"]}
     held = set(match.READ)
     match.READ.clear()
@@ -195,13 +214,10 @@ def issues(model, digest, compute):
     finally:
         match.READ.update(held)
     if sources(root, record.get("read", ())) == digest:
-        path = root / ISSUES
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps({
+        entry = {
             "digest": sources(root, read), "read": read,
             "issues": [[list(key), [issue.check, issue.path, issue.subject, issue.message]]
-                       for key, issue in sorted(found.items())]}, indent=1) + "\n",
-            encoding="utf-8")
-        temporary.replace(path)
+                       for key, issue in sorted(found.items())]}
+        with repo.cache_output(root / ISSUES) as output:
+            output.write(json.dumps(entry, indent=1) + "\n")
     return found

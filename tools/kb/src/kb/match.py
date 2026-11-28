@@ -25,13 +25,15 @@ target of a call, and an operand of a census call in the same register.
 - `writers` is the writer gate.
 
 `code` keeps the matching index of a layout in `.kb/cache/match/`, keyed by
-the L0 manifest, the image digest, the census plan, and the sources of this
+the L0 files it indexes, the image, the census plan, and the sources of this
 module and of the derivations.
 """
 
 import ast
 import bisect
 from collections import Counter, defaultdict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import lru_cache
 import gc
@@ -62,8 +64,9 @@ HOMOLOGY_KINDS = frozenset({"masked-match", "literal-pool", "function-match", "c
                             "interp-contract", "did-table", "byte-identical", "l0",
                             "manual"})
 # The repository files that the verifiers have read beyond the inputs of the
-# compiler: the Python files of `test` items, which `kb.passes` records.
+# compiler, such as the Python files of `test` items.
 READ = set()
+_READ_OBSERVER = ContextVar("plan_read_observer", default=None)
 COUNTED = frozenset({"masked-match", "function-match", "call-ordinal"})
 # Interpolation keys that two layouts share under one contract; `kernel` names
 # a function of each layout.
@@ -72,6 +75,30 @@ CANDIDATE = vocab.LEVEL_RANK["candidate"]
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
 SOURCES = ("match.py", "derive.py", "sh2.py", "sites.py", "l0.py")
+
+
+@contextmanager
+def observe_inputs(observer):
+    """Report evidence input paths before they are read by a plan."""
+    token = _READ_OBSERVER.set(observer)
+    try:
+        yield
+    finally:
+        _READ_OBSERVER.reset(token)
+
+
+def record_input(root, path):
+    READ.add(path)
+    observer = _READ_OBSERVER.get()
+    if observer is not None:
+        observer(root, path)
+
+
+def reset_indexes():
+    """Start a write plan with indexes of the current source files."""
+    for index in (_code, _image, sites.references, sites.referenced,
+                  sites.bodies, sites.owners, sites.linkers):
+        index.cache_clear()
 
 
 def masked(word):
@@ -319,13 +346,19 @@ class Code:
 
 
 def _cache_key(layout, root, gram):
-    digest = hashlib.sha256(f"{gram}\n".encode())
-    digest.update((root / repo.L0 / layout.id / l0.MANIFEST).read_bytes())
-    digest.update(repo.images(root)[layout.image].sha256.encode())
-    digest.update((root / l0.census(layout.id, root).interp).read_bytes())
-    for name in SOURCES:
-        digest.update((PACKAGE / name).read_bytes())
-    return digest.hexdigest()
+    from kb import fingerprint
+
+    plan = l0.census(layout.id, root)
+    base = repo.L0 / layout.id
+    image = repo.images(root)[layout.image]
+    names = ("function_signatures.csv", "function_references.csv", "function_tokens.csv",
+             *(l0.Census.file(kernel) for kernel in plan.kernels))
+    paths = (image.path.relative_to(root), Path(plan.interp), *(base / name for name in names))
+    hashes = fingerprint.Hashes(root)
+    pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
+    hashes.save()
+    return fingerprint.digest([*pairs, ("words", str(gram)), ("image", image.sha256)])
 
 
 def code(layout_id, root=repo.ROOT):
@@ -351,12 +384,9 @@ def _code(layout_id, root):
         except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
             pass
         found = Code.load(layout_id, root, gram)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(".tmp")
-        with temporary.open("wb") as target:
+        with repo.cache_output(path, "wb") as target:
             pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
             pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
-        temporary.replace(path)
         return found
     finally:
         if collecting:
@@ -371,13 +401,17 @@ def l0_digest(layout_id, root=repo.ROOT):
     Hash the actual normalized files, not their manifest's claimed hashes.
     The L0 check separately validates the manifest and preparation contract.
     """
-    directory = root / repo.L0 / layout_id
-    manifest = tomllib.loads((directory / l0.MANIFEST).read_text(encoding="utf-8"))
+    directory = repo.L0 / layout_id
+    path = directory / l0.MANIFEST
+    record_input(root, path.as_posix())
+    manifest = tomllib.loads((root / path).read_text(encoding="utf-8"))
     files = {}
     for name in sorted(manifest["files"]):
         if Path(name).name != name or name in (".", ".."):
             raise repo.KbError(f"L0 {layout_id}: invalid export filename {name!r}")
-        files[name] = repo.sha256_file(directory / name)
+        path = directory / name
+        record_input(root, path.as_posix())
+        files[name] = repo.sha256_file(root / path)
     identity = {key: manifest[key] for key in ("layout", "image", "image_sha256")}
     identity["files"] = files
     encoded = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()
@@ -386,7 +420,9 @@ def l0_digest(layout_id, root=repo.ROOT):
 
 def search_digest(layout_id, root=repo.ROOT):
     """Manifest identity shared by recorded searches and graph layout nodes."""
-    return repo.sha256_file(root / repo.L0 / layout_id / l0.MANIFEST)[:16]
+    path = repo.L0 / layout_id / l0.MANIFEST
+    record_input(root, path.as_posix())
+    return repo.sha256_file(root / path)[:16]
 
 
 def location(text):
@@ -1064,7 +1100,7 @@ def _functions_of(path):
 def _verify_test(ctx):
     """`path` is a Python file of the repository that defines the test
     function `key`."""
-    READ.add(str(ctx.item["path"]))
+    record_input(ctx.model.root, str(ctx.item["path"]))
     path = ctx.model.root / str(ctx.item["path"])
     if path.suffix != ".py" or not path.is_file():
         return f"{ctx.item['path']} is no Python file of the repository"

@@ -546,6 +546,7 @@ class Change:
         self.rows_changed = False
         self.lines = []
         self.review_text = None
+        self.model_resolvable = False
         # {meaning key: new key} of the renames of the change, the symbols
         # and the (kind, slug) of the designed entities that `new` starts, and
         # the checks of the compiled result that the operations expect, each a
@@ -2409,20 +2410,25 @@ def plan(ops, base, resolve, root=repo.ROOT, census=True, *, strict=False):
     return change, texts, result
 
 
+def _source_only(ops):
+    for cmd in ("rebase-reviews", "retire"):
+        if ops and all(isinstance(op, dict) and op.get("cmd") == cmd
+                       and (cmd != "retire" or op.get("withdraw_ledger")) for op in ops):
+            return cmd
+    return None
+
+
 def _planned(ops, root, log, census=True):
     """`plan` of a native batch under the lock that the caller holds."""
-    review_only = bool(ops) and all(
-        isinstance(op, dict) and op.get('cmd') == 'rebase-reviews' for op in ops)
-    withdrawal_only = bool(ops) and all(
-        isinstance(op, dict) and op.get('cmd') == 'retire' and op.get('withdraw_ledger') for op in ops)
-    source_only = review_only or withdrawal_only
+    match.reset_indexes()
+    source_only = _source_only(ops)
     if source_only:
         from kb import fingerprint, l0
 
         before = fingerprint.compute(root)
         base = _base(root)
         change, texts, result = plan(ops, base, model_resolver(base), root, census=census)
-        if review_only:
+        if source_only == "rebase-reviews":
             layouts = {op['layout'] for op in ops}
         else:
             from kb import retirement
@@ -2443,21 +2449,36 @@ def _planned(ops, root, log, census=True):
         # them with the model of the written batch.
         base = _base(root)
         change, texts, result = plan(ops, base, model_resolver(base), root, census=census)
-        planned = _registry_kernels(result)
-        left = [(layout, kernel) for layout, kernels in pending.items()
-                for kernel in kernels if kernel not in planned.get(layout, ())]
-        if left:
-            from kb import l0
-            raise KbError("the change does not plan the census that L0 holds; nothing is "
-                          "written\n" + "\n".join(
-                              f"  the L0 of {layout} holds {l0.Census.file(kernel)}, which no "
-                              f"registry row of the change plans; the change of its L0 export "
-                              f"comes first" for layout, kernel in left), code=3)
+        from kb.adapters import interp
+        _require_pending_censuses(pending, interp.render_registries(result), result.config)
     else:
         with graph.fresh(root, log=log, held=True) as session:
             base = _base(root)
-            change, texts, result = plan(ops, base, graph_resolver(session, base, root, log),
-                                         root, census=census)
+            resolve = graph_resolver(session, base, root, log)
+            if census:
+                return plan(ops, base, resolve, root, census=census)
+            # A pending census switches the writer to the graph-free resolver.
+            fallback = model_resolver(base)
+            model_resolvable = True
+
+            def resolve_for_export(text):
+                nonlocal model_resolvable
+                if not model_resolvable:
+                    return resolve(text)
+                try:
+                    expected = fallback(text)
+                except KbError as error:
+                    expected = error.code
+                try:
+                    found = resolve(text)
+                except KbError as error:
+                    model_resolvable = expected == error.code
+                    raise
+                model_resolvable = expected == found
+                return found
+
+            change, texts, result = plan(ops, base, resolve_for_export, root, census=False)
+            change.model_resolvable = model_resolvable
     return change, texts, result
 
 
@@ -2478,17 +2499,22 @@ def pending_censuses(root=repo.ROOT):
     return found
 
 
-def _registry_kernels(model):
-    """{layout: kernels} that the registries of the model plan."""
-    from kb.adapters import interp
-    rendered = interp.render_registries(model)
-    found = {}
-    for path, layouts in interp.census(model.config).items():
-        kernels = {f"{int(row['kernel'], 16):08x}"
-                   for row in csv.DictReader(io.StringIO(rendered[path])) if row["kernel"]}
-        for layout in layouts:
-            found[layout] = kernels
-    return found
+def _require_pending_censuses(pending, registries, config):
+    """The planned registries include every census exported ahead of its batch."""
+    from kb import l0
+
+    left = []
+    for layout, kernels in pending.items():
+        path = config["l0"]["census"][layout]["interp"]
+        planned = {f"{int(row['kernel'], 16):08x}"
+                   for row in csv.DictReader(io.StringIO(registries[path])) if row["kernel"]}
+        left.extend((layout, kernel) for kernel in kernels if kernel not in planned)
+    if left:
+        raise KbError("the change does not plan the census that L0 holds; nothing is "
+                      "written\n" + "\n".join(
+                          f"  the L0 of {layout} holds {l0.Census.file(kernel)}, which no "
+                          f"registry row of the change plans; the change of its L0 export "
+                          f"comes first" for layout, kernel in left), code=3)
 
 
 def apply(ops, root=repo.ROOT, dry_run=False, log=print):
@@ -2510,32 +2536,56 @@ def registries(ops, root=repo.ROOT, log=print):
     export by these registries adds the census files that they name
     (`kb.l0.export` with a batch). Every other new issue refuses it.
 
-    `.kb/cache/registries.json` keeps the registries with the digest of the
-    batch and of the sources that its plan reads apart from L0
-    (`kb.passes.sources`). An export by the batch changes only L0, and the
-    registries are projections of the knowledge sources, so the export of a
-    further layout by the same batch takes them from the record."""
-    from kb import passes
+    `.kb/cache/registries.json` binds the registries to the batch, the stated
+    plan inputs, and the files discovered while checking evidence. Census
+    outputs that the plan does not read can change between exports."""
+    from kb import fingerprint, passes
     from kb.adapters import interp
-    batch = json.dumps(ops, sort_keys=True, default=str)
+
     with lock.held(root):
-        sources = passes.sources(root, with_l0=False)
-        key = hashlib.sha256(f"{batch}\n{sources}".encode("utf-8")).hexdigest()
+        if _source_only(ops):
+            _, _, result = _planned(ops, root, log, census=False)
+            return interp.render_registries(result)
+
+        pending = pending_censuses(root)
+        batch = hashlib.sha256(json.dumps(ops, sort_keys=True, default=str).encode()).hexdigest()
         path = root / REGISTRIES
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
+            cached = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            record = {}
-        if (isinstance(record, dict) and record.get("key") == key
-                and isinstance(record.get("registries"), dict)):
-            log("the registries of the batch come from its plan over the same sources")
-            return record["registries"]
-        _, _, result = _planned(ops, root, log, census=False)
+            cached = {}
+        inputs = passes.Passes(root)
+        before = passes.registry_sources(inputs)
+        if (isinstance(cached, dict) and cached.get("batch") == batch
+                and isinstance(cached.get("read"), list)
+                and isinstance(cached.get("registries"), dict)
+                and (cached.get("pending") == bool(pending)
+                     or pending and cached.get("model_resolvable"))):
+            observed = {name: inputs.value(name) for name in cached["read"]}
+            if cached.get("sources") == fingerprint.digest((before | observed).items()):
+                _require_pending_censuses(pending, cached["registries"], repo.config(root))
+                inputs.hashes.save()
+                log("the registries of the batch come from its plan over the same sources")
+                return cached["registries"]
+
+        read = {}
+
+        def observe(source_root, name):
+            if source_root == root and name not in before and name not in read:
+                read[name] = inputs.value(name)
+
+        inputs.hashes.save()
+        with match.observe_inputs(observe):
+            change, _, result = _planned(ops, root, log, census=False)
         found = interp.render_registries(result)
-        if passes.sources(root, with_l0=False) == sources:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = path.with_suffix(".tmp")
-            temporary.write_text(json.dumps({"key": key, "registries": found}, indent=1) + "\n",
-                                 encoding="utf-8")
-            temporary.replace(path)
+        current = passes.Passes(root)
+        after = passes.registry_sources(current) | {name: current.value(name) for name in read}
+        current.hashes.save()
+        if after == before | read and pending_censuses(root) == pending:
+            entry = {"batch": batch, "sources": fingerprint.digest(after.items()),
+                     "read": sorted(read), "pending": bool(pending),
+                     "model_resolvable": change.model_resolvable,
+                     "registries": found}
+            with repo.cache_output(path) as output:
+                output.write(json.dumps(entry, indent=1) + "\n")
     return found

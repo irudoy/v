@@ -1111,13 +1111,12 @@ rows = 0
   rendered registry in the stage.
 - One plan of a batch renders the registries of every census layout.
   `.kb/cache/registries.json` keeps them with the digest of the batch and
-  of the sources that the plan reads apart from L0: the inputs of the model
-  checks and the source of `kb` (section 13). An export changes only L0, so
-  the export of a further layout by the same batch over unchanged sources
-  takes its registry from that record without a plan, so that export does
-  not check the refusals of the batch over the exported L0. `kb apply <file>`
-  plans the batch over the exported L0 and refuses its issues, and its
-  registries are those of the exports.
+  its inputs: model sources and checks (section 13), core L0 files, census
+  files named by the tracked registries, and files read during evidence
+  validation. An export of another layout in the same batch reuses the
+  record when these inputs and reference resolutions still apply and the
+  registries cover every pending census. New census outputs affect this
+  digest when a plan reads them as inputs.
 - A census that the L0 manifest of a layout holds and the tracked registry
   does not plan is pending. The graph loader refuses a census outside the
   registry, so while a census is pending a write plans over the model
@@ -1252,8 +1251,8 @@ before the first query. `kb` syncs on a mismatch; a gate or a tool raises
 ### 9.5 Incremental sync
 
 - `.kb/cache/hashes.json` maps each input path to its size, modification time,
-  and git blob hash; a hash is recomputed only when size or modification time
-  changes.
+  file status change time, and git blob hash. A change to any of the recorded
+  metadata causes the hash to be recomputed.
 - The L0 part of a layout, its `Function`, `Location`, `CALL`, and `ACCESS`
   elements with the derived literal pairs, reloads when the digest of its L0
   files, its images, the address spaces of its MCU, and the compiler modules

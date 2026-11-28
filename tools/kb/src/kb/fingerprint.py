@@ -4,8 +4,8 @@ The fingerprint is the SHA-256 of the sorted (path, git blob hash) pairs of
 every file input and the pinned reference checkout identity, followed by the
 compiler and schema versions. It covers the
 working tree: a modified input contributes the blob hash of its current
-content. `.kb/cache/hashes.json` keeps the hash of each input with its size
-and modification time, so a hash is recomputed only for a changed file.
+content. `.kb/cache/hashes.json` keeps each input hash with its size,
+modification time, and file status change time.
 """
 
 from dataclasses import dataclass
@@ -42,7 +42,7 @@ def inputs(root=repo.ROOT):
 
 
 class Hashes:
-    """Blob hashes of working-tree files, cached by size and modification time."""
+    """Blob hashes of working-tree files, cached by size and timestamps."""
 
     def __init__(self, root=repo.ROOT):
         self.root = root
@@ -60,20 +60,19 @@ class Hashes:
         except FileNotFoundError:
             return ABSENT
         entry = self.entries.get(path)
-        if entry and entry[0] == stat.st_size and entry[1] == stat.st_mtime_ns:
+        if (entry and len(entry) == 4 and entry[0] == stat.st_size
+                and entry[1] == stat.st_mtime_ns and entry[3] == stat.st_ctime_ns):
             return entry[2]
         digest = blob(full.read_bytes())
-        self.entries[path] = [stat.st_size, stat.st_mtime_ns, digest]
+        self.entries[path] = [stat.st_size, stat.st_mtime_ns, digest, stat.st_ctime_ns]
         self.changed = True
         return digest
 
     def save(self):
         if not self.changed:
             return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.entries, sort_keys=True), encoding="utf-8")
-        temporary.replace(self.path)
+        with repo.cache_output(self.path) as output:
+            output.write(json.dumps(self.entries, sort_keys=True))
         self.changed = False
 
 

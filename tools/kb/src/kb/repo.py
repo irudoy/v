@@ -1,12 +1,14 @@
 """Repository paths, the image catalog, the layouts, and the kb configuration."""
 
 from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import dataclass
 import csv
 import hashlib
 from pathlib import Path
 import pickle
 import re
+import tempfile
 from threading import Lock
 import tomllib
 
@@ -191,3 +193,19 @@ def sha256_file(path):
         for block in iter(lambda: source.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+@contextmanager
+def cache_output(path, mode="w"):
+    """Atomically replace a cache file, using a temporary file per writer."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = tempfile.NamedTemporaryFile(
+        mode=mode, encoding=None if "b" in mode else "utf-8",
+        dir=path.parent, prefix=f"{path.stem}.", suffix=".tmp", delete=False)
+    staged = Path(temporary.name)
+    try:
+        with temporary:
+            yield temporary
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
