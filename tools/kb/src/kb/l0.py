@@ -480,9 +480,8 @@ def review(layout_id, old, new, root=repo.ROOT):
 
 def proposed(layout_id, batch, root=repo.ROOT, log=print):
     """The census registry of a layout that the native batch file `batch`
-    renders, planned as `kb apply --dry-run` plans the batch, or taken from
-    the plan of an export of another layout by the same batch over the same
-    sources (`kb.write.registries`); no source is written."""
+    renders, planned as `kb apply --dry-run` plans the batch; nothing is
+    written."""
     from kb import write
     interp = census(layout_id, root).interp
     return write.registries(write.read_batch(Path(batch)), root, log)[interp]
