@@ -13,8 +13,10 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+KB_SRC = ROOT / "tools" / "kb" / "src"
+for entry in (ROOT, KB_SRC):
+    if str(entry) not in sys.path:
+        sys.path.insert(0, str(entry))
 
 from patches import rolling_launch
 from tools.logs import can_telemetry_schema
