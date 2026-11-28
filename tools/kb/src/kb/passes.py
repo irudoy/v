@@ -171,7 +171,10 @@ def registry_sources(record):
                       and (Path(path).name == l0.MANIFEST
                            or Path(path).name.startswith("accessors."))}
     paths -= census_outputs
+    layouts = repo.layouts(root)
     for layout in repo.config(root)["l0"].get("census", {}):
+        if layout not in layouts:
+            continue
         plan = l0.census(layout, root)
         paths.update((repo.L0 / layout / l0.Census.file(kernel)).as_posix()
                      for kernel in plan.kernels)
