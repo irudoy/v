@@ -129,7 +129,22 @@
         </div>
       </div>
       <p id="arch-banner" class="arch-banner"></p>
-      <div id="arch-chains" class="arch-chains" role="group" aria-label="Calculation chains"></div>
+      <div id="arch-chains" class="arch-chains" role="group" aria-label="Calculation chains">
+        <span id="arch-active-chain" class="arch-active-chain"></span>
+        <button id="arch-catalog-toggle" type="button" aria-expanded="false" aria-controls="arch-catalog"></button>
+        <div id="arch-catalog" class="arch-catalog" hidden>
+          <label class="field">
+            <span>Filter chains</span>
+            <input id="arch-chain-filter" type="search" autocomplete="off" spellcheck="false">
+          </label>
+          <div id="arch-chain-groups"></div>
+          <details id="arch-unavailable-chains" hidden>
+            <summary></summary>
+            <div></div>
+          </details>
+          <p id="arch-no-chains" role="status" hidden></p>
+        </div>
+      </div>
       <section class="workspace arch-workspace">
         <div class="map-panel arch-panel">
           <div class="section-heading map-heading arch-heading">
@@ -165,6 +180,7 @@
             </svg>
             <div id="arch-minimap" class="arch-minimap" hidden></div>
           </div>
+          <div id="arch-block-inventory" class="arch-block-inventory" hidden></div>
           <div id="arch-legend" class="arch-legend" aria-label="Legend"></div>
           <div id="arch-table" class="arch-table" hidden></div>
         </div>

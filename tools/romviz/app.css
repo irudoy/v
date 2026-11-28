@@ -840,11 +840,84 @@ footer p {
 }
 
 .arch-chains {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  margin-top: 8px;
+}
+
+.arch-active-chain {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#arch-catalog-toggle {
+  flex: none;
+  min-height: 32px;
+  font-size: 0.82rem;
+}
+
+.arch-catalog {
+  position: absolute;
+  z-index: 6;
+  top: 100%;
+  right: 0;
+  width: min(420px, 100%);
+  max-height: min(440px, 52vh);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  overscroll-behavior: contain;
+}
+
+.arch-catalog-group {
+  margin: 12px 0 0;
+}
+
+.arch-catalog-group h3,
+.arch-catalog summary,
+.arch-catalog p {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.arch-catalog details {
   margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.arch-catalog summary {
+  cursor: pointer;
+}
+
+.arch-catalog-chain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 7px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.arch-catalog-chain[aria-current] {
+  border-color: var(--border-strong);
+  background: var(--structure-soft);
 }
 
 .arch-chains-label {
@@ -852,19 +925,6 @@ footer p {
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 600;
-}
-
-.arch-chain-chip {
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: 15px;
-  font-size: 0.76rem;
-}
-
-.arch-chain-chip.is-active {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--surface);
 }
 
 .arch-notice {
@@ -1088,6 +1148,65 @@ footer p {
 
 .arch-canvas-frame {
   position: relative;
+}
+
+.arch-block-inventory {
+  padding: 14px;
+}
+
+.arch-block-inventory .field {
+  max-width: 360px;
+}
+
+.arch-inventory-table {
+  overflow: auto;
+  max-height: min(630px, 64vh);
+  margin-top: 12px;
+}
+
+.arch-inventory-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  text-align: left;
+}
+
+.arch-inventory-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.arch-inventory-table th,
+.arch-inventory-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.arch-inventory-table td {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.arch-inventory-name {
+  min-height: 30px;
+  padding: 4px 7px;
+  border-color: transparent;
+  color: var(--focus);
+  font: inherit;
+  text-align: left;
+}
+
+.arch-inventory-name[aria-pressed="true"] {
+  border-color: var(--selection);
+  background: var(--structure-soft);
+}
+
+.arch-inventory-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
 }
 
 .arch-minimap {
@@ -1327,6 +1446,10 @@ footer p {
 
 .arch-box.is-dimmed {
   opacity: 0.3;
+}
+
+.arch-box.is-empty:not(.is-selected, .is-dimmed) {
+  opacity: 0.58;
 }
 
 .arch-chip {

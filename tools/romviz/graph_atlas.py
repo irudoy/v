@@ -291,6 +291,7 @@ def snapshot(root=repo.ROOT):
 
 
 ANNOTATION_KINDS = frozenset({'fn', 'tbl', 'axis'})
+NON_VVEL_LAYOUTS = frozenset({'7mfk', 'jk00c', 'jk00d'})
 NODE_KINDS = {'fn': 'function', 'ram': 'signal', 'reg': 'register', 'tbl': 'map',
               'axis': 'axis', 'const': 'rom', 'hook': 'rom', 'did': 'rom', 'dtc': 'rom'}
 PREFIXES = {'fn': 'function', 'ram': 'signal', 'reg': 'register', 'tbl': 'map', 'axis': 'axis'}
@@ -447,8 +448,18 @@ class LayoutArchitecture(architecture_model.Architecture):
 
     def _chains(self):
         found, availability = [], []
-        for item in self._entities('chain'):
+        items = self._entities('chain')
+        local_ids = {identifier(item['key']) for item in items
+                     if item.get('home') == self.rom and self.rom in item.get('layouts', [self.rom])}
+        for item in items:
+            chain_id = identifier(item['key'])
+            home = item.get('home', '7mfk')
+            if self.rom in NON_VVEL_LAYOUTS and 'vvel' in chain_id.split('-'):
+                continue
             if 'layouts' in item and self.rom not in item['layouts']:
+                continue
+            if self.rom == '1nd' and chain_id.endswith('-1me3b') and (
+                    chain_id.removesuffix('-1me3b') + '-1nd' in local_ids):
                 continue
             steps, missing = [], set()
             rows = sorted(self.knowledge.steps[item['key']], key=lambda row: row['order'])
@@ -476,17 +487,23 @@ class LayoutArchitecture(architecture_model.Architecture):
                 steps.append(step)
             outputs = self.knowledge.refs[item['key']]['OUTPUT']
             missing.update(key for key in outputs if key not in self.by_meaning)
-            availability.append({'id': identifier(item['key']), 'name': item.get('title', ''),
-                                 'home': item.get('home', '7mfk'), 'bound': len(steps),
+            complete = not missing and len(steps) == len(rows) and len(outputs) == 1
+            foreign = home not in ('7mfk', self.rom)
+            if not complete and foreign and ('layouts' not in item
+                                             or (home == 'jk78c' and self.rom in NON_VVEL_LAYOUTS)):
+                continue
+            availability.append({'id': chain_id, 'name': item.get('title', ''),
+                                 'domain': architecture_model.chain_domain(chain_id),
+                                 'home': home, 'bound': len(steps),
                                  'total': len(rows), 'missing': [
                                      self.binding(key)
                                      for key in sorted(missing)]})
             # An incomplete calculation is reported as unavailable, never as a
             # complete chain assembled from a subset of its steps.
-            if missing or len(steps) != len(rows) or len(outputs) != 1:
+            if not complete:
                 continue
             found.append(architecture_model.Chain(
-                identifier(item['key']), item.get('title', ''), text(item.get('summary')),
+                chain_id, item.get('title', ''), text(item.get('summary')),
                 item.get('quantity', ''), self.by_meaning[outputs[0]],
                 tuple(item.get('specs', [])), steps))
         return found, availability

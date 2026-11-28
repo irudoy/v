@@ -92,8 +92,11 @@ enter that inventory through a placement in the generated view.
 
 The view opens on the system map: input endpoints, the block columns of every
 stage, output endpoints, and the support lane below them. Opening a block shows
-its functions and tables with its upstream and downstream partners. Opening a
-table, signal, or function shows its neighborhood. Opening a chain draws the
+its functions and tables with its upstream and downstream partners. A block
+without functions lists its bound maps, axes, and signals in a searchable
+table. Selecting a row opens the inspector. The system map mutes blocks
+without bound members. Opening a table, signal, or function shows its
+neighborhood. Opening a chain draws the
 calculation from the sensors to the published quantity and gives every node the
 sign of the effect that an increase has on that output: a raise, a lowering, no
 established sign, or paths that disagree. A dashed edge has no connecting
@@ -112,7 +115,9 @@ records both. A block diagram aligns its partner columns with the rows of the
 functions they connect when that reduces crossings. The `+`, `-`, and `0` keys
 zoom in, zoom out, and fit, and Selection zooms to the selected box. A minimap
 shows the visible part of a diagram larger than the canvas and moves the view
-on click or drag. A node or trace route opens with its node in view.
+on click or drag. Blocks and chains open framed around their drawn content.
+Large diagrams open at a readable scale with a node in view. A node or trace
+route opens with its node in view.
 
 The atlas carries one coverage matrix: for each block, its meanings and the
 state of each on every layout, which is the level of a bound symbol, unresolved,
@@ -123,9 +128,10 @@ not bind. A ROM switch keeps the route: the same block or chain, or the node of
 the same meaning; a meaning that the new layout does not bind opens its block
 with a notice. Open on a ROM, in the binding details and in the coverage list,
 switches to a ROM that binds the meaning and opens its node. Evidence levels
-colors the nodes of a diagram by the level of their symbols. A chain chip
-counts the steps whose semantics remain unresolved; their original statements
-stay source-bound until a review resolves them.
+colors the nodes of a diagram by the level of their symbols. The chain bar
+shows the current chain and opens a searchable catalog grouped by subsystem.
+A chain entry counts the steps whose semantics remain unresolved. The original
+statements stay source-bound until a review resolves them.
 
 Each manifest declares `[architecture]` with `layout`. The graph's image
 membership must agree with it. All ROM views use one graph snapshot. A
@@ -140,7 +146,8 @@ evidence model describes. Binding details expose image restrictions and retain
 cross-layout symbols, statuses, and analogs. A calculation chain is available
 only when its output and every source, destination, and intervening function
 have symbols applicable to the selected image.
-The chain list reports incomplete binding counts and missing meanings with
+The catalog keeps applicable incomplete chains in a collapsed section. Their
+entries report binding counts, and the inspector lists missing meanings with
 their statuses. The atlas requires the configured graph; an unavailable graph
 fails the build.
 

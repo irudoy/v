@@ -97,6 +97,66 @@ def test_chain_scope_limits_projection_even_with_complete_foreign_bindings():
     assert not knowledge.model('jk00d').chain_availability
 
 
+def test_chain_catalog_excludes_foreign_and_duplicate_chains():
+    rows = fixture_rows()
+    for name, home, layouts in [
+        ('ignition-advance', '7mfk', None),
+        ('vvel-lift', '7mfk', ['7mfk', 'jk00c', 'jk00d', 'jk78c']),
+        ('airflow-jk78c', 'jk78c', None),
+        ('fuel-pulse-1me3b', '1me3b', ['1me3b', '1nd']),
+        ('fuel-pulse-1nd', '1nd', ['1nd']),
+    ]:
+        key = f'{name}/chain'
+        entity = {'key': key, 'kind': 'chain', 'title': name, 'home': home}
+        if layouts is not None:
+            entity['layouts'] = layouts
+        rows['entities'].append(entity)
+        output = 'alternative/ram' if home == 'jk78c' else 'output/ram'
+        rows['entity_refs'].append({'from': key, 'kind': 'OUTPUT', 'to': output})
+        rows['steps'].append({**rows['steps'][0], 'chain': key})
+    knowledge = graph_atlas.Knowledge(rows)
+
+    def catalog(layout):
+        return {chain['id']: chain for chain in knowledge.model(layout).export()['chainAvailability']}
+
+    for layout in ('7mfk', 'jk00c', 'jk00d'):
+        assert set(catalog(layout)) == {'ignition-advance', 'speed'}
+    assert catalog('jk78c')['vvel-lift']['domain'] == 'CVTC / VVEL'
+    assert catalog('jk78c')['airflow-jk78c']['bound'] == 0
+    assert set(catalog('1nd')) == {'fuel-pulse-1nd', 'ignition-advance', 'speed'}
+    assert set(catalog('1me3b')) == {'fuel-pulse-1me3b', 'ignition-advance', 'speed'}
+    assert catalog('1nd')['fuel-pulse-1nd']['domain'] == 'Fuel'
+    assert {chain['id']: chain['domain'] for chain in knowledge.model('7mfk').export()['chains']} == {
+        'ignition-advance': 'Ignition', 'speed': 'Sensors',
+    }
+
+
+def test_block_inventory_exports_bound_maps_and_axes_without_functions():
+    rows = fixture_rows()
+    rows['entities'].append({'key': 'limiters/block', 'kind': 'block', 'title': 'Limiters'})
+    rows['entity_refs'].append({'from': 'limiters/block', 'kind': 'STAGE', 'to': 'estimation/stage'})
+    for kind, address, shape in [('tbl', 0x1200, {'cols': 8, 'rows': 4}),
+                                 ('axis', 0x1240, {'points': 8})]:
+        meaning = f'limit/{kind}'
+        rows['meanings'].append({'key': meaning, 'name': 'limit', 'kind': kind,
+                                 'block': 'limiters/block', 'level': 'code', 'unit': 'rpm'})
+        rows['symbols'].append({'meaning': meaning, 'props': {
+            'key': f'7mfk-{address:08x}/{kind}', 'layout': '7mfk',
+            'kind': kind, 'address': address, 'name': 'limit', **shape}})
+    knowledge = graph_atlas.Knowledge(rows)
+    view = knowledge.model('7mfk').export()
+    blocks = {block['id']: block for block in view['blocks']}
+    assert 'inventory' not in blocks['engine-speed']
+    items = [view['nodes'][index] for index in blocks['limiters']['inventory']]
+    assert [(item['kind'], item['addr'], item['meta']['shape'], item['units'], item['confidence'])
+            for item in items] == [
+        ('map', '00001200', {'cols': 8, 'rows': 4}, 'rpm', 'code'),
+        ('axis', '00001240', {'points': 8}, 'rpm', 'code'),
+    ]
+    foreign = knowledge.model('jk00d').export()
+    assert next(block for block in foreign['blocks'] if block['id'] == 'limiters')['inventory'] == []
+
+
 def test_node_labels_prefer_editor_names_and_carry_editor_metadata():
     rows = fixture_rows()
     rows['meanings'] += [

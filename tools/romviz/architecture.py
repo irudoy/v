@@ -295,6 +295,23 @@ class Chain:
     impact: dict = field(default_factory=dict)
 
 
+def chain_domain(identifier):
+    """Classify a chain by the subsystem named in its stable identifier."""
+    words = set(identifier.split("-"))
+    for domain, keywords in (
+        ("CVTC / VVEL", {"cvtc", "vvel", "cam"}),
+        ("Diagnostics / DTC", {"diagnostic", "diagnostics", "dtc", "monitor"}),
+        ("Ignition", {"ignition", "knock", "spark", "dwell"}),
+        ("Fuel", {"fuel", "injector", "injection", "lambda", "afr", "mixture"}),
+        ("Airflow / MAF", {"airflow", "maf", "load", "apc"}),
+        ("Sensors", {"sensor", "speed", "temperature", "pedal", "adc"}),
+        ("Actuators", {"actuator", "throttle", "fan", "purge", "relay", "solenoid"}),
+    ):
+        if words & keywords:
+            return domain
+    return "Other"
+
+
 class Ledgers:
     """Tracked ledger rows keyed by normalized address."""
 
@@ -1371,6 +1388,22 @@ class Architecture:
                 row["pinned"] = True
             return row
 
+        def block_row(block):
+            members = self.members(block.id)
+            row = {
+                "id": block.id,
+                "name": block.name,
+                "stage": block.stage,
+                "summary": block.summary,
+                "specs": list(block.specs),
+                "generic": block.generic,
+                "members": [index[node.id] for node in members],
+            }
+            if not any(node.kind == "function" for node in members):
+                row["inventory"] = [index[node.id] for node in members
+                                    if node.kind in {"map", "axis", "signal", "register"}]
+            return row
+
         return {
             "id": self.rom,
             "source": _display_path(self.source),
@@ -1383,18 +1416,8 @@ class Architecture:
                 for stage in self.stages
             ],
             "blocks": [
-                {
-                    "id": block.id,
-                    "name": block.name,
-                    "stage": block.stage,
-                    "summary": block.summary,
-                    "specs": list(block.specs),
-                    "generic": block.generic,
-                    "members": [index[node.id] for node in self.members(block.id)],
-                }
-                for block in sorted(
-                    self.blocks, key=lambda block: stage_order.get(block.stage, 0)
-                )
+                block_row(block) for block in sorted(
+                    self.blocks, key=lambda block: stage_order.get(block.stage, 0))
             ],
             "nodes": [node_row(node) for node in ordered],
             "edges": [
@@ -1434,6 +1457,7 @@ class Architecture:
                 {
                     "id": chain.id,
                     "name": chain.name,
+                    "domain": chain_domain(chain.id),
                     "summary": chain.summary,
                     "quantity": chain.quantity,
                     "output": index[chain.output],

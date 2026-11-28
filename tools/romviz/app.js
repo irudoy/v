@@ -752,18 +752,17 @@
 
   function drawOverview() {
     const canvas = elements.overview;
-    const rect = canvas.getBoundingClientRect();
+    const logicalWidth = canvas.clientWidth;
+    const logicalHeight = canvas.clientHeight;
     const ratio = window.devicePixelRatio || 1;
-    const width = Math.max(1, Math.round(rect.width * ratio));
-    const height = Math.max(1, Math.round(rect.height * ratio));
+    const width = Math.max(1, Math.round(logicalWidth * ratio));
+    const height = Math.max(1, Math.round(logicalHeight * ratio));
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
     }
     const context = canvas.getContext("2d");
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const logicalWidth = rect.width;
-    const logicalHeight = rect.height;
     context.clearRect(0, 0, logicalWidth, logicalHeight);
     context.fillStyle = cssColor("--bg");
     context.fillRect(0, 0, logicalWidth, logicalHeight);
@@ -771,7 +770,8 @@
     const rgb = cssColor("--overview-rgb");
     const pages = state.rom.pageMetrics.pages;
     const pageWidth = logicalWidth / pages.length;
-    const entropyHeight = logicalHeight * 0.62;
+    const plotHeight = logicalHeight - 16;
+    const entropyHeight = plotHeight * 0.66;
     pages.forEach((page, index) => {
       const alpha = page.erased > 0.98 ? 0.025 : 0.08 + page.entropy * 0.76;
       context.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
@@ -779,7 +779,7 @@
     });
 
     const patchY = entropyHeight + 4;
-    const patchHeight = Math.max(7, logicalHeight - patchY - 11);
+    const patchHeight = plotHeight - patchY;
     const patchObjects = state.rom.objects.filter((item) => item.layer === "patches" && !["patch-hook", "patch-anchor", "patch-site"].includes(item.kind));
     for (const item of patchObjects) {
       const x = item.start / state.rom.size * logicalWidth;
@@ -793,10 +793,10 @@
     const viewportX = state.viewStart / state.rom.size * logicalWidth;
     const viewportEnd = state.viewEnd / state.rom.size * logicalWidth;
     context.fillStyle = "rgba(255,255,255,0.08)";
-    context.fillRect(viewportX, 0, Math.max(2, viewportEnd - viewportX), logicalHeight - 10);
+    context.fillRect(viewportX, 0, Math.max(2, viewportEnd - viewportX), plotHeight);
     context.strokeStyle = cssColor("--selection");
     context.lineWidth = 1;
-    context.strokeRect(viewportX + 0.5, 0.5, Math.max(1, viewportEnd - viewportX - 1), logicalHeight - 11);
+    context.strokeRect(viewportX + 0.5, 0.5, Math.max(1, viewportEnd - viewportX - 1), plotHeight - 1);
 
     const selected = state.objectById.get(state.selectedId);
     if (selected) {
@@ -804,16 +804,18 @@
       context.strokeStyle = cssColor("--patches");
       context.beginPath();
       context.moveTo(selectedX + 0.5, 0);
-      context.lineTo(selectedX + 0.5, logicalHeight - 10);
+      context.lineTo(selectedX + 0.5, plotHeight);
       context.stroke();
     }
 
     context.fillStyle = cssColor("--muted");
     context.font = `11px ${cssColor("--font-mono")}`;
     context.textBaseline = "bottom";
-    context.fillText(formatAddress(0), 3, logicalHeight);
-    const endLabel = formatAddress(state.rom.size);
-    context.fillText(endLabel, logicalWidth - context.measureText(endLabel).width - 3, logicalHeight);
+    const labelY = logicalHeight - 3;
+    context.textAlign = "left";
+    context.fillText(formatAddress(0), 3, labelY);
+    context.textAlign = "right";
+    context.fillText(formatAddress(state.rom.size), logicalWidth - 3, labelY);
   }
 
   function scheduleRender() {

@@ -57,12 +57,12 @@
   };
   const MODE_LABELS = {layout: "Layout"};
   const TRACE_DEPTH = 16;
-  // Initial scale of the detailed views: a wide diagram opens at a readable
-  // scale on its input side, and Fit shows all of it.
   const READABLE_SCALE = 0.62;
+  const MIN_DETAIL_FIT = 0.42;
+  const MAX_DETAIL_FIT = 0.95;
   const NEIGHBOR_LIMIT = 28;
   const LIST_LIMIT = 12;
-  const SYSTEM_BOX = {blockWidth: 188, blockHeight: 48, endpointWidth: 166, endpointHeight: 42, gap: 10};
+  const SYSTEM_BOX = {blockWidth: 188, blockHeight: 48, endpointWidth: 166, endpointHeight: 42 + TITLE_LINE, gap: 10};
   const DEFAULT_FLOW_LIMIT = 60;
   const MINIMAP_WIDTH = 180;
   const MINIMAP_HEIGHT = 120;
@@ -559,6 +559,13 @@
       results: document.getElementById("arch-results"),
       banner: document.getElementById("arch-banner"),
       chains: document.getElementById("arch-chains"),
+      activeChain: document.getElementById("arch-active-chain"),
+      catalogToggle: document.getElementById("arch-catalog-toggle"),
+      catalog: document.getElementById("arch-catalog"),
+      chainFilter: document.getElementById("arch-chain-filter"),
+      chainGroups: document.getElementById("arch-chain-groups"),
+      unavailableChains: document.getElementById("arch-unavailable-chains"),
+      noChains: document.getElementById("arch-no-chains"),
       title: document.getElementById("arch-title"),
       subtitle: document.getElementById("arch-subtitle"),
       options: document.getElementById("arch-options"),
@@ -574,6 +581,7 @@
       flowLimitValue: document.getElementById("arch-flow-limit-value"),
       canvas: document.getElementById("arch-canvas"),
       minimap: document.getElementById("arch-minimap"),
+      inventory: document.getElementById("arch-block-inventory"),
       legend: document.getElementById("arch-legend"),
       table: document.getElementById("arch-table"),
       details: document.getElementById("arch-details"),
@@ -592,7 +600,7 @@
       route: {type: "system"},
       selection: null,
       transform: {x: 0, y: 0, k: 1},
-      content: {width: 1, height: 1},
+      bounds: null,
       fitPending: true,
       support: false,
       coverage: false,
@@ -605,6 +613,7 @@
       boxes: new Map(),
       minimap: null,
       minimapPointer: null,
+      inventory: null,
       flowLimit: Number(elements.flowLimit.value) || DEFAULT_FLOW_LIMIT,
       hoverChain: null,
       sceneLinks: new Map(),
@@ -648,6 +657,10 @@
     function blockName(blockId) {
       const block = blockId && state.model.blockById.get(blockId);
       return block ? block.name : "Unassigned";
+    }
+
+    function emptyBlockMessage() {
+      return `No functions, maps, axes, or signals are bound to this block on ${state.rom.id}.`;
     }
 
     function addressInfo(index) {
@@ -994,53 +1007,12 @@
         }
       });
 
-      elements.chains.replaceChildren();
-      if (raw.chains.length) {
-        elements.chains.append(html("span", {className: "arch-chains-label", text: "Calculation chains"}));
-        raw.chains.forEach((chain, chainIndex) => {
-          const active = route.type === "chain" && route.id === chain.id;
-          // Steps whose original statement stays source-bound until a review resolves it.
-          const unresolved = chain.steps.filter((step) => step.research).length;
-          elements.chains.append(html("button", {
-            type: "button",
-            className: `arch-chain-chip${active ? " is-active" : ""}`,
-            "aria-pressed": active ? "true" : "false",
-            title: unresolved
-              ? `${chain.summary}\n${unresolved} of ${chain.steps.length} steps have unresolved semantics.`
-              : chain.summary,
-            onclick: () => navigate({type: "chain", id: chain.id}, `chain:${chain.id}`),
-            onmouseenter: () => {
-              state.hoverChain = chainIndex;
-              if (state.route.type === "system") scheduleRender();
-            },
-            onmouseleave: () => {
-              state.hoverChain = null;
-              if (state.route.type === "system") scheduleRender();
-            },
-          }, chain.name, unresolved ? html("span", {className: "arch-chain-count", text: String(unresolved)}) : null));
-        });
-      } else {
-        elements.chains.append(html("span", {
-          className: "arch-chains-label",
-          text: "No complete calculation chains are bound on this layout.",
-        }));
-      }
-      for (const chain of raw.chainAvailability || []) {
-        if (state.model.chainById.has(chain.id)) continue;
-        elements.chains.append(html("button", {
-          type: "button", className: "arch-chain-chip",
-          text: `${chain.name}: ${chain.bound}/${chain.total}`,
-          title: chain.missing.map((binding) => {
-            const status = binding.statuses.find((item) => item.layout === raw.layout);
-            return `${binding.meaning}: ${status?.state || "unknown"}`;
-          }).join("\n"),
-          onclick: () => {
-            state.selection = `unavailable:${chain.id}`;
-            renderDetails();
-            bridge.updateHash(true);
-          },
-        }));
-      }
+      const activeChain = route.type === "chain" ? raw.chains[state.model.chainById.get(route.id)] : null;
+      elements.chains.hidden = false;
+      elements.activeChain.textContent = activeChain ? `${activeChain.domain} / ${activeChain.name}` : "Calculation chains";
+      elements.activeChain.title = elements.activeChain.textContent;
+      elements.catalogToggle.textContent = `Chains (${raw.chains.length})`;
+      setCatalogOpen(false);
       const system = route.type === "system";
       elements.supportOption.hidden = !system;
       elements.flowOption.hidden = !system;
@@ -1048,6 +1020,90 @@
       elements.levelsOption.hidden = system;
       renderFilters();
     }
+
+    function clearChainPreview() {
+      if (state.hoverChain === null) return;
+      state.hoverChain = null;
+      if (state.route.type === "system") scheduleRender();
+    }
+
+    function setCatalogOpen(open, restoreFocus = false) {
+      elements.catalog.hidden = !open;
+      elements.catalogToggle.setAttribute("aria-expanded", String(open));
+      clearChainPreview();
+      if (open) {
+        elements.chainFilter.value = "";
+        elements.unavailableChains.open = false;
+        renderCatalog();
+        elements.catalog.scrollTop = 0;
+        elements.chainFilter.focus();
+      } else if (restoreFocus) {
+        elements.catalogToggle.focus();
+      }
+    }
+
+    function renderCatalog() {
+      const {raw, chainById} = state.model;
+      const terms = elements.chainFilter.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const matches = (chain) => {
+        const text = `${chain.name} ${chain.id} ${chain.domain}`.toLowerCase();
+        return terms.every((term) => text.includes(term));
+      };
+      clearChainPreview();
+      const groups = new Map();
+      raw.chains.filter(matches).forEach((chain) => pushTo(groups, chain.domain, chain));
+      elements.chainGroups.replaceChildren(...[...groups].map(([domain, chains]) => {
+        return html("section", {className: "arch-catalog-group"},
+          html("h3", {text: domain}),
+          chains.map((chain) => {
+            const active = state.route.type === "chain" && state.route.id === chain.id;
+            const unresolved = chain.steps.filter((step) => step.research).length;
+            return html("button", {
+              type: "button",
+              className: "arch-catalog-chain",
+              "aria-current": active ? "true" : null,
+              title: unresolved ? `${unresolved} of ${chain.steps.length} steps have unresolved semantics.` : null,
+              onclick: () => {
+                setCatalogOpen(false, true);
+                navigate({type: "chain", id: chain.id}, `chain:${chain.id}`);
+              },
+              onmouseenter: () => {
+                if (state.route.type !== "system") return;
+                state.hoverChain = chainById.get(chain.id);
+                scheduleRender();
+              },
+              onmouseleave: clearChainPreview,
+            }, chain.name, unresolved ? html("span", {className: "arch-chain-count", text: String(unresolved)}) : null);
+          }));
+      }));
+      const unavailable = (raw.chainAvailability || []).filter((chain) => !chainById.has(chain.id) && matches(chain));
+      const [summary, list] = elements.unavailableChains.children;
+      elements.unavailableChains.hidden = !unavailable.length;
+      summary.textContent = `Incomplete or unavailable (${unavailable.length})`;
+      list.replaceChildren(...unavailable.map((chain) => html("button", {
+        type: "button",
+        className: "arch-catalog-chain",
+        onclick: () => {
+          setCatalogOpen(false, true);
+          state.selection = `unavailable:${chain.id}`;
+          renderDetails();
+          bridge.updateHash(true);
+        },
+      }, chain.name, html("span", {className: "arch-chain-count", text: `${chain.bound}/${chain.total}`}))));
+      elements.noChains.hidden = Boolean(groups.size || unavailable.length);
+      elements.noChains.textContent = terms.length ? "No chains match the filter." : "No chains are defined for this layout.";
+    }
+
+    elements.catalogToggle.addEventListener("click", () => setCatalogOpen(elements.catalog.hidden));
+    elements.chainFilter.addEventListener("input", renderCatalog);
+    elements.chains.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || elements.catalog.hidden) return;
+      event.preventDefault();
+      setCatalogOpen(false, true);
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!elements.catalog.hidden && !elements.chains.contains(event.target)) setCatalogOpen(false);
+    });
 
     // Stage chips and the focus on the selected block; the hash keeps both.
     function renderFilters() {
@@ -1313,6 +1369,7 @@
             kind: `endpoint-${endpoint.direction}`,
             title: endpoint.name,
             subtitle: endpoint.peripheral,
+            wrap: true,
             selected: selected === key,
             dimmed: Boolean(focusBlock) && !related && selected !== key,
             label: `${endpoint.name}, ${endpoint.direction} endpoint`,
@@ -1324,10 +1381,13 @@
           if (!box) continue;
           const key = `block:${block.id}`;
           const counts = state.model.blockCounts.get(block.id) || {};
+          const calibrations = (counts.map || 0) + (counts.axis || 0);
+          const signals = (counts.signal || 0) + (counts.register || 0);
+          const empty = block.inventory?.length === 0;
           const subtitle = [
             counts.function ? `${counts.function} fn` : "",
-            counts.map ? `${counts.map} maps` : "",
-            (counts.signal || 0) + (counts.register || 0) ? `${(counts.signal || 0) + (counts.register || 0)} signals` : "",
+            calibrations ? `${calibrations} maps/axes` : "",
+            signals ? `${signals} signals` : "",
           ].filter(Boolean).join(" | ");
           const neighbor = focusBlock && raw.flows.some((flow) => (
             (flow.from === focusBlock && flow.to === block.id) || (flow.to === focusBlock && flow.from === block.id)
@@ -1336,19 +1396,20 @@
           const tally = state.coverage ? coverageTally(block.id) : null;
           drawBox(layers.boxes, box, {
             key,
-            kind: `block${block.generic ? " is-generic" : ""}${supportIds.has(block.id) ? " is-support" : ""}`,
+            kind: `block${block.generic ? " is-generic" : ""}${supportIds.has(block.id) ? " is-support" : ""}${empty ? " is-empty" : ""}`,
             title: block.name,
             subtitle: tally ? `${tally.bound}/${tally.total} bound on ${raw.layout}`
-              : subtitle || (block.generic ? "shared kernels" : ""),
+              : subtitle || "No bound members",
             meter: tally ? {fraction: tally.total ? tally.bound / tally.total : 0} : null,
             selected: selected === key,
             related: neighbor || inChain,
             dimmed: (focusBlock && block.id !== focusBlock && !neighbor) || (chainBlocks && !inChain),
             label: `${block.name} block`,
           });
-          state.tips.set(key, () => [block.name, tally
-            ? coverageText(tally)
-            : firstSentence(block.summary)]);
+          state.tips.set(key, () => [
+            block.name,
+            empty ? emptyBlockMessage() : tally ? coverageText(tally) : firstSentence(block.summary),
+          ]);
         }
       }
 
@@ -1357,8 +1418,6 @@
         state.focus && focusBlock ? `${blockName(focusBlock)} and its partners` : "",
       ].filter(Boolean);
       return {
-        width: sceneWidth,
-        height,
         draw,
         title: `${state.rom.id} system map`,
         subtitle: `${kept ? `Showing ${kept.size} of ${raw.blocks.length} blocks: ${filters.join("; ")}. ` : ""}`
@@ -1377,6 +1436,14 @@
     function blockScene(blockId) {
       const raw = state.model.raw;
       const block = state.model.blockById.get(blockId);
+      if (block.inventory) {
+        state.sceneLinks.clear();
+        return {
+          title: block.name,
+          subtitle: block.inventory.length ? `${block.inventory.length} bound items on ${state.rom.id}.` : "",
+          inventory: block.inventory,
+        };
+      }
       const members = new Set(block.members);
       const functions = block.members.filter((index) => node(index).kind === "function");
       const internal = new Map();
@@ -1553,8 +1620,6 @@
 
       const counts = state.model.blockCounts.get(blockId) || {};
       return {
-        width: layout.width,
-        height: layout.height,
         draw,
         title: block.name,
         subtitle: `${functions.length} functions, ${counts.map || 0} maps, ${(counts.signal || 0) + (counts.register || 0)} signals; `
@@ -1654,8 +1719,6 @@
       }
 
       return {
-        width: layout.width,
-        height: layout.height,
         draw,
         title: node(index).label,
         subtitle: `${KIND_LABELS[node(index).kind]} ${addressInfo(index).text}: ${predecessors.total} inputs and ${successors.total} outputs in the derived relation graph. Double-click a neighbor to move to it.`,
@@ -1672,7 +1735,7 @@
     function chainScene(chainId) {
       const chainIndex = state.model.chainById.get(chainId);
       const chain = state.model.raw.chains[chainIndex];
-      const nodes = new Set();
+      const nodes = new Set([chain.output]);
       chain.steps.forEach((step) => {
         nodes.add(step.from);
         nodes.add(step.to);
@@ -1738,8 +1801,6 @@
       const specSteps = chain.steps.filter((step) => step.support === "specification").length;
       const claimSteps = chain.steps.length - graphSteps - specSteps;
       return {
-        width: layout.width,
-        height: layout.height,
         draw,
         title: chain.name,
         subtitle: `${chain.steps.length} steps to ${node(chain.output).label} (${chain.quantity}); ${graphSteps} graph-connected, ${specSteps} specification-bound, ${claimSteps} declared. `
@@ -1874,8 +1935,6 @@
 
       const word = direction === "down" ? "actuator and link" : "sensor and input";
       return {
-        width: layout.width,
-        height: layout.height,
         draw,
         empty: result.paths.length ? null : `No derived relation path within ${TRACE_DEPTH} steps reaches a ${word} endpoint.`,
         title: `${direction === "down" ? "Trace to actuators" : "Trace from sensors"}: ${node(index).label}`,
@@ -1929,8 +1988,7 @@
       group.append(svg("rect", {class: "arch-box-bar", width: 4, height: box.h - 8, x: 4, y: 4, rx: 2}));
       const reserve = badge ? 34 : 12;
       const chars = titleChars(box.w, reserve);
-      // Node boxes wrap their title; their scenes size the box for two lines.
-      const lines = item ? wrapTitle(title, chars) : [truncate(title, chars)];
+      const lines = item || options.wrap ? wrapTitle(title, chars) : [truncate(title, chars)];
       const offset = (lines.length - 1) * TITLE_LINE;
       const titleText = svg("text", {class: "arch-box-title", x: 14, y: 19});
       lines.forEach((line, position) => {
@@ -2007,15 +2065,83 @@
       }
     }
 
+    function renderBlockInventory(members) {
+      const container = elements.inventory;
+      const block = state.model.blockById.get(state.route.id);
+      if (state.inventory?.block !== block || state.inventory.rom !== state.rom.id) {
+        state.inventory = {block, rom: state.rom.id, buttons: []};
+        container.replaceChildren();
+        if (!members.length) {
+          container.append(html("p", {className: "arch-inventory-message", text: emptyBlockMessage()}));
+          return;
+        }
+        const filter = html("input", {type: "search", autocomplete: "off", spellcheck: "false"});
+        const body = html("tbody");
+        const missing = html("p", {className: "arch-inventory-message", role: "status", hidden: true, text: "No items match the filter."});
+        const table = html("table", {"aria-label": `${block.name} members`}, html("thead", {}, html("tr", {},
+          ["Name", "Kind", "Address", "Shape", "Unit", "Confidence"].map((text) => html("th", {scope: "col", text})))), body);
+        const rows = members.map((index) => {
+          const item = node(index);
+          const key = `node:${index}`;
+          const button = html("button", {
+            type: "button", className: "arch-inventory-name", text: nodeTitle(index),
+            onclick: () => select(key),
+          });
+          state.inventory.buttons.push({key, button});
+          const values = [KIND_SHORT[item.kind], addressInfo(index).reference, shapeDimension(item.meta?.shape),
+            item.units, item.confidence];
+          const row = html("tr", {}, html("th", {scope: "row"}, button),
+            values.map((value) => html("td", {text: value || "-"})));
+          body.append(row);
+          return {row, text: [nodeTitle(index), ...values].join(" ").toLowerCase()};
+        });
+        filter.addEventListener("input", () => {
+          const terms = filter.value.toLowerCase().trim().split(/\s+/);
+          let any = false;
+          for (const {row, text} of rows) {
+            row.hidden = !terms.every((term) => text.includes(term));
+            any ||= !row.hidden;
+          }
+          missing.hidden = any;
+        });
+        container.append(html("label", {className: "field"}, html("span", {text: "Filter block members"}), filter),
+          html("div", {className: "arch-inventory-table"}, table), missing);
+      }
+      for (const {key, button} of state.inventory.buttons) {
+        button.setAttribute("aria-pressed", String(state.selection === key));
+      }
+    }
+
     function render() {
       if (!state.active || !state.model) return;
       const canvas = elements.canvas;
+      const current = scene();
+      const diagram = Boolean(current.draw);
+      canvas.parentElement.hidden = !diagram;
+      elements.inventory.hidden = diagram;
+      elements.legend.hidden = !diagram;
+      elements.levelsOption.hidden = !diagram || state.route.type === "system";
+      for (const control of [elements.zoomIn, elements.zoomOut, elements.fit]) control.disabled = !diagram;
+      elements.title.textContent = current.title;
+      elements.subtitle.textContent = current.subtitle;
+      elements.table.replaceChildren();
+      elements.table.hidden = !current.table;
+      if (current.table) current.table(elements.table);
+      if (!diagram) {
+        canvas.replaceChildren();
+        elements.zoomSelection.disabled = true;
+        elements.minimap.hidden = true;
+        state.viewport = null;
+        state.minimap = null;
+        renderBlockInventory(current.inventory);
+        return;
+      }
+      state.inventory = null;
       const width = Math.max(1, Math.round(canvas.clientWidth));
       const height = Math.max(1, Math.round(canvas.clientHeight));
       canvas.setAttribute("viewBox", `0 0 ${width} ${height}`);
       state.tips.clear();
       state.boxes = new Map();
-      const current = scene();
       const description = svg("desc", {id: "arch-canvas-desc"}, current.subtitle);
       const viewport = svg("g", {class: "arch-viewport"});
       canvas.replaceChildren(description, defs(), viewport);
@@ -2024,21 +2150,11 @@
         viewport.append(svg("text", {x: 0, y: 24, class: "arch-empty"}, current.empty));
       }
       state.viewport = viewport;
-      state.content = {width: Math.max(1, current.width), height: Math.max(1, current.height)};
-      elements.title.textContent = current.title;
-      elements.subtitle.textContent = current.subtitle;
+      state.bounds = viewport.getBBox();
       renderLegend(current.legend);
-      elements.table.replaceChildren();
-      elements.table.hidden = !current.table;
-      if (current.table) current.table(elements.table);
       if (state.fitPending) {
         state.fitPending = false;
-        fit(state.route.type === "system" ? 0 : READABLE_SCALE);
-        // A node or trace route keeps its node in view at the readable scale.
-        const anchor = state.route.type === "node" || state.route.type === "trace"
-          ? state.boxes.get(`node:${state.route.node}`)?.box
-          : null;
-        if (anchor) reveal(anchor);
+        fit(true);
       } else {
         applyTransform();
       }
@@ -2092,28 +2208,18 @@
       centerOn(box, clamp(Math.min(1, (rect.width - 2 * margin) / box.w, (rect.height - 2 * margin) / box.h), 0.12, 3.2));
     }
 
-    // Pan at the current scale until the box is in view.
-    function reveal(box) {
-      const rect = elements.canvas.getBoundingClientRect();
-      const {x, y, k} = state.transform;
-      const left = x + box.x * k;
-      const top = y + box.y * k;
-      if (left >= 0 && top >= 0 && left + box.w * k <= rect.width && top + box.h * k <= rect.height) return;
-      centerOn(box, k);
-    }
-
     // Minimap: the boxes of the scene and the visible rectangle. It hides
     // while the whole scene is in view.
     function renderMinimap() {
-      const {width, height} = state.content;
-      const scale = Math.min(MINIMAP_WIDTH / width, MINIMAP_HEIGHT / height);
+      const {x, y, width, height} = state.bounds;
+      const scale = Math.min(MINIMAP_WIDTH / Math.max(1, width), MINIMAP_HEIGHT / Math.max(1, height));
       const w = Math.max(24, Math.round(width * scale));
       const h = Math.max(16, Math.round(height * scale));
       const root = svg("svg", {width: w, height: h, viewBox: `0 0 ${w} ${h}`, "aria-hidden": "true", focusable: "false"});
       for (const {box, selected, dimmed} of state.boxes.values()) {
         root.append(svg("rect", {
-          x: (box.x * scale).toFixed(1),
-          y: (box.y * scale).toFixed(1),
+          x: ((box.x - x) * scale).toFixed(1),
+          y: ((box.y - y) * scale).toFixed(1),
           width: Math.max(1, box.w * scale).toFixed(1),
           height: Math.max(1, box.h * scale).toFixed(1),
           class: `arch-minimap-box${selected ? " is-selected" : dimmed ? " is-dimmed" : ""}`,
@@ -2130,39 +2236,63 @@
       if (!minimap) return;
       const rect = elements.canvas.getBoundingClientRect();
       const {x, y, k} = state.transform;
-      const {width, height} = state.content;
-      elements.minimap.hidden = x >= -1 && y >= -1
-        && x + width * k <= rect.width + 1 && y + height * k <= rect.height + 1;
-      minimap.view.setAttribute("x", (-x / k * minimap.scale).toFixed(1));
-      minimap.view.setAttribute("y", (-y / k * minimap.scale).toFixed(1));
+      const bounds = state.bounds;
+      const left = x + bounds.x * k;
+      const top = y + bounds.y * k;
+      elements.minimap.hidden = !state.boxes.size || (left >= -1 && top >= -1
+        && left + bounds.width * k <= rect.width + 1 && top + bounds.height * k <= rect.height + 1);
+      minimap.view.setAttribute("x", (-left / k * minimap.scale).toFixed(1));
+      minimap.view.setAttribute("y", (-top / k * minimap.scale).toFixed(1));
       minimap.view.setAttribute("width", (rect.width / k * minimap.scale).toFixed(1));
       minimap.view.setAttribute("height", (rect.height / k * minimap.scale).toFixed(1));
     }
 
     function minimapMove(event) {
       const bounds = state.minimap.root.getBoundingClientRect();
-      const cx = (event.clientX - bounds.left) / state.minimap.scale;
-      const cy = (event.clientY - bounds.top) / state.minimap.scale;
+      const cx = state.bounds.x + (event.clientX - bounds.left) / state.minimap.scale;
+      const cy = state.bounds.y + (event.clientY - bounds.top) / state.minimap.scale;
       centerOn({x: cx, y: cy, w: 0, h: 0}, state.transform.k);
     }
 
-    function fit(minimum = 0) {
+    function fit(initial = false) {
+      if (!state.viewport) return;
       const rect = elements.canvas.getBoundingClientRect();
       const width = Math.max(1, rect.width);
       const height = Math.max(1, rect.height);
       const margin = width < 560 ? 12 : 28;
-      const whole = Math.min(
-        (width - 2 * margin) / state.content.width,
-        (height - 2 * margin) / state.content.height,
+      const bounds = state.bounds;
+      const fitScale = Math.min(
+        (width - 2 * margin) / Math.max(1, bounds.width),
+        (height - 2 * margin) / Math.max(1, bounds.height),
       );
-      const k = clamp(Math.max(whole, minimum), 0.12, 1.15);
-      const drawnWidth = state.content.width * k;
-      // The top edge stays in view: the canvas can extend below the fold.
+      const route = state.route;
+      const detail = route.type !== "system";
+      const anchor = state.boxes.get(`node:${route.node}`)?.box;
+      // Keep moderately sized diagrams in view. Start much larger diagrams
+      // at a readable scale, with a node visible on the input side.
+      const readable = initial && detail && fitScale < (anchor ? READABLE_SCALE : MIN_DETAIL_FIT);
+      const k = readable ? READABLE_SCALE : clamp(fitScale, 0.12, detail ? MAX_DETAIL_FIT : 1.15);
       state.transform = {
         k,
-        x: drawnWidth <= width - 2 * margin ? (width - drawnWidth) / 2 : margin,
-        y: margin,
+        x: Math.max(margin, (width - bounds.width * k) / 2) - bounds.x * k,
+        y: (detail ? Math.max(margin, (height - bounds.height * k) / 2) : margin) - bounds.y * k,
       };
+      if (readable) {
+        const {x, y} = state.transform;
+        const visible = (box) => x + box.x * k >= 0 && y + box.y * k >= 0
+          && x + (box.x + box.w) * k <= width && y + (box.y + box.h) * k <= height;
+        if (anchor && !visible(anchor)) {
+          centerOn(anchor, k);
+          return;
+        }
+        const boxes = [...state.boxes.values()].map(({box}) => box);
+        if (boxes.length && !boxes.some(visible)) {
+          const score = (box) => Math.hypot(x + box.x * k - margin, y + box.y * k - margin);
+          const first = boxes.reduce((best, box) => score(box) < score(best) ? box : best);
+          centerOn(first, k);
+          return;
+        }
+      }
       applyTransform();
     }
 
@@ -2354,7 +2484,7 @@
     });
     // + and - zoom, 0 fits; typing in a field keeps its keys.
     document.addEventListener("keydown", (event) => {
-      if (!state.active || !state.model || event.defaultPrevented) return;
+      if (!state.active || !state.viewport || event.defaultPrevented) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
       if (event.key === "+" || event.key === "=") zoomAt(1.25);
@@ -2743,6 +2873,7 @@
     function blockDetails(blockId) {
       const block = state.model.blockById.get(blockId);
       const counts = state.model.blockCounts.get(blockId) || {};
+      const empty = block.inventory?.length === 0;
       const stage = state.model.stageById.get(block.stage);
       const upstream = (state.model.flowsIn.get(blockId) || []).slice().sort((left, right) => right.weight - left.weight);
       const downstream = (state.model.flowsOut.get(blockId) || []).slice().sort((left, right) => right.weight - left.weight);
@@ -2757,10 +2888,11 @@
       return [
         heading(stage ? stage.name : block.stage, block.name),
         html("div", {className: "detail-badges"}, ...[block.generic ? "shared kernels" : "", `${block.members.length} members`].filter(Boolean).map((text) => html("span", {className: "badge", text}))),
+        empty ? html("p", {className: "detail-copy secondary", text: emptyBlockMessage()}) : null,
         html("p", {className: "detail-copy", text: block.summary}),
         metaList(KIND_ORDER.filter((kind) => counts[kind]).map((kind) => [KIND_LABELS[kind], counts[kind]])),
         actions(
-          state.route.type === "block" && state.route.id === blockId ? null : action("Open block diagram", () => navigate({type: "block", id: blockId}, `block:${blockId}`), true),
+          state.route.type === "block" && state.route.id === blockId ? null : action("Open block", () => navigate({type: "block", id: blockId}, `block:${blockId}`), true),
           state.route.type === "system" ? null : action("Show on system map", () => navigate({type: "system"}, `block:${blockId}`)),
         ),
         chains.length ? section("Calculation chains", html("div", {className: "arch-link-list"}, ...chains.map((chain) => html("button", {type: "button", className: "arch-node-link kind-chain", text: chain.name, onclick: () => navigate({type: "chain", id: chain.id}, `chain:${chain.id}`)})))) : null,
@@ -3010,7 +3142,8 @@
         elements.banner.textContent = "No architecture model is declared for this ROM.";
         elements.canvas.replaceChildren();
         elements.details.replaceChildren();
-        elements.chains.replaceChildren();
+        elements.chains.hidden = true;
+        setCatalogOpen(false);
         elements.crumbs.replaceChildren();
         return;
       }
@@ -3055,6 +3188,7 @@
       elements.view.hidden = true;
       hideTip();
       hideResults();
+      setCatalogOpen(false);
     }
 
     function hashParams() {

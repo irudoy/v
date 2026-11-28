@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import re
+import subprocess
 
 import pytest
 
@@ -306,6 +307,30 @@ def test_every_rom_binds_the_architecture(atlas):
         for chain in view['chainAvailability']:
             if chain['missing']:
                 assert chain['id'] not in {item['id'] for item in view['chains']}
+
+
+@pytest.mark.slow
+def test_catalog_scope_and_map_only_blocks_on_registered_roms(atlas):
+    for view in atlas['architectures'].values():
+        ids = {chain['id'] for chain in view['chainAvailability']}
+        if view['layout'] in {'7mfk', 'jk00c', 'jk00d'}:
+            assert all('vvel' not in chain_id.split('-') for chain_id in ids)
+            assert all(chain['home'] != 'jk78c' for chain in view['chainAvailability']
+                       if chain['missing'])
+        if view['layout'] == '1nd':
+            assert all(f'{chain_id.removesuffix("-1me3b")}-1nd' not in ids
+                       for chain_id in ids if chain_id.endswith('-1me3b'))
+
+    for rom, block_id in [('JK78C', 'vvel'), ('1EK7A', 'limiters')]:
+        view = atlas['architectures'][rom]
+        block = next(block for block in view['blocks'] if block['id'] == block_id)
+        assert any(view['nodes'][index]['kind'] == 'map' for index in block['inventory'])
+
+
+@pytest.mark.parametrize("script", build.SCRIPTS)
+def test_browser_script_syntax(script):
+    result = subprocess.run(["node", "--check", build.HERE / script], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.slow
