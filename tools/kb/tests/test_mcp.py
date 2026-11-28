@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import py_compile
 import shutil
 import subprocess
 import sys
@@ -225,6 +226,43 @@ class FreshProcessTest(unittest.TestCase):
             self.assertEqual(third, self.cli(*line))
             self.assertIn("edited source", third[1])
 
+    def test_a_call_uses_source_even_when_timestamp_bytecode_is_valid(self):
+        line, arguments = ("check", "--only", "sites"), {"only": ["sites"]}
+        source = self.root / "tools/kb/src/kb/cli.py"
+        original = source.read_bytes() + b"\nCHECKS['sites'] = lambda root: ['cached source']\n"
+        edited = original.replace(b"['cached source']", b"['edited source']")
+        self.assertEqual(len(edited), len(original))
+        source.write_bytes(original)
+        stamp = source.stat()
+        with mock.patch.object(sys, "pycache_prefix", None):
+            py_compile.compile(str(source), doraise=True,
+                               invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+        source.write_bytes(edited)
+        os.utime(source, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        self.assertEqual(source.stat().st_mtime_ns, stamp.st_mtime_ns)
+
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PYTHONPYCACHEPREFIX", None)
+            code, cached = self.cli(*line)
+            self.assertEqual(code, 1)
+            self.assertIn("cached source", cached)
+            code, answer = mcp.call("check", arguments)
+        self.assertEqual(code, 1)
+        self.assertIn("edited source", answer)
+        self.assertNotIn("cached source", answer)
+
+    def test_brief_no_sync_refuses_a_stale_graph_as_the_cli_does(self):
+        source = self.root / "tools/kb/src/kb/graph.py"
+        # An empty graph has no Meta node. Both entry points run the real
+        # freshness check and refusal against that graph response.
+        with source.open("a", encoding="utf-8") as graph:
+            graph.write("\n\nfrom unittest.mock import Mock\n"
+                        "Graph = lambda root: Mock(run=Mock(return_value=[]))\n")
+        expected = self.cli("brief", "--no-sync")
+        self.assertEqual(expected, (6, "exit 6\nerror: the graph is stale for this working tree; "
+                                      "run `uv run kb sync`\n"))
+        self.assertEqual(mcp.call("brief", {"no_sync": True}), expected)
+
     def test_a_tool_outside_the_current_source_fails_in_its_process(self):
         expected = (2, "exit 2\nerror: kb sync is no MCP tool of the current kb source\n")
         self.assertEqual(mcp.run("sync", {}), expected)
@@ -238,6 +276,9 @@ class FreshProcessTest(unittest.TestCase):
         self.assertEqual(command[:4], [sys.executable, "-P", "-m", "kb.mcp"])
         self.assertEqual(command[4:], ["brief", '{"no_sync": true}'])
         self.assertIs(spawn.call_args.kwargs["stdin"], subprocess.DEVNULL)
+        env = spawn.call_args.kwargs["env"]
+        self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
+        self.assertFalse(Path(env["PYTHONPYCACHEPREFIX"]).exists())
 
 
 if __name__ == "__main__":

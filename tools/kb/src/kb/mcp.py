@@ -21,6 +21,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 
 from kb import cli
 
@@ -164,8 +165,11 @@ def call(name, arguments):
     """(exit code, text) of one tool call run in a fresh process, which loads
     the current `kb` source. When that process ends without an answer, its
     standard error follows the exit code."""
-    result = subprocess.run([sys.executable, "-P", "-m", "kb.mcp", name, json.dumps(arguments)],
-                            stdin=subprocess.DEVNULL, capture_output=True)
+    # A timestamp-based .pyc can survive a same-size edit within one second.
+    with tempfile.TemporaryDirectory(prefix="kb-mcp-pycache-") as pycache:
+        env = {**os.environ, "PYTHONPYCACHEPREFIX": pycache, "PYTHONDONTWRITEBYTECODE": "1"}
+        result = subprocess.run([sys.executable, "-P", "-m", "kb.mcp", name, json.dumps(arguments)],
+                                stdin=subprocess.DEVNULL, capture_output=True, env=env)
     code, text = result.returncode, result.stdout.decode("utf-8", "replace")
     if code != 0 and not text.startswith(f"exit {code}\n"):
         text = f"exit {code}\n{result.stderr.decode('utf-8', 'replace')}{text}"
