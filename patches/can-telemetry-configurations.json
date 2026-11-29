@@ -1045,6 +1045,122 @@
           "width": 1
         }
       }
+    },
+    "JU66B": {
+      "calibration_ids": [
+        "JU66B",
+        "1JU66B"
+      ],
+      "can_id": "data_can_id + 1",
+      "configurations": [],
+      "default": "C00000000000B020",
+      "layout": "1nd",
+      "profile": "tuning",
+      "rom": "JU66B",
+      "schema_version": 1,
+      "slots": {
+        "ignition_dwell_angle_raw": {
+          "source": "ignition_dwell_angle/ram",
+          "status": "unresolved_ecu_ram",
+          "width": 1
+        },
+        "rolling_launch_accepted_button_raw": {
+          "source": "rolling_launch_state.accepted_button",
+          "status": "unsupported_rolling_launch",
+          "width": 1
+        },
+        "rolling_launch_consumed_q_sum_raw": {
+          "source": "rolling_launch_state.consumed_q_sum",
+          "status": "unsupported_rolling_launch",
+          "width": 4
+        },
+        "rolling_launch_control_error_raw": {
+          "source": "rolling_launch_state.control_error",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_cut_counter": {
+          "source": "rolling_launch_state.cut_counter",
+          "status": "unsupported_rolling_launch",
+          "width": 1
+        },
+        "rolling_launch_cut_fraction_raw": {
+          "source": "rolling_launch_state.cut_fraction",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_effective_command_raw": {
+          "source": "rolling_launch_state.effective_command",
+          "status": "unsupported_rolling_launch",
+          "width": 1
+        },
+        "rolling_launch_efficiency": {
+          "source": "rolling_launch_state.wire_efficiency",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_integrator_raw": {
+          "source": "rolling_launch.integrator",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_law_output_raw": {
+          "source": "rolling_launch_state.law_output",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_mode_trim": {
+          "source": "rolling_launch_state.wire_mode_trim",
+          "status": "unsupported_rolling_launch",
+          "width": 1
+        },
+        "rolling_launch_rpm_sample_raw": {
+          "source": "rolling_launch_state.rpm_sample_native",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_selected_target_raw": {
+          "source": "rolling_launch_state.selected_target",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_speed_age_raw": {
+          "source": "rolling_launch_state.speed_age",
+          "status": "unsupported_rolling_launch",
+          "width": 1
+        },
+        "rolling_launch_speed_error_raw": {
+          "source": "rolling_launch.speed_error",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_speed_sample_raw": {
+          "source": "rolling_launch_state.speed_sample",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "rolling_launch_status": {
+          "source": "rolling_launch_state.wire_status",
+          "status": "unsupported_rolling_launch",
+          "width": 1
+        },
+        "rolling_launch_stock_command_raw": {
+          "source": "rolling_launch_state.stock_command",
+          "status": "unsupported_rolling_launch",
+          "width": 1
+        },
+        "rolling_launch_torque_fraction_raw": {
+          "source": "rolling_launch.torque_fraction",
+          "status": "unsupported_rolling_launch",
+          "width": 2
+        },
+        "speed_frame_receive_age_raw": {
+          "address": "0xFFFEB06A",
+          "source": "can_vehicle_speed_age/ram",
+          "status": "resolved",
+          "width": 1
+        }
+      }
     }
   }
 }

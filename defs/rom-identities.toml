@@ -158,6 +158,23 @@ filesize = "1536kb"
 author = "VQ HR ECU project"
 version = "WIP"
 
+[rom.JU66B]
+xmlid = "JU66B"
+internalidaddress = "8205"
+internalidstring = "JU66B"
+ecuid = "1JU66B"
+caseid = "8FZ35NEE6"
+make = "Infiniti"
+model = "G37 V36"
+submodel = "VQ37VHR"
+market = "RUS"
+transmission = "7AT"
+memmodel = "SH7059"
+endian = "big"
+filesize = "1536kb"
+author = "VQ HR ECU project"
+version = "WIP"
+
 [rom.1ME3B]
 xmlid = "1ME3B"
 internalidaddress = "8205"

@@ -75,6 +75,7 @@ MEANING_OWNED = ("retired", "former", *(name for name, _ in store.ARRAYS))
 TARGET_KEYS = ("layout", "status", "note", "basis", "requires", "unsupported")
 FEATURE_TARGET_KEYS = {
     "map_switching": ("cruise_free", "eeprom_persistence"),
+    "can_telemetry": ("image_mailboxes",),
 }
 ENTRY_OWNED = ("layout", "address", "name", "former")
 SYMBOL_KEYS = {name: spec for name, spec in store.SYMBOL.keys if name not in ENTRY_OWNED}

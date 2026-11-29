@@ -867,7 +867,7 @@ class DefinitionAdapterTest(unittest.TestCase):
         m = model()
         target = m.targets[("definitions", "1nd")]
         self.assertEqual(target.status, "supported")
-        self.assertEqual(sorted(target.props["images"]), ["1ND0A", "1ND3B"])
+        self.assertEqual(sorted(target.props["images"]), ["1ND0A", "1ND3B", "JU66B"])
         self.assertEqual(target.props["images"]["1ND3B"]["switch"],
                          {"developer_immobilizer": "00008668",
                           "cruise_control_switch": "00008a11"})

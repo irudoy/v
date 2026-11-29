@@ -259,6 +259,10 @@ hook = "startup_initializer/hook"
 note = "Telemetry clear can chain from the startup literal"
 replacement = "001342f0"
 
+[target.image_mailboxes.JU66B]
+mailbox_index = 31
+mailbox_record_address = "00009760"
+
 [target.notes]
 feedback_payload_offset = "Target serializer writes the eight payload bytes at base plus 0x142"
 mailbox_index = "Target uses physical mailbox 26"

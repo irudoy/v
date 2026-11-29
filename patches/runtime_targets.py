@@ -58,7 +58,7 @@ SH7059_1EK7A_FAMILY = "sh7059_1ek7a"
 SH7058_JK78C_FAMILY = "sh7058_jk78c"
 EXACT_ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
 RELOCATED_8MFK_ROMS = ("JK00C", "JK00D")
-SH7059_1ND_ROMS = ("1ND0A", "1ND3B")
+SH7059_1ND_ROMS = ("1ND0A", "1ND3B", "JU66B")
 SH7059_1ME3B_ROMS = ("1ME3B",)
 SH7059_1EK7A_ROMS = ("1EK7A",)
 SH7058_JK78C_ROMS = ("JK78C",)
@@ -405,7 +405,7 @@ def _address_mapping(profile):
             _add_mapping(mapping, hook.stock, target.base, profile.rom)
         can_symbols = profile.can_symbol_by_key
         for key, source in canonical_symbols("can_telemetry").items():
-            if key in can_symbols:
+            if key in can_symbols and key not in {"mailbox_index", "mailbox_mask"}:
                 _add_mapping(mapping, source, can_symbols[key], profile.rom)
 
     target_sources = profile.telemetry_source_by_name
@@ -1812,6 +1812,9 @@ def _project_can(
     telemetry_stage_sha256=ZERO_SHA256,
 ):
     base = can_telemetry_layout.load_layout()
+    can_symbols = profile.can_symbol_by_key
+    mailbox_index = can_symbols["mailbox_index"]
+    mailbox_mask = can_symbols["mailbox_mask"]
     control_mailbox = dict(base.control_mailbox_overrides).get(
         profile.rom, base.control_mailbox
     )
@@ -1833,19 +1836,35 @@ def _project_can(
                     "canonical completion source lacks the shared core"
                 )
             source_texts[unit.key] = wrapper + _render_source(
-                marker + core, profile, mapping
+                marker + core, profile, mapping,
+                overrides={base.mailbox_mask: mailbox_mask},
             )
         else:
-            source_texts[unit.key] = _render_source(
-                _read_source(unit.source), profile, mapping,
-                overrides={
+            if unit.key == "control":
+                unit_overrides = {
                     base.control_mailbox_address:
                         control_layout.control_mailbox_address,
                     base.control_mailbox_mask:
                         control_layout.control_mailbox_mask,
-                } if unit.key == "control"
-                else can_dynamic_window_overrides(profile)
-                if unit.key == "capture" else None,
+                    base.control_rxpr_address:
+                        control_layout.control_rxpr_address,
+                    base.control_rfpr_address:
+                        control_layout.control_rfpr_address,
+                    base.control_mbimr_address:
+                        control_layout.control_mbimr_address,
+                    base.control_umsr_address:
+                        control_layout.control_umsr_address,
+                }
+            elif unit.key == "capture":
+                unit_overrides = {
+                    **can_dynamic_window_overrides(profile),
+                    base.mailbox_mask: mailbox_mask,
+                }
+            else:
+                unit_overrides = None
+            source_texts[unit.key] = _render_source(
+                _read_source(unit.source), profile, mapping,
+                overrides=unit_overrides,
             )
             if unit.key == "capture":
                 source_texts[unit.key] = _move_field_bits(
@@ -1930,6 +1949,7 @@ def _project_can(
         configuration=_shift_range(base.configuration, delta),
         mailbox_record_address=can_symbols["mailbox_record_address"],
         mailbox_record_stock=can_symbols["mailbox_record_stock"],
+        mailbox_index=mailbox_index,
         control_mailbox=control_mailbox,
         ram=ram,
         code_regions=code_regions,

@@ -242,6 +242,7 @@ class CatalogTest(unittest.TestCase):
         expected = {
             "1EK7A": ("1ek7a", "0xFFFEB4E4"), "1ME3B": ("1me3b", "0xFFFEB1AE"),
             "1ND0A": ("1nd", "0xFFFEB06A"), "1ND3B": ("1nd", "0xFFFEB06A"),
+            "JU66B": ("1nd", "0xFFFEB06A"),
             "JK00C": ("jk00c", "0xFFFF3C6A"), "JK00D": ("jk00d", "0xFFFF3C7E"),
             "JK78C": ("jk78c", "0xFFFF3DB6"),
         }

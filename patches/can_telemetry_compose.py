@@ -88,7 +88,7 @@ def _validate_can_ids(layout, base, model):
     if layout.rom in {"JK08A", "JK00C", "JK00D", "JK78C"}:
         record_count = 30
         transmit_types = {3, 4}
-    elif layout.rom in {"1EK7A", "1ND0A", "1ND3B", "1ME3B"}:
+    elif layout.rom in {"1EK7A", "1ND0A", "1ND3B", "1ME3B", "JU66B"}:
         record_count = 36
         transmit_types = {3, 4, 0x23, 0x53, 0xA3, 0xB3, 0xC3}
     else:
@@ -99,7 +99,7 @@ def _validate_can_ids(layout, base, model):
 
     # Record i configures physical mailbox i + 1. The SH7059 initializer
     # aliases high-nibble types and indices above 30 to physical mailbox 1.
-    start = layout.mailbox_record_address - 25 * 4
+    start = layout.mailbox_record_address - (layout.mailbox_index - 1) * 4
     if start < 0 or start + record_count * 4 > len(base):
         raise ValueError(f"{layout.rom}: stock HCAN1 mailbox table is outside the image")
     for index in range(record_count):
@@ -213,7 +213,7 @@ def _validate_composed(layout, base, composed, blobs, configuration, mailbox_rec
             raise ValueError(f"{hook.key}: composed hook differs")
     start = layout.mailbox_record_address
     if composed[start : start + 4] != mailbox_record:
-        raise ValueError("mailbox-26 record differs")
+        raise ValueError(f"mailbox-{layout.mailbox_index} record differs")
     if composed[layout.reserved_rom.start : layout.reserved_rom.end] != bytes([0xFF]) * layout.reserved_rom.size:
         raise ValueError("telemetry future ROM reserve is not erased")
     instructions, entries = _validate_instruction_placement(layout, composed, blobs)

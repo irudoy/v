@@ -40,6 +40,7 @@ value = "05000000"
 [[symbol]]
 layout = "1nd"
 address = "0000974c"
+images = ["1ND0A", "1ND3B"]
 
 [[symbol.evidence]]
 kind = "byte-identical"

@@ -53,12 +53,6 @@ note = "Exact 12-byte descriptor."
 
 [[symbol.evidence]]
 kind = "rom-bytes"
-at = "1nd:00017b94"
-value = "00b0"
-note = "Exact two-byte attribute."
-
-[[symbol.evidence]]
-kind = "rom-bytes"
 at = "1nd:000ed946"
 value = "d10b841120088b05d20ae4b5644c4f17422b4f26"
 note = "Tail-transfers descriptor index 181."

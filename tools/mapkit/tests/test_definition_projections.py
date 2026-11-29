@@ -12,7 +12,7 @@ from tools.mapkit import vq37_native_tables
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-TARGETS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "1ME3B", "1EK7A")
+TARGETS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
 SH7058_HR_UNSUPPORTED = frozenset({"00012302", "0001230a"})
 VQ37_UNSUPPORTED = frozenset({
     "00008e36",
@@ -48,7 +48,7 @@ def test_registry_binds_relocated_targets_without_a_default():
     assert projections["JK00C"].unsupported_maps == SH7058_HR_UNSUPPORTED
     assert projections["JK00D"].unsupported_maps == SH7058_HR_UNSUPPORTED
     assert projections["JK78C"].unsupported_maps == JK78C_UNSUPPORTED
-    for rom in ("1ND0A", "1ND3B", "1ME3B", "1EK7A"):
+    for rom in ("1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A"):
         assert projections[rom].unsupported_maps == VQ37_UNSUPPORTED
     assert dict(projections["1EK7A"].switch_addresses)["cruise_control_switch"] == 0x8AD9
 
@@ -72,7 +72,7 @@ def test_complete_registry_validation_covers_every_target_capability_set():
     assert stats["JK78C"]["map_families"] == 14
     assert stats["JK78C"]["native_maps"] == 154
     assert stats["JK78C"]["rolling_configuration"] is None
-    for rom in ("1ND0A", "1ND3B"):
+    for rom in ("1ND0A", "1ND3B", "JU66B"):
         values = stats[rom]
         assert values["mapped"] == 45
         assert values["unsupported"] == len(VQ37_UNSUPPORTED)
@@ -187,6 +187,7 @@ def test_runtime_definition_layouts_use_target_allocation():
         "JK78C": "sh7058-jk78",
         "1ND0A": "sh7059-1nd",
         "1ND3B": "sh7059-1nd",
+        "JU66B": "sh7059-1nd",
         "1ME3B": "sh7059-1me3b",
         "1EK7A": "sh7059-1ek7a",
     }
@@ -390,6 +391,7 @@ def test_projection_uses_the_target_map_scale(target_scale, expected_scale, expe
         ("JK78C", "00008896", "00009eba", True, True, True, "0x861C", None),
         ("1ND0A", "00008939", "0000a1c0", True, True, True, "0x8668", "0x8A11"),
         ("1ND3B", "00008939", "0000a1c0", True, True, True, "0x8668", "0x8A11"),
+        ("JU66B", "00008939", "0000a1c0", True, True, True, "0x8668", None),
     ),
 )
 def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(

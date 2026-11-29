@@ -580,7 +580,7 @@ def _pointer(item):
 # Target images in the order of the registry files: the table registry holds
 # the VQ37VHR images and the 8MFK images, the fuel-cut registry the VQ37VHR
 # images.
-FUEL_CUT_TARGETS = ("JK78C", "1ND0A", "1ND3B", "1ME3B", "1EK7A")
+FUEL_CUT_TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
 TARGETS = (*FUEL_CUT_TARGETS, "JK00C", "JK00D")
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
 # the curves.
@@ -652,13 +652,20 @@ def _site(item, layout):
     return int(at.split(":", 1)[1], 16)
 
 
-def _note(notes, carriers, rom, subject):
+def _note(notes, carriers, rom, subject, canonical=None):
     """The note of one image from the notes of its symbol: the text after the
-    image's name where the notes name the images, and otherwise the one note."""
+    image's name where the notes name the images, and otherwise the one note.
+    A sibling image without an image-prefixed note inherits its layout's
+    canonical image note."""
     named = [text for text in notes
              if any(text.startswith(f"{image}: ") for image in carriers)]
-    texts = ([text.removeprefix(f"{rom}: ") for text in named if text.startswith(f"{rom}: ")]
-             if named else list(notes))
+    if named:
+        texts = [text.removeprefix(f"{rom}: ") for text in named if text.startswith(f"{rom}: ")]
+        if not texts and canonical is not None:
+            texts = [text.removeprefix(f"{canonical}: ")
+                     for text in named if text.startswith(f"{canonical}: ")]
+    else:
+        texts = list(notes)
     if len(named) not in (0, len(notes)) or len(texts) > 1:
         raise repo.KbError(f"{subject}: the notes of the symbol give {rom} no single note",
                            code=3)
@@ -697,7 +704,7 @@ def _accessor_bindings(meaning, layout, subject):
     return sorted(found, key=lambda item: (item["site"], item.get("offset", 0)))
 
 
-def _table_entry(meaning, symbol, rom, image, notes, carriers):
+def _table_entry(meaning, symbol, rom, image, notes, carriers, canonical=None):
     """The entry of a symbol for one image of the images that carry it."""
     subject = f"target.{rom}.{meaning.name}"
     entry = {"id": meaning.name, "address": symbol.address}
@@ -718,7 +725,7 @@ def _table_entry(meaning, symbol, rom, image, notes, carriers):
     editor = symbol.value("editor") or {}
     entry.update({name: editor[name] for name in EDITOR if name in editor})
     note = _note(notes.get((symbol.layout, symbol.kind, symbol.address), ()), carriers, rom,
-                 subject)
+                 subject, canonical=canonical)
     if note is not None:
         entry["note"] = note
     return entry
@@ -733,9 +740,14 @@ def tables_document(model, notes=None):
     chosen = meanings(model)
     notes = file_notes(model, chosen) if notes is None else notes
     layout_images = {layout.id: layout.images for layout in model.layouts.values()}
+    layout_canonical = {
+        layout.id: getattr(layout, "image", layout.images[0])
+        for layout in model.layouts.values()
+    }
     document = {"schema_version": SCHEMA_VERSIONS[TABLES], "target": {}}
     for rom, layout, image in targets(model):
         target = {"stock_sha256": image.sha256}
+        canonical = layout_canonical[layout]
         for name, kind in KINDS.items():
             entries = []
             for meaning in chosen:
@@ -747,7 +759,9 @@ def tables_document(model, notes=None):
                 carriers = symbol.props.get("images") or list(layout_images[layout])
                 if rom not in carriers:
                     continue
-                entries.append(_table_entry(meaning, symbol, rom, image, notes, carriers))
+                entries.append(_table_entry(
+                    meaning, symbol, rom, image, notes, carriers, canonical=canonical
+                ))
             if entries:
                 target[name] = sorted(entries, key=lambda entry: entry["address"])
         absent = {}

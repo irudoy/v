@@ -834,7 +834,7 @@ def validate_structure(layout):
         )
         or (
             layout.variant == "sh7059-1nd"
-            and layout.rom not in {"1ND0A", "1ND3B"}
+            and layout.rom not in {"1ND0A", "1ND3B", "JU66B"}
         )
         or (
             layout.variant == "sh7059-1me3b"

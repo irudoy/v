@@ -55,6 +55,7 @@ class Layout:
     code_regions: tuple[common.CodeRegion, ...]
     assembly_units: tuple[common.AssemblyUnit, ...]
     hooks: tuple[common.Hook, ...]
+    mailbox_index: int = 26
     control_mailbox: int = 31
     control_mailbox_overrides: tuple[tuple[str, int], ...] = ()
     variant: str = "combined-mailbox26"
@@ -88,12 +89,40 @@ class Layout:
         return dict(self.source_texts)
 
     @property
+    def mailbox_data_address(self):
+        return 0xFFFFD900 + self.mailbox_index * 0x20 + 8
+
+    @property
+    def mailbox_mask(self):
+        return 1 << (self.mailbox_index - 16)
+
+    @property
     def control_mailbox_address(self):
         return 0xFFFFD900 + self.control_mailbox * 0x20
 
     @property
     def control_mailbox_mask(self):
-        return 1 << (self.control_mailbox - 16)
+        return 1 << (self.control_mailbox & 15)
+
+    @property
+    def control_register_offset(self):
+        return 0 if self.control_mailbox >= 16 else 2
+
+    @property
+    def control_rxpr_address(self):
+        return 0xFFFFD840 + self.control_register_offset
+
+    @property
+    def control_rfpr_address(self):
+        return 0xFFFFD848 + self.control_register_offset
+
+    @property
+    def control_mbimr_address(self):
+        return 0xFFFFD850 + self.control_register_offset
+
+    @property
+    def control_umsr_address(self):
+        return 0xFFFFD858 + self.control_register_offset
 
     @property
     def source_literal_by_unit(self):
@@ -233,12 +262,24 @@ def load_layout(path=DEFAULT_MANIFEST):
 
 
 def validate_structure(layout):
+    if (
+        type(layout.mailbox_index) is not int
+        or not 16 <= layout.mailbox_index <= 31
+        or layout.mailbox_index in {27, 28, 29, 30}
+    ):
+        raise ValueError("telemetry mailbox must be a non-diagnostic mailbox in HCAN1 group 16..31")
     for mailbox in (
         layout.control_mailbox,
         *(value for _rom, value in layout.control_mailbox_overrides),
     ):
-        if type(mailbox) is not int or not 16 <= mailbox <= 31:
-            raise ValueError("control mailbox must be in HCAN1 group 16..31")
+        if (
+            type(mailbox) is not int
+            or not 2 <= mailbox <= 31
+            or mailbox in {27, 28, 29, 30}
+        ):
+            raise ValueError("control mailbox must be a non-diagnostic HCAN1 mailbox in 2..31")
+    if layout.mailbox_index == layout.control_mailbox:
+        raise ValueError("telemetry transmit and control mailboxes must differ")
     if layout.schema_version != 2:
         raise ValueError(f"unsupported CAN telemetry layout schema {layout.schema_version}")
     if (
@@ -250,7 +291,7 @@ def validate_structure(layout):
         or (
             layout.variant == "mailbox26-tail-chain"
             and layout.rom not in {
-                "1EK7A", "1ME3B", "1ND0A", "1ND3B", "JK00C", "JK00D", "JK78C"
+                "1EK7A", "1ME3B", "1ND0A", "1ND3B", "JK00C", "JK00D", "JK78C", "JU66B"
             }
         )
         or layout.variant not in {

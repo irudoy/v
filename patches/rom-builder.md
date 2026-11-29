@@ -719,13 +719,15 @@ runtime control.
 Every profile changes the selected stock-inactive mailbox record from type 5
 to interrupt-enabled transmit type 4 and encodes the selected data ID as
 `STDID << 5`. The SH7058 exact-code family writes mailbox 26 at `0x000097BE`;
-JK78C writes mailbox 26 at `0x000094AE`; 1ND writes mailbox 26 at `0x0000974C`;
-JK00C and JK00D write mailbox 26 at `0x00009882` and `0x00009892`.
-1ME3B and 1EK7A write mailbox 26 at `0x00009830` and `0x000099A8`
-respectively. The `mailbox_record_address/tbl`
-symbols own these addresses and the `can_telemetry` targets project them to
-`rom-address-profiles.toml`; the 1ME3B control mailbox 22 and preserved stock
-mailbox 31 are specified in `can-telemetry.md`.
+JK78C writes mailbox 26 at `0x000094AE`; 1ND0A and 1ND3B write mailbox 26 at
+`0x0000974C`, while JU66B preserves ICC receive mailbox 26 (`0x1A5`) and writes
+mailbox 31 at `0x00009760` with polled control on mailbox 15 (`0x00009720` kept
+inactive); JK00C and JK00D write mailbox 26 at `0x00009882` and `0x00009892`;
+1ME3B and 1EK7A write mailbox 26 at `0x00009830` and `0x000099A8` respectively.
+The `mailbox_record_address/tbl` symbols and per-image mailbox overrides own
+these addresses and the `can_telemetry` targets project them to
+`rom-address-profiles.toml`; the 1ME3B control mailbox 22 and JU66B mailbox 31
+/ mailbox 15 allocations are specified in `can-telemetry.md`.
 `enabled` controls whether sampling starts
 after reset; an idle type-4 mailbox does not request CAN traffic. A validated
 START command on `can_id + 1` activates streaming until reset even when

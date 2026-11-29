@@ -27,7 +27,7 @@ evidence = "All declared exact ranges and 2,312 confirmed JK08A executable funct
 
 [family.sh7059_1nd]
 kind = "exact-code"
-members = ["1ND0A", "1ND3B"]
+members = ["1ND0A", "1ND3B", "JU66B"]
 canonical = "1ND0A"
 mcu = "SH7059"
 flash_size = 0x180000
@@ -36,7 +36,7 @@ same_address_inheritance = true
 layouts = { 1nd = "1ND0A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
-evidence = "The complete 1ND0A Ghidra function census and all bytes outside the lower calibration window are identical in 1ND3B. The two images differ at 5,251 byte positions from 0x008200 through 0x01bdfb."
+evidence = "The complete 1ND0A Ghidra function census and all bytes outside the lower calibration window are identical in 1ND3B and JU66B. 1ND3B differs from 1ND0A at 5,251 byte positions from 0x008200 through 0x01bdfb; JU66B differs from 1ND0A at 4,022 byte positions from 0x008200 through 0x01bafb."
 
 [family.sh7059_1me3b]
 kind = "distinct-code"

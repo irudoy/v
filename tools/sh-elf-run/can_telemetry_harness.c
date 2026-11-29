@@ -42,22 +42,39 @@
 #define TXACK1 0xffffd830U
 #define ABACK1 0xffffd838U
 #define IRR1 0xffffd808U
+#ifdef TARGET_JU66B
+/* JU66B allocates polled control to group-0 mailbox 15 and telemetry TX to
+   mailbox 31 so stock ICC RX mailbox 26 (0x1A5) stays untouched. */
+#define RXPR1 0xffffd842U
+#define RFPR1 0xffffd84aU
+#define MBIMR1 0xffffd852U
+#define UMSR1 0xffffd85aU
+#else
 #define RXPR1 0xffffd840U
 #define RFPR1 0xffffd848U
 #define MBIMR1 0xffffd850U
 #define UMSR1 0xffffd858U
+#endif
 #define MAILBOX_DATA 0xffffdc48U
 #ifdef TARGET_1ME3B
 #define CONTROL_MAILBOX 0xffffdbc0U
 #define CONTROL_MAILBOX_DATA 0xffffdbc8U
 #define CONTROL_MAILBOX_MASK 0x0040U
+#elif defined(TARGET_JU66B)
+#define CONTROL_MAILBOX 0xffffdae0U
+#define CONTROL_MAILBOX_DATA 0xffffdae8U
+#define CONTROL_MAILBOX_MASK 0x8000U
 #else
 #define CONTROL_MAILBOX 0xffffdce0U
 #define CONTROL_MAILBOX_DATA 0xffffdce8U
 #define CONTROL_MAILBOX_MASK 0x8000U
 #endif
 #define STOCK_ACTIVITY 0xffffa56fU
+#ifdef TARGET_JU66B
+#define MAILBOX26_MASK 0x8000U
+#else
 #define MAILBOX26_MASK 0x0400U
+#endif
 #define MAILBOX28_MASK 0x1000U
 /* The one-bit fields: their table slot, bank byte, and wire bit, which the
    hosts decode, and the source bit of the layout. The capture of a layout
@@ -347,6 +364,59 @@ static int run_stock_receive_preservation_cases(void)
         return fail_value("stock-rx-recovery", "control_restore", 0, 1);
     return expect_bytes("stock-rx-recovery", "mailbox31", stock,
         stock_mailbox31, sizeof(stock_mailbox31));
+}
+#endif
+
+#ifdef TARGET_JU66B
+static int run_ju66b_icc_preservation_cases(void)
+{
+    /* Stock JU66B HCAN1 mailbox 26 receives ICC 0x1A5 (DLC 5, MBC 2). */
+    static const uint8_t stock_mailbox26[0x14] = {
+        0x1a, 0x50, 0x00, 0x00, 0x02, 0x05, 0x00, 0x00,
+        0xa1, 0xb2, 0xc3, 0xd4, 0xe5, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
+    };
+    volatile uint8_t *stock = ram_pointer(0xffffdc40U);
+
+    count_case();
+    reset_case();
+    copy_bytes(stock, stock_mailbox26, sizeof(stock_mailbox26));
+    write_u16(ram_pointer(0xffffd840U), 0x0400U);
+    write_u16(ram_pointer(0xffffd848U), 0x0000U);
+    write_u16(ram_pointer(0xffffd850U), 0x0400U);
+    write_u16(ram_pointer(0xffffd858U), 0x0400U);
+    (void)invoke_r0(HCAN1_INIT_WRAPPER);
+    if (!expect_bytes("ju66b-icc-init", "mailbox26", stock,
+            stock_mailbox26, sizeof(stock_mailbox26)))
+        return 0;
+    if (read_u16(ram_pointer(0xffffd840U)) != 0x0400U
+            || read_u16(ram_pointer(0xffffd850U)) != 0x0400U
+            || read_u16(ram_pointer(0xffffd858U)) != 0x0400U)
+        return fail_value("ju66b-icc-init", "group1_regs", 0, 1);
+
+    count_case();
+    seed_control_command(start_command, 8);
+    (void)invoke_r4(CONTROL_POLL, 0);
+    if (ram_pointer(TELEMETRY_STATE)[11] != 1)
+        return fail_value("ju66b-icc-start", "override",
+            ram_pointer(TELEMETRY_STATE)[11], 1);
+    if (!expect_bytes("ju66b-icc-start", "mailbox26", stock,
+            stock_mailbox26, sizeof(stock_mailbox26)))
+        return 0;
+    if (read_u16(ram_pointer(0xffffd840U)) != 0x0400U
+            || read_u16(ram_pointer(0xffffd850U)) != 0x0400U
+            || read_u16(ram_pointer(0xffffd858U)) != 0x0400U)
+        return fail_value("ju66b-icc-start", "group1_regs", 0, 1);
+
+    count_case();
+    (void)invoke_r4(CAPTURE, 0);
+    if (read_u16(ram_pointer(TXPR1)) != MAILBOX26_MASK)
+        return fail_value("ju66b-icc-tx", "txpr1",
+            read_u16(ram_pointer(TXPR1)), MAILBOX26_MASK);
+    if (!expect_bytes("ju66b-icc-tx", "mailbox26", stock,
+            stock_mailbox26, sizeof(stock_mailbox26)))
+        return 0;
+    return 1;
 }
 #endif
 
@@ -2138,6 +2208,10 @@ int main(void)
 {
 #ifdef TARGET_1ME3B
     if (!run_stock_receive_preservation_cases())
+        return 1;
+#endif
+#ifdef TARGET_JU66B
+    if (!run_ju66b_icc_preservation_cases())
         return 1;
 #endif
     if (!run_wrapper_cases())

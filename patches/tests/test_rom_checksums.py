@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STOCKS = {
     "1ND0A": ROOT / "rom-images/23710-1ND0A/11ND0A-20260715-stock.bin",
     "1ND3B": ROOT / "rom-images/23710-1ND3B/11ND3B-20260715-stock.bin",
+    "JU66B": ROOT / "rom-images/23710-JU66B/1JU66B-20261129-stock.bin",
     "JK00A": ROOT / "rom-images/23710-JK00A/1JK00A-20260804-stock.bin",
     "JK00C": ROOT / "rom-images/23710-JK00C/1JK00C-20260803-stock.bin",
     "JK00D": ROOT / "rom-images/23710-JK00D/1JK00D-20260726-stock.bin",
@@ -29,6 +30,13 @@ EXPECTED = {
         sum16_b=0xB7DD,
         runtime_a_xor=0x5A01B3C1,
         runtime_a_sum=0xAB671F91,
+        extra=(("boot_sum16", 0xE629), ("vector_sum16", 0x41D8)),
+    ),
+    "JU66B": rom_checksums.ChecksumValues(
+        sum16_a=0xD5BB,
+        sum16_b=0xB7DD,
+        runtime_a_xor=0xBEA1A004,
+        runtime_a_sum=0x567E07EE,
         extra=(("boot_sum16", 0xE629), ("vector_sum16", 0x41D8)),
     ),
     "JK00A": rom_checksums.ChecksumValues(

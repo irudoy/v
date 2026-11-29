@@ -13,12 +13,6 @@ address = "00008395"
 level = "code"
 
 [[symbol.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "1nd:00008395"
-value = "3a"
-
-[[symbol.evidence]]
 kind = "l0"
 supports = "identity"
 at = "1nd:000e895c"

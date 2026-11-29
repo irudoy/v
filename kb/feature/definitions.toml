@@ -346,6 +346,36 @@ target_sha256 = "0e428cff9e601db74b380ae2e05d3c4ec0ff31313eb7d70aa3badd49a232ec7
 cruise_control_switch = "00008a11"
 developer_immobilizer = "00008668"
 
+[target.images.JU66B]
+basis = """
+Reviewed 1ND0A address projection composed only through exact 1ND0A-to-JU66B \
+executable ranges, identical address-bearing code, target geometry, and the \
+independent stock-image hash."""
+checksum = true
+map_switching = true
+note = """
+The definition uses JK08A as the canonical semantic and presentation source. \
+Every emitted stock map and axis uses the reviewed 1ND address layout in \
+defs/registries/JK08A-1ND.definition-addresses.csv. The JU66B executable \
+ranges and all address-bearing consumers are byte-identical to 1ND0A; the \
+exact target image retains independent calibration values and SHA binding. \
+Homologous claims are downgraded to candidate confidence unless \
+target-specific evidence keeps code confidence. The project checksum \
+implementation verifies and recalculates all six 1ND fields, and the native \
+RomRaider alt2 handler maintains the four fields a definition entity can \
+invalidate. Exact target-native fuel-cut caps and activation/release curves \
+are added from the independently SHA-bound JU66B image. Map 2 through Map 5 \
+storage uses the validated 1ND runtime allocation in \
+patches/rom-address-profiles.toml."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c83f93a30860d15289595c400490155a6de3b5f984556cf94017598e83021735"
+
+[target.images.JU66B.switch]
+developer_immobilizer = "00008668"
+
 [[target.omitted]]
 reason = "stock-inert-path"
 symbol = "ignition_gated_surface_1/tbl"

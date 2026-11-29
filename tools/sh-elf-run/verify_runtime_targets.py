@@ -64,8 +64,8 @@ IGNITION_STATE_HARNESS_BASES = {
     "ignition_surface_state_5": 0x0000F690,
     "ignition_surface_state_6_7": 0x0000F6D0,
 }
-MEASURED_CAN_ROMS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "1ME3B", "1EK7A")
-MEASURED_MAP_ROMS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "1ME3B", "1EK7A")
+MEASURED_CAN_ROMS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
+MEASURED_MAP_ROMS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
 DUAL_BANK_MMIO_BASE = 0x01020000
 DUAL_BANK_MMIO_SIZE = 36864
 SH7059_DUAL_BANK_MMIO_SIZE = 40960
@@ -1295,6 +1295,16 @@ def _run_harnesses(
         (VQ37_MAP_HARNESS_BY_VARIANT[target.map_layout.variant][0],)
         if target.map_layout.variant in VQ37_MAP_HARNESS_BY_VARIANT
         else ()
+    ) + (
+        ("TARGET_JU66B",)
+        if target.rom == "JU66B"
+        else ()
+    )
+    expected_can_cases = (
+        154 if target.rom == "1ME3B"
+        else 167 if target.rom == "JU66B"
+        else 164 if target.rom in MEASURED_CAN_ROMS
+        else 133
     )
     can_output = _compile_and_run(
         target,
@@ -1304,7 +1314,7 @@ def _run_harnesses(
         (invoke, exception),
         build_dir,
         "VQ_SH_ELF_CAN_TELEMETRY status=PASS "
-        f"cases={154 if target.rom == '1ME3B' else 164 if target.rom in MEASURED_CAN_ROMS else 133} entries=13 "
+        f"cases={expected_can_cases} entries=13 "
         "profiles=1 contexts=10 isr_rte=5",
         defines=can_defines + (
             ("MEASURE_CAN_TELEMETRY",) if target.rom in MEASURED_CAN_ROMS else ()

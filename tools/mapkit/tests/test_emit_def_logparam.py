@@ -624,7 +624,7 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
             with self.subTest(rom=rom):
                 self.assertFalse(bound & missing)
             checked += 1
-        self.assertEqual(checked, 7)
+        self.assertEqual(checked, 8)
 
 
 if __name__ == "__main__":

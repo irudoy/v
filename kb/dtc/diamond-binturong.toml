@@ -70,12 +70,6 @@ supports = "identity"
 at = "1nd:0001d09c"
 value = "00017bfe"
 
-[[symbol.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "1nd:00017bfe"
-value = "00a0"
-
 [[symbol]]
 layout = "7mfk"
 address = "00019d20"

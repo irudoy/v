@@ -1563,20 +1563,37 @@ def _validate_can_bindings(profile, telemetry_layout):
             )
 
     symbols = profile.can_symbol_by_key
-    contracts = {
-        "mailbox26-tail-chain": (26, 0xFFFFDC48, 0x0400),
-    }
-    mailbox_index, mailbox_data, mailbox_mask = contracts[
-        profile.telemetry_completion_variant
-    ]
+    if profile.telemetry_completion_variant != "mailbox26-tail-chain":
+        raise AddressProfileError(
+            f"{profile.rom}: unsupported telemetry completion variant "
+            f"{profile.telemetry_completion_variant!r}"
+        )
+    mailbox_index = symbols["mailbox_index"]
+    if (
+        not 16 <= mailbox_index <= 31
+        or mailbox_index in {27, 28, 29, 30}
+    ):
+        raise AddressProfileError(
+            f"{profile.rom}: telemetry mailbox_index {mailbox_index} must be "
+            "a non-diagnostic mailbox in HCAN1 group 16..31"
+        )
+    control_mailbox = dict(telemetry_layout.control_mailbox_overrides).get(
+        profile.rom, telemetry_layout.control_mailbox
+    )
+    if mailbox_index == control_mailbox:
+        raise AddressProfileError(
+            f"{profile.rom}: telemetry mailbox_index {mailbox_index} "
+            "conflicts with control mailbox"
+        )
+    mailbox_data = 0xFFFFD900 + mailbox_index * 0x20 + 8
+    mailbox_mask = 1 << (mailbox_index - 16)
     feedback_record = (
         0xA308AA20
         if profile.family in SH7059_FAMILIES
         else 0x0308AA20
     )
     if (
-        symbols["mailbox_index"] != mailbox_index
-        or symbols["mailbox_data"] != mailbox_data
+        symbols["mailbox_data"] != mailbox_data
         or symbols["mailbox_mask"] != mailbox_mask
         or symbols["mailbox_record_stock"] != 0x05000000
         or symbols["occupied_mailbox_record_stock"] != 0x04000000
@@ -1786,13 +1803,35 @@ def parse_registry(document, source):
             raise AddressProfileError(f"{source}: profile inheritance cycle {chain}")
         row = rows[rom]
         context = f"{source} [profile.{rom}]"
-        if isinstance(row, dict) and set(row) == {"inherits"}:
+        if isinstance(row, dict) and "inherits" in row and set(row) <= {"inherits", "can_symbols"}:
             base_rom = row["inherits"]
             if not isinstance(base_rom, str) or not base_rom:
                 raise AddressProfileError(
                     f"{context}.inherits: expected a ROM label"
                 )
-            profile = replace(resolve(base_rom, (*stack, rom)), rom=rom)
+            base_profile = resolve(base_rom, (*stack, rom))
+            if "can_symbols" in row:
+                override_keys = frozenset({
+                    "mailbox_data",
+                    "mailbox_index",
+                    "mailbox_mask",
+                    "mailbox_record_address",
+                })
+                overrides = dict(
+                    _address_table(
+                        row["can_symbols"],
+                        override_keys,
+                        f"{context}.can_symbols",
+                    )
+                )
+                merged_can = tuple(
+                    (key, overrides.get(key, value))
+                    for key, value in base_profile.can_symbols
+                )
+                profile = replace(base_profile, rom=rom, can_symbols=merged_can)
+                _validate_structure(profile)
+            else:
+                profile = replace(base_profile, rom=rom)
         else:
             profile = _parse_profile(rom, row, context)
         profiles[rom] = profile

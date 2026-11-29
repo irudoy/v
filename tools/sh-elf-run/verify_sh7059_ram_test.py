@@ -94,6 +94,7 @@ SPECS_BY_ROM = {
     ),
 }
 SPECS_BY_ROM["1ND3B"] = SPECS_BY_ROM["1ND0A"]
+SPECS_BY_ROM["JU66B"] = SPECS_BY_ROM["1ND0A"]
 
 
 def _require_stock_witnesses(rom, stock, composed, fixture, spec, target):

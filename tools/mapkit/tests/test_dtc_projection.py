@@ -18,6 +18,7 @@ EXPECTED_CODE_COUNT = {
     "JK78C": 39,
     "1ND0A": 39,
     "1ND3B": 39,
+    "JU66B": 39,
     "1ME3B": 38,
     "1EK7A": 26,
 }
@@ -28,6 +29,7 @@ EXPECTED_OMITTED = {
     "JK78C": EXHAUST_VTC_CODES + ["P1422"],
     "1ND0A": EXHAUST_VTC_CODES + ["P1422"],
     "1ND3B": EXHAUST_VTC_CODES + ["P1422"],
+    "JU66B": EXHAUST_VTC_CODES + ["P1422"],
     "1ME3B": ["P0014", "P0024", "P0078", "P0084", "P0443", "P1078", "P1078", "P1084", "P1084", "P1422"],
     "1EK7A": sorted(EXHAUST_VTC_CODES + [
         "P0137", "P0138", "P0139", "P0157", "P0158", "P0159", "P0420",

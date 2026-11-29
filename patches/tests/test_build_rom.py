@@ -393,7 +393,7 @@ class BuildRomTest(unittest.TestCase):
                     result.telemetry_instruction_count,
                     1059 + {
                         "1ME3B": 13, "1EK7A": 15, "JK78C": 15,
-                        "1ND0A": 16, "1ND3B": 16,
+                        "1ND0A": 16, "1ND3B": 16, "JU66B": 16,
                     }.get(rom, 0),
                 )
                 self.assertEqual(

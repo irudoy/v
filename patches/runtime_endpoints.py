@@ -633,6 +633,12 @@ HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
             "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
         ),
     }),
+    "JU66B": frozenset({
+        (
+            "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
+            "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
+        ),
+    }),
     "1ME3B": frozenset({
         (
             "a2e2edc14b48184522e49709e0065d601b1124d7ac4ce2d1acde31337482ff74",

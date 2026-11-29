@@ -78,7 +78,23 @@ The 1ME3B stock initializer configures physical mailbox 31 as receive ID
 `0x292` from ROM record `0x00009844`. Its telemetry control endpoint uses
 physical mailbox 22 at `0xFFFFDBC0`, data bytes `0xFFFFDBC8..0xFFFFDBCF`,
 and group mask `0x0040`. The allocation preserves stock mailbox 31 and its
-receive ID. Other targets use physical mailbox 31 for control.
+receive ID.
+
+The JU66B exact-code sibling in `sh7059_1nd` configures physical mailbox 26
+as receive ID `0x1A5` (ICC) from ROM record `0x0000974C`, leaving mailbox 31
+(`0x00009760`) as the only stock-inactive mailbox in HCAN1 group `16..31`.
+JU66B therefore transmits telemetry through physical mailbox 31 (`0xFFFFDCE8`,
+`TXPR1`/`TXACK1`/`ABACK1` mask `0x8000`, ROM record `0x00009760`) and receives
+polled control commands on stock-inactive group-`0..15` physical mailbox 15
+(`0xFFFFDAE0`, data `0xFFFFDAE8..0xFFFFDAEF`, `RXPR0`/`RFPR0`/`MBIMR0`/`UMSR0`
+mask `0x8000`, stock ROM record `0x00009720` kept inactive type 5). All stock
+1ND scanners (`0x00113DCC`, `0x00114538`, `0x00114900`, `0x001151D8`,
+`0x00114AE0`, `0x00118FD0`, `0x000D3360`) skip type-4 and type-5 records and
+leave mailbox 15 unreferenced; stock initializer `0x0011322A` configures
+record 31 (`0x00009760`) onto physical mailbox 31 with `MBIMR1` unmasked for
+SLE1 completion. This allocation preserves stock ICC mailbox 26 and requires
+bench validation before vehicle testing. Other targets use physical mailbox 26
+for transmission and physical mailbox 31 for control.
 
 The 1ME3B record for mailbox 22 at `0x00009820` is inactive type 5.
 The primary and recovery callers use initializer `0x0011F2EC`, whose table

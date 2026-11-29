@@ -12,7 +12,7 @@ def profiles():
 
 def test_registry_has_only_explicit_exact_profiles(profiles):
     assert set(profiles) == {
-        "JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "1ME3B", "1EK7A"
+        "JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A"
     }
     assert rom_address_profiles.profile_for_rom("jk00c") is profiles["JK00C"]
     assert rom_address_profiles.profile_for_rom("jk78c") is profiles["JK78C"]
@@ -136,6 +136,14 @@ def test_1nd_uses_physical_mailbox_26_and_type_a3_feedback(profiles):
         assert symbols["feedback_payload_base_literal"] == 0x116EAC
         assert symbols["feedback_payload_offset"] == 0x142
         assert profile.telemetry_completion_variant == "mailbox26-tail-chain"
+    ju66b = profiles["JU66B"]
+    ju_symbols = ju66b.can_symbol_by_key
+    assert ju_symbols["mailbox_index"] == 31
+    assert ju_symbols["mailbox_mask"] == 0x8000
+    assert ju_symbols["mailbox_data"] == 0xFFFFDCE8
+    assert ju_symbols["mailbox_record_address"] == 0x00009760
+    assert ju_symbols["feedback_config_record_value"] == 0xA308AA20
+    assert ju66b.telemetry_completion_variant == "mailbox26-tail-chain"
 
 
 def test_stock_hook_mutation_is_rejected(profiles):

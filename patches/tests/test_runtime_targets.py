@@ -118,10 +118,10 @@ def test_the_ignition_state_template_names_the_adapter_source_numbers():
 def test_runtime_registry_covers_all_supported_families():
     assert runtime_targets.SUPPORTED_ROMS == (
         "JK00A", "JK03A", "JK03B", "JK08A", "JK00C", "JK00D",
-        "1ND0A", "1ND3B", "1ME3B", "1EK7A", "JK78C",
+        "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "JK78C",
     )
     assert set(runtime_targets.load_payload_locks()) == {
-        "JK00C", "JK00D", "1ND0A", "1ND3B", "1ME3B", "1EK7A", "JK78C"
+        "JK00C", "JK00D", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "JK78C"
     }
     for rom in runtime_targets.EXACT_ROMS:
         target = runtime_targets.load_runtime_target(rom)

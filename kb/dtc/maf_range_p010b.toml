@@ -67,12 +67,6 @@ value = "040200000000010b00000000"
 [[symbol.evidence]]
 kind = "rom-bytes"
 supports = "identity"
-at = "1nd:00017916"
-value = "0670"
-
-[[symbol.evidence]]
-kind = "rom-bytes"
-supports = "identity"
 at = "1nd:0001cda0"
 value = "00017916"
 

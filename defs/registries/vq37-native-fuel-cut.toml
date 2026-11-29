@@ -119,6 +119,46 @@ ram_pointer_bindings = [
 ]
 evidence = "The BSR at coordinator instruction ordinal 223 targets FUN_00076ad2, the first Boolean predicate aggregated by the final fuel-mask coordinator. Its 190-byte implementation preserves the JK78C cap, interpolation, activation, release, and hysteresis structure with target-local storage and RAM state."
 
+[target.JU66B]
+stock_sha256 = "c83f93a30860d15289595c400490155a6de3b5f984556cf94017598e83021735"
+function_address = 0x00076AD2
+function_size = 190
+function_sha256 = "0099964ae24cd7ff6ee7b93be8e386af6d681ea659f6af7f09e43ca66633dcd6"
+coordinator_address = 0x000760CC
+coordinator_pointer_site = 0x000220D8
+coordinator_predicate_ordinal = 1
+predicate_call_site = 0x0007628A
+predicate_instruction_ordinal = 223
+selector_address = 0xFFFE80ED
+rpm_address = 0xFFFE81B6
+state_address = 0xFFFE94BA
+state_active_mask = 0x20
+state_armed_mask = 0x10
+delay_address = 0xFFFE950E
+delay_calibration_address = 0x00008AF3
+delay_calibration_value = 0
+axis_address = 0x00017072
+axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
+caps_address = 0x000091D2
+caps_values = [612, 596]
+curves_address = 0x00017202
+curve_values = [
+  612, 612, 612, 612, 612, 612, 612, 612,
+  596, 596, 596, 596, 596, 596, 596, 596,
+]
+pointer_bindings = [
+  { site = 0x00076C98, target = 0x000091D2 },
+  { site = 0x00076CA4, target = 0x00017202 },
+  { site = 0x00076CAC, target = 0x00017212 },
+]
+ram_pointer_bindings = [
+  { site = 0x00076C84, target = 0xFFFE9492 },
+  { site = 0x00076CA0, target = 0xFFFE80ED },
+  { site = 0x00076CB0, target = 0xFFFE81B6 },
+  { site = 0x00076CB8, target = 0xFFFE950E },
+]
+evidence = "The BSR at coordinator instruction ordinal 223 targets FUN_00076ad2, the first Boolean predicate aggregated by the final fuel-mask coordinator. Its 190-byte implementation preserves the JK78C cap, interpolation, activation, release, and hysteresis structure with target-local storage and RAM state."
+
 [target.1ME3B]
 stock_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
 function_address = 0x0007B1A0

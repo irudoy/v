@@ -1,0 +1,24 @@
+schema_version = 2
+rom = "JU66B"
+label = "23710-JU66B"
+annotation_source = "1ND0A exact-code structural export, 1nd kb bindings, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/JU66B.dtc.csv"
+definition_xml = "defs/JU66B.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "1nd"
+
+[[patch]]
+id = "runtime-address-profile"
+label = "Unified production runtime profile"
+kind = "address-profile"
+status = "composed"
+path = "patches/rom-address-profiles.toml"
+
+[metadata]
+submodel = "VQ37VHR"
+memmodel = "SH7059"
+endian = "big"

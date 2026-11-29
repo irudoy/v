@@ -42,12 +42,18 @@ def test_highest_permitted_pair_builds_on_every_rom(target):
     assert result.profile.telemetry.control_can_id == 0x6FF
     assert rom_checksums.verify(result.data, target.checksum_layout).valid
     assert target.telemetry_layout.control_mailbox == (
-        22 if target.rom == "1ME3B" else 31
+        22 if target.rom == "1ME3B" else 15 if target.rom == "JU66B" else 31
     )
     if target.rom == "1ME3B":
         assert target.stock_image.data[0x9820:0x9824] == bytes.fromhex("05000000")
         assert result.data[0x9820:0x9824] == bytes.fromhex("05000000")
         assert result.data[0x9844:0x9848] == bytes.fromhex("01085240")
+    if target.rom == "JU66B":
+        assert target.telemetry_layout.mailbox_index == 31
+        assert target.stock_image.data[0x9720:0x9724] == bytes.fromhex("05000000")
+        assert result.data[0x9720:0x9724] == bytes.fromhex("05000000")
+        assert target.stock_image.data[0x9760:0x9764] == bytes.fromhex("05000000")
+        assert result.data[0x974C:0x9750] == bytes.fromhex("010534a0")
     if target.rom == "1EK7A":
         assert target.stock_image.data[0x99BC:0x99C0] == bytes.fromhex("05000000")
         assert result.data[0x99BC:0x99C0] == bytes.fromhex("05000000")
@@ -58,6 +64,9 @@ def test_highest_permitted_pair_builds_on_every_rom(target):
     ("JK78C", 0x245, 4, "RX"),
     ("1ND0A", 0x551, 1, "TX"),
     ("1ND3B", 0x551, 1, "TX"),
+    ("JU66B", 0x1A5, 26, "RX"),
+    ("JU66B", 0x2B0, 2, "RX"),
+    ("JU66B", 0x239, 1, "TX"),
     ("1ME3B", 0x239, 1, "TX"),
     ("1ME3B", 0x292, 31, "RX"),
     ("1EK7A", 0x245, 4, "RX"),

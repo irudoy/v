@@ -364,7 +364,7 @@ consumers = [
 read = "open"
 
 [[projection]]
-path = "defs/registries/{JK00C,JK00D,JK78C,1ND0A,1ND3B,1ME3B,1EK7A}.dtc.csv"
+path = "defs/registries/{JK00C,JK00D,JK78C,1ND0A,1ND3B,JU66B,1ME3B,1EK7A}.dtc.csv"
 generator = "uv run python tools/mapkit/dtc_projection.py --write"
 check = ["uv","run","python","tools/mapkit/dtc_projection.py","--check"]
 inputs = ["defs/registries/JK08A.dtc.csv", "rom-images/", "tools/mapkit/dtc_projection.py", "tools/mapkit/rom.py", "tools/rom_sources.py", "tools/kb/src/kb/"]

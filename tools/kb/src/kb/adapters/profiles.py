@@ -261,7 +261,8 @@ class Profiles:
                 b.issue("schema", src, f"profile.{rom}", "an image outside every layout")
                 continue
             if "inherits" in profile:
-                if by_image.get(profile["inherits"]) != layout or len(profile) != 1:
+                if (by_image.get(profile["inherits"]) != layout
+                        or not set(profile) <= {"inherits", "can_symbols"}):
                     b.issue("schema", src, f"profile.{rom}",
                             f"inherits {profile['inherits']} across layouts or with keys")
                 continue
@@ -1007,6 +1008,26 @@ def _bytes(symbol):
     return values.pop() if values else ""
 
 
+def _image_mailbox_override(image, target, subject):
+    """Per-image TX mailbox override for an exact-code sibling whose stock HCAN1
+    table occupies the layout's default telemetry transmit mailbox."""
+    overrides = (target.props.get("image_mailboxes") or {}) if target is not None else {}
+    entry = overrides.get(image)
+    if entry is None:
+        return None
+    mailbox_index = entry.get("mailbox_index")
+    record_hex = entry.get("mailbox_record_address")
+    if (type(mailbox_index) is not int or not 16 <= mailbox_index <= 31
+            or mailbox_index in (27, 28, 29, 30) or not isinstance(record_hex, str)):
+        raise KbError(f"{subject}: invalid image_mailboxes override for {image}", code=3)
+    return {
+        "mailbox_data": 0xFFFFD900 + mailbox_index * 0x20 + 8,
+        "mailbox_index": mailbox_index,
+        "mailbox_mask": 1 << (mailbox_index - 16),
+        "mailbox_record_address": int(record_hex, 16),
+    }
+
+
 def profiles_document(model, fields, targets, stocks):
     """The document of `patches/rom-address-profiles.toml`: a profile of the
     image of each layout other than `7mfk` with a `runtime` target, and one
@@ -1017,8 +1038,15 @@ def profiles_document(model, fields, targets, stocks):
         if layout.id == CANONICAL or RUNTIME not in held:
             continue
         found[layout.image] = _profile(model, layout, held, fields, stocks)
-        found.update({image: {"inherits": layout.image}
-                      for image in layout.images if image != layout.image})
+        can = held.get("can_telemetry")
+        for image in layout.images:
+            if image == layout.image:
+                continue
+            inherited = {"inherits": layout.image}
+            override = _image_mailbox_override(image, can, f"the targets of {layout.id}")
+            if override is not None:
+                inherited["can_symbols"] = override
+            found[image] = inherited
     return {"schema_version": SCHEMA_VERSION, "profile": found}
 
 

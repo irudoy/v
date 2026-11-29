@@ -31,6 +31,8 @@ IMAGES = {
               '650d3d3d5f1fdefdb310820a990d6e1a49baa1e072e51ee0019c0b69fd6da978', '11ND0A00000'),
     '1ND3B': ('1nd', '23710-1ND3B/11ND3B-20260715-stock.bin', 0x180000,
               '0e428cff9e601db74b380ae2e05d3c4ec0ff31313eb7d70aa3badd49a232ec7e', '11ND3B00000'),
+    'JU66B': ('1nd', '23710-JU66B/1JU66B-20261129-stock.bin', 0x180000,
+              'c83f93a30860d15289595c400490155a6de3b5f984556cf94017598e83021735', '1JU66B00000'),
     '1ME3B': ('1me3b', '23710-1ME3B/11ME3B-20260825-stock.bin', 0x180000,
               'f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3', '11ME3B00000'),
 }
@@ -114,7 +116,7 @@ def _image_identity(data, rom):
 @pytest.fixture(scope='module')
 def stock_images():
     catalog = repo.images()
-    assert set(repo.layout('1nd').images) == {'1ND0A', '1ND3B'}
+    assert set(repo.layout('1nd').images) == {'1ND0A', '1ND3B', 'JU66B'}
     assert repo.layout('1me3b').images == ('1ME3B',)
     images = {}
     for rom, (layout_id, path, _, digest, _) in IMAGES.items():

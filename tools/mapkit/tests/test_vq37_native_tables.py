@@ -7,7 +7,7 @@ from tools.mapkit import rom as romkit
 from tools.mapkit import vq37_native_tables
 
 
-TARGETS = ("JK78C", "1ND0A", "1ND3B", "1ME3B")
+TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B")
 # The registry also holds the 8MFK targets, which carry the end-of-injection
 # curves only (tools/mapkit/tests/test_8mfk_native_tables.py).
 EIGHT_MFK_TARGETS = ("JK00C", "JK00D")
@@ -242,7 +242,7 @@ CONDITIONER_AXIS_ROLES = {
     "request_transition_rate_coordinate_axis",
     "request_transition_rate_state_axis",
 }
-CONDITIONER = {"JK78C": 0x96CE0, "1ND0A": 0xABC6E, "1ND3B": 0xABC6E, "1ME3B": 0xB2F2C}
+CONDITIONER = {"JK78C": 0x96CE0, "1ND0A": 0xABC6E, "1ND3B": 0xABC6E, "JU66B": 0xABC6E, "1ME3B": 0xB2F2C}
 # The conditioner reaches its scalar constants through the base literal of
 # their constant block.
 CONDITIONER_BASE_OFFSETS = {
@@ -256,11 +256,12 @@ CONDITIONER_BASE_OFFSETS = {
 # curve and the shared oil-thermistor code axis through its literal pool.
 LIMITER_TABLE_ROLES = {"speed_limiter_state_threshold_curve"}
 LIMITER_AXIS_ROLES = {"oil_thermistor_code_axis"}
-LIMITER = {"JK78C": 0x94D6C, "1ND0A": 0xA8F02, "1ND3B": 0xA8F02, "1ME3B": 0xAFE8C}
+LIMITER = {"JK78C": 0x94D6C, "1ND0A": 0xA8F02, "1ND3B": 0xA8F02, "JU66B": 0xA8F02, "1ME3B": 0xAFE8C}
 LIMITER_SITES = {
     "JK78C": (0x95054, 0x95058),
     "1ND0A": (0xA91DC, 0xA91D4),
     "1ND3B": (0xA91DC, 0xA91D4),
+    "JU66B": (0xA91DC, 0xA91D4),
     "1ME3B": (0xB0064, 0xB006C),
 }
 # On JK78C the fuel-cut state machine and the two-stage limit builder also
@@ -351,6 +352,7 @@ FLOAT_MODEL_READERS = {
     },
 }
 FLOAT_MODEL_READERS["1ND3B"] = FLOAT_MODEL_READERS["1ND0A"]
+FLOAT_MODEL_READERS["JU66B"] = FLOAT_MODEL_READERS["1ND0A"]
 # JK78C role -> (base literal word, displacement).
 FLOAT_MODEL_BASE_LITERALS = {
     "timing_float_attenuation_axis_b": (0x59598, 16),
@@ -412,6 +414,7 @@ ABSENT = {
     "1ME3B": {"vvel_duration_mode_14"},
 }
 ABSENT["1ND3B"] = ABSENT["1ND0A"]
+ABSENT["JU66B"] = ABSENT["1ND0A"]
 
 
 def _projected_axes(target):
@@ -932,6 +935,7 @@ END_OF_INJECTION = {
     "JK78C": (0x15F22, 0x15F42, 0x15F32, 0x730CC),
     "1ND0A": (0x16540, 0x16560, 0x16550, 0x7F4E0),
     "1ND3B": (0x16540, 0x16560, 0x16550, 0x7F4E0),
+    "JU66B": (0x16540, 0x16560, 0x16550, 0x7F4E0),
     "1ME3B": (0x164E4, 0x16504, 0x164F4, 0x841B4),
     "1EK7A": (0x16C8C, 0x16CAC, 0x16C9C, 0x85600),
 }
