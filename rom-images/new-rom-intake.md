@@ -106,12 +106,18 @@ that does not is a Branch E case.
 ### Interpolation-library relocation
 
 This measurement separates the two `distinct-code` branches and is the single
-largest cost driver. It is not covered by a tracked tool.
+largest cost driver. `tools/rom_triage.py` automates it together with identity
+parsing, factory checksum verification and `runtime_a`/`runtime_b` discovery,
+`O(N*K)` anchor homology, and the DTC descriptor probe:
 
-For each interpolation kernel registered in `../defs/<MODELLED>.interp.csv`,
-extract 32-byte windows at every even offset across the first 256 bytes of the
-kernel and search each window across the whole candidate image. Repeat for
-every modelled ROM whose MCU class matches.
+```bash
+uv run python tools/rom_triage.py <candidate.bin> --detail
+```
+
+For each interpolation kernel registered in `../defs/registries/*.interp.csv`,
+the tool extracts 32-byte windows at every even offset across the first 256
+bytes of the kernel and searches each window across the candidate code region
+of every modelled anchor.
 
 Measured against the thirteen `1ND0A` kernels:
 

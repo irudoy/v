@@ -311,6 +311,11 @@ pytest = [
 ]
 
 [[subsystem]]
+name = "rom triage"
+paths = ["tools/rom_triage.py"]
+pytest = ["tools/tests"]
+
+[[subsystem]]
 name = "rom sources"
 paths = ["tools/rom_sources.py"]
 pytest = [

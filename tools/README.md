@@ -61,6 +61,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `romviz/build.py` | Self-contained interactive ROM address-space atlas generator |
 | `romviz/architecture.py` | Firmware architecture gate, model export, and block, impact, path, and chain queries |
 | `rom_homology.py` | Validate declared ROM families and regenerate pairwise homology measurements |
+| `rom_triage.py` | Triage candidate stock ROMs: identity, checksum audit, `O(N*K)` anchor homology, interpolation-kernel relocation, and DTC probing |
 | `version_index.py` | Validate execution-image bindings and dashboard locks, and provide version readers used by packagers |
 | `single_source.py` | Check executable constants and ROM registry bindings against their machine owners |
 | `changed_tests.py` | Run the fast tests that `test-map.toml` selects for the changed paths, or `make test` for an unmapped path |
