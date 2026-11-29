@@ -271,11 +271,12 @@ def resolve_manifest(value):
 
 
 def registered_roms(registry=DEFAULT_IMAGE_REGISTRY):
-    """Return every registered flash ROM in deterministic registry order."""
+    """Return every active registered flash ROM in deterministic registry order."""
     roms = tuple(
         row.get("rom", "").strip()
         for row in _read_csv(registry)
         if row.get("rom", "").strip()
+        and (row.get("stage", "").strip() or "active") != "parked"
     )
     if len(roms) != len(set(roms)):
         raise ModelError(f"{registry}: duplicate ROM labels")

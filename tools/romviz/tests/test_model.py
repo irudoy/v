@@ -236,6 +236,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(architectu
     assert rom["registry"] == {
         "path": "23710-1ME3B/11ME3B-20260825-stock.bin",
         "rom": "1ME3B",
+        "stage": "active",
         "sha256": rom["sha256"],
         "note": rom["registry"]["note"],
     }

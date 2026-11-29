@@ -644,3 +644,44 @@ def test_tracked_seed_registry_holds_family_bytes(path):
         assert outside == []
     for address, value in plan.pins:
         assert all(data[address:address + len(value)] == value for data in members)
+
+
+def test_preparation_plan_ignores_parked_rows_and_unrelated_families(prepared_root, tmp_path):
+    root, image = prepared_root
+    before = prep.plan("t1", root)
+    assert prep.CATALOG_INPUT in before.inputs
+    assert prep.HOMOLOGY_INPUT in before.inputs
+    assert repo.CATALOG.as_posix() not in before.inputs
+    assert repo.HOMOLOGY.as_posix() not in before.inputs
+
+    # Adding a parked ROM to roms.csv leaves plan digest and inputs identical.
+    catalog = root / repo.CATALOG
+    lines = catalog.read_text().splitlines()
+    digest = hashlib.sha256(image).hexdigest()
+    catalog.write_text(
+        "path,rom,stage,sha256,note\n"
+        f"T1/T1.bin,T1,active,{digest},synthetic\n"
+        f"PK01A/PK01A.bin,PK01A,parked,{'0' * 64},parked\n"
+    )
+    after_parked = prep.plan("t1", root)
+    assert after_parked.digest == before.digest
+    assert after_parked.inputs == before.inputs
+
+    # Adding an exact-code sibling and another family to homology.toml leaves t1 unchanged.
+    homology = root / repo.HOMOLOGY
+    homology.write_text(
+        '[family.test]\nkind = "exact-code"\nmembers = ["T1", "T1B"]\ncanonical = "T1"\n'
+        'mcu = "SH7058"\nsame_address_inheritance = true\nlayouts = { t1 = "T1" }\n\n'
+        '[family.other]\nkind = "distinct-code"\nmembers = ["T2"]\ncanonical = "T2"\n'
+        'mcu = "SH7059"\nsame_address_inheritance = false\nlayouts = { t2 = "T2" }\n'
+    )
+    after_homology = prep.plan("t1", root)
+    assert after_homology.digest == before.digest
+    assert after_homology.inputs == before.inputs
+
+    # Snapshot files written by write_plan pass verify_wire.
+    wire = tmp_path / "plan.tsv"
+    prep.write_plan(after_homology, wire, root)
+    prep.verify_wire(after_homology, wire, root)
+    assert wire.with_suffix(".catalog.json").is_file()
+    assert wire.with_suffix(".homology.json").is_file()

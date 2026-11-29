@@ -34,6 +34,18 @@ BUILDERS = ("tools/kb/src/kb/ghidra_preparation.py",
 ADDRESS = re.compile(r"[0-9a-f]{8}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 CONFIG_INPUT = f"{repo.CONFIG.as_posix()}#l0"
+CATALOG_INPUT = f"{repo.CATALOG.as_posix()}#layout"
+HOMOLOGY_INPUT = f"{repo.HOMOLOGY.as_posix()}#layout"
+SNAPSHOT_SUFFIXES = {
+    CONFIG_INPUT: ".l0.json",
+    CATALOG_INPUT: ".catalog.json",
+    HOMOLOGY_INPUT: ".homology.json",
+}
+VIRTUAL_SOURCES = {
+    CONFIG_INPUT: repo.CONFIG.as_posix(),
+    CATALOG_INPUT: repo.CATALOG.as_posix(),
+    HOMOLOGY_INPUT: repo.HOMOLOGY.as_posix(),
+}
 
 
 @dataclass(frozen=True)
@@ -107,6 +119,7 @@ class Plan:
     # {input path: file}: the inputs whose bytes a session reads from another
     # file than the tracked one, as the registry that a proposed change renders.
     sources: dict[str, Path] = field(default_factory=dict)
+    snapshots: dict[str, bytes] = field(default_factory=dict)
 
     @property
     def digest(self):
@@ -260,6 +273,30 @@ def _config_bytes(root):
     return (json.dumps(settings, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
+def _catalog_bytes(layout, root):
+    """Canonical catalog record of the layout's L0 image; other rows are not inputs."""
+    image = repo.images(root)[layout.image]
+    payload = {
+        "rom": image.rom,
+        "path": image.path.relative_to(root / "rom-images").as_posix(),
+        "sha256": image.sha256,
+        "stage": image.stage,
+    }
+    return (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def _homology_bytes(layout):
+    """Canonical family binding of the layout's L0 image; other families and siblings are not inputs."""
+    payload = {
+        "id": layout.id,
+        "family": layout.family,
+        "kind": layout.kind,
+        "mcu": layout.mcu,
+        "image": layout.image,
+    }
+    return (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
 def execution_inputs(layout_id, root=repo.ROOT):
     """Actual output producers and the selected layout census inputs.
 
@@ -411,12 +448,18 @@ def plan(layout_id, root=repo.ROOT, registry=None, *, layout=None):
                        or item.start < dispatch.table_end and dispatch.table < item.end
                        for dispatch in dispatches)):
             raise KbError(f"{path}: data table conflicts with another preparation contract")
-    paths = [path.relative_to(root), MERGES / f"{layout_id}.csv", repo.CATALOG, repo.HOMOLOGY,
+    paths = [path.relative_to(root), MERGES / f"{layout_id}.csv",
              repo.GHIDRA_PIN, *(Path(path) for path in BUILDERS),
              *(repo.GHIDRA_SCRIPTS / name for name in SCRIPTS),
              *execution_inputs(layout_id, root)]
     inputs = {path.as_posix(): repo.sha256_file(root / path) for path in paths}
-    inputs[CONFIG_INPUT] = hashlib.sha256(_config_bytes(root)).hexdigest()
+    snapshots = {
+        CONFIG_INPUT: _config_bytes(root),
+        CATALOG_INPUT: _catalog_bytes(layout, root),
+        HOMOLOGY_INPUT: _homology_bytes(layout),
+    }
+    for key, payload in snapshots.items():
+        inputs[key] = hashlib.sha256(payload).hexdigest()
     sources = {}
     if registry is not None:
         interp = repo.config(root)["l0"]["census"][layout_id]["interp"]
@@ -424,7 +467,7 @@ def plan(layout_id, root=repo.ROOT, registry=None, *, layout=None):
         sources[interp] = Path(registry).resolve()
     return Plan(layout.id, layout.image, expected_sha, size, tuple(seeds), tuple(pins),
                 tuple(references), joins, forbidden, dict(sorted(inputs.items())), dispatches,
-                data_tables, sources)
+                data_tables, sources, snapshots)
 
 
 def _wire_text(prepared, root, run_id, wire):
@@ -433,7 +476,8 @@ def _wire_text(prepared, root, run_id, wire):
              f"image_sha256\t{prepared.image_sha256}", f"image_size\t{prepared.image_size}",
              f"run_id\t{run_id}"]
     for path, digest in prepared.inputs.items():
-        absolute = str(Path(wire).with_suffix(".l0.json").resolve() if path == CONFIG_INPUT
+        suffix = SNAPSHOT_SUFFIXES.get(path)
+        absolute = str(Path(wire).with_suffix(suffix).resolve() if suffix
                        else prepared.sources.get(path) or Path(root).resolve() / path)
         if any(char in absolute for char in "\t\r\n"):
             raise KbError("preparation paths cannot contain tabs or line breaks")
@@ -464,12 +508,24 @@ def _wire_text(prepared, root, run_id, wire):
     return "\n".join(lines) + "\n"
 
 
+def _expected_snapshots(prepared, root, where):
+    expected = {CONFIG_INPUT: _config_bytes(root)}
+    for key in (CATALOG_INPUT, HOMOLOGY_INPUT):
+        payload = prepared.snapshots.get(key)
+        if payload is None:
+            raise KbError(f"{where}: preparation snapshot for {key} is missing")
+        expected[key] = payload
+    for key, payload in expected.items():
+        if hashlib.sha256(payload).hexdigest() != prepared.inputs.get(key):
+            raise KbError(f"{where}: the preparation snapshot for {key} is stale")
+    return expected
+
+
 def write_plan(prepared, target, root=repo.ROOT):
-    """Write a plan and checked export-settings snapshot for the primary script."""
-    data = _config_bytes(root)
-    if hashlib.sha256(data).hexdigest() != prepared.inputs.get(CONFIG_INPUT):
-        raise KbError(f"{target}: the preparation export configuration is stale")
-    Path(target).with_suffix(".l0.json").write_bytes(data)
+    """Write a plan and checked virtual-input snapshots for the primary script."""
+    expected = _expected_snapshots(prepared, root, target)
+    for key, suffix in SNAPSHOT_SUFFIXES.items():
+        Path(target).with_suffix(suffix).write_bytes(expected[key])
     Path(target).write_text(_wire_text(prepared, root, uuid.uuid4().hex, target))
 
 
@@ -479,15 +535,14 @@ def verify_wire(prepared, wire, root=repo.ROOT):
         text = Path(wire).read_text()
     except OSError as error:
         raise KbError(f"{wire}: the session preparation plan is missing") from error
-    data = _config_bytes(root)
-    if hashlib.sha256(data).hexdigest() != prepared.inputs.get(CONFIG_INPUT):
-        raise KbError(f"{wire}: the preparation export configuration is stale")
-    try:
-        snapshot = Path(wire).with_suffix(".l0.json").read_bytes()
-    except OSError as error:
-        raise KbError(f"{wire}: the preparation configuration snapshot is missing") from error
-    if snapshot != data:
-        raise KbError(f"{wire}: the preparation configuration snapshot changed")
+    expected = _expected_snapshots(prepared, root, wire)
+    for key, suffix in SNAPSHOT_SUFFIXES.items():
+        try:
+            snapshot = Path(wire).with_suffix(suffix).read_bytes()
+        except OSError as error:
+            raise KbError(f"{wire}: the preparation snapshot {suffix} is missing") from error
+        if snapshot != expected[key]:
+            raise KbError(f"{wire}: the preparation snapshot {suffix} changed")
     ids = [line.split("\t", 1)[1] for line in text.splitlines() if line.startswith("run_id\t")]
     if (len(ids) != 1 or re.fullmatch(r"[0-9a-f]{32}", ids[0]) is None
             or text != _wire_text(prepared, root, ids[0], wire)):
@@ -648,6 +703,6 @@ def inputs(root=repo.ROOT):
     for path in sorted((Path(root) / SEEDS).glob("*.toml")):
         if path.stem not in known:
             raise KbError(f"{path}: preparation registry names an unknown layout")
-        found.update(repo.CONFIG.as_posix() if key == CONFIG_INPUT else key
+        found.update(VIRTUAL_SOURCES.get(key, key)
                      for key in plan(path.stem, root).inputs)
     return sorted(found)

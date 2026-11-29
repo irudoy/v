@@ -125,3 +125,23 @@ def test_machine_checks_do_not_read_markdown(monkeypatch):
 
     monkeypatch.setattr(single_source, "_text", machine_input)
     assert single_source.main(["--check"]) == 0
+
+
+def test_parked_rom_requires_no_atlas_manifest_or_family(monkeypatch):
+    read = single_source._text
+    parked_row = (
+        "23710-PK01A/1PK01A-20260101-stock.bin,PK01A,parked,"
+        + "0" * 64
+        + ',"synthetic parked stock"\n'
+    )
+
+    def with_parked(path):
+        text = read(path)
+        if path == single_source.IMAGE_REGISTRY:
+            return text + parked_row
+        return text
+
+    monkeypatch.setattr(single_source, "_text", with_parked)
+    assert "PK01A" not in single_source.registered_labels()
+    assert "PK01A" in single_source.registered_labels(include_parked=True)
+    assert single_source.check_rom_registries() == len(single_source.registered_labels())

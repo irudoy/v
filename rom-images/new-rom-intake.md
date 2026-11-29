@@ -11,17 +11,23 @@ as unclassified rather than forced into the nearest branch.
 
 ## Outcome
 
-Intake ends in one of two complete states.
+Intake ends in one of three complete states.
 
 - **Onboarded.** The image has a declared family, a registered checksum layout,
   a definition target, and a generated XML/XDF pair. Runtime capabilities are
   independently gated and may follow later.
-- **Registered stock identity.** The image has provenance, a hash, a declared
-  family boundary, ROM-atlas participation, and the diagnostics projected
-  from exact records. A stock identity can also have structural exports, an
-  interpolation registry, and a registered checksum layout.
+- **Registered stock identity (`active`).** The image has provenance, a hash, a
+  declared family boundary, ROM-atlas participation, and the diagnostics
+  projected from exact records. A stock identity can also have structural
+  exports, an interpolation registry, and a registered checksum layout.
+- **Parked stock identity (`parked`).** The image is stored in
+  `23710-<PART>/<LABEL>-<YYYYMMDD>-stock.bin` with its `.md5` sidecar,
+  `README.md`, `stage=parked` row in `roms.csv`, verified factory checksums, and
+  anchor similarity rows in `homology.csv`. Parked ROMs require no `l0/` export,
+  `kb` layout, `homology.toml` family, or `romviz` manifest, and do not
+  invalidate existing `l0/` manifests or `kb` fingerprints.
 
-A definition published on candidate-grade evidence is not a third state.
+A definition published on candidate-grade evidence is not a fourth state.
 
 ## Step 1 - Register the identity
 
@@ -70,9 +76,11 @@ contract in `../tools/kb/SPEC.md`, section 9.8. This covers family registration,
 not the later definition, checksum or runtime stages of intake, and establishes
 no graph rollback.
 
-Prepared Ghidra exports bind the image catalog and family registry in their
-manifests. Run `tools/ghidra/export-l0.sh <layout>` for the prepared layouts
-whose inputs `make check` reports as stale after registration.
+Prepared Ghidra exports bind only their own layout's catalog entry and family
+binding in `manifest.toml` (`roms.csv#layout` and `homology.toml#layout`), so
+adding parked ROMs, unrelated families, or exact-code siblings does not stale
+existing `l0/` exports. Run `tools/ghidra/export-l0.sh <layout>` only when a
+layout's own preparation inputs change.
 
 Read identifiers out of the image rather than from the dump tool: the MCU
 marking `SH705822N` or `SH705927N`, the nine-character software base
@@ -91,8 +99,10 @@ Three measurements select the branch. Run all three before proposing scope.
 uv run python tools/rom_homology.py
 ```
 
-The tool rewrites `homology.csv` for every registered pair and validates the
-declarations in `homology.toml`. Recorded bands from the current collection:
+The tool rewrites `homology.csv` for all anchor-to-anchor pairs and all
+non-anchor vs same-flash-size anchor pairs (`O(K^2) + O(N*K)`), validates
+`homology.toml`, and runs the parked-ROM intake gate (size, MD5 sidecar,
+identity, and factory checksums). Recorded bands from the current collection:
 
 | Band | Evidence | Example |
 |---|---|---|

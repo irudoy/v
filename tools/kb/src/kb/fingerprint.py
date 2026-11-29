@@ -93,11 +93,25 @@ class Fingerprint:
         return digest((path, value) for path, value in self.blobs.items() if predicate(path))
 
 
+def catalog_blob(root=repo.ROOT):
+    """Git blob hash of the active-only slice of rom-images/roms.csv."""
+    path = root / repo.CATALOG
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        return ABSENT
+    return blob(repo.active_catalog_bytes(data))
+
+
 def compute(root=repo.ROOT):
     from kb import compatibility, publication
     publication.require_clean(root)
     hashes = Hashes(root)
-    blobs = {path: hashes.of(path) for path in inputs(root)}
+    catalog_path = repo.CATALOG.as_posix()
+    blobs = {
+        path: (catalog_blob(root) if path == catalog_path else hashes.of(path))
+        for path in inputs(root)
+    }
     blobs[compatibility.PIN] = compatibility.reference_commit(root)
     hashes.save()
     return Fingerprint(digest(blobs.items()), blobs)
@@ -137,6 +151,10 @@ def head(root=repo.ROOT):
                         _, nested_kind, digest = metadata.decode().split()
                         if nested_kind == "blob":
                             blobs[(relative / nested.decode()).as_posix()] = digest
+    catalog_path = repo.CATALOG.as_posix()
+    if catalog_path in blobs:
+        raw = _git(root, "cat-file", "blob", blobs[catalog_path])
+        blobs[catalog_path] = blob(repo.active_catalog_bytes(raw))
     return commit, blobs
 
 

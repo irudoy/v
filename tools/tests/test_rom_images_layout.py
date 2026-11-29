@@ -103,13 +103,20 @@ class RomImagesLayoutTest(unittest.TestCase):
     def test_registry_covers_and_identifies_stock_sources(self):
         with (ROMDIR / "roms.csv").open(newline="", encoding="utf-8") as fh:
             reader = csv.DictReader(fh)
-            self.assertEqual(reader.fieldnames, ["path", "rom", "sha256", "note"])
+            self.assertEqual(
+                reader.fieldnames, ["path", "rom", "stage", "sha256", "note"]
+            )
             rows = list(reader)
         self.assertTrue(rows)
         for row in rows:
             with self.subTest(path=row["path"], field="note"):
                 self.assertTrue(row["note"].strip())
                 self.assertNotIn("\n", row["note"])
+            with self.subTest(path=row["path"], field="stage"):
+                if row["rom"]:
+                    self.assertIn(row["stage"], rom_homology.STAGES)
+                else:
+                    self.assertEqual(row["stage"], "")
         registered_paths = [row["path"] for row in rows]
         self.assertEqual(
             registered_paths,
@@ -283,6 +290,136 @@ class IdentityStringTest(unittest.TestCase):
         rom_homology.validate_software_ids(
             images, self._families(["JK00C", "JK00D"], ["8MFKPCN14", "8MFK36N15"])
         )
+
+
+class ParkedAndAnchorHomologyTest(unittest.TestCase):
+    def test_select_pairs_computes_anchor_pairs_plus_same_size_non_anchor_pairs(self):
+        def fake_image(label, size, stage="active"):
+            return rom_homology.Image(
+                label=label,
+                path=Path(f"{label}.bin"),
+                registry_path=f"23710-{label}/1{label}-20260101-stock.bin",
+                sha256="0" * 64,
+                data=b"\xff" * size,
+                stage=stage,
+            )
+
+        images = {
+            "A58": fake_image("A58", 0x1000),
+            "B58": fake_image("B58", 0x1000),
+            "A59": fake_image("A59", 0x1800),
+            "P58": fake_image("P58", 0x1000, stage="parked"),
+            "Q58": fake_image("Q58", 0x1000, stage="parked"),
+            "P59": fake_image("P59", 0x1800, stage="parked"),
+        }
+        pairs = rom_homology.select_pairs(images, anchors=("A58", "B58", "A59"))
+        expected = sorted(
+            [
+                # O(K^2) anchor-to-anchor (including cross-size)
+                ("A58", "A59"),
+                ("A58", "B58"),
+                ("A59", "B58"),
+                # O(N*K) non-anchor vs same-size anchors only
+                ("A58", "P58"),
+                ("B58", "P58"),
+                ("A58", "Q58"),
+                ("B58", "Q58"),
+                ("A59", "P59"),
+            ]
+        )
+        self.assertEqual(pairs, expected)
+
+    def test_validate_families_ignores_parked_and_rejects_parked_membership(self):
+        active = build_image("JK08A", "1JK08A00000", first="7MFKAVN86")
+        parked = rom_homology.Image(
+            label="PK01A",
+            path=Path("PK01A.bin"),
+            registry_path="23710-PK01A/1PK01A-20260101-stock.bin",
+            sha256="0" * 64,
+            data=active.data,
+            stage=rom_homology.STAGE_PARKED,
+        )
+        families = {
+            "test": {
+                "kind": "distinct-code",
+                "members": ["JK08A"],
+                "canonical": "JK08A",
+                "mcu": "SH7058",
+                "flash_size": len(active.data),
+                "software_ids": ["7MFKAVN86"],
+                "same_address_inheritance": False,
+                "layouts": {"7mfk": "JK08A"},
+                "evidence": "synthetic",
+            }
+        }
+        rom_homology.validate_families({"JK08A": active, "PK01A": parked}, families)
+
+        families["test"]["members"] = ["JK08A", "PK01A"]
+        with self.assertRaises(rom_homology.HomologyError) as raised:
+            rom_homology.validate_families({"JK08A": active, "PK01A": parked}, families)
+        self.assertIn("parked ROMs cannot belong to a family", str(raised.exception))
+
+    def test_validate_parked_checks_md5_identity_and_factory_checksums(self):
+        import tempfile
+
+        stock = (ROMDIR / "23710-JK08A" / "1JK08A-20260726-stock.bin").read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rom_path = root / "1JK08A-20260726-stock.bin"
+            rom_path.write_bytes(stock)
+            md5 = hashlib.md5(stock).hexdigest()
+            sidecar = rom_path.with_name(rom_path.name + ".md5")
+            sidecar.write_text(f"{md5} *{rom_path.name}\n", encoding="ascii")
+
+            parked = rom_homology.Image(
+                label="JK08A",
+                path=rom_path,
+                registry_path="23710-JK08A/1JK08A-20260726-stock.bin",
+                sha256=hashlib.sha256(stock).hexdigest(),
+                data=stock,
+                stage=rom_homology.STAGE_PARKED,
+            )
+            rom_homology.validate_parked({"JK08A": parked}, root / "roms.csv")
+
+            # Wrong label vs calibration string fails
+            wrong_label = rom_homology.Image(
+                label="ZZ99Z",
+                path=rom_path,
+                registry_path="23710-ZZ99Z/1ZZ99Z-20260726-stock.bin",
+                sha256=parked.sha256,
+                data=stock,
+                stage=rom_homology.STAGE_PARKED,
+            )
+            with self.assertRaises(rom_homology.HomologyError) as raised:
+                rom_homology.validate_parked({"ZZ99Z": wrong_label}, root / "roms.csv")
+            self.assertIn("calibration", str(raised.exception))
+
+            # Corrupted checksum byte fails factory checksum audit
+            corrupt = bytearray(stock)
+            corrupt[0x8300] ^= 0x01
+            corrupt_bytes = bytes(corrupt)
+            rom_path.write_bytes(corrupt_bytes)
+            sidecar.write_text(
+                f"{hashlib.md5(corrupt_bytes).hexdigest()} *{rom_path.name}\n",
+                encoding="ascii",
+            )
+            corrupt_img = rom_homology.Image(
+                label="JK08A",
+                path=rom_path,
+                registry_path=parked.registry_path,
+                sha256=hashlib.sha256(corrupt_bytes).hexdigest(),
+                data=corrupt_bytes,
+                stage=rom_homology.STAGE_PARKED,
+            )
+            with self.assertRaises(rom_homology.HomologyError) as raised:
+                rom_homology.validate_parked({"JK08A": corrupt_img}, root / "roms.csv")
+            self.assertIn("checksum audit failed", str(raised.exception))
+
+            # Missing MD5 sidecar fails
+            sidecar.unlink()
+            with self.assertRaises(rom_homology.HomologyError) as raised:
+                rom_homology.validate_parked({"JK08A": parked}, root / "roms.csv")
+            self.assertIn("missing MD5 sidecar", str(raised.exception))
 
 
 if __name__ == "__main__":

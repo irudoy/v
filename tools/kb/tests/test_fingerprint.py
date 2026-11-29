@@ -203,5 +203,60 @@ class CompilerBoundaryTest(unittest.TestCase):
         self.assertEqual(after.value, before.value)
 
 
+class ParkedCatalogFingerprintTest(unittest.TestCase):
+    def test_adding_a_parked_rom_does_not_change_kb_fingerprint_or_inputs(self):
+        from unittest.mock import patch
+
+        active_csv = (
+            "path,rom,stage,sha256,note\n"
+            "fixture.bin,fixture,active," + "a" * 64 + ",active fixture\n"
+        ).encode()
+        fixture_inputs = (
+            "kb/ram/fixture.toml",
+            "kb/names.csv",
+            "defs/registries/vq37-native-tables.toml",
+            "tools/kb/config.toml",
+            "rom-images/homology.toml",
+            "l0/fixture/funcs.csv",
+            "rom-images/fixture.bin",
+        )
+        active_modules = (
+            "compile.py",
+            "store.py",
+            "graph.py",
+            "derive.py",
+            "l0graph.py",
+            "adapters/files.py",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path in fixture_inputs:
+                dest = root / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"fixture input\n")
+            for name in active_modules:
+                dest = root / f"{compile.PACKAGE}/{name}"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"VALUE = 1\n")
+            (root / "rom-images/roms.csv").write_bytes(active_csv)
+            (root / "rom-images/parked.bin").write_bytes(b"parked bytes\n")
+            with (
+                patch.object(compile.adapters, "inputs", return_value=["kb/ram/fixture.toml"]),
+                patch.object(compile.names, "inputs", return_value=["kb/names.csv"]),
+                patch.object(repo, "layouts", return_value={"fixture": None}),
+            ):
+                before = fingerprint.compute(root)
+                self.assertNotIn("rom-images/parked.bin", before.blobs)
+                parked_csv = active_csv + (
+                    "parked.bin,PK01A,parked," + "b" * 64 + ",parked fixture\n"
+                ).encode()
+                (root / "rom-images/roms.csv").write_bytes(parked_csv)
+                after = fingerprint.compute(root)
+                self.assertEqual(after.blobs, before.blobs)
+                self.assertEqual(after.value, before.value)
+                self.assertNotIn("PK01A", repo.images(root))
+                self.assertIn("PK01A", repo.images(root, include_parked=True))
+
+
 if __name__ == "__main__":
     unittest.main()

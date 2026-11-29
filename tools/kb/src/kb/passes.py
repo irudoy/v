@@ -101,6 +101,8 @@ class Passes:
         from kb import compatibility
         if path == compatibility.PIN:
             return compatibility.reference_commit(self.root)
+        if path == repo.CATALOG.as_posix():
+            return fingerprint.catalog_blob(self.root)
         if (self.root / path).is_dir():
             return DIRECTORY
         return self.hashes.of(path)

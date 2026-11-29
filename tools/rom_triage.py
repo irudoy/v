@@ -36,33 +36,19 @@ from tools.mapkit import dtc_projection
 
 KB_CONFIG = ROOT / "tools" / "kb" / "config.toml"
 
-SH7058_SIZE = 0x100000
-SH7059_SIZE = 0x180000
-CALIBRATION_END = 0x020000
+SH7058_SIZE = rom_homology.SH7058_SIZE
+SH7059_SIZE = rom_homology.SH7059_SIZE
+CALIBRATION_END = rom_homology.CALIBRATION_END
 MCU_RE = re.compile(rb"SH705[0-9]{3}[A-Z]")
-SWID_RE = re.compile(r"^[0-9A-Z]{6,11}$")
-RETAINED_VECTOR_SUM16_IDS = frozenset({"2FZ35YN21"})
+SWID_RE = rom_homology.SWID_RE
+RETAINED_VECTOR_SUM16_IDS = rom_homology.RETAINED_VECTOR_SUM16_IDS
+ChecksumAudit = rom_homology.ChecksumAudit
 
 KERNEL_WINDOW_SIZE = 32
 KERNEL_SPAN = 256
 KERNEL_STRIDE = 2
 KERNEL_MIN_WINDOWS = 16
 NEAR_CODE_SYMMETRIC_THRESHOLD = 0.70
-
-
-@dataclass(frozen=True)
-class ChecksumAudit:
-    sum16_a_ok: bool
-    sum16_b_ok: bool
-    boot_sum16_ok: bool | None
-    vector_sum16_ok: bool | None
-    vector_sum16_retained: bool
-    runtime_a_variant: str | None
-    runtime_a_xor_field: int | None
-    runtime_a_sum_field: int | None
-    runtime_b_end: int | None
-    valid: bool
-    failures: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -171,18 +157,8 @@ def _decode_hieolpg(data: bytes) -> str | None:
     return f"20{digits[0:2]}-{digits[2:4]}-{digits[4:6]} {digits[6:8]}:{digits[8:10]}"
 
 
-def _extract_software_ids(data: bytes) -> tuple[str, ...]:
-    _, raw_ids = rom_homology.read_identity(data)
-    found = [item for item in raw_ids if item]
-    if found:
-        return tuple(dict.fromkeys(found))
-    fallback = []
-    for off in (0x6F09, 0x7009):
-        if off + 11 <= len(data):
-            token = data[off : off + 11].split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
-            if SWID_RE.fullmatch(token):
-                fallback.append(token)
-    return tuple(dict.fromkeys(fallback))
+_extract_software_ids = rom_homology.extract_software_ids
+audit_checksums = rom_homology.audit_checksums
 
 
 def _detect_mcu(size: int) -> str:
@@ -191,116 +167,6 @@ def _detect_mcu(size: int) -> str:
     if size == SH7059_SIZE:
         return "SH7059"
     return "unknown"
-
-
-def _find_runtime_a(data: bytes) -> tuple[str, int, int] | None:
-    sz = len(data)
-    if sz not in (SH7058_SIZE, SH7059_SIZE):
-        return None
-    variants = (
-        ("sh7058", 0x8204, (0x20000,)),
-        ("sh7059", 0x8200, (0x8200, 0x20000)),
-    )
-    preferred = variants if sz == SH7058_SIZE else (variants[1], variants[0])
-    scan_end = min(sz, 0x10000)
-    for tag, start, base_excl in preferred:
-        words = array("I")
-        words.frombytes(memoryview(data)[start:sz])
-        if sys.byteorder != "big":
-            words.byteswap()
-        for off in base_excl:
-            if start <= off < sz and (off - start) % 4 == 0:
-                words[(off - start) // 4] = 0
-        total_xor = reduce(xor, words, 0)
-        total_sum = sum(words) & 0xFFFFFFFF
-        # Excluding (x, s): calc_xor = total_xor ^ x ^ s == x  =>  s == total_xor
-        # calc_sum = (total_sum - x - s) mod 2^32 == s  =>  x == (total_sum - 2*s) mod 2^32
-        target_s = total_xor
-        target_x = (total_sum - 2 * target_s) & 0xFFFFFFFF
-        for s_off in range(0x8204, scan_end, 4):
-            if _u32(data, s_off) != target_s:
-                continue
-            for delta in (-8, -4, 4, 8):
-                x_off = s_off + delta
-                if 0x8204 <= x_off < scan_end and _u32(data, x_off) == target_x:
-                    return tag, x_off, s_off
-    return None
-
-
-def _find_runtime_b_end(data: bytes) -> int | None:
-    if len(data) != SH7058_SIZE:
-        return None
-    stored_sum = _u32(data, 0x20404)
-    stored_xor = _u32(data, 0x20408)
-    acc_sum = 0
-    acc_xor = 0
-    for off in range(0x2040C, 0x24000, 4):
-        word = _u32(data, off)
-        acc_sum = (acc_sum + word) & 0xFFFFFFFF
-        acc_xor ^= word
-        if acc_sum == stored_sum and acc_xor == stored_xor:
-            return off + 4
-    return None
-
-
-def audit_checksums(data: bytes, software_ids: tuple[str, ...]) -> ChecksumAudit:
-    sz = len(data)
-    if sz not in (SH7058_SIZE, SH7059_SIZE):
-        return ChecksumAudit(
-            sum16_a_ok=False,
-            sum16_b_ok=False,
-            boot_sum16_ok=None,
-            vector_sum16_ok=None,
-            vector_sum16_retained=False,
-            runtime_a_variant=None,
-            runtime_a_xor_field=None,
-            runtime_a_sum_field=None,
-            runtime_b_end=None,
-            valid=False,
-            failures=("unsupported_flash_size",),
-        )
-
-    s16_a = _sum16(data, 0x8202, CALIBRATION_END) == _u16(data, 0x8200)
-    s16_b = _sum16(data, CALIBRATION_END + 2, sz) == _u16(data, CALIBRATION_END)
-    boot_ok = None
-    vec_ok = None
-    vec_retained = False
-    if sz == SH7059_SIZE:
-        boot_ok = _sum16(data, 0x0000, 0x5FFE) == _u16(data, 0x5FFE)
-        vec_ok = _sum16(data, 0x6000, 0x8200, frozenset({0x6EFE})) == _u16(data, 0x6EFE)
-        if not vec_ok and any(sid in RETAINED_VECTOR_SUM16_IDS for sid in software_ids):
-            vec_retained = True
-
-    rt_a = _find_runtime_a(data)
-    rt_b_end = _find_runtime_b_end(data) if sz == SH7058_SIZE else None
-
-    failures = []
-    if not s16_a:
-        failures.append("sum16_a")
-    if not s16_b:
-        failures.append("sum16_b")
-    if boot_ok is False:
-        failures.append("boot_sum16")
-    if vec_ok is False and not vec_retained:
-        failures.append("vector_sum16")
-    if rt_a is None:
-        failures.append("runtime_a")
-    if sz == SH7058_SIZE and rt_b_end is None:
-        failures.append("runtime_b")
-
-    return ChecksumAudit(
-        sum16_a_ok=s16_a,
-        sum16_b_ok=s16_b,
-        boot_sum16_ok=boot_ok,
-        vector_sum16_ok=vec_ok,
-        vector_sum16_retained=vec_retained,
-        runtime_a_variant=rt_a[0] if rt_a else None,
-        runtime_a_xor_field=rt_a[1] if rt_a else None,
-        runtime_a_sum_field=rt_a[2] if rt_a else None,
-        runtime_b_end=rt_b_end,
-        valid=not failures,
-        failures=tuple(failures),
-    )
 
 
 def _extract_code_windows(data: bytes, settings: rom_homology.Settings) -> tuple[bytes, ...]:
@@ -607,7 +473,9 @@ def triage_image(
 def _collect_paths(inputs: list[str], glob_pattern: str, registered: bool, root: Path) -> list[Path]:
     paths: list[Path] = []
     if registered:
-        images = rom_homology.load_images(root / "rom-images" / "roms.csv")
+        images = rom_homology.load_images(
+            root / "rom-images" / "roms.csv", include_parked=True
+        )
         paths.extend(images[label].path for label in sorted(images))
     for item in inputs:
         p = Path(item).expanduser()

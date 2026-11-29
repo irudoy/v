@@ -215,11 +215,23 @@ def _image_rows():
     return list(csv.DictReader(io.StringIO(_text(IMAGE_REGISTRY))))
 
 
-def registered_labels():
-    labels = [row["rom"] for row in _image_rows() if row["rom"]]
-    if len(labels) != len(set(labels)):
+def _row_stage(row):
+    if not row.get("rom"):
+        return ""
+    return (row.get("stage") or "").strip() or "active"
+
+
+def registered_labels(*, include_parked=False):
+    all_labels = [row["rom"] for row in _image_rows() if row["rom"]]
+    if len(all_labels) != len(set(all_labels)):
         raise SourceError(f"{IMAGE_REGISTRY} repeats a ROM label")
-    return tuple(labels)
+    if include_parked:
+        return tuple(all_labels)
+    return tuple(
+        row["rom"]
+        for row in _image_rows()
+        if row["rom"] and _row_stage(row) != "parked"
+    )
 
 
 def _layout_labels():

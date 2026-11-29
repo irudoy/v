@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import csv
 import hashlib
+import io
 from pathlib import Path
 import pickle
 import re
@@ -88,11 +89,17 @@ class KbError(Exception):
         self.code = code
 
 
+STAGE_ACTIVE = "active"
+STAGE_PARKED = "parked"
+STAGES = frozenset({STAGE_ACTIVE, STAGE_PARKED})
+
+
 @dataclass(frozen=True)
 class Image:
     rom: str
     path: Path
     sha256: str
+    stage: str = STAGE_ACTIVE
 
 
 @dataclass(frozen=True)
@@ -105,13 +112,48 @@ class Layout:
     images: tuple
 
 
-def images(root=ROOT):
+def _row_stage(row):
+    if not row.get("rom"):
+        return ""
+    return (row.get("stage") or "").strip() or STAGE_ACTIVE
+
+
+def active_catalog_bytes(data):
+    """Canonical catalog bytes excluding parked ROM rows.
+
+    Arbitrary non-catalog fixture bytes are returned unchanged so boundary
+    tests keep direct sensitivity to catalog file mutations.
+    """
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data
+    reader = csv.DictReader(io.StringIO(text, newline=""))
+    fieldnames = tuple(reader.fieldnames or ())
+    if not {"path", "rom", "sha256"} <= set(fieldnames):
+        return data
+    out = io.StringIO(newline="")
+    writer = csv.DictWriter(out, fieldnames=fieldnames, lineterminator="\n")
+    writer.writeheader()
+    for row in reader:
+        if _row_stage(row) == STAGE_PARKED:
+            continue
+        writer.writerow({key: row.get(key, "") for key in fieldnames})
+    return out.getvalue().encode("utf-8")
+
+
+def images(root=ROOT, *, include_parked=False):
     """Return {ROM key: Image} of the image catalog."""
     with (root / CATALOG).open(newline="", encoding="utf-8") as source:
-        return {
-            row["rom"]: Image(row["rom"], root / "rom-images" / row["path"], row["sha256"])
-            for row in csv.DictReader(source)
-        }
+        found = {}
+        for row in csv.DictReader(source):
+            stage = _row_stage(row)
+            if not include_parked and stage == STAGE_PARKED:
+                continue
+            found[row["rom"]] = Image(
+                row["rom"], root / "rom-images" / row["path"], row["sha256"], stage
+            )
+        return found
 
 
 def layouts(root=ROOT, overlay=None):
