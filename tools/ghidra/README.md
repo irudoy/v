@@ -429,6 +429,54 @@ missing census, unsupported branching alignment, an accessor absent from the
 exported function set, or a target image that does not match its registry.
 Algorithm and ingestion details are in `../map-analysis-pipeline.md`.
 
+Only ROM contents can supply a constant value to the symbolic fallback.
+A literal address in RAM remains an address; the contents of initialized RAM,
+including a block marked read-only in the analysis program, remain unknown.
+Symbolic stack-relative state stays available for the reviewed copy helpers.
+Each selector row carries the values and source kinds of its own incoming
+edge. Aligned merges retain known values on one edge even when another edge
+is unknown. A nested merge expands within its selected enclosing edge, keeping
+the enclosing base and axes together. An operand merged outside that path
+stays unknown; unrelated merges do not form a Cartesian product. A symbolic or copy fallback
+cannot supply an operand with merged dependencies. An input recovered by the
+call prototype that has no merged dependencies can supply a common fallback
+to every tuple, including when a different argument is clamped. Its source
+kind is `shared_sp` or `shared_copy`; the consumer requires a complete delayed
+call for either kind and rejects ordinary `sp`/`copy` on selector rows. A
+register absent from the recovered prototype receives no fallback when any
+recovered argument has merged dependencies.
+Before operand reduction, a missing trailing caller input is checked against
+the independently decompiled target. A known calling convention with a full
+`r4`..`r7` prefix and standard stack parameters supplies a call-site signature
+override, then the caller is decompiled again. The complete SSA input retains
+its own selector paths instead of receiving a shared fallback. The read-only
+export discards these in-memory analysis overrides. Existing call overrides,
+custom storage, automatic parameters and variable arguments are preserved
+without this refinement. Registers absent from the callee's input ABI are not
+added to the caller.
+Arithmetic over a merge remains unknown when its incoming values differ or
+cannot be reduced. Equal reduced incoming values supply one common constant
+to later arithmetic without selecting a path or using a fallback.
+Merge detection follows the finite def-use
+graph independently of the bounded value-reduction slice. Subregister transfers
+trace only the input bits they retain: a merge in a discarded part of `PIECE`
+does not block a fallback for the selected part. Merge detection does not expand
+arithmetic into selector tuples. Reduced constants and unmerged fallback
+operands in other arguments remain available.
+
+`uv run pytest -q tools/tests/test_resolve_accessors.py` checks these contracts
+with synthetic p-code and a synthetic SH-2E program through the installed
+Ghidra runner. It verifies read-only RAM rejection, ROM reads, literal RAM
+addresses, symbolic stack state, selector alignment, unknown edges, argument
+widths, nested selector paths, discarded subregister dependencies, cyclic merges,
+arithmetic over merges, shared fallback axes, absent prototype inputs
+and the emitted per-row source kinds. It also checks callee-qualified input
+refinement, caller cache invalidation, existing overrides, unused registers
+and path-specific axis values in a synthetic SH-2E caller. The test
+uses its own temporary project and no stock image. The census invariants in
+`tools/kb/tests/test_census_delay_slots.py` bind the corresponding properties
+to every tracked layout after re-export.
+
 A library that fuses wrapper, kernel, and axis search into one self-contained
 leaf per access has no wrapper level: callers load the leaf address from a
 literal-pool word and `jsr` it. The `fused` token after the entry address

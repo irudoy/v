@@ -74,7 +74,7 @@ Axis,00015340,00017842,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operan
 Axis,00015500,00017a02,,homologous,14,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00015540,00017a42,,homologous,10,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,000155a0,00017aa2,,reviewed-target,41,l0,"The lookup call at instruction 79 of 0x0003F2A0 passes this axis, as the JK08A call at instruction 79 of 0x0003E548 passes 0x000155A0 at 0x0003E5E6."
-Axis,00015690,00017b92,,homologous,15,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Axis,00015690,00017b92,,homologous,14,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,000156d0,00017bd2,,homologous,10,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00015ce0,00018172,,homologous,6,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00015d60,000181f2,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
@@ -110,7 +110,7 @@ Map,0000991a,000099de,,reviewed-target,7,l0,"The lookup call at instruction 426 
 Map,00009a1a,00009ade,,reviewed-target,12,l0,"The lookup call at instruction 264 of knock_function 0x0004A42C passes this surface, as the JK08A call at instruction 264 of knock_function 0x000493E8 passes 0x00009A1A at 0x000495FA."
 Map,00009b1a,00009bde,,reviewed-target,5,l0,"The lookup call at instruction 275 of knock_function 0x0004A42C passes this surface, as the JK08A call at instruction 275 of knock_function 0x000493E8 passes 0x00009B1A at 0x00049610."
 Map,00009c5a,00009d1e,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Map,0000a09a,0000a1de,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Map,0000a09a,0000a1de,,homologous,2,literal-pool,literal-pool homology on correlated selector branch of intake_cvtc_indexed_difference_correction/fn
 Map,0000a29a,0000a3de,,reviewed-target,4,l0,target literals and reviewed homologous consumer topology
 Map,0000a9aa,0000ad2e,,reviewed-target,2,l0,coordinator 00057608 matches 00059528 exact-bytes; its second call 00057884 is the target mixture stage and carries this literal at the homologous lookup site; storage contents equal the JK00D target
 Map,0000ab4a,0000aece,,reviewed-target,2,l0,exhaust-cam correction table in the stock exhaust CVTC descriptor block at 0x000C5B4C; 4x4 operand of target exhaust accessor 000c5a44 at callsite 000c5ade
@@ -271,7 +271,7 @@ Map,000154e0,000179e2,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operand
 Map,00015500,00017a02,,homologous,14,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00015540,00017a42,,homologous,10,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,000155a0,00017aa2,,homologous,41,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Map,00015690,00017b92,,homologous,15,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Map,00015690,00017b92,,homologous,14,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,000156d0,00017bd2,,homologous,10,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00015750,00017c52,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00015770,00017c72,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands

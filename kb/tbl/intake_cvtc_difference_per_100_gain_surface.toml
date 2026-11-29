@@ -301,15 +301,14 @@ address = "0000a1de"
 former = ["lemon-porpoise/tbl/jk00c-0000a1de"]
 
 [[symbol.evidence]]
-kind = "call-ordinal"
+kind = "literal-pool"
 supports = "homology"
-at = "jk00c:000c3f16"
-to = "7mfk:000be39a"
-count = 1
-value = 0
+at = "jk00c:000c4004"
+to = "7mfk:000be488"
+value = "0000a1de"
 note = """
-reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
-interpolation operands"""
+literal-pool homology on correlated selector branch of \
+intake_cvtc_indexed_difference_correction/fn"""
 
 [[symbol]]
 layout = "jk00d"
@@ -317,15 +316,14 @@ address = "0000a1ee"
 former = ["interesting-lori/tbl/jk00d-0000a1ee"]
 
 [[symbol.evidence]]
-kind = "call-ordinal"
+kind = "literal-pool"
 supports = "homology"
-at = "jk00d:000c3f22"
-to = "7mfk:000be39a"
-count = 1
-value = 0
+at = "jk00d:000c4010"
+to = "7mfk:000be488"
+value = "0000a1ee"
 note = """
-unique call-ordinal operands through reviewed interpolation-wrapper \
-correspondence"""
+literal-pool homology on correlated selector branch of \
+intake_cvtc_indexed_difference_correction/fn"""
 
 [[link]]
 type = "depends"

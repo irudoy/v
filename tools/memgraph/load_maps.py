@@ -397,7 +397,7 @@ def build(rows):
                              f"{x['storagetype']} and {el}")
                 if x["len"] != n:
                     sys.exit(f"axis {a} is read by entries with different lengths: {x['len']} and {n}")
-                if k != "sp":
+                if k not in {"sp", "shared_sp"}:
                     x["confidence"] = "candidate"
         m = maps.setdefault(base, dict(g, addr=base, family=family,
                                        confidence="candidate", resolver_kinds=[],

@@ -66,8 +66,8 @@ def shared_ram(functions, locations, accesses):
 def census_copies(layout, spaces, root=repo.ROOT):
     """{(function, ROM address): sites} of the census copy operands.
 
-    A census `copy` operand names the ROM source of a reviewed byte copy into
-    the stack buffer that a census call passes. The function whose body holds
+    A census `copy` or `shared_copy` operand names the ROM source of a reviewed
+    byte copy into the stack buffer that a census call passes. The function whose body holds
     the call reads that source through the copy; its site is the census call,
     because the export records the operand there and not at the copy-helper
     call. Only operands that `sites.census_operands` trusts qualify.
@@ -81,7 +81,8 @@ def census_copies(layout, spaces, root=repo.ROOT):
         for row in _read(base / l0.Census.file(kernel)):
             site = int(row["callsite"], 16)
             for column, address in sites.census_operands(row, data):
-                if row[f"k{column[-1]}"] != "copy" or space_of(spaces, address) != "rom":
+                if row[f"k{column[-1]}"] not in {"copy", "shared_copy"} \
+                        or space_of(spaces, address) != "rom":
                     continue
                 for func in owned.get(site, ()):
                     found[(func, address)].append({

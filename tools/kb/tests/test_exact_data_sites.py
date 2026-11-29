@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from kb import derive, l0, match, repo, sites
+from kb import derive, l0, l0graph, match, repo, sites
 from kb.model import Meaning, Model, Symbol, SymbolKey
 
 
@@ -41,7 +41,7 @@ def test_backtracking_and_unknown_dataflow_are_not_operand_proofs(kind):
     assert list(sites.census_operands(row, bytes(0x30))) == []
 
 
-@pytest.mark.parametrize('kind', ['sp', 'copy'])
+@pytest.mark.parametrize('kind', ['sp', 'copy', 'shared_sp', 'shared_copy'])
 @pytest.mark.parametrize('transfer', [0xB036, 0xA036, 0x440B, 0x442B])
 def test_fallback_holds_after_the_call_delay_slot(kind, transfer):
     row = census_row(df_r6='ffffffff', k6=kind, df_r7='00000270', k7=kind)
@@ -50,13 +50,41 @@ def test_fallback_holds_after_the_call_delay_slot(kind, transfer):
     assert list(sites.census_operands(row, data)) == [('df_r6', 0xFFFFFFFF), ('df_r7', 0x270)]
 
 
-@pytest.mark.parametrize('kind', ['sp', 'copy'])
+@pytest.mark.parametrize('kind', ['sp', 'copy', 'shared_sp', 'shared_copy'])
 @pytest.mark.parametrize('words,size', [({0x10: 0xB036}, 0x12),
                                       ({0x10: 0x0009, 0x12: 0x0009}, 0x14),
                                       ({0x10: 0x8900, 0x12: 0x0009}, 0x14)])
 def test_fallback_requires_a_complete_delayed_transfer(kind, words, size):
     row = census_row(df_r4='00000240', k4=kind)
     assert list(sites.census_operands(row, image_words(words, size))) == []
+
+
+@pytest.mark.parametrize('kind', ['sp', 'copy'])
+@pytest.mark.parametrize('selection', [{'verdict': 'selector'}, {'branch': '0'}, {'branch': '1'}])
+def test_a_path_global_fallback_does_not_qualify_a_selector_edge(kind, selection):
+    row = census_row(df_r4='00015042', k4='phi', df_r5='0000c3ff', k5=kind,
+                     **selection)
+    data = image_words({0x10: 0x440B, 0x12: 0x656D})
+    assert list(sites.census_operands(row, data)) == [('df_r4', 0x15042)]
+
+
+@pytest.mark.parametrize('kind', ['shared_sp', 'shared_copy'])
+def test_an_unmerged_fallback_is_shared_by_selector_tuples(kind):
+    data = image_words({0x10: 0x440B, 0x12: 0x656D})
+    for branch, base in enumerate((0x15022, 0x15042)):
+        row = census_row(df_r4=f'{base:08x}', k4='phi', df_r5='00015d60', k5=kind,
+                         verdict='selector', branch=str(branch))
+        assert list(sites.census_operands(row, data)) == [('df_r4', base), ('df_r5', 0x15D60)]
+
+
+def test_each_selector_edge_keeps_its_own_reduced_values():
+    data = image_words({0x10: 0x440B, 0x12: 0x656D})
+    known = census_row(df_r4='00015022', k4='phi', df_r5='0000c3ff', k5='phi',
+                       verdict='selector', branch='0')
+    dynamic = census_row(df_r4='00015042', k4='phi', df_r5='', k5='dyn',
+                         verdict='selector', branch='1')
+    assert list(sites.census_operands(known, data)) == [('df_r4', 0x15022), ('df_r5', 0xC3FF)]
+    assert list(sites.census_operands(dynamic, data)) == [('df_r4', 0x15042)]
 
 
 def write_rows(path, columns, rows):
@@ -136,6 +164,24 @@ def symbol_model(fixture, address, kind='tbl', owned=True):
     model = Model({}, {symbol.key: symbol}, {}, {}, [])
     model.root = fixture.root
     return model, symbol
+
+
+@pytest.mark.parametrize('kind,copied', [('copy', True), ('shared_copy', True),
+                                       ('sp', False), ('shared_sp', False)])
+def test_census_copy_edges_keep_shared_sources_without_adopting_symbolic_values(
+        bounded_code, kind, copied):
+    base = bounded_code.root / repo.L0 / 't1'
+    (base / l0.MANIFEST).write_text('[census]\nkernels = ["00000090"]\n')
+    row = census_row(df_r4='00000240', k4=kind)
+    if kind.startswith('shared_'):
+        row.update(verdict='selector', branch='0')
+    write_rows(base / l0.Census.file('90'), tuple(row), [row])
+    spaces = {'rom': (0, 0x300), 'ram': (0xffff0000, 0x100000000),
+              'io': (0xf0000000, 0xf0000100)}
+    found = l0graph.census_copies(repo.layout('t1'), spaces, bounded_code.root)
+    expected = {(0x10, 0x240): [{'site': 0x10, 'mode': 'copy', 'operand': 'r4',
+                               'kernel': 0x90, 'wrapper': 0x80}]} if copied else {}
+    assert dict(found) == expected
 
 
 def verify(model, symbol, site, kind='l0', **keys):

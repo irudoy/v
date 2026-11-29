@@ -33,13 +33,13 @@
 // definitions remain in memory. The same definition gap hides these calls from ExportGraph
 // and leaves their wrappers without callers in the graph.
 //
-// A site's verdict is based on the r4/r5/r6 triple, with precedence
+// A non-selector verdict compares the r4/r5/r6 triple, with precedence
 // selector > conflict > bt_only > df_only > agree:
 //   agree     - both triples produced the same values;
 //   df_only   - data flow recovered a value that backtrack did not;
 //   bt_only   - backtrack recovered a value that data flow did not (analysis regression);
 //   conflict  - bases differ (a latent nearestLoad heuristic error in the census);
-//   selector  - branching defines the operand, so the site has a set of values.
+//   selector  - branching defines an argument of r4..r7, so the site has a set of tuples.
 // The acceptance invariant is that data flow covers backtrack, meaning bt_only = 0. The
 // invariant does not apply to selector sites: by construction, backtrack yields one literal
 // and cannot fully represent a set.
@@ -50,11 +50,18 @@
 // both tables exist, and calibration rather than analysis selects the executed one. Such a
 // site emits one row per branch, with its number in the branch column.
 //
-// Build each triple by index rather than by taking a Cartesian product: input i of every phi
-// in one block arrives through edge i, so (r4,r5,r6) for branch i is a consistent triple.
+// Build each tuple by index rather than by taking a Cartesian product: input i of every phi
+// in one block arrives through edge i, so (r4,r5,r6,r7) for branch i is consistent.
 // Cross-pairs such as a base from one branch and an axis from another do not occur in code.
-// This applies only when every operand phi belongs to the same block and has equal length.
-// Otherwise, alignment is unsupported and the fallback leaves the site as one row.
+// Only operand phis in the same block with equal lengths use the same edge index. Nested
+// merges expand after selecting their enclosing edge, retaining the enclosing operands.
+// Unknown values stay unknown on their own edge. An unaligned merge stays unknown; a
+// symbolic or copy fallback cannot supply an operand whose own dependencies merge.
+// An unmerged call input can supply one shared fallback to every tuple. An absent
+// call input cannot use a fallback when another argument has a merged dependency.
+// Arithmetic over a varying merge is not expanded into tuples. Its unknown value cannot
+// use a path-global fallback, even when the merge is deeper than the reduction slice.
+// Equal reduced merge inputs supply one common constant to later arithmetic.
 //
 // Fused entries. A library can fuse wrapper, kernel, and axis search into one self-contained
 // leaf per access (1ME3B). Callers load the leaf address from a literal-pool word and jsr it,
@@ -75,7 +82,9 @@
 // func: orig (function was already defined) | recovered (created here) | none.
 // Source of each data-flow operand in columns k4..k7: pool (dereferenced pool slot), const,
 // slice (reduced through p-code), copy (ROM source of a reviewed byte-copy into the passed stack
-// buffer), sp (SymbolicPropogator fallback), gbrrel (gbr-relative value with gbr supplied by the
+// buffer), sp (ROM-only SymbolicPropogator fallback), shared_copy/shared_sp (a fallback
+// whose recovered call input has no merged dependencies), phi (an incoming selector edge),
+// gbrrel (gbr-relative value with gbr supplied by the
 // caller), dyn (not reducible), or none (no input).
 //@category VQ
 import ghidra.app.decompiler.DecompInterface;
@@ -85,12 +94,20 @@ import ghidra.program.model.address.Address;
 import ghidra.program.model.address.AddressSet;
 import ghidra.program.model.address.AddressSetView;
 import ghidra.program.model.lang.Register;
+import ghidra.program.model.lang.CompilerSpec;
+import ghidra.program.model.data.FunctionDefinitionDataType;
+import ghidra.program.model.data.ParameterDefinition;
+import ghidra.program.model.data.ParameterDefinitionImpl;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionManager;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.Listing;
+import ghidra.program.model.listing.Program;
 import ghidra.program.model.mem.Memory;
 import ghidra.program.model.pcode.HighFunction;
+import ghidra.program.model.pcode.HighFunctionDBUtil;
+import ghidra.program.model.pcode.HighSymbol;
+import ghidra.program.model.pcode.PcodeBlock;
 import ghidra.program.model.pcode.PcodeBlockBasic;
 import ghidra.program.model.pcode.PcodeOp;
 import ghidra.program.model.pcode.PcodeOpAST;
@@ -98,18 +115,26 @@ import ghidra.program.model.pcode.Varnode;
 import ghidra.program.model.symbol.Reference;
 import ghidra.program.model.symbol.ReferenceIterator;
 import ghidra.program.model.symbol.ReferenceManager;
+import ghidra.program.model.symbol.Symbol;
 import ghidra.program.util.ContextEvaluatorAdapter;
+import ghidra.program.util.ContextEvaluator;
+import ghidra.program.util.VarnodeContext;
 import ghidra.program.model.scalar.Scalar;
 import ghidra.program.util.SymbolicPropogator;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 public class ResolveAccessors extends GhidraScript {
@@ -130,6 +155,9 @@ public class ResolveAccessors extends GhidraScript {
 
     DecompInterface ifc;
     Map<Address, HighFunction> hfCache = new HashMap<>();
+    Map<Address, Map<PcodeBlockBasic, PcodeBlockBasic>> idomCache = new HashMap<>();
+    Map<Address, CallPrototype> prototypeCache = new HashMap<>();
+    Map<Address, boolean[]> calleeDeadArgCache = new HashMap<>();
     Map<Address, SymbolicPropogator> spCache = new HashMap<>();
     Map<Address, Address[]> regionCache = new HashMap<>();
 
@@ -141,6 +169,10 @@ public class ResolveAccessors extends GhidraScript {
         long[] df = {-1, -1, -1, -1};
         String[] kind = {"none", "none", "none", "none"};
         List<long[]> alts = new ArrayList<>();   // selector branches after the first
+        List<String[]> altKinds = new ArrayList<>();
+        boolean branching;                      // at least one argument has merged dependencies
+        boolean[] input = new boolean[4];       // the call prototype recovers this input
+        boolean[] merged = new boolean[4];      // this input's def-use graph includes a merge
     }
 
     public void run() throws Exception {
@@ -188,6 +220,7 @@ public class ResolveAccessors extends GhidraScript {
         ifc = new DecompInterface();
         try {
             ifc.openProgram(currentProgram);
+            prepareCallInputs(sites);
             int done = 0;
             for (Site s : sites) {
                 try { s.bt = backtrack(s.at); } catch (Exception e) { /* best-effort baseline */ }
@@ -322,112 +355,702 @@ public class ResolveAccessors extends GhidraScript {
                     if (v != null) { s.df[k] = v; s.kind[k] = kindOf(in[k + 1]); }
                     else s.kind[k] = "dyn";
                 }
-                selectorBranches(s, in);
+                selectorBranches(s, in, dominators(hf));
             }
         }
         // A reviewed byte-copy helper can materialize a ROM axis in a local stack buffer. The
         // interpolation call then carries only the stack pointer, so recover the byte-identical
         // ROM source before the generic SymbolicPropogator fallback classifies it as dynamic.
         for (int k = 0; k < 3; k++) {
-            if (s.df[k] != -1) continue;
+            if (s.df[k] != -1 || !fallbackAllowed(s, k)) continue;
             Long v = copiedRomSource(s, argRegs[k]);
-            if (v != null) { s.df[k] = v; s.kind[k] = "copy"; }
+            if (v != null) fallback(s, k, v, "copy");
         }
-        // Fallback for varnodes not reduced by the slice.
+        // Fallback for varnodes not reduced by the slice. When a callee prototype omits an
+        // argument on a branching site, only a literal load inside the call's own basic block
+        // (after the merge) is proven path-independent.
         for (int k = 0; k < 4; k++) {
             if (s.df[k] != -1) continue;
+            if (!fallbackAllowed(s, k)) {
+                if (!calleeIgnoresArg(s.wrapper, k)) {
+                    Long local = localBlockLiteral(s, argRegs[k]);
+                    if (local != null) fallback(s, k, local, "sp");
+                }
+                continue;
+            }
             lastGbrRel = false;
             Long v = propagated(s, argRegs[k]);
-            if (v != null) { s.df[k] = v; s.kind[k] = "sp"; }
+            if (v != null) fallback(s, k, v, "sp");
             else if (lastGbrRel) s.kind[k] = "gbrrel";
         }
-        // The fallback recovers an operand shared by all branches after expansion; copy it
-        // into each branch.
-        for (long[] t : s.alts)
-            for (int k = 0; k < 4; k++) if (t[k] == -1) t[k] = s.df[k];
     }
 
-    // Find a phi beneath an operand through transfers (COPY/CAST/extensions) inserted by the
-    // decompiler between the merge and the call. Stop beyond transfers because arithmetic
-    // over a merge computes an address instead of selecting a table.
-    PcodeOp phiOf(Varnode vn, int depth) {
-        if (vn == null || depth > SLICE_DEPTH) return null;
-        PcodeOp d = vn.getDef();
-        if (d == null) return null;
-        switch (d.getOpcode()) {
-            case PcodeOp.MULTIEQUAL:
-                return d;
+    static class CallPrototype {
+        final FunctionDefinitionDataType signature;
+        final int registers;
+
+        CallPrototype(FunctionDefinitionDataType signature, int registers) {
+            this.signature = signature;
+            this.registers = registers;
+        }
+    }
+
+    // The independent callee body establishes a contiguous r4..r7 input prefix
+    // followed by parameters in standard stack storage.
+    CallPrototype calleePrototype(Address entry) throws Exception {
+        if (prototypeCache.containsKey(entry)) return prototypeCache.get(entry);
+        CallPrototype result = null;
+        Function callee = fm.getFunctionAt(entry);
+        HighFunction high = callee == null ? null : highFunc(callee);
+        if (high != null && !callee.hasCustomVariableStorage()
+                && !high.getFunctionPrototype().isVarArg()) {
+            int count = high.getFunctionPrototype().getNumParams();
+            String convention = high.getFunctionPrototype().getModelName();
+            ParameterDefinition[] parameters = new ParameterDefinition[count];
+            boolean compatible = count != 0 && convention != null
+                    && !CompilerSpec.isUnknownCallingConvention(convention);
+            for (int p = 0; p < count; p++) {
+                HighSymbol parameter = high.getFunctionPrototype().getParam(p);
+                if (parameter == null) { compatible = false; break; }
+                if (parameter.getStorage().isAutoStorage()) compatible = false;
+                Varnode[] storage = parameter.getStorage().getVarnodes();
+                if (p < 4) {
+                    Register register = argRegs[p];
+                    if (storage.length != 1 || register == null
+                            || !storage[0].getAddress().equals(register.getAddress())
+                            || storage[0].getSize() * 8 != register.getBitLength()) compatible = false;
+                } else if (!parameter.getStorage().isStackStorage()) compatible = false;
+                parameters[p] = new ParameterDefinitionImpl(parameter.getName(), parameter.getDataType(), null);
+            }
+            if (compatible) {
+                FunctionDefinitionDataType signature = new FunctionDefinitionDataType(
+                        "census_" + Long.toHexString(entry.getOffset()), currentProgram.getDataTypeManager());
+                signature.setArguments(parameters);
+                signature.setReturnType(high.getFunctionPrototype().getReturnType());
+                signature.setCallingConvention(convention);
+                result = new CallPrototype(signature, Math.min(4, count));
+            }
+        }
+        prototypeCache.put(entry, result);
+        return result;
+    }
+
+    // Refine only a missing input of a known target. Existing call overrides remain
+    // authoritative. The normal export runs read-only, so these analysis overrides
+    // are discarded with the in-memory program after the census.
+    boolean refineCallInputs(Site site, PcodeOp call) throws Exception {
+        if (site.func == null || site.wrapper == null || call == null) return false;
+        CallPrototype prototype = calleePrototype(site.wrapper);
+        if (prototype == null || call.getNumInputs() - 1 >= prototype.registers) return false;
+        for (Symbol symbol : currentProgram.getSymbolTable().getSymbols(site.at))
+            if (symbol.getParentNamespace().getName().equals("override")) return false;
+        int transaction = currentProgram.startTransaction("census-call-inputs");
+        boolean success = false;
+        try {
+            HighFunctionDBUtil.writeOverride(site.func, site.at, prototype.signature);
+            success = true;
+        } finally {
+            currentProgram.endTransaction(transaction, success);
+        }
+        hfCache.remove(site.func.getEntryPoint());
+        ifc.flushCache();
+        return true;
+    }
+
+    void prepareCallInputs(List<Site> sites) throws Exception {
+        int refined = 0;
+        for (Site site : sites) {
+            if (site.func == null) continue;
+            HighFunction high = highFunc(site.func);
+            if (high != null && refineCallInputs(site, findCall(high, site.at))) refined++;
+        }
+        println("VQ_RES refined call input prototypes: " + refined);
+    }
+
+    boolean fallbackAllowed(Site site, int argument) {
+        return site.input[argument] ? !site.merged[argument] : !site.branching;
+    }
+
+    // A recovered unmerged input denotes the same value on every selector edge.
+    // Keep its provenance distinct from an unqualified path-global fallback.
+    void fallback(Site site, int argument, long value, String kind) {
+        String source = site.branching ? "shared_" + kind : kind;
+        site.df[argument] = value;
+        site.kind[argument] = source;
+        for (int i = 0; i < site.alts.size(); i++) {
+            site.alts.get(i)[argument] = value;
+            site.altKinds.get(i)[argument] = source;
+        }
+    }
+
+    static long widthMask(int bytes) {
+        return bytes >= 8 ? -1L : (1L << (bytes * 8)) - 1;
+    }
+
+    static class Dependency {
+        final Varnode node;
+        final long bits;
+
+        Dependency(Varnode node, long bits) {
+            this.node = node;
+            this.bits = bits;
+        }
+    }
+
+    // Inspect relevant bits of the finite def-use graph independently of slice depth.
+    // A discarded part of PIECE cannot make the selected subregister path-dependent.
+    // Arithmetic remains conservative because carries can depend on other input bits.
+    boolean hasMerge(Varnode node) {
+        List<Dependency> pending = new ArrayList<>();
+        Map<Varnode, Long> seen = new IdentityHashMap<>();
+        if (node != null) pending.add(new Dependency(node, widthMask(node.getSize())));
+        while (!pending.isEmpty()) {
+            Dependency request = pending.remove(pending.size() - 1);
+            Varnode next = request.node;
+            long previous = seen.getOrDefault(next, 0L);
+            long bits = request.bits & widthMask(next.getSize()) & ~previous;
+            if (bits == 0) continue;
+            seen.put(next, previous | bits);
+            PcodeOp op = next.getDef();
+            if (op == null) continue;
+            if (op.getOpcode() == PcodeOp.MULTIEQUAL) return true;
+            Varnode first = op.getNumInputs() == 0 ? null : op.getInput(0);
+            switch (op.getOpcode()) {
+                case PcodeOp.COPY:
+                case PcodeOp.CAST:
+                case PcodeOp.INT_ZEXT:
+                    pending.add(new Dependency(first, bits & widthMask(first.getSize())));
+                    continue;
+                case PcodeOp.INT_SEXT:
+                    long inputBits = widthMask(first.getSize());
+                    long needed = bits & inputBits;
+                    if ((bits & ~inputBits) != 0) needed |= 1L << (first.getSize() * 8 - 1);
+                    pending.add(new Dependency(first, needed));
+                    continue;
+                case PcodeOp.SUBPIECE:
+                    Varnode offset = op.getInput(1);
+                    if (offset.isConstant() && offset.getOffset() >= 0
+                            && offset.getOffset() < first.getSize()) {
+                        pending.add(new Dependency(first, bits << (offset.getOffset() * 8)));
+                        continue;
+                    }
+                    break;
+                case PcodeOp.PIECE:
+                    Varnode low = op.getInput(1);
+                    pending.add(new Dependency(low, bits & widthMask(low.getSize())));
+                    if (low.getSize() < 8)
+                        pending.add(new Dependency(first, bits >>> (low.getSize() * 8)));
+                    continue;
+                default:
+                    break;
+            }
+            for (Varnode input : op.getInputs())
+                if (input != null) pending.add(new Dependency(input, widthMask(input.getSize())));
+        }
+        return false;
+    }
+
+    static class Selection {
+        final int edge;
+        final int count;
+
+        Selection(int edge, int count) {
+            this.edge = edge;
+            this.count = count;
+        }
+    }
+
+    PcodeBlockBasic parent(PcodeOp op) {
+        return op instanceof PcodeOpAST ? ((PcodeOpAST) op).getParent() : null;
+    }
+
+    // Follow already selected edges before looking for the next nested merge. Each operand
+    // must enter that merge through the same outer path; an unrelated phi is never joined.
+    PcodeOp nextPhi(Varnode node, Map<PcodeBlockBasic, Selection> path, int depth) {
+        if (node == null || depth > SLICE_DEPTH) return null;
+        PcodeOp op = node.getDef();
+        if (op == null) return null;
+        if (op.getOpcode() == PcodeOp.MULTIEQUAL) {
+            Selection selected = path.get(parent(op));
+            if (selected == null || selected.count != op.getNumInputs()) return op;
+            return nextPhi(op.getInput(selected.edge), path, depth + 1);
+        }
+        switch (op.getOpcode()) {
             case PcodeOp.COPY:
             case PcodeOp.CAST:
             case PcodeOp.SUBPIECE:
             case PcodeOp.INT_ZEXT:
             case PcodeOp.INT_SEXT:
-                return phiOf(d.getInput(0), depth + 1);
+                return nextPhi(op.getInput(0), path, depth + 1);
             default:
                 return null;
         }
     }
 
-    // Expand operand branching into one row per branch. The first branch occupies the site's
-    // df/kind fields and the rest go into alts. Validate applicability before writing:
-    // operand phi nodes must be in one block and have equal input counts. Otherwise, index
-    // alignment is unsupported and the site remains one row.
-    void selectorBranches(Site s, Varnode[] in) {
-        PcodeOp[] phi = new PcodeOp[3];
-        PcodeBlockBasic blk = null;
-        int n = 0;
-        for (int k = 0; k < 3 && k + 1 < in.length; k++) {
-            PcodeOp d = phiOf(in[k + 1], 0);
-            if (!(d instanceof PcodeOpAST)) continue;
-            PcodeBlockBasic b = ((PcodeOpAST) d).getParent();
-            if (b == null) continue;
-            // Index alignment is valid only within one block and for equally sized merges.
-            // Exclude an operand merged differently. Traversal visits the base first, so it
-            // determines the length instead of an auxiliary argument.
-            if (n == 0) { n = d.getNumInputs(); blk = b; }
-            else if (d.getNumInputs() != n || blk != b) continue;
-            phi[k] = d;
-        }
-        if (n < 2) return;
-
-        // Exclude an operand whose branches cannot be reduced to values and keep its prior
-        // analysis. Accessor branches can differ in both ROM pointers and a runtime RAM input,
-        // but the latter is unrelated to table selection.
-        long[][] val = new long[3][];
-        for (int k = 0; k < 3; k++) {
-            if (phi[k] == null) continue;
-            long[] col = new long[n];
-            for (int i = 0; i < n; i++) {
-                Long v = eval(phi[k].getInput(i), 0);
-                if (v == null) { col = null; break; }
-                col[i] = v & 0xFFFFFFFFL;
+    // Check whether any selector branch below `node` can reduce to a concrete value within
+    // SLICE_DEPTH. A merged operand whose branches are all dynamic (e.g., runtime arithmetic
+    // through a deep diamond CFG) always yields -1 and need not be expanded as an anchor.
+    boolean hasKnownBranch(Varnode node, int depth, Set<Varnode> active,
+            Map<Varnode, Integer> yesAt, Map<Varnode, Integer> noAt) {
+        if (node == null || depth > SLICE_DEPTH) return false;
+        Integer yes = yesAt.get(node);
+        if (yes != null && depth <= yes) return true;
+        Integer no = noAt.get(node);
+        if (no != null && depth >= no) return false;
+        if (!active.add(node)) return false;
+        boolean found = false;
+        try {
+            PcodeOp op = node.getDef();
+            if (op == null) {
+                found = eval(node, depth + 1) != null;
+            } else if (op.getOpcode() == PcodeOp.MULTIEQUAL) {
+                for (Varnode input : op.getInputs()) {
+                    if (hasKnownBranch(input, depth + 1, active, yesAt, noAt)) {
+                        found = true;
+                        break;
+                    }
+                }
+            } else {
+                switch (op.getOpcode()) {
+                    case PcodeOp.COPY:
+                    case PcodeOp.CAST:
+                    case PcodeOp.INT_ZEXT:
+                    case PcodeOp.INT_SEXT:
+                        found = hasKnownBranch(op.getInput(0), depth + 1, active, yesAt, noAt);
+                        break;
+                    case PcodeOp.SUBPIECE:
+                        Long offset = eval(op.getInput(1), depth + 1);
+                        if (offset != null && offset >= 0 && offset < 4)
+                            found = hasKnownBranch(op.getInput(0), depth + 1, active, yesAt, noAt);
+                        break;
+                    default:
+                        found = eval(node, depth + 1) != null;
+                        break;
+                }
             }
-            if (col == null) phi[k] = null;
-            else val[k] = col;
+        } finally {
+            active.remove(node);
         }
-        if (val[0] == null && val[1] == null && val[2] == null) return;
+        if (found) yesAt.put(node, yes == null ? depth : Math.max(yes, depth));
+        else noAt.put(node, no == null ? depth : Math.min(no, depth));
+        return found;
+    }
 
-        List<long[]> branches = new ArrayList<>();
-        for (int i = 0; i < n; i++) {
-            long[] t = {s.df[0], s.df[1], s.df[2], s.df[3]};
-            for (int k = 0; k < 3; k++) if (val[k] != null) t[k] = val[k][i];
-            branches.add(t);
+    void collectReachablePhis(Varnode node, int depth, Map<Varnode, Integer> seenAt,
+            Map<PcodeBlockBasic, List<PcodeOp>> phisByBlock) {
+        if (node == null || depth > SLICE_DEPTH) return;
+        Integer prev = seenAt.get(node);
+        if (prev != null && depth >= prev) return;
+        seenAt.put(node, depth);
+        PcodeOp op = node.getDef();
+        if (op == null) return;
+        if (op.getOpcode() == PcodeOp.MULTIEQUAL) {
+            PcodeBlockBasic block = parent(op);
+            if (block != null) {
+                List<PcodeOp> list = phisByBlock.computeIfAbsent(block, k -> new ArrayList<>());
+                if (!list.contains(op)) list.add(op);
+            }
+            for (Varnode input : op.getInputs())
+                collectReachablePhis(input, depth + 1, seenAt, phisByBlock);
+            return;
         }
-        // Branches with identical values are one read through different paths, not different tables.
+        switch (op.getOpcode()) {
+            case PcodeOp.COPY:
+            case PcodeOp.CAST:
+            case PcodeOp.SUBPIECE:
+            case PcodeOp.INT_ZEXT:
+            case PcodeOp.INT_SEXT:
+                collectReachablePhis(op.getInput(0), depth + 1, seenAt, phisByBlock);
+                break;
+            default:
+                break;
+        }
+    }
+
+    boolean equivalentEdge(PcodeBlockBasic block, int count, int prev, int edge,
+            Map<PcodeBlockBasic, List<PcodeOp>> phisByBlock) {
+        List<PcodeOp> phis = phisByBlock.get(block);
+        if (phis == null) return false;
+        for (PcodeOp phi : phis) {
+            if (phi.getNumInputs() != count) continue;
+            if (phi.getInput(prev) != phi.getInput(edge)) return false;
+        }
+        return true;
+    }
+
+    static class BranchPredicate {
+        final String key;
+        final boolean truth;
+
+        BranchPredicate(String key, boolean truth) {
+            this.key = key;
+            this.truth = truth;
+        }
+    }
+
+    Map<PcodeBlockBasic, PcodeBlockBasic> dominators(HighFunction hf) {
+        if (hf == null) return null;
+        Function func = hf.getFunction();
+        Address entryKey = func == null ? null : func.getEntryPoint();
+        if (entryKey != null && idomCache.containsKey(entryKey)) return idomCache.get(entryKey);
+        List<PcodeBlockBasic> blocks = hf.getBasicBlocks();
+        if (blocks == null || blocks.isEmpty()) return null;
+        List<PcodeBlockBasic> postorder = new ArrayList<>();
+        Set<PcodeBlockBasic> visited = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        List<PcodeBlockBasic> roots = new ArrayList<>();
+        for (PcodeBlockBasic b : blocks) if (b.getInSize() == 0) roots.add(b);
+        if (roots.isEmpty()) roots.add(blocks.get(0));
+        for (PcodeBlockBasic root : roots) dfsPostorder(root, visited, postorder);
+        for (PcodeBlockBasic b : blocks) if (!visited.contains(b)) dfsPostorder(b, visited, postorder);
+        List<PcodeBlockBasic> rpo = new ArrayList<>(postorder.size());
+        Map<PcodeBlockBasic, Integer> rpoNum = new IdentityHashMap<>();
+        for (int i = postorder.size() - 1; i >= 0; i--) {
+            PcodeBlockBasic b = postorder.get(i);
+            rpoNum.put(b, rpo.size());
+            rpo.add(b);
+        }
+        Map<PcodeBlockBasic, PcodeBlockBasic> idom = new IdentityHashMap<>();
+        for (PcodeBlockBasic root : roots) idom.put(root, root);
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (PcodeBlockBasic b : rpo) {
+                if (idom.get(b) == b) continue;
+                PcodeBlockBasic nextIdom = null;
+                for (int i = 0; i < b.getInSize(); i++) {
+                    PcodeBlock raw = b.getIn(i);
+                    if (!(raw instanceof PcodeBlockBasic)) continue;
+                    PcodeBlockBasic p = (PcodeBlockBasic) raw;
+                    if (!idom.containsKey(p)) continue;
+                    nextIdom = nextIdom == null ? p : intersectIdom(p, nextIdom, idom, rpoNum);
+                }
+                if (nextIdom != null && idom.get(b) != nextIdom) {
+                    idom.put(b, nextIdom);
+                    changed = true;
+                }
+            }
+        }
+        if (entryKey != null) idomCache.put(entryKey, idom);
+        return idom;
+    }
+
+    void dfsPostorder(PcodeBlockBasic b, Set<PcodeBlockBasic> visited, List<PcodeBlockBasic> postorder) {
+        if (!visited.add(b)) return;
+        for (int i = 0; i < b.getOutSize(); i++) {
+            PcodeBlock raw = b.getOut(i);
+            if (raw instanceof PcodeBlockBasic) dfsPostorder((PcodeBlockBasic) raw, visited, postorder);
+        }
+        postorder.add(b);
+    }
+
+    PcodeBlockBasic intersectIdom(PcodeBlockBasic a, PcodeBlockBasic b,
+            Map<PcodeBlockBasic, PcodeBlockBasic> idom, Map<PcodeBlockBasic, Integer> rpoNum) {
+        PcodeBlockBasic f1 = a, f2 = b;
+        int guard = 0;
+        while (f1 != f2 && ++guard < 4096) {
+            while (rpoNum.get(f1) > rpoNum.get(f2)) {
+                PcodeBlockBasic next = idom.get(f1);
+                if (next == null || next == f1) return f2;
+                f1 = next;
+            }
+            while (rpoNum.get(f2) > rpoNum.get(f1)) {
+                PcodeBlockBasic next = idom.get(f2);
+                if (next == null || next == f2) return f1;
+                f2 = next;
+            }
+        }
+        return f1;
+    }
+
+    String predicateKey(Varnode v, int depth) {
+        if (v == null || depth > SLICE_DEPTH) return null;
+        if (v.isConstant()) return "C:" + (v.getOffset() & 0xFFFFFFFFL);
+        PcodeOp def = v.getDef();
+        if (def == null) {
+            if (isRam(v) && (v.getAddress().getOffset() & 0xFFFFFFFFL) < ROM_HI)
+                return "R:" + (v.getAddress().getOffset() & 0xFFFFFFFFL) + ":" + v.getSize();
+            return "V:" + System.identityHashCode(v);
+        }
+        switch (def.getOpcode()) {
+            case PcodeOp.COPY:
+            case PcodeOp.CAST:
+            case PcodeOp.INT_ZEXT:
+            case PcodeOp.INT_SEXT:
+                return predicateKey(def.getInput(0), depth + 1);
+            case PcodeOp.SUBPIECE:
+                if (def.getInput(1).isConstant() && def.getInput(1).getOffset() == 0)
+                    return predicateKey(def.getInput(0), depth + 1);
+                return "V:" + System.identityHashCode(v);
+            case PcodeOp.INT_AND:
+            case PcodeOp.INT_OR:
+            case PcodeOp.INT_XOR:
+            case PcodeOp.INT_EQUAL:
+            case PcodeOp.INT_NOTEQUAL:
+            case PcodeOp.INT_LESS:
+            case PcodeOp.INT_SLESS:
+            case PcodeOp.INT_LESSEQUAL:
+            case PcodeOp.INT_SLESSEQUAL:
+                String k0 = predicateKey(def.getInput(0), depth + 1);
+                String k1 = predicateKey(def.getInput(1), depth + 1);
+                if (k0 == null || k1 == null) return "V:" + System.identityHashCode(v);
+                return "OP" + def.getOpcode() + "(" + k0 + "," + k1 + ")";
+            case PcodeOp.LOAD:
+                Long addr = eval(def.getInput(1), depth + 1);
+                if (addr != null && (addr & 0xFFFFFFFFL) < ROM_HI)
+                    return "R:" + (addr & 0xFFFFFFFFL) + ":" + v.getSize();
+                return "V:" + System.identityHashCode(v);
+            default:
+                return "V:" + System.identityHashCode(v);
+        }
+    }
+
+    BranchPredicate canonicalCondition(Varnode cond, boolean truth, int depth) {
+        if (cond == null || depth > SLICE_DEPTH) return null;
+        PcodeOp def = cond.getDef();
+        if (def != null) {
+            switch (def.getOpcode()) {
+                case PcodeOp.COPY:
+                case PcodeOp.CAST:
+                case PcodeOp.INT_ZEXT:
+                case PcodeOp.INT_SEXT:
+                    return canonicalCondition(def.getInput(0), truth, depth + 1);
+                case PcodeOp.SUBPIECE:
+                    if (def.getInput(1).isConstant() && def.getInput(1).getOffset() == 0)
+                        return canonicalCondition(def.getInput(0), truth, depth + 1);
+                    break;
+                case PcodeOp.BOOL_NEGATE:
+                    return canonicalCondition(def.getInput(0), !truth, depth + 1);
+                case PcodeOp.INT_EQUAL:
+                    if (def.getInput(1).isConstant() && def.getInput(1).getOffset() == 0)
+                        return canonicalCondition(def.getInput(0), !truth, depth + 1);
+                    if (def.getInput(0).isConstant() && def.getInput(0).getOffset() == 0)
+                        return canonicalCondition(def.getInput(1), !truth, depth + 1);
+                    break;
+                case PcodeOp.INT_NOTEQUAL:
+                    if (def.getInput(1).isConstant() && def.getInput(1).getOffset() == 0)
+                        return canonicalCondition(def.getInput(0), truth, depth + 1);
+                    if (def.getInput(0).isConstant() && def.getInput(0).getOffset() == 0)
+                        return canonicalCondition(def.getInput(1), truth, depth + 1);
+                    break;
+                default:
+                    break;
+            }
+        }
+        String key = predicateKey(cond, depth);
+        return key == null ? null : new BranchPredicate(key, truth);
+    }
+
+    boolean addBranchPredicate(PcodeBlockBasic from, PcodeBlockBasic to, Map<String, Boolean> out) {
+        if (from == null || to == null || from.getOutSize() != 2) return true;
+        PcodeOp last = from.getLastOp();
+        if (last == null || last.getOpcode() != PcodeOp.CBRANCH || last.getNumInputs() < 2) return true;
+        PcodeBlock t = from.getTrueOut(), f = from.getFalseOut();
+        if (t == f) return true;
+        BranchPredicate p = null;
+        if (to == t) p = canonicalCondition(last.getInput(1), true, 0);
+        else if (to == f) p = canonicalCondition(last.getInput(1), false, 0);
+        if (p != null) {
+            Boolean existing = out.get(p.key);
+            if (existing != null && existing.booleanValue() != p.truth) return false;
+            out.put(p.key, p.truth);
+        }
+        return true;
+    }
+
+    // Collect branch predicates that every path entering `block` via `edge` must satisfy:
+    // the direct CBRANCH edge (if any) plus every single-predecessor CBRANCH on the dominator
+    // chain of the incoming predecessor block. Returns null if the edge's own dominator chain
+    // contains contradictory branch predicates (infeasible path).
+    Map<String, Boolean> edgePredicates(PcodeBlockBasic block, int edge,
+            Map<PcodeBlockBasic, PcodeBlockBasic> idom) {
+        Map<String, Boolean> out = new LinkedHashMap<>();
+        if (block == null || edge < 0 || edge >= block.getInSize()) return out;
+        PcodeBlock raw = block.getIn(edge);
+        if (!(raw instanceof PcodeBlockBasic)) return out;
+        PcodeBlockBasic pred = (PcodeBlockBasic) raw;
+        if (!addBranchPredicate(pred, block, out)) return null;
+        Set<PcodeBlockBasic> seen = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        PcodeBlockBasic cur = pred;
+        while (cur != null && seen.add(cur)) {
+            if (cur.getInSize() == 1 && cur.getIn(0) instanceof PcodeBlockBasic) {
+                if (!addBranchPredicate((PcodeBlockBasic) cur.getIn(0), cur, out)) return null;
+            }
+            PcodeBlockBasic next = idom == null ? null : idom.get(cur);
+            if (next == null || next == cur) break;
+            cur = next;
+        }
+        return out;
+    }
+
+    void selectorBranches(Site s, Varnode[] in) {
+        selectorBranches(s, in, null);
+    }
+
+    // Expand aligned merges recursively, preserving the choices at every enclosing block.
+    // The first tuple occupies df/kind; distinct remaining tuples occupy alts/altKinds.
+    void selectorBranches(Site s, Varnode[] in, Map<PcodeBlockBasic, PcodeBlockBasic> idom) {
+        for (int k = 0; k < 4 && k + 1 < in.length; k++) {
+            s.input[k] = in[k + 1] != null;
+            boolean merged = hasMerge(in[k + 1]);
+            if (merged) s.branching = true;
+            s.merged[k] = s.df[k] == -1 && merged;
+        }
+        if (!s.branching) return;
+        boolean[] initialBlocked = new boolean[4];
+        Map<Varnode, Integer> yesAt = new IdentityHashMap<>();
+        Map<Varnode, Integer> noAt = new IdentityHashMap<>();
+        Set<Varnode> active = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        Map<PcodeBlockBasic, List<PcodeOp>> phisByBlock = new IdentityHashMap<>();
+        Map<Varnode, Integer> seenAt = new IdentityHashMap<>();
+        for (int k = 0; k < 4 && k + 1 < in.length; k++) {
+            if (!s.merged[k]) continue;
+            if (!hasKnownBranch(in[k + 1], 0, active, yesAt, noAt)) {
+                initialBlocked[k] = true;
+            } else {
+                collectReachablePhis(in[k + 1], 0, seenAt, phisByBlock);
+            }
+        }
         List<long[]> uniq = new ArrayList<>();
-        for (long[] t : branches) {
-            boolean dup = false;
-            for (long[] u : uniq) if (u[0] == t[0] && u[1] == t[1] && u[2] == t[2]) dup = true;
-            if (!dup) uniq.add(t);
-        }
-        if (uniq.size() < 2) return;
-
-        for (int k = 0; k < 3; k++) {
-            if (phi[k] == null) continue;
+        expandSelectors(s, in, initialBlocked, new IdentityHashMap<>(), phisByBlock, idom,
+                new HashMap<>(), uniq);
+        if (uniq.isEmpty()) return;
+        for (int k = 0; k < 4; k++) {
+            if (!s.merged[k]) continue;
             s.df[k] = uniq.get(0)[k];
-            s.kind[k] = "phi";
+            s.kind[k] = s.df[k] == -1 ? "dyn" : "phi";
         }
-        for (int i = 1; i < uniq.size(); i++) s.alts.add(uniq.get(i));
+        for (int i = 1; i < uniq.size(); i++) {
+            long[] values = uniq.get(i);
+            String[] kinds = s.kind.clone();
+            for (int k = 0; k < 4; k++)
+                if (s.merged[k]) kinds[k] = values[k] == -1 ? "dyn" : "phi";
+            s.alts.add(values);
+            s.altKinds.add(kinds);
+        }
+    }
+
+    void expandSelectors(Site site, Varnode[] in, boolean[] blocked,
+            Map<PcodeBlockBasic, Selection> path,
+            Map<PcodeBlockBasic, List<PcodeOp>> phisByBlock,
+            Map<PcodeBlockBasic, PcodeBlockBasic> idom,
+            Map<String, Boolean> assumed, List<long[]> uniq) {
+        PcodeOp[] pending = new PcodeOp[4];
+        PcodeOp anchor = null;
+        for (int k = 0; k < 4 && k + 1 < in.length; k++) {
+            if (blocked[k] || !site.merged[k]) continue;
+            pending[k] = nextPhi(in[k + 1], path, 0);
+            if (anchor == null && pending[k] != null && parent(pending[k]) != null
+                    && !path.containsKey(parent(pending[k])) && pending[k].getNumInputs() >= 2)
+                anchor = pending[k];
+        }
+        if (anchor != null) {
+            boolean[] narrowed = blocked.clone();
+            for (int k = 0; k < 4; k++)
+                if (pending[k] != null && (parent(pending[k]) != parent(anchor)
+                        || pending[k].getNumInputs() != anchor.getNumInputs())) narrowed[k] = true;
+            PcodeBlockBasic block = parent(anchor);
+            int count = anchor.getNumInputs();
+            List<Integer> feasible = new ArrayList<>();
+            List<Map<String, Boolean>> edgeConds = new ArrayList<>();
+            for (int edge = 0; edge < count; edge++) {
+                Map<String, Boolean> req = edgePredicates(block, edge, idom);
+                if (req == null) continue;
+                boolean conflict = false;
+                for (Map.Entry<String, Boolean> e : req.entrySet()) {
+                    Boolean held = assumed.get(e.getKey());
+                    if (held != null && !held.equals(e.getValue())) {
+                        conflict = true;
+                        break;
+                    }
+                }
+                if (conflict) continue;
+                boolean dupEdge = false;
+                for (int i = 0; i < feasible.size(); i++) {
+                    if (equivalentEdge(block, count, feasible.get(i), edge, phisByBlock)
+                            && edgeConds.get(i).equals(req)) {
+                        dupEdge = true;
+                        break;
+                    }
+                }
+                if (dupEdge) continue;
+                feasible.add(edge);
+                edgeConds.add(req);
+            }
+            for (int i = 0; i < feasible.size(); i++) {
+                int edge = feasible.get(i);
+                Map<String, Boolean> req = edgeConds.get(i);
+                List<String> added = new ArrayList<>();
+                for (Map.Entry<String, Boolean> e : req.entrySet()) {
+                    if (!assumed.containsKey(e.getKey())) {
+                        assumed.put(e.getKey(), e.getValue());
+                        added.add(e.getKey());
+                    }
+                }
+                path.put(block, new Selection(edge, count));
+                expandSelectors(site, in, narrowed, path, phisByBlock, idom, assumed, uniq);
+                path.remove(block);
+                for (String key : added) assumed.remove(key);
+            }
+            return;
+        }
+        long[] values = site.df.clone();
+        for (int k = 0; k < 4 && k + 1 < in.length; k++) {
+            if (!site.merged[k]) continue;
+            Long value = blocked[k] ? null : branchValue(in[k + 1], path, 0);
+            values[k] = value == null ? -1 : value & 0xffffffffL;
+        }
+        for (long[] u : uniq)
+            if (java.util.Arrays.equals(u, values)) return;
+        if (uniq.size() >= 4096)
+            throw new IllegalStateException("selector exceeds 4096 distinct tuples at " + site.at);
+        uniq.add(values);
+    }
+
+    // Reduce transfers after choosing all enclosing merge edges. Arithmetic over a merge
+    // remains outside the selector contract and cannot borrow a propagated value.
+    Long branchValue(Varnode node, Map<PcodeBlockBasic, Selection> path, int depth) {
+        if (node == null || depth > SLICE_DEPTH) return null;
+        PcodeOp op = node.getDef();
+        if (op == null) return eval(node, depth + 1);
+        if (op.getOpcode() == PcodeOp.MULTIEQUAL) {
+            Selection selected = path.get(parent(op));
+            if (selected == null || selected.count != op.getNumInputs()) return null;
+            return branchValue(op.getInput(selected.edge), path, depth + 1);
+        }
+        switch (op.getOpcode()) {
+            case PcodeOp.COPY:
+            case PcodeOp.CAST:
+            case PcodeOp.INT_ZEXT:
+            case PcodeOp.INT_SEXT:
+            case PcodeOp.SUBPIECE:
+                return transferValue(op, branchValue(op.getInput(0), path, depth + 1), depth);
+            default:
+                return eval(node, depth + 1);
+        }
+    }
+
+    Long transferValue(PcodeOp op, Long value, int depth) {
+        if (value == null) return null;
+        int bits = Math.min(32, op.getInput(0).getSize() * 8);
+        switch (op.getOpcode()) {
+            case PcodeOp.COPY:
+            case PcodeOp.CAST:
+            case PcodeOp.INT_ZEXT:
+                value &= bits == 32 ? 0xFFFFFFFFL : (1L << bits) - 1;
+                break;
+            case PcodeOp.INT_SEXT:
+                value = (value << (64 - bits)) >> (64 - bits);
+                break;
+            case PcodeOp.SUBPIECE:
+                Long offset = eval(op.getInput(1), depth + 1);
+                if (offset == null || offset < 0 || offset >= 4) return null;
+                value >>>= offset * 8;
+                break;
+            default:
+                return null;
+        }
+        int width = Math.min(32, op.getOutput().getSize() * 8);
+        return value & (width == 32 ? 0xFFFFFFFFL : (1L << width) - 1);
     }
 
     // Call argument value: a RAM varnode is a cell (pool slot) whose value is its contents;
@@ -465,7 +1088,17 @@ public class ResolveAccessors extends GhidraScript {
             case PcodeOp.INT_ZEXT:
             case PcodeOp.INT_SEXT:
             case PcodeOp.SUBPIECE:
-                return eval(op.getInput(0), depth);
+                return transferValue(op, eval(op.getInput(0), depth), depth);
+            case PcodeOp.MULTIEQUAL:
+                Long common = null;
+                for (Varnode input : op.getInputs()) {
+                    Long value = eval(input, depth);
+                    if (value == null) return null;
+                    value &= widthMask(op.getOutput().getSize());
+                    if (common != null && !common.equals(value)) return null;
+                    common = value;
+                }
+                return common;
             case PcodeOp.INT_ADD:
             case PcodeOp.PTRSUB:                 // &global: address, not contents
                 a = eval(op.getInput(0), depth); b = eval(op.getInput(1), depth);
@@ -488,7 +1121,7 @@ public class ResolveAccessors extends GhidraScript {
                 if (a == null) return null;
                 return readWord(toAddr(a & 0xFFFFFFFFL), op.getOutput().getSize());
             default:
-                return null;                     // MULTIEQUAL/INDIRECT and others: not one value
+                return null;                     // INDIRECT and others: not one value
         }
     }
 
@@ -654,6 +1287,37 @@ public class ResolveAccessors extends GhidraScript {
         return relativeTo(a, rSp) && relativeTo(b, rSp) && a.value == b.value;
     }
 
+    // Restrict program-memory values at the context boundary. allowAccess alone does not
+    // veto initialized read-only RAM in Ghidra. Symbolic stack-relative state stays available
+    // for the reviewed copy helper, and a literal RAM address remains a constant address.
+    static class CensusPropagator extends SymbolicPropogator {
+        CensusPropagator(Program program) {
+            super(program, true);
+            context = memoryContext();
+        }
+
+        @Override
+        protected VarnodeContext saveOffCurrentContext(Address start) {
+            // flowConstants(..., saveContext=false, ...) creates fresh context stores.
+            // The replacement must retain the memory policy as well as those stores.
+            super.saveOffCurrentContext(start);
+            return memoryContext();
+        }
+
+        private VarnodeContext memoryContext() {
+            return new VarnodeContext(program, programContext, spaceContext, true) {
+                @Override
+                public Varnode getValue(Varnode node, boolean signed, ContextEvaluator evaluator) {
+                    if (node != null && node.isAddress() && !isSymbolicSpace(node.getSpace())) {
+                        long address = node.getOffset() & 0xFFFFFFFFL;
+                        if (address >= ROM_HI || node.getSize() > ROM_HI - address) return null;
+                    }
+                    return super.getValue(node, signed, evaluator);
+                }
+            };
+        }
+    }
+
     SymbolicPropogator propagator(Site s) {
         Address key = s.accessor;
         if (key == null) return null;
@@ -664,7 +1328,7 @@ public class ResolveAccessors extends GhidraScript {
                     : new AddressSet(regionOf(s.at)[0], regionOf(s.at)[1]);
             // recordStartEndState=true makes getRegisterValue return the value at the address,
             // not the final value.
-            sp = new SymbolicPropogator(currentProgram, true);
+            sp = new CensusPropagator(currentProgram);
             sp.flowConstants(key, body, new ContextEvaluatorAdapter(), false, monitor);
         } catch (Exception e) {
             println("  SP failed at " + key + ": " + e);
@@ -789,13 +1453,137 @@ public class ResolveAccessors extends GhidraScript {
         }
     }
 
+    boolean hasIncomingFlow(Address addr) {
+        if (rm == null || addr == null) return false;
+        ReferenceIterator ri = rm.getReferencesTo(addr);
+        while (ri.hasNext()) {
+            Reference r = ri.next();
+            if (r.getReferenceType().isFlow()) return true;
+        }
+        return false;
+    }
+
+    // Recover a register loaded from a ROM literal or immediate inside the call's own
+    // basic block (after any merge). Every path reaching the call executes this definition.
+    Long localBlockLiteral(Site s, Register reg) {
+        if (listing == null || rm == null || s.at == null || reg == null) return null;
+        long delta = 0;
+        Instruction slot = delaySlot(s.at);
+        if (slot != null && writes(slot, reg)) {
+            Long lit = literal(slot);
+            if (lit != null) return lit & 0xFFFFFFFFL;
+            if (mnemonic(slot).equals("add") && slot.getOpObjects(0).length == 1
+                    && slot.getOpObjects(0)[0] instanceof Scalar) {
+                delta += ((Scalar) slot.getOpObjects(0)[0]).getSignedValue();
+            } else {
+                return null;
+            }
+        }
+        Instruction cur = listing.getInstructionBefore(s.at);
+        for (int step = 0; step < 64 && cur != null; step++) {
+            if (s.func != null && !s.func.getBody().contains(cur.getAddress())) break;
+            if (cur.isInDelaySlot() || cur.getFlowType().isCall()
+                    || cur.getFlowType().isJump() || cur.getFlowType().isTerminal()) break;
+            if (writes(cur, reg)) {
+                Long lit = literal(cur);
+                if (lit != null) return (lit + delta) & 0xFFFFFFFFL;
+                if (mnemonic(cur).equals("add") && cur.getOpObjects(0).length == 1
+                        && cur.getOpObjects(0)[0] instanceof Scalar) {
+                    delta += ((Scalar) cur.getOpObjects(0)[0]).getSignedValue();
+                } else {
+                    return null;
+                }
+            }
+            if (hasIncomingFlow(cur.getAddress())) break;
+            cur = listing.getInstructionBefore(cur.getAddress());
+        }
+        return null;
+    }
+
+    boolean readsReg(Instruction ins, Register reg) {
+        if (ins == null || reg == null) return false;
+        long rStart = reg.getAddress().getOffset();
+        long rEnd = rStart + reg.getMinimumByteSize();
+        for (PcodeOp p : ins.getPcode()) {
+            for (Varnode vn : p.getInputs()) {
+                if (vn == null || !vn.isRegister()) continue;
+                if (!vn.getAddress().getAddressSpace().equals(reg.getAddress().getAddressSpace())) continue;
+                long vStart = vn.getAddress().getOffset();
+                long vEnd = vStart + vn.getSize();
+                if (vStart < rEnd && rStart < vEnd) return true;
+            }
+        }
+        return false;
+    }
+
+    // Machine-code proof that every path from `entry` inside the callee either returns or
+    // overwrites argRegs[argIndex] without reading it or reaching a call/computed jump live.
+    boolean calleeIgnoresArg(Address entry, int argIndex) {
+        if (entry == null || argIndex < 0 || argIndex >= 4 || fm == null || listing == null)
+            return false;
+        Register reg = argRegs[argIndex];
+        if (reg == null) return false;
+        boolean[] cached = calleeDeadArgCache.get(entry);
+        if (cached != null) return cached[argIndex];
+        Function callee = fm.getFunctionAt(entry);
+        if (callee == null) return false;
+        boolean[] dead = new boolean[4];
+        for (int k = 0; k < 4; k++) dead[k] = proveArgDead(callee, argRegs[k]);
+        calleeDeadArgCache.put(entry, dead);
+        return dead[argIndex];
+    }
+
+    boolean proveArgDead(Function callee, Register reg) {
+        if (callee == null || reg == null) return false;
+        AddressSetView body = callee.getBody();
+        Deque<Address> work = new ArrayDeque<>();
+        Set<Address> visited = new HashSet<>();
+        work.add(callee.getEntryPoint());
+        visited.add(callee.getEntryPoint());
+        while (!work.isEmpty()) {
+            if (visited.size() > 512) return false;
+            Address at = work.poll();
+            Instruction ins = listing.getInstructionAt(at);
+            if (ins == null || !body.contains(at)) return false;
+            if (readsReg(ins, reg)) return false;
+            Instruction slot = delaySlot(at);
+            boolean isCallOrComputed = ins.getFlowType().isCall() || ins.getFlowType().isComputed();
+            if (isCallOrComputed) {
+                if (slot != null && readsReg(slot, reg)) return false;
+                if (slot != null && writes(slot, reg)) continue;
+                return false;
+            }
+            if (writes(ins, reg)) continue;
+            if (ins.getFlowType().isTerminal()) {
+                if (slot != null && readsReg(slot, reg)) return false;
+                continue;
+            }
+            if (slot != null) {
+                if (readsReg(slot, reg)) return false;
+                if (writes(slot, reg)) continue;
+            }
+            for (Address target : ins.getFlows()) {
+                if (target == null || !body.contains(target)) return false;
+                if (visited.add(target)) work.add(target);
+            }
+            Address fall = ins.getFallThrough();
+            if (fall != null) {
+                if (!body.contains(fall)) return false;
+                if (visited.add(fall)) work.add(fall);
+            }
+        }
+        return true;
+    }
+
     // Precedence: selector (operand is a set) > conflict (bases differ) >
     // bt_only (regression) > df_only > agree. A single backtrack value cannot be compared
     // with a set, so branching supersedes other verdicts instead of combining with them.
+    // Registers proven dead on entry to the callee are outside the call ABI and excluded.
     String verdict(Site s) {
         if (!s.alts.isEmpty()) return "selector";
         boolean conflict = false, btOnly = false, dfOnly = false, any = false;
         for (int k = 0; k < 3; k++) {
+            if (calleeIgnoresArg(s.wrapper, k)) continue;
             long b = s.bt[k], d = s.df[k];
             if (b == -1 && d == -1) continue;
             any = true;
@@ -821,12 +1609,13 @@ public class ResolveAccessors extends GhidraScript {
             rows.addAll(s.alts);
             for (int i = 0; i < rows.size(); i++) {
                 long[] d = rows.get(i);
+                String[] kinds = i == 0 ? s.kind : s.altKinds.get(i - 1);
                 w.println(String.format(
                         "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
                         khex, s.wrapper, s.slot == null ? "" : s.slot, s.accessor, s.at, s.fsrc,
                         hx(s.bt[0]), hx(s.bt[1]), hx(s.bt[2]),
                         hx(d[0]), hx(d[1]), hx(d[2]), hx(d[3]),
-                        s.kind[0], s.kind[1], s.kind[2], s.kind[3], vd,
+                        kinds[0], kinds[1], kinds[2], kinds[3], vd,
                         s.alts.isEmpty() ? "" : String.valueOf(i)));
             }
         }

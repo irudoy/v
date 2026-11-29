@@ -85,15 +85,22 @@ def census_operands(row, data):
     """Trustworthy (column, address) arguments of one normalized census row.
 
     Backtrack columns never qualify a reference. The sp/copy fallbacks hold
-    at a complete delayed transfer, whose slot the export evaluates before the
-    callee starts; pool/const/slice/phi describe the data-flow result itself.
+    at a complete delayed transfer without selector branches. shared_sp and
+    shared_copy also hold on selector rows: their recovered call input has
+    no merged dependencies and its value is shared by every tuple. A path-global
+    fallback cannot qualify an individual incoming edge. The export evaluates
+    the slot before the callee starts; pool/const/slice/phi describe the
+    data-flow result itself.
     """
     complete = delay_slot(data, int(row["callsite"], 16), CALL_TRANSFERS) is not None
     for register, column in zip(range(4, 8), CENSUS_OPERANDS):
         value, kind = row.get(column), row.get(f"k{register}")
         if not value:
             continue
-        if kind in CENSUS_KINDS or (kind in {"sp", "copy"} and complete):
+        fallback = complete and (kind in {"shared_sp", "shared_copy"}
+                    or kind in {"sp", "copy"}
+                    and row.get("verdict") != "selector" and not row.get("branch"))
+        if kind in CENSUS_KINDS or fallback:
             yield column, int(value, 16)
 
 

@@ -96,6 +96,25 @@ class RegistryTest(unittest.TestCase):
 
 
 class BuildTest(unittest.TestCase):
+    def test_shared_symbolic_axes_keep_the_symbolic_confidence(self):
+        entry = {
+            "family": "explicit", "kernel": "0002af88", "wrapper": "0002af88",
+            "width": "16", "height": "", "step": "", "storagetype": "uint16",
+            "axistype_x": "uint16", "axistype_y": "",
+        }
+        for kinds, expected in ((['sp'], 'pattern'), (['shared_sp'], 'pattern'),
+                                (['shared_sp', 'sp'], 'pattern'),
+                                (['shared_sp', 'pool'], 'candidate'),
+                                (['pool', 'shared_sp'], 'candidate')):
+            with self.subTest(kinds=kinds):
+                rows = []
+                for kind in kinds:
+                    row = census_row("0002af88", "0002af88", "00010000", "00010020")
+                    row['k5'] = kind
+                    rows.append(with_geometry(row, entry))
+                _, axes, _, _, _, _ = load_maps.build(rows)
+                self.assertEqual(axes['00010020']['confidence'], expected)
+
     def test_fused_entry_carries_geometry_and_no_kernel_relationship(self):
         entry = {
             "family": "explicit", "kernel": "0002af88", "wrapper": "0002af88",
