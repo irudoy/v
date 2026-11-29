@@ -174,14 +174,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "notorious-ringtail/ram"
-type = "selector"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "selector"
 end = "owner"
@@ -667,10 +659,16 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "notorious-ringtail/ram"
+to = "cvtc_configuration_flags_byte/const"
 layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000bfdde"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000bfde6"
 
 [[link]]
 type = "selector"

@@ -57,14 +57,6 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "selector"
-to = "notorious-ringtail/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "threshold"
 to = "fuel_target_mixture_wot_threshold/tbl"
 type = "threshold"
@@ -173,10 +165,16 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "notorious-ringtail/ram"
+to = "cvtc_configuration_flags_byte/const"
 layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000bfdd6"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000bfdde"
 
 [[link]]
 type = "threshold"

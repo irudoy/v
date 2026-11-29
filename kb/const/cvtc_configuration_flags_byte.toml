@@ -1,0 +1,44 @@
+summary = """
+Shared CVTC configuration byte. Bit 0 admits the exhaust CVTC Y-input \
+override with ffff2468.bit3."""
+width = 8
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008615"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00008615"
+value = "ab"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000bfdce"
+value = "d08c401e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000bfddc"
+value = "d08acc01"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000c0000"
+value = "00012ea2ffff2464ffff5773"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000bfdde"
+
+[[link]]
+type = "reader"
+to = "exhaust_cvtc_target_surface_lookup/fn"
+layouts = ["7mfk"]
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000bfdde"
