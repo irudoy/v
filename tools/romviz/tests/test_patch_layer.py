@@ -1,0 +1,153 @@
+"""Contract tests for the Architecture patch layer and Address map linking."""
+
+from __future__ import annotations
+
+import pytest
+
+from tools.romviz import model
+
+
+@pytest.fixture(scope="module")
+def architecture_cache():
+    return {}
+
+
+@pytest.mark.slow
+def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(architecture_cache):
+    rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
+    layer = rom["patchLayer"]
+    by_node = {node["id"]: node for node in layer["nodes"]}
+    by_obj = {item["id"]: item for item in rom["objects"]}
+
+    assert layer["defaultProfile"] == "composed"
+    assert [profile["id"] for profile in layer["profiles"]] == ["stock", "composed"]
+    assert {patch["id"] for patch in layer["patches"]} == {
+        "map-switching",
+        "rolling-launch",
+        "can-telemetry",
+    }
+
+    # 1. Displaced periodic task -> hook point
+    hook_id = "patch:rolling-launch:patch-hook:displaced_periodic_task"
+    hook = by_node[hook_id]
+    assert hook["kind"] == "patch-hook"
+    assert hook["marker"] == "hook"
+    assert hook["patch"] == "rolling-launch"
+    assert hook["label"] == "Displaced periodic task"
+    assert hook["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
+    assert hook["profiles"] == ["composed"]
+    assert (hook["start"], hook["end"]) == (0x00021970, 0x00021974)
+    assert hook["source"] == "patches/rolling-launch-layout.toml"
+    assert hook["addressObjectId"] == hook_id
+    assert by_obj[hook_id]["patchNodeId"] == hook_id
+
+    hook_edges = [edge for edge in layer["edges"] if edge["from"] == hook_id]
+    assert any(
+        edge["role"] == "redirects"
+        and edge["to"] == "patch:rolling-launch:patch-code:periodic_wrapper"
+        and "0x000D3860" in edge["binding"]
+        for edge in hook_edges
+    )
+
+    # 2. Rolling Launch: Engine -> injected code
+    engine_id = "patch:rolling-launch:patch-code:engine"
+    engine = by_node[engine_id]
+    assert engine["kind"] == "patch-code"
+    assert engine["marker"] == "injected"
+    assert engine["patch"] == "rolling-launch"
+    assert engine["label"] == "Rolling Launch: Engine"
+    assert engine["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
+    assert engine["profiles"] == ["composed"]
+    assert (engine["start"], engine["end"]) == (0x000D38E4, 0x000D3EA0)
+    assert engine["source"] == "patches/rolling-launch-layout.toml"
+    assert engine["addressObjectId"] == engine_id
+    assert by_obj[engine_id]["patchNodeId"] == engine_id
+
+    # 3. DFCO Entry RPM Threshold - Map 2 -> bank copy linked to separate stock map
+    copy_id = "patch:map-switching:patch-map-copy:over_run_fuel_cut-map-2"
+    custom_id = "custom-map:map-switching:over_run_fuel_cut:map-2"
+    copy = by_node[copy_id]
+    assert copy["kind"] == "patch-map-copy"
+    assert copy["marker"] == "injected"
+    assert copy["patch"] == "map-switching"
+    assert copy["label"] == "DFCO Entry RPM Threshold - Map 2"
+    assert copy["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
+    assert copy["profiles"] == ["composed"]
+    assert (copy["start"], copy["end"]) == (0x000D2400, 0x000D2410)
+    assert copy["source"] == "patches/map-switching-layout.toml"
+    assert copy["addressObjectId"] == copy_id
+    assert set(copy["addressObjectIds"]) == {copy_id, custom_id}
+    assert by_obj[copy_id]["patchNodeId"] == copy_id
+    assert by_obj[custom_id]["patchNodeId"] == copy_id
+
+    # Explicit bank-copy-of binding to the stock DFCO Entry RPM Threshold node.
+    copy_edges = [edge for edge in layer["edges"] if edge["from"] == copy_id]
+    bank_links = [edge for edge in copy_edges if edge["role"] == "bank-copy-of"]
+    assert len(bank_links) == 1
+    assert bank_links[0]["to"] == "map:00012718"
+    assert "0x012718" in bank_links[0]["binding"]
+
+    # Stock DFCO Entry RPM Threshold remains an independent stock node.
+    knowledge = architecture_cache["_knowledge"]
+    stock_arch = knowledge.model("7mfk", "JK08A")
+    assert "map:00012718" in stock_arch.nodes
+    assert "map:00012718" not in by_node
+    assert by_obj["map:00012718"].get("patchNodeId") is None
+
+    # All required categories are represented on JK08A.
+    kinds = {node["kind"] for node in layer["nodes"]}
+    assert {
+        "patch-hook",
+        "patch-code",
+        "patch-flash-data",
+        "patch-ram-data",
+        "patch-map-copy",
+        "patch-parameter",
+        "patch-did",
+    } <= kinds
+
+    # Every patch node exports the required schema fields.
+    for node in layer["nodes"]:
+        assert node["id"]
+        assert node["kind"]
+        assert node["patch"]
+        assert node["roms"]
+        assert node["profiles"]
+        assert isinstance(node["start"], int) and isinstance(node["end"], int)
+        assert node["source"]
+
+
+@pytest.mark.slow
+def test_rom_without_patch_profile_exposes_only_stock_profile(architecture_cache):
+    rom = model.build_rom_model(model.resolve_manifest("1EK7A"), architecture_cache)
+    layer = rom["patchLayer"]
+
+    assert layer["defaultProfile"] == "stock"
+    assert layer["profiles"] == [
+        {"id": "stock", "label": "Stock", "hasPatches": False, "patches": []}
+    ]
+    assert layer["patches"] == []
+    assert layer["blocks"] == []
+    assert layer["nodes"] == []
+    assert layer["edges"] == []
+    assert all(item.get("patchNodeId") is None for item in rom["objects"])
+
+
+@pytest.mark.slow
+def test_address_profile_rom_builds_patch_layer_with_explicit_links(architecture_cache):
+    rom = model.build_rom_model(model.resolve_manifest("JK78C"), architecture_cache)
+    layer = rom["patchLayer"]
+    by_node = {node["id"]: node for node in layer["nodes"]}
+    by_obj = {item["id"]: item for item in rom["objects"]}
+
+    assert layer["defaultProfile"] == "composed"
+    assert [profile["id"] for profile in layer["profiles"]] == ["stock", "composed"]
+    hook_id = "patch:runtime-address-profile:patch-hook:map-selector_host_call"
+    assert hook_id in by_node
+    assert by_node[hook_id]["roms"] == ["JK78C"]
+    assert by_node[hook_id]["addressObjectId"] == hook_id
+    assert by_obj[hook_id]["patchNodeId"] == hook_id
+    assert any(
+        edge["from"] == hook_id and edge["role"] == "redirects"
+        for edge in layer["edges"]
+    )

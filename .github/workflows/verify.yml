@@ -111,7 +111,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: rom-atlas
-          path: tmp/romviz/rom-atlas.html
+          path: tmp/romviz/rom-atlas
           if-no-files-found: error
           retention-days: 1
       # A stopped instance writes its final snapshot; the newest snapshot holds

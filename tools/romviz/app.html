@@ -3,206 +3,272 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>ROM atlas</title>
-  <style>
-/*__ROMVIZ_CSS__*/
-  </style>
+  <meta name="color-scheme" content="dark light">
+  <title>ROM Atlas</title>
+  <link rel="stylesheet" href="__ROMVIZ_ASSET_PREFIX__assets/app.css">
 </head>
 <body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 14l2-4 2 4 2-4"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><path stroke-width="3" d="M7 5h4m2 7h4M6 19h8"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><rect x="3" y="9" width="5" height="6" rx="1"/><rect x="16" y="3" width="5" height="6" rx="1"/><rect x="16" y="15" width="5" height="6" rx="1"/><path d="M8 12h4m4-6h-4v12h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path fill="currentColor" d="M12 4a8 8 0 0 1 0 16Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></symbol>
+    <symbol id="i-adjust" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h4m4 0h8"/><circle cx="13" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5m-18 5 9 5 9-5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m4 0 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0" transform="translate(1 1)"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0l7 13a2 2 0 0 1-2 3H5a2 2 0 0 1-2-3zM12 9v4m0 3h.01"/></symbol>
+    <symbol id="i-patch" viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V7l-8-4Z"/><path d="M9 12h6M12 9v6"/></symbol>
+  </svg>
+
+  <div id="atlas-preloader" class="atlas-preloader" role="status" aria-live="polite" aria-busy="true">
+    <div class="preloader-card">
+      <div class="preloader-brand">
+        <span class="brand-icon"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-chip"/></svg></span>
+        <div>
+          <strong id="preloader-title">Loading ROM Atlas</strong>
+          <span id="preloader-detail">Reading atlas manifest…</span>
+        </div>
+      </div>
+      <div class="preloader-track" aria-hidden="true"><div id="preloader-progress" class="preloader-bar" style="width:18%"></div></div>
+    </div>
+  </div>
+  <div id="atlas-loading-bar" class="atlas-loading-bar" hidden aria-hidden="true"></div>
+  <span id="atlas-loading-status" class="atlas-loading-status" role="status" aria-live="polite" hidden></span>
+
   <main id="romviz" class="app" aria-labelledby="app-title">
     <header class="app-header">
-      <div>
-        <p class="eyebrow">VQ HR ECU Tuning</p>
-        <h1 id="app-title">ROM atlas</h1>
-        <p id="rom-identity" class="identity"></p>
+      <div class="shell-start">
+        <div class="brand"><span class="brand-icon"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-chip"/></svg></span><h1 id="app-title">ROM Atlas</h1></div>
+        <label id="rom-picker-label" class="rom-switcher" hidden>
+          <span id="rom-identity" class="rom-identity"></span><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>
+          <select id="rom-picker" aria-label="Stock ROM"></select>
+        </label>
       </div>
-      <dl id="header-stats" class="header-stats"></dl>
-    </header>
-
-    <details id="rom-info" class="rom-info">
-      <summary>ROM information</summary>
-      <div id="rom-info-content" class="rom-info-content"></div>
-    </details>
-
-    <div class="view-bar">
       <div class="view-tabs" role="tablist" aria-label="Atlas views">
-        <button id="view-address" class="view-tab" type="button" role="tab" aria-selected="true" aria-controls="address-view">Address map</button>
-        <button id="view-architecture" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="arch-view" tabindex="-1">Architecture</button>
+        <button id="view-address" class="view-tab" type="button" role="tab" aria-selected="true" aria-controls="address-view"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-map"/></svg><span>Address map</span></button>
+        <button id="view-architecture" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="arch-view" tabindex="-1"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-graph"/></svg><span>Architecture</span></button>
       </div>
-      <label id="rom-picker-label" class="field field-rom field-inline" hidden>
-        <span>ROM</span>
-        <select id="rom-picker"></select>
-      </label>
-    </div>
+      <div class="shell-end">
+        <dl id="header-stats" class="header-stats"></dl>
+        <details id="rom-info" class="top-popover">
+          <summary><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span class="rom-info-label">ROM Info</span></summary>
+          <div id="rom-info-content" class="rom-info-content popover-body"></div>
+        </details>
+        <details id="theme-menu" class="top-popover theme-menu">
+          <summary aria-label="Appearance" title="Appearance"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg></summary>
+          <div class="theme-options popover-body" role="group" aria-label="Color theme">
+            <button type="button" data-theme-choice="system">System</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button>
+          </div>
+        </details>
+      </div>
+    </header>
+    <section id="warnings" class="warnings" hidden aria-labelledby="warnings-title">
+      <svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-alert"/></svg><h2 id="warnings-title">Source warnings</h2><ul id="warning-list"></ul>
+    </section>
+    <p id="boot-error" role="status" hidden></p>
 
-    <div id="address-view" role="tabpanel" aria-labelledby="view-address">
-      <section class="toolbar" aria-label="Atlas controls">
-        <label class="field field-search">
-          <span>Search objects or addresses</span>
-          <input id="search" type="search" autocomplete="off" placeholder="label, role, 0xD38E4">
-        </label>
-        <label class="field field-address">
-          <span>Go to address</span>
-          <input id="address" inputmode="text" spellcheck="false" placeholder="0x000000">
-        </label>
-        <div class="button-group" aria-label="Zoom controls">
-          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-          <button id="zoom-out" type="button" aria-label="Zoom out">-</button>
-          <button id="full-view" type="button">Full ROM</button>
+    <div id="address-view" class="view" role="tabpanel" aria-labelledby="view-address">
+      <section class="toolbar address-toolbar" aria-label="Address map controls">
+        <div class="address-search" id="address-search">
+          <label class="command-field">
+            <svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Search objects or addresses</span>
+            <input id="search" type="search" autocomplete="off" placeholder="Label, role, 0xD38E4" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-results">
+            <output id="search-status" aria-live="polite"></output><kbd class="search-shortcut">/</kbd>
+          </label>
+          <div id="address-results-panel" class="address-results-panel" hidden>
+            <div id="address-results" role="listbox" aria-label="Address map results" hidden></div>
+            <p id="address-results-empty" class="result-empty" role="status" hidden>No matching objects or addresses.</p>
+            <button id="address-results-more" type="button" hidden>Show more results</button>
+          </div>
         </div>
-      </section>
-
-      <section class="layer-controls" aria-label="Visible layers">
-        <div id="layer-filters" class="layer-filters"></div>
-        <label class="semantic-toggle">
-          <input id="semantic-only" type="checkbox">
-          <span>Reviewed semantics only</span>
+        <label class="command-field jump-field">
+          <svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg><span>Go to</span>
+          <input id="address" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x000000">
+        </label>
+        <div id="layer-filters" class="layer-filters" aria-label="Visible layers"></div>
+        <label class="semantic-toggle reviewed-toggle">
+          <input id="semantic-only" type="checkbox" role="switch">
+          <span>Reviewed <span class="optional-caption">semantics </span>only</span>
         </label>
       </section>
-
       <section class="overview-section" aria-labelledby="overview-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="overview-title">Whole flash</h2>
-            <p>Byte entropy with patch allocations and the active viewport</p>
-          </div>
-          <output id="search-status" aria-live="polite"></output>
-        </div>
-        <canvas id="overview" height="58" aria-label="Whole flash entropy overview"></canvas>
+        <div class="overview-label"><h2 id="overview-title">Whole flash</h2><span>Byte entropy</span></div>
+        <canvas id="overview" height="52" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Whole flash viewport position"></canvas>
       </section>
-
-      <section class="workspace">
-        <div class="map-panel">
-          <div class="section-heading map-heading">
-            <div>
-              <h2>Address space</h2>
-              <p id="viewport-label"></p>
-            </div>
-            <p class="gesture-help">Wheel or pinch to zoom, drag or two-finger swipe to pan, click an object to inspect</p>
+      <section class="workspace address-workspace">
+        <div class="map-panel address-panel">
+          <div class="canvas-heading">
+            <div><span class="canvas-kicker">Flash layout</span><h2>Address space</h2></div>
+            <div class="canvas-heading-end"><span id="viewport-label" class="viewport-readout mono"></span><button class="icon-button inspector-reopen" type="button" data-panel="address" aria-controls="details" aria-expanded="true" aria-label="Show inspector" title="Show inspector"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg></button></div>
           </div>
-          <svg id="address-map" role="img" aria-labelledby="address-map-title address-map-desc">
-            <title id="address-map-title">ROM object address map</title>
-            <desc id="address-map-desc">Interactive lanes place firmware structure, calibrations, diagnostics, patches, and checksums on one flash address axis.</desc>
-          </svg>
+          <svg id="address-map" role="group" tabindex="0" aria-label="Flash address space"></svg>
+          <span id="address-map-desc" class="sr-only"></span>
+          <div class="canvas-footnote"><span class="live-dot"></span><span id="address-footnote"></span><span class="footnote-separator"></span><span>Drag to pan <span class="middot">·</span> Scroll to zoom</span></div>
+          <div class="canvas-hud button-group" aria-label="Address zoom controls">
+            <button id="zoom-out" type="button" aria-label="Zoom out"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
+            <button id="zoom-in" type="button" aria-label="Zoom in"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+            <button id="full-view" type="button"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-fit"/></svg> Full ROM</button>
+          </div>
         </div>
-
-        <aside id="details" class="details" aria-live="polite">
-          <div id="details-empty" class="details-empty">
-            <h2>Object details</h2>
-            <p>Select a mark or search for an address.</p>
-          </div>
-          <div id="details-content" hidden>
-            <div class="details-heading">
-              <div>
-                <p id="detail-kind" class="eyebrow"></p>
-                <h2 id="detail-label"></h2>
-              </div>
-              <button id="close-details" type="button" aria-label="Clear selection">Clear</button>
+        <aside id="details" class="inspector" aria-label="Address inspector">
+          <button class="inspector-resizer" type="button" role="separator" aria-orientation="vertical" aria-valuemin="340" aria-valuemax="380" aria-valuenow="344" aria-label="Resize address inspector"></button>
+          <div class="inspector-head"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg><strong>Inspector</strong><span>Object</span>
+            <button id="address-copy-reference" class="reference-copy" type="button" aria-label="Copy reference" title="Copy reference" hidden><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><span>Copy ref</span></button>
+            <button class="icon-button" type="button" data-panel="address" aria-controls="details" aria-expanded="true" aria-label="Collapse inspector" title="Collapse inspector"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg></button></div>
+          <div class="details od-scroll" id="address-inspector-content" aria-live="polite">
+            <div id="details-empty" class="details-empty">
+              <span class="empty-mark"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></span><h2>Inspect an object</h2><p>Select a mark, search for its label, or enter a flash address.</p>
+              <div id="recent-jumps"></div>
             </div>
-            <p id="detail-range" class="detail-range"></p>
-            <div id="detail-badges" class="detail-badges"></div>
-            <dl id="detail-meta" class="detail-meta"></dl>
-            <p id="detail-description" class="detail-copy"></p>
-            <p id="detail-note" class="detail-copy secondary"></p>
-            <div id="detail-related" class="detail-related"></div>
-            <p id="detail-source" class="detail-source"></p>
+            <div id="details-content" hidden>
+              <div class="details-heading"><div><p id="detail-kind" class="eyebrow"></p><h2 id="detail-label"></h2></div><button id="close-details" type="button" aria-label="Clear selection">Clear</button></div>
+              <div class="range-panel"><span>FLASH RANGE</span><p id="detail-range" class="detail-range"></p><span id="detail-size" class="badge size-badge"></span></div>
+              <div id="detail-badges" class="detail-badges"></div>
+              <div class="detail-view-link">
+                <button id="open-object-in-architecture" type="button" hidden><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-graph"/></svg><span>Open in Architecture</span></button>
+                <p id="object-architecture-unavailable" class="detail-copy secondary" hidden>No Architecture node on this ROM.</p>
+              </div>
+              <div id="detail-rom-comparison"></div>
+              <section class="detail-section"><h3>Metadata</h3><dl id="detail-meta" class="detail-meta"></dl></section>
+              <section id="detail-description-section" class="detail-section"><h3>Description &amp; notes</h3><p id="detail-description" class="detail-copy"></p><p id="detail-note" class="detail-copy secondary"></p></section>
+              <section id="detail-related-section" class="detail-section"><h3 id="detail-related-title">Related addresses</h3><div id="detail-related" class="detail-related"></div></section>
+              <div class="detail-provenance"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><p id="detail-source" class="detail-source"></p></div>
+            </div>
           </div>
         </aside>
       </section>
     </div>
 
-    <section id="arch-view" class="arch-view" role="tabpanel" aria-labelledby="view-architecture" hidden>
-      <div class="toolbar arch-toolbar">
-        <div class="arch-search-field">
-          <label class="field field-search">
-            <span>Search blocks, chains, tables, signals, or addresses</span>
-            <input id="arch-search" type="search" autocomplete="off" spellcheck="false" placeholder="ignition, fuel, 0x2378C, FFFF11F4" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="arch-results">
-          </label>
-          <div id="arch-results" class="arch-results" role="listbox" aria-label="Architecture search results" hidden></div>
-        </div>
-        <div class="button-group" aria-label="Diagram zoom controls">
-          <button id="arch-zoom-in" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
-          <button id="arch-zoom-out" type="button" aria-label="Zoom out" title="Zoom out (-)">-</button>
-          <button id="arch-fit" type="button" title="Fit the diagram (0)">Fit</button>
-          <button id="arch-zoom-selection" type="button" title="Zoom to the selection" disabled>Selection</button>
-        </div>
-      </div>
-      <p id="arch-banner" class="arch-banner"></p>
-      <div id="arch-chains" class="arch-chains" role="group" aria-label="Calculation chains">
-        <span id="arch-active-chain" class="arch-active-chain"></span>
-        <button id="arch-catalog-toggle" type="button" aria-expanded="false" aria-controls="arch-catalog"></button>
-        <div id="arch-catalog" class="arch-catalog" hidden>
-          <label class="field">
-            <span>Filter chains</span>
-            <input id="arch-chain-filter" type="search" autocomplete="off" spellcheck="false">
-          </label>
-          <div id="arch-chain-groups"></div>
-          <details id="arch-unavailable-chains" hidden>
-            <summary></summary>
-            <div></div>
-          </details>
-          <p id="arch-no-chains" role="status" hidden></p>
-        </div>
-      </div>
+    <section id="arch-view" class="view arch-view" role="tabpanel" aria-labelledby="view-architecture" hidden>
       <section class="workspace arch-workspace">
         <div class="map-panel arch-panel">
-          <div class="section-heading map-heading arch-heading">
-            <div class="arch-heading-text">
-              <nav id="arch-crumbs" class="arch-crumbs" aria-label="Architecture location"></nav>
-              <h2 id="arch-title"></h2>
-              <p id="arch-subtitle"></p>
+          <div class="toolbar arch-toolbar">
+            <div class="arch-search-field">
+              <label class="command-field"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Search blocks, chains, tables, signals, patches, or addresses</span>
+                <input id="arch-search" type="search" autocomplete="off" spellcheck="false" placeholder="Blocks, chains, patches…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="arch-results"><kbd class="search-shortcut">/</kbd>
+              </label>
+              <div id="arch-results" class="arch-results" role="listbox" aria-label="Architecture search results" hidden></div>
             </div>
-            <div id="arch-options" class="arch-options">
-              <label id="arch-coverage-option" class="semantic-toggle">
-                <input id="arch-coverage" type="checkbox">
-                <span>Layout coverage</span>
-              </label>
-              <label id="arch-levels-option" class="semantic-toggle" hidden>
-                <input id="arch-levels" type="checkbox">
-                <span>Evidence levels</span>
-              </label>
-              <label id="arch-support-option" class="semantic-toggle">
-                <input id="arch-support" type="checkbox">
-                <span>Support-system flows</span>
-              </label>
-              <label id="arch-flow-option" class="arch-range">
-                <span>Flows</span>
-                <input id="arch-flow-limit" type="range" min="10" max="400" step="10" value="60">
-                <output id="arch-flow-limit-value" for="arch-flow-limit">60</output>
-              </label>
+            <div id="arch-chains" class="arch-chains" role="group" aria-label="Calculation chains">
+              <span id="arch-active-chain" hidden></span>
+              <button id="arch-catalog-toggle" type="button" aria-expanded="false" aria-controls="arch-catalog"></button>
+              <div id="arch-catalog" class="arch-catalog" hidden>
+                <div class="popover-heading">Calculation chains</div>
+                <label class="command-field"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="sr-only">Filter chains</span><input id="arch-chain-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Filter chains"></label>
+                <div id="arch-chain-groups"></div>
+                <details id="arch-unavailable-chains" hidden><summary></summary><div></div></details>
+                <p id="arch-no-chains" role="status" hidden></p>
+              </div>
+            </div>
+            <label id="arch-profile-control" class="profile-switcher" title="ROM firmware profile">
+              <span class="profile-switcher-label">Profile</span>
+              <select id="arch-profile-picker" aria-label="ROM firmware profile"></select>
+              <svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg>
+            </label>
+            <details id="arch-patches-menu" class="top-popover patches-menu">
+              <summary><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-patch"/></svg><span>Patches</span><span id="arch-patches-badge" class="patch-count-badge" hidden></span></summary>
+              <div class="patches-menu-body popover-body">
+                <div class="popover-heading">Patches layer</div>
+                <label id="arch-patches-toggle-label" class="semantic-toggle">
+                  <input id="arch-patches-toggle" type="checkbox" role="switch">
+                  <span>Show Patches layer</span>
+                </label>
+                <p id="arch-patches-status" class="patches-menu-note"></p>
+                <div id="arch-patch-filters" class="arch-patch-filters" role="group" aria-label="Active patches"></div>
+              </div>
+            </details>
+            <div id="arch-filters" class="arch-filters" role="group" aria-label="Stage filters" hidden></div>
+            <details id="arch-stage-menu" class="top-popover stage-menu" hidden>
+              <summary><span>Stages</span><span id="arch-stage-count" class="stage-count" hidden></span><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+              <div id="arch-stage-options" class="popover-body" role="group" aria-label="Stage filters"></div>
+            </details>
+            <div id="arch-focus"></div>
+            <details id="arch-display" class="display-menu top-popover">
+              <summary><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-adjust"/></svg><span>Display</span></summary>
+              <div id="arch-options" class="arch-options popover-body">
+                <div class="popover-heading">Display options</div>
+                <label id="arch-coverage-option" class="semantic-toggle"><input id="arch-coverage" type="checkbox" role="switch"><span>Layout coverage</span></label>
+                <label id="arch-levels-option" class="semantic-toggle"><input id="arch-levels" type="checkbox" role="switch"><span>Evidence levels</span></label>
+                <label id="arch-support-option" class="semantic-toggle"><input id="arch-support" type="checkbox" role="switch"><span>Support-system flows</span></label>
+                <label id="arch-flow-option" class="arch-range"><span>Flows</span><input id="arch-flow-limit" type="range" min="10" max="400" step="10" value="60"><output id="arch-flow-limit-value" for="arch-flow-limit">60</output></label>
+              </div>
+            </details>
+            <button class="icon-button inspector-reopen" type="button" data-panel="arch" aria-controls="architecture-inspector" aria-expanded="true" aria-label="Show inspector" title="Show inspector"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg></button>
+          </div>
+          <div class="arch-heading">
+            <nav id="arch-crumbs" class="arch-crumbs" aria-label="Architecture location"></nav>
+            <div class="arch-title-row"><h2 id="arch-title"></h2><span id="arch-mode-chip" class="badge"></span></div>
+            <p id="arch-subtitle"></p>
+            <p id="arch-banner" class="arch-banner"></p>
+            <div id="chain-navigation" class="chain-navigation" hidden>
+              <div id="chain-route-modes" class="chain-route-modes" role="group" aria-label="Highlight steps in this chain">
+                <button type="button" data-chain-direction="all" aria-pressed="true">All</button>
+                <button type="button" data-chain-direction="upstream" aria-pressed="false">Upstream</button>
+                <button type="button" data-chain-direction="downstream" aria-pressed="false">Downstream</button>
+                <button type="button" data-chain-direction="both" aria-pressed="false">Both</button>
+              </div>
+              <button id="chain-fit-path" type="button" disabled>Fit path</button>
+              <button id="chain-show-output" type="button" aria-label="Show the chain output">Output</button>
+              <span id="chain-route-status" class="chain-route-status" role="status"></span>
             </div>
           </div>
-          <div id="arch-filters" class="arch-filters" role="group" aria-label="Stage filter" hidden></div>
           <div class="arch-canvas-frame">
-            <svg id="arch-canvas" class="arch-canvas" role="group" aria-label="Firmware architecture diagram" aria-describedby="arch-canvas-desc">
-              <desc id="arch-canvas-desc"></desc>
-            </svg>
+            <svg id="arch-canvas" class="arch-canvas" role="group" tabindex="0" aria-label="Firmware architecture diagram" aria-describedby="arch-canvas-desc"><desc id="arch-canvas-desc"></desc></svg>
             <div id="arch-minimap" class="arch-minimap" hidden></div>
+            <details class="legend-disclosure" id="arch-legend-menu">
+              <summary><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg> Legend <svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary>
+              <div id="arch-legend" class="arch-legend" aria-label="Diagram legend"></div>
+            </details>
+            <div class="canvas-hud button-group" aria-label="Diagram zoom controls">
+              <button id="arch-zoom-out" type="button" aria-label="Zoom out" title="Zoom out (-)"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg></button>
+              <output id="arch-zoom-readout" aria-label="Diagram zoom">100%</output>
+              <button id="arch-zoom-in" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
+              <button id="arch-fit" type="button" title="Fit the diagram (0)"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-fit"/></svg> Fit</button>
+              <button id="arch-zoom-selection" type="button" title="Zoom to the selection" disabled>Selection</button>
+            </div>
           </div>
           <div id="arch-block-inventory" class="arch-block-inventory" hidden></div>
-          <div id="arch-legend" class="arch-legend" aria-label="Legend"></div>
-          <div id="arch-table" class="arch-table" hidden></div>
+          <details id="arch-step-drawer" class="arch-step-drawer" hidden><summary>Trace relations</summary><div id="arch-table" class="arch-table" hidden></div></details>
         </div>
-        <aside id="arch-details" class="details arch-details" aria-live="polite"></aside>
+        <aside id="architecture-inspector" class="inspector" aria-label="Architecture inspector">
+          <button class="inspector-resizer" type="button" role="separator" aria-orientation="vertical" aria-valuemin="360" aria-valuemax="400" aria-valuenow="360" aria-label="Resize architecture inspector"></button>
+          <div class="inspector-head"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg><strong>Inspector</strong><span id="arch-inspector-type">Architecture</span>
+            <button id="arch-copy-reference" class="reference-copy" type="button" aria-label="Copy reference" title="Copy reference" hidden><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><span>Copy ref</span></button>
+            <button class="icon-button" type="button" data-panel="arch" aria-controls="architecture-inspector" aria-expanded="true" aria-label="Collapse inspector" title="Collapse inspector"><svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-panel"/></svg></button></div>
+          <div id="chain-inspector-tabs" class="chain-inspector-tabs" role="tablist" aria-label="Chain inspector" hidden>
+            <button id="chain-details-tab" type="button" role="tab" aria-selected="true" aria-controls="arch-details" data-inspector-tab="details">Details</button>
+            <button id="chain-steps-tab" type="button" role="tab" aria-selected="false" aria-controls="chain-steps-panel" data-inspector-tab="steps" tabindex="-1">Steps</button>
+          </div>
+          <div id="arch-details" class="details arch-details od-scroll" aria-live="polite"></div>
+          <div id="chain-steps-panel" class="details chain-steps-panel od-scroll" role="tabpanel" aria-labelledby="chain-steps-tab" hidden>
+            <p id="chain-steps-summary" class="chain-steps-summary" hidden></p>
+            <ol id="chain-inspector-steps" class="chain-inspector-steps"></ol>
+          </div>
+        </aside>
       </section>
     </section>
-
-    <section id="warnings" class="warnings" hidden aria-labelledby="warnings-title">
-      <h2 id="warnings-title">Source warnings</h2>
-      <ul id="warning-list"></ul>
-    </section>
-
-    <footer>
-      <p>Exact starts and declared ranges come from repository evidence. Ghidra function spans use exported body byte counts; unknown extents are drawn as point-sized marks.</p>
-      <p>Architecture uses graph symbols applicable to the selected ROM image and layout. Relations come from declared links, L0 calls, and L0 accesses and carry no sign. Calculation signs come from declared steps; the view distinguishes graph connectivity, specification support, and declared steps without either form of support.</p>
-    </footer>
-
     <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <p id="reference-status" class="sr-only" role="status"></p>
+    <dialog id="reference-dialog" class="reference-dialog" aria-labelledby="reference-title" aria-describedby="reference-instructions">
+      <h2 id="reference-title">Copy reference</h2>
+      <p id="reference-instructions">Clipboard access is unavailable. Use your system's Copy command on the selected text.</p>
+      <textarea id="reference-text" aria-label="ROM Atlas reference" rows="8" readonly></textarea>
+      <form method="dialog"><button type="submit">Done</button></form>
+    </dialog>
   </main>
-  <script id="romviz-data" type="application/json">__ROMVIZ_DATA__</script>
-  <script>
-/*__ROMVIZ_JS__*/
-  </script>
+
+  <script src="__ROMVIZ_ASSET_PREFIX__assets/loader.js"></script>
+  <script src="__ROMVIZ_MANIFEST_SRC__" data-romviz-manifest="__ROMVIZ_MANIFEST_SRC__"></script>
+  <script src="__ROMVIZ_ASSET_PREFIX__assets/shell.js"></script>
+  <script src="__ROMVIZ_ASSET_PREFIX__assets/architecture.js"></script>
+  <script src="__ROMVIZ_ASSET_PREFIX__assets/app.js"></script>
 </body>
 </html>

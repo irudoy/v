@@ -3,15 +3,51 @@
 
   const svgNS = "http://www.w3.org/2000/svg";
   const FLOW_KINDS = new Set(["data", "control"]);
-  const CODE_KINDS = new Set(["function", "map", "axis", "rom"]);
-  const DATA_KINDS = new Set(["signal", "register", "ram", "io"]);
-  const KIND_ORDER = ["function", "map", "axis", "signal", "register", "ram", "io", "rom", "other"];
+  const PATCH_FLASH_KINDS = new Set([
+    "patch-hook",
+    "patch-code",
+    "patch-flash-data",
+    "patch-map-copy",
+    "patch-axis",
+    "patch-parameter",
+    "patch-did",
+  ]);
+  const PATCH_KINDS = new Set([...PATCH_FLASH_KINDS, "patch-ram-data"]);
+  const CODE_KINDS = new Set(["function", "map", "axis", "rom", ...PATCH_FLASH_KINDS]);
+  const DATA_KINDS = new Set(["signal", "register", "ram", "io", "patch-ram-data"]);
+  const KIND_ORDER = [
+    "function",
+    "map",
+    "axis",
+    "signal",
+    "register",
+    "patch-hook",
+    "patch-code",
+    "patch-map-copy",
+    "patch-axis",
+    "patch-flash-data",
+    "patch-ram-data",
+    "patch-parameter",
+    "patch-did",
+    "ram",
+    "io",
+    "rom",
+    "other",
+  ];
   const KIND_LABELS = {
     function: "Function",
     map: "Map",
     axis: "Axis",
     signal: "Signal",
     register: "Register",
+    "patch-hook": "Patch hook",
+    "patch-code": "Injected code",
+    "patch-flash-data": "Flash data",
+    "patch-ram-data": "RAM data",
+    "patch-map-copy": "Bank copy",
+    "patch-axis": "Custom axis",
+    "patch-parameter": "Patch parameter",
+    "patch-did": "Patch DID",
     ram: "Unreviewed RAM",
     io: "Unreviewed I/O",
     rom: "Unreviewed ROM",
@@ -23,6 +59,14 @@
     axis: "axes",
     signal: "signals",
     register: "registers",
+    "patch-hook": "hooks",
+    "patch-code": "code regions",
+    "patch-flash-data": "Flash data",
+    "patch-ram-data": "RAM data",
+    "patch-map-copy": "bank copies",
+    "patch-axis": "custom axes",
+    "patch-parameter": "parameters",
+    "patch-did": "DIDs",
     ram: "RAM cells",
     io: "I/O registers",
     rom: "ROM items",
@@ -34,6 +78,14 @@
     axis: "axis",
     signal: "sig",
     register: "reg",
+    "patch-hook": "hook",
+    "patch-code": "code",
+    "patch-flash-data": "flash",
+    "patch-ram-data": "ram",
+    "patch-map-copy": "copy",
+    "patch-axis": "axis",
+    "patch-parameter": "param",
+    "patch-did": "did",
     ram: "ram",
     io: "io",
     rom: "rom",
@@ -48,7 +100,7 @@
   const COVERAGE_LIMIT = 40;
   const TITLE_LINE = 13;
   const SECTION_STORAGE = "romviz-arch-open-sections";
-  const SIGN_GLYPHS = {positive: "+", negative: "-", none: "~", mixed: "+/-"};
+  const SIGN_GLYPHS = {positive: "+", negative: "-", none: "0", mixed: "\u00B1"};
   const SIGN_PHRASES = {
     positive: "increases",
     negative: "decreases",
@@ -57,7 +109,7 @@
   };
   const MODE_LABELS = {layout: "Layout"};
   const TRACE_DEPTH = 16;
-  const READABLE_SCALE = 0.62;
+  const READABLE_SCALE = 0.65;
   const MIN_DETAIL_FIT = 0.42;
   const MAX_DETAIL_FIT = 0.95;
   const NEIGHBOR_LIMIT = 28;
@@ -72,7 +124,7 @@
   }
 
   function hex(value) {
-    const digits = value > 0xFFFFFF ? 8 : 6;
+    const digits = 8;
     return `0x${value.toString(16).toUpperCase().padStart(digits, "0")}`;
   }
 
@@ -119,8 +171,183 @@
     map.get(key).push(value);
   }
 
+  function patchProvenance(item) {
+    const patchNode = item?.meta?.patchNode;
+    if (patchNode) {
+      if (patchNode.marker === "hook" || item.kind === "patch-hook") {
+        return {kind: "hook", tag: "PATCH HOOK", label: "Patch hook", sources: [item.source].filter(Boolean)};
+      }
+      if (item.kind === "patch-map-copy") {
+        return {kind: "injected", tag: "BANK COPY", label: "Bank copy", sources: [item.source].filter(Boolean)};
+      }
+      if (item.kind === "patch-did") {
+        return {kind: "injected", tag: "DID", label: "Patch DID", sources: [item.source].filter(Boolean)};
+      }
+      if (item.kind === "patch-parameter") {
+        return {kind: "injected", tag: "PARAM", label: "Patch parameter", sources: [item.source].filter(Boolean)};
+      }
+      return {
+        kind: "injected",
+        tag: "INJECTED",
+        label: KIND_LABELS[item.kind] || "Injected object",
+        sources: [item.source].filter(Boolean),
+      };
+    }
+    const sources = (item?.source || "").split(",").map((source) => source.trim()).filter((source) => source.startsWith("patches/"));
+    if (!sources.length) return null;
+    const hook = item.meta?.kbKind === "hook";
+    return {kind: hook ? "hook" : "reference", tag: hook ? "PATCH HOOK" : "PATCH REF",
+      label: hook ? "Patch hook" : "Patch reference", sources};
+  }
+
+  function composeRawWithPatches(baseRaw, rom, profileId, showPatches, enabledPatches) {
+    const layer = rom?.patchLayer;
+    if (!showPatches || !profileId || profileId === "stock" || !layer?.nodes?.length) {
+      return baseRaw;
+    }
+    const activeNodes = layer.nodes.filter(
+      (item) => item.profiles.includes(profileId) && (!enabledPatches.size || enabledPatches.has(item.patch))
+    );
+    if (!activeNodes.length) return baseRaw;
+
+    const nodes = baseRaw.nodes.slice();
+    const edgeKinds = baseRaw.edgeKinds.slice();
+    const edgeRoles = baseRaw.edgeRoles.slice();
+    const edges = baseRaw.edges.slice();
+    const edgeEvidence = (baseRaw.edgeEvidence || []).slice();
+    const stages = baseRaw.stages.slice();
+    const blocks = baseRaw.blocks.slice();
+    const flows = baseRaw.flows.slice();
+
+    const kindIndex = (kind) => {
+      const idx = edgeKinds.indexOf(kind);
+      if (idx >= 0) return idx;
+      edgeKinds.push(kind);
+      return edgeKinds.length - 1;
+    };
+    const roleIndex = (role) => {
+      const idx = edgeRoles.indexOf(role);
+      if (idx >= 0) return idx;
+      edgeRoles.push(role);
+      return edgeRoles.length - 1;
+    };
+
+    const nodeIndexById = new Map(nodes.map((item, idx) => [item.id, idx]));
+    const blockMembers = new Map();
+    const blockFunctions = new Map();
+    const blockMaps = new Map();
+    const blockSignals = new Map();
+
+    for (const pnode of activeNodes) {
+      const idx = nodes.length;
+      nodes.push({
+        id: pnode.id,
+        kind: pnode.kind,
+        addr: pnode.addr,
+        label: pnode.label,
+        text: pnode.description || "",
+        note: "",
+        confidence: pnode.patchStatus || "",
+        role: pnode.patchLabel || pnode.patch,
+        units: "",
+        source: pnode.source || "",
+        meta: {patchNode: pnode},
+        block: pnode.block,
+        pinned: false,
+      });
+      nodeIndexById.set(pnode.id, idx);
+      pushTo(blockMembers, pnode.block, idx);
+      if (pnode.kind === "patch-hook" || pnode.kind === "patch-code") {
+        pushTo(blockFunctions, pnode.block, idx);
+      } else if (pnode.kind === "patch-map-copy" || pnode.kind === "patch-axis" || pnode.kind === "patch-parameter") {
+        pushTo(blockMaps, pnode.block, idx);
+      } else {
+        pushTo(blockSignals, pnode.block, idx);
+      }
+    }
+
+    const activeBlocks = (layer.blocks || []).filter(
+      (block) => block.profiles.includes(profileId) && blockMembers.has(block.id)
+    );
+    if (activeBlocks.length) {
+      stages.push({
+        id: "patches",
+        name: "Patches",
+        lane: "patches",
+        summary: `Active ${profileId} runtime patches for ${rom.id}.`,
+      });
+      for (const pblock of activeBlocks) {
+        const members = blockMembers.get(pblock.id) || [];
+        blocks.push({
+          id: pblock.id,
+          name: pblock.name,
+          stage: "patches",
+          summary: `${pblock.name} (${pblock.status}) · ${members.length} patch objects from ${pblock.source}.`,
+          specs: [pblock.source],
+          functions: blockFunctions.get(pblock.id) || [],
+          maps: blockMaps.get(pblock.id) || [],
+          signals: blockSignals.get(pblock.id) || [],
+          members,
+          inventory: members,
+          generic: false,
+          isPatchBlock: true,
+          patch: pblock.patch,
+          patchStatus: pblock.status,
+        });
+      }
+    }
+
+    const flowMap = new Map();
+    const activeEdges = (layer.edges || []).filter(
+      (edge) => edge.profiles.includes(profileId) && (!enabledPatches.size || enabledPatches.has(edge.patch))
+    );
+    for (const pedge of activeEdges) {
+      const fromIdx = nodeIndexById.get(pedge.from);
+      const toIdx = nodeIndexById.get(pedge.to);
+      if (fromIdx === undefined || toIdx === undefined) continue;
+      const mappedKind = pedge.kind === "patch-control" ? "control" : "data";
+      edges.push([fromIdx, toIdx, kindIndex(mappedKind), roleIndex(pedge.role)]);
+      edgeEvidence.push({
+        from: pedge.from,
+        to: pedge.to,
+        kind: mappedKind,
+        origins: [`patch: ${pedge.binding}`],
+      });
+      const fromBlock = nodes[fromIdx].block;
+      const toBlock = nodes[toIdx].block;
+      if (fromBlock && toBlock && fromBlock !== toBlock) {
+        const flowKey = `${fromBlock}>${toBlock}`;
+        let flow = flowMap.get(flowKey);
+        if (!flow) {
+          flow = {from: fromBlock, to: toBlock, weight: 0, carriers: [], isPatchFlow: true};
+          flowMap.set(flowKey, flow);
+        }
+        flow.weight += 1;
+        if (!flow.carriers.includes(fromIdx)) flow.carriers.push(fromIdx);
+        if (!flow.carriers.includes(toIdx)) flow.carriers.push(toIdx);
+      }
+    }
+    for (const flow of flowMap.values()) {
+      flows.push(flow);
+    }
+
+    return {
+      ...baseRaw,
+      nodes,
+      edgeKinds,
+      edgeRoles,
+      edges,
+      edgeEvidence,
+      stages,
+      blocks,
+      flows,
+      activePatchCount: activeNodes.length,
+    };
+  }
+
   function prepare(raw) {
     const nodes = raw.nodes;
+    const patchOrigins = nodes.map(patchProvenance);
     const count = nodes.length;
     const nodeById = new Map(nodes.map((node, index) => [node.id, index]));
     const relationOrigins = Array.from({length: count}, () => new Map());
@@ -191,6 +418,7 @@
     return {
       raw,
       nodes,
+      patchOrigins,
       relays,
       inFlow,
       outFlow,
@@ -210,8 +438,10 @@
       endpointsByNode,
       flowsOut,
       flowsIn,
-      searchText: nodes.map((node) => [
+      searchText: nodes.map((node, index) => [
         node.label,
+        patchOrigins[index]?.label,
+        ...(patchOrigins[index]?.sources || []).map((source) => source.replaceAll("-", " ")),
         node.addr,
         node.id,
         node.kind,
@@ -224,6 +454,12 @@
         node.meta?.binding?.reference || "",
         node.meta?.editor?.name || "",
         node.meta?.editor?.category || "",
+        node.meta?.patchNode?.fullLabel || "",
+        node.meta?.patchNode?.patch || "",
+        node.meta?.patchNode?.patchLabel || "",
+        node.meta?.patchNode?.patchStatus || "",
+        node.meta?.patchNode?.source || "",
+        ...(node.meta?.patchNode?.meta?.published || []).map((entry) => entry.name || ""),
         ...(node.meta?.binding?.former || []),
         ...(node.meta?.binding?.symbols || []).map((symbol) => symbol.name || ""),
       ].join(" ").toLowerCase()),
@@ -551,10 +787,77 @@
     return order.map((members) => members.map((index) => keys[index]));
   }
 
+  const CHAIN_TRACE_MODES = new Set(["all", "upstream", "downstream", "both"]);
+
+  function chainAnchor(chain, chainIndex, key) {
+    const parts = key?.split(":") || [];
+    if (parts[0] === "node" && parts.length === 2) {
+      const index = Number(parts[1]);
+      const inGraph = index === chain.output || chain.steps.some((step) => step.from === index || step.to === index);
+      return inGraph ? {from: index, to: index} : null;
+    }
+    if (parts[0] === "step" && parts.length === 3 && Number(parts[1]) === chainIndex) {
+      const position = Number(parts[2]);
+      const step = chain.steps[position];
+      return step ? {from: step.from, to: step.to, position} : null;
+    }
+    return null;
+  }
+
+  function chainPath(chain, anchor, mode) {
+    if (!anchor || mode === "all") return null;
+    const nodes = new Set([anchor.from, anchor.to]);
+    const steps = new Set();
+    if (anchor.position !== undefined) steps.add(anchor.position);
+
+    function walk(start, from, to) {
+      const adjacency = new Map();
+      chain.steps.forEach((step, index) => {
+        if (!adjacency.has(step[from])) adjacency.set(step[from], []);
+        adjacency.get(step[from]).push({next: step[to], index});
+      });
+      const visited = new Set([start]);
+      const queue = [start];
+      for (const node of queue) {
+        for (const {next, index} of adjacency.get(node) || []) {
+          steps.add(index);
+          nodes.add(next);
+          if (visited.has(next)) continue;
+          visited.add(next);
+          queue.push(next);
+        }
+      }
+    }
+
+    if (mode === "upstream" || mode === "both") walk(anchor.from, "to", "from");
+    if (mode === "downstream" || mode === "both") walk(anchor.to, "from", "to");
+    return {nodes, steps};
+  }
+
+  function chainSupport(step) {
+    if (step.support === "graph") return "Graph-backed";
+    if (step.support === "specification") return "Specification";
+    if (step.support === "declared") return "Declared";
+    return "Support unknown";
+  }
+
+  function enclosingBox(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    const x = Math.min(a.x, b.x);
+    const y = Math.min(a.y, b.y);
+    return {x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y};
+  }
+
   function create(bridge) {
     const elements = {
       view: document.getElementById("arch-view"),
-      crumbs: document.getElementById("arch-crumbs"),
+      crumbs: $("arch-crumbs"),
+      chainNavigation: $("chain-navigation"),
+      chainModes: $("chain-route-modes"),
+      chainPathStatus: $("chain-route-status"),
+      fitChainPath: $("chain-fit-path"),
+      chainOutput: $("chain-show-output"),
       search: document.getElementById("arch-search"),
       results: document.getElementById("arch-results"),
       banner: document.getElementById("arch-banner"),
@@ -566,6 +869,13 @@
       chainGroups: document.getElementById("arch-chain-groups"),
       unavailableChains: document.getElementById("arch-unavailable-chains"),
       noChains: document.getElementById("arch-no-chains"),
+      profileControl: document.getElementById("arch-profile-control"),
+      profilePicker: document.getElementById("arch-profile-picker"),
+      patchesMenu: document.getElementById("arch-patches-menu"),
+      patchesToggle: document.getElementById("arch-patches-toggle"),
+      patchesBadge: document.getElementById("arch-patches-badge"),
+      patchesStatus: document.getElementById("arch-patches-status"),
+      patchFilters: document.getElementById("arch-patch-filters"),
       title: document.getElementById("arch-title"),
       subtitle: document.getElementById("arch-subtitle"),
       options: document.getElementById("arch-options"),
@@ -585,6 +895,13 @@
       legend: document.getElementById("arch-legend"),
       table: document.getElementById("arch-table"),
       details: document.getElementById("arch-details"),
+      copyReference: $("arch-copy-reference"),
+      inspectorTabs: $("chain-inspector-tabs"),
+      detailsTab: $("chain-details-tab"),
+      stepsTab: $("chain-steps-tab"),
+      stepsPanel: $("chain-steps-panel"),
+      stepsList: $("chain-inspector-steps"),
+      stepsSummary: $("chain-steps-summary"),
       zoomIn: document.getElementById("arch-zoom-in"),
       zoomOut: document.getElementById("arch-zoom-out"),
       fit: document.getElementById("arch-fit"),
@@ -602,10 +919,18 @@
       transform: {x: 0, y: 0, k: 1},
       bounds: null,
       fitPending: true,
+      restoredTransform: null,
+      hoverKey: null,
+      flowHoverIndex: [],
+      hoverTarget: null,
       support: false,
       coverage: false,
       levels: false,
+      profile: "composed",
+      showPatches: true,
+      enabledPatches: new Set(),
       notice: "",
+      unresolvedStep: null,
       pending: null,
       lastRom: new Map(),
       stages: new Set(),
@@ -616,7 +941,12 @@
       inventory: null,
       flowLimit: Number(elements.flowLimit.value) || DEFAULT_FLOW_LIMIT,
       hoverChain: null,
-      sceneLinks: new Map(),
+      chainTraceMode: "both",
+      chainPath: null,
+      inspectorTab: "details",
+      stepList: null,
+      catalogReturn: null,
+      blockRelations: null,
       results: [],
       resultIndex: -1,
       pointers: new Map(),
@@ -665,6 +995,24 @@
 
     function addressInfo(index) {
       const item = node(index);
+      const patchNode = item.meta?.patchNode;
+      if (patchNode) {
+        const startText = hex(patchNode.start);
+        const endText = hex(patchNode.end);
+        const text = patchNode.exactExtent && patchNode.end > patchNode.start
+          ? `${startText} - ${endText}`
+          : startText;
+        const inFlash = patchNode.space === "flash" && patchNode.start < state.rom.size;
+        return {
+          text,
+          reference: startText,
+          jump: inFlash ? patchNode.start : null,
+          addressObjectId: patchNode.addressObjectId || null,
+          addressObjectIds: patchNode.addressObjectIds || [],
+          space: patchNode.space,
+          status: patchNode.patchStatus || "composed",
+        };
+      }
       const value = Number.parseInt(item.addr, 16);
       const reference = hex(value);
       const inFlash = value < state.rom.size && CODE_KINDS.has(item.kind);
@@ -712,30 +1060,163 @@
     }
 
     function nodeTip(index, detail) {
-      return [nodeTitle(index), [detail, editorLine(index)].filter(Boolean).join(" | ")];
+      const provenance = state.model.patchOrigins[index];
+      return [nodeTitle(index), [provenance?.label, detail, editorLine(index)].filter(Boolean).join(" | ")];
     }
 
-    function titleChars(width, reserve) {
-      return Math.max(6, Math.floor((width - 16 - reserve) / 6.9));
+    const BOX_TEXT_LEFT = 14;
+    const BOX_TEXT_RIGHT = 10;
+    let labelWidths;
+    let lineHeight;
+
+    function nodeHeight(index, width, base, reserve = BOX_TEXT_RIGHT) {
+      const usable = width - BOX_TEXT_LEFT - reserve;
+      const lines = wrapSvgLabel(nodeTitle(index), usable, labelWidths["arch-box-title"]);
+      return base + (lines.length - 1) * lineHeight;
     }
 
-    // Wrap a title at word boundaries into at most two lines; the second line
-    // ends in an ellipsis when the title is longer still.
-    function wrapTitle(text, chars) {
-      const value = String(text || "");
-      if (value.length <= chars) return [value];
-      const words = value.split(/\s+/);
-      let first = "";
-      while (words.length && (first ? `${first} ${words[0]}` : words[0]).length <= chars) {
-        first = first ? `${first} ${words.shift()}` : words.shift();
+    function chainContext() {
+      if (!state.model || state.route.type !== "chain") return null;
+      const index = state.model.chainById.get(state.route.id);
+      const chain = state.model.raw.chains[index];
+      return chain ? {chain, index} : null;
+    }
+
+    function updateInspectorTabs(revealStep = false) {
+      const context = chainContext();
+      elements.inspectorTabs.hidden = !context;
+      if (!context) state.inspectorTab = "details";
+      const showSteps = context && state.inspectorTab === "steps";
+      elements.details.hidden = Boolean(showSteps);
+      elements.stepsPanel.hidden = !showSteps;
+      if (context) {
+        elements.details.setAttribute("role", "tabpanel");
+        elements.details.setAttribute("aria-labelledby", elements.detailsTab.id);
+        elements.stepsTab.textContent = `Steps (${context.chain.steps.length})`;
+      } else {
+        elements.details.removeAttribute("role");
+        elements.details.removeAttribute("aria-labelledby");
       }
-      if (!first) return [value.slice(0, chars), truncate(value.slice(chars), chars)];
-      return [first, truncate(words.join(" "), chars)];
+      for (const button of elements.inspectorTabs.children) {
+        const active = button.dataset.inspectorTab === state.inspectorTab;
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+      }
+      if (!showSteps) return;
+
+      if (state.stepList?.chain !== context.chain || state.stepList?.rom !== state.rom.id) {
+        const unresolved = context.chain.steps.filter((step) => step.research).length;
+        elements.stepsSummary.textContent = unresolved ? `${unresolved} with unresolved semantics` : "";
+        elements.stepsSummary.hidden = !unresolved;
+        const buttons = context.chain.steps.map((step, position) => {
+          const key = `step:${context.index}:${position}`;
+          return html("button", {
+            type: "button", className: "chain-inspector-step",
+            onclick: () => showChainItem(key),
+          }, html("span", {className: "chain-step-index mono", text: String(position + 1)}),
+          html("span", {className: "chain-inspector-step-main"},
+            html("strong", {text: nodeTitle(step.from)}),
+            html("span", {className: "chain-step-target", text: "-> " + nodeTitle(step.to)}),
+            html("small", {text: `${step.effect} · ${chainSupport(step)}${step.research ? " · Unresolved" : ""}`}),
+          ),
+          html("span", {className: `arch-sign-pill sign-${step.sign}`, title: step.sign, "aria-label": step.sign, text: SIGN_GLYPHS[step.sign]}));
+        });
+        state.stepList = {chain: context.chain, rom: state.rom.id, buttons};
+        elements.stepsList.replaceChildren(...buttons.map((button) => html("li", {}, button)));
+        elements.stepsPanel.scrollTop = 0;
+        revealStep = true;
+      }
+      const selected = state.selection?.startsWith(`step:${context.index}:`)
+        ? Number(state.selection.split(":")[2]) : -1;
+      state.stepList.buttons.forEach((button, index) => {
+        button.classList.toggle("is-path-step", Boolean(state.chainPath?.steps.has(index)));
+        button.setAttribute("aria-pressed", String(index === selected));
+      });
+      if (revealStep) state.stepList.buttons[selected]?.scrollIntoView({block: "nearest"});
     }
 
-    function nodeHeight(index, width, base, reserve = 12) {
-      return base + (wrapTitle(nodeTitle(index), titleChars(width, reserve)).length - 1) * TITLE_LINE;
+    function selectInspectorTab(tab) {
+      if (!chainContext()) return;
+      state.inspectorTab = tab;
+      updateInspectorTabs(true);
     }
+
+    elements.inspectorTabs.addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-inspector-tab]");
+      if (tab) selectInspectorTab(tab.dataset.inspectorTab);
+    });
+    elements.inspectorTabs.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? elements.detailsTab
+        : event.key === "End" ? elements.stepsTab
+        : document.activeElement === elements.detailsTab ? elements.stepsTab : elements.detailsTab;
+      selectInspectorTab(next.dataset.inspectorTab);
+      next.focus({preventScroll: true});
+    });
+
+    function updateChainNavigation() {
+      const context = chainContext();
+      elements.chainNavigation.hidden = !context;
+      state.chainPath = null;
+      if (!context) return;
+      const anchor = chainAnchor(context.chain, context.index, state.selection);
+      const path = chainPath(context.chain, anchor, state.chainTraceMode);
+      state.chainPath = path;
+      for (const button of elements.chainModes.children) {
+        const mode = button.dataset.chainDirection;
+        button.setAttribute("aria-pressed", String(mode === (anchor ? state.chainTraceMode : "all")));
+        button.disabled = !anchor && mode !== "all";
+      }
+      elements.fitChainPath.disabled = !path || !path.steps.size;
+      const count = path?.steps.size;
+      elements.chainPathStatus.textContent = !anchor ? "Select a node or link"
+        : path ? `${count} of ${context.chain.steps.length} steps highlighted`
+        : "All steps visible";
+    }
+
+    function showChainItem(key, focusInspector = false) {
+      select(key);
+      if (focusInspector) {
+        const title = elements.details.querySelector(".details-heading h2");
+        if (title) {
+          title.tabIndex = -1;
+          title.focus({preventScroll: true});
+        }
+      }
+      const box = selectionBox();
+      if (!state.viewport || state.fitPending || !box) return;
+      const {clientWidth: width, clientHeight: height} = elements.canvas;
+      const {x, y, k} = state.transform;
+      const top = state.diagramTop;
+      const margin = 18;
+      if (x + box.x * k >= margin && x + (box.x + box.w) * k <= width - margin
+          && y + box.y * k >= top + margin && y + (box.y + box.h) * k <= height - 52) return;
+      const scale = clamp(Math.min(k, (width - 2 * margin) / box.w, (height - top - 70) / box.h), .12, 3.2);
+      centerOn(box, scale);
+    }
+
+    elements.chainModes.addEventListener("click", (event) => {
+      const mode = event.target.closest("button[data-chain-direction]")?.dataset.chainDirection;
+      if (!CHAIN_TRACE_MODES.has(mode)) return;
+      state.chainTraceMode = mode;
+      updateChainNavigation();
+      updateInspectorTabs();
+      scheduleRender();
+      bridge.updateHash();
+    });
+    elements.chainOutput.addEventListener("click", () => {
+      const context = chainContext();
+      if (context) showChainItem("node:" + context.chain.output);
+    });
+    elements.fitChainPath.addEventListener("click", () => {
+      if (!state.chainPath || !state.viewport) return;
+      let bounds;
+      for (const index of state.chainPath.nodes) {
+        bounds = enclosingBox(bounds, state.boxes.get("node:" + index)?.box);
+      }
+      if (bounds) zoomTo(bounds);
+    });
 
     // Selection and routing.
 
@@ -745,7 +1226,11 @@
 
     function select(key, updateLocation = true) {
       state.selection = key;
-      if (state.route.type === "system") {
+      if (state.unresolvedStep) {
+        state.unresolvedStep = null;
+        renderChrome();
+      } else if (state.route.type === "chain") updateChainNavigation();
+      else if (state.route.type === "system") {
         // The focus filter follows the selected block.
         if (state.focus) state.fitPending = true;
         renderFilters();
@@ -764,6 +1249,7 @@
       state.route = route;
       state.selection = selection;
       state.notice = "";
+      state.unresolvedStep = null;
       state.fitPending = true;
       hideResults();
       renderChrome();
@@ -801,7 +1287,22 @@
     function encodeSelection(key) {
       if (!key) return null;
       const [type, ...rest] = key.split(":");
-      if (type === "node") return `node:${state.model.nodes[Number(rest[0])].id}`;
+      if (type === "node") {
+        const item = state.model.nodes[Number(rest[0])];
+        return item ? `node:${item.id}` : null;
+      }
+      if (type === "step") {
+        const chain = state.model.raw.chains[Number(rest[0])];
+        const step = chain?.steps[Number(rest[1])];
+        if (!step) return null;
+        return `step-ref:${JSON.stringify([chain.id, node(step.from).id, node(step.to).id])}`;
+      }
+      const value = rest.join(":");
+      if (type === "edge") {
+        const ends = value.split(">").map((end) => /^\d+$/.test(end) ? encodeSelection(`node:${end}`) : end);
+        return ends.length === 2 && ends.every(Boolean) ? `edge-id:${ends.join(">")}` : null;
+      }
+      if (type === "relation") return `relation:${value.split(">").map(encodeSelection).join(">")}`;
       return key;
     }
 
@@ -817,7 +1318,35 @@
       if (type === "endpoint" && state.model.endpointById.has(value)) return text;
       if (type === "chain" && state.model.chainById.has(value)) return text;
       if (type === "unavailable" && state.model.raw.chainAvailability?.some((chain) => chain.id === value)) return text;
-      if (type === "flow" || type === "step" || type === "edge" || type === "ext") return text;
+      if (type === "step-ref") {
+        let ids;
+        try {
+          ids = JSON.parse(value);
+        } catch {
+          return null;
+        }
+        if (!Array.isArray(ids) || ids.length !== 3) return null;
+        const [chainId, fromId, toId] = ids;
+        const chainIndex = state.model.chainById.get(chainId);
+        const chain = state.model.raw.chains[chainIndex];
+        const from = state.model.nodeById.get(fromId);
+        const to = state.model.nodeById.get(toId);
+        if (!chain || from === undefined || to === undefined) return null;
+        const matches = (step) => step.from === from && step.to === to;
+        const position = chain.steps.findIndex(matches);
+        return position >= 0 && position === chain.steps.findLastIndex(matches) ? `step:${chainIndex}:${position}` : null;
+      }
+      if (type === "edge-id" || type === "relation") {
+        const ends = value.split(">");
+        if (ends.length !== 2) return null;
+        if (type === "edge-id") {
+          const decoded = ends.map((end) => end.startsWith("node:") ? decodeSelection(end)?.slice(5) : end);
+          return decoded.every(Boolean) ? `edge:${decoded.join(">")}` : null;
+        }
+        const decoded = ends.map((end) => /^(node|block|endpoint):/.test(end) ? decodeSelection(end) : null);
+        return decoded.every(Boolean) ? `relation:${decoded.join(">")}` : null;
+      }
+      if (type === "flow" || type === "edge" || type === "ext") return text;
       return null;
     }
 
@@ -909,6 +1438,25 @@
         }
         if (route.type !== "node" && route.type !== "trace") return system;
         const item = previous.nodes[route.node];
+        if (item?.meta?.patchNode) {
+          const samePatchNode = next.nodeById.get(item.id);
+          if (samePatchNode !== undefined) {
+            const carried = route.type === "trace" ? {...route, node: samePatchNode} : {type: "node", node: samePatchNode};
+            return {route: carried, selection: `node:${samePatchNode}`, notice: ""};
+          }
+          const blockId = item.block;
+          if (blockId && next.blockById.has(blockId)) {
+            return {
+              route: {type: "block", id: blockId},
+              selection: null,
+              notice: ` ${item.label} is not active in the current ROM/profile.`,
+            };
+          }
+          return {
+            ...system,
+            notice: ` ${item.label} is not available on ${state.rom.id} (${state.profile} profile).`,
+          };
+        }
         meaning = item?.meta?.binding?.meaning;
         label = item?.label || "";
         block = item?.block || null;
@@ -934,7 +1482,10 @@
       const rows = coverage.layouts.map((other) => {
         const tally = coverageTally(blockId, other);
         return html("tr", {className: other === layout ? "is-current" : ""},
-          html("td", {text: other}), html("td", {text: `${tally.bound}/${tally.total}`}),
+          html("td", {text: other}), html("td", {}, html("div", {className: "coverage-cell"},
+            html("span", {text: `${tally.bound}/${tally.total}`}),
+            html("progress", {value: tally.bound, max: Math.max(1, tally.total), "aria-label": `Bound coverage on ${other}`})
+          )),
           html("td", {text: String(tally.unresolved)}), html("td", {text: String(tally.none + tally.excluded)}),
           html("td", {text: String(tally.absent)}));
       });
@@ -963,63 +1514,209 @@
       elements.banner.replaceChildren();
       elements.banner.dataset.mode = binding.mode;
       const lead = html("strong", {text: `${MODE_LABELS[binding.mode]}: `});
-      const notice = state.notice ? html("span", {className: "arch-notice", text: state.notice}) : null;
+      const stepNotice = state.unresolvedStep?.startsWith("step-ref:")
+        ? "The linked step is unavailable or ambiguous on this ROM."
+        : state.unresolvedStep ? "This older link identifies a step by position. Select the step in the chain." : "";
+      const message = stepNotice || state.notice;
+      const notice = message ? html("span", {className: "arch-notice", text: message, role: "status"}) : null;
       const shared = (raw.images || []).filter((image) => image !== state.rom.id);
       const text = `${raw.layout}: ${raw.nodes.length.toLocaleString()} bound symbols for ${state.rom.id}. `
         + (shared.length ? `The same symbols apply to ${shared.join(", ")}. ` : "")
         + "Calculation chains require every binding for this image.";
       elements.banner.append(lead, text, notice || "");
+      elements.banner.dataset.compact = String(!notice && binding.mode === "layout");
 
-      elements.crumbs.replaceChildren();
-      const crumbs = [["System map", {type: "system"}]];
       const route = state.route;
+      const crumbs = [["System map", () => navigate({type: "system"})]];
       if (route.type === "block") {
         const block = state.model.blockById.get(route.id);
-        crumbs.push([state.model.stageById.get(block.stage)?.name || block.stage, null]);
-        crumbs.push([block.name, route]);
+        crumbs.push([state.model.stageById.get(block.stage)?.name || block.stage]);
+        crumbs.push([block.name]);
       } else if (route.type === "chain") {
-        crumbs.push(["Calculation chains", null]);
-        crumbs.push([raw.chains[state.model.chainById.get(route.id)].name, route]);
+        crumbs.push(["Calculation chains", (event) => {
+          setCatalogOpen(elements.catalog.hidden, false, true, event.currentTarget);
+          bridge.updateHash();
+        }, true]);
+        crumbs.push([raw.chains[state.model.chainById.get(route.id)].name]);
       } else if (route.type === "node" || route.type === "trace") {
         const item = node(route.node);
-        if (item.block) crumbs.push([blockName(item.block), {type: "block", id: item.block}]);
-        crumbs.push([truncate(item.label, 48), {type: "node", node: route.node}]);
+        if (item.block) crumbs.push([blockName(item.block), () => navigate({type: "block", id: item.block})]);
+        crumbs.push([item.label, () => navigate({type: "node", node: route.node})]);
         if (route.type === "trace") {
-          crumbs.push([route.direction === "down" ? "Trace to actuators" : "Trace from sensors", route]);
+          crumbs.push([route.direction === "down" ? "Trace to actuators" : "Trace from sensors"]);
         }
       }
-      crumbs.forEach(([label, target], position) => {
+      const list = html("ol", {className: "arch-crumb-list"});
+      crumbs.forEach(([label, open, catalog], position) => {
         const current = position === crumbs.length - 1;
-        if (position) elements.crumbs.append(html("span", {className: "arch-crumb-separator", "aria-hidden": "true", text: "/"}));
-        if (target && !current) {
-          elements.crumbs.append(html("button", {
-            type: "button",
-            className: "arch-crumb",
-            text: label,
-            onclick: () => navigate(target),
-          }));
-        } else {
-          elements.crumbs.append(html("span", {
-            className: current ? "arch-crumb is-current" : "arch-crumb is-plain",
-            "aria-current": current ? "page" : null,
-            text: label,
-          }));
-        }
+        const link = open && !current;
+        const item = html(link ? "button" : "span", {
+          className: `arch-crumb${current ? " is-current" : link ? "" : " is-plain"}`,
+          type: link ? "button" : null,
+          "aria-current": current ? "page" : null,
+          "data-full-label": label,
+          "data-chain-catalog-crumb": catalog ? "" : null,
+          "aria-controls": catalog ? "arch-catalog" : null,
+          onclick: link ? open : null,
+        }, html("span", {className: "od-truncate", text: label}));
+        list.append(html("li", {className: "arch-crumb-item"},
+          position ? html("span", {className: "arch-crumb-separator", "aria-hidden": "true", text: "/"}) : null,
+          item));
       });
+      elements.crumbs.replaceChildren(list);
 
       const activeChain = route.type === "chain" ? raw.chains[state.model.chainById.get(route.id)] : null;
       elements.chains.hidden = false;
       elements.activeChain.textContent = activeChain ? `${activeChain.domain} / ${activeChain.name}` : "Calculation chains";
       elements.activeChain.title = elements.activeChain.textContent;
-      elements.catalogToggle.textContent = `Chains (${raw.chains.length})`;
+      const chainLabel = html("span", {className: "od-truncate", text: activeChain ? activeChain.name : `All chains (${raw.chains.length})`});
+      elements.catalogToggle.replaceChildren(atlasIcon("graph"), chainLabel, atlasIcon("chevron"));
+      elements.catalogToggle.dataset.fullLabel = activeChain ? activeChain.name : chainLabel.textContent;
+      elements.catalogToggle.title = activeChain ? "" : "Open calculation chains";
       setCatalogOpen(false);
       const system = route.type === "system";
       elements.supportOption.hidden = !system;
       elements.flowOption.hidden = !system;
       elements.coverageOption.hidden = !system || !bridge.atlas.coverage;
-      elements.levelsOption.hidden = system;
+      elements.levelsOption.hidden = false;
+      renderPatchControls();
       renderFilters();
+      updateChainNavigation();
     }
+
+    function activeProfileRecord() {
+      const profiles = state.rom?.patchLayer?.profiles || [{id: "stock", label: "Stock", hasPatches: false, patches: []}];
+      return profiles.find((item) => item.id === state.profile) || profiles[0];
+    }
+
+    function renderPatchControls() {
+      const layer = state.rom?.patchLayer || {
+        defaultProfile: "stock",
+        profiles: [{id: "stock", label: "Stock", hasPatches: false, patches: []}],
+        patches: [],
+        nodes: [],
+      };
+      const profiles = layer.profiles || [];
+      elements.profilePicker.replaceChildren();
+      for (const profile of profiles) {
+        elements.profilePicker.append(html("option", {value: profile.id, text: profile.label}));
+      }
+      elements.profilePicker.value = state.profile;
+      elements.profilePicker.disabled = profiles.length <= 1;
+
+      const currentProfile = activeProfileRecord();
+      const profilePatches = (layer.patches || []).filter((item) => item.profiles.includes(currentProfile.id));
+      const hasProfilePatches = Boolean(currentProfile.hasPatches && profilePatches.length);
+      const activeCount = state.model?.raw?.activePatchCount || 0;
+
+      elements.patchesToggle.disabled = !hasProfilePatches;
+      elements.patchesToggle.checked = hasProfilePatches && state.showPatches;
+      elements.patchesMenu.dataset.available = hasProfilePatches ? "true" : "false";
+      elements.patchesMenu.dataset.active = hasProfilePatches && state.showPatches && activeCount > 0 ? "true" : "false";
+      elements.patchesBadge.hidden = !activeCount;
+      elements.patchesBadge.textContent = String(activeCount);
+
+      if (!profiles.some((item) => item.hasPatches)) {
+        elements.patchesStatus.textContent = `No patch profile is declared for ${state.rom.id}.`;
+      } else if (!currentProfile.hasPatches) {
+        elements.patchesStatus.textContent = "Stock profile selected. Switch profile to Composed to inspect runtime patches.";
+      } else if (!state.showPatches) {
+        elements.patchesStatus.textContent = `Patches layer hidden (${currentProfile.label} profile).`;
+      } else {
+        elements.patchesStatus.textContent = `${activeCount} patch objects active in ${currentProfile.label} profile.`;
+      }
+
+      elements.patchFilters.replaceChildren();
+      if (hasProfilePatches) {
+        const countsByPatch = new Map();
+        for (const pnode of layer.nodes || []) {
+          if (pnode.profiles.includes(currentProfile.id)) {
+            countsByPatch.set(pnode.patch, (countsByPatch.get(pnode.patch) || 0) + 1);
+          }
+        }
+        for (const patch of profilePatches) {
+          const checked = !state.enabledPatches.size || state.enabledPatches.has(patch.id);
+          const checkbox = html("input", {type: "checkbox", value: patch.id});
+          checkbox.checked = checked;
+          checkbox.disabled = !state.showPatches;
+          checkbox.addEventListener("change", () => {
+            if (!state.enabledPatches.size) {
+              for (const entry of profilePatches) state.enabledPatches.add(entry.id);
+            }
+            if (checkbox.checked) state.enabledPatches.add(patch.id);
+            else state.enabledPatches.delete(patch.id);
+            if (state.enabledPatches.size === 0) {
+              state.showPatches = false;
+              for (const entry of profilePatches) state.enabledPatches.add(entry.id);
+            }
+            rebuildModel({updateLocation: true});
+          });
+          elements.patchFilters.append(
+            html(
+              "label",
+              {className: "arch-patch-filter-item"},
+              html("span", {}, checkbox, patch.label),
+              html("code", {text: String(countsByPatch.get(patch.id) || 0)})
+            )
+          );
+        }
+      }
+    }
+
+    function effectiveModelFor(rom) {
+      const binding = rom?.architecture;
+      const baseRaw = binding && atlasModels()[binding.source];
+      if (!baseRaw) return null;
+      const profile = activeProfileRecord();
+      const show = Boolean(state.showPatches && profile.hasPatches);
+      const patchKey = show ? [...state.enabledPatches].sort().join(",") : "";
+      const cacheKey = `${binding.source}|${rom.id}|${profile.id}|${show ? 1 : 0}|${patchKey}`;
+      if (!models.has(cacheKey)) {
+        const composed = composeRawWithPatches(baseRaw, rom, profile.id, show, state.enabledPatches);
+        models.set(cacheKey, prepare(composed));
+      }
+      return models.get(cacheKey);
+    }
+
+    function rebuildModel({updateLocation = false, notice = ""} = {}) {
+      if (!state.rom) return;
+      const next = effectiveModelFor(state.rom);
+      if (!next) return;
+      const previous = state.model;
+      if (previous !== next || state.pending) {
+        const carried = carryRoute(previous, next);
+        state.model = next;
+        state.route = carried.route;
+        state.selection = carried.selection;
+        state.notice = notice || carried.notice;
+        state.stages = new Set([...state.stages].filter((id) => next.stageById.has(id)));
+        state.focus = false;
+      } else if (notice) {
+        state.notice = notice;
+      }
+      state.binding = prepareBinding(state.rom.architecture, next);
+      state.fitPending = true;
+      renderChrome();
+      renderDetails();
+      scheduleRender();
+      if (updateLocation) bridge.updateHash(true);
+    }
+
+    elements.profilePicker.addEventListener("change", () => {
+      state.profile = elements.profilePicker.value;
+      const profile = activeProfileRecord();
+      state.showPatches = Boolean(profile.hasPatches);
+      state.enabledPatches = new Set(profile.patches || []);
+      rebuildModel({updateLocation: true});
+    });
+
+    elements.patchesToggle.addEventListener("change", () => {
+      state.showPatches = elements.patchesToggle.checked;
+      if (state.showPatches && !state.enabledPatches.size) {
+        state.enabledPatches = new Set(activeProfileRecord().patches || []);
+      }
+      rebuildModel({updateLocation: true});
+    });
 
     function clearChainPreview() {
       if (state.hoverChain === null) return;
@@ -1027,18 +1724,21 @@
       if (state.route.type === "system") scheduleRender();
     }
 
-    function setCatalogOpen(open, restoreFocus = false) {
+    function setCatalogOpen(open, restoreFocus = false, focusSearch = true, trigger = elements.catalogToggle) {
       elements.catalog.hidden = !open;
       elements.catalogToggle.setAttribute("aria-expanded", String(open));
+      elements.crumbs.querySelector("[data-chain-catalog-crumb]")?.setAttribute("aria-expanded", String(open));
       clearChainPreview();
       if (open) {
+        state.catalogReturn = trigger;
         elements.chainFilter.value = "";
         elements.unavailableChains.open = false;
         renderCatalog();
         elements.catalog.scrollTop = 0;
-        elements.chainFilter.focus();
+        if (focusSearch) elements.chainFilter.focus();
       } else if (restoreFocus) {
-        elements.catalogToggle.focus();
+        const trigger = state.catalogReturn?.isConnected ? state.catalogReturn : elements.catalogToggle;
+        trigger.focus();
       }
     }
 
@@ -1073,13 +1773,13 @@
                 scheduleRender();
               },
               onmouseleave: clearChainPreview,
-            }, chain.name, unresolved ? html("span", {className: "arch-chain-count", text: String(unresolved)}) : null);
+            }, html("span", {className: "chain-name", text: chain.name}), unresolved ? html("span", {className: "arch-chain-count", text: String(unresolved)}) : null);
           }));
       }));
       const unavailable = (raw.chainAvailability || []).filter((chain) => !chainById.has(chain.id) && matches(chain));
       const [summary, list] = elements.unavailableChains.children;
       elements.unavailableChains.hidden = !unavailable.length;
-      summary.textContent = `Incomplete or unavailable (${unavailable.length})`;
+      summary.textContent = `Unavailable chains (${unavailable.length})`;
       list.replaceChildren(...unavailable.map((chain) => html("button", {
         type: "button",
         className: "arch-catalog-chain",
@@ -1089,32 +1789,54 @@
           renderDetails();
           bridge.updateHash(true);
         },
-      }, chain.name, html("span", {className: "arch-chain-count", text: `${chain.bound}/${chain.total}`}))));
+      }, html("span", {className: "chain-name", text: chain.name}), html("span", {className: "arch-chain-count", title: `${chain.bound} bound; ${chain.total - chain.bound} missing`,
+        text: `${chain.bound} bound · ${chain.total - chain.bound} missing`}))));
+
       elements.noChains.hidden = Boolean(groups.size || unavailable.length);
       elements.noChains.textContent = terms.length ? "No chains match the filter." : "No chains are defined for this layout.";
     }
 
-    elements.catalogToggle.addEventListener("click", () => setCatalogOpen(elements.catalog.hidden));
+    elements.catalogToggle.addEventListener("click", () => {
+      setCatalogOpen(elements.catalog.hidden);
+      bridge.updateHash();
+    });
     elements.chainFilter.addEventListener("input", renderCatalog);
     elements.chains.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || elements.catalog.hidden) return;
       event.preventDefault();
       setCatalogOpen(false, true);
+      bridge.updateHash();
     });
     document.addEventListener("pointerdown", (event) => {
-      if (!elements.catalog.hidden && !elements.chains.contains(event.target)) setCatalogOpen(false);
+      if (!elements.catalog.hidden && !elements.chains.contains(event.target)
+          && !event.target.closest("[data-chain-catalog-crumb]")) {
+        setCatalogOpen(false);
+        bridge.updateHash();
+      }
     });
 
     // Stage chips and the focus on the selected block; the hash keeps both.
     function renderFilters() {
-      const container = elements.filters;
-      container.replaceChildren();
-      container.hidden = state.route.type !== "system";
-      if (container.hidden) return;
-      const chip = (label, active, onclick, title, disabled = false) => html("button", {
+      const toolbar = elements.filters;
+      const menu = $("arch-stage-menu");
+      const options = $("arch-stage-options");
+      const focusSlot = $("arch-focus");
+      const focused = document.activeElement;
+      const active = focused?.dataset.stageFilter;
+      const activeGroup = focused?.parentElement;
+      toolbar.replaceChildren();
+      options.replaceChildren();
+      focusSlot.replaceChildren();
+      toolbar.hidden = menu.hidden = state.route.type !== "system";
+      if (toolbar.hidden) {
+        menu.open = false;
+        return;
+      }
+      const chip = (label, pressed, onclick, title, id, disabled = false) => html("button", {
         type: "button",
-        className: `arch-filter-chip${active ? " is-active" : ""}`,
-        "aria-pressed": active ? "true" : "false",
+        className: `arch-filter-chip${pressed ? " is-active" : ""}`,
+        "data-stage-filter": id,
+        "aria-pressed": String(pressed),
         disabled,
         title,
         text: label,
@@ -1126,24 +1848,47 @@
         scheduleRender();
         bridge.updateHash(false);
       };
-      container.append(html("span", {className: "arch-chains-label", text: "Stages"}));
-      container.append(chip("All", !state.stages.size, () => {
+      const clearStages = () => {
         state.stages.clear();
         changed();
-      }, "Show the blocks of every stage"));
+      };
+      const all = !state.stages.size;
+      toolbar.append(chip("All", all, clearStages, "Show the blocks of every stage", "all"));
+      const allOption = chip("All stages", all, clearStages, "Show the blocks of every stage", "all");
+      allOption.classList.add("stage-primary");
+      options.append(allOption);
+      const shortNames = {acquisition:"Inputs", estimation:"State", control:"Control", arbitration:"Protection", actuation:"Outputs"};
+      let supportSelected = 0;
       for (const stage of state.model.raw.stages) {
-        container.append(chip(stage.name, state.stages.has(stage.id), () => {
-          if (state.stages.has(stage.id)) state.stages.delete(stage.id);
+        const pressed = state.stages.has(stage.id);
+        const primary = stage.lane === "flow";
+        const toggle = () => {
+          if (pressed) state.stages.delete(stage.id);
           else state.stages.add(stage.id);
           changed();
-        }, stage.summary));
+        };
+        const option = chip(stage.name, pressed, toggle, stage.summary, stage.id);
+        if (primary) {
+          option.classList.add("stage-primary");
+          toolbar.append(chip(shortNames[stage.id] || stage.name, pressed, toggle, stage.name, stage.id));
+        } else if (pressed) {
+          supportSelected += 1;
+        }
+        options.append(option);
       }
+      const count = $("arch-stage-count");
+      count.textContent = String(state.stages.size);
+      count.dataset.support = supportSelected ? String(supportSelected) : "";
+      count.hidden = all;
       const selection = state.selection || "";
       const focusable = selection.startsWith("block:") || selection.startsWith("endpoint:");
-      container.append(chip("Focus selection", state.focus, () => {
+      focusSlot.append(chip("Focus selection", state.focus, () => {
         state.focus = !state.focus;
         changed();
-      }, focusable ? "Keep the selected block and the blocks that exchange flows with it" : "Select a block to focus on it", !focusable && !state.focus));
+      }, focusable ? "Keep the selected block and its neighbors" : "Select a block to focus on it", "focus", !focusable && !state.focus));
+      if (active && activeGroup) {
+        [...activeGroup.children].find((button) => button.dataset.stageFilter === active)?.focus({preventScroll:true});
+      }
     }
 
     // Scenes.
@@ -1195,12 +1940,31 @@
         .map((block) => block.id));
     }
 
+    function relationHit(d, key, label, width = 12) {
+      return svg("path", {d, class: "arch-flow-hit", "data-key": key, "stroke-width": width,
+        role: "button", tabindex: 0, "aria-label": label, "aria-pressed": String(state.selection === key)});
+    }
+
+    function drawGraphRelation(group, d, from, to, attributes) {
+      const key = `relation:${from}>${to}`;
+      const title = `${referenceEntity(from).label} -> ${referenceEntity(to).label}`;
+      const line = svg("path", {d, "pointer-events": "none", ...attributes});
+      if (state.selection === key) {
+        line.classList.add("is-selected");
+        line.setAttribute("marker-end", "url(#arch-arrow-hot)");
+      }
+      group.append(relationHit(d, key, title), line);
+      state.flowHoverIndex.push({line, key, ends: [from, to]});
+      state.tips.set(key, () => [title, from.startsWith("endpoint:") || to.startsWith("endpoint:") ? "Peripheral binding" : "Unsigned graph relation"]);
+    }
+
     function systemScene() {
       const raw = state.model.raw;
       const flowStages = raw.stages.filter((stage) => stage.lane === "flow");
-      const supportStages = raw.stages.filter((stage) => stage.lane !== "flow");
+      const supportStages = raw.stages.filter((stage) => stage.lane !== "flow" && stage.lane !== "patches");
+      const patchStages = raw.stages.filter((stage) => stage.lane === "patches");
       const {blockWidth, blockHeight, endpointWidth, endpointHeight, gap} = SYSTEM_BOX;
-      const columnGap = 76;
+      const columnGap = 46;
       const headerHeight = 34;
       const boxes = new Map();
       const columns = [];
@@ -1217,12 +1981,12 @@
       const inputs = raw.endpoints.filter((endpoint) => endpoint.direction === "input" && shown(endpoint.block));
       const outputs = raw.endpoints.filter((endpoint) => endpoint.direction !== "input" && shown(endpoint.block));
       const endpointItems = (endpoints) => endpoints.map((endpoint) => ({key: `endpoint:${endpoint.id}`, h: endpointHeight})).sort(byRank);
-      columns.push({label: "Sensors and inputs", width: endpointWidth, items: endpointItems(inputs)});
+      columns.push({label: "Input endpoints", width: endpointWidth, items: endpointItems(inputs)});
       for (const stage of flowStages) {
         const blocks = raw.blocks.filter((block) => block.stage === stage.id && shown(block.id));
         columns.push({label: stage.name, stage, width: blockWidth, items: blocks.map((block) => ({key: `block:${block.id}`, h: blockHeight})).sort(byRank)});
       }
-      columns.push({label: "Actuators and links", width: endpointWidth, items: endpointItems(outputs)});
+      columns.push({label: "Output endpoints", width: endpointWidth, items: endpointItems(outputs)});
       // A filter leaves out the columns it empties.
       if (kept) columns.splice(0, columns.length, ...columns.filter((column) => column.items.length));
       let tallest = 0;
@@ -1238,6 +2002,7 @@
         x += column.width + columnGap;
       }
       const shownSupport = supportStages.filter((stage) => raw.blocks.some((block) => block.stage === stage.id && shown(block.id)));
+      const shownPatches = patchStages.filter((stage) => raw.blocks.some((block) => block.stage === stage.id && shown(block.id)));
       const flowWidth = Math.max(blockWidth, x - columnGap);
       const supportTop = columns.length ? tallest + 46 : 0;
       // The support rows start after the room of their labels, the width of
@@ -1265,26 +2030,49 @@
         supportRows.push({stage, top: rowTop, height: rows * (blockHeight + gap) - gap});
         y = rowTop + rows * (blockHeight + gap) + 10;
       }
-      const height = shownSupport.length ? y : tallest;
+      const supportBottom = shownSupport.length ? y : tallest;
+      const patchesTop = shownPatches.length ? (shownSupport.length ? supportBottom + 24 : supportTop) : supportBottom;
+      const patchRows = [];
+      let py = patchesTop + 30;
+      for (const stage of shownPatches) {
+        const blocks = raw.blocks.filter((block) => block.stage === stage.id && shown(block.id));
+        const rowTop = py;
+        blocks.forEach((block, position) => {
+          const column = position % perRow;
+          const row = Math.floor(position / perRow);
+          boxes.set(`block:${block.id}`, {
+            x: supportLeft + column * (blockWidth + gap),
+            y: rowTop + row * (blockHeight + gap),
+            w: blockWidth,
+            h: blockHeight,
+          });
+        });
+        const rows = Math.max(1, Math.ceil(blocks.length / perRow));
+        patchRows.push({stage, top: rowTop, height: rows * (blockHeight + gap) - gap});
+        py = rowTop + rows * (blockHeight + gap) + 10;
+      }
+      const height = shownPatches.length ? py : supportBottom;
 
       const supportIds = new Set(raw.blocks.filter((block) => {
         const stage = state.model.stageById.get(block.stage);
-        return stage && stage.lane !== "flow";
+        return stage && stage.lane !== "flow" && stage.lane !== "patches";
       }).map((block) => block.id));
+      const patchBlockIds = new Set(raw.blocks.filter((block) => block.isPatchBlock).map((block) => block.id));
       const chainBlocks = state.hoverChain !== null ? state.model.chainBlocks[state.hoverChain] : null;
 
       const drawable = raw.flows.filter((flow) => shown(flow.from) && shown(flow.to));
       const primary = drawable
-        .filter((flow) => !supportIds.has(flow.from) && !supportIds.has(flow.to))
+        .filter((flow) => !flow.isPatchFlow && !supportIds.has(flow.from) && !supportIds.has(flow.to))
         .sort((left, right) => right.weight - left.weight)
         .slice(0, state.flowLimit);
       const secondary = state.support
         ? drawable
-          .filter((flow) => supportIds.has(flow.from) || supportIds.has(flow.to))
+          .filter((flow) => !flow.isPatchFlow && (supportIds.has(flow.from) || supportIds.has(flow.to)))
           .sort((left, right) => right.weight - left.weight)
           .slice(0, state.flowLimit)
         : [];
-      const visible = new Set([...primary, ...secondary]);
+      const patchFlows = drawable.filter((flow) => flow.isPatchFlow);
+      const visible = new Set([...primary, ...secondary, ...patchFlows]);
       if (focusBlock) {
         for (const flow of drawable) {
           if (flow.from === focusBlock || flow.to === focusBlock) visible.add(flow);
@@ -1306,9 +2094,17 @@
         };
         Object.values(layers).forEach((layer) => group.append(layer));
         for (const column of columns) {
-          layers.bands.append(svg("text", {x: column.x, y: 14, class: "arch-column-label"}, column.label.toUpperCase()));
+          const columnTitle = svg("text", {x: column.x, y: 14, class: "arch-column-label"});
+          const uppercase = column.label.toUpperCase();
+          const visible = fitSvgLabel(uppercase, column.width + 12, labelWidths["arch-column-label"]);
+          columnTitle.textContent = visible;
+          if (visible && visible !== uppercase) columnTitle.dataset.fullLabel = column.label;
+          layers.bands.append(columnTitle);
           if (column.stage) {
-            layers.bands.append(svg("text", {x: column.x, y: 27, class: "arch-column-sub"}, truncate(column.stage.summary, 34)));
+            const subtitle = svg("text", {x: column.x, y: 28, class: "arch-column-sub"});
+            const summary = column.stage.summary;
+            setSvgLabel(subtitle, fitSvgLabel(summary, column.width + 12, labelWidths["arch-column-sub"]), summary);
+            layers.bands.append(subtitle);
           }
         }
         if (shownSupport.length) {
@@ -1316,14 +2112,37 @@
             x: -16,
             y: supportTop,
             width: sceneWidth + 32,
-            height: height - supportTop + 8,
+            height: supportBottom - supportTop + 8,
             rx: 10,
             class: "arch-support-band",
           }));
           layers.bands.append(svg("text", {x: 0, y: supportTop + 20, class: "arch-column-label"}, "SUPPORT SYSTEMS"));
           for (const row of supportRows) {
-            layers.bands.append(svg("text", {x: 0, y: row.top + 20, class: "arch-row-label"}, row.stage.name));
-            layers.bands.append(svg("text", {x: 0, y: row.top + 35, class: "arch-column-sub"}, truncate(row.stage.summary, 30)));
+            const name = svg("text", {x: 0, y: row.top + 20, class: "arch-row-label"});
+            const summary = svg("text", {x: 0, y: row.top + 35, class: "arch-column-sub"});
+            const stage = row.stage;
+            setSvgLabel(name, fitSvgLabel(stage.name, supportLeft - 12, labelWidths["arch-row-label"]), stage.name);
+            setSvgLabel(summary, fitSvgLabel(stage.summary, supportLeft - 12, labelWidths["arch-column-sub"]), stage.summary);
+            layers.bands.append(name, summary);
+          }
+        }
+        if (shownPatches.length) {
+          layers.bands.append(svg("rect", {
+            x: -16,
+            y: patchesTop,
+            width: sceneWidth + 32,
+            height: height - patchesTop + 8,
+            rx: 10,
+            class: "arch-patches-band",
+          }));
+          layers.bands.append(svg("text", {x: 0, y: patchesTop + 20, class: "arch-column-label"}, "PATCHES LAYER"));
+          for (const row of patchRows) {
+            const name = svg("text", {x: 0, y: row.top + 20, class: "arch-row-label"});
+            const summary = svg("text", {x: 0, y: row.top + 35, class: "arch-column-sub"});
+            const stage = row.stage;
+            setSvgLabel(name, fitSvgLabel(`${state.profile.toUpperCase()} profile`, supportLeft - 12, labelWidths["arch-row-label"]), `${state.profile} profile`);
+            setSvgLabel(summary, fitSvgLabel(stage.summary, supportLeft - 12, labelWidths["arch-column-sub"]), stage.summary);
+            layers.bands.append(name, summary);
           }
         }
         const drawn = [...visible].sort((left, right) => left.weight - right.weight);
@@ -1336,13 +2155,17 @@
           const touches = focusBlock && (flow.from === focusBlock || flow.to === focusBlock);
           const inChain = chainBlocks && chainBlocks.has(flow.from) && chainBlocks.has(flow.to);
           const classes = ["arch-flow"];
-          if (supportIds.has(flow.from) || supportIds.has(flow.to)) classes.push("is-support");
+          if (flow.isPatchFlow || patchBlockIds.has(flow.from) || patchBlockIds.has(flow.to)) classes.push("is-patch-flow");
+          else if (supportIds.has(flow.from) || supportIds.has(flow.to)) classes.push("is-support");
           if (selected === key) classes.push("is-selected");
           else if (touches || inChain) classes.push("is-hot");
           else if (focusBlock || chainBlocks) classes.push("is-dimmed");
           const width = 1 + 5 * Math.sqrt(flow.weight / maximum);
-          layers.flows.append(svg("path", {d, class: "arch-flow-hit", "data-key": key, "stroke-width": Math.max(10, width + 6)}));
-          layers.flows.append(svg("path", {d, class: classes.join(" "), "stroke-width": width.toFixed(2), "marker-end": classes.includes("is-hot") || classes.includes("is-selected") ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"}));
+          layers.flows.append(relationHit(d, key, `${blockName(flow.from)} -> ${blockName(flow.to)}`, Math.max(10, width + 6)));
+          const line = svg("path", {d, class: classes.join(" "), "stroke-width": width.toFixed(2),
+            "marker-end": classes.includes("is-hot") || classes.includes("is-selected") ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"});
+          layers.flows.append(line);
+          state.flowHoverIndex.push({line, key, ends:[`block:${flow.from}`, `block:${flow.to}`]});
           state.tips.set(key, () => {
             const carriers = flow.carriers.slice(0, 6).map((carrier) => node(carrier).label);
             return [`${blockName(flow.from)} -> ${blockName(flow.to)}`, `${flow.weight} relations; ${carriers.join("; ")}${flow.carriers.length > 6 ? "; ..." : ""}`];
@@ -1354,11 +2177,12 @@
           if (!a || !b) continue;
           const {d} = endpoint.direction === "input" ? bezier(a, b) : bezier(b, a);
           const hot = focusBlock === endpoint.block || selected === `endpoint:${endpoint.id}`;
-          layers.links.append(svg("path", {
-            d,
+          const ends = [`endpoint:${endpoint.id}`, `block:${endpoint.block}`];
+          if (endpoint.direction !== "input") ends.reverse();
+          drawGraphRelation(layers.links, d, ...ends, {
             class: `arch-link${endpoint.direction === "bidirectional" ? " is-bidirectional" : ""}${hot ? " is-hot" : focusBlock ? " is-dimmed" : ""}`,
             "marker-end": hot ? "url(#arch-arrow-hot)" : "url(#arch-arrow)",
-          }));
+          });
         }
         for (const endpoint of raw.endpoints) {
           const box = boxes.get(`endpoint:${endpoint.id}`);
@@ -1383,24 +2207,40 @@
           const counts = state.model.blockCounts.get(block.id) || {};
           const calibrations = (counts.map || 0) + (counts.axis || 0);
           const signals = (counts.signal || 0) + (counts.register || 0);
-          const empty = block.inventory?.length === 0;
-          const subtitle = [
-            counts.function ? `${counts.function} fn` : "",
-            calibrations ? `${calibrations} maps/axes` : "",
-            signals ? `${signals} signals` : "",
-          ].filter(Boolean).join(" | ");
+          const empty = (block.inventory?.length ?? block.members.length) === 0;
+          const subtitle = block.isPatchBlock
+            ? [
+                counts["patch-hook"] ? `${counts["patch-hook"]} hooks` : "",
+                counts["patch-code"] ? `${counts["patch-code"]} code` : "",
+                counts["patch-map-copy"] ? `${counts["patch-map-copy"]} copies` : "",
+                (counts["patch-flash-data"] || 0) + (counts["patch-ram-data"] || 0) ? `${(counts["patch-flash-data"] || 0) + (counts["patch-ram-data"] || 0)} data` : "",
+                counts["patch-parameter"] ? `${counts["patch-parameter"]} params` : "",
+                counts["patch-did"] ? `${counts["patch-did"]} DIDs` : "",
+              ].filter(Boolean).slice(0, 3).join(" | ")
+            : [
+                counts.function ? `${counts.function} fn` : "",
+                calibrations ? `${calibrations} maps/axes` : "",
+                signals ? `${signals} signals` : "",
+              ].filter(Boolean).join(" | ");
           const neighbor = focusBlock && raw.flows.some((flow) => (
             (flow.from === focusBlock && flow.to === block.id) || (flow.to === focusBlock && flow.from === block.id)
           ));
           const inChain = chainBlocks && chainBlocks.has(block.id);
-          const tally = state.coverage ? coverageTally(block.id) : null;
+          const tally = state.coverage && !block.isPatchBlock ? coverageTally(block.id) : null;
+          const levels = new Map();
+          if (state.levels) for (const index of (block.inventory || block.members)) {
+            const level = node(index).confidence || "none";
+            levels.set(level, (levels.get(level) || 0) + 1);
+          }
+          const leadingLevel = [...levels].sort((left, right) => right[1] - left[1])[0]?.[0];
           drawBox(layers.boxes, box, {
             key,
-            kind: `block${block.generic ? " is-generic" : ""}${supportIds.has(block.id) ? " is-support" : ""}${empty ? " is-empty" : ""}`,
+            kind: `block${block.generic ? " is-generic" : ""}${block.isPatchBlock ? " is-patch-block" : ""}${supportIds.has(block.id) ? " is-support" : ""}${empty ? " is-empty" : ""}`,
             title: block.name,
             subtitle: tally ? `${tally.bound}/${tally.total} bound on ${raw.layout}`
               : subtitle || "No bound members",
             meter: tally ? {fraction: tally.total ? tally.bound / tally.total : 0} : null,
+            level: leadingLevel,
             selected: selected === key,
             related: neighbor || inChain,
             dimmed: (focusBlock && block.id !== focusBlock && !neighbor) || (chainBlocks && !inChain),
@@ -1433,17 +2273,9 @@
       };
     }
 
-    function blockScene(blockId) {
-      const raw = state.model.raw;
-      const block = state.model.blockById.get(blockId);
-      if (block.inventory) {
-        state.sceneLinks.clear();
-        return {
-          title: block.name,
-          subtitle: block.inventory.length ? `${block.inventory.length} bound items on ${state.rom.id}.` : "",
-          inventory: block.inventory,
-        };
-      }
+    function blockRelations(block) {
+      if (state.blockRelations?.block === block) return state.blockRelations;
+      const blockId = block.id;
       const members = new Set(block.members);
       const functions = block.members.filter((index) => node(index).kind === "function");
       const internal = new Map();
@@ -1506,16 +2338,6 @@
       for (const key of outgoing.keys()) downstream.add(key.split(">")[1]);
       const upstreamKeys = [...external].map((key) => `in:${key}`);
       const downstreamKeys = [...downstream].map((key) => `out:${key}`);
-      const itemFor = (key) => {
-        if (key.startsWith("in:") || key.startsWith("out:")) return {key, width: 188, height: 44};
-        const maps = mapsOf.get(Number(key)) || [];
-        return {key, width: 224, height: nodeHeight(Number(key), 224, 46) + 15 * Math.min(4, maps.length) + (maps.length > 4 ? 15 : 0)};
-      };
-      const items = [
-        ...upstreamKeys.map(itemFor),
-        ...functions.map((fn) => itemFor(String(fn))),
-        ...downstreamKeys.map(itemFor),
-      ];
       const links = [];
       for (const [key, carriers] of internal) {
         const [from, to] = key.split(">");
@@ -1529,13 +2351,36 @@
         const [from, to] = key.split(">");
         links.push({from, to: `out:${to}`, carriers, kind: "outgoing", key: `edge:${from}>out:${to}`});
       }
+      state.blockRelations = {block, functions, mapsOf, links, upstreamKeys, downstreamKeys,
+        byKey: new Map(links.map((link) => [link.key, link]))};
+      return state.blockRelations;
+    }
+
+    function blockScene(blockId) {
+      const block = state.model.blockById.get(blockId);
+      if (block.inventory) {
+        return {
+          title: block.name,
+          subtitle: block.inventory.length ? `${block.inventory.length} bound items on ${state.rom.id}.` : "",
+          inventory: block.inventory,
+        };
+      }
+      const {functions, mapsOf, links, upstreamKeys, downstreamKeys} = blockRelations(block);
+      const items = [
+        ...upstreamKeys.map((key) => ({key, width: 188, height: 44})),
+        ...functions.map((index) => {
+          const maps = mapsOf.get(index) || [];
+          const height = nodeHeight(index, 224, 46) + 15 * Math.min(4, maps.length) + (maps.length > 4 ? 15 : 0);
+          return {key: String(index), width: 224, height};
+        }),
+        ...downstreamKeys.map((key) => ({key, width: 188, height: 44})),
+      ];
       const layout = layered(items, links, {
         first: new Set(upstreamKeys),
         last: new Set(downstreamKeys),
         maxPerColumn: 12,
         columnGap: 76,
       });
-      state.sceneLinks = new Map(links.map((link) => [link.key, link]));
       const selected = state.selection || "";
       const selectedNode = selected.startsWith("node:") ? String(selected.slice(5)) : null;
 
@@ -1566,8 +2411,11 @@
           else if (touches) classes.push("is-hot");
           else if (selectedNode) classes.push("is-dimmed");
           const width = 1 + 3.5 * Math.sqrt((link.carriers.size || 1) / maximum);
-          edgeLayer.append(svg("path", {d, class: "arch-flow-hit", "data-key": link.key, "stroke-width": Math.max(10, width + 6)}));
-          edgeLayer.append(svg("path", {d, class: classes.join(" "), "stroke-width": width.toFixed(2), "marker-end": touches || selected === link.key ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"}));
+          const ends = [link.from, link.to].map(blockEdgeEnd);
+          edgeLayer.append(relationHit(d, link.key, `${referenceEntity(ends[0]).label} -> ${referenceEntity(ends[1]).label}`, Math.max(10, width + 6)));
+          const line = svg("path", {d, class: classes.join(" "), "stroke-width": width.toFixed(2), "marker-end": touches || selected === link.key ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"});
+          edgeLayer.append(line);
+          state.flowHoverIndex.push({line, key: link.key, ends});
           state.tips.set(link.key, () => {
             const carriers = [...link.carriers].slice(0, 6).map((carrier) => node(carrier).label);
             return [link.kind === "internal" ? "Internal data" : link.kind === "incoming" ? "Block input" : "Block output", carriers.length ? carriers.join("; ") : "direct function relation"];
@@ -1688,7 +2536,16 @@
           const other = link.from === center ? link.to : link.from;
           const otherIndex = Number(other.slice(2));
           const hot = selected === `node:${otherIndex}`;
-          edgeLayer.append(svg("path", {d, class: `arch-flow${hot ? " is-hot" : ""}`, "stroke-width": 1.6, "marker-end": hot ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"}));
+          const isPatchEdge = Boolean(
+            node(index).meta?.patchNode || (!Number.isNaN(otherIndex) && node(otherIndex)?.meta?.patchNode)
+          );
+          const attributes = {
+            class: `arch-flow${isPatchEdge ? " is-patch-edge" : ""}${hot ? " is-hot" : ""}`,
+            "stroke-width": 1.6,
+            "marker-end": hot ? "url(#arch-arrow-hot)" : "url(#arch-arrow)",
+          };
+          if (Number.isNaN(otherIndex)) edgeLayer.append(svg("path", {d, ...attributes}));
+          else drawGraphRelation(edgeLayer, d, `node:${link.from.slice(2)}`, `node:${link.to.slice(2)}`, attributes);
         }
         for (const item of items) {
           const box = layout.boxes.get(item.key);
@@ -1740,40 +2597,50 @@
         nodes.add(step.from);
         nodes.add(step.to);
       });
-      const badged = (index) => index === chain.output || Boolean(chain.impact[String(index)]);
       const items = [...nodes].map((index) => ({
-        key: String(index), width: 240, height: nodeHeight(index, 240, 50, badged(index) ? 34 : 12),
+        key: String(index), width: 224, height: nodeHeight(index, 224, 52, index === chain.output ? 46 : 36),
       }));
       const links = chain.steps.map((step, position) => ({from: String(step.from), to: String(step.to), step, position}));
-      const layout = layered(items, links, {maxPerColumn: 9, columnGap: 124, rowGap: 22});
+      const layout = layered(items, links, {maxPerColumn: 7, columnGap: 104, rowGap: 20});
       const selected = state.selection || "";
-      const selectedNode = selected.startsWith("node:") ? Number(selected.slice(5)) : null;
+      const path = state.chainPath;
 
       function draw(group) {
         const edgeLayer = svg("g", {class: "arch-flows"});
         const labelLayer = svg("g", {class: "arch-edge-labels"});
         const boxLayer = svg("g", {class: "arch-boxes"});
         group.append(edgeLayer, labelLayer, boxLayer);
+        const occupied = [...layout.boxes.values()];
         for (const link of links) {
           const a = layout.boxes.get(link.from);
           const b = layout.boxes.get(link.to);
           const {d, mid} = bezier(a, b);
           const key = `step:${chainIndex}:${link.position}`;
-          const touches = selectedNode !== null && (link.step.from === selectedNode || link.step.to === selectedNode);
+          const onPath = path?.steps.has(link.position);
           const classes = ["arch-flow", `sign-${link.step.sign}`];
           if (link.step.support !== "graph") classes.push("is-spec");
           if (selected === key) classes.push("is-selected");
-          else if (touches) classes.push("is-hot");
-          else if (selectedNode !== null) classes.push("is-dimmed");
-          edgeLayer.append(svg("path", {d, class: "arch-flow-hit", "data-key": key, "stroke-width": 12}));
-          edgeLayer.append(svg("path", {d, class: classes.join(" "), "stroke-width": 2, "marker-end": `url(#arch-arrow-${link.step.sign})`}));
+          if (onPath) classes.push("is-chain-path");
+          else if (path) classes.push("is-dimmed");
+          edgeLayer.append(relationHit(d, key, `Step ${link.position + 1}: ${node(link.step.from).label} -> ${node(link.step.to).label}`));
+          const line = svg("path", {d, class: classes.join(" "), "stroke-width": 2, "marker-end": `url(#arch-arrow-${link.step.sign})`});
+          edgeLayer.append(line);
+          state.flowHoverIndex.push({line, key, ends:[`node:${link.step.from}`, `node:${link.step.to}`]});
           const text = `${link.step.effect} ${SIGN_GLYPHS[link.step.sign]}`;
-          const width = text.length * 6.4 + 12;
-          const label = svg("g", {class: `arch-edge-label sign-${link.step.sign}`, transform: `translate(${(mid[0] - width / 2).toFixed(1)},${(mid[1] - 9).toFixed(1)})`, "data-key": key});
-          label.append(svg("rect", {width: width.toFixed(1), height: 18, rx: 9}));
-          label.append(svg("text", {x: (width / 2).toFixed(1), y: 12.5, "text-anchor": "middle"}, text));
-          labelLayer.append(label);
-          state.tips.set(key, () => [`${node(link.step.from).label} -> ${node(link.step.to).label}`, `${link.step.effect}, sign ${link.step.sign}; ${link.step.note || "no note"}`]);
+          const width = Math.ceil(labelWidths["arch-edge-text"](text)) + 14;
+          const area = {x: mid[0] - width / 2, y: mid[1] - 9, w: width, h: 18};
+          const collision = occupied.some((box) => area.x < box.x + box.w + 3
+            && area.x + area.w + 3 > box.x && area.y < box.y + box.h + 3 && area.y + area.h + 3 > box.y);
+          if (!collision) {
+            occupied.push(area);
+            const label = svg("g", {class: `arch-edge-label sign-${link.step.sign}${path && !onPath ? " is-off-path" : ""}`,
+              transform: `translate(${area.x.toFixed(1)},${area.y.toFixed(1)})`, "data-key": key});
+            label.append(svg("rect", {width, height: area.h, rx: 4}));
+            label.append(svg("text", {class: "arch-edge-text", x: width / 2, y: 12.5, "text-anchor": "middle"}, text));
+            labelLayer.append(label);
+          }
+          state.tips.set(key, () => [`Step ${link.position + 1} · ${node(link.step.from).label} -> ${node(link.step.to).label}`,
+            [link.step.effect + " " + SIGN_GLYPHS[link.step.sign], chainSupport(link.step), link.step.note].filter(Boolean).join(" · ")]);
         }
         for (const item of items) {
           const index = Number(item.key);
@@ -1782,15 +2649,13 @@
           const isOutput = index === chain.output;
           drawBox(boxLayer, layout.boxes.get(item.key), {
             key,
-            kind: `node kind-${node(index).kind}${isOutput ? " is-output" : ""}`,
+            kind: `node kind-${node(index).kind}${isOutput ? " is-output" : ""}${path?.nodes.has(index) ? " is-chain-path" : ""}`,
             title: nodeTitle(index),
             subtitle: nodeSubtitle(index),
             selected: selected === key,
-            dimmed: selectedNode !== null && selectedNode !== index && !chain.steps.some((step) => (
-              (step.from === selectedNode && step.to === index) || (step.to === selectedNode && step.from === index)
-            )),
-            badge: isOutput ? {text: "OUT", sign: "output"} : impact ? {text: SIGN_GLYPHS[impact.sign], sign: impact.sign} : null,
-            label: `${nodeTitle(index)}${isOutput ? ", chain output" : impact ? `, ${impact.sign} effect on ${chain.quantity}` : ""}`,
+            dimmed: Boolean(path) && !path.nodes.has(index),
+            badge: isOutput ? {text: "OUT", sign: "output"} : {text: SIGN_GLYPHS[impact?.sign || "none"], sign: impact?.sign || "none"},
+            label: `${nodeTitle(index)}${isOutput ? ", chain output" : impact ? `, ${impact.sign} effect on ${chain.quantity}` : ", no established sign"}`,
             node: index,
           });
           state.tips.set(key, () => nodeTip(index, isOutput ? `Output: ${chain.quantity}` : impact ? `Increase ${SIGN_PHRASES[impact.sign]} ${chain.quantity}` : "Delivery after the output"));
@@ -1804,7 +2669,7 @@
         draw,
         title: chain.name,
         subtitle: `${chain.steps.length} steps to ${node(chain.output).label} (${chain.quantity}); ${graphSteps} graph-connected, ${specSteps} specification-bound, ${claimSteps} declared. `
-          + "A badge is the sign of the effect of an increase on the output.",
+          + "Node signs describe their effect on the chain output.",
         legend: [
           ["sign sign-positive", "An increase raises the output"],
           ["sign sign-negative", "An increase lowers the output"],
@@ -1813,7 +2678,6 @@
           ["line is-dashed", "Step without a visible graph relation"],
           ["swatch is-editable", "Table published in the editor definition of this ROM"],
         ],
-        table: (container) => renderStepTable(container, chainIndex),
       };
     }
 
@@ -1901,7 +2765,9 @@
           const a = layout.boxes.get(link.from);
           const b = layout.boxes.get(link.to);
           if (!a || !b) continue;
-          edgeLayer.append(svg("path", {d: bezier(a, b).d, class: "arch-flow", "stroke-width": 1.8, "marker-end": "url(#arch-arrow)"}));
+          const ends = [link.from, link.to].map((end) => end.startsWith("endpoint:") ? end : `node:${end}`);
+          drawGraphRelation(edgeLayer, bezier(a, b).d, ...ends,
+            {class: "arch-flow", "stroke-width": 1.8, "marker-end": "url(#arch-arrow)"});
         }
         for (const item of items) {
           const box = layout.boxes.get(item.key);
@@ -1965,6 +2831,7 @@
       state.boxes.set(key, {box, selected, dimmed});
       const index = options.node;
       const item = index === undefined ? null : node(index);
+      const provenance = state.model.patchOrigins[index];
       const marked = index !== undefined && editable(index);
       const classes = ["arch-box", ...String(kind).split(" ")];
       if (item && TENTATIVE_LEVELS.has(item.confidence)) classes.push(`level-${item.confidence}`);
@@ -1979,35 +2846,45 @@
         class: classes.join(" "),
         transform: `translate(${box.x.toFixed(1)},${box.y.toFixed(1)})`,
         "data-key": key,
+        "data-patch-provenance": provenance?.kind,
         tabindex: 0,
         role: "button",
-        "aria-label": label || [title, subtitle].filter(Boolean).join(", "),
+        "aria-label": [label || [title, subtitle].filter(Boolean).join(", "), provenance?.label].filter(Boolean).join(", "),
       });
-      const radius = String(kind).startsWith("endpoint") ? Math.min(box.h / 2, 16) : 7;
+      const radius = String(kind).startsWith("endpoint") ? 8 : 5;
       group.append(svg("rect", {class: "arch-box-frame", width: box.w, height: box.h, rx: radius}));
-      group.append(svg("rect", {class: "arch-box-bar", width: 4, height: box.h - 8, x: 4, y: 4, rx: 2}));
-      const reserve = badge ? 34 : 12;
-      const chars = titleChars(box.w, reserve);
-      const lines = item || options.wrap ? wrapTitle(title, chars) : [truncate(title, chars)];
-      const offset = (lines.length - 1) * TITLE_LINE;
-      const titleText = svg("text", {class: "arch-box-title", x: 14, y: 19});
+      group.append(svg("rect", {class: "arch-box-bar", width: 4, height: 14, x: 5, y: 9, rx: 2}));
+      const reserve = badge ? (badge.text === "OUT" ? 46 : 36) : BOX_TEXT_RIGHT;
+      const titleWidth = box.w - BOX_TEXT_LEFT - reserve;
+      const measureTitle = labelWidths["arch-box-title"];
+      const lines = item || options.wrap ? wrapSvgLabel(title, titleWidth, measureTitle)
+        : [fitSvgLabel(title, titleWidth, measureTitle)];
+      const offset = (lines.length - 1) * lineHeight;
+      const titleText = svg("text", {class: "arch-box-title", x: BOX_TEXT_LEFT, y: 19});
       lines.forEach((line, position) => {
-        titleText.append(svg("tspan", {x: 14, y: 19 + position * TITLE_LINE}, line));
+        titleText.append(svg("tspan", {x: BOX_TEXT_LEFT, y: 19 + position * lineHeight}, line));
       });
       group.append(titleText);
       const tag = item ? (marked ? "editor" : KIND_SHORT[item.kind]) : "";
-      if (tag) {
-        group.append(svg("text", {class: "arch-box-tag", x: box.w - 8, y: 35 + offset, "text-anchor": "end"}, tag));
+      const patchTag = provenance ? (tag ? " · " : "") + provenance.tag : "";
+      const fullTag = tag + patchTag;
+      const tagWidth = fullTag ? Math.ceil(labelWidths["arch-box-tag"](fullTag)) + 10 : 0;
+      const subtitleY = 35 + offset;
+      if (fullTag) {
+        const text = svg("text", {class: "arch-box-tag", x: box.w - BOX_TEXT_RIGHT, y: subtitleY, "text-anchor": "end"}, tag);
+        if (patchTag) text.append(svg("tspan", {class: "arch-patch-tag"}, patchTag));
+        group.append(text);
       }
       if (subtitle) {
-        const room = box.w - 22 - (tag ? tag.length * 6 + 8 : 0);
-        group.append(svg("text", {class: "arch-box-sub", x: 14, y: 35 + offset}, truncate(subtitle, Math.floor(room / 6.3))));
+        const room = box.w - BOX_TEXT_LEFT - BOX_TEXT_RIGHT - tagWidth;
+        group.append(svg("text", {class: "arch-box-sub", x: BOX_TEXT_LEFT, y: subtitleY},
+          fitSvgLabel(subtitle, room, labelWidths["arch-box-sub"])));
       }
       if (badge) {
-        const width = Math.max(22, badge.text.length * 7 + 10);
+        const width = reserve - 10;
         const badgeGroup = svg("g", {class: `arch-badge sign-${badge.sign}`, transform: `translate(${box.w - width - 6},6)`});
-        badgeGroup.append(svg("rect", {width, height: 18, rx: 9}));
-        badgeGroup.append(svg("text", {x: width / 2, y: 13, "text-anchor": "middle"}, badge.text));
+        badgeGroup.append(svg("rect", {width, height: 18, rx: 4}));
+        badgeGroup.append(svg("text", {class: "arch-badge-label", x: width / 2, y: 13.5, "text-anchor": "middle"}, badge.text));
         group.append(badgeGroup);
       }
       if (meter) {
@@ -2019,9 +2896,12 @@
       }
       chips.forEach((chip, position) => {
         const y = 44 + offset + position * 15;
-        const chipGroup = svg("g", {class: `arch-chip kind-${chip.kind}`, "data-key": chip.key, transform: `translate(14,${y})`});
+        const chipOrigin = chip.key.startsWith("node:") ? state.model.patchOrigins[Number(chip.key.slice(5))] : null;
+        const chipGroup = svg("g", {class: `arch-chip kind-${chip.kind}`, "data-key": chip.key,
+          "data-patch-provenance": chipOrigin?.kind, transform: `translate(14,${y})`});
         chipGroup.append(svg("rect", {class: "arch-chip-dot", width: 7, height: 7, y: 2, rx: 1.5}));
-        chipGroup.append(svg("text", {x: 12, y: 9.5}, truncate(chip.text, Math.floor((box.w - 38) / 6.1))));
+        chipGroup.append(svg("text", {class: "arch-chip-label", x: 12, y: 9.5},
+          fitSvgLabel(chip.text, box.w - BOX_TEXT_LEFT - 12 - BOX_TEXT_RIGHT, labelWidths["arch-chip-label"])));
         group.append(chipGroup);
       });
       parent.append(group);
@@ -2054,13 +2934,26 @@
 
     function renderLegend(entries) {
       elements.legend.replaceChildren();
-      const levels = state.levels && state.route.type !== "system"
+      const levels = state.levels
         ? [...LEVEL_TINTS].map((level) => [`swatch tint-${level}`, `${level} level`]).concat([["swatch tint-none", "no level"]])
         : [];
-      for (const [className, text] of [...(entries || []), ...levels]) {
+      const patch = [];
+      if (elements.canvas.querySelector('[data-patch-provenance="hook"]')) {
+        patch.push(["patch-hook", "Patch hook point"]);
+      }
+      if (elements.canvas.querySelector('[data-patch-provenance="injected"]')) {
+        patch.push(["patch-injected", "Injected patch object (code, data, bank copy, param, DID)"]);
+      }
+      if (elements.canvas.querySelector('[data-patch-provenance="reference"]')) {
+        patch.push(["patch-reference", "Stock node referenced by patch source"]);
+      }
+      for (const [className, text] of [...(entries || []), ...levels, ...patch]) {
         const mark = html("span", {className: `arch-legend-mark ${className}`, "aria-hidden": "true"});
         const sign = className.match(/^sign sign-(\w+)$/);
         if (sign) mark.textContent = SIGN_GLYPHS[sign[1]] || "";
+        if (className === "patch-hook") mark.textContent = "HOOK";
+        if (className === "patch-injected") mark.textContent = "INJ";
+        if (className === "patch-reference") mark.textContent = "REF";
         elements.legend.append(html("span", {className: "arch-legend-item"}, mark, text));
       }
     }
@@ -2075,37 +2968,83 @@
           container.append(html("p", {className: "arch-inventory-message", text: emptyBlockMessage()}));
           return;
         }
-        const filter = html("input", {type: "search", autocomplete: "off", spellcheck: "false"});
+        const filter = html("input", {type:"search", autocomplete:"off", spellcheck:"false", placeholder:"Filter block members", "aria-label":"Filter block members"});
+        const total = html("output", {className:"inventory-count", "aria-live":"polite"});
         const body = html("tbody");
-        const missing = html("p", {className: "arch-inventory-message", role: "status", hidden: true, text: "No items match the filter."});
-        const table = html("table", {"aria-label": `${block.name} members`}, html("thead", {}, html("tr", {},
-          ["Name", "Kind", "Address", "Shape", "Unit", "Confidence"].map((text) => html("th", {scope: "col", text})))), body);
+        const missing = html("p", {className:"arch-inventory-message", role:"status", hidden:true, text:"No members match the filter."});
+        const head = html("tr");
+        const scroll = html("div", {className:"arch-inventory-table", tabindex:"0", "aria-label":"Block inventory table"},
+          html("table", {"aria-label":block.name + " members"}, html("thead", {}, head), body));
         const rows = members.map((index) => {
           const item = node(index);
-          const key = `node:${index}`;
-          const button = html("button", {
-            type: "button", className: "arch-inventory-name", text: nodeTitle(index),
-            onclick: () => select(key),
+          return {
+            key: "node:" + index,
+            kind: item.kind,
+            values: [nodeTitle(index), KIND_LABELS[item.kind], addressInfo(index).reference, shapeDimension(item.meta?.shape), item.units, item.confidence]
+              .map((value) => String(value || "")),
+          };
+        });
+        let sortColumn = 0;
+        let direction = 1;
+        let page = 0;
+        const pageSize = 40;
+        const pageStatus = html("span", {className:"mono inventory-count"});
+        const previous = html("button", {type:"button", text:"Previous", onclick: () => changePage(page - 1)});
+        const next = html("button", {type:"button", text:"Next", onclick: () => changePage(page + 1)});
+        const pager = html("div", {className:"od-row inventory-pager"}, pageStatus, previous, next);
+        const columns = ["Name", "Kind", "Address", "Shape", "Unit", "Evidence"];
+        const headings = columns.map((label, index) => html("th", {scope:"col"}, html("button", {type:"button", text:label, onclick: () => {
+          direction = sortColumn === index ? -direction : 1;
+          sortColumn = index;
+          changePage(0);
+        }})));
+        head.append(...headings);
+
+        function changePage(position) {
+          page = position;
+          scroll.scrollTop = 0;
+          renderRows();
+        }
+
+        function renderRows() {
+          const query = filter.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+          const filtered = rows.filter(({values}) => {
+            const text = values.join(" ").toLowerCase();
+            return query.every((term) => text.includes(term));
+          }).sort((left, right) => direction * left.values[sortColumn].localeCompare(right.values[sortColumn], "en", {numeric:true}));
+          const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+          page = Math.min(page, pages - 1);
+          scroll.hidden = !filtered.length;
+          missing.hidden = Boolean(filtered.length);
+          pager.hidden = pages === 1;
+          previous.disabled = page === 0;
+          next.disabled = page >= pages - 1;
+          const count = rows.length + (rows.length === 1 ? " member" : " members");
+          total.textContent = query.length ? filtered.length + " / " + count : count;
+          pageStatus.textContent = (page + 1) + " / " + pages;
+          headings.forEach((heading, position) => {
+            if (position === sortColumn) heading.setAttribute("aria-sort", direction > 0 ? "ascending" : "descending");
+            else heading.removeAttribute("aria-sort");
           });
-          state.inventory.buttons.push({key, button});
-          const values = [KIND_SHORT[item.kind], addressInfo(index).reference, shapeDimension(item.meta?.shape),
-            item.units, item.confidence];
-          const row = html("tr", {}, html("th", {scope: "row"}, button),
-            values.map((value) => html("td", {text: value || "-"})));
-          body.append(row);
-          return {row, text: [nodeTitle(index), ...values].join(" ").toLowerCase()};
-        });
-        filter.addEventListener("input", () => {
-          const terms = filter.value.toLowerCase().trim().split(/\s+/);
-          let any = false;
-          for (const {row, text} of rows) {
-            row.hidden = !terms.every((term) => text.includes(term));
-            any ||= !row.hidden;
-          }
-          missing.hidden = any;
-        });
-        container.append(html("label", {className: "field"}, html("span", {text: "Filter block members"}), filter),
-          html("div", {className: "arch-inventory-table"}, table), missing);
+          state.inventory.buttons = [];
+          body.replaceChildren(...filtered.slice(page * pageSize, (page + 1) * pageSize).map(({key, kind, values}) => {
+            const button = html("button", {
+              type:"button", className:"arch-inventory-name", text:values[0], onclick: () => select(key),
+              "aria-pressed": String(state.selection === key),
+            });
+            state.inventory.buttons.push({key, button});
+            return html("tr", {},
+              html("th", {scope:"row"}, button),
+              ...values.slice(1).map((value, index) => html("td", {
+                className: index === 0 ? "inventory-kind" : "mono",
+                style: index === 0 && kind === "map" ? "--tone:var(--maps)" : index === 0 && kind === "axis" ? "--tone:var(--axes)" : null,
+                text:value || "–",
+              })));
+          }));
+        }
+        filter.addEventListener("input", () => changePage(0));
+        container.append(html("div", {className:"inventory-tools"}, html("div", {className:"command-field"}, atlasIcon("search"), filter), total), scroll, missing, pager);
+        renderRows();
       }
       for (const {key, button} of state.inventory.buttons) {
         button.setAttribute("aria-pressed", String(state.selection === key));
@@ -2115,15 +3054,26 @@
     function render() {
       if (!state.active || !state.model) return;
       const canvas = elements.canvas;
+      labelWidths = svgLabelMetrics(["arch-box-title", "arch-box-sub", "arch-box-tag", "arch-chip-label",
+        "arch-badge-label", "arch-edge-text", "arch-column-label", "arch-column-sub", "arch-row-label", "arch-empty"]);
+      lineHeight = parseFloat(getComputedStyle(canvas).getPropertyValue("--graph-line-height")) || 14;
       const current = scene();
       const diagram = Boolean(current.draw);
+      canvas.closest(".arch-panel").dataset.scene = diagram ? state.route.type : "inventory";
       canvas.parentElement.hidden = !diagram;
       elements.inventory.hidden = diagram;
       elements.legend.hidden = !diagram;
-      elements.levelsOption.hidden = !diagram || state.route.type === "system";
+      elements.levelsOption.hidden = !diagram;
       for (const control of [elements.zoomIn, elements.zoomOut, elements.fit]) control.disabled = !diagram;
       elements.title.textContent = current.title;
-      elements.subtitle.textContent = current.subtitle;
+      elements.subtitle.textContent = !diagram && current.inventory.length
+        ? "Bound maps and axes for this layout. Select a row to inspect its evidence."
+        : current.subtitle;
+      const mode = $("arch-mode-chip");
+      mode.textContent = !diagram ? "Map-only" : state.route.type === "trace" || state.route.type === "node" ? "Unsigned relations"
+        : state.route.type === "system" ? (state.coverage ? "Coverage on · " : "") + state.model.raw.layout
+        : state.route.type === "chain" ? "Signed effects" : state.model.raw.layout;
+      $("arch-step-drawer").hidden = !current.table;
       elements.table.replaceChildren();
       elements.table.hidden = !current.table;
       if (current.table) current.table(elements.table);
@@ -2137,22 +3087,44 @@
         return;
       }
       state.inventory = null;
+      const panel = canvas.closest(".arch-panel");
+      const toolbar = panel.querySelector(".arch-toolbar");
+      const heading = panel.querySelector(".arch-heading");
+      panel.style.setProperty("--arch-toolbar-size", toolbar.offsetHeight + "px");
       const width = Math.max(1, Math.round(canvas.clientWidth));
       const height = Math.max(1, Math.round(canvas.clientHeight));
+      const top = Math.min(height - 1, Math.max(0, Math.ceil(heading.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top)));
+      state.diagramTop = top;
       canvas.setAttribute("viewBox", `0 0 ${width} ${height}`);
       state.tips.clear();
+      state.flowHoverIndex = [];
+      state.hoverKey = null;
       state.boxes = new Map();
       const description = svg("desc", {id: "arch-canvas-desc"}, current.subtitle);
       const viewport = svg("g", {class: "arch-viewport"});
-      canvas.replaceChildren(description, defs(), viewport);
+      const definitions = defs();
+      const clip = svg("clipPath", {id:"arch-diagram-clip"});
+      clip.append(svg("rect", {x:0, y:top, width, height:Math.max(1, height - top)}));
+      definitions.append(clip);
+      const drawable = svg("g", {"clip-path":"url(#arch-diagram-clip)"});
+      drawable.append(viewport);
+      const graphFocus = canvas.contains(document.activeElement)
+        ? document.activeElement.dataset.key : null;
+      canvas.replaceChildren(description, definitions, drawable);
       current.draw(viewport);
       if (current.empty) {
-        viewport.append(svg("text", {x: 0, y: 24, class: "arch-empty"}, current.empty));
+        const lines = wrapSvgLabel(current.empty, Math.max(80, width - 56), labelWidths["arch-empty"]);
+        lines.forEach((line, i) => viewport.append(svg("text", {x:0, y:24 + i * lineHeight, class:"arch-empty"}, line)));
       }
       state.viewport = viewport;
       state.bounds = viewport.getBBox();
       renderLegend(current.legend);
-      if (state.fitPending) {
+      if (state.restoredTransform) {
+        state.transform = state.restoredTransform;
+        state.restoredTransform = null;
+        state.fitPending = false;
+        applyTransform();
+      } else if (state.fitPending) {
         state.fitPending = false;
         fit(true);
       } else {
@@ -2160,6 +3132,7 @@
       }
       renderMinimap();
       elements.zoomSelection.disabled = !selectionBox();
+      if (graphFocus) canvas.querySelector(`[data-key="${CSS.escape(graphFocus)}"][tabindex]`)?.focus({preventScroll: true});
     }
 
     function scheduleRender() {
@@ -2178,26 +3151,32 @@
       const {x, y, k} = state.transform;
       state.viewport.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(4)})`);
       updateMinimap();
+      $("arch-zoom-readout").textContent = Math.round(k * 100) + "%";
+      bridge.updateHash();
     }
 
-    // The box of the selection: a drawn box, or both ends of a system flow.
     function selectionBox() {
       const key = state.selection;
       if (!key) return null;
       if (state.boxes.has(key)) return state.boxes.get(key).box;
-      if (!key.startsWith("flow:")) return null;
-      const [from, to] = key.slice(5).split(">");
-      const a = state.boxes.get(`block:${from}`)?.box;
-      const b = state.boxes.get(`block:${to}`)?.box;
-      if (!a || !b) return null;
-      const x = Math.min(a.x, b.x);
-      const y = Math.min(a.y, b.y);
-      return {x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y};
+      if (key.startsWith("flow:")) {
+        const [from, to] = key.slice(5).split(">");
+        const a = state.boxes.get("block:" + from)?.box;
+        const b = state.boxes.get("block:" + to)?.box;
+        return a && b ? enclosingBox(a, b) : null;
+      }
+      const context = chainContext();
+      if (!context || !key.startsWith("step:")) return null;
+      const anchor = chainAnchor(context.chain, context.index, key);
+      if (!anchor) return null;
+      const a = state.boxes.get("node:" + anchor.from)?.box;
+      const b = state.boxes.get("node:" + anchor.to)?.box;
+      return enclosingBox(a, b);
     }
 
     function centerOn(box, k) {
       const rect = elements.canvas.getBoundingClientRect();
-      state.transform = {k, x: rect.width / 2 - (box.x + box.w / 2) * k, y: rect.height / 2 - (box.y + box.h / 2) * k};
+      state.transform = {k, x: rect.width / 2 - (box.x + box.w / 2) * k, y: (rect.height + state.diagramTop) / 2 - (box.y + box.h / 2) * k};
       applyTransform();
     }
 
@@ -2205,7 +3184,7 @@
     function zoomTo(box) {
       const rect = elements.canvas.getBoundingClientRect();
       const margin = rect.width < 560 ? 12 : 28;
-      centerOn(box, clamp(Math.min(1, (rect.width - 2 * margin) / box.w, (rect.height - 2 * margin) / box.h), 0.12, 3.2));
+      centerOn(box, clamp(Math.min(1, (rect.width - 2 * margin) / box.w, (rect.height - state.diagramTop - 2 * margin) / box.h), 0.12, 3.2));
     }
 
     // Minimap: the boxes of the scene and the visible rectangle. It hides
@@ -2239,12 +3218,13 @@
       const bounds = state.bounds;
       const left = x + bounds.x * k;
       const top = y + bounds.y * k;
-      elements.minimap.hidden = !state.boxes.size || (left >= -1 && top >= -1
+      const visibleTop = state.diagramTop || 0;
+      elements.minimap.hidden = !state.boxes.size || (left >= -1 && top >= visibleTop - 1
         && left + bounds.width * k <= rect.width + 1 && top + bounds.height * k <= rect.height + 1);
       minimap.view.setAttribute("x", (-left / k * minimap.scale).toFixed(1));
-      minimap.view.setAttribute("y", (-top / k * minimap.scale).toFixed(1));
+      minimap.view.setAttribute("y", ((visibleTop - top) / k * minimap.scale).toFixed(1));
       minimap.view.setAttribute("width", (rect.width / k * minimap.scale).toFixed(1));
-      minimap.view.setAttribute("height", (rect.height / k * minimap.scale).toFixed(1));
+      minimap.view.setAttribute("height", ((rect.height - visibleTop) / k * minimap.scale).toFixed(1));
     }
 
     function minimapMove(event) {
@@ -2261,25 +3241,26 @@
       const height = Math.max(1, rect.height);
       const margin = width < 560 ? 12 : 28;
       const bounds = state.bounds;
+      const top = state.diagramTop + (width < 560 ? 12 : 20);
       const fitScale = Math.min(
         (width - 2 * margin) / Math.max(1, bounds.width),
-        (height - 2 * margin) / Math.max(1, bounds.height),
+        Math.max(100, height - top - 54) / Math.max(1, bounds.height),
       );
       const route = state.route;
       const detail = route.type !== "system";
       const anchor = state.boxes.get(`node:${route.node}`)?.box;
       // Keep moderately sized diagrams in view. Start much larger diagrams
       // at a readable scale, with a node visible on the input side.
-      const readable = initial && detail && fitScale < (anchor ? READABLE_SCALE : MIN_DETAIL_FIT);
+      const readable = initial && detail && fitScale < (anchor || route.type === "chain" ? READABLE_SCALE : MIN_DETAIL_FIT);
       const k = readable ? READABLE_SCALE : clamp(fitScale, 0.12, detail ? MAX_DETAIL_FIT : 1.15);
       state.transform = {
         k,
         x: Math.max(margin, (width - bounds.width * k) / 2) - bounds.x * k,
-        y: (detail ? Math.max(margin, (height - bounds.height * k) / 2) : margin) - bounds.y * k,
+        y: (detail ? Math.max(top, top + (height - top - 56 - bounds.height * k) / 2) : top) - bounds.y * k,
       };
       if (readable) {
         const {x, y} = state.transform;
-        const visible = (box) => x + box.x * k >= 0 && y + box.y * k >= 0
+        const visible = (box) => x + box.x * k >= 0 && y + box.y * k >= state.diagramTop
           && x + (box.x + box.w) * k <= width && y + (box.y + box.h) * k <= height;
         if (anchor && !visible(anchor)) {
           centerOn(anchor, k);
@@ -2322,15 +3303,7 @@
       }
       const [title, detail] = make();
       elements.tooltip.replaceChildren(html("strong", {text: title}), html("span", {text: detail || ""}));
-      elements.tooltip.hidden = false;
-      const margin = 12;
-      const rect = elements.tooltip.getBoundingClientRect();
-      let left = event.clientX + 14;
-      let top = event.clientY + 14;
-      if (left + rect.width > window.innerWidth - margin) left = event.clientX - rect.width - 14;
-      if (top + rect.height > window.innerHeight - margin) top = event.clientY - rect.height - 14;
-      elements.tooltip.style.left = `${Math.max(margin, left)}px`;
-      elements.tooltip.style.top = `${Math.max(margin, top)}px`;
+      placeAtlasTooltip(elements.tooltip, event);
     }
 
     function hideTip() {
@@ -2343,6 +3316,11 @@
       if (!key) return;
       const [type, ...rest] = key.split(":");
       const value = rest.join(":");
+      if (state.route.type === "chain" && (type === "node" || type === "step")) {
+        if (open) showChainItem(key);
+        else select(key);
+        return;
+      }
       if (type === "block") {
         if (open || state.selection === key) {
           navigate({type: "block", id: value}, key);
@@ -2357,7 +3335,7 @@
         else select(key);
         return;
       }
-      if (type === "endpoint" || type === "flow" || type === "step" || type === "edge" || type === "ext" || type === "chain") {
+      if (type === "endpoint" || type === "flow" || type === "step" || type === "edge" || type === "relation" || type === "ext" || type === "chain") {
         select(key);
       }
     }
@@ -2413,7 +3391,10 @@
         return;
       }
       const key = eventKey(event);
-      if (key) showTip(key, event);
+      const fullName = event.target.closest("[data-full-label]")?.dataset.fullLabel;
+      highlightPath(key);
+      if (fullName) showAtlasLabel(fullName, event);
+      else if (key) showTip(key, event);
       else hideTip();
     });
 
@@ -2435,7 +3416,26 @@
 
     elements.canvas.addEventListener("pointerup", endPointer);
     elements.canvas.addEventListener("pointercancel", endPointer);
-    elements.canvas.addEventListener("pointerleave", hideTip);
+    function highlightPath(key) {
+      if (key === state.hoverKey) return;
+      state.hoverKey = key;
+      const touched = new Set(key ? [key] : []);
+      for (const {line, key: edge, ends} of state.flowHoverIndex) {
+        const active = Boolean(key) && (edge === key || ends.includes(key));
+        if (active) ends.forEach((end) => touched.add(end));
+        line.classList.toggle("is-hover-related", active);
+        line.classList.toggle("is-hover-muted", Boolean(key) && !active && !line.classList.contains("is-chain-path"));
+      }
+      for (const box of elements.canvas.querySelectorAll(".arch-box[data-key]")) {
+        box.classList.toggle("is-hover-related", Boolean(key) && touched.has(box.dataset.key));
+      }
+    }
+    elements.canvas.addEventListener("pointerleave", () => {
+      highlightPath(null);
+      hideTip();
+    });
+    elements.canvas.addEventListener("focusin", (event) => highlightPath(eventKey(event)));
+    elements.canvas.addEventListener("focusout", () => highlightPath(null));
     elements.canvas.addEventListener("dblclick", (event) => {
       const key = eventKey(event);
       if (key) activateKey(key, true);
@@ -2513,6 +3513,7 @@
     elements.support.addEventListener("change", () => {
       state.support = elements.support.checked;
       scheduleRender();
+      bridge.updateHash();
     });
     elements.coverage.addEventListener("change", () => {
       state.coverage = elements.coverage.checked;
@@ -2528,6 +3529,7 @@
       state.flowLimit = Number(elements.flowLimit.value) || DEFAULT_FLOW_LIMIT;
       elements.flowLimitValue.textContent = String(state.flowLimit);
       scheduleRender();
+      bridge.updateHash();
     });
 
     // Search.
@@ -2579,7 +3581,15 @@
         // An editor name that matched in place of the label leads the detail line.
         const matched = names.slice(1).find((name) => name && name !== item.label && name.toLowerCase().includes(query));
         const detail = matched ? `${matched} | ${nodeSubtitle(index)}` : nodeSubtitle(index);
-        results.push({score, kind: KIND_LABELS[item.kind], label: item.label, detail, key: `node:${index}`, route: {type: "node", node: index}});
+        results.push({
+          score,
+          kind: KIND_LABELS[item.kind],
+          label: item.label,
+          detail,
+          key: `node:${index}`,
+          route: {type: "node", node: index},
+          isPatch: Boolean(item.meta?.patchNode),
+        });
       });
       results.sort((left, right) => left.score - right.score || left.label.localeCompare(right.label));
       const seen = new Set();
@@ -2587,13 +3597,22 @@
         if (seen.has(result.key)) return false;
         seen.add(result.key);
         return true;
-      }).slice(0, 14);
+      }).slice(0, 14).sort((left, right) => {
+        const rank = (result) => {
+          if (result.kind === "Block") return 0;
+          if (result.kind === "Chain") return 1;
+          if (result.isPatch) return 2;
+          return 3;
+        };
+        return rank(left) - rank(right);
+      });
     }
 
     function hideResults() {
       elements.results.hidden = true;
       elements.results.replaceChildren();
       elements.search.setAttribute("aria-expanded", "false");
+      elements.search.removeAttribute("aria-activedescendant");
       state.results = [];
       state.resultIndex = -1;
     }
@@ -2607,23 +3626,34 @@
 
     function renderResults() {
       elements.results.replaceChildren();
+      let previousGroup;
       state.results.forEach((result, position) => {
+        const group = result.kind === "Block" ? "Blocks" : result.kind === "Chain" ? "Calculation chains" : result.isPatch ? "Patches" : "Symbols & endpoints";
+        if (group !== previousGroup) elements.results.append(html("div", {className:"result-group-label", role:"presentation", text: group}));
+        previousGroup = group;
+        const provenance = result.route.type === "node" ? state.model.patchOrigins[result.route.node] : null;
         const option = html("button", {
           type: "button",
           role: "option",
+          "data-full-label": [result.label, result.detail, provenance?.label].filter(Boolean).join(" · "),
+          tabindex: "-1",
           id: `arch-result-${position}`,
           className: `arch-result${position === state.resultIndex ? " is-active" : ""}`,
           "aria-selected": position === state.resultIndex ? "true" : "false",
           onmousedown: (event) => event.preventDefault(),
           onclick: () => chooseResult(result),
         },
-        html("span", {className: "arch-result-kind", text: result.kind}),
+        html("span", {className: "arch-result-kind"}, result.kind,
+          provenance ? html("span", {className: "patch-result-label", text: provenance.tag}) : null),
         html("span", {className: "arch-result-label", text: result.label}),
         html("span", {className: "arch-result-detail", text: result.detail}));
         elements.results.append(option);
       });
-      elements.results.hidden = !state.results.length;
-      elements.search.setAttribute("aria-expanded", state.results.length ? "true" : "false");
+      const hasQuery = Boolean(elements.search.value.trim());
+      if (hasQuery && !state.results.length) elements.results.append(html("div", {className:"result-empty", role:"status",
+        text:"No matching blocks, chains, symbols, or addresses."}));
+      elements.results.hidden = !hasQuery;
+      elements.search.setAttribute("aria-expanded", String(hasQuery));
       if (state.resultIndex >= 0) elements.search.setAttribute("aria-activedescendant", `arch-result-${state.resultIndex}`);
       else elements.search.removeAttribute("aria-activedescendant");
     }
@@ -2662,7 +3692,8 @@
       if (!items.length) return null;
       const summary = html("summary", {text: title});
       const element = html("details", {className: "arch-detail-section is-collapsible"}, summary, ...items);
-      element.open = state.openSections.has(title.replace(/ \(\d+\)$/, ""));
+      const key = title.replace(/ \(\d+\)$/, "");
+      element.open = key === "Coverage by layout" || key === "Meaning bindings" || state.openSections.has(key);
       element.addEventListener("toggle", () => rememberSection(title.replace(/ \(\d+\)$/, ""), element.open));
       return element;
     }
@@ -2818,12 +3849,51 @@
           html("strong", {text: `Analog: ${analog.to}`}), ` ${analog.note || ""}`))) : null);
     }
 
+    function chainNodeButton(index) {
+      return html("button", {
+        type: "button",
+        className: `arch-node-link kind-${node(index).kind}`,
+        title: addressInfo(index).text,
+        onclick: () => showChainItem("node:" + index, true),
+      }, html("span", {className: "arch-node-dot", "aria-hidden": "true"}), nodeTitle(index));
+    }
+
+    function chainNeighbors(index) {
+      const context = chainContext();
+      if (!context || !chainAnchor(context.chain, context.index, "node:" + index)) return [];
+      const incoming = [];
+      const outgoing = [];
+      context.chain.steps.forEach((step, position) => {
+        if (step.to !== index && step.from !== index) return;
+        const button = (peer) => html("button", {
+          type: "button", className: "chain-adjacent-step",
+          onclick: () => showChainItem(`step:${context.index}:${position}`, true),
+        }, html("span", {className: `arch-sign-pill sign-${step.sign}`, text: SIGN_GLYPHS[step.sign], title: step.sign}),
+        html("span", {className: "chain-step-copy"},
+          html("strong", {text: nodeTitle(peer)}),
+          html("small", {text: `Step ${position + 1} · ${step.effect} · ${chainSupport(step)}${step.research ? " · Unresolved" : ""}`})));
+        if (step.to === index) incoming.push(button(step.from));
+        if (step.from === index) outgoing.push(button(step.to));
+      });
+      return [
+        actions(action("Chain overview", () => showChainItem("chain:" + context.chain.id, true))),
+        incoming.length ? section(`Incoming steps (${incoming.length})`, html("div", {className: "chain-step-adjacency"}, incoming)) : null,
+        outgoing.length ? section(`Outgoing steps (${outgoing.length})`, html("div", {className: "chain-step-adjacency"}, outgoing)) : null,
+      ];
+    }
+
     function nodeDetails(index) {
       const item = node(index);
+      const provenance = state.model.patchOrigins[index];
       const info = addressInfo(index);
       const meta = item.meta || {};
-      const inputs = neighborhood(state.model.inFlow[index], Infinity).shown.map(([other]) => other);
-      const outputs = neighborhood(state.model.outFlow[index], Infinity).shown.map(([other]) => other);
+      const patchNode = meta.patchNode || null;
+      const inEntries = neighborhood(state.model.inFlow[index], Infinity).shown;
+      const outEntries = neighborhood(state.model.outFlow[index], Infinity).shown;
+      const inputs = inEntries.map(([other]) => other);
+      const outputs = outEntries.map(([other]) => other);
+      const inRoleMap = new Map(inEntries.map(([other, roles]) => [other, [...roles].join(", ")]));
+      const outRoleMap = new Map(outEntries.map(([other, roles]) => [other, [...roles].join(", ")]));
       const calls = neighborhood(state.model.outOther[index].filter((entry) => entry.kind === "call"), Infinity).shown.map(([other]) => other);
       const callers = neighborhood(state.model.inOther[index].filter((entry) => entry.kind === "call"), Infinity).shown.map(([other]) => other);
       const endpoints = state.model.endpointsByNode.get(index) || [];
@@ -2834,16 +3904,86 @@
       if (item.note && meta.noteLayout && meta.noteLayout !== meta.binding?.layout) {
         addressRows.push(["Notes layout", meta.noteLayout]);
       }
+
+      if (patchNode) {
+        const pmeta = patchNode.meta || {};
+        const sizeBytes = Math.max(0, patchNode.end - patchNode.start);
+        const patchMetaRows = [
+          ["Stable ID", patchNode.id],
+          ["Type", KIND_LABELS[patchNode.kind] || patchNode.kind],
+          ["Patch", `${patchNode.patchLabel} (${patchNode.patch})`],
+          ["Applicable ROMs", (patchNode.roms || []).join(", ")],
+          ["Profiles", (patchNode.profiles || []).join(", ")],
+          ["Space", patchNode.space === "ram" ? "RAM" : "Flash"],
+          ["Range", info.text],
+          ["Size", sizeBytes ? `${sizeBytes.toLocaleString()} B` : ""],
+          ["Entry", pmeta.entry || ""],
+          ["Assembly", pmeta.assembly || ""],
+          ["Stock target", pmeta.stock || ""],
+          ["Replacement", pmeta.replacement || ""],
+          ["Dimensions", pmeta.dimensions || ""],
+          ["Storage", pmeta.storage || ""],
+          ["Canonical base", pmeta.canonicalAddress || ""],
+          ["DID", pmeta.did || ""],
+          ["DID target", pmeta.target || ""],
+          ["Category", pmeta.category || ""],
+          ["Published editor", (pmeta.published || []).map((entry) => entry.name).join("; ")],
+        ];
+        return [
+          heading(`${KIND_LABELS[item.kind]} / ${patchNode.patchLabel}`, item.label),
+          html("p", {className: "detail-range", text: `${info.text} (${patchNode.space === "ram" ? "RAM" : "Flash"})`}),
+          html(
+            "div",
+            {className: "detail-badges"},
+            provenance ? html("span", {
+              className: `badge patch-${provenance.kind}`,
+              text: provenance.label,
+              title: provenance.sources.join(", "),
+            }) : null,
+            html("span", {className: "badge", text: patchNode.patchStatus}),
+            html("span", {className: "badge", text: patchNode.patchLabel})
+          ),
+          item.text ? html("p", {className: "detail-copy", text: item.text}) : null,
+          actions(
+            state.route.type === "node" && state.route.node === index ? null : action("Open neighborhood", () => navigate({type: "node", node: index}, `node:${index}`), true),
+            info.jump !== null
+              ? action("Show in address map", () => bridge.showAddress(info.jump, null, {
+                  addressObjectId: info.addressObjectId,
+                  addressObjectIds: info.addressObjectIds,
+                }), state.route.type === "node" && state.route.node === index)
+              : null
+          ),
+          info.jump === null
+            ? html("p", {className: "detail-copy secondary", text: "RAM allocation (outside Flash address map)."})
+            : null,
+          metaList(patchMetaRows),
+          outputs.length ? section(`Outgoing links (${outputs.length})`, linkList(outputs, LIST_LIMIT, (other) => {
+            const role = outRoleMap.get(other);
+            return role ? ` [${role}]` : "";
+          })) : null,
+          inputs.length ? section(`Incoming links (${inputs.length})`, linkList(inputs, LIST_LIMIT, (other) => {
+            const role = inRoleMap.get(other);
+            return role ? ` [${role}]` : "";
+          })) : null,
+          collapsible("Relation origins", metaList([...state.model.relationOrigins[index]])),
+          item.source ? html("p", {className: "detail-source", text: `Source: ${item.source}`}) : null,
+        ];
+      }
+
       return [
         heading(`${KIND_LABELS[item.kind]}${item.block ? ` / ${blockName(item.block)}` : ""}`, item.label),
         html("p", {className: "detail-range", text: info.text}),
-        html("div", {className: "detail-badges"}, ...[item.confidence, item.role, item.units, item.pinned ? "placed" : ""].filter(Boolean).map((text) => html("span", {className: "badge", text}))),
+        html("div", {className: "detail-badges"},
+          provenance ? html("span", {className: `badge patch-provenance patch-${provenance.kind}`, text: provenance.label,
+            title: provenance.sources.join(", ")}) : null,
+          ...[item.confidence, item.role, item.units, item.pinned ? "placed" : ""].filter(Boolean).map((text) => html("span", {className: "badge", text}))),
+        ...chainNeighbors(index),
         item.text ? html("p", {className: "detail-copy", text: item.text}) : null,
         actions(
           state.route.type === "node" && state.route.node === index ? null : action("Open neighborhood", () => navigate({type: "node", node: index}, `node:${index}`), true),
-          action("Trace to actuators", () => navigate({type: "trace", direction: "down", node: index}, `node:${index}`)),
-          action("Trace from sensors", () => navigate({type: "trace", direction: "up", node: index}, `node:${index}`)),
-          info.jump !== null ? action("Show in address map", () => bridge.showAddress(info.jump)) : null,
+          action(state.route.type === "chain" ? "Graph trace to actuators" : "Trace to actuators", () => navigate({type: "trace", direction: "down", node: index}, `node:${index}`)),
+          action(state.route.type === "chain" ? "Graph trace from sensors" : "Trace from sensors", () => navigate({type: "trace", direction: "up", node: index}, `node:${index}`)),
+          info.jump !== null ? action("Show in address map", () => bridge.showAddress(info.jump, meta.binding)) : null,
         ),
         metaList([
           ...addressRows,
@@ -2854,13 +3994,26 @@
           ["Scale confidence", meta.scaleConfidence],
           ["Contract confidence", meta.contractConfidence],
         ]),
+        renderRomComparison(meta.binding, bridge.atlas.roms, state.rom.id, (rom) => {
+          if (!rom.architecture) return null;
+          return () => {
+            openOn(rom, meta.binding.meaning, item.label, item.block);
+            elements.details.querySelector(".rom-compare > summary")?.focus({preventScroll: true});
+          };
+        }),
         editorSection(index),
         chainImpactSection(index),
         item.note ? html("p", {className: "detail-copy secondary", text: item.note}) : null,
         endpoints.length ? section("Peripheral endpoints", html("ul", {className: "arch-reach-list"}, ...endpoints.map((endpoint) => html("li", {}, html("strong", {text: endpoint.name}), ` ${endpoint.peripheral}`)))) : null,
         reachSection(index),
-        inputs.length ? section(`Inputs (${inputs.length})`, linkList(inputs)) : null,
-        outputs.length ? section(`Outputs (${outputs.length})`, linkList(outputs)) : null,
+        inputs.length ? section(`Inputs (${inputs.length})`, linkList(inputs, LIST_LIMIT, (other) => {
+          const role = inRoleMap.get(other);
+          return node(other).meta?.patchNode && role ? ` [${role}]` : "";
+        })) : null,
+        outputs.length ? section(`Outputs (${outputs.length})`, linkList(outputs, LIST_LIMIT, (other) => {
+          const role = outRoleMap.get(other);
+          return node(other).meta?.patchNode && role ? ` [${role}]` : "";
+        })) : null,
         bindingDetails(meta.binding),
         meta.contract ? collapsible("Contract", html("p", {className: "detail-copy secondary", text: meta.contract})) : null,
         calls.length ? collapsible(`Calls (${calls.length})`, linkList(calls)) : null,
@@ -2895,15 +4048,23 @@
           state.route.type === "block" && state.route.id === blockId ? null : action("Open block", () => navigate({type: "block", id: blockId}, `block:${blockId}`), true),
           state.route.type === "system" ? null : action("Show on system map", () => navigate({type: "system"}, `block:${blockId}`)),
         ),
+        coverageSection(blockId),
         chains.length ? section("Calculation chains", html("div", {className: "arch-link-list"}, ...chains.map((chain) => html("button", {type: "button", className: "arch-node-link kind-chain", text: chain.name, onclick: () => navigate({type: "chain", id: chain.id}, `chain:${chain.id}`)})))) : null,
         endpoints.length ? section("Peripheral endpoints", html("ul", {className: "arch-reach-list"}, ...endpoints.map((endpoint) => html("li", {}, html("strong", {text: endpoint.name}), ` ${endpoint.direction}, ${endpoint.peripheral}`)))) : null,
         upstream.length ? section(`Receives from (${upstream.length})`, flowList(upstream, "in")) : null,
         downstream.length ? section(`Feeds (${downstream.length})`, flowList(downstream, "out")) : null,
-        coverageSection(blockId),
         byKind("map").length ? section(`Maps (${byKind("map").length})`, linkList(byKind("map"))) : null,
         byKind("function").length ? section(`Functions (${byKind("function").length})`, linkList(byKind("function"))) : null,
         byKind("signal").length + byKind("register").length ? section(`Signals (${byKind("signal").length + byKind("register").length})`, linkList([...byKind("signal"), ...byKind("register")])) : null,
         byKind("axis").length ? section(`Axes (${byKind("axis").length})`, linkList(byKind("axis"))) : null,
+        byKind("patch-hook").length ? section(`Hook points (${byKind("patch-hook").length})`, linkList(byKind("patch-hook"))) : null,
+        byKind("patch-code").length ? section(`Injected code (${byKind("patch-code").length})`, linkList(byKind("patch-code"))) : null,
+        byKind("patch-map-copy").length ? section(`Bank copies (${byKind("patch-map-copy").length})`, linkList(byKind("patch-map-copy"))) : null,
+        byKind("patch-axis").length ? section(`Custom axes (${byKind("patch-axis").length})`, linkList(byKind("patch-axis"))) : null,
+        byKind("patch-flash-data").length ? section(`Flash data (${byKind("patch-flash-data").length})`, linkList(byKind("patch-flash-data"))) : null,
+        byKind("patch-ram-data").length ? section(`RAM data (${byKind("patch-ram-data").length})`, linkList(byKind("patch-ram-data"))) : null,
+        byKind("patch-parameter").length ? section(`Parameters (${byKind("patch-parameter").length})`, linkList(byKind("patch-parameter"))) : null,
+        byKind("patch-did").length ? section(`DIDs (${byKind("patch-did").length})`, linkList(byKind("patch-did"))) : null,
         block.specs.length ? section("Specifications", specList(block.specs)) : null,
       ];
     }
@@ -2953,14 +4114,20 @@
       const otherTables = tables.filter(([index]) => !editable(index));
       const impactItem = ([index, value]) => html("li", {className: `sign-${value.sign}`},
         html("span", {className: `arch-sign-pill sign-${value.sign}`, text: SIGN_GLYPHS[value.sign]}),
-        html("button", {type: "button", className: "arch-inline-link", text: node(index).label, onclick: () => select(`node:${index}`)}),
+        html("button", {type: "button", className: "arch-inline-link", text: node(index).label, onclick: () => showChainItem(`node:${index}`, true)}),
         ` ${SIGN_PHRASES[value.sign]} the output`);
       const editableItem = ([index, value]) => html("li", {className: `sign-${value.sign}`},
         html("span", {className: `arch-sign-pill sign-${value.sign}`, text: SIGN_GLYPHS[value.sign]}),
-        html("button", {type: "button", className: "arch-inline-link", text: published(index).find((entry) => !entry.axisOf).name, onclick: () => select(`node:${index}`)}),
+        html("button", {type: "button", className: "arch-inline-link", text: published(index).find((entry) => !entry.axisOf).name, onclick: () => showChainItem(`node:${index}`, true)}),
         ` step ${firstStep.get(index) + 1}; ${SIGN_PHRASES[value.sign]} the output`);
+      const unresolved = chain.steps.filter((step) => step.research).length;
+      const graph = chain.steps.filter((step) => step.support === "graph").length;
       return [
         heading("Calculation chain", chain.name),
+        html("div", {className: "detail-badges"},
+          html("span", {className: "badge numeric", text: `${chain.steps.length} steps`}),
+          html("span", {className: "badge numeric", text: `${unresolved} unresolved`}),
+          html("span", {className: "badge numeric", text: `${graph} graph-backed`})),
         html("p", {className: "detail-copy", text: chain.summary}),
         metaList([["Quantity", chain.quantity], ["Output", `${node(chain.output).label} (${addressInfo(chain.output).text})`], ["Steps", chain.steps.length]]),
         actions(state.route.type === "chain" && state.route.id === chainId ? null : action("Open chain", () => navigate({type: "chain", id: chainId}, `chain:${chainId}`), true)),
@@ -2978,37 +4145,153 @@
       if (!step) return null;
       return [
         heading(`${chain.name}, step ${Number(stepText) + 1}`, `${node(step.from).label} -> ${node(step.to).label}`),
-        html("div", {className: "detail-badges"}, html("span", {className: "badge", text: step.effect}), html("span", {className: `badge sign-${step.sign}`, text: `sign ${step.sign}`}), html("span", {className: "badge", text: `${step.support}-bound`})),
+        html("div", {className: "detail-badges"}, html("span", {className: "badge", text: step.effect}),
+          html("span", {className: `arch-sign-pill sign-${step.sign}`, text: SIGN_GLYPHS[step.sign], title: step.sign}),
+          html("span", {className: "badge", text: chainSupport(step)})),
+        actions(action("Chain overview", () => showChainItem("chain:" + chain.id, true)),
+          chainContext()?.chain === chain ? action("Show in Steps", () => {
+            selectInspectorTab("steps");
+            state.stepList?.buttons[Number(stepText)]?.focus({preventScroll: true});
+          }) : null),
         step.note ? html("p", {className: "detail-copy", text: step.note}) : null,
         step.research ? section("Unresolved semantics", html("p", {className: "detail-copy", text: JSON.parse(step.research.original).note})) : null,
-        section("From", html("div", {className: "arch-link-list"}, nodeButton(step.from))),
-        section("To", html("div", {className: "arch-link-list"}, nodeButton(step.to))),
+        section("From", html("div", {className: "arch-link-list"}, chainNodeButton(step.from))),
+        section("To", html("div", {className: "arch-link-list"}, chainNodeButton(step.to))),
         step.via.length ? section("Performed by", linkList(step.via)) : null,
         step.specs.length ? section("Specifications", specList(step.specs)) : null,
       ];
     }
 
-    function endName(end) {
+    function blockEdgeEnd(end) {
       const target = end.replace(/^(in|out):/, "");
-      if (target === "ext:unassigned") return "No reviewed writer";
-      if (target.startsWith("endpoint:")) return state.model.endpointById.get(target.slice(9))?.name || target;
-      if (target.startsWith("ext:")) return blockName(target.slice(4));
-      return node(Number(target)).label;
+      if (target === "ext:unassigned" || target.startsWith("endpoint:")) return target;
+      return target.startsWith("ext:") ? `block:${target.slice(4)}` : `node:${target}`;
+    }
+
+    const blockEdgeTitles = {internal: "Internal data", incoming: "Block input", outgoing: "Block output"};
+
+    function blockEdge(key) {
+      if (state.route.type !== "block") return null;
+      const block = state.model.blockById.get(state.route.id);
+      return block.inventory ? null : blockRelations(block).byKey.get(key);
     }
 
     function blockEdgeDetails(key) {
-      const link = state.route.type === "block" && state.sceneLinks.get(key);
+      const link = blockEdge(key);
       if (!link) return null;
-      const titles = {internal: "Internal data", incoming: "Block input", outgoing: "Block output"};
+      const [from, to] = [link.from, link.to].map((end) => referenceEntity(blockEdgeEnd(end)).label);
       const carriers = [...link.carriers];
       return [
-        heading(titles[link.kind], `${endName(link.from)} -> ${endName(link.to)}`),
+        heading(blockEdgeTitles[link.kind], `${from} -> ${to}`),
         html("p", {className: "detail-copy", text: carriers.length
           ? "The source writes these signals and the target reads them."
           : "A direct function relation without a reviewed carrier signal."}),
         carriers.length ? section(`Carriers (${carriers.length})`, linkList(carriers)) : null,
       ];
     }
+
+    function referenceEntity(key) {
+      const separator = key.indexOf(":");
+      const type = key.slice(0, separator);
+      const id = key.slice(separator + 1);
+      if (type === "node") {
+        const index = Number(id);
+        const item = node(index);
+        if (item) return {kind: KIND_LABELS[item.kind] || item.kind, label: item.label, id: item.id,
+          address: addressInfo(index).text, source: item.source, binding: item.meta?.binding};
+      }
+      if (type === "block") {
+        const block = state.model.blockById.get(id);
+        if (block) return {kind: "Block", label: block.name, id};
+      }
+      if (type === "endpoint") {
+        const endpoint = state.model.endpointById.get(id);
+        if (endpoint) return {kind: "Endpoint", label: endpoint.name, id, source: endpoint.specs.join(", ")};
+      }
+      if (type === "chain" || type === "unavailable") {
+        const chain = type === "chain" ? state.model.raw.chains[state.model.chainById.get(id)]
+          : state.model.raw.chainAvailability?.find((item) => item.id === id);
+        if (chain) return {kind: type === "chain" ? "Calculation chain" : "Unavailable chain",
+          label: chain.name, id, source: chain.specs?.join(", ")};
+      }
+      if (key === "ext:unassigned") return {kind: "Unbound input", label: "No reviewed writer", id: key};
+      return null;
+    }
+
+    function connectionReference(kind, from, to, fields) {
+      const title = (item) => item.address ? `${item.label} [${item.address}, ${item.id}]` : `${item.label} [${item.id}]`;
+      return {kind, label: `${from.label} -> ${to.label}`, fields: [["From", title(from)], ["To", title(to)], ...fields]};
+    }
+
+    function graphRelation(key) {
+      const [fromKey, toKey] = key.slice("relation:".length).split(">");
+      if (!fromKey || !toKey) return null;
+      const from = referenceEntity(fromKey);
+      const to = referenceEntity(toKey);
+      if (!from || !to) return null;
+      if (fromKey.startsWith("node:") && toKey.startsWith("node:")) {
+        const edges = state.model.outFlow[Number(fromKey.slice(5))].filter((edge) => edge.node === Number(toKey.slice(5)));
+        if (!edges.length) return null;
+        const roles = [...new Set(edges.map(({kind, role}) => [kind, role].filter(Boolean).join(" / ")))].join(", ");
+        return connectionReference("Unsigned graph relation", from, to, [["Relation", roles]]);
+      }
+      const endpointFirst = fromKey.startsWith("endpoint:");
+      const endpointKey = endpointFirst ? fromKey : toKey;
+      const other = endpointFirst ? toKey : fromKey;
+      const endpoint = state.model.endpointById.get(endpointKey.slice("endpoint:".length));
+      if (!endpointKey.startsWith("endpoint:") || !endpoint) return null;
+      if (other !== `block:${endpoint.block}`
+          && ![...endpoint.registers, ...endpoint.functions].some((index) => other === `node:${index}`)) return null;
+      return connectionReference("Peripheral binding", from, to, [["Endpoint direction", endpoint.direction], ["Source", endpoint.specs.join(", ")]]);
+    }
+
+    function referenceSelectionKey() {
+      if (state.selection) return state.selection;
+      const route = state.route;
+      if (route.type === "node" || route.type === "trace") return `node:${route.node}`;
+      if (route.type === "block" || route.type === "chain") return `${route.type}:${route.id}`;
+      return null;
+    }
+
+    function referenceForSelection(key) {
+      const entity = referenceEntity(key);
+      if (entity) return {...entity, fields: [["ID", entity.id], ["Address", entity.address],
+        ["Meaning", entity.binding?.meaning], ["Symbol", entity.binding?.reference], ["Source", entity.source]]};
+      if (key.startsWith("relation:")) return graphRelation(key);
+      if (key.startsWith("flow:")) {
+        const [from, to] = key.slice(5).split(">");
+        const flow = state.model.raw.flows.find((item) => item.from === from && item.to === to);
+        return flow ? connectionReference("Inter-block flow", referenceEntity(`block:${from}`),
+          referenceEntity(`block:${to}`), [["Relations", flow.weight]]) : null;
+      }
+      if (key.startsWith("edge:")) {
+        const edge = blockEdge(key);
+        return edge ? connectionReference(blockEdgeTitles[edge.kind], referenceEntity(blockEdgeEnd(edge.from)),
+          referenceEntity(blockEdgeEnd(edge.to)), [["Carriers", [...edge.carriers].map((index) => node(index).id).join(", ")]]) : null;
+      }
+      if (key.startsWith("step:")) {
+        const [, chainIndex, position] = key.split(":");
+        const chain = state.model.raw.chains[chainIndex];
+        const step = chain?.steps[position];
+        if (step) return connectionReference("Calculation step", referenceEntity(`node:${step.from}`),
+          referenceEntity(`node:${step.to}`), [
+            ["Chain", `${chain.name} [${chain.id}]`], ["Step", Number(position) + 1],
+            ["Effect", `${step.effect} ${SIGN_GLYPHS[step.sign]}`], ["Evidence", chainSupport(step)],
+            ["Note", step.note], ["Source", step.specs.join(", ")],
+          ]);
+      }
+      return null;
+    }
+
+    setupReferenceCopy(elements.copyReference, () => {
+      const key = referenceSelectionKey();
+      const reference = key && referenceForSelection(key);
+      if (!reference) return null;
+      const params = new URLSearchParams([["rom", state.rom.id], ["view", "arch"], ...hashParams()]);
+      params.set("sel", encodeSelection(key));
+      params.delete("catalog");
+      return formatRomReference(state.rom, reference.kind, reference.label, reference.fields, params);
+    });
 
     // The tuning entry: the published tables of this view by editor category.
     function editorTablesSection() {
@@ -3084,37 +4367,21 @@
         }
         else if (type === "step") content = stepDetails(key);
         else if (type === "edge") content = blockEdgeDetails(key);
+        else if (type === "relation") {
+          const relation = graphRelation(key);
+          if (relation) content = [heading(relation.kind, relation.label), metaList(relation.fields)];
+        }
         else if (type === "ext") content = [heading("Upstream", "No bound writer"), html("p", {className: "detail-copy", text: "These symbols have no writer function bound in this layout's graph. The view does not establish their producer."})];
       }
       elements.details.replaceChildren(...(content || overviewDetails()).filter(Boolean));
+      const kinds = {node:"Node", block:"Block", endpoint:"Endpoint", flow:"Flow", chain:"Chain", unavailable:"Unavailable", step:"Step", edge:"Edge", relation:"Relation"};
+      $("arch-inspector-type").textContent = kinds[key?.split(":")[0]] || (state.route.type === "chain" ? "Chain" : "Architecture");
+      elements.copyReference.hidden = key ? !content : !referenceSelectionKey();
+      elements.details.scrollTop = 0;
+      updateInspectorTabs(true);
     }
 
-    // Tables below the diagram.
-
-    function renderStepTable(container, chainIndex) {
-      const chain = state.model.raw.chains[chainIndex];
-      const table = html("table", {className: "arch-steps"});
-      table.append(html("thead", {}, html("tr", {},
-        ...["#", "From", "Effect", "To", "Sign", "Performed by", "Note"].map((text) => html("th", {scope: "col", text})))));
-      const body = html("tbody");
-      chain.steps.forEach((step, position) => {
-        const key = `step:${chainIndex}:${position}`;
-        const row = html("tr", {className: state.selection === key ? "is-selected" : ""},
-          html("td", {text: String(position + 1)}),
-          html("td", {}, nodeButton(step.from)),
-          html("td", {text: step.effect}),
-          html("td", {}, nodeButton(step.to)),
-          html("td", {}, html("span", {className: `arch-sign-pill sign-${step.sign}`, text: SIGN_GLYPHS[step.sign], title: step.sign})),
-          html("td", {}, ...step.via.map((via) => nodeButton(via))),
-          html("td", {className: "arch-step-note"}, step.note, step.research ? html("span", {className: "badge", text: "unresolved semantics"}) : null, step.support !== "graph" ? html("span", {className: "badge", text: step.support === "specification" ? "specification" : "declared"}) : null));
-        row.addEventListener("click", (event) => {
-          if (!event.target.closest("button")) select(key);
-        });
-        body.append(row);
-      });
-      table.append(body);
-      container.append(html("h3", {className: "arch-table-title", text: "Steps"}), html("div", {className: "arch-table-scroll"}, table));
-    }
+    // Details of unsigned traces.
 
     function renderTraceTable(container, result, direction) {
       if (!result.paths.length) return;
@@ -3130,8 +4397,49 @@
 
     // Public interface.
 
+    function addressObjectNode(item) {
+      if (!item || !state.rom) return null;
+      if (item.patchNodeId) {
+        const exists = (state.rom.patchLayer?.nodes || []).some((entry) => entry.id === item.patchNodeId);
+        if (exists) return item.patchNodeId;
+      }
+      const binding = item.binding;
+      if (!binding?.meaning || !binding.reference || !state.model) return null;
+      const index = state.model.byMeaning.get(binding.meaning);
+      if (index === undefined) return null;
+      const candidate = state.model.nodes[index];
+      if (candidate.meta?.binding?.reference !== binding.reference || Number.parseInt(candidate.addr, 16) !== item.start) return null;
+      return candidate.id;
+    }
+
+    function openNode(id) {
+      if (!state.model) return false;
+      let index = state.model.nodeById.get(id);
+      if (index === undefined && state.rom?.patchLayer?.nodes) {
+        const pnode = state.rom.patchLayer.nodes.find((entry) => entry.id === id);
+        if (pnode) {
+          const targetProfile = pnode.profiles[0] || state.rom.patchLayer.defaultProfile;
+          state.profile = targetProfile;
+          state.showPatches = true;
+          const profile = activeProfileRecord();
+          if (!state.enabledPatches.size) {
+            state.enabledPatches = new Set(profile.patches || []);
+          }
+          state.enabledPatches.add(pnode.patch);
+          rebuildModel({updateLocation: false});
+          index = state.model?.nodeById.get(id);
+        }
+      }
+      if (index === undefined) return false;
+      navigate({type: "node", node: index}, "node:" + index, false);
+      return true;
+    }
+
     function setRom(rom) {
+      const previousProfile = state.profile;
+      const previousRomId = state.rom?.id;
       state.rom = rom;
+      state.unresolvedStep = null;
       if (rom.architecture) state.lastRom.set(rom.architecture.layout, rom);
       const binding = rom.architecture;
       const available = Boolean(binding && atlasModels()[binding.source]);
@@ -3142,25 +4450,58 @@
         elements.banner.textContent = "No architecture model is declared for this ROM.";
         elements.canvas.replaceChildren();
         elements.details.replaceChildren();
+        elements.copyReference.hidden = true;
         elements.chains.hidden = true;
+        updateChainNavigation();
+        updateInspectorTabs();
         setCatalogOpen(false);
         elements.crumbs.replaceChildren();
         return;
       }
-      if (!models.has(binding.source)) models.set(binding.source, prepare(atlasModels()[binding.source]));
-      const next = models.get(binding.source);
+
+      const layer = rom.patchLayer || {
+        defaultProfile: "stock",
+        profiles: [{id: "stock", label: "Stock", hasPatches: false, patches: []}],
+        patches: [],
+        nodes: [],
+      };
+      const profileIds = new Set(layer.profiles.map((item) => item.id));
+      let profileNotice = "";
+      if (previousRomId && previousRomId !== rom.id) {
+        if (profileIds.has(previousProfile)) {
+          state.profile = previousProfile;
+        } else {
+          state.profile = layer.defaultProfile || "stock";
+          if (previousProfile !== "stock") {
+            profileNotice = ` No ${previousProfile} patch profile is declared for ${rom.id}; showing Stock.`;
+          }
+        }
+      } else if (!profileIds.has(state.profile)) {
+        state.profile = layer.defaultProfile || "stock";
+      }
+      const activeProfile = activeProfileRecord();
+      if (!activeProfile.hasPatches) {
+        state.showPatches = false;
+        state.enabledPatches = new Set();
+      } else {
+        const validPatches = new Set(activeProfile.patches || []);
+        const kept = [...state.enabledPatches].filter((id) => validPatches.has(id));
+        state.enabledPatches = new Set(kept.length ? kept : validPatches);
+        if (previousRomId !== rom.id) state.showPatches = true;
+      }
+
+      const next = effectiveModelFor(rom);
       if (state.model !== next || state.pending) {
         const carried = carryRoute(state.model, next);
         state.model = next;
         state.route = carried.route;
         state.selection = carried.selection;
-        state.notice = carried.notice;
+        state.notice = [carried.notice, profileNotice].filter(Boolean).join("");
         state.stages = new Set([...state.stages].filter((id) => next.stageById.has(id)));
         state.focus = false;
       }
       state.binding = prepareBinding(binding, next);
-      const flows = next.raw.flows.length;
-      elements.flowLimit.max = String(Math.max(10, Math.ceil(flows / 10) * 10));
+      elements.flowLimit.max = "400";
       if (state.flowLimit > Number(elements.flowLimit.max)) {
         state.flowLimit = Number(elements.flowLimit.max);
         elements.flowLimit.value = String(state.flowLimit);
@@ -3194,28 +4535,79 @@
     function hashParams() {
       if (!state.model) return [];
       const entries = [["arch", routeKey(state.route)]];
-      const selection = encodeSelection(state.selection);
+      const selection = encodeSelection(state.selection) || state.unresolvedStep;
       if (selection) entries.push(["sel", selection]);
+      const layer = state.rom?.patchLayer;
+      if (layer && state.profile !== layer.defaultProfile) entries.push(["profile", state.profile]);
+      const activeProfile = activeProfileRecord();
+      if (activeProfile.hasPatches) {
+        entries.push(["patches", state.showPatches ? "1" : "0"]);
+        if (state.showPatches && state.enabledPatches.size && state.enabledPatches.size < (activeProfile.patches || []).length) {
+          entries.push(["patch", [...state.enabledPatches].sort().join(",")]);
+        }
+      }
       if (state.stages.size) entries.push(["stages", [...state.stages].join(",")]);
       if (state.focus) entries.push(["focus", "1"]);
+      if (state.route.type === "chain" && state.chainTraceMode !== "both") entries.push(["chainTrace", state.chainTraceMode]);
       if (state.coverage) entries.push(["cov", "1"]);
       if (state.levels) entries.push(["levels", "1"]);
+      if (state.support) entries.push(["support", "1"]);
+      if (state.flowLimit !== DEFAULT_FLOW_LIMIT) entries.push(["flows", String(state.flowLimit)]);
+      if (!elements.catalog.hidden) entries.push(["catalog", "1"]);
+      const camera = state.restoredTransform || (!state.fitPending && state.viewport ? state.transform : null);
+      if (camera) entries.push(["vp", [camera.x.toFixed(1), camera.y.toFixed(1), camera.k.toFixed(4)].join(",")]);
       return entries;
     }
 
     function restore(parameters) {
-      if (!state.model) return;
+      if (!state.rom?.architecture || !atlasModels()[state.rom.architecture.source]) return;
+      const layer = state.rom.patchLayer || {
+        defaultProfile: "stock",
+        profiles: [{id: "stock", label: "Stock", hasPatches: false, patches: []}],
+        patches: [],
+        nodes: [],
+      };
+      const requestedProfile = parameters.get("profile");
+      if (requestedProfile && layer.profiles.some((item) => item.id === requestedProfile)) {
+        state.profile = requestedProfile;
+      } else {
+        state.profile = layer.defaultProfile || "stock";
+      }
+      const activeProfile = activeProfileRecord();
+      const requestedPatches = parameters.get("patches");
+      state.showPatches = activeProfile.hasPatches && requestedPatches !== "0";
+      const requestedPatchIds = (parameters.get("patch") || "").split(",").filter((id) => (activeProfile.patches || []).includes(id));
+      state.enabledPatches = new Set(requestedPatchIds.length ? requestedPatchIds : (activeProfile.patches || []));
+
+      const next = effectiveModelFor(state.rom);
+      if (!next) return;
+      state.model = next;
+      state.binding = prepareBinding(state.rom.architecture, next);
+
       state.route = parseRoute(parameters.get("arch"));
-      state.selection = decodeSelection(parameters.get("sel"));
+      const selection = parameters.get("sel");
+      state.selection = decodeSelection(selection);
+      state.unresolvedStep = !state.selection && /^(step-ref|step-id|step):/.test(selection) ? selection : null;
       state.stages = new Set((parameters.get("stages") || "").split(",").filter((id) => state.model.stageById.has(id)));
       state.focus = parameters.get("focus") === "1";
+      const chainMode = parameters.get("chainTrace");
+      state.chainTraceMode = CHAIN_TRACE_MODES.has(chainMode) ? chainMode : "both";
       state.coverage = parameters.get("cov") === "1" && Boolean(bridge.atlas.coverage);
       state.levels = parameters.get("levels") === "1";
+      state.support = parameters.get("support") === "1";
+      state.flowLimit = clamp(Number(parameters.get("flows")) || DEFAULT_FLOW_LIMIT, 10, 400);
+      elements.flowLimit.value = String(state.flowLimit);
+      elements.flowLimitValue.textContent = String(state.flowLimit);
+      elements.support.checked = state.support;
+      const camera = parameters.get("vp")?.split(",").map(Number);
+      state.restoredTransform = camera?.length === 3 && camera.every(Number.isFinite)
+        ? {x: camera[0], y: camera[1], k: clamp(camera[2], .12, 3.2)} : null;
       elements.coverage.checked = state.coverage;
       elements.levels.checked = state.levels;
       state.notice = "";
       state.fitPending = true;
       renderChrome();
+      if (parameters.get("catalog") === "1") setCatalogOpen(true, false, false);
       renderDetails();
       scheduleRender();
     }
@@ -3228,7 +4620,7 @@
       if (state.active) scheduleRender();
     }).observe(elements.canvas);
 
-    return {setRom, activate, deactivate, hashParams, restore, resize, get model() {
+    return {setRom, activate, deactivate, hashParams, restore, resize, addressObjectNode, openNode, get model() {
       return model();
     }};
   }

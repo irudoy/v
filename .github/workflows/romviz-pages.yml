@@ -30,11 +30,7 @@ jobs:
           name: rom-atlas
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
-          path: tmp/romviz/artifact
-      - name: Stage the Pages index
-        run: |
-          mkdir -p tmp/romviz/pages
-          cp tmp/romviz/artifact/rom-atlas.html tmp/romviz/pages/index.html
+          path: tmp/romviz/pages
       - uses: actions/upload-pages-artifact@v4
         with:
           path: tmp/romviz/pages

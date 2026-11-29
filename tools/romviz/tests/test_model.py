@@ -564,25 +564,43 @@ def test_map_and_axis_extents_are_derived_from_geometry(architecture_cache):
 
 
 @pytest.mark.slow
-def test_generated_document_is_self_contained(tmp_path):
-    output = tmp_path / "atlas.html"
+def test_generated_bundle_uses_lazy_script_chunks(tmp_path):
+    output = tmp_path / "rom-atlas"
     written, atlas = build.write_atlas(["JK08A"], output)
-    text = written.read_text(encoding="utf-8")
+    entry = written / "index.html"
+    text = entry.read_text(encoding="utf-8")
 
     assert written == output
     assert atlas["roms"][0]["id"] == "JK08A"
-    assert "__ROMVIZ_DATA__" not in text
-    assert "/*__ROMVIZ_CSS__*/" not in text
-    assert "/*__ROMVIZ_JS__*/" not in text
-    assert "<script id=\"romviz-data\" type=\"application/json\">" in text
-    assert "fetch(" not in text
+    assert "__ROMVIZ_ASSET_PREFIX__" not in text
+    assert "__ROMVIZ_MANIFEST_SRC__" not in text
+    assert 'id="atlas-preloader"' in text
+    assert 'id="design-sheet"' not in text
+    assert 'href="assets/app.css"' in text
+    assert 'src="data/manifest.js"' in text
 
-    start = text.index("<script id=\"romviz-data\" type=\"application/json\">")
-    start = text.index(">", start) + 1
-    end = text.index("</script>", start)
-    payload = json.loads(text[start:end])
-    assert payload["schemaVersion"] == 1
-    assert payload["roms"][0]["objects"]
+    for asset in build.ASSETS:
+        asset_path = written / "assets" / asset
+        assert asset_path.exists()
+        assert "fetch(" not in asset_path.read_text(encoding="utf-8")
+
+    manifest_js = (written / "data" / "manifest.js").read_text(encoding="utf-8")
+    prefix = 'window.__ROMVIZ_CHUNK__("manifest",'
+    assert manifest_js.startswith(prefix)
+    manifest = json.loads(manifest_js[len(prefix):-3])
+    assert manifest["schemaVersion"] == 2
+    assert manifest["roms"][0]["id"] == "JK08A"
+    assert "objects" not in manifest["roms"][0]
+    assert (written / manifest["chunks"]["roms"]["JK08A"]).exists()
+    assert (written / manifest["chunks"]["architectures"]["JK08A"]).exists()
+    assert (written / manifest["chunks"]["coverage"]).exists()
+
+    rom_js = (written / manifest["chunks"]["roms"]["JK08A"]).read_text(encoding="utf-8")
+    rom_prefix = 'window.__ROMVIZ_CHUNK__("rom:JK08A",'
+    assert rom_js.startswith(rom_prefix)
+    rom_payload = json.loads(rom_js[len(rom_prefix):-3])
+    assert rom_payload["objects"]
+    assert rom_payload["patchLayer"]["nodes"]
 
 
 @pytest.mark.slow

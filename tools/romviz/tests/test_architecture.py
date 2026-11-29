@@ -282,9 +282,11 @@ def test_atlas_ships_the_gated_architecture(atlas, tracked):
     assert len(home['chains']) == len(tracked.chains)
     assert sum(len(chain['steps']) for chain in home['chains']) == 387
     assert 'JK08A=47 blocks, 17 chains' in build.summary(atlas)
-    document = build.render(atlas)
-    assert '"architectures"' in document
+    document, files, manifest = build.build_bundle_files(atlas)
     assert "arch-canvas" in document
+    assert set(manifest["chunks"]["architectures"]) == SHARED_VIEWS
+    for rel_path in manifest["chunks"]["architectures"].values():
+        assert rel_path in files
 
 
 @pytest.mark.slow

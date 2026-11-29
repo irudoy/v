@@ -1,8 +1,12 @@
 # ROM atlas generator
 
-`romviz` builds a self-contained interactive address-space atlas from tracked
-repository evidence. A single HTML file can contain every registered stock ROM
-while preserving the evidence boundary of each image.
+`romviz` builds an interactive multi-file address-space and firmware
+architecture atlas from tracked repository evidence. The bundle contains
+`index.html`, static UI assets under `assets/`, a lightweight manifest
+(`data/manifest.js`), and lazy per-ROM and per-architecture script chunks under
+`data/roms/` and `data/arch/`. Loading chunks through `<script>` tags works
+both over `file://` without a local server and on GitHub Pages, with a boot
+preloader and a non-blocking progress indicator while switching ROMs.
 
 The output contains no ROM bytes. It includes per-page entropy and erased-byte
 ratios derived from each SHA-locked stock image, plus the structural functions,
@@ -18,12 +22,12 @@ make romviz
 ```
 
 The root target uses `ROMS=all` by default and rebuilds the ignored
-`tmp/romviz/rom-atlas.html` artifact. Limit the output to an explicit selection
-when needed:
+`tmp/romviz/rom-atlas` bundle directory (`index.html`, `assets/`, `data/`).
+Limit the output to an explicit selection when needed:
 
 ```bash
 make romviz ROMS="JK08A JK00C" \
-  ROMVIZ_OUTPUT=tmp/romviz/selected-rom-atlas.html
+  ROMVIZ_OUTPUT=tmp/romviz/selected-rom-atlas
 ```
 
 The underlying command is available for direct tool development. An empty ROM
@@ -31,33 +35,52 @@ selection and the explicit `all` token both select the complete registry:
 
 ```bash
 uv run python tools/romviz/build.py all \
-  --output tmp/romviz/rom-atlas.html
+  --output tmp/romviz/rom-atlas
 uv run python tools/romviz/build.py --check
 ```
 
 `all` cannot be combined with explicit ROM labels. The build fails if a flash
 ROM in the image registry lacks a tracked manifest.
 
-The interface supports mouse-wheel and trackpad-pinch zoom, pointer dragging,
-trackpad horizontal panning, whole-ROM navigation, layer filters, reviewed-only
-function filtering, text and address search, object details, and related-address
-jumps. The URL fragment records the active view, ROM, viewport, and selected
-object for reproducible local links.
+The interface supports system/light/dark themes, mouse-wheel and trackpad-pinch
+zoom, pointer dragging, trackpad horizontal panning, whole-ROM navigation,
+layer filters, reviewed-only function filtering, combobox text and address
+search, collapsible and resizable inspectors, cross-ROM comparison, copyable
+references, object details, and bidirectional Address map <-> Architecture
+navigation. The URL fragment records the active view, ROM, profile, patch layer
+state, viewport, and selected object for reproducible local links.
 
 ## GitHub Pages
 
 Set the Pages source to **GitHub Actions** in the repository settings.
-`Verify` builds the atlas during `make check` and uploads it as the
-`rom-atlas` artifact. After successful verification of the current
-`master` commit, **Publish ROM atlas** publishes that artifact as
-`index.html`. The deployment environment reports the site URL.
+`Verify` builds the atlas bundle during `make check` and uploads
+`tmp/romviz/rom-atlas` as the `rom-atlas` artifact. After successful
+verification of the current `master` commit, **Publish ROM atlas** publishes
+that bundle directly to GitHub Pages. The deployment environment reports the
+site URL.
 
 ## Architecture view
 
 The atlas carries two views. The address map draws the flash layout of one
 image. The architecture view draws the firmware itself: functional blocks, the
-data flow between them, the actuator and bus endpoints, and the calculation
-chains that lead from the crank events and the sensors to each command.
+data flow between them, the actuator and bus endpoints, the calculation chains
+that lead from the crank events and the sensors to each command, and the
+toggleable Patches layer for the selected ROM and profile.
+
+`tools/romviz/patch_layer.py` derives the Architecture Patches layer from the
+tracked patch layouts, address profiles, published editor definitions, and
+stock `graph_atlas` bindings. Each patch object exports a stable ID shared with
+its Address map object(s), type (`patch-hook`, `patch-code`,
+`patch-flash-data`, `patch-ram-data`, `patch-map-copy`, `patch-axis`,
+`patch-parameter`, `patch-did`), owning patch, applicable ROMs and profiles,
+address range, and source. Every link between patch and stock objects (such as
+`hook -> payload`, `hook -> displaced stock`, `bank copy -> base map`,
+`pointer table -> base/copy`, `DID -> RAM`, and `parameter -> config`) requires
+an explicit binding in the tracked data; stock tables remain independent stock
+nodes. The UI provides a ROM profile selector (`Stock` / `Composed`), a
+toggleable `Patches` layer with per-patch filters, a dedicated Patches band on
+the System map, distinct badges for hook points, injected objects, and patch
+references, and a clean Stock-only fallback on ROMs without a patch profile.
 
 Stages, blocks, endpoints, chains, and meaning placements belong to `kb`.
 `tools/romviz/graph_atlas.py` reads one graph snapshot under the writer lock
@@ -287,6 +310,8 @@ ensures that `all` includes the new flash ROM.
 
 ```bash
 uv run python tools/romviz/architecture.py check
+node --check tools/romviz/loader.js
+node --check tools/romviz/shell.js
 node --check tools/romviz/architecture.js
 node --check tools/romviz/app.js
 uv run pytest -q tools/romviz/tests

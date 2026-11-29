@@ -18,6 +18,7 @@ from tools import rom_homology
 from tools import rom_sources
 from tools.mapkit import definition_projections
 from tools.romviz import graph_atlas
+from tools.romviz import patch_layer
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1306,6 +1307,29 @@ def _patch_layout_objects(spec, rom_size):
             start + raw["configuration_size"],
             f"{patch_label} configuration",
         )
+    if "efficiency_address" in raw and "efficiency_size" in raw:
+        start = raw["efficiency_address"]
+        add(
+            "patch-data",
+            "efficiency",
+            start,
+            start + raw["efficiency_size"],
+            f"{patch_label} efficiency table",
+        )
+    for sub_key, sub_label in (
+        ("cruise_free", "Cruise-free configuration"),
+        ("eeprom_persistence", "EEPROM persistence configuration"),
+    ):
+        sub = raw.get(sub_key, {})
+        if "config_address" in sub and "config_size" in sub:
+            start = sub["config_address"]
+            add(
+                "patch-configuration",
+                sub_key,
+                start,
+                start + sub["config_size"],
+                f"{patch_label}: {sub_label}",
+            )
     if "mailbox_record_address" in raw:
         start = raw["mailbox_record_address"]
         add(
@@ -1728,11 +1752,22 @@ def build_rom_model(manifest_path, architecture_cache=None):
         ))
     else:
         warnings.append("A checksum layout is not registered for this ROM.")
+    family = _family(manifest["rom"])
     objects.extend(_patch_objects(manifest, rom_size, warnings))
     if architecture:
         _bind_objects(objects, architecture, knowledge)
     else:
         warnings.append("A firmware architecture model is not declared for this ROM.")
+    rom_patch_layer = patch_layer.build_patch_layer(
+        manifest=manifest,
+        rom_size=rom_size,
+        objects=objects,
+        architecture=architecture,
+        knowledge=knowledge,
+        family=family,
+        root=ROOT,
+        display_path=_display_path,
+    )
     _validate_objects(objects, rom_size)
     objects.sort(key=lambda item: (item["start"], item["end"], item["layer"], item["id"]))
 
@@ -1765,7 +1800,7 @@ def build_rom_model(manifest_path, architecture_cache=None):
             name: value for name, value in registry_row.items() if name != "_line"
         },
         "layout": layout,
-        "family": _family(manifest["rom"]),
+        "family": family,
         "published": _published_tables(manifest),
         "counts": dict(counts),
         "reviewedFunctions": reviewed_functions,
@@ -1773,6 +1808,7 @@ def build_rom_model(manifest_path, architecture_cache=None):
         "pageMetrics": _page_metrics(image),
         "warnings": warnings,
         "architecture": architecture,
+        "patchLayer": rom_patch_layer,
         "objects": objects,
     }
 

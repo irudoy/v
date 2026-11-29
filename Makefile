@@ -10,7 +10,7 @@ NPM ?= npm
 ROM ?= auto
 ROMS ?= all
 DEFS_ROM ?= all
-ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas.html
+ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas
 CAN_DASHBOARD_NAME := $(shell sed -n 's/^PRODUCT_NAME = "\([^"]*\)"/\1/p' tools/can_dashboard/__init__.py)
 CAN_DASHBOARD_SLUG := $(shell sed -n 's/^PRODUCT_SLUG = "\([^"]*\)"/\1/p' tools/can_dashboard/__init__.py)
 CAN_DASHBOARD_VERSION := $(shell sed -n 's/^__version__ = "\([^"]*\)"/\1/p' tools/can_dashboard/__init__.py)
@@ -56,7 +56,7 @@ help:
 		'  verify-npkern     Run the optional exact-revision external npkern gate.' \
 		'  verify            Qualify firmware evidence, then run check and test-full.' \
 		'  vendor-catalog    Rebuild the machine-readable vendor catalog.' \
-		'  romviz            Rebuild the self-contained ROM atlas HTML.' \
+		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
 		'  dashboard-package Build the portable Windows PCAN dashboard ZIP.' \
 		'  dashboard-package-macos Build the native macOS PCAN dashboard app and ZIP.' \
 		'  defs-generate     Regenerate XML, XDF, and the map ledger from Memgraph.' \
@@ -130,10 +130,13 @@ check:
 	$(PYTHON) tools/can_dashboard/feed_table.py --check
 	tools/sh-elf-run/generate-targets.sh --rolling --check
 	tools/sh-elf-run/generate-targets.sh --telemetry --check
+	tools/sh-elf-run/generate-targets.sh --rotational-idle --check
 	tools/sh-elf-run/generate-targets.sh --check
 	$(PYTHON) tools/mapkit/validate_map_switching.py
 	$(PYTHON) tools/romviz/architecture.py check
 	$(PYTHON) tools/romviz/build.py all --output "$(ROMVIZ_OUTPUT)"
+	$(NODE) --check tools/romviz/loader.js
+	$(NODE) --check tools/romviz/shell.js
 	$(NODE) --check tools/romviz/architecture.js
 	$(NODE) --check tools/romviz/app.js
 
