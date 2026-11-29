@@ -221,6 +221,30 @@ def renamed(value, others, kind, target, key=None):
     return CITATION.sub(cite, value), count
 
 
+def _referenced_names(value, found, key=None):
+    """Add every entity name that `renamed` or `relocated` can rewrite in
+    `value` to `found`."""
+    if key in ("former", "research"):
+        return
+    if isinstance(value, dict):
+        for name, item in value.items():
+            _referenced_names(item, found, name)
+        return
+    if isinstance(value, list):
+        for item in value:
+            _referenced_names(item, found, key)
+        return
+    if not isinstance(value, str):
+        return
+    whole = REFERENCE.fullmatch(value)
+    if whole:
+        found.add(whole.group("name"))
+    for citation in CITATION.finditer(value):
+        inner = REFERENCE.fullmatch(citation.group("ref").strip())
+        if inner:
+            found.add(inner.group("name"))
+
+
 def relocated(value, moves, key=None):
     """(value, count): a value of an entity file with each reference of
     `moves` {old: new}, a whole string or a `[[...]]` citation, naming its new
@@ -572,6 +596,8 @@ class Change:
         self.bound_meanings = {}
         self.expected = []
         self._taken = self._domain = None
+        self._store_paths = None
+        self._store_ref_index = None
 
     def resolve(self, text):
         """Resolve pending bindings and new meanings against their documents,
@@ -1587,15 +1613,36 @@ class Change:
         if former:
             document["former"] = former
 
+    def _store_index(self):
+        """(paths, {name: set(paths)}) for the base entity files of the change,
+        built once so batch renames and relocations read each untouched file at
+        most once."""
+        if self._store_paths is None:
+            paths = {path for _, _, path in store.files(self.root, self.model.overlay)}
+            index = {}
+            for path in paths:
+                names_in_doc = set()
+                _referenced_names(store.load(self.root, path, self.model.overlay), names_in_doc)
+                for name in names_in_doc:
+                    index.setdefault(name, set()).add(path)
+            self._store_paths = paths
+            self._store_ref_index = index
+        return self._store_paths, self._store_ref_index
+
     def _rename(self, others, kind, target, own, *, keep_self_links=False):
         """Rewrite the references of the entity files to a name of `others` of
         `kind` as references to `target`, join the links that the rewrite
         makes equal, and return the count of rewritten references. A semantic
         rename keeps self-links; joining meanings drops non-base self-links."""
-        paths = {path for _, _, path in store.files(self.root, self.model.overlay)}
+        paths, index = self._store_index()
+        candidates = set(self.documents)
+        for name in others:
+            candidates.update(index.get(name, ()))
+        if own in paths:
+            candidates.add(own)
+        candidates -= self.removed
         total = 0
-        for path in sorted((paths | set(self.documents)) - self.removed,
-                           key=lambda item: item.as_posix()):
+        for path in sorted(candidates, key=lambda item: item.as_posix()):
             document = self.documents.get(path)
             if document is None:
                 document = store.load(self.root, path, self.model.overlay)
@@ -1862,10 +1909,17 @@ class Change:
     def _relocate(self, moves):
         """Rewrite the references of the entity files to a reference of
         `moves` {old: new} as references to its new one; returns their count."""
-        paths = {path for _, _, path in store.files(self.root, self.model.overlay)}
+        paths, index = self._store_index()
+        parsed = [REFERENCE.fullmatch(old) for old in moves]
+        if all(parsed):
+            candidates = set(self.documents)
+            for found in parsed:
+                candidates.update(index.get(found.group("name"), ()))
+        else:
+            candidates = paths | set(self.documents)
+        candidates -= self.removed
         total = 0
-        for path in sorted((paths | set(self.documents)) - self.removed,
-                           key=lambda item: item.as_posix()):
+        for path in sorted(candidates, key=lambda item: item.as_posix()):
             document = self.documents.get(path)
             if document is None:
                 document = store.load(self.root, path, self.model.overlay)
