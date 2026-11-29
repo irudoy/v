@@ -1,0 +1,44 @@
+title = "Latched VVEL command word (1ND)"
+summary = "Scheduler copy of the bounded word fffeb7ba read by the 0x22B builder."
+level = "code"
+block = "vvel/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb73a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00118282"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0011827e"
+value = "d29c01bd6021"
+note = "Loads the latched command word through its literal."
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "1nd:000217c6"
+mode = "block-copy"
+note = """
+0x80 bytes from fffeb768 to fffeb6e8. The command word is at offset 0x52."""
+
+[[link]]
+type = "copy"
+to = "vvel_bounded_shaft_word_1nd/ram"
+via = ["canram_enable_commit/fn"]
+layouts = ["1nd"]
+
+[[link.evidence]]
+kind = "indirect"
+at = "1nd:000217c6"
+mode = "block-copy"
+note = """
+0x80 bytes from fffeb768 to fffeb6e8. Offset 0x52 gives fffeb7ba to \
+fffeb73a."""

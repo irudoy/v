@@ -1,3 +1,12 @@
+title = "VVEL transmit command snapshot"
+summary = """
+Post-walk snapshot of ffff44aa. Supplies frame 0x22b bytes 0 and 1 and \
+service-22 DID 0x125c."""
+level = "code"
+block = "vvel/block"
+width = 16
+signed = false
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/valve-timing/JK78C.vvel.md"
@@ -14,3 +23,32 @@ former = ["chirpy-clam/ram/jk78c-ffff443e"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000ee636"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000ee63a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:00022a88"
+value = "ffff443e"
+note = "First service-22 table pointer for DID 0x125c."
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/can/JK78C.can.md"
+key = "Transmitted frame 0x22B"
+
+[[link]]
+type = "copy"
+to = "vvel_live_command_word_jk78c/ram"
+via = ["coherent_snapshot/fn"]
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "indirect"
+at = "jk78c:00021362"
+mode = "block-copy"
+note = "Source ffff4468, destination ffff43fc, byte offset 0x42, length 0x6c."

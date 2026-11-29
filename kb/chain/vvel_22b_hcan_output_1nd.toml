@@ -1,0 +1,44 @@
+title = "VVEL 0x22B HCAN output (1ND)"
+summary = """
+The scheduler latches the bounded shaft command. The builder stages the high \
+byte and then the low byte. The transmit mover writes them to HCAN0 mailbox \
+1 when record and mailbox gates permit."""
+quantity = "HCAN0 mailbox 1 payload byte 0"
+output = "hcan0_mailbox_1_data_0/reg"
+home = "1nd"
+layouts = ["1nd"]
+
+[[step]]
+from = "vvel_bounded_shaft_word_1nd/ram"
+to = "vvel_latched_shaft_command_1nd/ram"
+effect = "copies"
+sign = "none"
+via = ["canram_enable_commit/fn"]
+
+[[step]]
+from = "vvel_latched_shaft_command_1nd/ram"
+to = "vvel_22b_payload_byte_0_1nd/ram"
+effect = "converts"
+sign = "none"
+via = ["vvel_22b_payload_builder_1me3b/fn"]
+
+[[step]]
+from = "vvel_latched_shaft_command_1nd/ram"
+to = "vvel_22b_payload_byte_1_1nd/ram"
+effect = "converts"
+sign = "none"
+via = ["vvel_22b_payload_builder_1me3b/fn"]
+
+[[step]]
+from = "vvel_22b_payload_byte_0_1nd/ram"
+to = "hcan0_mailbox_1_data_0/reg"
+effect = "copies"
+sign = "none"
+via = ["vvel_hcan0_record_transmitter_sh7059/fn"]
+
+[[step]]
+from = "vvel_22b_payload_byte_1_1nd/ram"
+to = "hcan0_mailbox_1_data_1/reg"
+effect = "copies"
+sign = "none"
+via = ["vvel_hcan0_record_transmitter_sh7059/fn"]

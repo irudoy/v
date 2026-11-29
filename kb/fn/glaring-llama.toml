@@ -1,3 +1,11 @@
+title = "VVEL duration and phase candidate resolver (1ND)"
+summary = """
+Evaluates the VVEL duration and intake-phase candidates from the task inputs \
+and delegates the startup and idle-model paths."""
+level = "code"
+role = "handler"
+block = "vvel/block"
+
 [[symbol]]
 layout = "1nd"
 address = "0005f468"
@@ -7,3 +15,25 @@ name = "glaring-llama"
 kind = "l0"
 supports = "identity"
 at = "1nd:0005f51a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005f5de"
+note = """
+Running duration values in R4, its axis in R5, and the fine RPM coordinate."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005f636"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005f7e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005f7ee"

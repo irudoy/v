@@ -36,7 +36,7 @@ FUN 00054e16 snapshot ffffa204.. --> mode machine --> mode byte ffffa22f --> fff
         v
 RPM/3.125 ffff11a6, torque ffff2e26, demand ffff2350, load ffff238a,
 shaft angles ffff2670/ffff2672, temperatures ffff1066/ffff1069
-        --> FUN 000564a4 --> fifteen (duration, VTC) pairs at ffffa124..
+        --> FUN 000564a4 --> fifteen (duration, VTC) pairs at task stack SP+0x58
         --> FUN 000557b2 selects the pair indexed by ffffa22f
         |
         v
@@ -423,8 +423,12 @@ it. Stock `ROM16[0x9194]` = 2000 passes bounds the second cold path.
 | 14 | 50.0 | 0 | unreachable: no write of 14 to `0xFFFFA22F` |
 | 15 | `0x00016BB4` by `0xFFFF11A6`, `* 0.005` (stock 33..72) | `0x00016DC4` by `0xFFFF11A6`, `(raw - 0x8000) / 2` | warm, above idle `0xFFFF456F.bit7`, no hot-intake or throttled request |
 
-`FUN_000557B2` selects pair `m` of the fifteen at `0xFFFFA124 + 8 * (m - 1)`
-by the mode byte. The mode 15 scale is fixed by the float literal
+`FUN_000557B2` selects pair `m` of the fifteen in the task's `SP+0x58` stack
+buffer (`SP+0x58 + 8 * (m - 1)` for duration, `+ 4` for phase; passed to
+`FUN_000564A4` at `0x000554AC` and to `FUN_000557B2` at `0x00055570`) by the
+mode byte. `0xFFFFA124` is a separate F32 working cell written at `0x000567B4`
+and copied into buffer offset `0x4C` (the mode 10 phase lane) at
+`0x000568CA..0x000568CC`. The mode 15 scale is fixed by the float literal
 `0x3BA3D70A` = 0.005; every other duration map is scaled by 0.05.
 
 Supporting values:

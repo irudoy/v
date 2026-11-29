@@ -1,3 +1,12 @@
+title = "VVEL mode and command task"
+summary = """
+Runs the mode input snapshot and transition, evaluates and selects the \
+duration and phase candidates, and writes the bounded command word and its \
+reverse lookup."""
+level = "code"
+role = "dispatch"
+block = "vvel/block"
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
@@ -26,3 +35,40 @@ physical-percent scale."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000550c0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:00021bd4"
+value = "00054fd0"
+note = "Periodic pointer-list entry 98."
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055360"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000554ac"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055570"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005576c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055782"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+key = "Data flow"

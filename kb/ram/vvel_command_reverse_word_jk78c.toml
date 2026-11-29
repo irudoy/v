@@ -1,0 +1,28 @@
+title = "VVEL reverse command coordinate"
+summary = """
+Low word of the reverse lookup of the bounded shaft command. The lookup uses \
+000156fc as values and 000156dc as breakpoints."""
+level = "code"
+block = "vvel/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff35ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055782"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005a03a"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+key = "Data flow"

@@ -1,0 +1,28 @@
+title = "VVEL working mode (1ND)"
+summary = "Working mode byte passed in R6 to the candidate-pair selector."
+level = "code"
+block = "vvel/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "1nd"
+address = "fffef4d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e604"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e76a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0005e76a"
+value = "84b865f36603"
+note = "Loads the working mode byte and copies it into R6."

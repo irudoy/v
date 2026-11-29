@@ -1,0 +1,33 @@
+title = "VVEL published mode"
+summary = """
+The periodic VVEL task publishes the working mode here. Intake CVTC reads \
+this byte and the scheduler copies it into the pre-walk mode snapshot."""
+level = "code"
+block = "vvel/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff2808"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00030f7a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000553ec"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000467a2"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+key = "Mode machine"

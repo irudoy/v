@@ -1,0 +1,32 @@
+title = "Bounded VVEL shaft word (1ND)"
+summary = """
+Unsigned word produced by the bounded VVEL shaft lookup. The scheduler \
+copies it to fffeb73a for the 0x22B payload."""
+level = "code"
+block = "vvel/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb7ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e8e6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0005e8e6"
+value = "c100"
+note = "Word store through GBR fffeb7ba."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0005e9b4"
+value = "00015c22"
+note = "Primary transfer array pointer."

@@ -1,0 +1,24 @@
+title = "VVEL phase candidate working value"
+summary = """
+Floating-point working cell read by the resolver when it populates the phase \
+lane at offset 0x4c of the task's candidate buffer."""
+level = "code"
+block = "vvel/block"
+width = 32
+
+[[symbol]]
+layout = "jk78c"
+address = "ffffa124"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000567b4"
+note = "Single-precision store."
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000568ca"
+note = "Single-precision reload immediately before the buffer store at 000568cc."

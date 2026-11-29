@@ -1,3 +1,11 @@
+title = "VVEL mode input snapshot and reset"
+summary = """
+Copies the bank 2 and bank 1 measurements, status flags and temperatures \
+into the mode machine input area. Handles the reset path."""
+level = "code"
+role = "handler"
+block = "vvel/block"
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/valve-timing/JK78C.vvel.md"
@@ -14,3 +22,18 @@ former = ["solemn-robin/fn/jk78c-00054e16"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00054e16"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00054e6c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00054e74"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+key = "Data flow"

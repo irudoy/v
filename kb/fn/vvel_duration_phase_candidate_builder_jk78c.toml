@@ -1,3 +1,12 @@
+title = "VVEL duration and phase candidate builder"
+summary = """
+Computes the duration and intake-phase candidates and fills the \
+caller-supplied fifteen-pair buffer. The mode 4 phase uses the RPM and load \
+indexed throttled CVTC surface."""
+level = "code"
+role = "handler"
+block = "vvel/block"
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
@@ -27,3 +36,23 @@ result has no independently established physical degree unit."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0005655e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000566de"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000567b4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000568cc"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/JK78C.vvel-load-coordinate.md"
+key = "Mode-4 consumer"

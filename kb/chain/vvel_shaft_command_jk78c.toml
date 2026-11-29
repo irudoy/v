@@ -1,0 +1,95 @@
+title = "VVEL target shaft word (JK78C)"
+summary = """
+Evaluates the running and startup duration alternatives, selects the mode's \
+pair and applies target corrections, and converts and bounds the live \
+command. The task also reverse-converts that word, and the scheduler \
+captures it for transmission and diagnostics."""
+quantity = "Bounded VVEL target shaft word"
+output = "vvel_live_command_word_jk78c/ram"
+specs = [
+    "defs/analysis/valve-timing/JK78C.vvel.md",
+    "defs/analysis/valve-timing/VQ37.command-count-scales.md",
+    "defs/analysis/can/JK78C.can.md",
+]
+home = "jk78c"
+layouts = ["jk78c"]
+order = 35
+
+[[step]]
+from = "rpm_div_3p125_snapshot_word/ram"
+to = "vvel_duration_running/tbl"
+effect = "indexes"
+sign = "none"
+via = [
+    "vvel_mode_and_command_task_jk78c/fn",
+    "vvel_duration_phase_candidate_builder_jk78c/fn",
+]
+specs = ["defs/analysis/valve-timing/JK78C.vvel.md"]
+
+[[step]]
+from = "vvel_duration_running/tbl"
+to = "vvel_live_command_word_jk78c/ram"
+effect = "feeds"
+sign = "none"
+via = [
+    "vvel_duration_phase_candidate_builder_jk78c/fn",
+    "vvel_mode_and_command_task_jk78c/fn",
+    "vvel_mode_duration_phase_pair_select_jk78c/fn",
+]
+specs = ["defs/analysis/valve-timing/JK78C.vvel.md"]
+
+[[step]]
+from = "vvel_duration_startup/tbl"
+to = "vvel_live_command_word_jk78c/ram"
+effect = "feeds"
+sign = "none"
+via = [
+    "vvel_startup_duration_update_jk78c/fn",
+    "vvel_duration_phase_candidate_builder_jk78c/fn",
+    "vvel_mode_and_command_task_jk78c/fn",
+    "vvel_mode_duration_phase_pair_select_jk78c/fn",
+]
+specs = ["defs/analysis/valve-timing/JK78C.vvel.md"]
+
+[[step]]
+from = "vvel_control_mode_jk78c/ram"
+to = "vvel_live_command_word_jk78c/ram"
+effect = "selects"
+sign = "none"
+via = [
+    "vvel_mode_and_command_task_jk78c/fn",
+    "vvel_mode_duration_phase_pair_select_jk78c/fn",
+]
+specs = ["defs/analysis/valve-timing/JK78C.vvel.md"]
+
+[[step]]
+from = "vvel_command_shaft_angle/tbl"
+to = "vvel_live_command_word_jk78c/ram"
+effect = "converts"
+sign = "none"
+via = ["vvel_mode_and_command_task_jk78c/fn"]
+specs = ["defs/analysis/valve-timing/VQ37.command-count-scales.md"]
+
+[[step]]
+from = "vvel_shaft_angle_axis/axis"
+to = "vvel_live_command_word_jk78c/ram"
+effect = "converts"
+sign = "none"
+via = ["vvel_mode_and_command_task_jk78c/fn"]
+specs = ["defs/analysis/valve-timing/VQ37.command-count-scales.md"]
+
+[[step]]
+from = "vvel_live_command_word_jk78c/ram"
+to = "vvel_command_reverse_word_jk78c/ram"
+effect = "looks-up"
+sign = "none"
+via = ["vvel_mode_and_command_task_jk78c/fn"]
+specs = ["defs/analysis/valve-timing/VQ37.command-count-scales.md"]
+
+[[step]]
+from = "vvel_live_command_word_jk78c/ram"
+to = "vvel_tx_command_snapshot_jk78c/ram"
+effect = "copies"
+sign = "none"
+via = ["coherent_snapshot/fn"]
+specs = ["defs/analysis/can/JK78C.can.md"]

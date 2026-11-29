@@ -1,0 +1,31 @@
+title = "VVEL 0x22B staged byte 0 (1ND)"
+summary = """
+High byte of the latched shaft command staged for standard CAN frame 0x22B."""
+level = "code"
+block = "can_network/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb115"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00118388"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00118388"
+value = "27608071"
+note = "High and low byte stores in order."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00009778"
+value = "03084560"
+note = "Type 3, eight bytes, standard ID 0x22B in record zero."

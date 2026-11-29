@@ -1,3 +1,11 @@
+title = "VVEL mode duration and phase pair selector"
+summary = """
+Selects the two F32 lanes for the supplied mode from the task's pair buffer \
+and calls the target correction helpers."""
+level = "code"
+role = "selector"
+block = "vvel/block"
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/valve-timing/JK78C.vvel.md"
@@ -14,3 +22,18 @@ former = ["cunning-shrew/fn/jk78c-000557b2"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000557b2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055888"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000558c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005593c"

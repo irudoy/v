@@ -1,3 +1,11 @@
+title = "VVEL startup duration update"
+summary = """
+Updates the startup duration at ffffa194 using the selected-temperature \
+curve or the word-calibrated ramp gated by the startup state."""
+level = "code"
+role = "handler"
+block = "vvel/block"
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/valve-timing/JK78C.vvel.md"
@@ -14,3 +22,18 @@ former = ["origami-sawfish/fn/jk78c-00056ab4"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00056b7e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00056b6e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00056b90"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+key = "Mode machine"

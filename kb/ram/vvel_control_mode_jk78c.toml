@@ -1,3 +1,12 @@
+title = "VVEL working mode"
+summary = """
+Mode byte written by the mode machine, published by the task, and supplied \
+to the duration and phase pair selector."""
+level = "code"
+block = "vvel/block"
+width = 8
+signed = false
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/valve-timing/JK78C.vvel.md"
@@ -14,3 +23,23 @@ former = ["cocky-unicorn/ram/jk78c-ffffa22f"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00054328"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00054330"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000553e4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055546"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+key = "Mode machine"

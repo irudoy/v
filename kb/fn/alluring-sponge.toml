@@ -1,3 +1,12 @@
+title = "VVEL mode and command task (1ND)"
+summary = """
+Runs the mode update and target resolver, invokes the pair selector and the \
+target corrections, and writes the bounded shaft word and the reverse lookup \
+word."""
+level = "code"
+role = "dispatch"
+block = "vvel/block"
+
 [[symbol]]
 layout = "1nd"
 address = "0005e2a0"
@@ -7,3 +16,30 @@ name = "alluring-sponge"
 kind = "l0"
 supports = "identity"
 at = "1nd:0005e350"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:000221ec"
+value = "0005e2a0"
+note = "Periodic pointer-list slot."
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e6b8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e774"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e8e6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e8fa"

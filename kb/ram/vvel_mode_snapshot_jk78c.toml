@@ -1,0 +1,47 @@
+title = "VVEL pre-walk mode snapshot"
+summary = """
+Copies the prior published VVEL mode from ffff2808 before the periodic task \
+list runs. Reset initializes the snapshot to mode 1."""
+level = "code"
+block = "vvel/block"
+width = 8
+signed = false
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff2830"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00030f7c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00046d48"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00046d7a"
+
+[[symbol.evidence]]
+kind = "indirect"
+at = "jk78c:00021032"
+value = 4
+mode = "base"
+note = "Destination base ffff282c for the copy at 00021036."
+
+[[link]]
+type = "copy"
+to = "vvel_mode_monitor_jk78c/ram"
+via = ["coherent_snapshot/fn"]
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "indirect"
+at = "jk78c:00021036"
+mode = "block-copy"
+note = "Source ffff2804, destination ffff282c, byte offset 0x04, length 0x28."

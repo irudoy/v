@@ -4,6 +4,7 @@ before scanning and submits its high and low halves after scanning. Record \
 zero contributes bit 1 when its record and mailbox gates permit the \
 request."""
 level = "code"
+home = "1ek7a"
 block = "can_network/block"
 width = 32
 signed = false
@@ -26,6 +27,43 @@ at = "1ek7a:00140bd2"
 kind = "l0"
 supports = "identity"
 at = "1ek7a:00140c50"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeea50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0012056e"
+note = "Publishes the accumulated mailbox request."
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001205ae"
+note = "Dispatcher clears the longword before scanning."
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001205f8"
+note = "Reloads the mask for the TXPR0_0 write."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0012056a"
+value = "2c7b0db62ec2d689"
+note = "ORs the admitted record bit into the shared request mask."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:001205e8"
+value = "d16ae6d0621246187620422984f426216712c90f7602400826714008"
+note = "Loads the request mask and writes the split TXPR pair."
 
 [[link]]
 type = "reader"

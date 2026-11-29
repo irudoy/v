@@ -1,0 +1,30 @@
+title = "VVEL reverse command coordinate (1ND)"
+summary = """
+Unsigned low word from the second lookup with values 00015c22 and \
+breakpoints 00015c02."""
+level = "code"
+block = "vvel/block"
+width = 16
+signed = false
+
+[[symbol]]
+layout = "1nd"
+address = "fffea7d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e8fa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0005e8fa"
+value = "81a6"
+note = "Stores the lookup result at R10 + 0x0c."
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00062bd2"

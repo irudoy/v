@@ -1,0 +1,25 @@
+title = "VVEL 0x22B HCAN transmit request (1ME3B)"
+summary = """
+The mover sets record-zero mailbox 1's request bit when its gates permit. \
+The dispatcher loads the accumulated mask and writes the low halfword to \
+TXPR0_0."""
+quantity = "HCAN0 TXPR0_0 mailbox 1 request bit"
+output = "sh7059_hcan0_txpr_low/reg"
+specs = ["defs/analysis/runtime/SH7059.actuation.md"]
+home = "1me3b"
+layouts = ["1me3b"]
+
+[[step]]
+from = "vvel_hcan0_record_transmitter_sh7059/fn"
+to = "sh7059_hcan0_tx_request_mask/ram"
+effect = "drives"
+sign = "none"
+specs = ["defs/analysis/runtime/SH7059.actuation.md"]
+
+[[step]]
+from = "sh7059_hcan0_tx_request_mask/ram"
+to = "sh7059_hcan0_txpr_low/reg"
+effect = "copies"
+sign = "none"
+via = ["sh7059_hcan0_type3_tx_dispatch/fn"]
+specs = ["defs/analysis/runtime/SH7059.actuation.md"]

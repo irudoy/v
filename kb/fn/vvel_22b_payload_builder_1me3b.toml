@@ -47,3 +47,25 @@ at = "1nd:00118508"
 to = "1me3b:00124a30"
 count = 1
 value = 55
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00118282"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00118388"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0011838a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00009778"
+value = "03084560"
+note = "Type 3, eight bytes, standard ID 0x22B in record zero."

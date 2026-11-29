@@ -1,3 +1,12 @@
+title = "VVEL TIM bank 2 pre-walk snapshot"
+summary = """
+The scheduler copies ffff2770 before the task list runs. The VVEL snapshot \
+helper and the charge model read the copied word."""
+level = "code"
+block = "vvel/block"
+width = 16
+signed = false
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/valve-timing/JK78C.vvel.md"
@@ -14,3 +23,30 @@ name = "keen-seal"
 kind = "l0"
 supports = "identity"
 at = "jk78c:0004c2f0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00054e6c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005540e"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/can/JK78C.can.md"
+key = "Producers of the transmit words"
+
+[[link]]
+type = "copy"
+to = "vvel_timing_b2_jk78c/ram"
+via = ["coherent_snapshot/fn"]
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "indirect"
+at = "jk78c:00021026"
+mode = "block-copy"
+note = "Source ffff26d6, destination ffff25d8, byte offset 0x9a, length 0xfe."

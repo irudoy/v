@@ -1,3 +1,11 @@
+title = "VVEL startup duration update (1ND)"
+summary = """
+Writes the startup duration from the temperature curve or a ramp between two \
+ROM words. The ramp accumulator is bounded to 0 through 1."""
+level = "code"
+role = "handler"
+block = "vvel/block"
+
 [[symbol]]
 layout = "1nd"
 address = "0005f9f0"
@@ -7,3 +15,21 @@ name = "spicy-waxbill"
 kind = "l0"
 supports = "identity"
 at = "1nd:0005faae"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005faa6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005fabe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0005faae"
+value = "410b66ec610d415af82dc711f608"
+note = """
+Curve call, unsigned temperature input, and single-precision scaling setup."""

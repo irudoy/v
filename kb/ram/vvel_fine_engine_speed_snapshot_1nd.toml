@@ -1,0 +1,29 @@
+title = "VVEL fine speed snapshot (1ND)"
+summary = """
+Leading unsigned 16-bit word of the 32-bit scheduler longword snapshot \
+(written as a 32-bit block transfer at 0002133a). The VVEL task pushes this \
+word as the fine speed coordinate for the running duration lookup."""
+level = "code"
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "fffe81b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e646"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0005e646"
+value = "8512620d2f26"
+note = "Word load, zero-extension and push to the resolver argument area."
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/valve-timing/VQ37.running-rpm-axis-scale.md"
+key = "Argument, execution and owner boundary"
