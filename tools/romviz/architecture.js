@@ -348,6 +348,17 @@
   function prepare(raw) {
     const nodes = raw.nodes;
     const patchOrigins = nodes.map(patchProvenance);
+    for (const [from, to] of raw.edges || []) {
+      if (nodes[from]?.meta?.patchNode && !nodes[to]?.meta?.patchNode && !patchOrigins[to]) {
+        const src = nodes[from].source || "";
+        patchOrigins[to] = {
+          kind: "reference",
+          tag: "PATCH REF",
+          label: "Referenced by active patch",
+          sources: src ? [src] : [],
+        };
+      }
+    }
     const count = nodes.length;
     const nodeById = new Map(nodes.map((node, index) => [node.id, index]));
     const relationOrigins = Array.from({length: count}, () => new Map());
@@ -913,6 +924,35 @@
     return {nodes, steps};
   }
 
+  function directedGraphPath(links, anchorNodes, anchorEdgeKeys, mode) {
+    if (!anchorNodes || !anchorNodes.size || mode === "all") return null;
+    const nodes = new Set(anchorNodes);
+    const edges = new Set(anchorEdgeKeys || []);
+
+    function walk(starts, fromProp, toProp) {
+      const adjacency = new Map();
+      for (const link of links) {
+        if (!adjacency.has(link[fromProp])) adjacency.set(link[fromProp], []);
+        adjacency.get(link[fromProp]).push({next: link[toProp], key: link.key});
+      }
+      const visited = new Set(starts);
+      const queue = [...starts];
+      for (const current of queue) {
+        for (const {next, key} of adjacency.get(current) || []) {
+          if (key) edges.add(key);
+          nodes.add(next);
+          if (visited.has(next)) continue;
+          visited.add(next);
+          queue.push(next);
+        }
+      }
+    }
+
+    if (mode === "upstream" || mode === "both") walk(anchorNodes, "to", "from");
+    if (mode === "downstream" || mode === "both") walk(anchorNodes, "from", "to");
+    return {nodes, edges};
+  }
+
   function chainSupport(step) {
     if (step.support === "graph") return "Graph-backed";
     if (step.support === "specification") return "Specification";
@@ -961,6 +1001,8 @@
       filters: document.getElementById("arch-filters"),
       support: document.getElementById("arch-support"),
       supportOption: document.getElementById("arch-support-option"),
+      externals: document.getElementById("arch-externals"),
+      externalsOption: document.getElementById("arch-externals-option"),
       layoutOption: document.getElementById("arch-layout-option"),
       coverage: document.getElementById("arch-coverage"),
       coverageOption: document.getElementById("arch-coverage-option"),
@@ -1004,6 +1046,7 @@
       flowHoverIndex: [],
       hoverTarget: null,
       support: false,
+      showExternals: true,
       coverage: false,
       levels: false,
       layoutDirection: "auto",
@@ -1024,6 +1067,8 @@
       hoverChain: null,
       chainTraceMode: "both",
       chainPath: null,
+      graphPath: null,
+      traceGraph: null,
       inspectorTab: "details",
       stepList: null,
       catalogReturn: null,
@@ -1236,24 +1281,179 @@
       next.focus({preventScroll: true});
     });
 
+    function blockBoxKey(itemKey) {
+      if (itemKey.startsWith("in:") || itemKey.startsWith("out:")) {
+        const target = itemKey.replace(/^(in|out):/, "");
+        if (target.startsWith("endpoint:")) return target;
+        if (target === "ext:unassigned") return "ext:unassigned";
+        return `block:${target.slice(4)}`;
+      }
+      return `node:${itemKey}`;
+    }
+
+    function blockVisibleGraph(block) {
+      const rel = blockRelations(block);
+      const visibleUpstream = state.showExternals ? rel.upstreamKeys : [];
+      const visibleDownstream = state.showExternals ? rel.downstreamKeys : [];
+      const visibleLinks = state.showExternals ? rel.links : rel.links.filter((link) => link.kind === "internal");
+      return {...rel, visibleUpstream, visibleDownstream, visibleLinks};
+    }
+
+    function blockSelectionAnchors(graph, selection) {
+      const anchors = new Set();
+      const edgeKeys = new Set();
+      if (!selection) return {anchors, edgeKeys};
+      if (selection.startsWith("node:")) {
+        const nodeId = selection.slice(5);
+        if (graph.functions.some((fn) => String(fn) === nodeId)) {
+          anchors.add(nodeId);
+        } else {
+          const targetIdx = Number(nodeId);
+          for (const [fn, maps] of graph.mapsOf.entries()) {
+            if (maps.includes(targetIdx)) anchors.add(String(fn));
+          }
+        }
+      } else if (selection.startsWith("edge:")) {
+        const link = graph.visibleLinks.find((item) => item.key === selection);
+        if (link) {
+          anchors.add(link.from);
+          anchors.add(link.to);
+          edgeKeys.add(link.key);
+        }
+      } else {
+        for (const extKey of [...graph.visibleUpstream, ...graph.visibleDownstream]) {
+          if (blockBoxKey(extKey) === selection) anchors.add(extKey);
+        }
+      }
+      return {anchors, edgeKeys};
+    }
+
+    function traceGraphFor(index, direction) {
+      if (
+        state.traceGraph
+        && state.traceGraph.model === state.model
+        && state.traceGraph.index === index
+        && state.traceGraph.direction === direction
+      ) {
+        return state.traceGraph;
+      }
+      const result = trace(index, direction);
+      const nodes = new Set([index]);
+      const edges = new Set();
+      for (const hit of result.paths) {
+        hit.path.forEach((item, position) => {
+          nodes.add(item);
+          if (position) edges.add(`${hit.path[position - 1]}>${item}`);
+        });
+      }
+      const endpointKeys = result.paths.map((hit) => `endpoint:${hit.endpoint.id}`);
+      const links = [...edges].map((edge) => {
+        const [from, to] = edge.split(">");
+        return {from, to, key: `relation:node:${from}>node:${to}`};
+      });
+      for (const hit of result.paths) {
+        if (direction === "down") {
+          const from = String(hit.node);
+          const to = `endpoint:${hit.endpoint.id}`;
+          links.push({from, to, key: `relation:node:${from}>${to}`});
+        } else {
+          const from = `endpoint:${hit.endpoint.id}`;
+          const to = String(hit.node);
+          links.push({from, to, key: `relation:${from}>node:${to}`});
+        }
+      }
+      state.traceGraph = {model: state.model, index, direction, result, nodes, endpointKeys, links};
+      return state.traceGraph;
+    }
+
+    function traceSelectionAnchors(graph, selection) {
+      const anchors = new Set();
+      const edgeKeys = new Set();
+      if (!selection) return {anchors, edgeKeys};
+      if (selection.startsWith("node:")) {
+        const idx = Number(selection.slice(5));
+        if (graph.nodes.has(idx)) anchors.add(String(idx));
+      } else if (selection.startsWith("endpoint:")) {
+        if (graph.endpointKeys.includes(selection)) anchors.add(selection);
+      } else if (selection.startsWith("relation:")) {
+        const link = graph.links.find((item) => item.key === selection);
+        if (link) {
+          anchors.add(link.from);
+          anchors.add(link.to);
+          edgeKeys.add(link.key);
+        }
+      }
+      return {anchors, edgeKeys};
+    }
+
     function updateChainNavigation() {
-      const context = chainContext();
-      elements.chainNavigation.hidden = !context;
+      const route = state.route;
+      const chainCtx = chainContext();
+      const block = route.type === "block" ? state.model?.blockById.get(route.id) : null;
+      const isGraphBlock = Boolean(block && !block.inventory);
+      const isTrace = Boolean(state.model && route.type === "trace");
+      const active = Boolean(chainCtx || isGraphBlock || isTrace);
+      elements.chainNavigation.hidden = !active;
+      elements.chainOutput.hidden = !chainCtx;
       state.chainPath = null;
-      if (!context) return;
-      const anchor = chainAnchor(context.chain, context.index, state.selection);
-      const path = chainPath(context.chain, anchor, state.chainTraceMode);
-      state.chainPath = path;
+      state.graphPath = null;
+      if (!active) return;
+
+      if (chainCtx) {
+        const anchor = chainAnchor(chainCtx.chain, chainCtx.index, state.selection);
+        const path = chainPath(chainCtx.chain, anchor, state.chainTraceMode);
+        state.chainPath = path;
+        for (const button of elements.chainModes.children) {
+          const mode = button.dataset.chainDirection;
+          button.setAttribute("aria-pressed", String(mode === (anchor ? state.chainTraceMode : "all")));
+          button.disabled = !anchor && mode !== "all";
+        }
+        elements.fitChainPath.disabled = !path || !path.steps.size;
+        const count = path?.steps.size;
+        elements.chainPathStatus.textContent = !anchor ? "Select a node or link"
+          : path ? `${count} of ${chainCtx.chain.steps.length} steps highlighted`
+          : "All steps visible";
+        return;
+      }
+
+      if (isGraphBlock) {
+        const graph = blockVisibleGraph(block);
+        const {anchors, edgeKeys} = blockSelectionAnchors(graph, state.selection);
+        const hasAnchor = anchors.size > 0;
+        const path = hasAnchor ? directedGraphPath(graph.visibleLinks, anchors, edgeKeys, state.chainTraceMode) : null;
+        if (path) {
+          path.boxKeys = new Set([...path.nodes].map(blockBoxKey));
+          state.graphPath = path;
+        }
+        for (const button of elements.chainModes.children) {
+          const mode = button.dataset.chainDirection;
+          button.setAttribute("aria-pressed", String(mode === (hasAnchor ? state.chainTraceMode : "all")));
+          button.disabled = !hasAnchor && mode !== "all";
+        }
+        elements.fitChainPath.disabled = !path || !path.nodes.size;
+        elements.chainPathStatus.textContent = !hasAnchor ? "Select a function, neighbor, or link"
+          : path ? `${path.nodes.size} nodes · ${path.edges.size} links highlighted`
+          : "All block relations visible";
+        return;
+      }
+
+      const graph = traceGraphFor(route.node, route.direction);
+      const {anchors, edgeKeys} = traceSelectionAnchors(graph, state.selection);
+      const hasAnchor = anchors.size > 0;
+      const path = hasAnchor ? directedGraphPath(graph.links, anchors, edgeKeys, state.chainTraceMode) : null;
+      if (path) {
+        path.boxKeys = new Set([...path.nodes].map((key) => (key.startsWith("endpoint:") ? key : `node:${key}`)));
+        state.graphPath = path;
+      }
       for (const button of elements.chainModes.children) {
         const mode = button.dataset.chainDirection;
-        button.setAttribute("aria-pressed", String(mode === (anchor ? state.chainTraceMode : "all")));
-        button.disabled = !anchor && mode !== "all";
+        button.setAttribute("aria-pressed", String(mode === (hasAnchor ? state.chainTraceMode : "all")));
+        button.disabled = !hasAnchor && mode !== "all";
       }
-      elements.fitChainPath.disabled = !path || !path.steps.size;
-      const count = path?.steps.size;
-      elements.chainPathStatus.textContent = !anchor ? "Select a node or link"
-        : path ? `${count} of ${context.chain.steps.length} steps highlighted`
-        : "All steps visible";
+      elements.fitChainPath.disabled = !path || !path.nodes.size;
+      elements.chainPathStatus.textContent = !hasAnchor ? "Select a node, endpoint, or link"
+        : path ? `${path.nodes.size} nodes · ${path.edges.size} links highlighted`
+        : "All trace paths visible";
     }
 
     function showChainItem(key, focusInspector = false) {
@@ -1281,6 +1481,7 @@
       const mode = event.target.closest("button[data-chain-direction]")?.dataset.chainDirection;
       if (!CHAIN_TRACE_MODES.has(mode)) return;
       state.chainTraceMode = mode;
+      if (state.route.type === "block" && state.focus) state.fitPending = true;
       updateChainNavigation();
       updateInspectorTabs();
       scheduleRender();
@@ -1291,10 +1492,16 @@
       if (context) showChainItem("node:" + context.chain.output);
     });
     elements.fitChainPath.addEventListener("click", () => {
-      if (!state.chainPath || !state.viewport) return;
+      if (!state.viewport) return;
       let bounds;
-      for (const index of state.chainPath.nodes) {
-        bounds = enclosingBox(bounds, state.boxes.get("node:" + index)?.box);
+      if (state.chainPath) {
+        for (const index of state.chainPath.nodes) {
+          bounds = enclosingBox(bounds, state.boxes.get("node:" + index)?.box);
+        }
+      } else if (state.graphPath?.boxKeys) {
+        for (const key of state.graphPath.boxKeys) {
+          bounds = enclosingBox(bounds, state.boxes.get(key)?.box);
+        }
       }
       if (bounds) zoomTo(bounds);
     });
@@ -1310,8 +1517,13 @@
       if (state.unresolvedStep) {
         state.unresolvedStep = null;
         renderChrome();
-      } else if (state.route.type === "chain") updateChainNavigation();
-      else if (state.route.type === "system") {
+      } else if (state.route.type === "chain" || state.route.type === "trace") {
+        updateChainNavigation();
+      } else if (state.route.type === "block") {
+        if (state.focus) state.fitPending = true;
+        updateChainNavigation();
+        renderFilters();
+      } else if (state.route.type === "system") {
         // The focus filter follows the selected block.
         if (state.focus) state.fitPending = true;
         renderFilters();
@@ -1329,6 +1541,7 @@
       }
       state.route = route;
       state.selection = selection;
+      state.focus = false;
       state.notice = "";
       state.unresolvedStep = null;
       state.fitPending = true;
@@ -1657,11 +1870,14 @@
       setCatalogOpen(false);
       const system = route.type === "system";
       const isInventoryBlock = route.type === "block" && Boolean(state.model.blockById.get(route.id)?.inventory);
-      const layeredRoute = (route.type === "block" && !isInventoryBlock)
+      const isGraphBlock = route.type === "block" && !isInventoryBlock;
+      const layeredRoute = isGraphBlock
         || route.type === "node"
         || route.type === "chain"
         || route.type === "trace";
       elements.supportOption.hidden = !system;
+      elements.externalsOption.hidden = !isGraphBlock;
+      elements.externals.checked = state.showExternals;
       elements.flowOption.hidden = !system;
       elements.coverageOption.hidden = !system || !bridge.atlas.coverage;
       elements.layoutOption.hidden = !layeredRoute;
@@ -1791,6 +2007,9 @@
         state.notice = notice || carried.notice;
         state.stages = new Set([...state.stages].filter((id) => next.stageById.has(id)));
         state.focus = false;
+        state.blockRelations = null;
+        state.traceGraph = null;
+        state.inventory = null;
       } else if (notice) {
         state.notice = notice;
       }
@@ -1946,8 +2165,11 @@
       toolbar.replaceChildren();
       options.replaceChildren();
       focusSlot.replaceChildren();
-      toolbar.hidden = menu.hidden = state.route.type !== "system";
-      if (toolbar.hidden) {
+      const isSystem = state.route.type === "system";
+      const blockObj = state.route.type === "block" ? state.model?.blockById.get(state.route.id) : null;
+      const isGraphBlock = Boolean(blockObj && !blockObj.inventory);
+      toolbar.hidden = menu.hidden = !isSystem;
+      if (!isSystem && !isGraphBlock) {
         menu.open = false;
         return;
       }
@@ -1964,47 +2186,63 @@
       const changed = () => {
         state.fitPending = true;
         renderFilters();
+        updateChainNavigation();
         scheduleRender();
         bridge.updateHash(false);
       };
-      const clearStages = () => {
-        state.stages.clear();
-        changed();
-      };
-      const all = !state.stages.size;
-      toolbar.append(chip("All", all, clearStages, "Show the blocks of every stage", "all"));
-      const allOption = chip("All stages", all, clearStages, "Show the blocks of every stage", "all");
-      allOption.classList.add("stage-primary");
-      options.append(allOption);
-      const shortNames = {acquisition:"Inputs", estimation:"State", control:"Control", arbitration:"Protection", actuation:"Outputs"};
-      let supportSelected = 0;
-      for (const stage of state.model.raw.stages) {
-        const pressed = state.stages.has(stage.id);
-        const primary = stage.lane === "flow";
-        const toggle = () => {
-          if (pressed) state.stages.delete(stage.id);
-          else state.stages.add(stage.id);
+      if (isSystem) {
+        const clearStages = () => {
+          state.stages.clear();
           changed();
         };
-        const option = chip(stage.name, pressed, toggle, stage.summary, stage.id);
-        if (primary) {
-          option.classList.add("stage-primary");
-          toolbar.append(chip(shortNames[stage.id] || stage.name, pressed, toggle, stage.name, stage.id));
-        } else if (pressed) {
-          supportSelected += 1;
+        const all = !state.stages.size;
+        toolbar.append(chip("All", all, clearStages, "Show the blocks of every stage", "all"));
+        const allOption = chip("All stages", all, clearStages, "Show the blocks of every stage", "all");
+        allOption.classList.add("stage-primary");
+        options.append(allOption);
+        const shortNames = {acquisition:"Inputs", estimation:"State", control:"Control", arbitration:"Protection", actuation:"Outputs"};
+        let supportSelected = 0;
+        for (const stage of state.model.raw.stages) {
+          const pressed = state.stages.has(stage.id);
+          const primary = stage.lane === "flow";
+          const toggle = () => {
+            if (pressed) state.stages.delete(stage.id);
+            else state.stages.add(stage.id);
+            changed();
+          };
+          const option = chip(stage.name, pressed, toggle, stage.summary, stage.id);
+          if (primary) {
+            option.classList.add("stage-primary");
+            toolbar.append(chip(shortNames[stage.id] || stage.name, pressed, toggle, stage.name, stage.id));
+          } else if (pressed) {
+            supportSelected += 1;
+          }
+          options.append(option);
         }
-        options.append(option);
+        const count = $("arch-stage-count");
+        count.textContent = String(state.stages.size);
+        count.dataset.support = supportSelected ? String(supportSelected) : "";
+        count.hidden = all;
+      } else {
+        menu.open = false;
       }
-      const count = $("arch-stage-count");
-      count.textContent = String(state.stages.size);
-      count.dataset.support = supportSelected ? String(supportSelected) : "";
-      count.hidden = all;
       const selection = state.selection || "";
-      const focusable = selection.startsWith("block:") || selection.startsWith("endpoint:");
+      let focusable = false;
+      let focusHint = "Select a block to focus on it";
+      if (isSystem) {
+        focusable = selection.startsWith("block:") || selection.startsWith("endpoint:");
+        focusHint = focusable ? "Keep the selected block and its neighbors" : "Select a block to focus on it";
+      } else if (isGraphBlock) {
+        const graph = blockVisibleGraph(blockObj);
+        focusable = blockSelectionAnchors(graph, selection).anchors.size > 0;
+        focusHint = focusable
+          ? "Keep only the selected function or neighbor and its connected branch"
+          : "Select a function, neighbor, or link to focus on it";
+      }
       focusSlot.append(chip("Focus selection", state.focus, () => {
         state.focus = !state.focus;
         changed();
-      }, focusable ? "Keep the selected block and its neighbors" : "Select a block to focus on it", "focus", !focusable && !state.focus));
+      }, focusHint, "focus", !focusable && !state.focus));
       if (active && activeGroup) {
         [...activeGroup.children].find((button) => button.dataset.stageFilter === active)?.focus({preventScroll:true});
       }
@@ -2484,19 +2722,49 @@
           inventory: block.inventory,
         };
       }
-      const {functions, mapsOf, links, upstreamKeys, downstreamKeys} = blockRelations(block);
+      const graph = blockVisibleGraph(block);
+      const {functions, mapsOf, visibleUpstream, visibleDownstream, visibleLinks} = graph;
+      const selected = state.selection || "";
+      const {anchors, edgeKeys} = blockSelectionAnchors(graph, selected);
+      const path = state.graphPath;
+      let activeLinks = visibleLinks;
+      let activeUpstream = visibleUpstream;
+      let activeDownstream = visibleDownstream;
+      let activeFunctions = functions;
+      if (state.focus && anchors.size) {
+        let keptKeys;
+        let keptLinkKeys;
+        if (path) {
+          keptKeys = path.nodes;
+          keptLinkKeys = path.edges;
+        } else {
+          keptKeys = new Set(anchors);
+          keptLinkKeys = new Set(edgeKeys);
+          for (const link of visibleLinks) {
+            if (anchors.has(link.from) || anchors.has(link.to)) {
+              keptKeys.add(link.from);
+              keptKeys.add(link.to);
+              keptLinkKeys.add(link.key);
+            }
+          }
+        }
+        activeUpstream = visibleUpstream.filter((key) => keptKeys.has(key));
+        activeDownstream = visibleDownstream.filter((key) => keptKeys.has(key));
+        activeFunctions = functions.filter((index) => keptKeys.has(String(index)));
+        activeLinks = visibleLinks.filter((link) => keptLinkKeys.has(link.key) && keptKeys.has(link.from) && keptKeys.has(link.to));
+      }
       const items = [
-        ...upstreamKeys.map((key) => ({key, width: 188, height: 44})),
-        ...functions.map((index) => {
+        ...activeUpstream.map((key) => ({key, width: 188, height: 44})),
+        ...activeFunctions.map((index) => {
           const maps = mapsOf.get(index) || [];
           const height = nodeHeight(index, 224, 46) + 15 * Math.min(4, maps.length) + (maps.length > 4 ? 15 : 0);
           return {key: String(index), width: 224, height};
         }),
-        ...downstreamKeys.map((key) => ({key, width: 188, height: 44})),
+        ...activeDownstream.map((key) => ({key, width: 188, height: 44})),
       ];
-      const layout = layered(items, links, {
-        first: new Set(upstreamKeys),
-        last: new Set(downstreamKeys),
+      const layout = layered(items, activeLinks, {
+        first: new Set(activeUpstream),
+        last: new Set(activeDownstream),
         maxPerColumn: 12,
         columnGap: 76,
         orientation: state.layoutDirection,
@@ -2504,8 +2772,13 @@
         verticalGap: 72,
         horizontalGap: 18,
       });
-      const selected = state.selection || "";
-      const selectedNode = selected.startsWith("node:") ? String(selected.slice(5)) : null;
+      let hasEditableChip = false;
+      for (const fn of activeFunctions) {
+        if ((mapsOf.get(fn) || []).slice(0, 4).some((map) => editable(map))) {
+          hasEditableChip = true;
+          break;
+        }
+      }
 
       function externalLabel(key) {
         const target = key.replace(/^(in|out):/, "");
@@ -2522,21 +2795,23 @@
         const edgeLayer = svg("g", {class: "arch-flows"});
         const boxLayer = svg("g", {class: "arch-boxes"});
         group.append(edgeLayer, boxLayer);
-        const maximum = Math.max(1, ...links.map((link) => link.carriers.size || 1));
-        for (const link of links) {
+        const maximum = Math.max(1, ...activeLinks.map((link) => link.carriers.size || 1));
+        for (const link of activeLinks) {
           const a = layout.boxes.get(link.from);
           const b = layout.boxes.get(link.to);
           if (!a || !b) continue;
           const {d} = bezier(a, b, layout.orientation);
-          const touches = selectedNode && (link.from === selectedNode || link.to === selectedNode);
+          const onPath = Boolean(path?.edges.has(link.key));
+          const touches = anchors.size > 0 && (anchors.has(link.from) || anchors.has(link.to));
           const classes = ["arch-flow", `is-${link.kind}`];
           if (selected === link.key) classes.push("is-selected");
+          else if (onPath) classes.push("is-chain-path");
           else if (touches) classes.push("is-hot");
-          else if (selectedNode) classes.push("is-dimmed");
+          else if (path && !state.focus) classes.push("is-dimmed");
           const width = 1 + 3.5 * Math.sqrt((link.carriers.size || 1) / maximum);
           const ends = [link.from, link.to].map(blockEdgeEnd);
           edgeLayer.append(relationHit(d, link.key, `${referenceEntity(ends[0]).label} -> ${referenceEntity(ends[1]).label}`, Math.max(10, width + 6)));
-          const line = svg("path", {d, class: classes.join(" "), "stroke-width": width.toFixed(2), "marker-end": touches || selected === link.key ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"});
+          const line = svg("path", {d, class: classes.join(" "), "stroke-width": width.toFixed(2), "marker-end": onPath || touches || selected === link.key ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"});
           edgeLayer.append(line);
           state.flowHoverIndex.push({line, key: link.key, ends});
           state.tips.set(link.key, () => {
@@ -2546,16 +2821,22 @@
         }
         for (const item of items) {
           const box = layout.boxes.get(item.key);
+          const onPath = Boolean(path?.nodes.has(item.key));
+          const directNeighbor = anchors.size > 0 && !anchors.has(item.key) && activeLinks.some((link) => (
+            (anchors.has(link.from) && link.to === item.key) || (anchors.has(link.to) && link.from === item.key)
+          ));
           if (item.key.startsWith("in:") || item.key.startsWith("out:")) {
             const [title, subtitle] = externalLabel(item.key);
             const target = item.key.replace(/^(in|out):/, "");
-            const key = target.startsWith("endpoint:") ? target : target === "ext:unassigned" ? `ext:unassigned` : `block:${target.slice(4)}`;
+            const key = blockBoxKey(item.key);
             drawBox(boxLayer, box, {
               key,
-              kind: target.startsWith("endpoint:") ? "endpoint-output" : "external",
+              kind: `${target.startsWith("endpoint:") ? "endpoint-output" : "external"}${onPath ? " is-chain-path" : ""}`,
               title,
               subtitle,
               selected: selected === key,
+              related: onPath || directNeighbor,
+              dimmed: Boolean(path && !state.focus && !onPath),
               label: `${title}, ${item.key.startsWith("in:") ? "upstream" : "downstream"}`,
             });
             state.tips.set(key, () => [title, subtitle]);
@@ -2564,41 +2845,44 @@
           const index = Number(item.key);
           const key = `node:${index}`;
           const maps = mapsOf.get(index) || [];
-          const neighbor = selectedNode && links.some((link) => (
-            (link.from === selectedNode && link.to === item.key) || (link.to === selectedNode && link.from === item.key)
-          ));
           drawBox(boxLayer, box, {
             key,
-            kind: "node kind-function",
+            kind: `node kind-function${onPath ? " is-chain-path" : ""}`,
             level: node(index).confidence || "",
             title: nodeTitle(index),
             subtitle: nodeSubtitle(index),
             selected: selected === key,
-            related: neighbor,
-            dimmed: selectedNode && selectedNode !== item.key && !neighbor,
+            related: onPath || directNeighbor,
+            dimmed: Boolean(path && !state.focus && !onPath),
             chips: [
-              ...maps.slice(0, 4).map((map) => ({key: `node:${map}`, text: node(map).label, kind: node(map).kind})),
+              ...maps.slice(0, 4).map((map) => ({key: `node:${map}`, text: node(map).label, kind: node(map).kind, editable: editable(map)})),
               ...(maps.length > 4 ? [{key: key, text: `+${maps.length - 4} more tables`, kind: "more"}] : []),
             ],
             label: `${nodeTitle(index)}, function`,
+            node: index,
           });
           state.tips.set(key, () => nodeTip(index, `${nodeSubtitle(index)}${maps.length ? `; reads ${maps.length} tables` : ""}`));
           for (const map of maps.slice(0, 4)) {
-            state.tips.set(`node:${map}`, () => [node(map).label, nodeSubtitle(map)]);
+            state.tips.set(`node:${map}`, () => nodeTip(map, nodeSubtitle(map)));
           }
         }
       }
 
       const counts = state.model.blockCounts.get(blockId) || {};
+      const filterNotes = [];
+      if (state.focus && anchors.size) filterNotes.push(`Focused on ${activeFunctions.length} of ${functions.length} functions`);
+      if (!state.showExternals) filterNotes.push("external neighbors hidden");
       return {
         draw,
         title: block.name,
-        subtitle: `${functions.length} functions, ${counts.map || 0} maps, ${(counts.signal || 0) + (counts.register || 0)} signals; `
-          + `${upstreamKeys.length} upstream and ${downstreamKeys.length} downstream neighbors. Tables are listed inside the functions that read them.`,
+        subtitle: `${filterNotes.length ? filterNotes.join("; ") + ". " : ""}`
+          + `${functions.length} functions, ${counts.map || 0} maps, ${(counts.signal || 0) + (counts.register || 0)} signals; `
+          + `${graph.upstreamKeys.length} upstream and ${graph.downstreamKeys.length} downstream neighbors. Tables are listed inside the functions that read them.`,
         legend: [
           ["swatch kind-function", "Function of this block"],
           ["swatch kind-map", "Table read by the function"],
-          ["swatch external", "Neighbor block or peripheral"],
+          ...(hasEditableChip ? [["swatch is-editable", "Table published in the editor definition of this ROM"]] : []),
+          ...(state.showExternals ? [["swatch external", "Neighbor block or peripheral"]] : []),
           ["line", "Signals written by one side and read by the other"],
         ],
       };
@@ -2865,29 +3149,11 @@
     }
 
     function traceScene(index, direction) {
-      const result = trace(index, direction);
-      const nodes = new Set([index]);
-      const edges = new Set();
-      for (const hit of result.paths) {
-        hit.path.forEach((item, position) => {
-          nodes.add(item);
-          if (position) edges.add(`${hit.path[position - 1]}>${item}`);
-        });
-      }
-      const endpointKeys = result.paths.map((hit) => `endpoint:${hit.endpoint.id}`);
+      const {result, nodes, endpointKeys, links} = traceGraphFor(index, direction);
       const items = [
         ...[...nodes].map((item) => ({key: String(item), width: 232, height: nodeHeight(item, 232, 46)})),
         ...endpointKeys.map((key) => ({key, width: 196, height: 42})),
       ];
-      const links = [...edges].map((edge) => {
-        const [from, to] = edge.split(">");
-        return {from, to};
-      });
-      for (const hit of result.paths) {
-        links.push(direction === "down"
-          ? {from: String(hit.node), to: `endpoint:${hit.endpoint.id}`}
-          : {from: `endpoint:${hit.endpoint.id}`, to: String(hit.node)});
-      }
       const endpointSet = new Set(endpointKeys);
       const layout = layered(items, links, {
         first: direction === "up" ? endpointSet : new Set(),
@@ -2900,6 +3166,7 @@
         horizontalGap: 18,
       });
       const selected = state.selection || "";
+      const path = state.graphPath;
 
       function draw(group) {
         const edgeLayer = svg("g", {class: "arch-flows"});
@@ -2910,19 +3177,25 @@
           const b = layout.boxes.get(link.to);
           if (!a || !b) continue;
           const ends = [link.from, link.to].map((end) => end.startsWith("endpoint:") ? end : `node:${end}`);
+          const onPath = Boolean(path?.edges.has(link.key));
+          const edgeClasses = ["arch-flow"];
+          if (onPath) edgeClasses.push("is-chain-path");
+          else if (path) edgeClasses.push("is-dimmed");
           drawGraphRelation(edgeLayer, bezier(a, b, layout.orientation).d, ...ends,
-            {class: "arch-flow", "stroke-width": 1.8, "marker-end": "url(#arch-arrow)"});
+            {class: edgeClasses.join(" "), "stroke-width": 1.8, "marker-end": onPath ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"});
         }
         for (const item of items) {
           const box = layout.boxes.get(item.key);
+          const onPath = Boolean(path?.nodes.has(item.key));
           if (item.key.startsWith("endpoint:")) {
             const endpoint = state.model.endpointById.get(item.key.slice(9));
             drawBox(boxLayer, box, {
               key: item.key,
-              kind: `endpoint-${endpoint.direction}`,
+              kind: `endpoint-${endpoint.direction}${onPath ? " is-chain-path" : ""}`,
               title: endpoint.name,
               subtitle: endpoint.peripheral,
               selected: selected === item.key,
+              dimmed: Boolean(path && !onPath),
               label: endpoint.name,
             });
             state.tips.set(item.key, () => [endpoint.name, firstSentence(endpoint.summary)]);
@@ -2932,10 +3205,11 @@
           const key = `node:${other}`;
           drawBox(boxLayer, box, {
             key,
-            kind: `node kind-${node(other).kind}${other === index ? " is-center" : ""}`,
+            kind: `node kind-${node(other).kind}${other === index ? " is-center" : ""}${onPath ? " is-chain-path" : ""}`,
             title: nodeTitle(other),
             subtitle: nodeSubtitle(other),
             selected: selected === key,
+            dimmed: Boolean(path && !onPath),
             label: nodeTitle(other),
             node: other,
           });
@@ -3041,11 +3315,15 @@
       chips.forEach((chip, position) => {
         const y = 44 + offset + position * 15;
         const chipOrigin = chip.key.startsWith("node:") ? state.model.patchOrigins[Number(chip.key.slice(5))] : null;
-        const chipGroup = svg("g", {class: `arch-chip kind-${chip.kind}`, "data-key": chip.key,
+        const chipGroup = svg("g", {class: `arch-chip kind-${chip.kind}${chip.editable ? " is-editable" : ""}`, "data-key": chip.key,
           "data-patch-provenance": chipOrigin?.kind, transform: `translate(14,${y})`});
         chipGroup.append(svg("rect", {class: "arch-chip-dot", width: 7, height: 7, y: 2, rx: 1.5}));
+        const badgeReserve = chip.editable ? 34 : 0;
         chipGroup.append(svg("text", {class: "arch-chip-label", x: 12, y: 9.5},
-          fitSvgLabel(chip.text, box.w - BOX_TEXT_LEFT - 12 - BOX_TEXT_RIGHT, labelWidths["arch-chip-label"])));
+          fitSvgLabel(chip.text, box.w - BOX_TEXT_LEFT - 12 - BOX_TEXT_RIGHT - badgeReserve, labelWidths["arch-chip-label"])));
+        if (chip.editable) {
+          chipGroup.append(svg("text", {class: "arch-chip-badge", x: box.w - BOX_TEXT_LEFT - BOX_TEXT_RIGHT, y: 9.5, "text-anchor": "end"}, "editor"));
+        }
         group.append(chipGroup);
       });
       parent.append(group);
@@ -3121,11 +3399,20 @@
           html("table", {"aria-label":block.name + " members"}, html("thead", {}, head), body));
         const rows = members.map((index) => {
           const item = node(index);
+          const origin = state.model.patchOrigins[index] || null;
+          const isEd = editable(index);
+          const level = item.confidence || "";
+          const values = [nodeTitle(index), KIND_LABELS[item.kind], addressInfo(index).reference, shapeDimension(item.meta?.shape), item.units, level]
+            .map((value) => String(value || ""));
+          const searchText = [...values, origin?.tag || "", origin?.label || "", isEd ? "editor" : ""].join(" ").toLowerCase();
           return {
             key: "node:" + index,
             kind: item.kind,
-            values: [nodeTitle(index), KIND_LABELS[item.kind], addressInfo(index).reference, shapeDimension(item.meta?.shape), item.units, item.confidence]
-              .map((value) => String(value || "")),
+            origin,
+            isEd,
+            level,
+            searchText,
+            values,
           };
         });
         let sortColumn = 0;
@@ -3152,10 +3439,8 @@
 
         function renderRows() {
           const query = filter.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-          const filtered = rows.filter(({values}) => {
-            const text = values.join(" ").toLowerCase();
-            return query.every((term) => text.includes(term));
-          }).sort((left, right) => direction * left.values[sortColumn].localeCompare(right.values[sortColumn], "en", {numeric:true}));
+          const filtered = rows.filter(({searchText}) => query.every((term) => searchText.includes(term)))
+            .sort((left, right) => direction * left.values[sortColumn].localeCompare(right.values[sortColumn], "en", {numeric:true}));
           const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
           page = Math.min(page, pages - 1);
           scroll.hidden = !filtered.length;
@@ -3171,27 +3456,42 @@
             else heading.removeAttribute("aria-sort");
           });
           state.inventory.buttons = [];
-          body.replaceChildren(...filtered.slice(page * pageSize, (page + 1) * pageSize).map(({key, kind, values}) => {
+          body.replaceChildren(...filtered.slice(page * pageSize, (page + 1) * pageSize).map(({key, kind, origin, isEd, level, values}) => {
+            const pills = [];
+            if (isEd) pills.push(html("span", {className: "arch-inventory-pill is-editor", text: "editor"}));
+            if (origin) {
+              pills.push(html("span", {
+                className: "arch-inventory-pill",
+                "data-patch-provenance": origin.kind,
+                title: origin.label,
+                text: origin.tag,
+              }));
+            }
             const button = html("button", {
-              type:"button", className:"arch-inventory-name", text:values[0], onclick: () => select(key),
+              type:"button", className:"arch-inventory-name", onclick: () => select(key),
               "aria-pressed": String(state.selection === key),
-            });
-            state.inventory.buttons.push({key, button});
-            return html("tr", {},
+            }, html("span", {text: values[0]}), ...pills);
+            const tint = state.levels ? `tint-${LEVEL_TINTS.has(level) ? level : "none"}` : "";
+            const tr = html("tr", {className: tint},
               html("th", {scope:"row"}, button),
               ...values.slice(1).map((value, index) => html("td", {
                 className: index === 0 ? "inventory-kind" : "mono",
                 style: index === 0 && kind === "map" ? "--tone:var(--maps)" : index === 0 && kind === "axis" ? "--tone:var(--axes)" : null,
                 text:value || "–",
               })));
+            state.inventory.buttons.push({key, button, tr, level});
+            return tr;
           }));
         }
         filter.addEventListener("input", () => changePage(0));
         container.append(html("div", {className:"inventory-tools"}, html("div", {className:"command-field"}, atlasIcon("search"), filter), total), scroll, missing, pager);
         renderRows();
       }
-      for (const {key, button} of state.inventory.buttons) {
+      for (const {key, button, tr, level} of state.inventory.buttons) {
         button.setAttribute("aria-pressed", String(state.selection === key));
+        if (tr) {
+          tr.className = state.levels ? `tint-${LEVEL_TINTS.has(level) ? level : "none"}` : "";
+        }
       }
     }
 
@@ -3656,6 +3956,14 @@
     }
     elements.support.addEventListener("change", () => {
       state.support = elements.support.checked;
+      scheduleRender();
+      bridge.updateHash();
+    });
+    elements.externals.addEventListener("change", () => {
+      state.showExternals = elements.externals.checked;
+      state.fitPending = true;
+      updateChainNavigation();
+      renderFilters();
       scheduleRender();
       bridge.updateHash();
     });
@@ -4695,7 +5003,8 @@
       }
       if (state.stages.size) entries.push(["stages", [...state.stages].join(",")]);
       if (state.focus) entries.push(["focus", "1"]);
-      if (state.route.type === "chain" && state.chainTraceMode !== "both") entries.push(["chainTrace", state.chainTraceMode]);
+      if (state.route.type === "block" && !state.showExternals) entries.push(["ext", "0"]);
+      if (["chain", "block", "trace"].includes(state.route.type) && state.chainTraceMode !== "both") entries.push(["chainTrace", state.chainTraceMode]);
       if (state.layoutDirection !== "auto") entries.push(["dir", state.layoutDirection === "vertical" ? "tb" : "lr"]);
       if (state.coverage) entries.push(["cov", "1"]);
       if (state.levels) entries.push(["levels", "1"]);
@@ -4738,6 +5047,7 @@
       state.unresolvedStep = !state.selection && /^(step-ref|step-id|step):/.test(selection) ? selection : null;
       state.stages = new Set((parameters.get("stages") || "").split(",").filter((id) => state.model.stageById.has(id)));
       state.focus = parameters.get("focus") === "1";
+      state.showExternals = parameters.get("ext") !== "0";
       const chainMode = parameters.get("chainTrace");
       state.chainTraceMode = CHAIN_TRACE_MODES.has(chainMode) ? chainMode : "both";
       const dirParam = parameters.get("dir");
@@ -4749,6 +5059,7 @@
       elements.flowLimit.value = String(state.flowLimit);
       elements.flowLimitValue.textContent = String(state.flowLimit);
       elements.support.checked = state.support;
+      elements.externals.checked = state.showExternals;
       const camera = parameters.get("vp")?.split(",").map(Number);
       state.restoredTransform = camera?.length === 3 && camera.every(Number.isFinite)
         ? {x: camera[0], y: camera[1], k: clamp(camera[2], .12, 3.2)} : null;

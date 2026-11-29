@@ -3002,6 +3002,19 @@ kbd { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(
   stroke-width: 1.5;
 }
 .arch-chip[data-patch-provenance] .arch-chip-dot { stroke: var(--patches); stroke-width: 1.6; }
+.arch-chip.is-editable .arch-chip-dot { stroke: var(--focus); stroke-width: 1.4; }
+.arch-chip-badge { fill: var(--focus); font-family: var(--font-mono); font-size: 8.5px; font-weight: 650; }
+.arch-inventory-name { align-items: center; gap: 6px; flex-wrap: wrap; }
+.arch-inventory-pill { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 999px; font-family: var(--font-mono); font-size: 9.5px; font-weight: 650; letter-spacing: .03em; border: 1px solid var(--border-strong); color: var(--muted); background: var(--surface-raised); white-space: nowrap; }
+.arch-inventory-pill.is-editor { border-color: color-mix(in srgb, var(--focus) 55%, var(--border)); color: var(--focus); background: color-mix(in srgb, var(--focus) 12%, transparent); }
+.arch-inventory-pill[data-patch-provenance="hook"] { border-color: color-mix(in srgb, var(--warn) 65%, var(--border)); color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.arch-inventory-pill[data-patch-provenance="injected"] { border-color: color-mix(in srgb, var(--patches) 65%, var(--border)); color: var(--patches); background: color-mix(in srgb, var(--patches) 14%, transparent); }
+.arch-inventory-pill[data-patch-provenance="reference"] { border-color: color-mix(in srgb, var(--diagnostics) 60%, var(--border)); color: var(--diagnostics); background: color-mix(in srgb, var(--diagnostics) 12%, transparent); }
+.arch-inventory-table tbody tr.tint-silicon { box-shadow: inset 3px 0 var(--ok); }
+.arch-inventory-table tbody tr.tint-code { box-shadow: inset 3px 0 var(--focus); }
+.arch-inventory-table tbody tr.tint-candidate { box-shadow: inset 3px 0 var(--warn); }
+.arch-inventory-table tbody tr.tint-pattern { box-shadow: inset 3px 0 var(--patches); }
+.arch-inventory-table tbody tr.tint-none { box-shadow: inset 3px 0 var(--border-strong); }
 .arch-legend-mark.patch-provenance {
   min-width: 26px;
   color: var(--patches);
