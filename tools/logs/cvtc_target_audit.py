@@ -333,6 +333,11 @@ def _require_u8(value: int, name: str) -> None:
         raise ValueError(f"{name} must be an unsigned 8-bit integer")
 
 
+def _require_u16(value: int, name: str) -> None:
+    if type(value) is not int or not 0 <= value <= 0xFFFF:
+        raise ValueError(f"{name} must be an unsigned 16-bit integer")
+
+
 def _linear_u8(first: int, second: int, fraction: int) -> int:
     _require_u8(first, "first")
     _require_u8(second, "second")
@@ -343,9 +348,9 @@ def _linear_u8(first: int, second: int, fraction: int) -> int:
     return first + ((second - first) * fraction >> 16)
 
 
-def explicit_axis_position(axis: tuple[int, ...], key: int) -> tuple[int, int]:
-    """Return the stock byte-axis lower index and Q0.16 fraction."""
-    _require_u8(key, "key")
+def _axis_position(
+    axis: tuple[int, ...], key: int, *, axis_shift: int
+) -> tuple[int, int]:
     if len(axis) < 2 or len(axis) > 256:
         raise ValueError("axis must contain 2..256 points")
     if any(type(value) is not int or not 0 <= value <= 0xFF for value in axis):
@@ -353,20 +358,36 @@ def explicit_axis_position(axis: tuple[int, ...], key: int) -> tuple[int, int]:
     if any(first > second for first, second in zip(axis, axis[1:])):
         raise ValueError("axis points must be nondecreasing")
 
-    if key <= axis[0]:
+    first = axis[0] << axis_shift
+    last = axis[-1] << axis_shift
+    if key <= first:
         return 0, 0
-    if key >= axis[-1]:
+    if key >= last:
         return len(axis) - 1, 0
     for index in range(len(axis) - 2, -1, -1):
-        lower = axis[index]
+        lower = axis[index] << axis_shift
         if key == lower:
             return index, 0
         if key > lower:
-            delta = axis[index + 1] - lower
+            delta = (axis[index + 1] << axis_shift) - lower
             if delta == 0:
                 return index, 0
             return index, ((key - lower) << 16) // delta
     return 0, 0
+
+
+def explicit_axis_position(axis: tuple[int, ...], key: int) -> tuple[int, int]:
+    """Return the stock byte-axis lower index and Q0.16 fraction (0x26944)."""
+    _require_u8(key, "key")
+    return _axis_position(axis, key, axis_shift=0)
+
+
+def scaled_rpm_axis_position(
+    axis: tuple[int, ...], rpm_key: int
+) -> tuple[int, int]:
+    """Return the stock scaled-byte RPM axis position for a u16 RPM/12.5 key (0x269C4)."""
+    _require_u16(rpm_key, "rpm_key")
+    return _axis_position(axis, rpm_key, axis_shift=2)
 
 
 def interpolate_explicit_u8(

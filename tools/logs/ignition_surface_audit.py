@@ -20,7 +20,10 @@ if str(ROOT) not in sys.path:
 from patches.map_switching_layout import load_layout
 from tools.can_dashboard.model import DashboardModel, FrameRecord
 from tools.logs import can_telemetry, peak_trc_audit
-from tools.logs.cvtc_target_audit import explicit_axis_position
+from tools.logs.cvtc_target_audit import (
+    explicit_axis_position,
+    scaled_rpm_axis_position,
+)
 from tools.logs.load_axis_audit import internal_load_raw
 from tools.mapkit import rom as romkit
 
@@ -255,10 +258,14 @@ def interpolate_ignition_u8(
     calibration: ExplicitU8Map,
     row_key: int,
     column_key: int,
+    *,
+    rpm_native: bool = False,
 ) -> int:
-    """Reproduce wrapper 0x26230 and bit-field finisher 0x267CC."""
-    row_index, row_fraction = explicit_axis_position(
-        calibration.row_axis, row_key
+    """Reproduce wrapper 0x26230 (row 0x269C4 when rpm_native, col 0x26944) and finisher 0x267CC."""
+    row_index, row_fraction = (
+        scaled_rpm_axis_position(calibration.row_axis, row_key)
+        if rpm_native
+        else explicit_axis_position(calibration.row_axis, row_key)
     )
     column_index, column_fraction = explicit_axis_position(
         calibration.column_axis, column_key
@@ -419,12 +426,16 @@ def replay_point(
     load_raw = internal_load_raw(source.bfs_raw, calibration.load_scaler)
     rpm50_raw = min(0xFF, source.rpm_raw >> 2)
     high_octane_raw = interpolate_ignition_u8(
-        calibration.high_octane_by_slot[map_number - 1], rpm50_raw, load_raw
+        calibration.high_octane_by_slot[map_number - 1],
+        source.rpm_raw,
+        load_raw,
+        rpm_native=True,
     )
     high_detonation_raw = interpolate_ignition_u8(
         calibration.high_detonation_by_slot[map_number - 1],
-        rpm50_raw,
+        source.rpm_raw,
         load_raw,
+        rpm_native=True,
     )
     delta = (high_octane_raw & 0x7F) - (high_detonation_raw & 0x7F)
     return ReplayPoint(

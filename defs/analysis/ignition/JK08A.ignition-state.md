@@ -31,10 +31,13 @@ Base Fuel Schedule and `ROM16[0x9534]` as documented in `JK08A.load.md`. The row
 coordinate is compared with RPM/12.5 word `0xFFFF11BC` after each stored axis
 point is multiplied by four.
 
-Wrapper `0x00026230` uses byte-axis core `0x00026944` and the unique finisher at
-`0x000267CC`. The finisher performs two-dimensional interpolation on only bits
-`0..6`. It then copies bit 7 from the lower-left cell selected by the two axis
-searches. Bit 7 is not numerically interpolated.
+Wrapper `0x00026230` uses scaled byte-axis row search `0x000269C4` (shifting
+each stored RPM/50 byte left by two for comparison against the full unsigned
+16-bit RPM/12.5 word `0xFFFF11BC`), unscaled byte-axis column search
+`0x00026944`, and the unique finisher at `0x000267CC`. The finisher performs
+two-dimensional interpolation on only bits `0..6`. It then copies bit 7 from
+the lower-left cell selected by the two axis searches. Bit 7 is not numerically
+interpolated.
 
 ## Cold, active, and reference samples
 
@@ -195,10 +198,33 @@ therefore reports the current pass's snapshot byte and the coordinator state
 for the next evaluation. The previous consecutive full-rate capture supplies
 the latter branch input for the current pass.
 
-One guarded hysteresis path at `0x49A16` sets `0xFFFF2466.bit6` when signed
-`RAM16[0xFFFF1382] <= ROM16[0x8F02]`, and clears it when that word exceeds
-`ROM16[0x8F00]`. Other paths can force or retain the bit. The raw state
-producer and the physical switching conditions remain unreviewed.
+Before evaluating the selector gates, coordinator `0x000493E8` computes signed
+Q8 state `0xFFFF1382` at `0x0004976A` (`MOV.W R2,@(R0,R3)` with base
+`0xFFFF128C` and offset `0xF6`) from `S = s16[0xFFFF1252]`,
+`T = s16[0xFFFF1254]`, and `K = u8(ROM[0x8A44])` (stock `255`):
+
+```text
+U = min(32767, trunc0(K * S / 256) + trunc0((255 - K) * T / 256))
+s16[0xFFFF1382] = max(-32768, U + (1 if U < T else 0))
+```
+
+Three bounded RAM zero fills also clear `0xFFFF1382`: startup `0x00027C7A`
+(`[0xFFFF1000, 0xFFFF261C)`) and broad clears `0x0002FC98` and `0x00034C04`
+(`[0xFFFF1000, 0xFFFF5CF4)`). Whole-layout L0 references and stock literal
+pairing identify `0x0004976A` as the sole resolved direct writer; physical
+switching conditions still require a discriminating capture.
+
+Live selector `0xFFFF2466.bit6` is updated by the first matching condition in
+priority order:
+
+| Priority | Condition | Effect on `0xFFFF2466.bit6` and stock witness |
+| ---: | --- | --- |
+| 1 | `ROM8[0x8B3D].bit7 = 0` | Cleared at `0x00049778` (stock `ROM8[0x8B3D] = 0x82` admits the inner gate). |
+| 2 | `0xFFFF2493.bit1 = 0` | Fallback to `ROM8[0x870F].bit7` (`0x00049A16..0x00049A70`, stock `0x01` clears); tail `0x0004978C..0x00049796` then sets `0xFFFF2493.bit1`. |
+| 3 | `0xFFFF417E.bit5 = 1` | Fallback to `ROM8[0x870F].bit7` (`0x00049A24..0x00049A70`). |
+| 4 | `0xFFFF41A4.bit7 = 1` | Forced set at `0x00049A92` (`0x00049A2A..0x00049A30`). |
+| 5 | Hysteresis admitted, incoming bit clear | Set at `0x00049A56` only when `s16[0xFFFF1382] <= ROM16[0x8F02]` (stock `-1792` = -7 Q8 counts). |
+| 6 | Hysteresis admitted, incoming bit set | Cleared at `0x00049A8C` only when `s16[0xFFFF1382] > ROM16[0x8F00]` (stock `8192` = +32 Q8 counts); equality retains the bit. |
 
 The published byte is truncation toward zero, not an unconditional high-byte
 copy:
