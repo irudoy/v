@@ -118,6 +118,27 @@ checks sources and tests against an initialized Memgraph index. Select
 | Tests that use local road captures or images | Local `make verify` with the matching inputs |
 | `tools/check_projection_contract.py --run` | Manual run with all registered sources, including `VQ_OBD2TOOLS_SOURCE` |
 
+## Release artifacts
+
+The [Release artifacts workflow](.github/workflows/release-artifacts.yml)
+publishes an editor definitions ZIP, the portable Windows dashboard, the
+native macOS arm64 dashboard, and `SHA256SUMS.txt` for a successful `Verify`
+run at the current `master` commit. Manual dispatch on `master` requires a
+successful `Verify` run for the same commit. The tag uses the commit's UTC
+date and first eight SHA characters in `build-YYYYMMDD-<sha8>` format. The release
+notes include the changes since the previous build tag and the download
+checksums.
+
+The definitions ZIP preserves the `defs/` directory and includes its README
+and every registered RomRaider XML and TunerPro XDF. `VERSION.txt` records the
+source commit and `MANIFEST.json` lists the SHA-256 of each archived payload.
+Build the same ZIP locally with
+`uv run python tools/ci/package_defs.py --output tmp/defs.zip`.
+
+The macOS package runs the bundle, signature, archive, and MacCAN driver
+checks. Run `make dashboard-package-macos` with a graphical session to
+exercise the Tk demo smoke test.
+
 ## Contributing
 
 Pull requests and feedback are welcome. Small fixes, documentation,

@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Write release notes and SHA-256 checksums for the packaged build."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+from html import escape
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.can_dashboard import PRODUCT_SLUG, __version__
+
+
+HEADINGS = ("Features", "Fixes", "Refactoring and KB", "Docs, CI, and other changes")
+COMMIT_TYPES = {
+    "feat": HEADINGS[0],
+    "fix": HEADINGS[1],
+    "refactor": HEADINGS[2],
+    "kb": HEADINGS[2],
+}
+CONVENTIONAL_SUBJECT = re.compile(r"^([a-z]+)(?:\(([^()]+)\))?!?: (.+)$")
+
+
+def git(root, *arguments):
+    return subprocess.check_output(["git", *arguments], cwd=root, encoding="utf-8").strip()
+
+
+def previous_build(root, commit):
+    # Exclude tags of this build so a rerun has the same history boundary.
+    current_tags = git(root, "tag", "--list", "build-*", "--points-at", commit).splitlines()
+    exclusions = [f"--exclude={tag}" for tag in current_tags]
+    result = subprocess.run(
+        ["git", "describe", "--tags", "--first-parent", "--abbrev=0",
+         "--match=build-*", *exclusions, commit],
+        cwd=root, capture_output=True, encoding="utf-8",
+    )
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def markdown(text):
+    return re.sub(r"([\\`*_\[\]~])", r"\\\1", escape(text, quote=False))
+
+
+def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
+    commit = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
+    previous = previous_build(root, commit)
+    version = f"v{__version__}"
+    dashboard = f"{PRODUCT_SLUG}-{version}"
+    filenames = {
+        "Editor definitions": f"vq-defs-{commit[:8]}.zip",
+        f"Windows Dashboard {version}": f"{dashboard}-windows.zip",
+        f"macOS arm64 Dashboard {version}": f"{dashboard}-macos-arm64.zip",
+    }
+    artifact_rows = []
+    checksums = []
+    for label, filename in filenames.items():
+        with (assets / filename).open("rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
+        artifact_rows.append(f"| {label} | `{filename}` | `{digest}` |")
+        checksums.append(f"{digest}  {filename}")
+
+    lines = [f"Build from commit `{commit}`.", ""]
+    if previous:
+        lines.extend([f"Changes since `{previous}`.", ""])
+        history = [f"{previous}..{commit}"]
+    else:
+        lines.extend(["Up to 20 recent commits.", ""])
+        history = ["--max-count=20", commit]
+
+    groups = {heading: [] for heading in HEADINGS}
+    for entry in git(root, "log", "--format=%h%x09%s", *history).splitlines():
+        short, _, subject = entry.partition("\t")
+        heading = HEADINGS[-1]
+        if match := CONVENTIONAL_SUBJECT.fullmatch(subject):
+            kind, scope, subject = match.groups()
+            heading = COMMIT_TYPES.get(kind, heading)
+            subject = f"**{markdown(scope)}** – {markdown(subject)}" if scope else markdown(subject)
+        else:
+            subject = markdown(subject)
+        groups[heading].append(f"- {subject} (`{short}`)")
+    for heading, entries in groups.items():
+        if entries:
+            lines.extend([f"## {heading}", "", *entries, ""])
+    lines.extend([
+        "## Artifacts", "",
+        "| Artifact | File | SHA-256 |",
+        "| --- | --- | --- |",
+        *artifact_rows, "",
+        "The checksums are also available in `SHA256SUMS.txt`.",
+    ])
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (assets / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="ascii")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--commit", default="HEAD")
+    parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    write_release_notes(args.assets, args.output, revision=args.commit)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

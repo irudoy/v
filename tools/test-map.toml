@@ -241,6 +241,11 @@ paths = ["tools/vendor/*.py"]
 pytest = ["tools/tests"]
 
 [[subsystem]]
+name = "release artifacts"
+paths = [".github/workflows/release-artifacts.yml", "tools/ci/*.py"]
+pytest = ["tools/tests"]
+
+[[subsystem]]
 name = "repository checks"
 paths = [
     "tools/changed_tests.py",

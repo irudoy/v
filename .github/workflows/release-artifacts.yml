@@ -1,0 +1,197 @@
+name: Release artifacts
+
+on:
+  workflow_run:
+    workflows: [Verify]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-artifacts-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  package-defs:
+    name: Package editor definitions
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_sha == github.sha)
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Check verification for a manual run
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow verify.yml \
+            --branch master --commit "$SOURCE_SHA" --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -z "$run_id" ]]; then
+            echo "::error::No successful Verify run for $SOURCE_SHA on master"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Archive the registered definitions
+        id: source
+        run: |
+          package="tmp/vq-defs-${SOURCE_SHA:0:8}.zip"
+          uv run --no-project python tools/ci/package_defs.py --output "$package"
+          echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: defs-package
+          path: ${{ steps.source.outputs.package }}
+          if-no-files-found: error
+          overwrite: true
+
+  package-dashboard-windows:
+    name: Package Windows dashboard
+    needs: package-defs
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.package-defs.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Build the portable package
+        run: make dashboard-package PYTHON='uv run --no-project python'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-windows
+          path: tmp/vq-can-telemetry-v*-windows.zip
+          if-no-files-found: error
+          overwrite: true
+
+  package-dashboard-macos:
+    name: Package macOS arm64 dashboard
+    needs: package-defs
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.package-defs.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Install MacCAN for the packaged app's driver check
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --output pcbusb.tar.gz \
+            https://github.com/mac-can/PCBUSB-Library/releases/download/v0.13/macOS_Library_for_PCANUSB_v0.13.tar.gz
+          echo 'e06e5d650868b11ecb4c27f03749e61ab43825580c644ec593dd3e7ac7be0dd5  pcbusb.tar.gz' | shasum -a 256 --check
+          tar -xzf pcbusb.tar.gz PCBUSB/libPCBUSB.0.13.dylib
+          sudo install -d /usr/local/lib
+          sudo install -m 755 PCBUSB/libPCBUSB.0.13.dylib /usr/local/lib/libPCBUSB.dylib
+      - name: Build the native application
+        env:
+          UV_MANAGED_PYTHON: "1"
+        run: |
+          uv run --no-project python tools/can_dashboard/package_macos.py \
+            --prepare-environment tmp/macos-build
+          package=$(tmp/macos-build/bin/python -c \
+            'from tools.can_dashboard import PRODUCT_SLUG, __version__; print(f"{PRODUCT_SLUG}-v{__version__}-macos-arm64.zip")')
+          # The GUI smoke test opens a Tk window. The bundled driver check still runs.
+          tmp/macos-build/bin/python tools/can_dashboard/package_macos.py \
+            --output "tmp/$package" --skip-smoke-test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-macos-arm64
+          path: tmp/vq-can-telemetry-v*-macos-arm64.zip
+          if-no-files-found: error
+          overwrite: true
+
+  publish-release:
+    name: Publish the verified build
+    needs: [package-defs, package-dashboard-windows, package-dashboard-macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      SOURCE_SHA: ${{ needs.package-defs.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: defs-package
+          path: tmp/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: dashboard-windows
+          path: tmp/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: dashboard-macos-arm64
+          path: tmp/release
+      - name: Write release notes and checksums
+        run: |
+          python3 tools/ci/release_notes.py --commit "$SOURCE_SHA" \
+            --assets tmp/release --output tmp/release-notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The commit's UTC date keeps the tag stable across reruns.
+          build_date=$(TZ=UTC git show -s --format=%cd --date=format-local:%Y%m%d "$SOURCE_SHA")
+          tag="build-$build_date-${SOURCE_SHA:0:8}"
+          tagged_commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)
+          if [[ -n "$tagged_commit" && "$tagged_commit" != "$SOURCE_SHA" ]]; then
+            echo "::error::Tag $tag points to $tagged_commit instead of $SOURCE_SHA"
+            exit 1
+          fi
+
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [[ "$draft" == "false" ]]; then
+            echo "Release $tag is already published."
+            exit 0
+          fi
+
+          assets=(tmp/release/*.zip tmp/release/SHA256SUMS.txt)
+          if [[ "$draft" != "true" ]]; then
+            gh release create "$tag" --draft --target "$SOURCE_SHA" \
+              --title "$tag" --notes-file tmp/release-notes.md
+          fi
+          gh release upload "$tag" "${assets[@]}" --clobber
+          gh release edit "$tag" --target "$SOURCE_SHA" \
+            --notes-file tmp/release-notes.md --draft=false
