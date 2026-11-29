@@ -474,26 +474,53 @@
     return {...binding, reverse};
   }
 
-  function bezier(a, b) {
-    const ay = a.y + a.h / 2;
-    const by = b.y + b.h / 2;
+  function bezier(a, b, orientation = "horizontal") {
     let points;
-    if (b.x >= a.x + a.w - 1) {
-      const x1 = a.x + a.w;
-      const x2 = b.x;
-      const dx = Math.max(26, (x2 - x1) / 2);
-      points = [[x1, ay], [x1 + dx, ay], [x2 - dx, by], [x2, by]];
-    } else if (b.x + b.w <= a.x + 1) {
-      const x1 = a.x;
-      const x2 = b.x + b.w;
-      const dx = Math.max(26, (x1 - x2) / 2);
-      points = [[x1, ay], [x1 - dx, ay], [x2 + dx, by], [x2, by]];
+    if (orientation === "vertical") {
+      const ax = a.x + a.w / 2;
+      const bx = b.x + b.w / 2;
+      if (b.y >= a.y + a.h - 1) {
+        const y1 = a.y + a.h;
+        const y2 = b.y;
+        const dy = Math.max(24, (y2 - y1) * 0.48);
+        points = [[ax, y1], [ax, y1 + dy], [bx, y2 - dy], [bx, y2]];
+      } else if (b.y + b.h <= a.y + 1) {
+        const y1 = a.y;
+        const y2 = b.y + b.h;
+        if (Math.abs(ax - bx) < 48) {
+          const xr = Math.max(a.x + a.w, b.x + b.w) + 36 + Math.min(120, Math.abs(y1 - y2) * 0.12);
+          points = [[a.x + a.w, a.y + a.h / 2], [xr, a.y + a.h / 2], [xr, b.y + b.h / 2], [b.x + b.w, b.y + b.h / 2]];
+        } else {
+          const dy = Math.max(24, (y1 - y2) * 0.48);
+          points = [[ax, y1], [ax, y1 - dy], [bx, y2 + dy], [bx, y2]];
+        }
+      } else {
+        const y1 = a.y + a.h;
+        const y2 = b.y + b.h;
+        const bulge = 26 + Math.min(90, Math.abs(bx - ax) * 0.14);
+        const yb = Math.max(y1, y2) + bulge;
+        points = [[ax, y1], [ax, yb], [bx, yb], [bx, y2]];
+      }
     } else {
-      const x1 = a.x + a.w;
-      const x2 = b.x + b.w;
-      const bulge = 34 + Math.min(140, Math.abs(by - ay) * 0.22);
-      const xr = Math.max(x1, x2) + bulge;
-      points = [[x1, ay], [xr, ay], [xr, by], [x2, by]];
+      const ay = a.y + a.h / 2;
+      const by = b.y + b.h / 2;
+      if (b.x >= a.x + a.w - 1) {
+        const x1 = a.x + a.w;
+        const x2 = b.x;
+        const dx = Math.max(26, (x2 - x1) / 2);
+        points = [[x1, ay], [x1 + dx, ay], [x2 - dx, by], [x2, by]];
+      } else if (b.x + b.w <= a.x + 1) {
+        const x1 = a.x;
+        const x2 = b.x + b.w;
+        const dx = Math.max(26, (x1 - x2) / 2);
+        points = [[x1, ay], [x1 - dx, ay], [x2 + dx, by], [x2, by]];
+      } else {
+        const x1 = a.x + a.w;
+        const x2 = b.x + b.w;
+        const bulge = 34 + Math.min(140, Math.abs(by - ay) * 0.22);
+        const xr = Math.max(x1, x2) + bulge;
+        points = [[x1, ay], [xr, ay], [xr, by], [x2, by]];
+      }
     }
     const [p0, p1, p2, p3] = points;
     const mid = [
@@ -505,7 +532,8 @@
   }
 
   // Longest-path layering with barycentric ordering; tall layers wrap into
-  // several columns so that a wide block stays readable.
+  // several columns (horizontal) or rows (vertical), and overly wide graphs
+  // switch to top-down automatically when orientation is "auto".
   function layered(items, links, options = {}) {
     const {
       first = new Set(),
@@ -513,6 +541,12 @@
       columnGap = 88,
       rowGap = 14,
       maxPerColumn = 14,
+      orientation = "horizontal",
+      maxPerRow = 6,
+      verticalGap = 68,
+      horizontalGap = 20,
+      autoVerticalAspect = 2.4,
+      autoVerticalMinLayers = 6,
     } = options;
     const index = new Map(items.map((item, position) => [item.key, position]));
     const successors = items.map(() => new Set());
@@ -611,15 +645,12 @@
         sweep(compact[position], successors);
       }
     }
-    // An aligned layer deals its members across its columns in turn, so that
-    // every column runs in the order of the rows.
-    const interleaved = new Set();
-    const place = () => {
+    const placeHorizontal = (layersList, interleavedSet) => {
       const columns = [];
-      compact.forEach((members, layerIndex) => {
+      layersList.forEach((members, layerIndex) => {
         const count = Math.ceil(members.length / maxPerColumn);
         for (let column = 0; column < count; column += 1) {
-          columns.push(interleaved.has(layerIndex)
+          columns.push(interleavedSet.has(layerIndex)
             ? members.filter((_node, position) => position % count === column)
             : members.slice(column * maxPerColumn, (column + 1) * maxPerColumn));
         }
@@ -641,47 +672,95 @@
         }
         x += width + columnGap;
       });
-      return {boxes, width: Math.max(1, x - columnGap), height};
+      return {boxes, width: Math.max(1, x - columnGap), height, orientation: "horizontal"};
     };
-    const placed = place();
-    // The first and last layers follow the rows of the boxes they link to:
-    // the layer order mixes layers of different sizes, the final rows do not.
-    const center = (node) => {
-      const box = placed.boxes.get(items[node].key);
-      return box.y + box.h / 2;
-    };
-    const align = (members, neighbors) => {
-      const keyed = members.map((node, position) => {
-        const values = [...neighbors[node]].map(center);
-        return [values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : center(node), position, node];
+
+    const placeVertical = (layersList, interleavedSet) => {
+      const rows = [];
+      layersList.forEach((members, layerIndex) => {
+        const count = Math.ceil(members.length / maxPerRow);
+        for (let row = 0; row < count; row += 1) {
+          rows.push(interleavedSet.has(layerIndex)
+            ? members.filter((_node, position) => position % count === row)
+            : members.slice(row * maxPerRow, (row + 1) * maxPerRow));
+        }
       });
-      keyed.sort((left, right) => left[0] - right[0] || left[1] - right[1]);
-      return keyed.map((entry) => entry[2]);
+      const widths = rows.map((members) => members.reduce(
+        (sum, node, position) => sum + items[node].width + (position ? horizontalGap : 0),
+        0,
+      ));
+      const width = Math.max(1, ...widths);
+      const boxes = new Map();
+      let y = 0;
+      rows.forEach((members, row) => {
+        const height = Math.max(...members.map((node) => items[node].height));
+        let x = (width - widths[row]) / 2;
+        for (const node of members) {
+          const item = items[node];
+          boxes.set(item.key, {x, y: y + (height - item.height) / 2, w: item.width, h: item.height});
+          x += item.width + horizontalGap;
+        }
+        y += height + verticalGap;
+      });
+      return {boxes, width, height: Math.max(1, y - verticalGap), orientation: "vertical"};
     };
-    const ends = [];
-    if (first.size && compact.length && compact[0].every((node) => first.has(items[node].key))) ends.push([0, successors]);
-    const tail = compact.length - 1;
-    if (last.size && tail > 0 && compact[tail].every((node) => last.has(items[node].key))) ends.push([tail, predecessors]);
-    if (!ends.length) return placed;
-    for (const [position, neighbors] of ends) {
-      compact[position] = align(compact[position], neighbors);
-      interleaved.add(position);
+
+    const layoutIn = (mode) => {
+      const working = compact.map((members) => members.slice());
+      const interleaved = new Set();
+      const place = mode === "vertical" ? placeVertical : placeHorizontal;
+      const placed = place(working, interleaved);
+      const center = (node) => {
+        const box = placed.boxes.get(items[node].key);
+        return mode === "vertical" ? box.x + box.w / 2 : box.y + box.h / 2;
+      };
+      const align = (members, neighbors) => {
+        const keyed = members.map((node, position) => {
+          const values = [...neighbors[node]].map(center);
+          return [values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : center(node), position, node];
+        });
+        keyed.sort((left, right) => left[0] - right[0] || left[1] - right[1]);
+        return keyed.map((entry) => entry[2]);
+      };
+      const ends = [];
+      if (first.size && working.length && working[0].every((node) => first.has(items[node].key))) ends.push([0, successors]);
+      const tail = working.length - 1;
+      if (last.size && tail > 0 && working[tail].every((node) => last.has(items[node].key))) ends.push([tail, predecessors]);
+      if (!ends.length) return placed;
+      for (const [position, neighbors] of ends) {
+        working[position] = align(working[position], neighbors);
+        interleaved.add(position);
+      }
+      const aligned = place(working, interleaved);
+      const fewer = crossings(items, successors, aligned, mode) < crossings(items, successors, placed, mode);
+      return fewer ? aligned : placed;
+    };
+
+    if (orientation === "vertical") return layoutIn("vertical");
+    const horizontal = layoutIn("horizontal");
+    if (
+      orientation === "auto"
+      && compact.length >= autoVerticalMinLayers
+      && horizontal.width / Math.max(1, horizontal.height) >= autoVerticalAspect
+    ) {
+      return layoutIn("vertical");
     }
-    // The aligned layout replaces the layer order only when it crosses less.
-    const aligned = place();
-    const fewer = crossings(items, successors, aligned) < crossings(items, successors, placed);
-    return fewer ? aligned : placed;
+    return horizontal;
   }
 
   // Crossings of the links of a layout, drawn as straight segments between
-  // the right side of the source box and the left side of the target box.
-  function crossings(items, successors, layout) {
+  // the source box exit edge and the target box entry edge.
+  function crossings(items, successors, layout, orientation = "horizontal") {
     const segments = [];
     successors.forEach((targets, source) => {
       const a = layout.boxes.get(items[source].key);
       for (const target of targets) {
         const b = layout.boxes.get(items[target].key);
-        segments.push([a.x + a.w, a.y + a.h / 2, b.x, b.y + b.h / 2]);
+        if (orientation === "vertical") {
+          segments.push([a.x + a.w / 2, a.y + a.h, b.x + b.w / 2, b.y]);
+        } else {
+          segments.push([a.x + a.w, a.y + a.h / 2, b.x, b.y + b.h / 2]);
+        }
       }
     });
     const side = (x1, y1, x2, y2, x, y) => Math.sign((y - y1) * (x2 - x1) - (y2 - y1) * (x - x1));
@@ -882,6 +961,7 @@
       filters: document.getElementById("arch-filters"),
       support: document.getElementById("arch-support"),
       supportOption: document.getElementById("arch-support-option"),
+      layoutOption: document.getElementById("arch-layout-option"),
       coverage: document.getElementById("arch-coverage"),
       coverageOption: document.getElementById("arch-coverage-option"),
       levels: document.getElementById("arch-levels"),
@@ -926,6 +1006,7 @@
       support: false,
       coverage: false,
       levels: false,
+      layoutDirection: "auto",
       profile: "composed",
       showPatches: true,
       enabledPatches: new Set(),
@@ -1575,9 +1656,14 @@
       elements.catalogToggle.title = activeChain ? "" : "Open calculation chains";
       setCatalogOpen(false);
       const system = route.type === "system";
+      const layeredRoute = route.type === "chain" || route.type === "trace";
       elements.supportOption.hidden = !system;
       elements.flowOption.hidden = !system;
       elements.coverageOption.hidden = !system || !bridge.atlas.coverage;
+      elements.layoutOption.hidden = !layeredRoute;
+      for (const button of elements.layoutOption.querySelectorAll("[data-layout-dir]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.layoutDir === state.layoutDirection));
+      }
       elements.levelsOption.hidden = false;
       renderPatchControls();
       renderFilters();
@@ -1716,6 +1802,18 @@
         state.enabledPatches = new Set(activeProfileRecord().patches || []);
       }
       rebuildModel({updateLocation: true});
+    });
+
+    elements.layoutOption.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-layout-dir]");
+      if (!button) return;
+      const nextDir = button.dataset.layoutDir;
+      if (!["auto", "horizontal", "vertical"].includes(nextDir) || nextDir === state.layoutDirection) return;
+      state.layoutDirection = nextDir;
+      state.fitPending = true;
+      renderChrome();
+      scheduleRender();
+      bridge.updateHash(true);
     });
 
     function clearChainPreview() {
@@ -2601,7 +2699,15 @@
         key: String(index), width: 224, height: nodeHeight(index, 224, 52, index === chain.output ? 46 : 36),
       }));
       const links = chain.steps.map((step, position) => ({from: String(step.from), to: String(step.to), step, position}));
-      const layout = layered(items, links, {maxPerColumn: 7, columnGap: 104, rowGap: 20});
+      const layout = layered(items, links, {
+        maxPerColumn: 7,
+        columnGap: 104,
+        rowGap: 20,
+        orientation: state.layoutDirection,
+        maxPerRow: 7,
+        verticalGap: 48,
+        horizontalGap: 18,
+      });
       const selected = state.selection || "";
       const path = state.chainPath;
 
@@ -2614,7 +2720,7 @@
         for (const link of links) {
           const a = layout.boxes.get(link.from);
           const b = layout.boxes.get(link.to);
-          const {d, mid} = bezier(a, b);
+          const {d, mid} = bezier(a, b, layout.orientation);
           const key = `step:${chainIndex}:${link.position}`;
           const onPath = path?.steps.has(link.position);
           const classes = ["arch-flow", `sign-${link.step.sign}`];
@@ -2754,6 +2860,10 @@
         last: direction === "down" ? endpointSet : new Set(),
         maxPerColumn: 10,
         columnGap: 100,
+        orientation: state.layoutDirection,
+        maxPerRow: 7,
+        verticalGap: 48,
+        horizontalGap: 18,
       });
       const selected = state.selection || "";
 
@@ -2766,7 +2876,7 @@
           const b = layout.boxes.get(link.to);
           if (!a || !b) continue;
           const ends = [link.from, link.to].map((end) => end.startsWith("endpoint:") ? end : `node:${end}`);
-          drawGraphRelation(edgeLayer, bezier(a, b).d, ...ends,
+          drawGraphRelation(edgeLayer, bezier(a, b, layout.orientation).d, ...ends,
             {class: "arch-flow", "stroke-width": 1.8, "marker-end": "url(#arch-arrow)"});
         }
         for (const item of items) {
@@ -4549,6 +4659,7 @@
       if (state.stages.size) entries.push(["stages", [...state.stages].join(",")]);
       if (state.focus) entries.push(["focus", "1"]);
       if (state.route.type === "chain" && state.chainTraceMode !== "both") entries.push(["chainTrace", state.chainTraceMode]);
+      if (state.layoutDirection !== "auto") entries.push(["dir", state.layoutDirection === "vertical" ? "tb" : "lr"]);
       if (state.coverage) entries.push(["cov", "1"]);
       if (state.levels) entries.push(["levels", "1"]);
       if (state.support) entries.push(["support", "1"]);
@@ -4592,6 +4703,8 @@
       state.focus = parameters.get("focus") === "1";
       const chainMode = parameters.get("chainTrace");
       state.chainTraceMode = CHAIN_TRACE_MODES.has(chainMode) ? chainMode : "both";
+      const dirParam = parameters.get("dir");
+      state.layoutDirection = dirParam === "tb" ? "vertical" : dirParam === "lr" ? "horizontal" : "auto";
       state.coverage = parameters.get("cov") === "1" && Boolean(bridge.atlas.coverage);
       state.levels = parameters.get("levels") === "1";
       state.support = parameters.get("support") === "1";
