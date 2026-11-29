@@ -1675,6 +1675,14 @@
       return profiles.find((item) => item.id === state.profile) || profiles[0];
     }
 
+    function defaultPatchProfileRecord() {
+      const layer = state.rom?.patchLayer;
+      const profiles = layer?.profiles || [];
+      return profiles.find((item) => item.id === layer?.defaultProfile && item.hasPatches)
+        || profiles.find((item) => item.hasPatches)
+        || null;
+    }
+
     function renderPatchControls() {
       const layer = state.rom?.patchLayer || {
         defaultProfile: "stock",
@@ -1691,21 +1699,23 @@
       elements.profilePicker.disabled = profiles.length <= 1;
 
       const currentProfile = activeProfileRecord();
+      const fallbackPatchProfile = defaultPatchProfileRecord();
+      const romHasAnyPatches = Boolean(fallbackPatchProfile);
       const profilePatches = (layer.patches || []).filter((item) => item.profiles.includes(currentProfile.id));
       const hasProfilePatches = Boolean(currentProfile.hasPatches && profilePatches.length);
       const activeCount = state.model?.raw?.activePatchCount || 0;
 
-      elements.patchesToggle.disabled = !hasProfilePatches;
+      elements.patchesToggle.disabled = !romHasAnyPatches;
       elements.patchesToggle.checked = hasProfilePatches && state.showPatches;
-      elements.patchesMenu.dataset.available = hasProfilePatches ? "true" : "false";
+      elements.patchesMenu.dataset.available = romHasAnyPatches ? "true" : "false";
       elements.patchesMenu.dataset.active = hasProfilePatches && state.showPatches && activeCount > 0 ? "true" : "false";
-      elements.patchesBadge.hidden = !activeCount;
-      elements.patchesBadge.textContent = String(activeCount);
+      elements.patchesBadge.hidden = !romHasAnyPatches;
+      elements.patchesBadge.textContent = activeCount > 0 ? String(activeCount) : "off";
 
-      if (!profiles.some((item) => item.hasPatches)) {
+      if (!romHasAnyPatches) {
         elements.patchesStatus.textContent = `No patch profile is declared for ${state.rom.id}.`;
       } else if (!currentProfile.hasPatches) {
-        elements.patchesStatus.textContent = "Stock profile selected. Switch profile to Composed to inspect runtime patches.";
+        elements.patchesStatus.textContent = `Stock profile selected. Toggle on to switch to ${fallbackPatchProfile.label}.`;
       } else if (!state.showPatches) {
         elements.patchesStatus.textContent = `Patches layer hidden (${currentProfile.label} profile).`;
       } else {
@@ -1798,6 +1808,13 @@
 
     elements.patchesToggle.addEventListener("change", () => {
       state.showPatches = elements.patchesToggle.checked;
+      if (state.showPatches && !activeProfileRecord().hasPatches) {
+        const patchProfile = defaultPatchProfileRecord();
+        if (patchProfile) {
+          state.profile = patchProfile.id;
+          state.enabledPatches = new Set(patchProfile.patches || []);
+        }
+      }
       if (state.showPatches && !state.enabledPatches.size) {
         state.enabledPatches = new Set(activeProfileRecord().patches || []);
       }
@@ -4548,6 +4565,7 @@
     function setRom(rom) {
       const previousProfile = state.profile;
       const previousRomId = state.rom?.id;
+      const previousHadPatchProfiles = Boolean(state.rom?.patchLayer?.profiles?.some((item) => item.hasPatches));
       state.rom = rom;
       state.unresolvedStep = null;
       if (rom.architecture) state.lastRom.set(rom.architecture.layout, rom);
@@ -4578,7 +4596,9 @@
       const profileIds = new Set(layer.profiles.map((item) => item.id));
       let profileNotice = "";
       if (previousRomId && previousRomId !== rom.id) {
-        if (profileIds.has(previousProfile)) {
+        if (!previousHadPatchProfiles && layer.defaultProfile && layer.defaultProfile !== "stock") {
+          state.profile = layer.defaultProfile;
+        } else if (profileIds.has(previousProfile)) {
           state.profile = previousProfile;
         } else {
           state.profile = layer.defaultProfile || "stock";

@@ -3220,13 +3220,21 @@ kbd { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(
   opacity: .72;
 }
 .patch-count-badge {
+  min-width: 28px;
+  text-align: center;
   padding: 0 5px;
   border-radius: 999px;
   background: var(--patches-soft);
   color: var(--patches);
   font: 700 10px/16px var(--font-mono);
 }
+.patches-menu[data-active="false"] .patch-count-badge {
+  background: var(--band);
+  color: var(--muted);
+}
 .patches-menu-body {
+  left: 0;
+  right: auto;
   display: grid;
   gap: var(--s2);
   width: min(264px, 86vw);
