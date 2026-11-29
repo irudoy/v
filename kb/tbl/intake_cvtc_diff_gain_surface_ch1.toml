@@ -1,0 +1,71 @@
+summary = """
+Channel-1 8x8 uint8 x/100 gain surface in FUN 000be32a selected when \
+ROM8[0x8616] bit 0 is set and param_1 != 0. Uses X axis 00013026 and Y axis \
+00013046; output M is written to ffff15f5 and scaled by x/100 into \
+ffff1aee."""
+note = [
+    """
+Sibling selector surface of intake_cvtc_difference_per_100_gain_surface \
+(0000a09a) on the ROM8[0x8616].bit0 == 1, channel 1 branch. Physical gain \
+name remains a catalog candidate.""",
+]
+level = "code"
+role = "table"
+block = "cvtc_intake/block"
+access = "explicit"
+cols = 8
+rows = 8
+storage = "uint8"
+unit = "ratio"
+scale = "x/100"
+to_raw = "x*100"
+scale_level = "code"
+
+[[ledger]]
+registry = "findings"
+order = 1003
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0]
+scale = [2]
+
+[[symbol]]
+layout = "7mfk"
+address = "0000a0da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be39a"
+note = """
+Selector branch r4=0000a0da (ROM8[0x8616].bit0 set, channel 1) loaded at \
+000be368."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be368"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/100=0.01"
+
+[[link]]
+type = "reader"
+to = "intake_cvtc_indexed_difference_correction/fn"
+layouts = ["7mfk"]
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000be39a"

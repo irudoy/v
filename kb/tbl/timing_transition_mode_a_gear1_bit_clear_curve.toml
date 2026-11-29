@@ -1,0 +1,55 @@
+summary = """
+Implicit 1D-8 uint8 curve in FUN 0006425a writing transition byte ffff3373 \
+via 00026370 when ROM8[00008b3f].bit4 is clear, ffff2453.bit0 is clear, \
+ffff244f.bit0 is set, target gear ffff1083 == 1, and ffff2466.bit6 is \
+clear."""
+note = [
+    """
+All 8 stock cells are zero and stock ROM8[00008b3f]=0x18 takes the ffff273a \
+copy branch. Physical purpose and scale remain unresolved; role dead does \
+not apply.""",
+]
+level = "candidate"
+role = "table"
+block = "ignition_timing/block"
+cols = 8
+rows = 1
+storage = "uint8"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 1004
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0]
+
+[[symbol]]
+layout = "7mfk"
+address = "00012b66"
+level = "candidate"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006442c"
+note = """
+Selector branch r4=00012b66 loaded at 00064414 for implicit 1D-8 lookup \
+00026370."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064414"
+
+[[link]]
+type = "reader"
+to = "gear_indexed_timing_transition_selector/fn"
+layouts = ["7mfk"]
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0006442c"
