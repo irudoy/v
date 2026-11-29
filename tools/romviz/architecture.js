@@ -1656,7 +1656,11 @@
       elements.catalogToggle.title = activeChain ? "" : "Open calculation chains";
       setCatalogOpen(false);
       const system = route.type === "system";
-      const layeredRoute = route.type === "chain" || route.type === "trace";
+      const isInventoryBlock = route.type === "block" && Boolean(state.model.blockById.get(route.id)?.inventory);
+      const layeredRoute = (route.type === "block" && !isInventoryBlock)
+        || route.type === "node"
+        || route.type === "chain"
+        || route.type === "trace";
       elements.supportOption.hidden = !system;
       elements.flowOption.hidden = !system;
       elements.coverageOption.hidden = !system || !bridge.atlas.coverage;
@@ -2495,6 +2499,10 @@
         last: new Set(downstreamKeys),
         maxPerColumn: 12,
         columnGap: 76,
+        orientation: state.layoutDirection,
+        maxPerRow: 8,
+        verticalGap: 72,
+        horizontalGap: 18,
       });
       const selected = state.selection || "";
       const selectedNode = selected.startsWith("node:") ? String(selected.slice(5)) : null;
@@ -2519,7 +2527,7 @@
           const a = layout.boxes.get(link.from);
           const b = layout.boxes.get(link.to);
           if (!a || !b) continue;
-          const {d} = bezier(a, b);
+          const {d} = bezier(a, b, layout.orientation);
           const touches = selectedNode && (link.from === selectedNode || link.to === selectedNode);
           const classes = ["arch-flow", `is-${link.kind}`];
           if (selected === link.key) classes.push("is-selected");
@@ -2637,7 +2645,16 @@
       }
       const first = new Set(items.filter((item) => item.key.startsWith("p:")).map((item) => item.key));
       const last = new Set(items.filter((item) => item.key.startsWith("s:")).map((item) => item.key));
-      const layout = layered(items, links, {first, last, maxPerColumn: 14, columnGap: 110});
+      const layout = layered(items, links, {
+        first,
+        last,
+        maxPerColumn: 14,
+        columnGap: 110,
+        orientation: state.layoutDirection,
+        maxPerRow: 6,
+        verticalGap: 76,
+        horizontalGap: 20,
+      });
       const selected = state.selection || "";
 
       function draw(group) {
@@ -2647,7 +2664,7 @@
         for (const link of links) {
           const a = layout.boxes.get(link.from);
           const b = layout.boxes.get(link.to);
-          const {d} = bezier(a, b);
+          const {d} = bezier(a, b, layout.orientation);
           const other = link.from === center ? link.to : link.from;
           const otherIndex = Number(other.slice(2));
           const hot = selected === `node:${otherIndex}`;
