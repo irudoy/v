@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "dainty-cheetah/ram"
+to = "scheduler_tick_flags_snapshot/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silky-coucal/ram"
+to = "exhaust_cvtc_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -192,7 +192,7 @@ of different structure, and no input of the meaning has a jk78c symbol."""
 
 [[link]]
 type = "selector"
-to = "dainty-cheetah/ram"
+to = "scheduler_tick_flags_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

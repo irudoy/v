@@ -10,7 +10,7 @@ at = "7mfk:00061986"
 
 [[link]]
 type = "lookup"
-to = "lurking-owl/tbl"
+to = "signed_pair_first_correction_q12_gain_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

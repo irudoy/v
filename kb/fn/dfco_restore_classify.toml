@@ -145,7 +145,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "asparagus-cockle/ram"
+to = "crank_cam_diagnostic_mode_live/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -153,7 +153,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crank_cam_diagnostic_mode_live/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -561,14 +561,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "asparagus-cockle/ram"
+to = "crank_cam_diagnostic_mode_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "crank_cam_diagnostic_mode_live/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

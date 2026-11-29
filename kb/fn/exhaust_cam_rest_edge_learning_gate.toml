@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "aloof-lyrebird/ram"
+to = "charming-skunk/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "charming-skunk/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -216,14 +216,14 @@ value = 20
 
 [[link]]
 type = "selector"
-to = "aloof-lyrebird/ram"
+to = "charming-skunk/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "charming-skunk/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

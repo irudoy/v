@@ -27,8 +27,8 @@ name = "mellow-malkoha"
 level = "code"
 note = """
 The interpolation census gives these breakpoints as the X axis of \
-[[boisterous-mustang/tbl]]. The physical input quantity and its scale are \
-unresolved."""
+[[coolant_rise_comparison_lower_threshold_curve/tbl]]. The physical input \
+quantity and its scale are unresolved."""
 
 [[symbol.evidence]]
 kind = "l0"

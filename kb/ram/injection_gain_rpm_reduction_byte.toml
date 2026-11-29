@@ -17,7 +17,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "greedy-sunfish/tbl"
+to = "injection_gain_rpm_reduction_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -66,7 +66,7 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "greedy-sunfish/tbl"
+to = "injection_gain_rpm_reduction_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

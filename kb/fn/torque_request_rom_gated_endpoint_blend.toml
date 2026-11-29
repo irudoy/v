@@ -75,6 +75,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "raw_request_conditional_endpoint_q16_weight/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "raw_request_conditional_signed_endpoint_pair/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "shiny-eagle/ram"
 type = "reader"
 end = "to"
@@ -83,26 +101,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "topaz-eagle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "victorious-goose/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "brainy-oyster/ram"
+to = "raw_request_conditional_endpoint_blend/ram"
 type = "writer"
 end = "to"
 relies = "structure"

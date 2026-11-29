@@ -399,7 +399,7 @@ key = "Fuel-cut consumer and event history"
 
 [[link]]
 type = "base"
-to = "expert-lion/ram"
+to = "timing_route_and_engine_control_flags_byte/ram"
 offset = 0x5
 via = ["transformed_pulse_maximum/fn"]
 layouts = ["7mfk"]

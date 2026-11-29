@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "fierce-beagle/ram"
+to = "request_channel_0_override_and_diag_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-salamander/ram"
+to = "power_balance_and_request_override_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -268,7 +268,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "fierce-beagle/ram"
+to = "request_channel_0_override_and_diag_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

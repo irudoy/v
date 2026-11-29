@@ -11,7 +11,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "selector"
-to = "delectable-shrimp/ram"
+to = "shared_mode_and_override_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -96,7 +96,7 @@ value = 18
 
 [[link]]
 type = "selector"
-to = "delectable-shrimp/ram"
+to = "shared_mode_and_override_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

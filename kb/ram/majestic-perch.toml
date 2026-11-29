@@ -10,7 +10,7 @@ at = "7mfk:0009b92a"
 
 [[link]]
 type = "lookup"
-to = "whispering-lemur/tbl"
+to = "coldstart_quotient_gain_q6_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

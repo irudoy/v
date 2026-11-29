@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "diagnostic_finite_response_count/ram"
+to = "diag_transport_event_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "friendly-jaybird/ram"
+to = "diagnostic_finite_response_count/ram"
 type = "writer"
 end = "to"
 relies = "level"

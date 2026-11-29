@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cute-oyster/ram"
+to = "misfire_and_intake_cvtc_config_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "misfire_tooth_9_interval_pending_byte/ram"
+to = "misfire_tooth_9_capture_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "warping-goldfish/ram"
+to = "misfire_tooth_9_interval_pending_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

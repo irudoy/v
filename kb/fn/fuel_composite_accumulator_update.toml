@@ -96,7 +96,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "demonic-mammoth/tbl"
+to = "fuel_accumulator_shared_x_breakpoints/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_accumulator_shared_y_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -108,15 +117,6 @@ role = "indexed_by"
 to = "fuel_pulse_intake_cvtc_factor_byte/ram"
 type = "reader"
 end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tungsten-platypus/tbl"
-type = "depends"
-end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -533,7 +533,7 @@ value = 21
 
 [[link]]
 type = "depends"
-to = "demonic-mammoth/tbl"
+to = "fuel_accumulator_shared_x_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -541,7 +541,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "tungsten-platypus/tbl"
+to = "fuel_accumulator_shared_y_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

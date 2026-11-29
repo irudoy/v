@@ -26,7 +26,7 @@ notes = [0]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "didactic-hyena/ram"
+to = "ignition_signed_state_decay_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "didactic-hyena/ram"
+to = "ignition_signed_state_decay_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

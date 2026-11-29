@@ -1,0 +1,53 @@
+summary = """
+Measured signal compared with the diagnostic lower limit (map 0x12870) in a \
+DTC monitor: while below the limit, debounce counter ffff1846 accumulates. \
+The physical quantity is unknown."""
+level = "code"
+
+[[ledger]]
+registry = "vars"
+order = 103
+fields = ["semantics", "confidence"]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "evap_vent_control_monitor/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "diag_debounce_lower_limit_curve/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff16d4"
+former = ["cherubic-crocodile/ram/7mfk-ffff16d4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aad94"
+
+[[link]]
+type = "input"
+to = "diag_debounce_lower_limit_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "evap_vent_control_monitor/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "level"
+reverse_supports = "identity"
+role = "indexed_by"

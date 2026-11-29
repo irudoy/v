@@ -129,7 +129,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -137,7 +137,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -470,14 +470,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

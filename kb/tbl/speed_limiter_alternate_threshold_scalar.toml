@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "encouraging-octopus/ram"
+to = "rpm_limiter_coolant_selection_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -142,7 +142,7 @@ role = "accessor"
 
 [[link]]
 type = "selector"
-to = "encouraging-octopus/ram"
+to = "rpm_limiter_coolant_selection_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

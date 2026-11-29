@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruddy-koala/ram"
+to = "raw_request_shared_endpoint_trim_coordinate/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -191,7 +191,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "index"
-to = "ruddy-koala/ram"
+to = "raw_request_shared_endpoint_trim_coordinate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

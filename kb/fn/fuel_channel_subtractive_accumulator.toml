@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "injection_channel_subtractive_trim_words/ram"
+to = "fuel_six_channel_difference_work_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ubiquitous-rat/ram"
+to = "injection_channel_subtractive_trim_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

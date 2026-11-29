@@ -10,21 +10,21 @@ at = "7mfk:000b2120"
 
 [[link]]
 type = "lookup"
-to = "glittering-raven/tbl"
+to = "evap_alternate_fuel_level_indexed_byte_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "hasty-nautilus/tbl"
+to = "high_selector_high_byte_input_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "wondrous-muskrat/tbl"
+to = "low_selector_high_byte_input_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

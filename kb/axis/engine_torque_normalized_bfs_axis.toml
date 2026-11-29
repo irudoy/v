@@ -24,7 +24,7 @@ scale = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adept-seriema/ram"
+to = "engine_torque_map_column_coordinate/ram"
 type = "index"
 end = "owner"
 relies = "level"
@@ -209,7 +209,7 @@ note = "unique structural axis pair preserves normalized geometry"
 
 [[link]]
 type = "index"
-to = "adept-seriema/ram"
+to = "engine_torque_map_column_coordinate/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "scale"

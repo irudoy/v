@@ -48,21 +48,21 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "reader"
+to = "idle_air_periodic_state_update/fn"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00069bae"
+
+[[link]]
+type = "reader"
 to = "ltft_learning_permit_producer/fn"
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00058e56"
-
-[[link]]
-type = "reader"
-to = "stoic-dogfish/fn"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "7mfk:00069bae"
 
 [[link]]
 type = "writer"

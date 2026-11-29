@@ -47,7 +47,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "funky-mink/ram"
+to = "developer_immobilizer_and_dfco_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "engine_control_mode_flags_live_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -56,14 +64,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "nice-silkworm/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wisteria-sheep/ram"
 type = "writer"
 end = "to"
 relies = "structure"

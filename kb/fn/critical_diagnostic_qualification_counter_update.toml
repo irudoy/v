@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "agate-kingfisher/ram"
+to = "coolant_readiness_and_diagnostic_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cream-nautilus/ram"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

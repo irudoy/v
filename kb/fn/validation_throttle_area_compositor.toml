@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "esoteric-barracuda/ram"
+to = "greedy-rottweiler/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "greedy-rottweiler/ram"
+to = "throttle_release_detection_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -270,14 +270,14 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "esoteric-barracuda/ram"
+to = "greedy-rottweiler/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "greedy-rottweiler/ram"
+to = "throttle_release_detection_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

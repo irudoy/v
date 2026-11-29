@@ -135,7 +135,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -144,14 +144,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "exhaust_cam_edge_count_status_byte/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "friendly-hawk/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -182,10 +174,10 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "aloof-lyrebird/ram"
-type = "writer"
-end = "to"
+role = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
@@ -199,7 +191,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fantastic-shark/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_and_idle_enable_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -506,7 +506,7 @@ value = 31
 
 [[link]]
 type = "selector"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -514,13 +514,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "exhaust_cam_edge_count_status_byte/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "friendly-hawk/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -542,6 +535,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "observant-pillbug/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

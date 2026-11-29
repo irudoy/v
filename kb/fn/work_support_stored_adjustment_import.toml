@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-viper/ram"
+to = "work_support_record_read_status_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

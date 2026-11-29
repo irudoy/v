@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "innocent-turaco/ram"
+to = "idle_selected_curve_term_times_4/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "silky-parakeet/ram"
+to = "innocent-turaco/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "eggplant-curassow/ram"
+to = "event_interval_source_status_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -233,7 +233,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "eggplant-curassow/ram"
+to = "event_interval_source_status_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

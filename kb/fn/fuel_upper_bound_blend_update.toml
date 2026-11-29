@@ -68,20 +68,20 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cornflower-moth/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_base_composite_sum_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "adept-bumblebee/ram"
+to = "fuel_base_signed_state_longword/ram"
 type = "writer"
 end = "to"
 relies = "structure"

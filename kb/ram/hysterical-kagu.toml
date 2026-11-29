@@ -10,7 +10,7 @@ at = "7mfk:0002d92a"
 
 [[link]]
 type = "lookup"
-to = "fluorescent-jellyfish/tbl"
+to = "maf_bank_state_q8_gain_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = ["identity", "scale"]

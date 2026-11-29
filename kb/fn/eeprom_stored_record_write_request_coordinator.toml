@@ -108,23 +108,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "colossal-tuatara/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "futuristic-chinchilla/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "idle_adjustment_shared_flags_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "lid3_store_and_diagnostic_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -140,7 +132,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "tricky-marmoset/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "timing_and_work_support_record_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -188,7 +188,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tricky-marmoset/ram"
+to = "timing_and_work_support_record_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -495,21 +495,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "colossal-tuatara/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "futuristic-chinchilla/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "idle_adjustment_shared_flags_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "lid3_store_and_diagnostic_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -523,7 +516,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "tricky-marmoset/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "timing_and_work_support_record_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

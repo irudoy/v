@@ -29,6 +29,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "idle_air_periodic_state_update/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "position_diagnostic_apc_mode_update/fn"
 type = "writer"
 end = "owner"
@@ -41,14 +49,6 @@ to = "shapeless-tamarin/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stoic-dogfish/fn"
-type = "writer"
-end = "owner"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -93,6 +93,13 @@ supports = "identity"
 
 [[link]]
 type = "writer"
+to = "idle_air_periodic_state_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "writer"
 to = "position_diagnostic_apc_mode_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -103,13 +110,6 @@ type = "writer"
 to = "shapeless-tamarin/fn"
 layouts = ["7mfk"]
 relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "stoic-dogfish/fn"
-layouts = ["7mfk"]
-relies = "level"
 supports = "identity"
 
 [[link]]

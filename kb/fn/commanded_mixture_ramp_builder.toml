@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "crouching-hedgehog/ram"
+to = "fuel_rpm_indexed_load_threshold_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spiked-bear/ram"
+to = "transient_bfs_and_maf_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,137 @@
+summary = """
+Three-byte response-curve result group ffff1635..ffff1638 in FUN 0004d2a6. \
+Curve 000125ca produces T0 at ffff1636, T1 at ffff1635, and T2 at ffff1638; \
+coefficient 0000a4aa produces W at ffff1637. Code forms \
+c0=max(0,64+trunc0(W*(T0-T2)/512)) and c1=max(0,64+trunc0(W*(T1-T2)/512))."""
+note = ["The engineering scale of the response values is unresolved."]
+level = "code"
+unit = "raw intermediate"
+
+[[ledger]]
+registry = "vars"
+order = 101
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "ignition_cam_deviation_correction_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "ignition_cam_deviation_response_curve/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "ignition_cam_deviation_response_multiplier/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_cam_deviation_correction_builder/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1636"
+former = ["competent-pony/ram/7mfk-ffff1636"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004d3ee"
+value = {named = ["0000a4aa", "000125ca", "0004d2a6", "ffff1636", "ffff2458"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004d40e"
+value = {named = ["0000a4aa", "000125ca", "0004d2a6", "ffff1636", "ffff2458"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004d43c"
+value = {named = ["0000a4aa", "000125ca", "0004d2a6", "ffff1636", "ffff2458"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004d482"
+value = {named = ["0000a4aa", "000125ca", "0004d2a6", "ffff1636", "ffff2458"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004d4b4"
+value = {named = ["0000a4aa", "000125ca", "0004d2a6", "ffff1636", "ffff2458"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004d55a"
+value = {named = ["0000a4aa", "000125ca", "0004d2a6", "ffff1636", "ffff2458"], span = 1}
+key = "body"
+
+[[link]]
+type = "input"
+to = "ignition_cam_deviation_response_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "ignition_cam_deviation_response_multiplier/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "ignition_cam_deviation_correction_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "ignition_cam_deviation_correction_builder/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

@@ -318,6 +318,14 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "injection_mode_selected_multiplier_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
 to = "intake_cvtc_coolant_target_conditioner/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
@@ -346,14 +354,6 @@ to = "signed_timing_state_accumulator/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "stoic-dinosaur/fn"
-layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"

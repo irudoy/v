@@ -10,7 +10,7 @@ fields = ["semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "threshold"
-to = "urban-ammonite/ram"
+to = "idle_air_target_floor_curve_output_byte/ram"
 type = "threshold"
 end = "owner"
 relies = "level"
@@ -44,7 +44,7 @@ role = "indexed_by"
 
 [[link]]
 type = "threshold"
-to = "urban-ammonite/ram"
+to = "idle_air_target_floor_curve_output_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -1,0 +1,228 @@
+summary = """
+Unsigned 16-bit threshold for saturating subtraction: ffff2ff0 = \
+max(uint16(ffff2ff0) - lookup, 0); a separate copy of the lookup is stored \
+in ffff1406."""
+note = [
+    """
+The physical name and unit are unknown. The lookup result is converted to \
+uint16, written as a separate copy to ffff1406, and immediately used as the \
+same value in comparison and saturating subtraction from ffff2ff0. ffff1406 \
+has no external readers. Index: implicit 1D-8: q = uint8(RAM[ffff1070]) * \
+256; q < 0xe000 is processed by kernel 00026a60, while q >= 0xe000 selects \
+uint16(map+0x0e). Output trace: 0005519c -> 000551a8 -> 000263d8 -> 00026a60 \
+-> 00026740 -> 000551ac; 000551ac -> 000551b0(ffff1406); 000551ac -> \
+000551b4(ffff2ff0) -> 000551b8 -> [000551be | 000551c0 -> 000551c2] -> \
+000551c8(ffff2ff0). Result disposition: inline_comparison; Result target: \
+FUN_00055098: comparison 000551b8, branch to zero at 000551be or subtraction \
+at 000551c0; the result is written to RAM ffff2ff0 at 000551c8.""",
+]
+level = "code"
+role = "threshold"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 425
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "fuel_centered_cam_factor_and_accumulator_update/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "threshold"
+to = "fuel_base_composite_additive_base_word/ram"
+type = "threshold"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "energetic-slug/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_base_composite_additive_base_word/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00016134"
+level = "code"
+former = ["tuscan-slug/tbl/1me3b-00016134"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00082786"
+to = "jk78c:00015c42"
+note = """
+Target reader 000826c4 corresponds to JK78C reader 0007154c. MOV.L 00082786 \
+loads this table for call 4 of 6 at 00082790 (aspiring-kittiwake), the call \
+position where MOV.L jk78c:00071644 loads 00015c42 for call 4 of 8 at \
+00071650 (urban-potoo)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00016250"
+level = "code"
+former = ["turquoise-panda/tbl/1nd-00016250"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0007dc82"
+to = "jk78c:00015c42"
+note = """
+Target reader 0007db36 corresponds to JK78C reader 0007154c. MOV.L 0007dc82 \
+loads this table for call 4 of 6 at 0007dc8c (urban-potoo), the call \
+position where MOV.L jk78c:00071644 loads 00015c42 for call 4 of 8 at \
+00071650 (urban-potoo)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00014a2a"
+former = ["arrogant-beetle/tbl/7mfk-00014a2a"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005519c"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551a8"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551ac"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551b0"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551b4"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551b8"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551be"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551c0"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000551c8"
+value = {named = ["00014a2a", "00055098", "ffff1406", "ffff2ff0"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "00016e3c"
+former = ["amethyst-dachshund/tbl/jk00c-00016e3c"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:000570d8"
+to = "7mfk:000551a8"
+count = 1
+value = 3
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00016e5c"
+former = ["careful-partridge/tbl/jk00d-00016e5c"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:000570d4"
+to = "7mfk:000551a8"
+count = 1
+value = 3
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "00015c42"
+level = "code"
+former = ["quixotic-platypus/tbl/jk78c-00015c42"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00071644"
+note = """
+Reader 0007154c establishes uint16 decrement in saturating raw-state update. \
+The paired canonical reader 00055098 supplies the comparison with \
+7mfk:00014a2a. Literal operands, lookup geometry and the local result use \
+are reviewed independently; physical quantity and units retain their \
+existing qualification."""
+
+[[link]]
+type = "reader"
+to = "fuel_centered_cam_factor_and_accumulator_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "threshold"
+to = "fuel_base_composite_additive_base_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

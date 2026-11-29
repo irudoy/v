@@ -10,7 +10,7 @@ at = "7mfk:000426ee"
 
 [[link]]
 type = "lookup"
-to = "victorious-capybara/tbl"
+to = "idle_floor_adjustment_product_input_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

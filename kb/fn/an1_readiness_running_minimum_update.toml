@@ -31,6 +31,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "an1_filter_update_phase_flag_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "an1_filtered_transfer_code_pair/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "nice-silkworm/ram"
 type = "reader"
 end = "to"
@@ -41,24 +59,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "small-sheep/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "strong-ammonite/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "ultramarine-woodlouse/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

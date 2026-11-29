@@ -39,6 +39,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cvtc_offset_binary_error_addends/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cvtc_rest_edge_deviation_b1/ram"
 type = "writer"
 end = "to"
@@ -56,14 +64,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "hairy-goshawk/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "rapid-caiman/ram"
 type = "writer"
 end = "to"
 relies = "structure"

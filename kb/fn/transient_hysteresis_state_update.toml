@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "green-pheasant/ram"
+to = "married-chowchow/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "married-chowchow/ram"
+to = "transient_hysteresis_scaled_threshold_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spiked-bear/ram"
+to = "transient_bfs_and_maf_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

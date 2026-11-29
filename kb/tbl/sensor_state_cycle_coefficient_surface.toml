@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "auburn-oxpecker/ram"
+to = "signed_product_corrected_coarse_state/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enigmatic-okapi/ram"
+to = "signed_product_current_surface_coefficient/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tireless-coot/ram"
+to = "signed_product_prior_surface_coefficient/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

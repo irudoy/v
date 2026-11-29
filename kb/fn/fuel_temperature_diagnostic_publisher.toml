@@ -110,7 +110,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "charming-starling/ram"
+to = "diag_output_control_iolid_09_to_0f_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -126,6 +126,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "airflow_init_fallback_and_rpm_drop_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "busy-bird/ram"
 type = "writer"
 end = "to"
@@ -135,14 +143,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "fuel_temperature_did_source/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "splendid-cheetah/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -381,7 +381,7 @@ value = 22
 
 [[link]]
 type = "selector"
-to = "charming-starling/ram"
+to = "diag_output_control_iolid_09_to_0f_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

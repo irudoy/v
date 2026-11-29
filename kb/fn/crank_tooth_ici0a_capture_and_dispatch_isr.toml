@@ -182,15 +182,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cute-oyster/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "injection_current_target_slot/ram"
 type = "reader"
 end = "to"
@@ -201,6 +192,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "injection_scheduled_duration_words/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_tooth_9_capture_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -281,14 +281,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cute-oyster/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "event_timing_reference_capture_word/ram"
 type = "writer"
 end = "to"
@@ -297,7 +289,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "ici0a_previous_to_current_ratio_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "icr0a_tooth_9_previous_capture/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_dwell_event_cylinder_number/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -337,23 +345,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "misfire_tooth_9_capture_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "misfire_tooth_9_interval_pending_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "thundering-bonobo/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "zippy-newt/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -72,7 +72,7 @@ scale = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cordial-seagull/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
+to = "timing_feature_lifecycle_gate_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -376,19 +376,19 @@ stock-inert table role"""
 
 [[link]]
 type = "index"
-to = "cordial-seagull/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "index"
+to = "timing_feature_lifecycle_gate_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
-
-[[link]]
-type = "index"
-to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

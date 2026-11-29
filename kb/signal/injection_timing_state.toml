@@ -3,7 +3,7 @@ domain = "fuel"
 priority = "research"
 coverage = "absent"
 basis = "exact-code"
-observes = ["spectacular-seahorse/ram"]
+observes = ["did_1131_1132_1133_113d_zero_word/ram"]
 note = """
 Four declared DIDs publish the high byte of word 0xFFFF162E, which has no \
 runtime producer: the startup initializer clears it and no other code \

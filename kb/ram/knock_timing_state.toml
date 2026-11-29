@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "curious-mustang/ram"
+to = "glorious-spider/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glorious-spider/ram"
+to = "knock_timing_integrator_state_q8_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -311,40 +311,6 @@ key = "Bounded timing-byte conversion"
 
 [[link]]
 type = "input"
-to = "curious-mustang/ram"
-via = ["knock_function/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Normal direct arithmetic reads signed V=ffff1380 at 00049644 and forms \
-widened R2=V+256*(H-(incomingR0&127)). Alternative arithmetic reads the same \
-signed target at 000499c4 and limits motion from S toward V. Both preserve \
-this word; the preceding target publication is a separate entry."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:00049644"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
-key = "test_knock_state_selection_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
-key = "test_knock_state_selection_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.ignition-state.md"
-key = "Bounded knock state selection"
-
-[[link]]
-type = "input"
 to = "glorious-spider/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -435,6 +401,40 @@ execution contracts."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:000499cc"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.ignition-state.md"
+key = "Bounded knock state selection"
+
+[[link]]
+type = "input"
+to = "knock_timing_integrator_state_q8_word/ram"
+via = ["knock_function/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Normal direct arithmetic reads signed V=ffff1380 at 00049644 and forms \
+widened R2=V+256*(H-(incomingR0&127)). Alternative arithmetic reads the same \
+signed target at 000499c4 and limits motion from S toward V. Both preserve \
+this word; the preceding target publication is a separate entry."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00049644"
 
 [[link.evidence]]
 kind = "test"

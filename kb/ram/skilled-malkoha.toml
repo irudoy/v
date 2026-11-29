@@ -10,7 +10,7 @@ at = "7mfk:0005324a"
 
 [[link]]
 type = "lookup"
-to = "efficient-mastodon/tbl"
+to = "weighted_calculation_signed_reference_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

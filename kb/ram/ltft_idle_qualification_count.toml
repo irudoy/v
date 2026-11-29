@@ -30,6 +30,17 @@ at = "7mfk:00059098"
 
 [[link]]
 type = "selector"
+to = "engine_control_mode_flags_live_byte/ram"
+slot = "bit5"
+note = "The count advances while ffff2459.bit5 is set."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
 to = "ltft_idle_qualification_input_word/ram"
 note = "The count advances while ffff3140 / 40 <= ROM8[00008705]."
 
@@ -42,17 +53,6 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 type = "selector"
 to = "vehicle_speed/ram"
 note = "The count advances while ffff110e <= ROM8[00008706]."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "wisteria-sheep/ram"
-slot = "bit5"
-note = "The count advances while ffff2459.bit5 is set."
 
 [[link.evidence]]
 kind = "spec"

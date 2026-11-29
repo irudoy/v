@@ -17,7 +17,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "flying-ladybug/tbl"
+to = "idle_enable_latch_hold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fantastic-shark/ram"
+to = "exhaust_cvtc_and_idle_enable_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

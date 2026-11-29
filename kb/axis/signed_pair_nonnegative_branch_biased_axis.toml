@@ -1,0 +1,82 @@
+note = [
+    """
+uint16 axis for map 00015306. Before the search, code adds 0x8000 to the \
+signed input and keeps the low 16 bits; points decode to 0, 78, 117, 156, \
+176, 195, 234, and 527. The physical input quantity is unresolved.""",
+]
+level = "code"
+quantity = "raw"
+unit = "raw"
+scale = "x-32768"
+to_raw = "x+32768"
+scale_level = "code"
+
+[[ledger]]
+registry = "axes"
+order = 22
+fields = ["kind", "units", "scale_expr", "to_byte", "scale_conf"]
+notes = [0]
+scale = [1, 2, 3]
+
+[[symbol]]
+layout = "7mfk"
+address = "00015da0"
+former = ["uncovered-mongoose/axis/7mfk-00015da0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00060348"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0006033c"
+value = {named = ["00015da0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:00060340"
+value = {named = ["00015da0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:00060346"
+value = {named = ["00015da0"], span = 1}
+key = "linked"
+
+[[symbol]]
+layout = "jk00c"
+address = "00018232"
+former = ["private-toucanet/axis/jk00c-00018232"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:000623d4"
+to = "7mfk:00060348"
+count = 1
+value = 2
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00018252"
+former = ["micro-sawfish/axis/jk00d-00018252"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:000623d0"
+to = "7mfk:00060348"
+count = 1
+value = 2
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""

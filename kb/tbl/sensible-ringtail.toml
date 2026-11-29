@@ -37,7 +37,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "tall-tiger/fn"
+to = "state_selected_limit_correction_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -169,7 +169,7 @@ correspondence"""
 
 [[link]]
 type = "reader"
-to = "tall-tiger/fn"
+to = "state_selected_limit_correction_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

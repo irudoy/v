@@ -104,7 +104,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "fluorescent-jellyfish/tbl"
+to = "maf_bank_state_q8_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -206,6 +206,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "maf_indexed_correction_output_byte_pair/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "noisy-seagull/ram"
 type = "writer"
 end = "to"
@@ -215,14 +223,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "resilient-donkey/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "subtle-junglefowl/ram"
 type = "writer"
 end = "to"
 relies = "structure"

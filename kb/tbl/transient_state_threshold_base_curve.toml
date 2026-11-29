@@ -75,23 +75,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherubic-dodo/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "green-pheasant/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "independent-chachalaca/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "transient_hysteresis_raw_lookup_byte/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "transient_hysteresis_scaled_threshold_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

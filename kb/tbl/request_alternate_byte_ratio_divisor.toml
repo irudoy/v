@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "curly-hyrax/tbl"
+to = "request_alternate_byte_divisor_x_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -281,7 +281,7 @@ confidence is retained."""
 
 [[link]]
 type = "depends"
-to = "curly-hyrax/tbl"
+to = "request_alternate_byte_divisor_x_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "archetypal-herring/tbl"
+to = "rugged-turkey/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "rugged-turkey/tbl"
+to = "shared_compensation_first_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "thick-orangutan/ram"
+to = "compensation_and_monitor_inhibit_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -207,7 +207,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "thick-orangutan/ram"
+to = "compensation_and_monitor_inhibit_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

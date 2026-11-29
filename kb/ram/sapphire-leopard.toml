@@ -35,18 +35,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "implicit_2d_u8_8x8_lookup/fn"
+to = "idle_air_periodic_state_update/fn"
 type = "reader"
 end = "owner"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "stoic-dogfish/fn"
+to = "implicit_2d_u8_8x8_lookup/fn"
 type = "reader"
 end = "owner"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -121,21 +121,21 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "implicit_2d_u8_8x8_lookup/fn"
+to = "idle_air_periodic_state_update/fn"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
-reverse_relies = "level"
+reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "stoic-dogfish/fn"
+to = "implicit_2d_u8_8x8_lookup/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
-reverse_relies = "structure"
+reverse_relies = "level"
 reverse_supports = "identity"
 role = "indexed_by"
 

@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "agate-kingfisher/ram"
+to = "an1_filter_initialized_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "an1_filter_initialized_mask/ram"
+to = "an1_filter_update_phase_flag_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -59,6 +59,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "coolant_index_previous_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "knock_and_engine_inhibit_state_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -83,22 +99,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "start_latched_coolant_raw_previous/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stirring-mayfly/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ultramarine-woodlouse/ram"
 type = "writer"
 end = "to"
 relies = "structure"

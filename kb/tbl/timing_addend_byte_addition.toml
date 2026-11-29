@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "excellent-cuckoo/tbl"
+to = "timing_addend_alternate_base_curve/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hypersonic-kudu/ram"
+to = "ignition_angle_compensation_sum_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -223,7 +223,7 @@ this load takes the operand in the place of 0x00011F22."""
 
 [[link]]
 type = "depends"
-to = "excellent-cuckoo/tbl"
+to = "timing_addend_alternate_base_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "flat-teal/ram"
+to = "hulking-tortoise/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hulking-tortoise/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

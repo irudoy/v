@@ -61,18 +61,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "signed_divide/fn"
+to = "idle_air_periodic_state_update/fn"
 type = "reader"
 end = "owner"
-relies = "contract"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "stoic-dogfish/fn"
+to = "signed_divide/fn"
 type = "reader"
 end = "owner"
-relies = "structure"
+relies = "contract"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -350,14 +350,14 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "signed_divide/fn"
+to = "idle_air_periodic_state_update/fn"
 layouts = ["7mfk"]
-relies = "contract"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "stoic-dogfish/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "contract"
 supports = "identity"

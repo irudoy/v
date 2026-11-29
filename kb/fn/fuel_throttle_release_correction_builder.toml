@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "incredible-tortoise/tbl"
+to = "injection_centered_term_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "wondrous-kestrel/tbl"
+to = "injection_multiplier_three_factor_rpm_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "maize-crane/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_25_snapshot_byte/ram"
+to = "throttle_release_signed_comparison_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -140,14 +140,6 @@ to = "axiomatic-taipan/ram"
 type = "writer"
 end = "to"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "esoteric-barracuda/ram"
-type = "writer"
-end = "to"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -172,6 +164,14 @@ to = "resolute-pug/ram"
 type = "writer"
 end = "to"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "throttle_release_detection_shared_flags/ram"
+type = "writer"
+end = "to"
+relies = "level"
 supports = "identity"
 
 [[symbol]]

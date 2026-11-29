@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "tomato-mastodon/fn"
+to = "raw_request_channel_1_limit_compositor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -170,18 +170,18 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "raw_request_channel_1_limit_compositor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "request_conditional_surface_inverse_builder/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "tomato-mastodon/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

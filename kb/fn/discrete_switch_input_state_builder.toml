@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "daffy-centipede/tbl"
+to = "sensible-basilisk/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sensible-basilisk/tbl"
+to = "state_2_battery_voltage_test_enable_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

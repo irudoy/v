@@ -1,0 +1,124 @@
+summary = """
+Load threshold byte of 0005651c: output of implicit map 00011ede on \
+ffff11b3, flat 254 in stock, compared with ffff102c to form ffff2474 bit 7."""
+level = "code"
+unit = "normalized BFS Q7"
+
+[[ledger]]
+registry = "vars"
+order = 750
+fields = ["semantics", "units", "confidence"]
+identity = [0, 1]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "commanded_mixture_ramp_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_normalized_bfs_hysteresis_threshold/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "commanded_mixture_ramp_builder/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff12e7"
+former = ["crouching-hedgehog/ram/7mfk-ffff12e7"]
+width = 8
+note = [
+    """
+Bounded entry000562e2 resumes after the upstream state machine with an \
+independently staged word atSP+12. Exact mode/phase/enable/tick branches \
+update primaryffff123a, clamp it to mixture*128 and updateffff2485.bit5. The \
+real0005651c auxiliary call updates curve/latches/countdown andffff123c. The \
+terminal max(primary,auxiliary) is forced to16384 below rawRPM32 or \
+duringffff2531 delay, then capped byROM16[000094ec] underffff4252.bit1 \
+beforeffff22e8 publication. Untouched state-machine domains, physical \
+mixture interpretation and tick cadence retain separate evidence.""",
+    "The admitted terminal context binds this storage as 8-bit raw data.",
+]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005653e"
+value = {named = ["00011ede", "0005651c", "ffff12e7"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056558"
+value = {named = ["00011ede", "0005651c", "ffff12e7"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[link]]
+type = "input"
+to = "fuel_normalized_bfs_hysteresis_threshold/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "commanded_mixture_ramp_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "commanded_mixture_ramp_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

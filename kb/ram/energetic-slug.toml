@@ -10,7 +10,7 @@ at = "7mfk:000551b0"
 
 [[link]]
 type = "lookup"
-to = "arrogant-beetle/tbl"
+to = "fuel_composite_base_subtraction_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

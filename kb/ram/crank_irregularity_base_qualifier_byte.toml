@@ -19,7 +19,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "base"
-to = "bipedal-tortoise/ram"
+to = "throttle_idle_opening_reference_word/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -57,7 +57,7 @@ key = "reference"
 
 [[link]]
 type = "base"
-to = "bipedal-tortoise/ram"
+to = "throttle_idle_opening_reference_word/ram"
 offset = 0x852
 layouts = ["7mfk"]
 relies = "structure"

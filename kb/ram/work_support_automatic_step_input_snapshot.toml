@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "discerning-oyster/ram"
+to = "work_support_automatic_step_source_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -96,7 +96,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "discerning-oyster/ram"
+to = "work_support_automatic_step_source_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

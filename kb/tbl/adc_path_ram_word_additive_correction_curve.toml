@@ -1,0 +1,172 @@
+summary = """
+The interpolated uint8 output is added to uint16(ffff5620); the low 16 bits \
+of the sum are written to ffff1fb0."""
+note = [
+    """
+The physical quantity of the sum is unknown. Every map cell in the current \
+ROM equals 76. Result disposition: writes.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[editor]
+name = "Additive Initialization Term - raw u8 (0x12D8A)"
+category = "Internal Calculations"
+order = 120
+emit = false
+format = "0"
+fine = 1
+coarse = 16
+
+[[ledger]]
+registry = "findings"
+order = 219
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7]
+
+[[ledger.dependency]]
+role = "base"
+to = "amethyst-oyster/ram"
+type = "depends"
+end = "owner"
+link_role = "base"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "valiant-bulldog/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "000144d2"
+former = ["wondrous-foxhound/tbl/1me3b-000144d2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0003399e"
+to = "jk78c:000141a0"
+note = """
+Target function 0003357c corresponds to JK78C 0002f460: the same sequence of \
+calibration loads and lookup calls, with this table in the same call and \
+argument register. MOV.L 0003399e loads this table for the call at 000339a4 \
+(dfco_lookup), as MOV.L jk78c:0002f4c8 loads 000141a0 for the call at \
+jk78c:0002f4d0 (dfco_lookup). Its 16 stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "00014646"
+former = ["resourceful-swift/tbl/1nd-00014646"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:00030c52"
+to = "jk78c:000141a0"
+note = """
+Target function 00030810 corresponds to JK78C 0002f460: the same sequence of \
+calibration loads and lookup calls, with this table in the same call and \
+argument register. MOV.L 00030c52 loads this table for the call at 00030c58 \
+(dfco_lookup), as MOV.L jk78c:0002f4c8 loads 000141a0 for the call at \
+jk78c:0002f4d0 (dfco_lookup). Its 16 stock bytes equal JK78C on 1ND0A and \
+1ND3B."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012d8a"
+former = ["green-hog/tbl/7mfk-00012d8a"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002c574"
+value = {named = ["00012d8a", "00026388", "00026740", "ffff1fb0", "ffff5620"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002c576"
+value = {named = ["00012d8a", "00026388", "00026740", "ffff1fb0", "ffff5620"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002c57c"
+value = {named = ["00012d8a", "00026388", "00026740", "ffff1fb0", "ffff5620"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002c580"
+value = {named = ["00012d8a", "00026388", "00026740", "ffff1fb0", "ffff5620"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002c586"
+value = {named = ["00012d8a", "00026388", "00026740", "ffff1fb0", "ffff5620"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002c58a"
+value = {named = ["00012d8a", "00026388", "00026740", "ffff1fb0", "ffff5620"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "dfco_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "contract"
+
+[[symbol]]
+layout = "jk78c"
+address = "000141a0"
+former = ["nostalgic-nautilus/tbl/jk78c-000141a0"]
+note = """
+Implicit 16-point byte curve of FUN_0002F460, loaded at 0x2F4C8 and read \
+through 000281B0 by coolant index ffff106d; the result is added to word \
+ffff5bb2 and stored at ffff1f06, as JK08A FUN_0002C4F8 adds the lookup of \
+0x12D8A by ffff1077 to ffff5620 and stores ffff1fb0. Stock bytes are \
+identical to JK08A 0x12D8A."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0002f4c8"
+
+[[link]]
+type = "depends"
+to = "amethyst-oyster/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
+
+[[link]]
+type = "reader"
+to = "coolant_adc_acquisition_and_conversion/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

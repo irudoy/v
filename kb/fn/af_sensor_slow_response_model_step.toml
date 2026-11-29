@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "curvy-kittiwake/tbl"
+to = "af_slow_response_word_pair_q7_gain/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

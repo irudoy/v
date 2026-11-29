@@ -62,7 +62,7 @@ key = "body"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "efficient-toad/ram/7mfk"
+to = "fuel_inhibit_and_feedback_flags_byte/ram/7mfk"
 relies = "structure"
 note = "writes"
 
@@ -116,7 +116,7 @@ key = "body"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "efficient-toad/ram/7mfk"
+to = "fuel_inhibit_and_feedback_flags_byte/ram/7mfk"
 relies = "structure"
 note = "writes"
 
@@ -163,7 +163,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "efficient-toad/ram"
+to = "engine_control_mode_flag_group_base/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_inhibit_and_feedback_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -182,15 +191,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm_div_25_snapshot_byte/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "wonderful-teal/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

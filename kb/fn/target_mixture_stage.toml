@@ -129,23 +129,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "big-junglefowl/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "cerise-skink/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "dainty-cheetah/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -178,6 +162,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "maroon-unicorn/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "mixture_enrichment_and_control_flags_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "scheduler_tick_flags_snapshot/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -624,21 +624,7 @@ its output in the native mixture path."""
 
 [[link]]
 type = "selector"
-to = "big-junglefowl/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "cerise-skink/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "dainty-cheetah/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -667,6 +653,20 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "maroon-unicorn/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "mixture_enrichment_and_control_flags_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "scheduler_tick_flags_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

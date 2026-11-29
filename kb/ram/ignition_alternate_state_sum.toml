@@ -67,7 +67,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hypersonic-kudu/ram"
+to = "ignition_angle_compensation_sum_byte/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_centered_cvtc_bank_pair_term/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -76,14 +84,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "ignition_mode_timing_addend/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "ultra-tarantula/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -109,7 +109,14 @@ at = "7mfk:0004b546"
 
 [[link]]
 type = "input"
-to = "hypersonic-kudu/ram"
+to = "ignition_angle_compensation_sum_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "ignition_centered_cvtc_bank_pair_term/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -117,13 +124,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "ignition_mode_timing_addend/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "ultra-tarantula/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,51 @@
+note = [
+    """
+The interpolation census gives this datum as the X axis of \
+[[fuel_accumulator_additional_term_gain/tbl]] and \
+[[fuel_saturated_product_byte_gain_surface/tbl]]. It is a table meaning, and \
+an axis link joins a table to an axis meaning only, so no axis link reaches \
+it.""",
+]
+
+[[symbol]]
+layout = "1me3b"
+address = "0001354d"
+level = "code"
+former = ["affable-herring/tbl/1me3b-0001354d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007f7f8"
+
+[[symbol]]
+layout = "1nd"
+address = "000137f9"
+level = "code"
+former = ["hallowed-chipmunk/tbl/1nd-000137f9"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007ae6e"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011d00"
+former = ["demonic-mammoth/tbl/7mfk-00011d00"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00052f5c"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001344f"
+level = "code"
+former = ["snobbish-parakeet/tbl/jk78c-0001344f"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006f044"

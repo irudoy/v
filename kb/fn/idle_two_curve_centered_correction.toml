@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "athletic-swallow/tbl"
+to = "paired_byte_correction_first_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

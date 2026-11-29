@@ -1,0 +1,255 @@
+summary = """
+The low byte returned by calling 00026388 with base 00012768 is written to \
+ffff16b1. Code calculates min(255, (U8(out) * U8(ffff23f3)) >> 7) and writes \
+the resulting byte to ffff16ac."""
+note = [
+    """
+The map is not declared a Q7 coefficient because normalization may belong to \
+ffff23f3. RPM scale x*12.5 remains a catalog-based candidate. Result \
+disposition: consumer.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "RPM"
+scale = "x*12.5"
+to_raw = "x/12.5"
+scale_level = "candidate"
+
+[editor]
+name = "Consumer Multiplier Curve - catalog RPM scale (0x12768)"
+category = "Internal Calculations"
+order = 102
+emit = false
+format = "0.0"
+fine = 12.5
+coarse = 50
+
+[[ledger]]
+registry = "findings"
+order = 168
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+scale = [18]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "idle_target_floor_and_work_support_adjustment/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "convivial-ibex/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "practical-snake/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013f88"
+former = ["quartz-peccary/tbl/1me3b-00013f88"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00069412"
+to = "jk78c:00013cd6"
+note = """
+Target reader 00068e74 corresponds to JK78C reader 0005b418 \
+(quirky-silkworm): both run the same sequence of idle air lookups; the \
+tables keep their relative offsets. MOV.L 00069412 loads this table for call \
+8 of 21 at 00069416 (dfco_lookup), as MOV.L jk78c:0005ba4a loads 00013cd6 \
+for call 7 of 20 at 0005ba5a (dfco_lookup). Its 16 stock bytes differ from \
+JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "00014154"
+former = ["amber-boar/tbl/1nd-00014154"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:00064e26"
+to = "jk78c:00013cd6"
+note = """
+Target reader 000648a4 corresponds to JK78C reader 0005b418 \
+(quirky-silkworm): both run the same sequence of idle air lookups; the \
+tables keep their relative offsets. MOV.L 00064e26 loads this table for call \
+7 of 20 at 00064e2a (dfco_lookup), as MOV.L jk78c:0005ba4a loads 00013cd6 \
+for call 7 of 20 at 0005ba5a (dfco_lookup). Its 16 stock bytes differ from \
+JK78C on 1ND0A and 1ND3B and agree between them."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012768"
+former = ["victorious-capybara/tbl/7mfk-00012768"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426e0"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426e4"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426e8"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426ec"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426ee"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426f2"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426f6"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426f8"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426fa"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000426fc"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00042700"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00042704"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00042706"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00042708"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004270e"
+value = {named = ["00012768", "000224f8", "00026388", "00026740", "000420b8", "ffff16ac", "ffff16b1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "arithmetic_right_shift_7/fn/7mfk"
+relies = "contract"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "dfco_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "contract"
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "scale"
+value = "Target Idle RPM Table scale x*12.5"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013cd6"
+former = ["tireless-pegasus/tbl/jk78c-00013cd6"]
+note = """
+Read by FUN_0005B418 (JK08A FUN_000420B8) through the literal-pool word \
+loaded at 0x5BA4A. Stock values differ from JK08A 0x12768."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005ba4a"
+
+[[link]]
+type = "reader"
+to = "idle_target_floor_and_work_support_adjustment/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

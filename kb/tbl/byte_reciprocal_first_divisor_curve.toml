@@ -1,0 +1,231 @@
+summary = """
+Power-of-two divisor table: interpolated uint16 M is used as the divisor in \
+floor(256/M), and the low byte of the quotient is written to ffff90cd."""
+note = [
+    """
+Code proves only operational use: interpolated uint16 becomes a positive \
+divisor in calculating floor(256/x), after which the low byte is written to \
+ffff90cd. Stock points yield 128, 64, 32, 16, 8, 4, 2, 1, but without a RAM \
+reader this does not prove a bit-mask role or physical quantity. Conversion \
+256/x is not claimed as the map scale: it is consumer arithmetic, so the \
+scale fields retain raw identity without confidence. Result disposition: \
+writes. No physical quantity is asserted beyond narrow operational \
+semantics.""",
+    """
+Its X axis is the const [[busy-barracuda/const]], which the interpolation \
+census gives as the axis of this table. An axis link joins a table to an \
+axis meaning only, so this table records the axis through its indexed_by \
+dependency.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 331
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "signed_divide/fn"
+type = "reader"
+end = "owner"
+relies = "contract"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "busy-barracuda/const"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bipedal-lyrebird/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "000237c4"
+former = ["peach-skunk/tbl/7mfk-000237c4"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "000237c4"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00069612"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00069614"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00069616"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006961a"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006961e"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00069622"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00069624"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00069626"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006962c"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00069636"
+value = {named = ["00021bbc", "000237b4", "000237c4", "000264cc", "00026740", "00026984", "00026c78", "ffff90cd"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_word_8_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_word_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_axis_second_pass_fraction/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk78c"
+address = "000246a4"
+former = ["tricky-baboon/tbl/jk78c-000246a4"]
+note = """
+Read by FUN_00087BD0 (JK08A FUN_00069374) through the literal-pool word \
+loaded at 0x87E6C. Stock bytes are identical to JK08A 0x237C4."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00087e6c"
+
+[[status]]
+layout = "1me3b"
+state = "unresolved"
+method = "l0"
+target = "jk78c:000246a4"
+count = 3
+l0 = "123d024b0dcbf77b"
+note = """
+JK78C 00087bd0 looks up 16-bit divisors 000246a4, 000246c4 and 000246e4 \
+along the 1..8 axes with count byte 0000866f. The first two byte weights are \
+written to ffff910d and ffff910f and applied to the STFT inputs at ffff223a \
+and ffff2238, respectively. The third weight is written to ffff9169 and used \
+at 0008bfd2. On 1ME3B the same divisor knots and axis occur at 00024d98, \
+00024dd8 and 00024df8, read at 00090de6, 0009f0a2 and 000a1fc2, \
+respectively. The latter two readers derive local weights from the divisor; \
+000a1fa2 uses one weight for both conditioned STFT lanes. The three reader \
+paths do not establish a one-to-one assignment to the JK78C weight \
+producers."""
+
+[[status]]
+layout = "1nd"
+state = "unresolved"
+method = "l0"
+target = "jk78c:000246a4"
+count = 2
+l0 = "7884015035afe265"
+note = """
+Both native 1ND placements use the same eight word cells and the same 1..8 \
+axis as the three JK78C placements. In 1ND, 000990c6 derives a weight for \
+fffe82b8, and 0009c00e applies one shared weight at 0009c0ce and 0009c0fa to \
+two separately gated destinations. The three independent JK78C lookup \
+results feed different state paths following 00087e7c, 00087ea8 and \
+00087f20. The equal calibration data and overlapping filter use leave two \
+target placements without a uniquely established one-to-one binding."""
+
+[[link]]
+type = "depends"
+to = "busy-barracuda/const"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_air_periodic_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "signed_divide/fn"
+layouts = ["7mfk"]
+relies = "contract"
+supports = "identity"

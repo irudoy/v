@@ -70,15 +70,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "heretic-condor/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "ignition_base_angle/ram"
 type = "reader"
 end = "to"
@@ -89,6 +80,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "ignition_latched_timing_state/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "torque_request_selected_min_ratio_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

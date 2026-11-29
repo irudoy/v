@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherubic-dodo/ram"
+to = "transient_hysteresis_raw_lookup_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "green-pheasant/ram"
+to = "transient_hysteresis_scaled_threshold_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

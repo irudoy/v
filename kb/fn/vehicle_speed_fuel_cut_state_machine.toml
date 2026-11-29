@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "flat-doberman/ram"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flat-doberman/ram"
+to = "vehicle_speed_fuel_cut_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vehicle_speed_fuel_cut_state/ram"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -124,87 +124,6 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
-key = "test_vehicle_speed_fuel_cut_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
-key = "test_vehicle_speed_fuel_cut_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
-key = "Vehicle-speed fuel-cut state"
-
-[[link]]
-type = "selector"
-to = "flat-doberman/ram"
-slot = "bit5"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Bit5 set clears statebit0 even while active; all other control bits retain \
-their independently owned roles."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
-key = "test_vehicle_speed_fuel_cut_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
-key = "test_vehicle_speed_fuel_cut_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
-key = "Vehicle-speed fuel-cut state"
-
-[[link]]
-type = "selector"
-to = "flat-doberman/ram"
-slot = "bit7"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Bit7 clear at an inactive activation loads the stock delay and sets the arm; \
-a held arm retains the counter. At active speed at release or above, the \
-incoming arm remains even when bit5 gates active state."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
-key = "test_vehicle_speed_fuel_cut_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
-key = "test_vehicle_speed_fuel_cut_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
-key = "Vehicle-speed fuel-cut state"
-
-[[link]]
-type = "selector"
-to = "flat-doberman/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link.evidence]]
 kind = "test"
@@ -306,6 +225,87 @@ key = "Vehicle-speed fuel-cut state"
 [[link]]
 type = "selector"
 to = "vehicle_speed_fuel_cut_state/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
+key = "test_vehicle_speed_fuel_cut_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
+key = "test_vehicle_speed_fuel_cut_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
+key = "Vehicle-speed fuel-cut state"
+
+[[link]]
+type = "selector"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
+slot = "bit5"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bit5 set clears statebit0 even while active; all other control bits retain \
+their independently owned roles."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
+key = "test_vehicle_speed_fuel_cut_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
+key = "test_vehicle_speed_fuel_cut_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
+key = "Vehicle-speed fuel-cut state"
+
+[[link]]
+type = "selector"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
+slot = "bit7"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bit7 clear at an inactive activation loads the stock delay and sets the arm; \
+a held arm retains the counter. At active speed at release or above, the \
+incoming arm remains even when bit5 gates active state."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
+key = "test_vehicle_speed_fuel_cut_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_vehicle_speed_fuel_cut_chain.py"""
+key = "test_vehicle_speed_fuel_cut_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
+key = "Vehicle-speed fuel-cut state"
+
+[[link]]
+type = "selector"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

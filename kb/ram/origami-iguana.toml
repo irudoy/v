@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chocolate-civet/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "coolant_raw_scheduler_snapshot/ram"
+to = "diag_output_control_iolid_19_to_20_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "onyx-jerboa/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "onyx-jerboa/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -158,14 +158,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "chocolate-civet/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "coolant_raw_scheduler_snapshot/ram"
+to = "diag_output_control_iolid_19_to_20_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -208,14 +208,14 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "onyx-jerboa/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

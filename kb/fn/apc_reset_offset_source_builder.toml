@@ -48,14 +48,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "futuristic-chinchilla/ram"
-type = "selector"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "shaggy-nyala/ram"
 type = "selector"
 end = "owner"
@@ -63,8 +55,16 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "agate-ape/ram"
+to = "apc_reset_offset_bounded_source_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "chubby-lobster/ram"
+to = "apc_reset_offset_map_candidate_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -284,14 +284,14 @@ value = 57
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
+to = "shaggy-nyala/ram"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "shaggy-nyala/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"

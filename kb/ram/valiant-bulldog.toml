@@ -10,7 +10,7 @@ at = "7mfk:0002c58a"
 
 [[link]]
 type = "lookup"
-to = "green-hog/tbl"
+to = "adc_path_ram_word_additive_correction_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

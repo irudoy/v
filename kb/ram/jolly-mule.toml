@@ -17,7 +17,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "base"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ key = "body"
 
 [[link]]
 type = "base"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 offset = 0x93
 layouts = ["7mfk"]
 relies = "structure"

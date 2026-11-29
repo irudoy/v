@@ -10,7 +10,7 @@ at = "7mfk:00041b82"
 
 [[link]]
 type = "lookup"
-to = "fuzzy-vulture/tbl"
+to = "idle_conditional_signed_lower_bound_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

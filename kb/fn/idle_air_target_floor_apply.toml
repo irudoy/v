@@ -21,7 +21,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "urban-ammonite/ram"
+to = "idle_air_target_floor_curve_output_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

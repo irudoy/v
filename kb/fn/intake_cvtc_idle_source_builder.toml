@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "flat-doberman/ram"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -301,7 +301,7 @@ No same-role reader is accepted; this is not a whole-image absence claim."""
 
 [[link]]
 type = "selector"
-to = "flat-doberman/ram"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

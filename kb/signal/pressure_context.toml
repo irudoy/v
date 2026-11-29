@@ -4,8 +4,8 @@ priority = "high"
 coverage = "absent"
 basis = "exact-code+homologous-diagnostic"
 observes = [
-    "overjoyed-chameleon/ram",
-    "eager-boobook/ram",
+    "did_1116_response_byte/ram",
+    "did_1129_response_byte/ram",
     "manifold_pressure_pid_source_word/ram",
 ]
 note = """

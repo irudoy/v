@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "celadon-dalmatian/tbl"
+to = "scaled_word_comparison_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -131,14 +131,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "futuristic-chinchilla/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "lush-mastodon/ram"
 type = "selector"
 end = "owner"
@@ -148,6 +140,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "mini-rooster/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -187,7 +187,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "myrtle-gharial/ram"
+to = "closed_loop_monitor_indexed_lookup_byte_pair/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -195,7 +195,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vegan-mastiff/ram"
+to = "myrtle-gharial/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -475,13 +475,6 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "lush-mastodon/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -490,6 +483,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "mini-rooster/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

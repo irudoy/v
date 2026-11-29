@@ -168,7 +168,7 @@ coolant snapshot chooses cold, blend, or main; the sign follows main - \
 cold.\",\"sign\":\"none\",\"to\":\"intake_cvtc_target/ram\",\"via\":[\"radiant-cuckoo/fn\"]}"""
 
 [[step]]
-from = "crimson-crane/ram"
+from = "intake_cvtc_control_flags_byte/ram"
 to = "intake_cvtc_target/ram"
 effect = "gates"
 sign = "none"

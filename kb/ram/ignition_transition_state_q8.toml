@@ -253,7 +253,7 @@ transition storage cell with shifted assignment and bounded decrement."""
 
 [[link]]
 type = "input"
-to = "heretic-condor/ram"
+to = "torque_request_selected_min_ratio_byte/ram"
 via = ["nonlinear_transition_controller/fn"]
 layouts = ["7mfk"]
 note = """

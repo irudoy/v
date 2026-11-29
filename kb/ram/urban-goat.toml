@@ -10,7 +10,7 @@ at = "7mfk:000be7b6"
 
 [[link]]
 type = "lookup"
-to = "bright-axolotl/tbl"
+to = "intake_cvtc_channel_0_centered_addend_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

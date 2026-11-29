@@ -633,7 +633,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "evasive-manatee/ram"
+to = "misfire_history_event_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

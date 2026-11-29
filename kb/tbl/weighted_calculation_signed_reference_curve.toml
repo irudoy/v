@@ -1,0 +1,189 @@
+summary = """
+Signed table-derived term. The interpolated byte is written to ffff1660, \
+read by the consumer as int8, and enters as a doubled second reference level \
+in a weighted fixed-point calculation before ffff1600 is formed \
+conditionally."""
+note = [
+    """
+Code confidence applies to the narrow operational semantics; the physical \
+quantity is unknown. Result disposition: consumer.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[editor]
+name = "Signed Weighted Reference Term - raw u8 (0x1198E)"
+category = "Internal Calculations"
+order = 86
+emit = false
+format = "0"
+fine = 1
+coarse = 16
+
+[[ledger]]
+registry = "findings"
+order = 94
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7]
+
+[[ledger.dependency]]
+role = "base"
+to = "outstanding-marmot/ram"
+type = "depends"
+end = "owner"
+link_role = "base"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "lush-degu/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "skilled-malkoha/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "vermilion-grouse/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "000131fc"
+level = "code"
+former = ["nostalgic-snail/tbl/1me3b-000131fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0007fa64"
+to = "jk78c:0001314e"
+note = """
+Target reader 0007f7b4 corresponds to JK78C reader 0006eff0. MOV.L 0007fa64 \
+loads this table for call 6 of 7 at 0007fa6a (FUN_0002AC3C), the call \
+position where MOV.L jk78c:0006f314 loads 0001314e for call 7 of 8 at \
+0006f318 (realistic-cormorant)."""
+
+[[symbol]]
+layout = "1nd"
+address = "000134c8"
+level = "code"
+former = ["ochre-sturgeon/tbl/1nd-000134c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0007b0dc"
+to = "jk78c:0001314e"
+note = """
+Target reader 0007ae28 corresponds to JK78C reader 0006eff0. MOV.L 0007b0dc \
+loads this table for call 6 of 8 at 0007b0e2 (realistic-cormorant), the call \
+position where MOV.L jk78c:0006f314 loads 0001314e for call 7 of 8 at \
+0006f318 (realistic-cormorant)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "0001198e"
+former = ["efficient-mastodon/tbl/7mfk-0001198e"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005323e"
+value = {named = ["0001198e", "00021bbc", "0002642c", "00026740", "000532ae", "ffff128c", "ffff1600", "ffff1660"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00053242"
+value = {named = ["0001198e", "00021bbc", "0002642c", "00026740", "000532ae", "ffff128c", "ffff1600", "ffff1660"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005324a"
+value = {named = ["0001198e", "00021bbc", "0002642c", "00026740", "000532ae", "ffff128c", "ffff1600", "ffff1660"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005325a"
+value = {named = ["0001198e", "00021bbc", "0002642c", "00026740", "000532ae", "ffff128c", "ffff1600", "ffff1660"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00053280"
+value = {named = ["0001198e", "00021bbc", "0002642c", "00026740", "000532ae", "ffff128c", "ffff1600", "ffff1660"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "signed_divide/fn/7mfk"
+relies = "contract"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "implicit_1d_16_offset_binary_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001314e"
+level = "code"
+former = ["cherry-dalmatian/tbl/jk78c-0001314e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006f314"
+note = """
+Reader 0006eff0 establishes signed byte-derived second reference in final \
+conditional calculation. The paired canonical reader 00052f00 supplies the \
+comparison with 7mfk:0001198e. Literal operands, lookup geometry and the \
+local result use are reviewed independently; physical quantity and units \
+retain their existing qualification."""
+
+[[link]]
+type = "depends"
+to = "outstanding-marmot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
+
+[[link]]
+type = "reader"
+to = "lush-degu/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

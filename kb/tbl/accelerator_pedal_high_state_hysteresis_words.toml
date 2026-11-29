@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "merciful-lionfish/ram"
+to = "app_high_state_previous_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mini-kiwi/ram"
+to = "app_high_state_flag_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -266,7 +266,7 @@ role = "accessor"
 
 [[link]]
 type = "selector"
-to = "merciful-lionfish/ram"
+to = "app_high_state_previous_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

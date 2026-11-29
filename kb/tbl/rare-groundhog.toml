@@ -119,7 +119,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "reader"
-to = "fine-gopher/fn"
+to = "scaled_quotient_and_zero_state_update/fn"
 layouts = ["7mfk", "jk78c"]
 reverse_relies = "structure"
 reverse_supports = "identity"

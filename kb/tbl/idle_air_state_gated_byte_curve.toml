@@ -91,7 +91,7 @@ table 00013e5a."""
 
 [[link]]
 type = "reader"
-to = "solid-jaguarundi/fn"
+to = "idle_third_nonzero_gate_state_controller/fn"
 layouts = ["jk78c"]
 role = "accessor"
 

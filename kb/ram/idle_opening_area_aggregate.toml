@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "silky-parakeet/ram"
+to = "idle_selected_curve_term_times_4/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -62,7 +62,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "silky-parakeet/ram"
+to = "idle_selected_curve_term_times_4/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

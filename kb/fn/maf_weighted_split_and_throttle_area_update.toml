@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amphibian-tanuki/ram"
+to = "paired_contribution_common_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "daffodil-chihuahua/ram"
+to = "paired_contribution_first_scaled_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -98,7 +98,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "glittering-wolverine/ram"
+to = "paired_contribution_first_weight_q8/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "paired_contribution_second_scaled_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "paired_contribution_second_weight_q8/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -107,22 +123,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "throttle_corrected_opening_area_sum/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "vermilion-zebu/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "zippy-quetzal/ram"
 type = "writer"
 end = "to"
 relies = "structure"

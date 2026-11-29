@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "adorable-llama/tbl"
+to = "idle_paired_normalization_minuend_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "complex-condor/tbl"
+to = "idle_paired_normalization_subtrahend_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "garrulous-civet/tbl"
+to = "idle_selected_term_first_explicit_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "loud-squid/tbl"
+to = "idle_selected_term_second_explicit_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hopeful-turtle/axis"
+to = "idle_selected_term_shared_explicit_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silky-parakeet/ram"
+to = "idle_selected_curve_term_times_4/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -359,7 +359,7 @@ at = "jk78c:0005e88c"
 
 [[link]]
 type = "depends"
-to = "hopeful-turtle/axis"
+to = "idle_selected_term_shared_explicit_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -367,7 +367,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

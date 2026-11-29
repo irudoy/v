@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tungsten-chowchow/ram"
+to = "raw_request_shared_lookup_input_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "brainy-oyster/ram"
+to = "raw_request_conditional_endpoint_blend/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -331,7 +331,7 @@ supports = "identity"
 
 [[link]]
 type = "index"
-to = "tungsten-chowchow/ram"
+to = "raw_request_shared_lookup_input_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

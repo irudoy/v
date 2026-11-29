@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "an1_phase_sample_words/ram"
+to = "an1_filter_update_phase_flag_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ultramarine-woodlouse/ram"
+to = "an1_phase_sample_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

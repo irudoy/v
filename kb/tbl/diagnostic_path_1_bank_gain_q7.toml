@@ -52,18 +52,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "qualified-starfish/tbl"
-type = "depends"
+to = "bank_diagnostic_limit_product_input_words/ram"
+type = "index"
 end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sexy-barracuda/ram"
-type = "index"
+to = "qualified-starfish/tbl"
+type = "depends"
 end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -236,7 +236,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "sexy-barracuda/ram"
+to = "bank_diagnostic_limit_product_input_words/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

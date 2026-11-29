@@ -175,7 +175,7 @@ scaling.\",\"sign\":\"negative\",\"to\":\"unbiased-pug/ram\",\"via\":[\"messy-pe
 
 [[step]]
 from = "engine_torque_speed_correction/tbl"
-to = "voracious-stingray/ram"
+to = "rpm_torque_difference_correction_word/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["rpm_torque_correction_builder/fn"]
@@ -194,7 +194,7 @@ selected by ffff4181.bit7, divided by \
 256.\",\"sign\":\"positive\",\"to\":\"voracious-stingray/ram\",\"via\":[\"augmented-limpet/fn\"]}"""
 
 [[step]]
-from = "voracious-stingray/ram"
+from = "rpm_torque_difference_correction_word/ram"
 to = "engine_torque_unfiltered_before_accessories/ram"
 effect = "subtracts"
 sign = "negative"
@@ -403,7 +403,7 @@ ffff3ab5 + \
 
 [[step]]
 from = "can_174_transmission_payload_decoder/fn"
-to = "prehistoric-horse/ram"
+to = "tcm_status_and_control_flags_snapshot/ram"
 effect = "receives"
 sign = "none"
 via = [
@@ -426,7 +426,7 @@ ffff419b bits 3, 4 for value 3; 00020dfe latches \
 ffff418f.\",\"sign\":\"none\",\"to\":\"prehistoric-horse/ram\",\"via\":[\"hcan1_receive_payload_dispatch/fn\",\"psychedelic-lizard/fn\",\"coherent_snapshot/fn\"]}"""
 
 [[step]]
-from = "prehistoric-horse/ram"
+from = "tcm_status_and_control_flags_snapshot/ram"
 to = "accomplished-cockle/ram"
 effect = "gates"
 sign = "none"

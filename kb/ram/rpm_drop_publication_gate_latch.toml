@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "nickel-magpie/ram"
+to = "engine_control_mode_flags_live_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "wisteria-sheep/ram"
+to = "nickel-magpie/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -95,14 +95,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "nickel-magpie/ram"
+to = "engine_control_mode_flags_live_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "wisteria-sheep/ram"
+to = "nickel-magpie/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -34,6 +34,14 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 [[ledger.dependency]]
 role = "consumer"
+to = "idle_first_nonzero_gate_state_controller/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "idle_gate_curve_and_signed_corridor_update/fn"
 type = "reader"
 end = "owner"
@@ -42,15 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "resilient-auk/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "solid-jaguarundi/fn"
+to = "idle_third_nonzero_gate_state_controller/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -285,6 +285,15 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "idle_first_nonzero_gate_state_controller/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
 to = "idle_gate_curve_and_signed_corridor_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -294,16 +303,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "resilient-auk/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-reverse_relies = "structure"
-reverse_supports = "identity"
-
-[[link]]
-type = "reader"
-to = "solid-jaguarundi/fn"
+to = "idle_third_nonzero_gate_state_controller/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

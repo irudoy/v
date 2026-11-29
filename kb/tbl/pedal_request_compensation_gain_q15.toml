@@ -62,7 +62,7 @@ scale = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spirited-avocet/fn"
+to = "throttle_reciprocal_pair_lookup_or_bypass/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spirited-avocet/fn"
+to = "throttle_reciprocal_pair_lookup_or_bypass/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -528,7 +528,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "spirited-avocet/fn"
+to = "throttle_reciprocal_pair_lookup_or_bypass/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

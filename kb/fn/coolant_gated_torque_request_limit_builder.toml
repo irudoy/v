@@ -150,7 +150,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "dainty-cheetah/ram"
+to = "scheduler_tick_flags_snapshot/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -182,7 +182,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "crimson-crane/ram"
+to = "functional-spoonbill/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -190,7 +190,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "functional-spoonbill/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -518,7 +518,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "dainty-cheetah/ram"
+to = "scheduler_tick_flags_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

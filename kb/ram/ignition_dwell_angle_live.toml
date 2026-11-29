@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "agate-ape/ram"
+to = "apc_reset_offset_bounded_source_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chubby-lobster/ram"
+to = "apc_reset_offset_map_candidate_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -119,14 +119,14 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "agate-ape/ram"
+to = "apc_reset_offset_bounded_source_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "chubby-lobster/ram"
+to = "apc_reset_offset_map_candidate_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

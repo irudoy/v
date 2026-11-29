@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vagabond-labradoodle/ram"
+to = "warm_timing_and_diagnostic_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

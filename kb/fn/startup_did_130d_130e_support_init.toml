@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "warping-goldfish/ram"
+to = "misfire_and_intake_cvtc_config_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

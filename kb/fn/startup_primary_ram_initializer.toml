@@ -26,7 +26,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "writes"
-to = "agate-kingfisher/ram"
+to = "an1_filter_initialized_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "an1_filter_initialized_mask/ram"
+to = "an1_filter_update_phase_flag_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -51,6 +51,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "burgundy-hoatzin/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -75,14 +83,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "obedient-stoat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ultramarine-woodlouse/ram"
 type = "writer"
 end = "to"
 relies = "structure"

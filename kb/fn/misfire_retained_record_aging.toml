@@ -23,15 +23,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "defiant-tiger/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "judicious-mouflon/ram"
 type = "reader"
 end = "to"
@@ -50,6 +41,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "towering-moth/ram"
 type = "reader"
 end = "to"
@@ -60,14 +60,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "careful-coua/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "defiant-tiger/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -100,6 +92,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "misfire_retained_rpm_div_12p5_words/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

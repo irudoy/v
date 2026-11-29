@@ -10,7 +10,7 @@ at = "7mfk:00056932"
 
 [[link]]
 type = "lookup"
-to = "swinging-dugong/tbl"
+to = "fuel_scaled_output_2414_multiplier_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

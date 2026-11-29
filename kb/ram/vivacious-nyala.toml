@@ -10,7 +10,7 @@ at = "7mfk:00045570"
 
 [[link]]
 type = "lookup"
-to = "watchful-pegasus/tbl"
+to = "idle_positive_difference_floor_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

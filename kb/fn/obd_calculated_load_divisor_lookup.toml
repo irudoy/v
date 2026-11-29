@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "adaptable-hamster/ram"
+to = "obd_calculated_load_optional_divisor_q7/ram"
 type = "writer"
 end = "to"
 relies = "structure"

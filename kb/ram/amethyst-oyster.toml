@@ -18,7 +18,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "green-hog/tbl"
+to = "adc_path_ram_word_additive_correction_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ at = "7mfk:0002c38c"
 
 [[link]]
 type = "input"
-to = "green-hog/tbl"
+to = "adc_path_ram_word_additive_correction_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

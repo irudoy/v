@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chocolate-civet/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "coolant_raw_scheduler_snapshot/ram"
+to = "diag_output_control_iolid_19_to_20_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "onyx-jerboa/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "onyx-jerboa/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -111,14 +111,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exhaust_cvtc_active_test_offset/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "fluffy-salamander/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -143,6 +135,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "origami-iguana/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "power_balance_and_request_override_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -273,14 +273,14 @@ key = "reference"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "onyx-jerboa/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

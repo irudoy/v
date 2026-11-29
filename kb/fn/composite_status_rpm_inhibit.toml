@@ -42,24 +42,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "agate-kingfisher/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "asparagus-cockle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "auspicious-jacamar/ram"
 type = "reader"
 end = "to"
@@ -69,7 +51,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "esoteric-barracuda/ram"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -79,6 +70,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "greedy-rottweiler/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_release_detection_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

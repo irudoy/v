@@ -147,7 +147,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "elite-markhor/tbl"
+to = "battery_current_rpm_indexed_upper_limit_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -200,22 +200,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "futuristic-chinchilla/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "mini-rooster/ram"
 type = "selector"
 end = "owner"
@@ -224,7 +208,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "silky-basilisk/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -970,20 +970,6 @@ value = 28
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "futuristic-chinchilla/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "mini-rooster/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -991,7 +977,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "silky-basilisk/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

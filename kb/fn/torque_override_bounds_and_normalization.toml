@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-skink/ram"
+to = "shared_request_override_lower_bound_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glistening-oyster/ram"
+to = "shared_request_override_upper_bound_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "fluffy-salamander/ram"
+to = "power_balance_and_request_override_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -262,7 +262,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "fluffy-salamander/ram"
+to = "power_balance_and_request_override_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

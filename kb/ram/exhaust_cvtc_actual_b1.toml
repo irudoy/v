@@ -107,7 +107,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "subtle-booby/tbl"
+to = "exhaust_cvtc_actual_position_filter_weight/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -335,6 +335,13 @@ supports = "identity"
 
 [[link]]
 type = "input"
+to = "exhaust_cvtc_actual_position_filter_weight/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "exhaust_cvtc_actual_previous_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -343,13 +350,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "exhaust_cvtc_learned_rest_edge_b1/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "subtle-booby/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

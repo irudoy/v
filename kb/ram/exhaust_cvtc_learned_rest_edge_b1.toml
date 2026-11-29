@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -141,7 +141,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

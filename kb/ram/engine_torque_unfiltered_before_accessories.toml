@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "swinging-whale/ram"
+to = "rpm_torque_difference_correction_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "voracious-stingray/ram"
+to = "swinging-whale/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -121,14 +121,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "swinging-whale/ram"
+to = "rpm_torque_difference_correction_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "voracious-stingray/ram"
+to = "swinging-whale/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

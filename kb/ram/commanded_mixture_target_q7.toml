@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "big-junglefowl/ram"
+to = "knock_surface_state/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "knock_surface_state/ram"
+to = "mixture_enrichment_and_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -193,14 +193,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "big-junglefowl/ram"
+to = "knock_surface_state/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "knock_surface_state/ram"
+to = "mixture_enrichment_and_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

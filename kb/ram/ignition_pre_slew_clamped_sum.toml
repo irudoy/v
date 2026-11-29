@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "arrogant-robin/ram"
+to = "work_support_timing_and_diag_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "arrogant-robin/ram"
+to = "work_support_timing_and_diag_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

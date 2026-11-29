@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -260,7 +260,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

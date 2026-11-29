@@ -126,7 +126,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "emerald-mouflon/ram/7mfk"
+to = "start_signal_mirror_shared_flags/ram/7mfk"
 relies = "structure"
 note = "writes"
 
@@ -214,7 +214,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "emerald-mouflon/ram"
+to = "silver-turaco/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -223,7 +223,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silver-turaco/ram"
+to = "start_signal_mirror_shared_flags/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -522,7 +522,7 @@ write admission on jk78c"""
 
 [[link]]
 type = "depends"
-to = "emerald-mouflon/ram"
+to = "silver-turaco/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -530,7 +530,7 @@ role = "writes"
 
 [[link]]
 type = "depends"
-to = "silver-turaco/ram"
+to = "start_signal_mirror_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "charming-starling/ram"
+to = "diag_output_control_iolid_09_to_0f_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-salamander/ram"
+to = "fuel_cut_power_balance_mask_cache/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuel_cut_power_balance_mask_cache/ram"
+to = "power_balance_and_request_override_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

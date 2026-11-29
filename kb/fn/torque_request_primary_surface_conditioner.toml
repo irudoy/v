@@ -87,15 +87,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "antique-boa/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_channel_0_scaled_word/ram"
 type = "reader"
 end = "to"
@@ -105,7 +96,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tungsten-chowchow/ram"
+to = "raw_request_shared_lookup_input_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "request_conditioning_q16_weight_index_latch/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -483,7 +483,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

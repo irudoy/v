@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-skink/ram"
+to = "shared_request_override_lower_bound_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glistening-oyster/ram"
+to = "shared_request_override_upper_bound_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -92,14 +92,14 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "artichoke-skink/ram"
+to = "shared_request_override_lower_bound_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "glistening-oyster/ram"
+to = "shared_request_override_upper_bound_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

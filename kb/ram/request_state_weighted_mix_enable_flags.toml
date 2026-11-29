@@ -1,0 +1,50 @@
+summary = """
+Bit 1 gates the branch that reads 4x4 weight 0x9eca and performs blending in \
+0007a090."""
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 300
+fields = ["semantics", "units", "confidence"]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "request_state_mix_and_normalize/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_state_mixing_weight_q8/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41b7"
+former = ["tangible-puffin/ram/7mfk-ffff41b7"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006935a"
+
+[[link]]
+type = "input"
+to = "request_state_mixing_weight_q8/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "request_state_mix_and_normalize/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

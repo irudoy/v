@@ -162,6 +162,27 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "airflow_init_fallback_and_rpm_drop_flags/ram"
+slot = "bit6"
+via = ["positive_rpm_drop_filter/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+note = """
+With a zero crank/cam fault predicate result, bit 6 clear selects zero and \
+initializes all history words to current speed; bit 6 set selects the normal \
+filter path."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003e1f4"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_engine_speed_drop.py"
+key = "test_rpm_drop_modes_rising_branch_and_operands_match_stock"
+
+[[link]]
+type = "selector"
 to = "cinnamon-crayfish/ram"
 via = ["positive_rpm_drop_filter/fn"]
 layouts = ["7mfk"]
@@ -194,27 +215,6 @@ enable bit."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0003e1ea"
-
-[[link.evidence]]
-kind = "test"
-path = "tools/kb/tests/test_engine_speed_drop.py"
-key = "test_rpm_drop_modes_rising_branch_and_operands_match_stock"
-
-[[link]]
-type = "selector"
-to = "splendid-cheetah/ram"
-slot = "bit6"
-via = ["positive_rpm_drop_filter/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-note = """
-With a zero crank/cam fault predicate result, bit 6 clear selects zero and \
-initializes all history words to current speed; bit 6 set selects the normal \
-filter path."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003e1f4"
 
 [[link.evidence]]
 kind = "test"

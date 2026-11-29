@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "inventive-mosquito/tbl"
+to = "zero_state_reserve_seed_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fragrant-bloodhound/ram"
+to = "coldstart_control_monitor_result_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mutant-panda/ram"
+to = "fragrant-bloodhound/ram"
 type = "writer"
 end = "to"
 relies = "structure"

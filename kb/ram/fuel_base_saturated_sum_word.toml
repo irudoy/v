@@ -23,14 +23,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adept-bumblebee/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "beneficial-ringtail/ram"
 type = "input"
 end = "owner"
@@ -40,6 +32,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "competent-pillbug/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_base_signed_state_longword/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,13 +139,6 @@ key = "Upstream fuel pulse calculations"
 
 [[link]]
 type = "input"
-to = "adept-bumblebee/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "beneficial-ringtail/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -154,6 +147,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "competent-pillbug/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "fuel_base_signed_state_longword/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

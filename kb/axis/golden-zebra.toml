@@ -27,8 +27,8 @@ name = "golden-zebra"
 level = "code"
 note = """
 The interpolation census gives these breakpoints as the X axis of \
-[[giga-alligator/tbl]]. The physical input quantity and its scale are \
-unresolved."""
+[[conditional_rpm_byte_comparison_threshold/tbl]]. The physical input \
+quantity and its scale are unresolved."""
 
 [[symbol.evidence]]
 kind = "l0"

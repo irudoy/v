@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "super-chimpanzee/ram"
+to = "throttle_area_secondary_composite_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

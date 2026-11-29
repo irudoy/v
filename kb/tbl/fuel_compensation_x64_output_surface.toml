@@ -1,0 +1,205 @@
+summary = """
+Unidentified 4x4 calibration table; its output is an interpolated unsigned \
+byte in an internal raw representation."""
+note = [
+    """
+The map's physical meaning is unknown. Code proves retrieval of an \
+interpolated unsigned byte and its x*64 conversion before writing. Seven \
+cataloged 4x4 variants cannot be distinguished by geometry alone and \
+therefore do not identify the map. Scale x*64 describes only the internal \
+raw representation, not physical units. Result disposition: writes. Blocking \
+condition: At 0003bf58 the target-map trace reaches a write of x*64 to RAM \
+ffff1efc, but the artifact contains no reader of ffff1efc or other consumer \
+that establishes the quantity's physical semantics.""",
+]
+level = "candidate"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x*64"
+to_raw = "x/64"
+scale_level = "code"
+
+[[ledger]]
+registry = "findings"
+order = 44
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3]
+scale = [4, 5, 6, 7, 8]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "fuel_compensation_coordinator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "cerise-coot/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "liberal-axolotl/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00009bd4"
+level = "code"
+former = ["jade-stork/tbl/1me3b-00009bd4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00048754"
+to = "jk78c:00009a1a"
+note = """
+Target reader 00048564 corresponds to JK78C reader 00040958. MOV.L 00048754 \
+loads this table for call 2 of 9 at 00048758 (rainbow-dove), the call \
+position where MOV.L jk78c:00040ab4 loads 00009a1a for call 2 of 9 at \
+00040ac2 (amusing-ara)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00009ce0"
+level = "code"
+former = ["gay-barnacle/tbl/1nd-00009ce0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:00045092"
+to = "jk78c:00009a1a"
+note = """
+Target reader 00044f1c corresponds to JK78C reader 00040958. MOV.L 00045092 \
+loads this table for call 2 of 9 at 00045096 (amusing-ara), the call \
+position where MOV.L jk78c:00040ab4 loads 00009a1a for call 2 of 9 at \
+00040ac2 (amusing-ara)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00009cea"
+former = ["tangerine-quokka/tbl/7mfk-00009cea"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003bf30"
+value = {named = ["00009cea", "00011a2d", "00011a31", "00026100", "00026770", "0003bd74"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003bf3e"
+value = {named = ["00009cea", "00011a2d", "00011a31", "00026100", "00026770", "0003bd74"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_2d_4x4_byte_axes_row_x4/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_2d_u8/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0003bf42"
+value = {named = ["00009cea", "00011a2d", "00011a31", "00026100", "00026770", "0003bd74"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0003bf46"
+value = {named = ["00009cea", "00011a2d", "00011a31", "00026100", "00026770", "0003bd74"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0003bf4c"
+value = {named = ["00009cea", "00011a2d", "00011a31", "00026100", "00026770", "0003bd74"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0003bf50"
+value = {named = ["00009cea", "00011a2d", "00011a31", "00026100", "00026770", "0003bd74"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0003bf58"
+value = {named = ["00009cea", "00011a2d", "00011a31", "00026100", "00026770", "0003bd74"], span = 1}
+key = "body"
+
+[[symbol]]
+layout = "jk78c"
+address = "00009a1a"
+level = "code"
+former = ["nimble-chupacabra/tbl/jk78c-00009a1a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00040ab4"
+note = """
+Reader 00040958 establishes first 4x4 working-coordinate lookup before \
+mode-dependent compensation. The paired canonical reader 0003bd74 supplies \
+the comparison with 7mfk:00009cea. Literal operands, lookup geometry and the \
+local result use are reviewed independently; physical quantity and units \
+retain their existing qualification."""
+
+[[link]]
+type = "depends"
+to = "cerise-coot/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "liberal-axolotl/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "fuel_compensation_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

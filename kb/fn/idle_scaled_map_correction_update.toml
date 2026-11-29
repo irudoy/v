@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "dazzling-pelican/tbl"
+to = "signed_delta_before_percentage_gain_surface/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "huge-flounder/tbl"
+to = "signed_delta_percentage_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -264,7 +264,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

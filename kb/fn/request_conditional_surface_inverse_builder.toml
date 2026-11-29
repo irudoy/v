@@ -92,15 +92,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "primitive-cassowary/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_channel_0_final_word/ram"
 type = "reader"
 end = "to"
@@ -113,15 +104,6 @@ role = "indexed_by"
 to = "request_conditional_forward_context_axis/axis"
 type = "depends"
 end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "screeching-gharial/ram"
-type = "reader"
-end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -147,6 +129,24 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "signed_surface_primary_only_inverse_target/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "signed_surface_secondary_coordinate_base_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "signed_surface_secondary_coordinate_max_operand/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

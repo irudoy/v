@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "can_tcm_gear_phase_index_live/ram"
+to = "can_requested_rpm_ceiling_live_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "debonair-locust/ram"
+to = "can_tcm_gear_phase_index_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

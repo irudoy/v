@@ -1,0 +1,244 @@
+summary = """
+Coefficient on the param_1=0 branch: interpolated uint8 g is written to \
+ffff15f6 and scales signed deviation uint8[ffff1240]-128 by g/100 before \
+forming a centered uint16."""
+note = [
+    """
+With param_1=0, 0001252a is selected. The interpolated byte is written to \
+ffff15f6 and participates without a trace break in \
+q=trunc0(((uint8[ffff1240]-128)*g*256)/100); a saturated centered uint16 is \
+then formed. Scale g/100 belongs to the map, while the clamp applies to the \
+derived value. The physical domain is unknown.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "ratio"
+scale = "x/100"
+to_raw = "x*100"
+scale_level = "code"
+
+[[ledger]]
+registry = "findings"
+order = 148
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+scale = [16, 17, 18, 19, 20]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "signed_divide/fn"
+type = "reader"
+end = "owner"
+relies = "contract"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "signed_divide/fn"
+type = "reader"
+end = "owner"
+relies = "contract"
+supports = "scale"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001252a"
+former = ["sturdy-worm/tbl/7mfk-0001252a"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0db0"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0dce"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0ddc"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0de4"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0dec"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0dee"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0df0"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0df2"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0df6"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0df8"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0dfa"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0dfc"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0e06"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_byte_8_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_byte_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000c0dee"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000c0df0"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000c0df2"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000c0df6"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000c0df8"
+value = {named = ["0001252a", "00021bbc", "00026474", "00026740", "00026944"], span = 1}
+key = "linked"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014857"
+former = ["gorgeous-bear/tbl/jk00c-00014857"]
+
+[[symbol.evidence]]
+kind = "literal-pool"
+supports = "homology"
+at = "jk00c:000c6b94"
+to = "7mfk:000c0ed0"
+value = "00014857"
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00014877"
+former = ["hysterical-flamingo/tbl/jk00d-00014877"]
+
+[[symbol.evidence]]
+kind = "literal-pool"
+supports = "homology"
+at = "jk00d:000c7148"
+to = "7mfk:000c0ed0"
+value = "00014877"
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[link]]
+type = "reader"
+to = "exhaust_cvtc_coefficient_and_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "signed_divide/fn"
+layouts = ["7mfk"]
+relies = "contract"
+supports = ["identity", "scale"]

@@ -191,7 +191,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "devout-wasp/ram/7mfk"
+to = "shared_evap_and_hysteresis_status_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -485,15 +485,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "devout-wasp/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "evap_pressure_circuit_result_flags/ram"
 type = "reader"
 end = "to"
@@ -513,6 +504,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "peach-clam/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "shared_evap_and_hysteresis_status_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

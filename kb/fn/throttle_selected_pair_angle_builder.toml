@@ -102,23 +102,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "granite-antelope/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "happy-myna/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "nickel-jellyfish/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "throttle_b1_selected_feedback_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "throttle_b2_selected_feedback_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

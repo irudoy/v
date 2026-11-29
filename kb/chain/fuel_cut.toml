@@ -27,7 +27,7 @@ home = "7mfk"
 order = 13
 
 [[step]]
-from = "asparagus-cockle/ram"
+from = "engine_control_mode_flags_current_snapshot_byte/ram"
 to = "dfco_state/ram"
 effect = "gates"
 sign = "none"

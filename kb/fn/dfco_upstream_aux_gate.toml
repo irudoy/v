@@ -51,24 +51,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "friendly-hawk/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "futuristic-chinchilla/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "judicious-shrimp/ram"
 type = "reader"
 end = "to"
@@ -78,7 +60,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "solid-meerkat/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "boisterous-mustang/tbl"
+to = "coolant_rise_comparison_lower_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "lurking-locust/ram"
+to = "compensation_and_monitor_inhibit_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "thick-orangutan/ram"
+to = "lurking-locust/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -565,14 +565,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "lurking-locust/ram"
+to = "compensation_and_monitor_inhibit_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "thick-orangutan/ram"
+to = "lurking-locust/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

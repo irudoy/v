@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-manatee/ram"
+to = "misfire_history_event_flags/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -46,7 +46,7 @@ at = "7mfk:000837ba"
 
 [[link]]
 type = "input"
-to = "evasive-manatee/ram"
+to = "misfire_history_event_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -73,7 +73,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "elastic-goldfish/tbl"
+to = "fuel_scaled_output_1926_multiplier_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "fluffy-bison/tbl"
+to = "fuel_scaled_output_1928_multiplier_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "subtle-kingfisher/tbl"
+to = "fuel_scaled_output_192a_multiplier_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "swinging-dugong/tbl"
+to = "fuel_scaled_output_192c_multiplier_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -105,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "vermilion-boar/tbl"
+to = "fuel_scaled_output_2414_multiplier_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

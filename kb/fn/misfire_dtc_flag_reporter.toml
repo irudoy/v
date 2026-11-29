@@ -53,13 +53,13 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "charming-lynx/ram/7mfk"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "tricky-basilisk/ram/7mfk"
+to = "misfire_p0300_p0306_selection_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -107,7 +107,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "charming-lynx/ram/7mfk"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -155,7 +155,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "charming-lynx/ram/7mfk"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -203,7 +203,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "charming-lynx/ram/7mfk"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -251,7 +251,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "charming-lynx/ram/7mfk"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -299,7 +299,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "charming-lynx/ram/7mfk"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -347,7 +347,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "tricky-basilisk/ram/7mfk"
+to = "misfire_p0300_p0306_selection_flags_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -462,7 +462,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "charming-lynx/ram"
+to = "coolant_pid_and_misfire_sample_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -471,7 +471,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "coolant_pid_and_misfire_sample_byte/ram"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -489,7 +489,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm/ram"
+to = "misfire_p0300_p0306_selection_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -498,18 +498,10 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tricky-basilisk/ram"
+to = "rpm/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "defiant-tiger/ram"
-type = "writer"
-end = "to"
 relies = "level"
 supports = "identity"
 
@@ -548,6 +540,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "puzzling-quetzal/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

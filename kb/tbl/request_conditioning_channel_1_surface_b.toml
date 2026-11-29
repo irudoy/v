@@ -53,18 +53,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sweet-crab/tbl"
-type = "depends"
+to = "raw_request_shared_lookup_input_word/ram"
+type = "index"
 end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tungsten-chowchow/ram"
-type = "index"
+to = "request_conditioning_ch1_y_breakpoints/tbl"
+type = "depends"
 end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -243,7 +243,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "sweet-crab/tbl"
+to = "request_conditioning_ch1_y_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -258,7 +258,7 @@ supports = "identity"
 
 [[link]]
 type = "index"
-to = "tungsten-chowchow/ram"
+to = "raw_request_shared_lookup_input_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

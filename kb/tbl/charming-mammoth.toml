@@ -72,7 +72,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "reader"
-to = "sceptical-aardwark/fn"
+to = "coldstart_quotient_gain_and_reserve_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

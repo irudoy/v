@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "aloof-lyrebird/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flat-doberman/ram"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

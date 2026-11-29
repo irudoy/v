@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "charcoal-malkoha/tbl"
+to = "diag_debounce_lower_limit_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cherubic-crocodile/ram"
+to = "diag_debounce_lower_limit_compare_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -49,15 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cunning-pig/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "devout-wasp/ram"
+to = "diag_lower_limit_debounce_counter/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -69,6 +61,14 @@ to = "evap_vent_control_result_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "shared_evap_and_hysteresis_status_flags/ram"
+type = "writer"
+end = "to"
+relies = "level"
 supports = "identity"
 
 [[symbol]]

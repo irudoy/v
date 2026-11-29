@@ -1,0 +1,53 @@
+note = [
+    """
+The interpolation census gives this datum as the X axis of \
+[[fuel_local_product_bit_clear_surface/tbl]] and \
+[[fuel_gated_local_product_surface/tbl]]. It is a table meaning, and an axis \
+link joins a table to an axis meaning only, so no axis link reaches it. \
+[[fuel_local_product_bit_clear_surface/tbl]] and \
+[[fuel_gated_local_product_surface/tbl]] record it through indexed_by \
+dependencies.""",
+]
+
+[[symbol]]
+layout = "1me3b"
+address = "0001336c"
+level = "code"
+former = ["victorious-kangaroo/tbl/1me3b-0001336c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00048840"
+
+[[symbol]]
+layout = "1nd"
+address = "00013628"
+level = "code"
+former = ["tacky-piculet/tbl/1nd-00013628"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000451d8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011aaf"
+former = ["fractal-caiman/tbl/7mfk-00011aaf"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c0a2"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001329e"
+level = "code"
+former = ["enchanted-mouflon/tbl/jk78c-0001329e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00040c28"

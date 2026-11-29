@@ -41,7 +41,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "orchid-worm/ram/7mfk"
+to = "evap_p0455_dispatch_limit_operand_word/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "orchid-worm/ram"
+to = "evap_p0455_dispatch_limit_operand_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

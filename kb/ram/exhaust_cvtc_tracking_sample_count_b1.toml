@@ -37,14 +37,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dainty-cheetah/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "exhaust_cvtc_effective_evaluation_window/ram"
 type = "input"
 end = "owner"
@@ -54,6 +46,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "exhaust_cvtc_target_change_magnitude/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "scheduler_tick_flags_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -125,13 +125,6 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "dainty-cheetah/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "exhaust_cvtc_effective_evaluation_window/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -140,6 +133,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "exhaust_cvtc_target_change_magnitude/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "scheduler_tick_flags_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amaranth-wildebeest/ram"
+to = "raw_request_channel_1_override_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "raw_request_channel_1_override_word/ram"
+to = "request_channel_1_override_and_bound_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

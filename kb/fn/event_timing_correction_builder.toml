@@ -151,6 +151,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "engine_control_mode_flags_live_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "military-flamingo/ram"
 type = "selector"
 end = "owner"
@@ -176,14 +184,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "utopian-grebe/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "wisteria-sheep/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -548,6 +548,13 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "engine_control_mode_flags_live_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "military-flamingo/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -570,13 +577,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "utopian-grebe/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "wisteria-sheep/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

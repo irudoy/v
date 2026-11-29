@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "zippy-newt/ram"
+to = "ignition_dwell_event_cylinder_number/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

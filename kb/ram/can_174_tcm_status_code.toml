@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tunneling-swift/ram"
+to = "tcm_status_and_auxiliary_flags_live_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -88,7 +88,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "tunneling-swift/ram"
+to = "tcm_status_and_auxiliary_flags_live_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

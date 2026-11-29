@@ -1,0 +1,117 @@
+summary = """
+Shared interpolator for three components (0005fdb0, 000602f2, and 000617ea). \
+Its body lies outside their boundaries, so the physical quantity of their \
+argument cannot be resolved internally."""
+level = "code"
+role = "service"
+block = "unattributed/block"
+
+[[ledger]]
+registry = "funcs"
+order = 189
+fields = ["role", "semantics", "confidence"]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "bounded_signed_input_pair_scaler/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "signed_input_pair_gain_and_bound_update/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "signed_pair_gain_and_counter_update/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005fac0"
+former = ["fabulous-bonobo/fn/7mfk-0005fac0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005fac0"
+
+[[symbol]]
+layout = "jk00c"
+address = "00061b4a"
+level = "code"
+former = ["black-muskox/fn/jk00c-00061b4a"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00061b4a"
+to = "7mfk:0005fac0"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00061bf0"
+to = "7mfk:0005fb64"
+count = 1
+value = 136
+
+[[symbol]]
+layout = "jk00d"
+address = "00061b46"
+level = "code"
+former = ["loyal-caterpillar/fn/jk00d-00061b46"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00061b46"
+to = "7mfk:0005fac0"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00061bec"
+to = "7mfk:0005fb64"
+count = 1
+value = 136
+
+[[link]]
+type = "depends"
+to = "bounded_signed_input_pair_scaler/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "signed_input_pair_gain_and_bound_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "signed_pair_gain_and_counter_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+role = "consumer"

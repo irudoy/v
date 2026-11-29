@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spiked-bear/ram"
+to = "transient_bfs_and_maf_status_flags/ram"
 type = "lookup"
 end = "to"
 relies = "level"

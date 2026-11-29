@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "strong-ammonite/ram"
+to = "an1_filtered_transfer_code_pair/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -155,7 +155,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "strong-ammonite/ram"
+to = "an1_filtered_transfer_code_pair/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

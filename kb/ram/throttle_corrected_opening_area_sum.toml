@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "granite-antelope/ram"
+to = "throttle_b1_selected_feedback_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "happy-myna/ram"
+to = "throttle_b2_selected_feedback_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "finicky-millipede/ram"
+to = "qh0_source_and_dfco_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -181,23 +181,23 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "granite-antelope/ram"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "happy-myna/ram"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "throttle_angle_to_area_primary/tbl"
 layouts = ["7mfk"]
 relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "throttle_b1_selected_feedback_word/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "throttle_b2_selected_feedback_word/ram"
+layouts = ["7mfk"]
+relies = "level"
 supports = "identity"
 
 [[link]]
@@ -216,7 +216,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "finicky-millipede/ram"
+to = "qh0_source_and_dfco_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -32,7 +32,7 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "reader"
-to = "stoic-dogfish/fn"
+to = "idle_air_periodic_state_update/fn"
 
 [[link.evidence]]
 kind = "l0"
@@ -41,7 +41,7 @@ at = "7mfk:0006dfba"
 
 [[link]]
 type = "writer"
-to = "stoic-dogfish/fn"
+to = "idle_air_periodic_state_update/fn"
 
 [[link.evidence]]
 kind = "l0"

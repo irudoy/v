@@ -15,7 +15,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "tomato-mastodon/fn"
+to = "raw_request_channel_1_limit_compositor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "amaranth-wildebeest/ram"
+to = "request_channel_1_override_and_bound_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -107,7 +107,7 @@ key = "reference"
 
 [[link]]
 type = "reader"
-to = "tomato-mastodon/fn"
+to = "raw_request_channel_1_limit_compositor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -121,7 +121,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "amaranth-wildebeest/ram"
+to = "request_channel_1_override_and_bound_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

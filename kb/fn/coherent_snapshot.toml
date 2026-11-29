@@ -152,6 +152,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "app_high_state_flag_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "aquamarine-spaniel/ram"
 type = "reader"
 end = "to"
@@ -206,7 +215,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "discerning-oyster/ram"
+to = "engine_control_mode_flags_live_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -297,15 +306,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "liberal-falcon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "mini-kiwi/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -422,7 +422,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "wisteria-sheep/ram"
+to = "work_support_automatic_step_source_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -448,7 +448,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "asparagus-cockle/ram"
+to = "app_high_state_previous_snapshot_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -496,7 +496,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dainty-cheetah/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -568,30 +568,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flat-teal/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "friendly-hawk/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "futuristic-chinchilla/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "injection_transformed_pulse_snapshot/ram"
 type = "writer"
 end = "to"
@@ -616,7 +592,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "merciful-lionfish/ram"
+to = "normalized_load/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -624,7 +600,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "normalized_load/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -672,6 +648,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "scheduler_tick_flags_snapshot/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "start_and_pldr_input_snapshot_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "start_latched_coolant_index_snapshot/ram"
 type = "writer"
 end = "to"
@@ -697,6 +689,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "vehicle_speed/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

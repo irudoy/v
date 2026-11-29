@@ -86,7 +86,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "cyber-capuchin/tbl"
+to = "app_pair_mismatch_tolerance_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -156,7 +156,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -515,7 +515,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

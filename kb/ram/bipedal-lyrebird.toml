@@ -10,7 +10,7 @@ at = "7mfk:0006962c"
 
 [[link]]
 type = "lookup"
-to = "peach-skunk/tbl"
+to = "byte_reciprocal_first_divisor_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

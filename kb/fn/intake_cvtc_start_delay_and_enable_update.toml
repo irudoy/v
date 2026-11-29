@@ -86,7 +86,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "burrowing-narwhal/tbl"
+to = "intake_cvtc_alternate_counter_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -102,15 +102,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "asparagus-cockle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "battery_voltage_snapshot/ram"
 type = "reader"
 end = "to"
@@ -121,6 +112,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "coolant_raw_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -156,31 +156,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "aloof-lyrebird/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "dainty-cheetah/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "friendly-hawk/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "futuristic-chinchilla/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -196,6 +172,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "polite-rat/ram"
 type = "selector"
 end = "owner"
@@ -203,24 +187,24 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "crimson-crane/ram"
-type = "writer"
-end = "to"
+role = "selector"
+to = "scheduler_tick_flags_snapshot/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
+type = "selector"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "defiant-tiger/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "flat-doberman/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -229,6 +213,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "onyx-jerboa/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -573,28 +573,7 @@ at = "jk78c:000e59f8"
 
 [[link]]
 type = "selector"
-to = "aloof-lyrebird/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "dainty-cheetah/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "friendly-hawk/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "futuristic-chinchilla/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -608,7 +587,28 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "polite-rat/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "scheduler_tick_flags_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

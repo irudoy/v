@@ -132,15 +132,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crimson-crane/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "flat-doberman/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -157,6 +149,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "origami-iguana/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -483,14 +483,7 @@ value = 23
 
 [[link]]
 type = "selector"
-to = "crimson-crane/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "flat-doberman/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -505,6 +498,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "origami-iguana/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "vss_fuel_cut_and_cvtc_mode_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

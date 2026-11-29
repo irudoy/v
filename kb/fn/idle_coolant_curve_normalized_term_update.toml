@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -251,7 +251,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

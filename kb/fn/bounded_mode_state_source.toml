@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "expert-lion/ram"
+to = "timing_route_and_engine_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "succinct-viper/ram"
+to = "work_support_record_read_status_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -187,14 +187,14 @@ value = 62
 
 [[link]]
 type = "selector"
-to = "expert-lion/ram"
+to = "timing_route_and_engine_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "succinct-viper/ram"
+to = "work_support_record_read_status_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

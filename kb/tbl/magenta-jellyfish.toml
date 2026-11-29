@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "gentle-moth/tbl"
+to = "weighted_correction_base_multiplier_curve/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -509,7 +509,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "depends"
-to = "gentle-moth/tbl"
+to = "weighted_correction_base_multiplier_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

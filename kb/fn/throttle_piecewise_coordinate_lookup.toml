@@ -25,7 +25,7 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spirited-avocet/fn"
+to = "throttle_reciprocal_pair_lookup_or_bypass/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "functional-spider/ram"
+to = "rousing-caracara/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rousing-caracara/ram"
+to = "throttle_piecewise_lookup_input/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -132,7 +132,7 @@ value = 59
 
 [[link]]
 type = "depends"
-to = "spirited-avocet/fn"
+to = "throttle_reciprocal_pair_lookup_or_bypass/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

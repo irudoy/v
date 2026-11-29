@@ -84,6 +84,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "injection_mode_selected_multiplier_update/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "injector_channel_enable_mask_update/fn"
 type = "depends"
 end = "owner"
@@ -101,17 +110,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "consumer"
-to = "stoic-dinosaur/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "from_map"
-to = "convivial-mamba/tbl"
+to = "fuel_signed_bfs_difference_gain_q6_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -400,6 +400,14 @@ role = "consumer"
 
 [[link]]
 type = "depends"
+to = "injection_mode_selected_multiplier_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "injector_channel_enable_mask_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -409,14 +417,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "masked_injector_pulse_dispatch/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "stoic-dinosaur/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

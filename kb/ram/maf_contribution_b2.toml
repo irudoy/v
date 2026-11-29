@@ -267,6 +267,29 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
+to = "airflow_init_fallback_and_rpm_drop_flags/ram"
+slot = "bit3"
+via = ["maf_bank_contribution_builder/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bit 3 set selects fallback and writes 3 to the selected latch. Other bits \
+are preserved and do not select this condition."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003af76"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_contribution.py"""
+key = """
+test_maf_contribution_modes_signed_rounding_state_caps_and_natural_return_match_stock"""
+
+[[link]]
+type = "selector"
 to = "burrowing-platypus/ram"
 slot = "bit0"
 via = ["maf_bank_contribution_builder/fn"]
@@ -325,29 +348,6 @@ state permits active calculation under the other conditions."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0003af60"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_contribution.py"""
-key = """
-test_maf_contribution_modes_signed_rounding_state_caps_and_natural_return_match_stock"""
-
-[[link]]
-type = "selector"
-to = "splendid-cheetah/ram"
-slot = "bit3"
-via = ["maf_bank_contribution_builder/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Bit 3 set selects fallback and writes 3 to the selected latch. Other bits \
-are preserved and do not select this condition."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003af76"
 
 [[link.evidence]]
 kind = "test"

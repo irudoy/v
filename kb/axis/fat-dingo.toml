@@ -27,8 +27,8 @@ name = "fat-dingo"
 level = "code"
 note = """
 The interpolation census gives these breakpoints as the X axis of \
-[[burrowing-narwhal/tbl]]. The physical input quantity and its scale are \
-unresolved."""
+[[intake_cvtc_alternate_counter_threshold_curve/tbl]]. The physical input \
+quantity and its scale are unresolved."""
 
 [[symbol.evidence]]
 kind = "l0"

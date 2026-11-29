@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tungsten-chowchow/ram"
+to = "raw_request_shared_lookup_input_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

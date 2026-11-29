@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ultra-tarantula/ram"
+to = "ignition_centered_cvtc_bank_pair_term/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -108,7 +108,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ultra-tarantula/ram"
+to = "ignition_centered_cvtc_bank_pair_term/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

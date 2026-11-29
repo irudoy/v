@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "interesting-coucal/tbl"
+to = "fuel_compensation_x64_output_surface/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "tangerine-quokka/tbl"
+to = "interesting-coucal/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

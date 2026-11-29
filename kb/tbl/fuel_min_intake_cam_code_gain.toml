@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cornflower-moth/ram"
+to = "fuel_base_composite_sum_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -160,7 +160,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -480,7 +480,7 @@ supports = ["identity", "scale"]
 
 [[link]]
 type = "selector"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

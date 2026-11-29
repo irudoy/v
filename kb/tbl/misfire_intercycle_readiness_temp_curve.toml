@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -188,7 +188,7 @@ loads 00012026."""
 
 [[link]]
 type = "index"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

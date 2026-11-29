@@ -10,7 +10,7 @@ at = "7mfk:000696cc"
 
 [[link]]
 type = "lookup"
-to = "strange-sturgeon/tbl"
+to = "byte_reciprocal_blend_weight_divisor_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

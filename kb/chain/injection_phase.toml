@@ -130,7 +130,7 @@ specs = [
 ]
 
 [[step]]
-from = "thick-orangutan/ram"
+from = "compensation_and_monitor_inhibit_flags/ram"
 to = "injection_end_angle/ram"
 effect = "selects"
 sign = "none"

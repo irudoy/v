@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "primitive-cassowary/ram"
+to = "signed_surface_secondary_coordinate_base_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

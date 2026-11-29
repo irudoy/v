@@ -77,7 +77,7 @@ def test_rpm_drop_arithmetic_and_three_selectors_keep_the_reviewed_contract():
     selectors = {(link.to.key, link.slot): link for link in output.links
                  if link.type == 'selector'}
     assert set(selectors) == {('crank_cam_stored_fault_predicate/fn', None),
-                              ('splendid-cheetah/ram', 'bit6'),
+                              ('airflow_init_fallback_and_rpm_drop_flags/ram', 'bit6'),
                               ('cinnamon-crayfish/ram', None)}
     for link in selectors.values():
         assert link.stated == {'7mfk'}

@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "misfire_intercycle_readiness_latch/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "misfire_intercycle_readiness_latch/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -351,14 +351,14 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "misfire_intercycle_readiness_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "misfire_intercycle_readiness_latch/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

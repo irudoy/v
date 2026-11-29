@@ -1,0 +1,82 @@
+summary = """
+Axis input of Q16 blend weight 0x1488a in 00070e4c: ffff10d2 latched under \
+gate ffff417e bit 3. The physical quantity is unresolved."""
+level = "code"
+
+[[ledger]]
+registry = "vars"
+order = 120
+fields = ["semantics", "confidence"]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_request_primary_surface_conditioner/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_conditioning_crossfade_weight_q16/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "raw_request_shared_lookup_input_word/ram"
+type = "input"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1a78"
+former = ["antique-boa/ram/7mfk-ffff1a78"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070eaa"
+
+[[link]]
+type = "input"
+to = "raw_request_shared_lookup_input_word/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_conditioning_crossfade_weight_q16/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "torque_request_primary_surface_conditioner/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "selector"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "prehistoric-horse/ram"
+to = "ruddy-dragonfly/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruddy-dragonfly/ram"
+to = "tcm_status_and_control_flags_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -226,14 +226,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "prehistoric-horse/ram"
+to = "ruddy-dragonfly/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "ruddy-dragonfly/ram"
+to = "tcm_status_and_control_flags_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

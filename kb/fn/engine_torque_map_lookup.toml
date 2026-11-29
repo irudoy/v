@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "adept-seriema/ram"
+to = "engine_torque_centered_map_output/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "engine_torque_centered_map_output/ram"
+to = "engine_torque_map_column_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

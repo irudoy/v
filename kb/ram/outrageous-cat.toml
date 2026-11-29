@@ -10,7 +10,7 @@ at = "7mfk:00046984"
 
 [[link]]
 type = "lookup"
-to = "brilliant-harrier/tbl"
+to = "coarse_vehicle_speed_flag_threshold_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

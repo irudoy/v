@@ -39,6 +39,33 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "bank_diagnostic_limit_product_input_words/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "bank_diagnostic_rpm_bfs_peak_gain_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "bank_diagnostic_rpm_bfs_peak_words/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "literate-sawfly/ram"
 type = "reader"
 end = "to"
@@ -56,35 +83,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "radical-labradoodle/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "sage-wolverine/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "sexy-barracuda/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "passionate-platypus/ram"
+to = "bank_diagnostic_q7_gain_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -226,7 +226,7 @@ value = 17
 
 [[link]]
 type = "depends"
-to = "qualified-starfish/tbl"
+to = "bank_diagnostic_rpm_bfs_peak_gain_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -234,7 +234,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "radical-labradoodle/axis"
+to = "qualified-starfish/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

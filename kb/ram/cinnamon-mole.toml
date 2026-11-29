@@ -10,7 +10,7 @@ at = "7mfk:0009b50c"
 
 [[link]]
 type = "lookup"
-to = "inventive-mosquito/tbl"
+to = "zero_state_reserve_seed_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = ["identity", "scale"]

@@ -57,6 +57,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "idle_selected_curve_term_times_4/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "industrious-robin/ram"
 type = "reader"
 end = "to"
@@ -85,15 +94,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "prehistoric-harrier/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "silky-parakeet/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

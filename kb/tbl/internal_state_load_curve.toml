@@ -46,7 +46,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "abiding-badger/fn"
+to = "scaled_lookup_state_and_decay_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -227,7 +227,7 @@ confidence is retained."""
 
 [[link]]
 type = "reader"
-to = "abiding-badger/fn"
+to = "scaled_lookup_state_and_decay_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

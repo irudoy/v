@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "throttle_request_bounded/ram"
+to = "rpm_torque_difference_correction_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -173,7 +173,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "voracious-stingray/ram"
+to = "throttle_request_bounded/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -182,17 +182,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "adorable-rhino/ram"
+to = "rpm_ramp_and_torque_state_flags_byte/ram"
 type = "selector"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "adorable-rhino/ram"
-type = "writer"
-end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -247,6 +239,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "refreshing-baboon/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_ramp_and_torque_state_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -680,7 +680,7 @@ value = 17
 
 [[link]]
 type = "selector"
-to = "adorable-rhino/ram"
+to = "rpm_ramp_and_torque_state_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -468,7 +468,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "stoic-dinosaur/fn"
+to = "injection_mode_selected_multiplier_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

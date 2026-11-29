@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tangerine-rat/ram"
+to = "request_state_mix_complement_operand_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "white-chupacabra/ram"
+to = "request_state_mix_direct_operand_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "tangible-puffin/ram"
+to = "request_state_weighted_mix_enable_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -228,7 +228,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "tangible-puffin/ram"
+to = "request_state_weighted_mix_enable_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

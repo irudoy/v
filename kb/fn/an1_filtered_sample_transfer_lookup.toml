@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "strong-ammonite/ram"
+to = "an1_filtered_transfer_code_pair/ram"
 type = "writer"
 end = "to"
 relies = "structure"

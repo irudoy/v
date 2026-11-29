@@ -4,7 +4,7 @@ priority = "high"
 coverage = "absent"
 basis = "exact-code"
 observes = [
-    "spiritual-porpoise/ram",
+    "did_122d_inactive_exhaust_duty_slot/ram",
     "sceptical-toucan/ram",
     "exhaust_cvtc_duty_b1_word/ram",
     "exhaust_cvtc_duty_b2_word/ram",

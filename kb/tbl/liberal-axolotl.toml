@@ -1,9 +1,10 @@
 note = [
     """
 The interpolation census gives this datum as the Y axis of \
-[[tangerine-quokka/tbl]]. It is a table meaning, and an axis link joins a \
-table to an axis meaning only, so no axis link reaches it. \
-[[tangerine-quokka/tbl]] records it through an indexed_by dependency.""",
+[[fuel_compensation_x64_output_surface/tbl]]. It is a table meaning, and an \
+axis link joins a table to an axis meaning only, so no axis link reaches it. \
+[[fuel_compensation_x64_output_surface/tbl]] records it through an \
+indexed_by dependency.""",
 ]
 
 [[symbol]]

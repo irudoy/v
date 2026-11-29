@@ -78,7 +78,7 @@ scale = [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "primitive-cassowary/ram"
+to = "signed_surface_secondary_coordinate_base_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -348,7 +348,7 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "index"
-to = "primitive-cassowary/ram"
+to = "signed_surface_secondary_coordinate_base_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

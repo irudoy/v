@@ -10,7 +10,7 @@ at = "7mfk:00044572"
 
 [[link]]
 type = "lookup"
-to = "dazzling-pelican/tbl"
+to = "signed_delta_percentage_gain_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

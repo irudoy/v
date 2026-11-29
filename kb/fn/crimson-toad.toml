@@ -11,7 +11,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "selector"
-to = "whimsical-skylark/ram"
+to = "ignition_surface_refresh_bypass_flag_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -52,7 +52,7 @@ key = "reference"
 
 [[link]]
 type = "selector"
-to = "whimsical-skylark/ram"
+to = "ignition_surface_refresh_bypass_flag_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

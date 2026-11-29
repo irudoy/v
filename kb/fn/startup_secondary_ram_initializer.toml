@@ -33,6 +33,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "knock_and_engine_inhibit_state_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "start_latched_coolant_index_previous/ram"
 type = "writer"
 end = "to"
@@ -42,14 +50,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "start_latched_coolant_raw_previous/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stirring-mayfly/ram"
 type = "writer"
 end = "to"
 relies = "structure"

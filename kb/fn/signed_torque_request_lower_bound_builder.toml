@@ -168,7 +168,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -184,7 +184,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "glistening-oyster/ram"
+to = "grumpy-coyote/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -192,7 +192,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grumpy-coyote/ram"
+to = "shared_request_override_lower_bound_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -511,7 +511,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

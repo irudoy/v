@@ -565,15 +565,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dainty-cheetah/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
@@ -601,6 +592,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "misfire_inhibit_latch_threshold_input_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "misfire_speed_qualified_revolution_streak/ram"
 type = "reader"
 end = "to"
@@ -610,7 +610,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tasteful-caiman/ram"
+to = "scheduler_tick_flags_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -639,14 +639,6 @@ to = "umber-trogon/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "charming-lynx/ram"
-type = "writer"
-end = "to"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -683,7 +675,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "defiant-tiger/ram"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -715,18 +707,26 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shaggy-nyala/ram"
+to = "misfire_p0300_p0306_selection_flags_byte/ram"
 type = "writer"
 end = "to"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tricky-basilisk/ram"
+to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "shaggy-nyala/ram"
+type = "writer"
+end = "to"
+relies = "structure"
 supports = "identity"
 
 [[symbol]]

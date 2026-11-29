@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "splendid-cheetah/ram"
+to = "airflow_init_fallback_and_rpm_drop_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -74,7 +74,7 @@ at = "jk78c:0003d092"
 
 [[link]]
 type = "selector"
-to = "splendid-cheetah/ram"
+to = "airflow_init_fallback_and_rpm_drop_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

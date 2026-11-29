@@ -26,15 +26,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "expert-lion/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "masked-buffalo/ram"
 type = "reader"
 end = "to"
@@ -54,6 +45,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "shaggy-nyala/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "timing_route_and_engine_control_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

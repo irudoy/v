@@ -10,7 +10,7 @@ at = "7mfk:000a648a"
 
 [[link]]
 type = "lookup"
-to = "cryptic-ara/tbl"
+to = "p0125_start_coolant_high_accumulation_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -10,7 +10,7 @@ at = "7mfk:00060448"
 
 [[link]]
 type = "lookup"
-to = "belligerent-armadillo/tbl"
+to = "signed_input_pair_nonnegative_word_gain/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

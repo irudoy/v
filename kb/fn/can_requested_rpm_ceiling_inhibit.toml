@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "engine_speed_rpm_div_50_snapshot/ram"
+to = "can_requested_rpm_ceiling_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "miniature-dove/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gleaming-pillbug/ram"
+to = "jovial-buzzard/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jovial-buzzard/ram"
+to = "requested_rpm_ceiling_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

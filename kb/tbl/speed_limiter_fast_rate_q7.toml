@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "adorable-rhino/ram"
+to = "rpm_ramp_and_torque_state_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -222,7 +222,7 @@ role = "accessor"
 
 [[link]]
 type = "selector"
-to = "adorable-rhino/ram"
+to = "rpm_ramp_and_torque_state_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

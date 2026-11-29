@@ -49,6 +49,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "coldstart_control_monitor_result_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "fragrant-bloodhound/ram"
 type = "writer"
 end = "to"
@@ -58,14 +66,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "greedy-squirrel/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "mutant-panda/ram"
 type = "writer"
 end = "to"
 relies = "structure"

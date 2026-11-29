@@ -630,34 +630,6 @@ key = "Fuel-cut consumer and event history"
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
-slot = "bit7"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Raw bit7 clear preserves the counter words, start register and history; set \
-admits the explicit masked call."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
-key = "test_fuel_cut_consumer_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
-key = "test_fuel_cut_consumer_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel-cut-consumer.md"
-key = "Fuel-cut consumer and event history"
-
-[[link]]
-type = "selector"
 to = "injection_fallback_history_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -692,6 +664,34 @@ supports = "identity"
 note = """
 Raw bit0 set replaces the capped arithmetic increment with1000; all other \
 bits leave this choice unchanged."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel-cut-consumer.md"
+key = "Fuel-cut consumer and event history"
+
+[[link]]
+type = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
+slot = "bit7"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Raw bit7 clear preserves the counter words, start register and history; set \
+admits the explicit masked call."""
 
 [[link.evidence]]
 kind = "test"

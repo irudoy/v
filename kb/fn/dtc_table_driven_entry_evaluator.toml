@@ -36,13 +36,13 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "stoic-oriole/ram/7mfk"
+to = "evap_p0447_path_b_mode_gate_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "tall-wildebeest/ram/7mfk"
+to = "evap_p0447_path_b_dispatch_gate_byte/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -97,25 +97,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "evap_p0447_path_b_dispatch_gate_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "evap_p0447_path_b_mode_gate_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "sh7058_pedr/reg"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "stoic-oriole/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tall-wildebeest/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -113,7 +113,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

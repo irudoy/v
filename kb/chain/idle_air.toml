@@ -94,7 +94,7 @@ shape.\",\"sign\":\"none\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_
 
 [[step]]
 from = "saffron-manul/ram"
-to = "silky-parakeet/ram"
+to = "idle_selected_curve_term_times_4/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_implicit_explicit_curve_selector/fn"]
@@ -113,8 +113,8 @@ ROM8[0x8710].bit3 is set; the sign follows the curve \
 shape.\",\"sign\":\"none\",\"to\":\"silky-parakeet/ram\",\"via\":[\"vivid-peacock/fn\"]}"""
 
 [[step]]
-from = "garrulous-civet/tbl"
-to = "silky-parakeet/ram"
+from = "idle_selected_term_first_explicit_curve/tbl"
+to = "idle_selected_curve_term_times_4/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_implicit_explicit_curve_selector/fn"]
@@ -132,8 +132,8 @@ while ffff244f.bit1 is clear: ffff1752 = 4 * lookup(0x127a8, \
 ffff22e4).\",\"sign\":\"positive\",\"to\":\"silky-parakeet/ram\",\"via\":[\"vivid-peacock/fn\"]}"""
 
 [[step]]
-from = "complex-condor/tbl"
-to = "silky-parakeet/ram"
+from = "idle_selected_term_second_explicit_curve/tbl"
+to = "idle_selected_curve_term_times_4/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_implicit_explicit_curve_selector/fn"]
@@ -151,7 +151,7 @@ while ffff244f.bit1 is set: ffff1752 = 4 * lookup(0x127e8, \
 ffff22e4).\",\"sign\":\"positive\",\"to\":\"silky-parakeet/ram\",\"via\":[\"vivid-peacock/fn\"]}"""
 
 [[step]]
-from = "silky-parakeet/ram"
+from = "idle_selected_curve_term_times_4/ram"
 to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
@@ -307,7 +307,7 @@ formula.\",\"sign\":\"none\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"astonishi
 
 [[step]]
 from = "manipulative-moose/tbl"
-to = "urban-ammonite/ram"
+to = "idle_air_target_floor_curve_output_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_air_target_floor_lookup/fn"]
@@ -326,7 +326,7 @@ written to \
 ffff171a.\",\"sign\":\"positive\",\"to\":\"urban-ammonite/ram\",\"via\":[\"dramatic-roadrunner/fn\"]}"""
 
 [[step]]
-from = "urban-ammonite/ram"
+from = "idle_air_target_floor_curve_output_byte/ram"
 to = "idle_opening_area_upper_bound_input/ram"
 effect = "limits"
 sign = "positive"
@@ -365,7 +365,7 @@ byte of sat_u16((0x1234a << 8) + (0x12342 << 8)) by ffff1070; 000474a4 adds \
 saturation.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"sceptical-dingo/fn\",\"astonishing-macaw/fn\"]}"""
 
 [[step]]
-from = "archetypal-herring/tbl"
+from = "shared_compensation_first_gain_curve/tbl"
 to = "idle_opening_area_upper_bound_input/ram"
 effect = "multiplies"
 sign = "positive"

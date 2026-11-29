@@ -303,6 +303,14 @@ key = "Connected injection calculation and raw scheduling"
 
 [[link]]
 type = "reader"
+to = "injection_mode_selected_multiplier_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
 to = "intake_valve_timing_fault_rpm_inhibit/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
@@ -344,14 +352,6 @@ role = "indexed_by"
 [[link]]
 type = "reader"
 to = "stock_inert_bfs_hysteresis_inhibit/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "stoic-dinosaur/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

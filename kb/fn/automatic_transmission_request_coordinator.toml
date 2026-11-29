@@ -110,7 +110,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "wonderful-coua/tbl"
+to = "transmission_gear_indexed_request_term_floor/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -172,15 +172,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "prehistoric-horse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "quartz-beetle/tbl"
 type = "depends"
 end = "owner"
@@ -200,6 +191,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm_div_3p125_snapshot_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "tcm_status_and_control_flags_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

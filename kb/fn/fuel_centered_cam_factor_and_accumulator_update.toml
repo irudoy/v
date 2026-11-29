@@ -27,7 +27,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "base"
-to = "golden-tench/ram"
+to = "fuel_base_composite_additive_base_word/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cornflower-moth/ram"
+to = "fuel_base_composite_sum_word/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -332,6 +332,14 @@ coordinates, and no target physical cam-angle dependency is inherited."""
 
 [[link]]
 type = "depends"
+to = "fuel_base_composite_additive_base_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
+
+[[link]]
+type = "depends"
 to = "fuel_composite_accumulator_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -355,16 +363,8 @@ supports = "identity"
 role = "consumer"
 
 [[link]]
-type = "depends"
-to = "golden-tench/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "base"
-
-[[link]]
 type = "selector"
-to = "crimson-crane/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "defiant-tiger/ram"
+to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

@@ -69,7 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cream-nautilus/ram"
+to = "coolant_readiness_and_diagnostic_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -33,14 +33,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "adorable-llama/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
 to = "awesome-bobcat/tbl"
 type = "reader"
 end = "to"
@@ -49,7 +41,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "loud-squid/tbl"
+to = "idle_paired_normalization_minuend_curve/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "idle_paired_normalization_subtrahend_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "camouflaged-stallion/tbl"
+to = "p0125_accumulator_increment_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -117,22 +117,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "dainty-cheetah/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "friendly-hawk/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "fuel_inhibit_mask/ram"
 type = "selector"
 end = "owner"
@@ -141,7 +125,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "futuristic-chinchilla/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "scheduler_tick_flags_snapshot/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -522,20 +522,6 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "dainty-cheetah/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "friendly-hawk/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "fuel_inhibit_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -543,7 +529,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "scheduler_tick_flags_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

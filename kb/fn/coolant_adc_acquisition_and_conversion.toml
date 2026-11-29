@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "green-hog/tbl"
+to = "adc_path_ram_word_additive_correction_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

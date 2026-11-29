@@ -1,0 +1,232 @@
+summary = """
+Lower threshold for a raw difference of two bytes: 00056d0e tests \
+int(uint8(ffff1071) - uint8(ffff106e)) >= int(lookup(00012c12, \
+uint8(ffff106e))). This is the second term in the condition that sets bit 0 \
+at ffff4205."""
+note = [
+    """
+All 8 cells equal 0, so in this image the comparison reduces to \
+int(uint8(ffff1071) - uint8(ffff106e)) >= 0 and subsequent test uVar10 == 0 \
+is true. ffff340b has no external readers, but after the write the same \
+value remains live in r2 and is consumed inside the accessor. It is not \
+returned from 00056bd0; no evidence proves the path unreachable. The \
+physical quantity is unknown, so only exact code semantics in a raw \
+representation are claimed.""",
+]
+level = "code"
+role = "threshold"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 203
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "injection_end_angle_and_mode_state_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "000143b2"
+level = "code"
+former = ["ludicrous-badger/tbl/1me3b-000143b2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0008450c"
+to = "jk78c:00014080"
+note = """
+Target reader 000841b4 corresponds to JK78C reader 000730cc. MOV.L 0008450c \
+loads this table for call 4 of 9 at 0008450e (jolly-guan), the call position \
+where MOV.L jk78c:000731ca loads 00014080 for call 5 of 10 at 000731d2 \
+(brilliant-ibis)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00014526"
+level = "code"
+former = ["glorious-mongrel/tbl/1nd-00014526"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0007f830"
+to = "jk78c:00014080"
+note = """
+Target reader 0007f4e0 corresponds to JK78C reader 000730cc. MOV.L 0007f830 \
+loads this table for call 5 of 9 at 0007f832 (brilliant-ibis), the call \
+position where MOV.L jk78c:000731ca loads 00014080 for call 5 of 10 at \
+000731d2 (brilliant-ibis)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012c12"
+former = ["boisterous-mustang/tbl/7mfk-00012c12"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056cd0"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056cd2"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056cd4"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056cd8"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056cdc"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056ce2"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056cf8"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056d06"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056d0c"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056d0e"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056d10"
+value = {named = ["00012c12", "00026474", "00026740", "00026944", "00026c78", "00056bd0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_byte_8_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_byte_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_axis_second_pass_fraction/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk78c"
+address = "00014080"
+level = "code"
+former = ["huge-honeybee/tbl/jk78c-00014080"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000731ca"
+note = """
+Reader 000730cc establishes raw difference threshold before transient \
+injection-angle addition. The paired canonical reader 00056bd0 supplies the \
+comparison with 7mfk:00012c12. Literal operands, lookup geometry and the \
+local result use are reviewed independently; physical quantity and units \
+retain their existing qualification."""
+
+[[link]]
+type = "axis"
+to = "mellow-malkoha/axis"
+slot = "x"
+layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00056cd4"
+note = "The census interpolation call passes this axis in the x slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000731cc"
+note = "The census interpolation call passes this axis in the x slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007f82e"
+note = "The census interpolation call passes this axis in the x slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0008450a"
+note = "The census interpolation call passes this axis in the x slot."
+
+[[link]]
+type = "reader"
+to = "injection_end_angle_and_mode_state_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -98,7 +98,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "delicate-tarantula/tbl"
+to = "throttle_sensor_pair_difference_limit_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "true-ara/ram"
+to = "throttle_sensor_2_corrected_snapshot_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -151,7 +151,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "versatile-salamander/ram"
+to = "true-ara/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -176,7 +176,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -600,7 +600,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -14,6 +14,15 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "consumer"
+to = "developer_immobilizer_state_flags/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "magnificent-sponge/ram"
 type = "depends"
 end = "owner"
@@ -24,15 +33,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "shaggy-nyala/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "vague-fulmar/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -115,6 +115,14 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
+to = "developer_immobilizer_state_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "magnificent-sponge/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -124,14 +132,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "shaggy-nyala/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "vague-fulmar/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "delectable-shrimp/ram"
+to = "obedient-stoat/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -121,7 +121,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "obedient-stoat/ram"
+to = "shared_mode_and_override_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -489,14 +489,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "delectable-shrimp/ram"
+to = "obedient-stoat/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "obedient-stoat/ram"
+to = "shared_mode_and_override_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

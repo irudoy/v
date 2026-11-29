@@ -8,14 +8,14 @@ unsigned16. G samples gate bit 7 before skip-tail arming, and C denotes the \
 incoming retained cell byte. The measuring producers, full ISR execution, \
 physical units, timing, and hardware behavior are outside this proof."""
 quantity = "Unsigned ratio byte, previous/current * 64"
-output = "thundering-bonobo/ram"
+output = "ici0a_previous_to_current_ratio_byte/ram"
 specs = ["defs/analysis/arithmetic/JK08A.ici0a-ratio.md"]
 home = "7mfk"
 order = 1
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "thundering-bonobo/ram"
+to = "ici0a_previous_to_current_ratio_byte/ram"
 effect = "stores"
 sign = "none"
 via = ["signed_divide/fn"]

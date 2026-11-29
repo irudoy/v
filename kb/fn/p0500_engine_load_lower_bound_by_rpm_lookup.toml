@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "zippy-quoll/tbl"
+to = "p0500_engine_load_lower_bound_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

@@ -10,7 +10,7 @@ at = "7mfk:000a658e"
 
 [[link]]
 type = "lookup"
-to = "camouflaged-stallion/tbl"
+to = "p0125_accumulator_increment_threshold_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

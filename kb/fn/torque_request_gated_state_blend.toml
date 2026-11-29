@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "brainy-oyster/ram"
+to = "raw_request_conditional_endpoint_blend/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "opal-mole/ram"
+to = "raw_request_signed_blend_stage_output/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -201,7 +201,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

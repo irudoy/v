@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dainty-cheetah/ram"
+to = "misfire_inhibit_latch_threshold_input_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tasteful-caiman/ram"
+to = "scheduler_tick_flags_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -92,14 +92,14 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "dainty-cheetah/ram"
+to = "misfire_inhibit_latch_threshold_input_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "tasteful-caiman/ram"
+to = "scheduler_tick_flags_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

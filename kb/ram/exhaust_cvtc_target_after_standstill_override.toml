@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fantastic-shark/ram"
+to = "exhaust_cvtc_and_idle_enable_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -106,7 +106,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "fantastic-shark/ram"
+to = "exhaust_cvtc_and_idle_enable_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

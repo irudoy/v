@@ -10,7 +10,7 @@ at = "7mfk:00042780"
 
 [[link]]
 type = "lookup"
-to = "dexterous-bobcat/tbl"
+to = "idle_transition_value_lower_bound_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

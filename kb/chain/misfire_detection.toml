@@ -120,7 +120,7 @@ unconverted; raw 0x80 is the blocking \
 sentinel.\",\"sign\":\"positive\",\"to\":\"obedient-dingo/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
 
 [[step]]
-from = "sceptical-galago/tbl"
+from = "crank_irregularity_bit_set_qualifier_surface/tbl"
 to = "crank_irregularity_selected_qualifier_byte/ram"
 effect = "looks-up"
 sign = "positive"
@@ -339,7 +339,7 @@ ffff106e >= 40, and ffff2736 >= \
 40.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
 
 [[step]]
-from = "stylish-bandicoot/tbl"
+from = "misfire_coolant_indexed_event_threshold_curve/tbl"
 to = "misfire_total_event_count_threshold/ram"
 effect = "looks-up"
 sign = "positive"
@@ -378,7 +378,7 @@ the comparison.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\"}"""
 
 [[step]]
 from = "misfire_total_and_cylinder_event_counts/ram"
-to = "charming-lynx/ram"
+to = "diagnostic_and_p0301_to_p0305_flags_byte/ram"
 effect = "compares"
 sign = "none"
 via = [
@@ -402,7 +402,7 @@ P0301..P0305.\",\"sign\":\"none\",\"to\":\"charming-lynx/ram\",\"via\":[\"dashin
 
 [[step]]
 from = "misfire_total_and_cylinder_event_counts/ram"
-to = "tricky-basilisk/ram"
+to = "misfire_p0300_p0306_selection_flags_byte/ram"
 effect = "compares"
 sign = "none"
 via = [
@@ -425,7 +425,7 @@ elements set bit 6 \
 (P0300).\",\"sign\":\"none\",\"to\":\"tricky-basilisk/ram\",\"via\":[\"dashing-coucal/fn\",\"marvellous-malamute/fn\",\"cornflower-wolverine/fn\"]}"""
 
 [[step]]
-from = "charming-lynx/ram"
+from = "diagnostic_and_p0301_to_p0305_flags_byte/ram"
 to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
@@ -449,7 +449,7 @@ maps bits 4..0 to records 0x0f..0x0b; descriptor byte 8 = 0x40 routes \
 1.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"berserk-sturgeon/fn\",\"naughty-oxpecker/fn\",\"ultraviolet-mushroom/fn\"]}"""
 
 [[step]]
-from = "tricky-basilisk/ram"
+from = "misfire_p0300_p0306_selection_flags_byte/ram"
 to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"

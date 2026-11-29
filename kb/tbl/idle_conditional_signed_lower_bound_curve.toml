@@ -1,0 +1,208 @@
+summary = """
+Conditional lower bound for a signed raw value: in FUN_00041750, the map \
+result after offset -32768 is the first operand of max with the minimum of \
+RAM ffff202e and RAM ffff226a."""
+note = [
+    """
+The physical quantity is unidentified: 1D-8 catalogs are ambiguous, and code \
+does not reveal the physical meaning of RAM ffff114a and ffff2260. Code \
+confidence applies to the proven function of the map as a conditional lower \
+bound. Converting cell range 32548..32733 yields -220..-35; x+32768 is the \
+exact inverse. Branch 00041c00 has not been proven unreachable. Result \
+disposition: inline_comparison.""",
+]
+level = "code"
+role = "threshold"
+access = "explicit"
+unit = "signed raw"
+scale = "x-32768"
+to_raw = "x+32768"
+scale_level = "code"
+
+[[ledger]]
+registry = "findings"
+order = 277
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6]
+scale = [7, 8, 9]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "idle_gate_curve_and_signed_corridor_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "evasive-boa/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "threshold"
+to = "congenial-skink/ram"
+type = "threshold"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "congenial-skink/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "00014e92"
+former = ["fuzzy-vulture/tbl/7mfk-00014e92"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00041b6a"
+value = {named = ["00014e92", "00015d90", "000264cc", "00026740", "00026984", "00026c78", "00041750", "ffff221a"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00041b72"
+value = {named = ["00014e92", "00015d90", "000264cc", "00026740", "00026984", "00026c78", "00041750", "ffff221a"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00041b82"
+value = {named = ["00014e92", "00015d90", "000264cc", "00026740", "00026984", "00026c78", "00041750", "ffff221a"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_word_8_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_word_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_axis_second_pass_fraction/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000419d4"
+value = {named = ["00014e92", "00015d90", "000264cc", "00026740", "00026984", "00026c78", "00041750", "ffff221a"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000419d8"
+value = {named = ["00014e92", "00015d90", "000264cc", "00026740", "00026984", "00026c78", "00041750", "ffff221a"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:00041b7e"
+value = {named = ["00014e92", "00015d90", "000264cc", "00026740", "00026984", "00026c78", "00041750", "ffff221a"], span = 1}
+key = "body"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001605a"
+former = ["succinct-whale/tbl/jk78c-0001605a"]
+note = """
+Read by FUN_0005AA84 (JK08A FUN_00041750) through the literal-pool word \
+loaded at 0x5AEF2. Stock values differ from JK08A 0x14E92."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005aef2"
+
+[[status]]
+layout = "1me3b"
+state = "unresolved"
+method = "l0"
+target = "jk78c:0001605a"
+count = 4
+l0 = "123d024b0dcbf77b"
+note = """
+JK78C reader 0005aa84 reads 0001605a and 00015e72 over the single axis table \
+00016ff4. Target reader 00067f5c reads 0001663c and 00016434 over axis \
+000176c6 and 0001662c and 00016424 over axis 00017696. Assigning the JK78C \
+pair needs the correspondence of the output words; no target absence is \
+asserted."""
+
+[[status]]
+layout = "1nd"
+state = "unresolved"
+method = "l0"
+target = "jk78c:0001605a"
+count = 4
+l0 = "7884015035afe265"
+note = """
+JK78C reader 0005aa84 reads 0001605a and 00015e72 over the single axis table \
+00016ff4. Target reader 00063964 reads 00016658 and 00016490 over axis \
+00017602 and 00016648 and 00016480 over axis 000175d2. On 1ND3B the pair \
+over 00017602 is all zero, as both JK78C curves are, and the pair over \
+000175d2 equals 1ND0A; 1nd loads 00016658 before 00016490 as JK78C loads \
+0001605a before 00015e72. A zero curve can mean a disabled correction, so \
+this does not establish the assignment. Assigning the JK78C pair needs the \
+correspondence of the output words; no target absence is asserted."""
+
+[[link]]
+type = "depends"
+to = "evasive-boa/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_gate_curve_and_signed_corridor_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "threshold"
+to = "congenial-skink/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

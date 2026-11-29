@@ -25,14 +25,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "devout-wasp/ram"
-type = "selector"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "glittering-salmon/ram"
 type = "selector"
 end = "owner"
@@ -50,6 +42,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "loyal-narwhal/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "shared_evap_and_hysteresis_status_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -167,13 +167,6 @@ value = 40
 
 [[link]]
 type = "selector"
-to = "devout-wasp/ram"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "glittering-salmon/ram"
 layouts = ["7mfk"]
 relies = "level"
@@ -189,6 +182,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "loyal-narwhal/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "shared_evap_and_hysteresis_status_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

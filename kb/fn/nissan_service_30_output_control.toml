@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "charming-starling/ram"
+to = "diag_output_control_iolid_09_to_0f_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

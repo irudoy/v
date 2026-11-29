@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "signed_timing_state_accumulator/fn"
+to = "injection_mode_selected_multiplier_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "stoic-dinosaur/fn"
+to = "signed_timing_state_accumulator/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -183,7 +183,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "signed_timing_state_accumulator/fn"
+to = "injection_mode_selected_multiplier_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
@@ -191,7 +191,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "stoic-dinosaur/fn"
+to = "signed_timing_state_accumulator/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

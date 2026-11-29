@@ -208,7 +208,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "enlightened-raccoon/ram"
+to = "diagnostic_five_state_gate_longword/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -528,7 +528,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "enlightened-raccoon/ram"
+to = "diagnostic_five_state_gate_longword/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

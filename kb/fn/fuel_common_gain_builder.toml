@@ -59,7 +59,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "greedy-sunfish/tbl"
+to = "injection_gain_load_reduction_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "married-whippet/tbl"
+to = "injection_gain_rpm_reduction_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

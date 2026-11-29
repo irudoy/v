@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cute-oyster/ram"
+to = "misfire_crank_interval_history/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "misfire_crank_interval_history/ram"
+to = "misfire_tooth_9_capture_flags_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -178,14 +178,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "cute-oyster/ram"
+to = "misfire_crank_interval_history/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "misfire_crank_interval_history/ram"
+to = "misfire_tooth_9_capture_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

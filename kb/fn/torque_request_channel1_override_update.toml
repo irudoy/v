@@ -23,18 +23,10 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruddy-koala/ram"
+to = "raw_request_shared_endpoint_trim_coordinate/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "fierce-beagle/ram"
-type = "writer"
-end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -49,6 +41,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "raw_request_common_upper_bound/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "request_channel_0_override_and_diag_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

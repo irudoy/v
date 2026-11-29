@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "primitive-cassowary/ram"
+to = "signed_surface_secondary_coordinate_base_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "screeching-gharial/ram"
+to = "signed_surface_secondary_coordinate_max_operand/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -233,7 +233,7 @@ separate dynamic inverse branch; no target absence is asserted."""
 
 [[link]]
 type = "index"
-to = "primitive-cassowary/ram"
+to = "signed_surface_secondary_coordinate_base_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -242,7 +242,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "index"
-to = "screeching-gharial/ram"
+to = "signed_surface_secondary_coordinate_max_operand/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

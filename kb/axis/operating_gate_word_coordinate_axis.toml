@@ -87,7 +87,19 @@ at = "jk78c:000bd278"
 
 [[link]]
 type = "reader"
-to = "fine-gopher/fn"
+to = "operating_gate_weighted_accumulator/fn"
+layouts = ["jk78c"]
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000bd278"
+note = "The complete reader and literal-pool operand establish this access."
+
+[[link]]
+type = "reader"
+to = "scaled_quotient_and_zero_state_update/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]
@@ -101,15 +113,3 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0007d580"
 note = "The reader supplies axis 00014fcc to its explicit lookup wrapper."
-
-[[link]]
-type = "reader"
-to = "operating_gate_weighted_accumulator/fn"
-layouts = ["jk78c"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:000bd278"
-note = "The complete reader and literal-pool operand establish this access."

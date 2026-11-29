@@ -10,7 +10,7 @@ at = "7mfk:0002c910"
 
 [[link]]
 type = "lookup"
-to = "flying-ladybug/tbl"
+to = "idle_enable_latch_hold_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tidy-sparrow/tbl"
+to = "request_state_terminal_surface_y_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -180,7 +180,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "tidy-sparrow/tbl"
+to = "request_state_terminal_surface_y_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

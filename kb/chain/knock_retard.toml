@@ -192,7 +192,7 @@ ffff24c2 = (S&191)|(E<<6); ffff2150 = (B&uint8(~H))|(E*H)"""
 
 [[step]]
 from = "knock_count/ram"
-to = "curious-mustang/ram"
+to = "knock_timing_integrator_state_q8_word/ram"
 effect = "integrates"
 sign = "negative"
 via = ["knock_function/fn"]
@@ -202,7 +202,7 @@ max(-32768,min(32767,int16(ffff1258)-ROM16[0x00008eae]*n)); ffff2142 = 0"""
 
 [[step]]
 from = "knock_state_accumulator_q8/ram"
-to = "curious-mustang/ram"
+to = "knock_timing_integrator_state_q8_word/ram"
 effect = "adds"
 sign = "positive"
 via = ["knock_function/fn"]
@@ -211,7 +211,7 @@ ffff1380 = max(-32768,min(32767,int16(ffff1258)+ROM16[0x00008eaa])); \
 ffff2142 = 0"""
 
 [[step]]
-from = "curious-mustang/ram"
+from = "knock_timing_integrator_state_q8_word/ram"
 to = "knock_timing_state/ram"
 effect = "adds"
 sign = "none"

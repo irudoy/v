@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "succinct-viper/ram"
+to = "work_support_record_read_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

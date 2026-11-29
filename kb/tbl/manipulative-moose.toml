@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "urban-ammonite/ram"
+to = "idle_air_target_floor_curve_output_byte/ram"
 type = "lookup"
 end = "to"
 relies = "level"

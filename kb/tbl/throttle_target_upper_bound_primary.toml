@@ -64,7 +64,7 @@ scale = [24, 25]
 
 [[ledger.dependency]]
 role = "base"
-to = "bipedal-tortoise/ram"
+to = "throttle_idle_opening_reference_word/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -342,7 +342,7 @@ target is clipped, preserving the JK08A FUN_0006F48C operand role."""
 
 [[link]]
 type = "depends"
-to = "bipedal-tortoise/ram"
+to = "throttle_idle_opening_reference_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -367,7 +367,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "selector"
-to = "flat-teal/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

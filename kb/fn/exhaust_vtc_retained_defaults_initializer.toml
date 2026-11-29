@@ -31,6 +31,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "diag_status_and_exhaust_cvtc_learning_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cvtc_learned_rest_edge_b1/ram"
 type = "writer"
 end = "to"
@@ -40,14 +48,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exhaust_cvtc_retained_integrators/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "honored-cricket/ram"
 type = "writer"
 end = "to"
 relies = "structure"

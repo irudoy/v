@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruddy-koala/ram"
+to = "raw_request_shared_endpoint_trim_coordinate/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "wondrous-cow/ram"
+to = "request_channel_q15_trim_enable_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -261,7 +261,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "index"
-to = "ruddy-koala/ram"
+to = "raw_request_shared_endpoint_trim_coordinate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -277,7 +277,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "selector"
-to = "wondrous-cow/ram"
+to = "request_channel_q15_trim_enable_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

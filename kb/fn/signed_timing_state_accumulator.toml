@@ -174,23 +174,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "asparagus-cockle/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "cordial-seagull/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "friendly-hawk/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -214,6 +198,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "polite-rat/ram"
 type = "selector"
 end = "owner"
@@ -222,26 +214,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "vagabond-labradoodle/ram"
+to = "timing_feature_lifecycle_gate_word/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "didactic-hyena/ram"
-type = "writer"
-end = "to"
+role = "selector"
+to = "warm_timing_and_diagnostic_control_flags_byte/ram"
+type = "selector"
+end = "owner"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "hypersonic-kudu/ram"
-type = "writer"
-end = "to"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -254,6 +238,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "ignition_angle_compensation_sum_byte/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_centered_cvtc_bank_pair_term/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "ignition_mode_timing_addend/ram"
 type = "writer"
 end = "to"
@@ -262,10 +262,10 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ultra-tarantula/ram"
+to = "ignition_signed_state_decay_byte/ram"
 type = "writer"
 end = "to"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[symbol]]
@@ -543,21 +543,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "asparagus-cockle/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "cordial-seagull/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "friendly-hawk/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -578,6 +564,13 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "polite-rat/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -585,7 +578,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "vagabond-labradoodle/ram"
+to = "timing_feature_lifecycle_gate_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "warm_timing_and_diagnostic_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

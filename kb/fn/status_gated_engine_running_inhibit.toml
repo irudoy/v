@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eccentric-caterpillar/ram"
+to = "engine_running_inhibit_index_source_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "friendly-hawk/ram"
+to = "knock_and_engine_inhibit_state_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "stirring-mayfly/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "stirring-mayfly/ram"
+to = "knock_and_engine_inhibit_state_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

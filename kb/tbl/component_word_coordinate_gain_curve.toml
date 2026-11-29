@@ -45,7 +45,7 @@ note = "The reader loads axis 00013f50 for its explicit 8-point lookup."
 
 [[link]]
 type = "reader"
-to = "black-cicada/fn"
+to = "fuel_coefficient_product_lookup_scaler/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]

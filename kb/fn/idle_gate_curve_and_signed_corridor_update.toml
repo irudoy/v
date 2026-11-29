@@ -24,7 +24,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "fuzzy-vulture/tbl"
+to = "idle_conditional_signed_lower_bound_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "tomato-robin/tbl"
+to = "idle_signed_corridor_upper_bound_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "umber-fossa/tbl"
+to = "tomato-robin/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

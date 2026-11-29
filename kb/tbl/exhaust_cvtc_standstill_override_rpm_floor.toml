@@ -69,7 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silky-coucal/ram"
+to = "exhaust_cvtc_control_flags_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

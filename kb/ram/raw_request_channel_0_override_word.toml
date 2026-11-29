@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruddy-koala/ram"
+to = "raw_request_shared_endpoint_trim_coordinate/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -115,7 +115,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "ruddy-koala/ram"
+to = "raw_request_shared_endpoint_trim_coordinate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

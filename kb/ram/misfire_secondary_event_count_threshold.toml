@@ -19,7 +19,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "economic-kagu/tbl"
+to = "misfire_secondary_event_count_limit_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -45,7 +45,7 @@ at = "7mfk:000836e0"
 
 [[link]]
 type = "input"
-to = "economic-kagu/tbl"
+to = "misfire_secondary_event_count_limit_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

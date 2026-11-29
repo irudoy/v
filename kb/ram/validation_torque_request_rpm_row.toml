@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spirited-avocet/fn"
+to = "throttle_piecewise_output_and_baseline_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "throttle_piecewise_output_and_baseline_update/fn"
+to = "throttle_reciprocal_pair_lookup_or_bypass/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -307,14 +307,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "spirited-avocet/fn"
+to = "throttle_piecewise_output_and_baseline_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "throttle_piecewise_output_and_baseline_update/fn"
+to = "throttle_reciprocal_pair_lookup_or_bypass/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

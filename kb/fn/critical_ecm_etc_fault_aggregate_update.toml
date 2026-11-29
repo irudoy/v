@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "agate-kingfisher/ram"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

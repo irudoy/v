@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "debonair-locust/ram"
+to = "can_requested_rpm_ceiling_live_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

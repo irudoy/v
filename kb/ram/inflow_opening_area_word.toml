@@ -98,18 +98,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "injector_channel_enable_mask_update/fn"
+to = "idle_air_periodic_state_update/fn"
 type = "writer"
 end = "owner"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "stoic-dogfish/fn"
+to = "injector_channel_enable_mask_update/fn"
 type = "writer"
 end = "owner"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[symbol]]
@@ -256,14 +256,14 @@ role = "indexed_by"
 
 [[link]]
 type = "writer"
-to = "injector_channel_enable_mask_update/fn"
+to = "idle_air_periodic_state_update/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "stoic-dogfish/fn"
+to = "injector_channel_enable_mask_update/fn"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"

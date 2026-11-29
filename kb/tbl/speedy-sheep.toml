@@ -37,7 +37,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spirited-kestrel/axis"
+to = "paired_signed_correction_offset_binary_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -130,7 +130,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "spirited-kestrel/axis"
+to = "paired_signed_correction_offset_binary_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -138,7 +138,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "tactful-corgi/fn"
+to = "signed_pair_gain_and_counter_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

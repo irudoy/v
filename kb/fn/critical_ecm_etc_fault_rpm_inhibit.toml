@@ -626,7 +626,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "agate-kingfisher/ram"
+to = "critical_dtc_fuel_inhibit_qualification_count/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -635,7 +635,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "critical_dtc_fuel_inhibit_qualification_count/ram"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -653,7 +653,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "agate-kingfisher/ram"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

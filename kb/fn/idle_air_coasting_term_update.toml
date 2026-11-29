@@ -185,7 +185,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -193,15 +193,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "eggplant-curassow/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "friendly-hawk/ram"
+to = "event_interval_source_status_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -224,8 +216,16 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "delectable-shrimp/ram"
+to = "huge-yak/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -233,7 +233,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "huge-yak/ram"
+to = "shared_mode_and_override_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -747,21 +747,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "asparagus-cockle/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "eggplant-curassow/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "friendly-hawk/ram"
+to = "event_interval_source_status_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -776,6 +769,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "pastel-shrimp/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

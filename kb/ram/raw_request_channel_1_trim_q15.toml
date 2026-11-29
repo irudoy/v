@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "wondrous-cow/ram"
+to = "request_channel_q15_trim_enable_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "wondrous-cow/ram"
+to = "request_channel_q15_trim_enable_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

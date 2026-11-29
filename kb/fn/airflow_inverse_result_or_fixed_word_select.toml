@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "finicky-millipede/ram"
+to = "qh0_source_and_dfco_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -133,7 +133,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "finicky-millipede/ram"
+to = "qh0_source_and_dfco_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

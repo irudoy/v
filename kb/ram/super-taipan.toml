@@ -10,7 +10,7 @@ at = "7mfk:00052f64"
 
 [[link]]
 type = "lookup"
-to = "warping-quetzal/tbl"
+to = "fuel_saturated_product_byte_gain_surface/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

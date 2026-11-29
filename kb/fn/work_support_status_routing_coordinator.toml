@@ -133,7 +133,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -141,7 +141,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -149,25 +149,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "succinct-viper/ram"
+to = "work_support_record_read_status_flags/ram"
 type = "selector"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "colossal-tuatara/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "expert-lion/ram"
-type = "writer"
-end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -181,7 +165,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "lid3_store_and_diagnostic_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "outgoing-tuna/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "timing_route_and_engine_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -581,21 +581,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "futuristic-chinchilla/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "succinct-viper/ram"
+to = "work_support_record_read_status_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

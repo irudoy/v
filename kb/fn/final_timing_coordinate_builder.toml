@@ -123,14 +123,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "arrogant-robin/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "solid-honeybee/ram"
 type = "selector"
 end = "owner"
@@ -146,10 +138,10 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "arrogant-robin/ram"
-type = "writer"
-end = "to"
+role = "selector"
+to = "work_support_timing_and_diag_flags_byte/ram"
+type = "selector"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
@@ -164,6 +156,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ignition_pre_slew_clamped_sum/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_timing_and_diag_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -480,13 +480,6 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "arrogant-robin/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "solid-honeybee/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -495,6 +488,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "vegan-moth/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "work_support_timing_and_diag_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

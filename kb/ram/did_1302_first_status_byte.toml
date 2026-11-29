@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "emerald-mouflon/ram"
+to = "start_signal_mirror_shared_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -81,7 +81,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "emerald-mouflon/ram"
+to = "start_signal_mirror_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -77,14 +77,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "emerald-mouflon/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "fortunate-walrus/ram"
 type = "writer"
 end = "to"
@@ -110,6 +102,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "small-sheep/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "start_signal_mirror_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

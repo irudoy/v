@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "ultramarine-crocodile/ram"
+to = "transient_filter_and_work_support_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -94,7 +94,7 @@ value = 55
 
 [[link]]
 type = "selector"
-to = "ultramarine-crocodile/ram"
+to = "transient_filter_and_work_support_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

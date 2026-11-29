@@ -23,15 +23,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "base"
-to = "bipedal-tortoise/ram"
-type = "depends"
-end = "owner"
-link_role = "base"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "base"
 to = "maize-cockatoo/ram"
 type = "depends"
 end = "owner"
@@ -40,8 +31,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "base"
+to = "throttle_idle_opening_reference_word/ram"
+type = "depends"
+end = "owner"
+link_role = "base"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "consumer"
-to = "stoic-dogfish/fn"
+to = "idle_air_periodic_state_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -202,14 +202,6 @@ the investigated call path and surface signature."""
 
 [[link]]
 type = "depends"
-to = "bipedal-tortoise/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "base"
-
-[[link]]
-type = "depends"
 to = "eggplant-toucanet/tbl"
 layouts = ["7mfk"]
 relies = "structure"
@@ -233,8 +225,16 @@ supports = "identity"
 role = "indexed_by"
 
 [[link]]
+type = "depends"
+to = "throttle_idle_opening_reference_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
+
+[[link]]
 type = "reader"
-to = "stoic-dogfish/fn"
+to = "idle_air_periodic_state_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

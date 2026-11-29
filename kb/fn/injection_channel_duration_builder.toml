@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "mini-ladybug/tbl"
+to = "injection_predivide_product_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

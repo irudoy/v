@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "wonderful-teal/ram"
+to = "engine_control_mode_flag_group_base/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -88,7 +88,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "wonderful-teal/ram"
+to = "engine_control_mode_flag_group_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

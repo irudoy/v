@@ -21,16 +21,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "enlightened-raccoon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "futuristic-chinchilla/ram"
+to = "diagnostic_five_state_gate_longword/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -40,6 +31,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "sassy-sambar/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -66,15 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enlightened-raccoon/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "friendly-hawk/ram"
+to = "diagnostic_five_state_gate_longword/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -91,6 +83,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "nickel-magpie/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

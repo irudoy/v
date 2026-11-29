@@ -30,18 +30,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "defiant-tiger/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "dtc_runtime_record_array/ram"
 type = "writer"
 end = "to"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
+type = "writer"
+end = "to"
+relies = "level"
 supports = "identity"
 
 [[symbol]]

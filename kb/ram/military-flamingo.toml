@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "tall-tiger/fn"
+to = "state_selected_limit_correction_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -248,7 +248,7 @@ key = "Bounded comparison contract"
 
 [[link]]
 type = "reader"
-to = "tall-tiger/fn"
+to = "state_selected_limit_correction_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

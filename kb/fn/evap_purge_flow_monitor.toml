@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "devout-wasp/ram"
+to = "shared_evap_and_hysteresis_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

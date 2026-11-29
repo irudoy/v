@@ -202,7 +202,7 @@ correspondence"""
 
 [[link]]
 type = "reader"
-to = "able-koel/fn"
+to = "bounded_signed_input_pair_scaler/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
