@@ -16,7 +16,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "writes"
-to = "charming-skunk/ram"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

@@ -102,6 +102,26 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
+to = "an1_running_min_shared_control_flags/ram"
+slot = "bit5"
+via = ["engine_speed_from_event_interval/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+note = """
+Bit 5 set selects zero without calling the unsigned divider; clear selects \
+the event-interval conversion."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00038276"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_engine_speed_division.py"
+key = "test_rpm_division_modes_zero_and_saturation_match_stock"
+
+[[link]]
+type = "selector"
 to = "crank_primary_event_interval/ram"
 via = ["engine_speed_from_event_interval/fn"]
 layouts = ["7mfk"]
@@ -114,26 +134,6 @@ quotient."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:00038284"
-
-[[link.evidence]]
-kind = "test"
-path = "tools/kb/tests/test_engine_speed_division.py"
-key = "test_rpm_division_modes_zero_and_saturation_match_stock"
-
-[[link]]
-type = "selector"
-to = "nice-silkworm/ram"
-slot = "bit5"
-via = ["engine_speed_from_event_interval/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-note = """
-Bit 5 set selects zero without calling the unsigned divider; clear selects \
-the event-interval conversion."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:00038276"
 
 [[link.evidence]]
 kind = "test"

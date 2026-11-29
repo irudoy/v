@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "groovy-kiwi/ram"
+to = "status_snapshot_and_rpm_cap_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -175,7 +175,7 @@ role = "accessor"
 
 [[link]]
 type = "selector"
-to = "groovy-kiwi/ram"
+to = "status_snapshot_and_rpm_cap_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

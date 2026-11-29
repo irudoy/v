@@ -32,7 +32,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "icy-orangutan/ram"
+to = "rpm_request_limiter_output/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "rpm_request_limiter_output/ram"
+to = "scaled_request_with_override_clamps_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -204,7 +204,7 @@ value = 14
 
 [[link]]
 type = "depends"
-to = "icy-orangutan/ram"
+to = "rpm_request_limiter_output/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -212,7 +212,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "rpm_request_limiter_output/ram"
+to = "scaled_request_with_override_clamps_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

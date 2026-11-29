@@ -70,14 +70,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "groovy-kiwi/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "rpm_limiter_coolant_selection_flags/ram"
 type = "selector"
 end = "owner"
@@ -87,6 +79,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "scheduler_tick_flags_snapshot/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "status_snapshot_and_rpm_cap_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -233,13 +233,6 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "groovy-kiwi/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "rpm_limiter_coolant_selection_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -248,6 +241,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "scheduler_tick_flags_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "status_snapshot_and_rpm_cap_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

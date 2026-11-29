@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cerise-skink/ram"
+to = "mixture_and_knock_shared_gate_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -153,7 +153,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "cerise-skink/ram"
+to = "mixture_and_knock_shared_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

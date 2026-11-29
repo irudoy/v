@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "charming-skunk/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -42,7 +42,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cvtc_coolant_hysteresis_status_byte/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -59,14 +67,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "exhaust_cvtc_target/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "onyx-jerboa/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intake_cvtc_control_flags_byte/ram"
+to = "cvtc_speed_and_learning_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jasper-leech/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -216,14 +216,21 @@ value = 20
 
 [[link]]
 type = "selector"
-to = "charming-skunk/ram"
+to = "cvtc_coolant_hysteresis_status_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "cvtc_coolant_hysteresis_status_byte/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -238,13 +245,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "exhaust_cvtc_target/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "onyx-jerboa/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

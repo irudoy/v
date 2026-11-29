@@ -1,0 +1,51 @@
+note = [
+    """
+The interpolation census gives this datum as the Y axis of \
+[[fuel_compensation_x64_output_surface/tbl]]. It is a table meaning, and an \
+axis link joins a table to an axis meaning only, so no axis link reaches it. \
+[[fuel_compensation_x64_output_surface/tbl]] records it through an \
+indexed_by dependency.""",
+]
+
+[[symbol]]
+layout = "1me3b"
+address = "000132b3"
+level = "code"
+former = ["sturdy-ringtail/tbl/1me3b-000132b3"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004874e"
+
+[[symbol]]
+layout = "1nd"
+address = "00013587"
+level = "code"
+former = ["belligerent-walrus/tbl/1nd-00013587"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004508c"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011a31"
+former = ["liberal-axolotl/tbl/7mfk-00011a31"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003bf3e"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013205"
+level = "code"
+former = ["unyielding-tody/tbl/jk78c-00013205"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00040abe"

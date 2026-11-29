@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "manipulative-moose/tbl"
+to = "idle_air_alternate_scale8_floor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "macho-weasel/ram"
+to = "idle_floor_and_fuel_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -204,7 +204,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "macho-weasel/ram"
+to = "idle_floor_and_fuel_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -202,7 +202,7 @@ set.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"paper-hippo/
 
 [[step]]
 from = "dtc_runtime_record_array/ram"
-to = "onyx-jerboa/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 effect = "gates"
 sign = "none"
 via = [

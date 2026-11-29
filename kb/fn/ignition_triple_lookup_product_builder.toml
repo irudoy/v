@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rainbow-oarfish/tbl"
+to = "state_product_surfaces_shared_x_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sexy-walrus/tbl"
+to = "state_product_surfaces_shared_y_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -258,7 +258,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "rainbow-oarfish/tbl"
+to = "state_product_surfaces_shared_x_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -266,7 +266,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "sexy-walrus/tbl"
+to = "state_product_surfaces_shared_y_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

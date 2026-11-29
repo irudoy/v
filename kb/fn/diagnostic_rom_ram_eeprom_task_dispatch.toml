@@ -36,7 +36,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "graceful-armadillo/ram"
+to = "diag_memory_task_request_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -45,14 +53,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "papaya-vicugna/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shaggy-nyala/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,167 @@
+summary = "Component where ffff248b selects a map path versus constant 0x8000."
+level = "code"
+role = "accessor"
+block = "torque_request/block"
+
+[[ledger]]
+registry = "funcs"
+order = 215
+fields = ["role", "semantics", "confidence"]
+identity = [0, 1, 2, 3, 4, 5]
+
+[[ledger.dependency]]
+role = "selector"
+to = "cvtc_shared_electrical_operating_flags/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000ace84"
+level = "code"
+former = ["jolly-reindeer/fn/1ek7a-000ace84"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000ace84"
+to = "1me3b:000a8cf8"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000ace84"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000ace84"
+value = "2fe6"
+
+[[symbol]]
+layout = "1me3b"
+address = "000a8cf8"
+level = "code"
+former = ["heavenly-elephant/fn/1me3b-000a8cf8"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000a8cf8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000a8cf8"
+value = "2fe6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000a8d54"
+value = "d03c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000a8e6a"
+value = "d490"
+
+[[symbol]]
+layout = "1nd"
+address = "000a28a4"
+level = "code"
+former = ["meteoric-python/fn/1nd-000a28a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000a28a4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000a28a4"
+value = "2fe6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000a28f4"
+value = "cc80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000a298c"
+value = "d423"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007173c"
+former = ["courageous-snake/fn/7mfk-0007173c"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00071806"
+value = {named = ["0007173c", "ffff248b"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00071808"
+value = {named = ["0007173c", "ffff248b"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0007180a"
+value = {named = ["0007173c", "ffff248b"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00071830"
+value = {named = ["0007173c", "ffff248b"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00071840"
+value = {named = ["0007173c", "ffff248b"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00071842"
+value = {named = ["0007173c", "ffff248b"], span = 1}
+key = "body"
+
+[[symbol]]
+layout = "jk78c"
+address = "00090af8"
+level = "code"
+former = ["tan-mandrill/fn/jk78c-00090af8"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00090bd0"
+to = "7mfk:0007180a"
+count = 1
+value = 27
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00090b3c"
+to = "7mfk:00071776"
+count = 1
+value = 13
+
+[[link]]
+type = "selector"
+to = "cvtc_shared_electrical_operating_flags/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

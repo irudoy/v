@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nice-silkworm/ram"
+to = "an1_running_min_shared_control_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -83,7 +83,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "nice-silkworm/ram"
+to = "an1_running_min_shared_control_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

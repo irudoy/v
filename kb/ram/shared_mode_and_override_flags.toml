@@ -9,7 +9,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "agate-bull/fn"
+to = "injection_mode_flag_and_counter_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -27,7 +27,7 @@ at = "7mfk:00047204"
 
 [[link]]
 type = "reader"
-to = "agate-bull/fn"
+to = "injection_mode_flag_and_counter_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "obedient-stoat/ram"
+to = "fuel_inhibit_bit1_shared_status_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -489,7 +489,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "obedient-stoat/ram"
+to = "fuel_inhibit_bit1_shared_status_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

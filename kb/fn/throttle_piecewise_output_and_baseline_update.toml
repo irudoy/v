@@ -20,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "industrious-guillemot/ram"
+to = "area_baseline_and_standstill_flag_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -88,7 +88,7 @@ value = 33
 
 [[link]]
 type = "selector"
-to = "industrious-guillemot/ram"
+to = "area_baseline_and_standstill_flag_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

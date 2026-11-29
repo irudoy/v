@@ -1,0 +1,51 @@
+summary = """
+Output of 0007b2c8, forced by ffff41fb bits 4/5 to limits ffff413a (lower) \
+and ffff4138 (upper)."""
+level = "code"
+
+[[ledger]]
+registry = "vars"
+order = 235
+fields = ["semantics", "confidence"]
+
+[[ledger.dependency]]
+role = "selector"
+to = "power_balance_and_request_override_flags/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_override_bounds_and_normalization/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c6c"
+former = ["icy-orangutan/ram/7mfk-ffff2c6c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000715b6"
+
+[[link]]
+type = "selector"
+to = "power_balance_and_request_override_flags/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "torque_override_bounds_and_normalization/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "level"
+reverse_supports = "identity"

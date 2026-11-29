@@ -118,15 +118,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "auspicious-jacamar/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "brilliant-oryx/ram"
 type = "reader"
 end = "to"
@@ -172,6 +163,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "injection_reference_and_stationary_ready_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "quartz-beetle/tbl"
 type = "depends"
 end = "owner"
@@ -208,14 +208,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "accomplished-cockle/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "clever-peccary/ram"
 type = "writer"
 end = "to"
@@ -240,15 +232,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ruddy-dragonfly/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -273,6 +257,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "transmission_transition_hold_timer/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "transmission_transition_shared_inhibit_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

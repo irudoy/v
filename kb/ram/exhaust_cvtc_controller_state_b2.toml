@@ -19,7 +19,7 @@ identity = [0, 2, 3, 4, 5, 1]
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -53,6 +53,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "exhaust_cvtc_b2_state_update_input_word/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "exhaust_cvtc_control_mode_b2/ram"
 type = "input"
 end = "owner"
@@ -62,14 +70,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "exhaust_cvtc_controller_gain_byte/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "maize-chinchilla/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -133,7 +133,7 @@ key = "reference"
 
 [[link]]
 type = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 offset = 0x81c
 layouts = ["7mfk"]
 relies = "structure"
@@ -142,6 +142,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "battery_voltage_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "exhaust_cvtc_b2_state_update_input_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -163,13 +170,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "exhaust_cvtc_controller_state_gain/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "maize-chinchilla/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

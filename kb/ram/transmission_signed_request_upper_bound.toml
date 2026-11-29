@@ -30,14 +30,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accomplished-cockle/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "blue-shark/ram"
 type = "input"
 end = "owner"
@@ -47,6 +39,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "transmission_signed_request_candidate/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,13 +139,6 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "accomplished-cockle/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "blue-shark/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -154,6 +147,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "transmission_signed_request_candidate/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

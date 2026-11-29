@@ -86,7 +86,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "intake_cvtc_alternate_counter_threshold_curve/tbl"
+to = "intake_cvtc_alt_start_counter_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "nostalgic-doberman/tbl"
+to = "intake_cvtc_alternate_counter_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "jasper-leech/ram"
+to = "cvtc_speed_and_learning_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -173,14 +173,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "polite-rat/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -203,8 +195,16 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "selector"
+to = "timing_decay_and_cvtc_control_flags_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "intake_cvtc_control_flags_byte/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -212,7 +212,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "onyx-jerboa/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -580,7 +580,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "jasper-leech/ram"
+to = "cvtc_speed_and_learning_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -588,13 +588,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "polite-rat/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -609,6 +602,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "timing_decay_and_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

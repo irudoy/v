@@ -68,7 +68,7 @@ budget = 1000
 expect = [
     '^can_telemetry on 1me3b: [1-9][0-9]* required meanings unavailable$',
     '^absent: [1-9][0-9]*$',
-    'knock_branch_state_raw/field\s+masked-inchworm/ram\s+l0\s+1me3b:00071d64',
+    'knock_branch_state_raw/field\s+knock_direct_difference_inhibit_shared_flags/ram\s+l0\s+1me3b:00071d64',
     'knock_timing_state_raw/field\s+knock_timing_state/ram\s+l0\s+1me3b:00071d64',
 ]
 baseline = [

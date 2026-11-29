@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "engine_control_mode_flags_live_byte/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "nickel-magpie/ram"
+to = "engine_control_mode_flags_live_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -134,14 +134,14 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "engine_control_mode_flags_live_byte/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "nickel-magpie/ram"
+to = "engine_control_mode_flags_live_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

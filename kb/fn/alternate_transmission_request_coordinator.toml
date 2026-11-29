@@ -54,7 +54,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "happy-leopard/tbl"
+to = "alternate_transmission_result_byte_surface/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "orthodox-emu/tbl"
+to = "happy-leopard/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "auspicious-jacamar/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "engine_control_mode_flags_current_snapshot_byte/ram"
+to = "injection_reference_and_stationary_ready_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -113,14 +113,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "blue-oyster/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "fuel_cut_stationary_readiness_accumulator/ram"
 type = "writer"
 end = "to"
@@ -130,6 +122,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "fuel_cut_stationary_readiness_countdown/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "stationary_cut_and_evap_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -387,14 +387,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "auspicious-jacamar/ram"
+to = "engine_control_mode_flags_current_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "engine_control_mode_flags_current_snapshot_byte/ram"
+to = "injection_reference_and_stationary_ready_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "charming-skunk/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "onyx-jerboa/ram"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -168,14 +168,14 @@ value = 14
 
 [[link]]
 type = "selector"
-to = "charming-skunk/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

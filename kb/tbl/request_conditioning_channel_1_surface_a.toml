@@ -36,15 +36,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ingenious-jackdaw/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_channel_1_scaled_word/ram"
 type = "index"
 end = "owner"
@@ -56,6 +47,15 @@ role = "indexed_by"
 to = "raw_request_shared_lookup_input_word/ram"
 type = "index"
 end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "request_channel_1_surfaces_shared_x_breakpoints/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -235,7 +235,7 @@ Canonical physical-conversion confidence is retained."""
 
 [[link]]
 type = "depends"
-to = "ingenious-jackdaw/tbl"
+to = "request_channel_1_surfaces_shared_x_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

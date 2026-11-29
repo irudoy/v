@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "intake_cvtc_control_flags_byte/ram"
+to = "cvtc_speed_and_learning_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "jasper-leech/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -141,14 +141,14 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "intake_cvtc_control_flags_byte/ram"
+to = "cvtc_speed_and_learning_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "jasper-leech/ram"
+to = "intake_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

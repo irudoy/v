@@ -47,6 +47,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "an1_running_min_shared_control_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "developer_immobilizer_and_dfco_flags/ram"
 type = "writer"
 end = "to"
@@ -56,14 +64,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "engine_control_mode_flags_live_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nice-silkworm/ram"
 type = "writer"
 end = "to"
 relies = "structure"

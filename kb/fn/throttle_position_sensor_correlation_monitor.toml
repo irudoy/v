@@ -115,7 +115,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "invisible-pony/ram"
+to = "throttle_correlation_opening_index_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -124,7 +124,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "modest-unicorn/ram"
+to = "throttle_correlation_signed_input_word_base/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -133,7 +133,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "omniscient-bettong/ram"
+to = "throttle_correlation_unsigned_input_word_base/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -160,7 +160,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "charming-skunk/ram"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -586,7 +586,7 @@ value = 13
 
 [[link]]
 type = "selector"
-to = "charming-skunk/ram"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mega-warthog/ram"
+to = "diagnostic_rpm_readiness_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

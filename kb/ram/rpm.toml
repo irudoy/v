@@ -310,7 +310,7 @@ at = "jk78c:0006af24"
 
 [[link]]
 type = "base"
-to = "offbeat-mantis/ram"
+to = "scheduler_sensor_snapshot_block_base/ram"
 offset = 0x20
 via = ["transformed_pulse_maximum/fn"]
 layouts = ["7mfk"]

@@ -104,7 +104,7 @@ relies = "structure"
 
 [[link]]
 type = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 offset = 0x6e0
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 layouts = ["7mfk"]

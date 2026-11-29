@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "jolly-mule/ram"
+to = "park_neutral_and_misfire_selector_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -89,7 +89,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "jolly-mule/ram"
+to = "park_neutral_and_misfire_selector_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

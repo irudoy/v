@@ -46,7 +46,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "requested_torque_validation_ratio_lookup/fn"
+to = "raw_request_signed_term_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "solid-leech/fn"
+to = "requested_torque_validation_ratio_lookup/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -290,6 +290,13 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "raw_request_signed_term_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "requested_torque_validation_ratio_lookup/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -297,13 +304,6 @@ supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "solid-leech/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

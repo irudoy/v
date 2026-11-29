@@ -209,7 +209,7 @@ at = "7mfk:000c3b30"
 
 [[link]]
 type = "selector"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 slot = "bit7"
 note = "The dispatcher returns without dispatching while bit 7 is clear."
 

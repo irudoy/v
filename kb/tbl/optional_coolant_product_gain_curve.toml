@@ -1,0 +1,273 @@
+summary = """
+A disabled calibration branch performs a 1D-8 lookup of a uint8 map by \
+ffff106f, multiplies the result by a calculated Q13 coefficient, divides by \
+8192, limits it to 255, and writes an intermediate byte to ffff1530. \
+ROM[00008d92]=0x7a with bit 3 set bypasses the entire operation range."""
+note = [
+    """
+ROM[00008d92]=0x7a; bit 3=1; after mask 0x08, gate value is 0x08. 00051710 \
+loads a pointer to 00008d92 from pool 00051970 into r12. 00051712 executes \
+mov.b @r12,r0 and obtains current ROM byte 0x7a. 00051714 leaves r0 & 0x08 = \
+0x08. 00051716 tst r0,r0 sets T=0 because the result is nonzero. 00051718 \
+bf/s 000517a8 branches specifically when T=0, so the branch is taken; delay \
+slot 0005171a executes and stores 0x08 in r14. Control reaches 000517a8, \
+skipping the full range 0005171c..000517a6 inclusive. The skipped range \
+includes loading base 000121f6 at 0005172c and the lookup call at 0005172e. \
+Hypothesis B is confirmed; hypothesis A is refuted for the current ROM. \
+Index: 1D-8 implicit, uint8: byte ffff106f would be passed as the index in \
+r5, r4 would contain base 000121f6, wrapper 00026370 would route lookup to \
+kernel 00026a80, and finisher 00026740 would perform unsigned linear \
+interpolation of adjacent uint8 elements. This model exists only in the \
+skipped range. Output trace: Counterfactual trace of 000121f6 inside the \
+disabled block: 0005172a loads the index from ffff106f, 0005172c sets \
+r4=000121f6, 0005172e calls 00026370 with an unsigned byte in r5, 00051732 \
+would store result r0 in a stack byte, 0005175e would load it again, \
+00051760 would extend it into r6, 00051762 would multiply it by the \
+calculated coefficient, and the call to 00022544 from 00051776 would perform \
+an arithmetic right shift by 13. After limiting, the result would be written \
+as a byte to ffff1530 at 00051792. The shown consumer 0004e614 conditionally \
+reads ffff1530 and uses (value - 0x19) in a coefficient calculation, but \
+with current bit 3=1 both the producer and this consumer path are skipped. \
+No 000121f6 result is actually consumed in the current ROM. Result \
+disposition: dead_control_flow; Result target: ffff1530 only in the disabled \
+branch; no actual 000121f6 output exists in the current ROM.""",
+]
+level = "code"
+role = "dead"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 119
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "coolant_index_scheduler_snapshot/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013a96"
+level = "code"
+former = ["cerise-eel/tbl/1me3b-00013a96"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0007dbce"
+to = "jk78c:00013858"
+note = """
+Target reader 0007dba0 corresponds to JK78C reader 0006d68c. MOV.L 0007dbce \
+loads this table for call 2 of 6 at 0007dbd0 (idle_ignition_lookup), the \
+call position where MOV.L jk78c:0006d6b8 loads 00013858 for call 2 of 10 at \
+0006d6ba (idle_ignition_lookup)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00013c8a"
+level = "code"
+former = ["ludicrous-earthworm/tbl/1nd-00013c8a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:000791c2"
+to = "jk78c:00013858"
+note = """
+Target reader 00079194 corresponds to JK78C reader 0006d68c. MOV.L 000791c2 \
+loads this table for call 2 of 6 at 000791c4 (idle_ignition_lookup), the \
+call position where MOV.L jk78c:0006d6b8 loads 00013858 for call 2 of 10 at \
+0006d6ba (idle_ignition_lookup)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "000121f6"
+former = ["porcelain-crane/tbl/7mfk-000121f6"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "0x7a"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051710"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051712"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051714"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051716"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051718"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005171a"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005172a"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005172c"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005172e"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051732"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005175e"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051762"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051776"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00051792"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000517a8"
+value = {named = ["000121f6", "00051700", "ffff106f"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "injection_mode_selected_multiplier_update/fn/7mfk"
+relies = "level"
+
+[[symbol]]
+layout = "jk00c"
+address = "000144eb"
+former = ["jade-giraffe/tbl/jk00c-000144eb"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:00053186"
+to = "7mfk:0005172e"
+count = 1
+value = 1
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "000144fb"
+former = ["zircon-stingray/tbl/jk00d-000144fb"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:00053182"
+to = "7mfk:0005172e"
+count = 1
+value = 1
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "00013858"
+level = "code"
+former = ["fluorescent-toucanet/tbl/jk78c-00013858"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006d6b8"
+note = """
+Reader 0006d68c establishes second curve of bit3-clear coefficient branch. \
+The paired canonical reader 00051700 supplies the comparison with \
+7mfk:000121f6. Literal operands, lookup geometry and the local result use \
+are reviewed independently; physical quantity and units retain their \
+existing qualification."""
+
+[[link]]
+type = "index"
+to = "coolant_index_scheduler_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "injection_mode_selected_multiplier_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,66 @@
+summary = """
+Writes a RAM structure and reads no tables. One of four non-table entries in \
+the region, with 3 slots."""
+level = "code"
+role = "service"
+block = "library/block"
+
+[[ledger]]
+registry = "funcs"
+order = 116
+fields = ["role", "semantics", "confidence"]
+identity = [0]
+
+[[symbol]]
+layout = "7mfk"
+address = "00026da8"
+former = ["abiding-gaur/fn/7mfk-00026da8"]
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+key = "region-entries"
+
+[[symbol]]
+layout = "jk00c"
+address = "000279ac"
+level = "code"
+former = ["solemn-porpoise/fn/jk00c-000279ac"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000279ac"
+to = "7mfk:00026da8"
+count = 1
+value = "exact"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000279ac"
+to = "7mfk:00026da8"
+count = 1
+value = 122
+
+[[symbol]]
+layout = "jk00d"
+address = "000279ac"
+level = "code"
+former = ["silent-angelfish/fn/jk00d-000279ac"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000279ac"
+to = "7mfk:00026da8"
+count = 1
+value = "exact"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000279ac"
+to = "7mfk:00026da8"
+count = 1
+value = 122

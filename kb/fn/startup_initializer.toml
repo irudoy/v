@@ -37,20 +37,20 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "military-monkey/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "sceptical-groundhog/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "startup_initializer_tail_dispatch/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "fuel_compensation_main/tbl"
+to = "calculated_branch_bypass_select_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "judicious-avocet/tbl"
+to = "fuel_compensation_main/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -417,16 +417,16 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "military-monkey/fn"
+to = "sceptical-groundhog/fn"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 role = "consumer"
 
 [[link]]
 type = "depends"
-to = "sceptical-groundhog/fn"
+to = "startup_initializer_tail_dispatch/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 role = "consumer"

@@ -1,0 +1,619 @@
+summary = """
+Multipurpose state byte whose bit 6 is computed START SIGNAL and whose bit 7 \
+is the debounced PLDR bit 4 input. FUN 00038d44 writes bit 6 and mirrors it \
+to ffff24ae.bit7 and ffff1164.bit1. Together with battery-voltage raw \
+ffff1188, bit 6 drives selected-temperature gate 0003967a; it also inhibits \
+AN1-derived running-min update FUN 0003d45c when set. FUN 00038618 clears \
+bit 7 in state 1 of debouncer ffff39c4 and sets it otherwise."""
+note = [
+    """
+The exact DID 0x1302 bit-1 chain and homologous diagnostic definition bind \
+bit 6 to computed START SIGNAL. The VQ35HR factory manual independently \
+states that this signal is computed from engine speed and battery voltage \
+and is OFF after engine start.""",
+]
+level = "code"
+unit = "bitfield"
+
+[[bit]]
+bit = 7
+name = "pl4_debounced_high"
+summary = """
+Debounced PLDR bit 4 (fffff75e bit 4). FUN 00038618 clears the bit in state \
+1 of debouncer ffff39c4, reached after the pin reads 0 through the countdown \
+of 5 at ffff25d5, and sets it otherwise, including a pending low reading. \
+Dispatcher 000c3b14 and the receive-age task 000c3994 run only while it is \
+set, and FUN 000c34a8 clears every CAN receive age while it is clear. The \
+physical input on PL4 is not identified."""
+level = "code"
+
+[[bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "7mfk:00038958"
+
+[[bit.evidence]]
+kind = "l0"
+supports = "role"
+at = "7mfk:000c3b24"
+
+[[diagnostic]]
+id = "start-signal-did-1302-bit1"
+kind = "runtime_value"
+label = "DiagnosticParameter"
+key = "diagnostic-parameter:semantic:cid-1302h-bit1-start-signal"
+claim = {label = "ParameterDefinition", id = "ecudocs-p32m-997c5a9:data:cid-1302h-bit1-start-signal-d3281df1"}
+applicability = "nissan_family_candidate"
+scope = "exact-code"
+priority = 100
+level = "code"
+note = """
+FUN 00038d44 writes computed state ffff4185.bit6 and mirrors it to \
+ffff24ae.bit7. FUN 0002e0d4 packs that bit into ffff3342.bit1, and the exact \
+JK08A service-0x22 table publishes ffff3342 as DID 0x1302 with support mask \
+0x3f. A structured Nissan profile names bit 1 START SIGNAL. The VQ35HR \
+factory manual independently defines START SIGNAL as ECM-computed from \
+engine speed and battery voltage and OFF after engine start."""
+
+[[diagnostic.evidence]]
+kind = "trace"
+to = "diagnostic_status_dids_1302_1306_pack/fn/7mfk"
+relies = "structure"
+note = "consumer"
+
+[[diagnostic.evidence]]
+kind = "trace"
+to = "nissan_sid22_read_data_by_identifier/fn/7mfk"
+relies = "level"
+note = "consumer"
+
+[[diagnostic.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00011e41"
+value = "0x3f"
+
+[[diagnostic.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000229f0"
+value = "ffff3342"
+
+[[diagnostic.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000229f4"
+value = "00011e41"
+
+[[diagnostic.evidence]]
+kind = "l0-context"
+at = "7mfk:000229f0"
+value = {named = ["00011e41", "000229f4", "0002e0d4", "0003235c", "00038d44", "d3281df1", "ffff24ae", "ffff3342", "ffff4185"], span = 1}
+key = "pointer"
+
+[[diagnostic.evidence]]
+kind = "l0-context"
+at = "7mfk:0002e146"
+value = {named = ["00011e41", "000229f4", "0002e0d4", "0003235c", "00038d44", "d3281df1", "ffff24ae", "ffff3342", "ffff4185"], span = 1}
+key = "reference"
+
+[[diagnostic.evidence]]
+kind = "l0-context"
+at = "7mfk:0002e14e"
+value = {named = ["00011e41", "000229f4", "0002e0d4", "0003235c", "00038d44", "d3281df1", "ffff24ae", "ffff3342", "ffff4185"], span = 1}
+key = "body"
+
+[[diagnostic.evidence]]
+kind = "l0-context"
+at = "7mfk:0002e162"
+value = {named = ["00011e41", "000229f4", "0002e0d4", "0003235c", "00038d44", "d3281df1", "ffff24ae", "ffff3342", "ffff4185"], span = 1}
+key = "reference"
+
+[[diagnostic.evidence]]
+kind = "l0-context"
+at = "7mfk:00039126"
+value = {named = ["00011e41", "000229f4", "0002e0d4", "0003235c", "00038d44", "d3281df1", "ffff24ae", "ffff3342", "ffff4185"], span = 1}
+key = "reference"
+
+[[diagnostic.evidence]]
+kind = "l0-context"
+at = "7mfk:00039134"
+value = {named = ["00011e41", "000229f4", "0002e0d4", "0003235c", "00038d44", "d3281df1", "ffff24ae", "ffff3342", "ffff4185"], span = 1}
+key = "reference"
+
+[[diagnostic.evidence]]
+kind = "trace"
+to = "computed_start_signal_state_update/fn/7mfk"
+relies = "structure"
+note = "writes"
+
+[[diagnostic.evidence]]
+kind = "trace"
+to = "start_signal_mirror_shared_flags/ram/7mfk"
+relies = "structure"
+note = "writes"
+
+[[diagnostic.evidence]]
+kind = "trace"
+to = "did_1302_first_status_byte/ram/7mfk"
+relies = "structure"
+note = "writes"
+
+[[ledger]]
+registry = "diagnostic-bindings"
+order = 7
+binding = "start-signal-did-1302-bit1"
+
+[[ledger]]
+registry = "vars"
+order = 295
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "an1_readiness_running_minimum_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "local_correction_state_seed/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "local_correction_state_updater/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "start_low_voltage_temperature_selector/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "battery_voltage/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "port_l_data_register/reg"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "computed_start_signal_state_update/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "discrete_switch_input_state_builder/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "pn_off_and_start_signal_input_flags/ram"
+type = "depends"
+end = "owner"
+link_role = "writes"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "start_signal_mirror_shared_flags/ram"
+type = "depends"
+end = "owner"
+link_role = "writes"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb7f4"
+level = "code"
+former = ["refreshing-carp/ram/1nd-fffeb7f4"]
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on 1nd"""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00114afe"
+value = "6060"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00114b00"
+value = "c840"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0003fe5a"
+value = "c9ef"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0003fe5c"
+value = "cb10"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0003fe5e"
+value = "2b00"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0003f8c8"
+value = "cb40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0003f8ce"
+value = "80c6"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on 1nd"""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4185"
+former = ["small-sheep/ram/7mfk-ffff4185"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038944"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003894c"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038958"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00039126"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00039128"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00039134"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00039146"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00039682"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003968c"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003d460"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003d462"
+value = {named = ["0002c59c", "00038618", "00038d44", "0003967a", "0003c4a0", "0003d45c", "ffff1164", "ffff1188", "ffff24ae", "ffff4185", "fffff75e"], span = 1}
+key = "body"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff4320"
+level = "code"
+former = ["imposing-leech/ram/jk00c-ffff4320"]
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on jk00c"""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000c982e"
+value = "6060"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000c9830"
+value = "c880"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00039c50"
+value = "c9bf"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00039c52"
+value = "cb40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00039c56"
+value = "2200"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00039468"
+value = "cb80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00039474"
+value = "8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on jk00c"""
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff4334"
+level = "code"
+former = ["fresh-spider/ram/jk00d-ffff4334"]
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on jk00d"""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000c9f6a"
+value = "6060"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000c9f6c"
+value = "c880"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00039c50"
+value = "c9bf"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00039c52"
+value = "cb40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00039c56"
+value = "2200"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00039468"
+value = "cb80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00039474"
+value = "8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on jk00d"""
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff44e0"
+level = "code"
+former = ["feathered-zebu/ram/jk78c-ffff44e0"]
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on jk78c"""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000eb59c"
+value = "6060"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000eb59e"
+value = "c880"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003c74e"
+value = "c9bf"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003c750"
+value = "cb40"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003c754"
+value = "2200"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003c09a"
+value = "cb80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003c0a6"
+value = "8028"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = """
+Ignition/port state byte gating CAN stationary frame reception and EEPROM \
+write admission on jk78c"""
+
+[[link]]
+type = "depends"
+to = "pn_off_and_start_signal_input_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "writes"
+
+[[link]]
+type = "depends"
+to = "start_signal_mirror_shared_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "writes"
+
+[[link]]
+type = "input"
+to = "battery_voltage/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "port_l_data_register/reg"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "an1_readiness_running_minimum_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "coherent_snapshot/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "coolant_snapshot_start_low_voltage_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "local_correction_state_seed/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "local_correction_state_updater/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "start_low_voltage_temperature_selector/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "computed_start_signal_state_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "discrete_switch_input_state_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

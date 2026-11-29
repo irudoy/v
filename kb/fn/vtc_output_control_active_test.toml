@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "onyx-jerboa/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jovial-buzzard/ram"
+to = "intake_cvtc_iolid_19_test_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -134,7 +134,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "origami-iguana/ram"
+to = "power_balance_and_request_override_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "power_balance_and_request_override_flags/ram"
+to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -273,7 +273,7 @@ key = "reference"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

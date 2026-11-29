@@ -481,6 +481,67 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "cvtc_shared_electrical_operating_flags/ram"
+slot = "bit0"
+via = ["ltft_raw_word_publisher/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+After D=0, F=0 and the G/H conjunction clear, ffff248b.bit0 set together \
+with ffff249c.bit6 set selects neutral 25600. Otherwise the next \
+short-circuit condition or the numerical result applies. No hardware mode or \
+unrelated-bit role is inferred."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded LTFT publication"
+
+[[link]]
+type = "selector"
+to = "cvtc_shared_electrical_operating_flags/ram"
+slot = "bit1"
+via = ["ltft_raw_word_publisher/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+After D=0 and F=0, ffff248b.bit1 set together with ffff41fa.bit0 set selects \
+neutral 25600. Otherwise the next short-circuit condition or the numerical \
+result applies. No hardware mode or unrelated-bit role is inferred."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded LTFT publication"
+
+[[link]]
+type = "selector"
 to = "dtc_maf_aggregate_record/ram"
 slot = "byte1.bit7"
 via = [
@@ -516,17 +577,16 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "selector"
-to = "jovial-buzzard/ram"
-slot = "bit6"
+to = "fuel_sum_and_ltft_limit_bypass_flags/ram"
+slot = "bit1"
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-After D=0, F=0 and the G/H conjunction clear, ffff249c.bit6 set together \
-with ffff248b.bit0 set selects neutral 25600. Otherwise the next \
-short-circuit condition or the numerical result applies. No hardware mode or \
-unrelated-bit role is inferred."""
+b=1: mask bit1 clear permits unsigned U>signed V to enable numerical \
+limiting; set bypasses limiting and both comparison reads. The raw sum \
+remains uint32(L+A-25600); neutral predicates remain independent."""
 
 [[link.evidence]]
 kind = "test"
@@ -547,16 +607,16 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "selector"
-to = "logical-swan/ram"
-slot = "bit1"
+to = "intake_cvtc_iolid_19_test_flags/ram"
+slot = "bit0"
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-b=1: mask bit1 clear permits unsigned U>signed V to enable numerical \
-limiting; set bypasses limiting and both comparison reads. The raw sum \
-remains uint32(L+A-25600); neutral predicates remain independent."""
+After D=0 and F=0, ffff41fa.bit0 set together with ffff248b.bit1 set selects \
+neutral 25600. Otherwise the next short-circuit condition or the numerical \
+result applies. No hardware mode or unrelated-bit role is inferred."""
 
 [[link.evidence]]
 kind = "test"
@@ -607,77 +667,17 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
-slot = "bit0"
+to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
+slot = "bit6"
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-After D=0, F=0 and the G/H conjunction clear, ffff248b.bit0 set together \
-with ffff249c.bit6 set selects neutral 25600. Otherwise the next \
+After D=0, F=0 and the G/H conjunction clear, ffff249c.bit6 set together \
+with ffff248b.bit0 set selects neutral 25600. Otherwise the next \
 short-circuit condition or the numerical result applies. No hardware mode or \
 unrelated-bit role is inferred."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
-key = "test_ltft_publication_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
-key = "test_ltft_publication_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel.md"
-key = "Bounded LTFT publication"
-
-[[link]]
-type = "selector"
-to = "onyx-jerboa/ram"
-slot = "bit1"
-via = ["ltft_raw_word_publisher/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-After D=0 and F=0, ffff248b.bit1 set together with ffff41fa.bit0 set selects \
-neutral 25600. Otherwise the next short-circuit condition or the numerical \
-result applies. No hardware mode or unrelated-bit role is inferred."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
-key = "test_ltft_publication_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
-key = "test_ltft_publication_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel.md"
-key = "Bounded LTFT publication"
-
-[[link]]
-type = "selector"
-to = "origami-iguana/ram"
-slot = "bit0"
-via = ["ltft_raw_word_publisher/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-After D=0 and F=0, ffff41fa.bit0 set together with ffff248b.bit1 set selects \
-neutral 25600. Otherwise the next short-circuit condition or the numerical \
-result applies. No hardware mode or unrelated-bit role is inferred."""
 
 [[link.evidence]]
 kind = "test"

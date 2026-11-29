@@ -1,0 +1,285 @@
+summary = """
+Implicitly indexed eight-point threshold for RAM value ffff10c0. At \
+00044448, the interpolated lookup is multiplied by 10: if ffff10c0 <= \
+10*lookup, bit 3 is set and bit 4 is cleared in RAM ffff24d1; if ffff10c0 > \
+10*lookup, both bits are set, when the branch's outer conditions are \
+satisfied."""
+note = [
+    """
+The physical quantity and subsystem are unknown. The scale describes only \
+conversion of the map byte into the RAM ffff10c0 comparison domain. Numeric \
+round trip: 1*10=10, 10/10=1; 50*10=500, 500/10=50. The map comparison acts \
+only on the branch enabled by outer conditions involving ffff1071 and \
+ffff183c. Index: implicit 1D-8 by v=RAM8[ffff1070]: for v < 224, \
+i=floor(v/32), a Q0.16 fraction is defined by the low 5 bits of v, and \
+cell[i] and cell[i+1] are interpolated; for v >= 224, cell[7] is returned. \
+Output trace: 00012c66 -> site 000420e6 -> call site 000420ec -> wrapper \
+00026370 -> for v < 224: kernel 00026a80, cell reads 00026aac/00026aae, and \
+finisher 00026740; for v >= 224: cell 7 returned from 00026370 -> site \
+000420f0 -> write site 000420f6 -> RAM ffff1958 -> consumer 00044448 -> \
+comparison of RAM ffff10c0 with 10*RAM8[ffff1958] -> bits 3/4 of RAM \
+ffff24d1. Result disposition: consumer; Result target: site 000420f6 -> RAM \
+ffff1958 -> function 00044448 -> bits 3/4 of RAM ffff24d1.""",
+]
+level = "code"
+role = "threshold"
+access = "explicit"
+unit = "RAM_ffff10c0_raw"
+scale = "x*10"
+to_raw = "x/10"
+scale_level = "code"
+
+[[ledger]]
+registry = "findings"
+order = 413
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+scale = [13, 14, 15, 16, 17]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "khaki-dodo/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_latched_coolant_index_snapshot/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fresh-crow/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "hopeful-ostrich/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "khaki-dodo/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "scale"
+
+[[ledger.dependency]]
+role = "threshold"
+to = "uppish-slug/ram"
+type = "threshold"
+end = "owner"
+relies = "structure"
+supports = "scale"
+
+[[ledger.dependency]]
+role = "writes"
+to = "hopeful-ostrich/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "scale"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013b96"
+former = ["adventurous-pronghorn/tbl/1me3b-00013b96"]
+note = """
+Reader 00068e74 passes 00013b96 and the 16-point byte axis 00013458 to \
+0002ad6c at 00068eb2, using RAM8[fffe8072]. It caches the result at \
+fffe8598, multiplies it by 10 at 00068ec4..00068ed2, and compares \
+RAM32[fffe80b0] against the product at 00068f26. JK78C uses the same \
+threshold arithmetic with 000140bc at 0005b44c and compares at 0005b506. The \
+second target curve 000139fe supplies fffe84e6 and the alternate path."""
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:00068eb2"
+
+[[symbol]]
+layout = "1nd"
+address = "00014562"
+former = ["cuddly-pogona/tbl/1nd-00014562"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:000648dc"
+to = "jk78c:000140bc"
+note = """
+Target reader 000648a4 corresponds to JK78C reader 0005b418 \
+(quirky-silkworm): both run the same sequence of idle air lookups; the \
+tables keep their relative offsets. MOV.L 000648dc loads this table for call \
+1 of 20 at 000648e0 (idle_ignition_lookup), as MOV.L jk78c:0005b43e loads \
+000140bc for call 1 of 20 at 0005b44c (idle_ignition_lookup). Its 8 stock \
+bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012c66"
+former = ["colorful-dormouse/tbl/7mfk-00012c66"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "224"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a80"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026aac"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026aae"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00026ab6"
+value = {named = ["00012c66", "00026370", "00026740", "000420b8", "00044448", "ffff1070", "ffff10c0", "ffff1958", "ffff24d1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000420e4"
+value = {named = ["00012c66", "00026370", "00026740", "000420b8", "00044448", "ffff1070", "ffff10c0", "ffff1958", "ffff24d1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000420e6"
+value = {named = ["00012c66", "00026370", "00026740", "000420b8", "00044448", "ffff1070", "ffff10c0", "ffff1958", "ffff24d1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000420ec"
+value = {named = ["00012c66", "00026370", "00026740", "000420b8", "00044448", "ffff1070", "ffff10c0", "ffff1958", "ffff24d1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000420f0"
+value = {named = ["00012c66", "00026370", "00026740", "000420b8", "00044448", "ffff1070", "ffff10c0", "ffff1958", "ffff24d1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000420f6"
+value = {named = ["00012c66", "00026370", "00026740", "000420b8", "00044448", "ffff1070", "ffff10c0", "ffff1958", "ffff24d1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "idle_ignition_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "contract"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "idle_target_floor_and_work_support_adjustment/fn/7mfk"
+relies = "level"
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "scale"
+value = "10"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1*10=10"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "10/10=1"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "50*10=500"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "500/10=50"
+
+[[symbol]]
+layout = "jk78c"
+address = "000140bc"
+former = ["abstract-unicorn/tbl/jk78c-000140bc"]
+note = """
+Read by FUN_0005B418 (JK08A FUN_000420B8) through the literal-pool word \
+loaded at 0x5B43E, the counterpart of the JK08A load at 0x420E6; both calls \
+sit at offset 0x34 of their functions. The implicit eight-point lookup \
+00028198 (JK08A 00026370) takes uint8[ffff1068] where JK08A takes \
+uint8[ffff1070]. The result is stored at ffff194a (JK08A ffff1958) and \
+multiplied by ten in the comparison with uint32[ffff10ac] (JK08A ffff10c0). \
+Stock values differ from JK08A 0x12C66."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005b43e"
+
+[[link]]
+type = "index"
+to = "start_latched_coolant_index_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "khaki-dodo/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = ["identity", "scale"]
+
+[[link]]
+type = "threshold"
+to = "uppish-slug/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "scale"

@@ -423,7 +423,7 @@ RPM.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"dual_bank_m
 
 [[step]]
 from = "dtc_attribute_bit10_event_latch/ram"
-to = "merciful-bobcat/ram"
+to = "dtc_attribute_bit10_shared_fault_summary_flags/ram"
 effect = "copies"
 sign = "none"
 via = ["dtc_attribute_bit10_stored_fault_projection/fn"]
@@ -441,8 +441,8 @@ sets ffff41d1 bits 7, 2, and 0 while ffff48e0 is nonzero and clears them \
 otherwise.\",\"sign\":\"none\",\"to\":\"merciful-bobcat/ram\",\"via\":[\"famous-platypus/fn\"]}"""
 
 [[step]]
-from = "merciful-bobcat/ram"
-to = "onyx-jerboa/ram"
+from = "dtc_attribute_bit10_shared_fault_summary_flags/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 effect = "gates"
 sign = "none"
 via = ["exhaust_vtc_enable_hysteresis_update/fn"]

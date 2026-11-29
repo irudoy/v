@@ -49,7 +49,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "warping-pigeon/fn/7mfk"
+to = "eeprom_request_dispatch/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

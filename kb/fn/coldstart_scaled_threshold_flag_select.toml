@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "rough-shellfish/tbl"
+to = "coldstart_shift6_upper_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

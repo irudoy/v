@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "amigurumi-pug/tbl"
+to = "p0500_engine_load_rpm_window_upper_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

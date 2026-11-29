@@ -134,7 +134,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accomplished-cockle/ram"
+to = "an1_adjusted_transfer_code_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -143,7 +143,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "an1_adjusted_transfer_code_byte/ram"
+to = "an1_running_min_shared_control_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -180,6 +180,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "bfs/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "brake_pn_and_mode_input_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -314,24 +323,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nice-silkworm/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "nickel-magpie/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "normalized_bfs_live/ram"
 type = "reader"
 end = "to"
@@ -386,15 +377,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "small-sheep/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "start_latched_coolant_index_byte/ram"
 type = "reader"
 end = "to"
@@ -413,7 +395,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "start_signal_and_debounced_pldr_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "vehicle_speed_current_coarse_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

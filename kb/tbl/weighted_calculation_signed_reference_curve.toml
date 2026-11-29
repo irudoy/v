@@ -33,7 +33,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -175,7 +175,7 @@ retain their existing qualification."""
 
 [[link]]
 type = "depends"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

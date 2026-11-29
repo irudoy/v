@@ -11,7 +11,7 @@ windows are separate from the relocated 64 KiB image. The proof compares
 each window to the instruction equation and does not treat the relocated
 image as the destination of those stores.
 
-`00014F42` is `rare-groundhog` and `00014F52` is `ochre-tuna`. Both use the
+`00014F42` is `interpolation_word_divisor_curve` and `00014F52` is `interpolated_operating_gate_second_divisor_curve`. Both use the
 axis at `00013C58` and the unsigned word at `FFFF11F4`. `00015002` is
 `steady-beetle`. It uses the axis at `00013BD8` and the byte at `FFFF1076`.
 Each curve has eight semantic words. The wrapper `000264CC` also reads the

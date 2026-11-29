@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "graceful-armadillo/ram"
+to = "diag_memory_task_request_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

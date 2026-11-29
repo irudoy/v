@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -134,7 +134,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "busy-bird/ram"
+to = "fuel_temperature_did_source/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuel_temperature_did_source/ram"
+to = "fuel_temperature_hold_and_bfs_gate_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -388,7 +388,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

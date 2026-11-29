@@ -63,14 +63,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cerise-skink/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "commanded_mixture_secondary_q14/ram"
 type = "writer"
 end = "to"
@@ -80,6 +72,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "fuel_rpm_indexed_load_threshold_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "mixture_and_knock_shared_gate_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

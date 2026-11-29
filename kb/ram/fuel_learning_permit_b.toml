@@ -211,6 +211,17 @@ at = "1me3b:000856fc"
 
 [[link]]
 type = "selector"
+to = "fuel_lookup_dfco_and_ltft_flags_byte/ram"
+slot = "bit1"
+note = "Both bits require the learning tick ffff249d.bit1."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
 to = "ltft_composite_gate/ram"
 slot = "bit0"
 note = "Bit 0 requires the bank 1 composite gate."
@@ -247,17 +258,6 @@ type = "selector"
 to = "ltft_learning_eligibility/ram"
 slot = "bit1"
 note = "Bit 1 requires bank 2 eligibility."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "polite-kudu/ram"
-slot = "bit1"
-note = "Both bits require the learning tick ffff249d.bit1."
 
 [[link.evidence]]
 kind = "spec"

@@ -153,7 +153,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "nano-kangaroo/ram"
+to = "knock_monitor_surface_selector_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -227,7 +227,7 @@ value = 27
 
 [[link]]
 type = "selector"
-to = "nano-kangaroo/ram"
+to = "knock_monitor_surface_selector_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

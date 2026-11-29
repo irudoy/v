@@ -10,7 +10,7 @@ at = "7mfk:0004220c"
 
 [[link]]
 type = "lookup"
-to = "precious-weasel/tbl"
+to = "idle_saturating_decrement_step_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -80,15 +80,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aquamarine-leopard/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "crazy-degu/ram"
 type = "reader"
 end = "to"
@@ -108,6 +99,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "ignition_knock_state_integer/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_retard_companion_input_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -143,14 +143,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cheerful-chimpanzee/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "engine_control_mode_flags_live_byte/ram"
 type = "selector"
 end = "owner"
@@ -159,7 +151,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "military-flamingo/ram"
+to = "event_timing_recalc_shared_gate_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -167,7 +159,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "muscular-malamute/ram"
+to = "idle_two_curve_correction_shared_gate_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -175,7 +167,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "solid-honeybee/ram"
+to = "ignition_retard_bit2_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -183,7 +175,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "utopian-grebe/ram"
+to = "ignition_retard_bit5_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "knock_current_metric_comparison_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -231,7 +231,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "venomous-oyster/ram"
+to = "ignition_event_slew_accumulator_longword/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -541,13 +541,6 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "cheerful-chimpanzee/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "engine_control_mode_flags_live_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -555,28 +548,35 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "military-flamingo/ram"
+to = "event_timing_recalc_shared_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "muscular-malamute/ram"
+to = "idle_two_curve_correction_shared_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "solid-honeybee/ram"
+to = "ignition_retard_bit2_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "utopian-grebe/ram"
+to = "ignition_retard_bit5_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "knock_current_metric_comparison_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

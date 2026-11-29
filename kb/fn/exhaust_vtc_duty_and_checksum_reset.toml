@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nice-bison/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shaggy-nyala/ram"
+to = "nice-bison/ram"
 type = "writer"
 end = "to"
 relies = "structure"

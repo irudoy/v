@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "placid-jackrabbit/ram"
+to = "shared_curve_index_and_fuel_gain_input_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

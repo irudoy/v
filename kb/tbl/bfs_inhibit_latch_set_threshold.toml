@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cerise-turtle/ram"
+to = "bfs_inhibit_off_to_on_gate_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "resolute-bullfinch/ram"
+to = "fuel_inhibit_and_request_endpoint_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -275,14 +275,14 @@ reverse_supports = "identity"
 
 [[link]]
 type = "selector"
-to = "cerise-turtle/ram"
+to = "bfs_inhibit_off_to_on_gate_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "resolute-bullfinch/ram"
+to = "fuel_inhibit_and_request_endpoint_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

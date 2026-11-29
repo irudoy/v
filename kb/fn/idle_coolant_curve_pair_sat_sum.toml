@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "maize-cuttlefish/tbl"
+to = "idle_coolant_sum_first_addend_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "quaint-lion/tbl"
+to = "idle_coolant_sum_second_addend_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

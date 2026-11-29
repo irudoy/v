@@ -132,7 +132,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "onyx-jerboa/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -371,7 +371,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

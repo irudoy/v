@@ -333,7 +333,7 @@ test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_m
 
 [[link]]
 type = "selector"
-to = "satisfied-bulldog/ram"
+to = "misfire_and_signal_control_flags_byte/ram"
 slot = "bit5"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
@@ -355,7 +355,7 @@ test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_m
 
 [[link]]
 type = "selector"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 slot = "bit6"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]

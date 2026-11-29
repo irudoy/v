@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "independent-chachalaca/ram"
+to = "transient_and_exhaust_override_state_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

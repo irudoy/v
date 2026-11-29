@@ -427,7 +427,7 @@ ffff418f.\",\"sign\":\"none\",\"to\":\"prehistoric-horse/ram\",\"via\":[\"hcan1_
 
 [[step]]
 from = "tcm_status_and_control_flags_snapshot/ram"
-to = "accomplished-cockle/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 effect = "gates"
 sign = "none"
 via = ["automatic_transmission_request_coordinator/fn"]
@@ -486,7 +486,7 @@ ffff4138 and ffff2770; otherwise min(ffff34a4, \
 ffff2770).\",\"sign\":\"positive\",\"to\":\"manipulative-coati/ram\",\"via\":[\"automatic_transmission_request_coordinator/fn\"]}"""
 
 [[step]]
-from = "accomplished-cockle/ram"
+from = "work_support_and_tcm_hold_shared_flags/ram"
 to = "transmission_signed_request_upper_bound/ram"
 effect = "gates"
 sign = "none"

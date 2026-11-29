@@ -1,0 +1,77 @@
+[[symbol]]
+layout = "7mfk"
+address = "0005b534"
+former = ["true-quokka/fn/7mfk-0005b534"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005b534"
+
+[[symbol]]
+layout = "jk00c"
+address = "0005d560"
+level = "code"
+former = ["loose-carp/fn/jk00c-0005d560"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0005d560"
+to = "jk78c:00077ab0"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0005d698"
+to = "jk78c:00077be8"
+count = 1
+value = 75
+
+[[symbol]]
+layout = "jk00d"
+address = "0005d55c"
+level = "code"
+former = ["versatile-flounder/fn/jk00d-0005d55c"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0005d55c"
+to = "jk78c:00077ab0"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0005d694"
+to = "jk78c:00077be8"
+count = 1
+value = 75
+
+[[symbol]]
+layout = "jk78c"
+address = "00077ab0"
+level = "code"
+former = ["organic-alpaca/fn/jk78c-00077ab0"]
+note = """
+The parent dispatcher 00077688 and the adjacent helpers 000776ca, 000779ce \
+and 00077d14 match the 7mfk 0005b10c family by instruction structure. This \
+updater preserves the paired flag branches, bounded word update and reset \
+toward 0x6400 of 0005b534, while four explicit word curves replace its four \
+scalar rate bytes."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:00077ab0"
+to = "7mfk:0005b534"
+note = """
+The parent dispatcher 00077688 and the adjacent helpers 000776ca, 000779ce \
+and 00077d14 match the 7mfk 0005b10c family by instruction structure. This \
+updater preserves the paired flag branches, bounded word update and reset \
+toward 0x6400 of 0005b534, while four explicit word curves replace its four \
+scalar rate bytes."""

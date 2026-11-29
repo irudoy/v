@@ -113,6 +113,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "fuel_inhibit_and_request_endpoint_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "request_channel_1_override_and_bound_flags_byte/ram"
 type = "selector"
 end = "owner"
@@ -122,14 +130,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "request_channel_q15_trim_enable_flags/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "resolute-bullfinch/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -460,6 +460,13 @@ role = "consumer"
 
 [[link]]
 type = "selector"
+to = "fuel_inhibit_and_request_endpoint_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "request_channel_1_override_and_bound_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -468,13 +475,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "request_channel_q15_trim_enable_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "resolute-bullfinch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

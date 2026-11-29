@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "outgoing-manatee/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shaggy-nyala/ram"
+to = "outgoing-manatee/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ruddy-dragonfly/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shrewd-manul/ram"
+to = "transmission_transition_shared_inhibit_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

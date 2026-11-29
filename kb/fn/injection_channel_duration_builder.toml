@@ -155,7 +155,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "auspicious-jacamar/ram"
+to = "injection_reference_and_stationary_ready_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -524,7 +524,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "auspicious-jacamar/ram"
+to = "injection_reference_and_stationary_ready_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

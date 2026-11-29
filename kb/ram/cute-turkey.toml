@@ -10,7 +10,7 @@ at = "7mfk:000bce42"
 
 [[link]]
 type = "lookup"
-to = "radiant-gerbil/tbl"
+to = "intake_cvtc_difference_per_100_gain_surface/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

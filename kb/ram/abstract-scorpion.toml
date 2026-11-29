@@ -10,7 +10,7 @@ at = "7mfk:000467bc"
 
 [[link]]
 type = "lookup"
-to = "quaint-lion/tbl"
+to = "idle_coolant_sum_second_addend_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

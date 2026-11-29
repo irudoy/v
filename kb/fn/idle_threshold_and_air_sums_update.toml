@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "smiling-bustard/tbl"
+to = "correction_hysteresis_threshold_base_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

@@ -1,0 +1,47 @@
+[[symbol]]
+layout = "1me3b"
+address = "0001360d"
+level = "code"
+former = ["obedient-guan/axis/1me3b-0001360d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006f204"
+
+[[symbol]]
+layout = "1nd"
+address = "00013889"
+level = "code"
+former = ["whispering-cobra/axis/1nd-00013889"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006adfa"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011dd5"
+level = "code"
+former = ["tunneling-ibex/axis/7mfk-00011dd5"]
+note = """
+The interpolation census gives these breakpoints as the X axis of \
+[[weighted_correction_centered_q6_gain_curve/tbl]]. The physical input \
+quantity and its scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046f88"
+
+[[symbol]]
+layout = "jk78c"
+address = "000134df"
+level = "code"
+former = ["loutish-poodle/axis/jk78c-000134df"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000602de"

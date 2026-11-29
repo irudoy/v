@@ -25,7 +25,7 @@ notes = [0]
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "resolute-bullfinch/ram"
+to = "fuel_inhibit_and_request_endpoint_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -127,7 +127,7 @@ value = 12
 
 [[link]]
 type = "depends"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -135,7 +135,7 @@ role = "base"
 
 [[link]]
 type = "selector"
-to = "resolute-bullfinch/ram"
+to = "fuel_inhibit_and_request_endpoint_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

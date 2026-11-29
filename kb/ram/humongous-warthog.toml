@@ -10,7 +10,7 @@ at = "7mfk:0006c928"
 
 [[link]]
 type = "lookup"
-to = "keen-wildcat/tbl"
+to = "shift20_byte_product_multiplier_surface/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

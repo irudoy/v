@@ -1,0 +1,49 @@
+summary = "Caller of init routine 0002c648."
+level = "code"
+role = "init"
+block = "startup/block"
+
+[[ledger]]
+registry = "funcs"
+order = 117
+fields = ["role", "semantics", "confidence"]
+identity = [0]
+
+[[symbol]]
+layout = "7mfk"
+address = "00027ce4"
+former = ["military-monkey/fn/7mfk-00027ce4"]
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "startup_initializer/fn/7mfk"
+relies = "level"
+
+[[symbol]]
+layout = "jk00c"
+address = "00028950"
+level = "code"
+former = ["premium-viper/fn/jk00c-00028950"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00028950"
+to = "7mfk:00027ce4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00028950"
+level = "code"
+former = ["thundering-hyena/fn/jk00d-00028950"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00028950"
+to = "7mfk:00027ce4"
+count = 1
+value = "exact"

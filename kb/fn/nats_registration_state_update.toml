@@ -20,7 +20,7 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "writes"
-to = "careful-coua/ram"
+to = "nats_and_misfire_capture_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "slim-grasshopper/ram"
+to = "nats_channel_1_registration_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -10,7 +10,7 @@ at = "7mfk:000433ae"
 
 [[link]]
 type = "lookup"
-to = "smiling-bustard/tbl"
+to = "correction_hysteresis_threshold_base_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

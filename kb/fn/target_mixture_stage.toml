@@ -129,22 +129,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cerise-skink/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "glittering-salmon/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "knock_surface_state/ram"
 type = "selector"
 end = "owner"
@@ -153,7 +137,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "laughing-goshawk/ram"
+to = "mixture_and_knock_shared_gate_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -161,7 +145,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "maroon-unicorn/ram"
+to = "mixture_band_and_request_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -185,7 +169,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "speed_filter_and_fuel_control_flags_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -624,20 +624,6 @@ its output in the native mixture path."""
 
 [[link]]
 type = "selector"
-to = "cerise-skink/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "glittering-salmon/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "knock_surface_state/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -645,14 +631,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "laughing-goshawk/ram"
+to = "mixture_and_knock_shared_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "maroon-unicorn/ram"
+to = "mixture_band_and_request_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -673,7 +659,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "speed_filter_and_fuel_control_flags_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

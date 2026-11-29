@@ -347,21 +347,20 @@ key = "Bounded comparison contract"
 
 [[link]]
 type = "selector"
-to = "knock_selector_config/tbl"
-slot = "bit3"
+to = "knock_current_metric_comparison_shared_flags/ram"
+slot = "bit6"
 via = ["knock_slice_evaluator/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-At 0004a2f6/0004a2f8, mode bit 3 clear selects uint8(ffff11de) and bit 3 set \
-selects uint8(ffff2143). Entry requires 1 <= selected c <= 6; this slice \
-contains no channel guard. JK08A stock 0x82 uses the primary branch. Other \
-mode values are artificial contexts without live reachability claims."""
+The current status bit 6 tested at 0004a336/0004a338 selects setting bit c-1 \
+when set and clearing that bit when clear. Equality in the unsigned metric \
+comparison takes the clear branch. All other bitmap bits are preserved."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004a2f6"
+at = "7mfk:0004a338"
 
 [[link.evidence]]
 kind = "test"
@@ -382,20 +381,21 @@ key = "Bounded comparison contract"
 
 [[link]]
 type = "selector"
-to = "military-flamingo/ram"
-slot = "bit6"
+to = "knock_selector_config/tbl"
+slot = "bit3"
 via = ["knock_slice_evaluator/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-The current status bit 6 tested at 0004a336/0004a338 selects setting bit c-1 \
-when set and clearing that bit when clear. Equality in the unsigned metric \
-comparison takes the clear branch. All other bitmap bits are preserved."""
+At 0004a2f6/0004a2f8, mode bit 3 clear selects uint8(ffff11de) and bit 3 set \
+selects uint8(ffff2143). Entry requires 1 <= selected c <= 6; this slice \
+contains no channel guard. JK08A stock 0x82 uses the primary branch. Other \
+mode values are artificial contexts without live reachability claims."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004a338"
+at = "7mfk:0004a2f6"
 
 [[link.evidence]]
 kind = "test"

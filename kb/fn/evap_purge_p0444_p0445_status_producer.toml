@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "accelerated-chamois/ram"
+to = "evap_p0444_shared_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "peach-clam/ram"
+to = "evap_p0445_shared_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nickel-magpie/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "knock_and_engine_inhibit_state_flags/ram"
+to = "fuel_inhibit_bit1_shared_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "obedient-stoat/ram"
+to = "knock_and_engine_inhibit_state_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

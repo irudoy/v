@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "inescapable-waxbill/tbl"
+to = "request_counter_curves_shared_x_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "neon-tarantula/tbl"
+to = "request_counter_curves_shared_y_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -168,7 +168,7 @@ value = 43
 
 [[link]]
 type = "depends"
-to = "inescapable-waxbill/tbl"
+to = "request_counter_curves_shared_x_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -176,7 +176,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "neon-tarantula/tbl"
+to = "request_counter_curves_shared_y_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

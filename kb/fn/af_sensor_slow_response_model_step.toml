@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "af_slow_response_word_pair_q7_gain/tbl"
+to = "af_sensor_slow_response_q7_multiplier_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "lemon-starfish/tbl"
+to = "af_slow_response_word_pair_q7_gain/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "placid-jackrabbit/ram"
+to = "shared_curve_index_and_fuel_gain_input_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -145,7 +145,7 @@ key = "Upstream fuel pulse calculations"
 
 [[link]]
 type = "input"
-to = "placid-jackrabbit/ram"
+to = "shared_curve_index_and_fuel_gain_input_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

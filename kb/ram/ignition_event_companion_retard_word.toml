@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aquamarine-leopard/ram"
+to = "ignition_knock_state_integer/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ignition_knock_state_integer/ram"
+to = "ignition_retard_companion_input_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -97,19 +97,19 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "input"
-to = "aquamarine-leopard/ram"
+to = "ignition_knock_state_integer/ram"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-For G1,Q0 SECOND=-B; for G1,Q1 SECOND=min(K,-B). G0 executes no SECOND \
-store, so all prior raw bits survive. -B is a signed word operation and -128 \
-becomes +128."""
+For G1,Q1 the companion uses signed-byte K without subtracting H: \
+SECOND=min(K,-B). G1,Q0 uses -B; G0 retains the complete prior word without \
+loading a numeric result for a store."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004d9d2"
+at = "7mfk:0004da00"
 
 [[link.evidence]]
 kind = "test"
@@ -130,19 +130,19 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "input"
-to = "ignition_knock_state_integer/ram"
+to = "ignition_retard_companion_input_byte/ram"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-For G1,Q1 the companion uses signed-byte K without subtracting H: \
-SECOND=min(K,-B). G1,Q0 uses -B; G0 retains the complete prior word without \
-loading a numeric result for a store."""
+For G1,Q0 SECOND=-B; for G1,Q1 SECOND=min(K,-B). G0 executes no SECOND \
+store, so all prior raw bits survive. -B is a signed word operation and -128 \
+becomes +128."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004da00"
+at = "7mfk:0004d9d2"
 
 [[link.evidence]]
 kind = "test"
@@ -212,7 +212,7 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "selector"
-to = "muscular-malamute/ram"
+to = "ignition_retard_bit2_snapshot_flags/ram"
 slot = "bit2"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
@@ -246,7 +246,7 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "selector"
-to = "utopian-grebe/ram"
+to = "ignition_retard_bit5_snapshot_flags/ram"
 slot = "bit5"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]

@@ -26,7 +26,16 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "loutish-puma/ram"
+to = "diagnostic_and_misfire_readiness_flags_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -54,15 +63,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "misfire_shared_revolution_track_inhibit/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "shaggy-nyala/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

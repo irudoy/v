@@ -10,7 +10,7 @@ at = "7mfk:000afd52"
 
 [[link]]
 type = "lookup"
-to = "impetuous-finch/tbl"
+to = "evap_base_product_q6_gain_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

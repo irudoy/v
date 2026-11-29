@@ -61,7 +61,7 @@ test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock
 
 [[link]]
 type = "selector"
-to = "macho-weasel/ram"
+to = "idle_floor_and_fuel_control_flags_byte/ram"
 slot = "bit6"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]

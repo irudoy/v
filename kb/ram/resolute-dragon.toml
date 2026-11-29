@@ -10,7 +10,7 @@ at = "7mfk:00046844"
 
 [[link]]
 type = "lookup"
-to = "maize-cuttlefish/tbl"
+to = "idle_coolant_sum_first_addend_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

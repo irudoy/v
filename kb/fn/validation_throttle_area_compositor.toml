@@ -69,15 +69,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "screeching-shellfish/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "throttle_angle_to_area_validation_search_axis/axis"
 type = "depends"
 end = "owner"
@@ -86,8 +77,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_piecewise_channel_input_words/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "selector"
-to = "greedy-rottweiler/ram"
+to = "engine_state_flags_snapshot_source_base/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -270,7 +270,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "greedy-rottweiler/ram"
+to = "engine_state_flags_snapshot_source_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

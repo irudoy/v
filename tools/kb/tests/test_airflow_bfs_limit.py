@@ -125,7 +125,7 @@ def test_bfs_limit_keeps_working_source_signed_cache_endpoint_and_diagnostic_gri
     }
     selectors = [link for link in output.links if link.type == 'selector']
     assert {(link.to.key, link.slot) for link in selectors} == {
-        ('slick-bullfinch/ram','bit7'), ('bfs_mode_flags/tbl','bit4'),
+        ('maf_fault_summary_live_status_byte/ram','bit7'), ('bfs_mode_flags/tbl','bit4'),
     }
     assert any('coherent correction cache/RAM' in link.props.get('note', '')
                for link in output.links if link.type == 'input')

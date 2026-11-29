@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "slick-scorpion/ram"
+to = "throttle_area_inverse_input_select_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -147,7 +147,7 @@ value = 69
 
 [[link]]
 type = "selector"
-to = "slick-scorpion/ram"
+to = "throttle_area_inverse_input_select_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

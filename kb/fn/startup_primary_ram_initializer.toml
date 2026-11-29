@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "burgundy-hoatzin/ram"
+to = "diagnostic_and_misfire_readiness_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "loutish-puma/ram"
+to = "fuel_inhibit_bit1_shared_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "obedient-stoat/ram"
+to = "misfire_intercycle_shared_source_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

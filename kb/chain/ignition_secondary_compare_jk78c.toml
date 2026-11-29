@@ -483,13 +483,13 @@ sign = "none"
 via = ["apc_gr11b_dwell_start_isr/fn"]
 
 [[step]]
-from = "ingenious-kagu/reg"
+from = "atu2_tcnt0/reg"
 to = "apc_dwell_timeout_a/fn"
 effect = "feeds"
 sign = "none"
 
 [[step]]
-from = "ingenious-kagu/reg"
+from = "atu2_tcnt0/reg"
 to = "apc_dwell_timeout_b/fn"
 effect = "feeds"
 sign = "none"

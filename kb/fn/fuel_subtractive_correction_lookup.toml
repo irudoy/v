@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "polite-kudu/ram"
+to = "fuel_lookup_dfco_and_ltft_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "sincere-myna/ram"
+to = "fuel_subtractive_coolant_gate_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -234,14 +234,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "polite-kudu/ram"
+to = "fuel_lookup_dfco_and_ltft_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "sincere-myna/ram"
+to = "fuel_subtractive_coolant_gate_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

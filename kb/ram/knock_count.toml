@@ -369,21 +369,22 @@ key = "Bounded comparison contract"
 
 [[link]]
 type = "selector"
-to = "knock_selector_config/tbl"
-slot = "bit3"
+to = "knock_current_metric_comparison_shared_flags/ram"
+slot = "bit6"
 via = ["knock_slice_evaluator/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-At 0004a2f6/0004a2f8, mode bit 3 clear selects uint8(ffff11de) and bit 3 set \
-selects uint8(ffff2143). Entry requires 1 <= selected c <= 6; this slice \
-contains no channel guard. JK08A stock 0x82 uses the primary branch. Other \
-mode values are artificial contexts without live reachability claims."""
+The current bit 6 is written by the strict comparison, copied to local \
+SP+12, and tested at 0004a35c/0004a35e. If clear, ffff2142 is preserved and \
+execution reaches boundary 0004a386. If set, the count is incremented once \
+and capped at 255. Steps 7/8 view this one publication from distinct \
+inputs."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004a2f6"
+at = "7mfk:0004a35e"
 
 [[link.evidence]]
 kind = "test"
@@ -404,22 +405,21 @@ key = "Bounded comparison contract"
 
 [[link]]
 type = "selector"
-to = "military-flamingo/ram"
-slot = "bit6"
+to = "knock_selector_config/tbl"
+slot = "bit3"
 via = ["knock_slice_evaluator/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-The current bit 6 is written by the strict comparison, copied to local \
-SP+12, and tested at 0004a35c/0004a35e. If clear, ffff2142 is preserved and \
-execution reaches boundary 0004a386. If set, the count is incremented once \
-and capped at 255. Steps 7/8 view this one publication from distinct \
-inputs."""
+At 0004a2f6/0004a2f8, mode bit 3 clear selects uint8(ffff11de) and bit 3 set \
+selects uint8(ffff2143). Entry requires 1 <= selected c <= 6; this slice \
+contains no channel guard. JK08A stock 0x82 uses the primary branch. Other \
+mode values are artificial contexts without live reachability claims."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004a35e"
+at = "7mfk:0004a2f6"
 
 [[link.evidence]]
 kind = "test"

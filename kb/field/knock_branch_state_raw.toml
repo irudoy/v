@@ -1,5 +1,5 @@
 signal = "knock_branch_controls/signal"
-source = "masked-inchworm/ram"
+source = "knock_direct_difference_inhibit_shared_flags/ram"
 origin = "ecu_ram"
 width = 1
 signed = false

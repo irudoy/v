@@ -52,14 +52,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accomplished-cockle/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "can_tcm_torque_b_decoded_snapshot/ram"
 type = "input"
 end = "owner"
@@ -85,6 +77,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "shared_request_override_upper_bound_word/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -238,13 +238,6 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "accomplished-cockle/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "can_tcm_torque_b_decoded_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -267,6 +260,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "shared_request_override_upper_bound_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

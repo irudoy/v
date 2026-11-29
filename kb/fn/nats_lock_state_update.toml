@@ -19,7 +19,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "writes"
-to = "smart-donkey/ram"
+to = "nats_lock_shared_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

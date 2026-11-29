@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "knowing-manul/ram"
+to = "engine_event_inhibit_and_control_flags_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -408,7 +408,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "knowing-manul/ram"
+to = "engine_event_inhibit_and_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

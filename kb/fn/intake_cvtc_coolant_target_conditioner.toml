@@ -132,6 +132,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "cvtc_shared_electrical_operating_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
@@ -140,15 +148,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "onyx-jerboa/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "origami-iguana/ram"
+to = "intake_cvtc_iolid_19_test_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -483,6 +483,13 @@ value = 23
 
 [[link]]
 type = "selector"
+to = "cvtc_shared_electrical_operating_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "intake_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -490,14 +497,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "origami-iguana/ram"
+to = "intake_cvtc_iolid_19_test_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

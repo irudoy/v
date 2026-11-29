@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "encouraging-scallop/reg"
+to = "famous-agouti/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "famous-agouti/ram"
+to = "port_l_data_register/reg"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -157,7 +157,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "encouraging-scallop/reg"
+to = "famous-agouti/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -165,7 +165,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "famous-agouti/ram"
+to = "port_l_data_register/reg"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

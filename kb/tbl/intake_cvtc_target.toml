@@ -639,7 +639,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "selector"
-to = "maroon-unicorn/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 slot = "bit3"
 via = ["intake_cvtc_target_surface_lookup/fn"]
 layouts = ["7mfk"]

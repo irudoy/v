@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "judicious-mouflon/ram"
+to = "low_speed_inhibit_and_diag_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -171,7 +171,7 @@ ffff173a = clamp(S, 0, \
 65535).\",\"sign\":\"positive\",\"to\":\"mindful-mamba/ram\",\"via\":[\"thick-lionfish/fn\"]}"""
 
 [[step]]
-from = "scrupulous-yak/tbl"
+from = "idle_coolant_normalizable_gain_curve/tbl"
 to = "eminent-rottweiler/ram"
 effect = "looks-up"
 sign = "positive"
@@ -306,7 +306,7 @@ none: the ledger does not state this \
 formula.\",\"sign\":\"none\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"astonishing-macaw/fn\"]}"""
 
 [[step]]
-from = "manipulative-moose/tbl"
+from = "idle_air_alternate_scale8_floor_curve/tbl"
 to = "idle_air_target_floor_curve_output_byte/ram"
 effect = "looks-up"
 sign = "positive"
@@ -345,7 +345,7 @@ applies lower bound max(uVar4, ffff171a << 3) in the ffff122a \
 calculation.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"astonishing-macaw/fn\"]}"""
 
 [[step]]
-from = "quaint-lion/tbl"
+from = "idle_coolant_sum_second_addend_curve/tbl"
 to = "idle_opening_area_upper_bound_input/ram"
 effect = "adds"
 sign = "positive"
@@ -388,7 +388,7 @@ ffff2fc0, a factor of the 000474a4 \
 product.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"evasive-ibis/fn\",\"astonishing-macaw/fn\"]}"""
 
 [[step]]
-from = "rugged-turkey/tbl"
+from = "shared_compensation_second_gain_curve/tbl"
 to = "idle_opening_area_upper_bound_input/ram"
 effect = "multiplies"
 sign = "positive"
@@ -411,7 +411,7 @@ in the 000474a4 \
 product.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"evasive-ibis/fn\",\"astonishing-macaw/fn\"]}"""
 
 [[step]]
-from = "solid-peccary/tbl"
+from = "compound_correction_third_multiplier_curve/tbl"
 to = "idle_opening_area_upper_bound_input/ram"
 effect = "multiplies"
 sign = "positive"

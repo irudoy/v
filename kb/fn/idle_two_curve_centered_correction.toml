@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "solid-honeybee/ram"
+to = "idle_two_curve_correction_shared_gate_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -261,7 +261,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "solid-honeybee/ram"
+to = "idle_two_curve_correction_shared_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

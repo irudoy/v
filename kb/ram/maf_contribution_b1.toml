@@ -290,7 +290,7 @@ test_maf_contribution_modes_signed_rounding_state_caps_and_natural_return_match_
 
 [[link]]
 type = "selector"
-to = "burrowing-platypus/ram"
+to = "maf_contribution_shared_enable_flags/ram"
 slot = "bit0"
 via = ["maf_bank_contribution_builder/fn"]
 layouts = ["7mfk"]
@@ -335,7 +335,7 @@ test_maf_contribution_modes_signed_rounding_state_caps_and_natural_return_match_
 
 [[link]]
 type = "selector"
-to = "slick-bullfinch/ram"
+to = "maf_fault_summary_live_status_byte/ram"
 slot = "bit7"
 via = ["maf_bank_contribution_builder/fn"]
 layouts = ["7mfk"]

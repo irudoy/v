@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "knock_and_engine_inhibit_state_flags/ram"
+to = "fuel_inhibit_bit1_shared_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "obedient-stoat/ram"
+to = "knock_and_engine_inhibit_state_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

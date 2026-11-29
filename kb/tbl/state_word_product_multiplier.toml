@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "neat-finch/tbl"
+to = "ignition_triple_product_coolant_gain_curve/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -343,7 +343,7 @@ reader and operand pairs for the word multiplier."""
 
 [[link]]
 type = "depends"
-to = "neat-finch/tbl"
+to = "ignition_triple_product_coolant_gain_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

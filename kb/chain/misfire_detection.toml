@@ -299,7 +299,7 @@ and ffff37dc; element 1 reports \
 P0301.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
 
 [[step]]
-from = "shaggy-nyala/ram"
+from = "misfire_engine_test_and_cruise_flags_byte/ram"
 to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "gates"
 sign = "none"
@@ -319,7 +319,7 @@ writer 00082c8a) needs 300 <= RPM < 7600 (6 <= ffff11ae < 0x98), ffff1108 >= \
 0.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
 
 [[step]]
-from = "loutish-puma/ram"
+from = "diagnostic_and_misfire_readiness_flags_byte/ram"
 to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "gates"
 sign = "none"
@@ -474,7 +474,7 @@ route.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"berserk-st
 
 [[step]]
 from = "misfire_revolution_window_complete_flags/ram"
-to = "jumping-carp/ram"
+to = "misfire_retention_and_report_selector_flags/ram"
 effect = "selects"
 sign = "none"
 via = ["misfire_monitor_coordinator/fn"]
@@ -493,7 +493,7 @@ bit 6, 5, or 4 before even reporter \
 calls.\",\"sign\":\"none\",\"to\":\"jumping-carp/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
 
 [[step]]
-from = "jumping-carp/ram"
+from = "misfire_retention_and_report_selector_flags/ram"
 to = "dtc_runtime_record_array/ram"
 effect = "selects"
 sign = "none"
@@ -518,7 +518,7 @@ bits 4..6 set: 0008c942 sets third-byte bits 3 and 6; all clear: bit 5, \
 
 [[step]]
 from = "dtc_runtime_record_array/ram"
-to = "satisfied-bulldog/ram"
+to = "misfire_and_signal_control_flags_byte/ram"
 effect = "detects"
 sign = "none"
 via = ["misfire_p030_result_reconciler/fn"]

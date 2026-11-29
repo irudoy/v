@@ -287,7 +287,7 @@ channels.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"main_r
 
 [[step]]
 from = "stationary_rpm_fuel_cut_ready_threshold/tbl"
-to = "blue-oyster/ram"
+to = "stationary_cut_and_evap_shared_flags/ram"
 effect = "compares"
 sign = "none"
 via = ["stationary_rpm_fuel_cut_state_machine/fn"]
@@ -307,7 +307,7 @@ entry gate clears ffff16a6 and bits \
 
 [[step]]
 from = "stationary_rpm_fuel_cut_ready_step/tbl"
-to = "blue-oyster/ram"
+to = "stationary_cut_and_evap_shared_flags/ram"
 effect = "integrates"
 sign = "none"
 via = ["stationary_rpm_fuel_cut_state_machine/fn"]
@@ -327,7 +327,7 @@ limiter.\",\"sign\":\"none\",\"to\":\"blue-oyster/ram\",\"via\":[\"stationary_rp
 
 [[step]]
 from = "stationary_rpm_fuel_cut_hysteresis/tbl"
-to = "blue-oyster/ram"
+to = "stationary_cut_and_evap_shared_flags/ram"
 effect = "compares"
 sign = "none"
 via = ["stationary_rpm_fuel_cut_state_machine/fn"]
@@ -346,7 +346,7 @@ readiness set and coarse speed ffff110e = 0, RPM/50 ffff11ae >= ROM8[0x85D9] \
 RPM).\",\"sign\":\"none\",\"to\":\"blue-oyster/ram\",\"via\":[\"stationary_rpm_fuel_cut_state_machine/fn\"]}"""
 
 [[step]]
-from = "blue-oyster/ram"
+from = "stationary_cut_and_evap_shared_flags/ram"
 to = "fuel_inhibit_mask/ram"
 effect = "gates"
 sign = "none"

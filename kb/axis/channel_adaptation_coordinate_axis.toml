@@ -25,7 +25,7 @@ note = "The literal-pool load supplies this axis to the explicit lookup wrapper.
 
 [[link]]
 type = "reader"
-to = "true-quokka/fn"
+to = "third_trim_word_update/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]

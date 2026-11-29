@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ochre-jacamar/ram"
+to = "sustained_low_speed_rpm_inhibit_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

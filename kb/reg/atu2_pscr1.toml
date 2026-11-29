@@ -2,9 +2,31 @@ title = "ATU-II prescaler register 1 (PSCR1)"
 summary = """
 Sets the first-stage count frequency Pphi divided by (PSCR1 bits 0 through 4 \
 plus one). Channel 0 captures use this frequency directly."""
+note = [
+    """
+The written value is exact. Pphi = 20 MHz follows from the base scheduler \
+cadence 204800/Pphi measured against passive target-CAN timestamps.""",
+]
+level = "code"
 home = "1me3b"
 block = "crank_cam/block"
 width = 8
+unit = "count"
+
+[[ledger]]
+registry = "vars"
+order = 859
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "writes"
+to = "atu2_prescaler_init/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
 
 [[symbol]]
 layout = "1ek7a"
@@ -52,6 +74,37 @@ value = "e701607380e4"
 note = "Loads one and writes the ATU-II prescaler byte."
 
 [[symbol]]
+layout = "7mfk"
+address = "fffff404"
+former = ["stoic-lori/reg/7mfk-fffff404"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "000274b2=0x01"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000274b4"
+value = {named = ["000274ac", "000274b2", "fffff404"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "sh7058-hw-atu2-pscr1"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000274b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000274ac"
+value = "e2f44218e60160638024"
+
+[[symbol]]
 layout = "jk00c"
 address = "fffff404"
 level = "code"
@@ -80,6 +133,15 @@ kind = "rom-bytes"
 at = "jk00d:0002811c"
 value = "e60160638024"
 note = "Loads one and writes the ATU-II prescaler byte."
+
+[[link]]
+type = "writer"
+to = "atu2_prescaler_init/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
 
 [[link]]
 type = "writer"

@@ -10,7 +10,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "selector"
-to = "rainbow-labrador/ram"
+to = "pass_event_and_admission_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -28,7 +28,7 @@ at = "7mfk:000b59cc"
 
 [[link]]
 type = "selector"
-to = "rainbow-labrador/ram"
+to = "pass_event_and_admission_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

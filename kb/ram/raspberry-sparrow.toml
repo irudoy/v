@@ -10,7 +10,7 @@ at = "7mfk:0006bfe4"
 
 [[link]]
 type = "lookup"
-to = "rapid-jackal/tbl"
+to = "scaled_word_before_shift12_surface/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

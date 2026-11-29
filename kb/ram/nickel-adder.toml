@@ -10,7 +10,7 @@ at = "7mfk:0006e440"
 
 [[link]]
 type = "lookup"
-to = "scrupulous-yak/tbl"
+to = "idle_coolant_normalizable_gain_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

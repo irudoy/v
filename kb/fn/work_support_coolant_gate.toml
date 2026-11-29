@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "accomplished-cockle/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

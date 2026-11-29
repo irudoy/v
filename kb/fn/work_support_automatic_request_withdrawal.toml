@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accomplished-cockle/ram"
+to = "tungsten-goat/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tungsten-goat/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

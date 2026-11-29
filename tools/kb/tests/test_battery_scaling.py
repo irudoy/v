@@ -92,7 +92,7 @@ def test_battery_inputs_mode_and_widths_preserve_the_distinct_byte_contract():
     assert input_link.to is source and input_link.stated == {'7mfk'}
     assert 'uint8(uint16(ffff1d6e)>>2)' in input_link.props['note']
     [selector] = [link for link in output.links if link.type == 'selector']
-    assert selector.to.key == 'shrewd-manul/ram' and selector.slot == 'bit3'
+    assert selector.to.key == 'shift_override_cruise_and_maf_flags_byte/ram' and selector.slot == 'bit3'
     assert selector.stated == {'7mfk'}
     assert [ref.address for ref in selector.props['via']] == [0x39a9e, 0x67188]
     assert '0x7900..0x8700' in selector.props['note'] and '0x8000' in selector.props['note']

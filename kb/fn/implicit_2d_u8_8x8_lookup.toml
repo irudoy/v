@@ -57,6 +57,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "alpha_n_flow_lookup_index_snapshot_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "coolant_index_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
@@ -69,15 +78,6 @@ role = "indexed_by"
 to = "implicit_2d_byte_shift_kernel/fn"
 type = "depends"
 end = "owner"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "sapphire-leopard/ram"
-type = "reader"
-end = "to"
 link_role = "indexed_by"
 relies = "level"
 supports = "identity"

@@ -118,7 +118,7 @@ THROTTLE, THROTTLE_HOME, THROTTLE_JK78C = "throttle_runtime/ram", 0xFFFF1796, 0x
 INHIBIT, INHIBIT_HOME = "fuel_inhibit/ram", 0xFFFF2497
 # Named data whose status on 1ND records a search without matches and a note.
 FLOW, FLOW_HOME = "alpha_n_flow/ram", 0xFFFF1170
-BRANCH, BRANCH_HOME = "masked-inchworm/ram", 0xFFFF2469
+BRANCH, BRANCH_HOME = "knock_direct_difference_inhibit_shared_flags/ram", 0xFFFF2469
 # A converted curated function: the search from its 7mfk symbol finds one
 # counterpart on JK78C.
 SELECTOR, SELECTOR_HOME, SELECTOR_JK78C = "accelerator_pedal_pair_selector/fn", 0x6EC68, 0x8D384
@@ -227,7 +227,7 @@ class PlanTest(unittest.TestCase):
 
     @pytest.mark.slow
     def test_a_repeated_search_keeps_the_note_of_its_status(self):
-        path = Path("kb/ram/masked-inchworm.toml")
+        path = Path("kb/ram/knock_direct_difference_inhibit_shared_flags.toml")
         held = next(entry for entry in tomllib.loads((repo.ROOT / path).read_text())["status"]
                     if entry["layout"] == "1nd")
         self.assertTrue(held["note"])

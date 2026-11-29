@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -182,7 +182,7 @@ key = "Fuel-cut consumer and event history"
 
 [[link]]
 type = "input"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

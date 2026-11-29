@@ -405,7 +405,7 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
                             if "the structure of 7mfk-ffff196c/ram," in i.message]
                 self.assertEqual(len(barriers), 4)
                 self.assertEqual({i.subject for i in barriers},
-                                 {"knowing-manul/ram", "crank_tooth_ici0a_capture_and_dispatch_isr/fn",
+                                 {"engine_event_inhibit_and_control_flags_byte/ram", "crank_tooth_ici0a_capture_and_dispatch_isr/fn",
                                   "apc_gr11b_puls_reset_mask/ram", "apc_popcr/reg"})
                 self.assertTrue(all("link" in i.message for i in barriers))
                 symbol.evidence = evidence

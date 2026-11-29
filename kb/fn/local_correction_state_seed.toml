@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "nickel-magpie/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -163,14 +163,14 @@ byte and lookup<<8 word state; the wrapper argument and delay slot agree."""
 
 [[link]]
 type = "selector"
-to = "nickel-magpie/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

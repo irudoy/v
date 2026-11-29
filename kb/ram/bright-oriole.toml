@@ -17,7 +17,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "misty-gerbil/tbl"
+to = "coolant_shift16_biased_addend_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

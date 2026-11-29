@@ -10,7 +10,7 @@ at = "7mfk:00046db4"
 
 [[link]]
 type = "lookup"
-to = "nimble-hornet/tbl"
+to = "idle_centered_correction_subtract_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

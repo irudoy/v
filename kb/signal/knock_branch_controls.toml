@@ -3,7 +3,10 @@ domain = "ignition"
 priority = "high"
 coverage = "fixed"
 basis = "exact-code"
-observes = ["glorious-spider/ram", "masked-inchworm/ram"]
+observes = [
+    "ignition_mode_flags_snapshot_byte/ram",
+    "knock_direct_difference_inhibit_shared_flags/ram",
+]
 note = """
 The scheduler snapshot bit 6 and prior coordinator state bit 7 select the \
 direct map-difference branch. The captured coordinator byte is its output \

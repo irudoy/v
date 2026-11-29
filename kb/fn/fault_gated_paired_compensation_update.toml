@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "rugged-turkey/tbl"
+to = "shared_compensation_first_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "shared_compensation_first_gain_curve/tbl"
+to = "shared_compensation_second_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

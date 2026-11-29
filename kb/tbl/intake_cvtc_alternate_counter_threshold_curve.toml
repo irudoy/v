@@ -216,7 +216,7 @@ at = "jk78c:000e5b24"
 
 [[link]]
 type = "axis"
-to = "fat-dingo/axis"
+to = "intake_cvtc_alternate_counter_threshold_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

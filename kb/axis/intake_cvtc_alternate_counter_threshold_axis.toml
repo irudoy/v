@@ -1,0 +1,47 @@
+[[symbol]]
+layout = "1me3b"
+address = "00013440"
+level = "code"
+former = ["diamond-boa/axis/1me3b-00013440"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0011a37a"
+
+[[symbol]]
+layout = "1nd"
+address = "000136fc"
+level = "code"
+former = ["crafty-unicorn/axis/1nd-000136fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0010e47a"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011ba3"
+level = "code"
+former = ["fat-dingo/axis/7mfk-00011ba3"]
+note = """
+The interpolation census gives these breakpoints as the X axis of \
+[[intake_cvtc_alternate_counter_threshold_curve/tbl]]. The physical input \
+quantity and its scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bd2fc"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013362"
+level = "code"
+former = ["porcelain-stork/axis/jk78c-00013362"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000e5b28"

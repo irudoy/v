@@ -162,7 +162,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "satisfied-bulldog/ram"
+to = "misfire_and_signal_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

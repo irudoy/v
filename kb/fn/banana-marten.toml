@@ -10,7 +10,7 @@ fields = ["role", "semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "radical-capuchin/tbl"
+to = "raw_state_div10_upper_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -18,7 +18,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sage-chamois/ram"
+to = "raw_state_div10_threshold_result_longword/ram"
 type = "writer"
 end = "to"
 relies = "level"

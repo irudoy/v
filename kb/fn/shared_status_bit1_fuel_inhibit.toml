@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "obedient-stoat/ram"
+to = "fuel_inhibit_bit1_shared_status_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

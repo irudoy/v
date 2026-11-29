@@ -36,15 +36,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "competent-caracal/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_channel_0_scaled_word/ram"
 type = "index"
 end = "owner"
@@ -61,7 +52,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rose-owl/tbl"
+to = "request_channel_0_surfaces_shared_x_axis/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "request_channel_0_surfaces_shared_y_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -235,7 +235,7 @@ Canonical physical-conversion confidence is retained."""
 
 [[link]]
 type = "depends"
-to = "competent-caracal/tbl"
+to = "request_channel_0_surfaces_shared_x_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -243,7 +243,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "rose-owl/tbl"
+to = "request_channel_0_surfaces_shared_y_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

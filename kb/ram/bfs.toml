@@ -589,7 +589,7 @@ test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_s
 
 [[link]]
 type = "selector"
-to = "slick-bullfinch/ram"
+to = "maf_fault_summary_live_status_byte/ram"
 slot = "bit7"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]

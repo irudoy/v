@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cerise-skink/ram"
+to = "mixture_and_knock_shared_gate_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "glittering-salmon/ram"
+to = "mixture_band_and_request_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "laughing-goshawk/ram"
+to = "speed_filter_and_fuel_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "maroon-unicorn/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -127,28 +127,28 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "cerise-skink/ram"
+to = "mixture_and_knock_shared_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "glittering-salmon/ram"
+to = "mixture_band_and_request_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "laughing-goshawk/ram"
+to = "speed_filter_and_fuel_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "maroon-unicorn/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

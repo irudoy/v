@@ -1,0 +1,337 @@
+summary = """
+Unsigned interpolated eight-point table whose result is a byte addend: it is \
+written to ffff15b0, represented in parallel as x<<8, added with uint16 \
+saturation to the result of 0001234a in the same representation, and the \
+high byte of the sum is written to ffff15b1."""
+note = [
+    """
+The lookup by uint8 ffff1070 is written to ffff15b0, represented as x<<8, \
+and added with saturation to the result of 0001234a; the high byte of the \
+sum is written to ffff15b1. Direct sink ffff15b0 has no external readers, \
+but the value continues through registers. The physical quantity is \
+unknown.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[editor]
+name = "Saturating Sum Addend A - raw u8 (0x12342)"
+category = "Internal Calculations"
+order = 169
+emit = false
+format = "0"
+fine = 1
+coarse = 16
+
+[[ledger]]
+registry = "findings"
+order = 381
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+]
+
+[[ledger.dependency]]
+role = "from_map"
+to = "idle_coolant_sum_second_addend_curve/tbl"
+type = "depends"
+end = "owner"
+link_role = "from_map"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_latched_coolant_index_snapshot/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "resolute-dragon/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013b76"
+former = ["feathered-oarfish/tbl/1me3b-00013b76"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0006e882"
+to = "jk78c:00013950"
+note = """
+Target reader 0006e7a4 corresponds to JK78C reader 0005f95c \
+(sceptical-dingo): both read two adjacent curves, the second eight bytes \
+above the first, through the byte-axis lookup. MOV.L 0006e882 loads this \
+table for call 2 of 2 at 0006e888 (idle_ignition_lookup), as MOV.L \
+jk78c:0005fa3a loads 00013950 for call 1 of 2 at 0005fa42 \
+(idle_ignition_lookup). Its 8 stock bytes differ from JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "00013d82"
+former = ["taupe-grebe/tbl/1nd-00013d82"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0006a632"
+to = "jk78c:00013950"
+note = """
+Target reader 0006a554 corresponds to JK78C reader 0005f95c \
+(sceptical-dingo): both read two adjacent curves, the second eight bytes \
+above the first, through the byte-axis lookup. MOV.L 0006a632 loads this \
+table for call 2 of 2 at 0006a638 (idle_ignition_lookup), as MOV.L \
+jk78c:0005fa3a loads 00013950 for call 1 of 2 at 0005fa42 \
+(idle_ignition_lookup). Its 8 stock bytes differ from JK78C on 1ND0A and \
+1ND3B and agree between them."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012342"
+former = ["maize-cuttlefish/tbl/7mfk-00012342"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00026382"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a80"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a84"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a88"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a8c"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a90"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a94"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026aaa"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026aac"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026aae"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026ab0"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026ab2"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00026ab4"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046834"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046838"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004683c"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046840"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046844"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046848"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004684a"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004684e"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046850"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046858"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004685c"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046860"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046864"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046866"
+value = {named = ["00012342", "0001234a", "00026382", "00026740", "ffff1070", "ffff15b0"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "contract"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013950"
+former = ["hallowed-crayfish/tbl/jk78c-00013950"]
+note = """
+Read by FUN_0005F95C (JK08A FUN_0004673C) through the literal-pool words \
+loaded at 0x5FA3A, 0x5FA54. Stock values differ from JK08A 0x12342."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005fa3a"
+
+[[link]]
+type = "depends"
+to = "idle_coolant_sum_second_addend_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "from_map"
+
+[[link]]
+type = "index"
+to = "start_latched_coolant_index_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "idle_coolant_curve_pair_sat_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

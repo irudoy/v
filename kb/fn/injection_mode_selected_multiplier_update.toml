@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "myrtle-shrimp/tbl"
+to = "optional_coolant_arithmetic_operand_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "porcelain-crane/tbl"
+to = "optional_coolant_product_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

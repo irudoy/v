@@ -151,22 +151,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "jovial-buzzard/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "maroon-unicorn/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "observant-pillbug/ram"
 type = "selector"
 end = "owner"
@@ -176,6 +160,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -199,31 +199,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "cvtc_shared_electrical_operating_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "cvtc_speed_and_learning_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "cvtc_temp_edges_and_control_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cvtc_and_idle_enable_flags/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "granite-mammoth/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "jasper-leech/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "onyx-jerboa/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -520,20 +520,6 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "jovial-buzzard/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "maroon-unicorn/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "observant-pillbug/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -542,6 +528,20 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "icy-orangutan/ram"
+to = "scaled_request_with_override_clamps_word/ram"
 type = "writer"
 end = "to"
 relies = "level"

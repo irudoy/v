@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "burgundy-hoatzin/ram"
+to = "misfire_intercycle_shared_source_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "loutish-puma/ram"
+to = "diagnostic_and_misfire_readiness_flags_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -218,7 +218,7 @@ at = "jk78c:000a55f8"
 
 [[link]]
 type = "selector"
-to = "burgundy-hoatzin/ram"
+to = "misfire_intercycle_shared_source_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

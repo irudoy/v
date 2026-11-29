@@ -53,7 +53,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ochre-tuna/tbl"
+to = "interpolated_operating_gate_second_divisor_curve/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "interpolation_word_divisor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -70,14 +78,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "from_map"
 to = "quotient_q6_gain_second_correction_curve/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "rare-groundhog/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

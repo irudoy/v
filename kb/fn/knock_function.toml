@@ -62,15 +62,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glorious-spider/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "ignition_active_map_sample/ram"
 type = "reader"
 end = "to"
@@ -89,6 +80,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "ignition_mode_flags_snapshot_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "knock_count/ram"
 type = "reader"
 end = "to"
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "knock_timing_integrator_state_q8_word/ram"
+to = "knock_direct_difference_inhibit_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -107,7 +107,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "masked-inchworm/ram"
+to = "knock_timing_integrator_state_q8_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

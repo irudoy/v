@@ -7,7 +7,8 @@ is clear, and bit 4 of ffff41f9 while it is set; the task then copies main \
 into bit 0 of [[ascd_did_130d_status_byte/ram]], the status byte of DID \
 0x130D. The bit main is therefore set only while the MAIN switch is pressed; \
 the cruise MAIN state, which each press of MAIN toggles at \
-000cf328..000cf33a, is bit 1 of [[shaggy-nyala/ram]]. The other bits hold \
+000cf328..000cf33a, is bit 1 of \
+[[misfire_engine_test_and_cruise_flags_byte/ram]]. The other bits hold \
 coolant, speed, and indication flags of the ASCD functions. Each layout \
 packs the flags of the task into this byte and its neighbours at its own \
 positions, and a symbol whose layout moves the bit main states its \

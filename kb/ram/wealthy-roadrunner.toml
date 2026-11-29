@@ -10,14 +10,14 @@ at = "7mfk:000470a6"
 
 [[link]]
 type = "lookup"
-to = "magenta-jellyfish/tbl"
+to = "idle_centered_correction_subtract_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "nimble-hornet/tbl"
+to = "weighted_correction_centered_q6_gain_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -10,7 +10,7 @@ at = "7mfk:00047490"
 
 [[link]]
 type = "lookup"
-to = "solid-peccary/tbl"
+to = "compound_correction_third_multiplier_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -18,7 +18,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -59,7 +59,7 @@ at = "7mfk:0004e898"
 
 [[link]]
 type = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 offset = 0x1a2
 layouts = ["7mfk"]
 relies = "structure"

@@ -56,14 +56,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cerise-skink/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "competent-pillbug/ram"
 type = "writer"
 end = "to"
@@ -72,7 +64,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "honest-seagull/ram"
+to = "fuel_threshold_and_control_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "mixture_and_knock_shared_gate_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "maroon-unicorn/ram"
+to = "normalized_load/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "normalized_load/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

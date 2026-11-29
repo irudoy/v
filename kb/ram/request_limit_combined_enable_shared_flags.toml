@@ -1,0 +1,33 @@
+summary = "Combined enable in 00071448."
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 191
+fields = ["semantics", "units", "confidence"]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "request_gate_and_upper_limit_update/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff249a"
+former = ["loyal-narwhal/ram/7mfk-ffff249a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00042a4a"
+
+[[link]]
+type = "reader"
+to = "request_gate_and_upper_limit_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

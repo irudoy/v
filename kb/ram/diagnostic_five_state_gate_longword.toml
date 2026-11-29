@@ -27,18 +27,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "diagnostic_five_state_gate_update/fn"
-type = "writer"
+to = "brake_pn_and_mode_input_flags/ram"
+type = "depends"
 end = "owner"
+link_role = "writes"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nickel-magpie/ram"
-type = "depends"
+to = "diagnostic_five_state_gate_update/fn"
+type = "writer"
 end = "owner"
-link_role = "writes"
 relies = "structure"
 supports = "identity"
 
@@ -79,7 +79,7 @@ key = "body"
 
 [[link]]
 type = "depends"
-to = "nickel-magpie/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

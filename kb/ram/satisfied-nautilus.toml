@@ -10,7 +10,7 @@ at = "7mfk:00062cd4"
 
 [[link]]
 type = "lookup"
-to = "resourceful-muskrat/tbl"
+to = "complement_index_q7_prescale_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

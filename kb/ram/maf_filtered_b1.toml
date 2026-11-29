@@ -167,7 +167,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "satisfied-bulldog/ram"
+to = "misfire_and_signal_control_flags_byte/ram"
 slot = "bit5"
 via = ["maf_bank_first_order_filter/fn"]
 layouts = ["7mfk"]

@@ -147,7 +147,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "blue-oyster/ram/7mfk"
+to = "stationary_cut_and_evap_shared_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -235,7 +235,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "peach-clam/ram/7mfk"
+to = "evap_p0444_shared_status_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -279,7 +279,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "accelerated-chamois/ram/7mfk"
+to = "evap_p0445_shared_status_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -467,7 +467,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accelerated-chamois/ram"
+to = "evap_p0444_shared_status_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -476,7 +476,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "blue-oyster/ram"
+to = "evap_p0445_shared_status_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -503,7 +503,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "peach-clam/ram"
+to = "shared_evap_and_hysteresis_status_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -512,7 +512,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shared_evap_and_hysteresis_status_flags/ram"
+to = "stationary_cut_and_evap_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

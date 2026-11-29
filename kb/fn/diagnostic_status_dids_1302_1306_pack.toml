@@ -43,6 +43,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "an1_running_min_shared_control_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "brake_pn_and_mode_input_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "engine_control_mode_flags_live_byte/ram"
 type = "reader"
 end = "to"
@@ -52,25 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jolly-mule/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "nice-silkworm/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "nickel-magpie/ram"
+to = "park_neutral_and_misfire_selector_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

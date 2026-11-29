@@ -304,7 +304,7 @@ clamp to this word"""
 
 [[link]]
 type = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 offset = 0x6a2
 via = ["transformed_pulse_maximum/fn"]
 layouts = ["7mfk"]

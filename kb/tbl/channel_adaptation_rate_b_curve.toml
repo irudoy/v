@@ -45,7 +45,7 @@ note = "The reader loads axis 0001618a for its explicit 8-point lookup."
 
 [[link]]
 type = "reader"
-to = "true-quokka/fn"
+to = "third_trim_word_update/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]

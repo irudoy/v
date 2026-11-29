@@ -66,6 +66,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "brake_pn_and_mode_input_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "diagnostic_five_state_gate_longword/ram"
 type = "writer"
 end = "to"
@@ -75,14 +83,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "holistic-wolverine/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nickel-magpie/ram"
 type = "writer"
 end = "to"
 relies = "structure"

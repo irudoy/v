@@ -13,7 +13,7 @@ fields = ["role", "semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "manipulative-moose/tbl"
+to = "idle_air_alternate_scale8_floor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

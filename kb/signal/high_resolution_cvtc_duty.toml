@@ -5,7 +5,7 @@ coverage = "absent"
 basis = "exact-code"
 observes = [
     "did_122d_inactive_exhaust_duty_slot/ram",
-    "sceptical-toucan/ram",
+    "did_122e_inactive_exhaust_duty_slot/ram",
     "exhaust_cvtc_duty_b1_word/ram",
     "exhaust_cvtc_duty_b2_word/ram",
 ]

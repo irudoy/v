@@ -36,7 +36,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glorious-spider/ram"
+to = "ignition_mode_flags_snapshot_byte/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "knock_direct_difference_inhibit_shared_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -45,14 +53,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "knock_timing_integrator_state_q8_word/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "masked-inchworm/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -311,7 +311,14 @@ key = "Bounded timing-byte conversion"
 
 [[link]]
 type = "input"
-to = "glorious-spider/ram"
+to = "ignition_mode_flags_snapshot_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "knock_direct_difference_inhibit_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -454,13 +461,6 @@ path = "defs/analysis/ignition/JK08A.ignition-state.md"
 key = "Bounded knock state selection"
 
 [[link]]
-type = "input"
-to = "masked-inchworm/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
 type = "lookup"
 to = "high_detonation_timing_state/tbl"
 via = ["knock_function/fn"]
@@ -541,7 +541,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "glorious-spider/ram"
+to = "ignition_mode_flags_snapshot_byte/ram"
 slot = "bit6"
 via = ["knock_function/fn"]
 layouts = ["7mfk"]
@@ -555,6 +555,41 @@ A set bit6 selects the widened direct difference; a clear bit6 dispatches to \
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:00049628"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.ignition-state.md"
+key = "Bounded knock state selection"
+
+[[link]]
+type = "selector"
+to = "knock_direct_difference_inhibit_shared_flags/ram"
+slot = "bit7"
+via = ["knock_function/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Normal entry 00049614 selects direct arithmetic only when this bit7 is clear \
+and ffff2467.bit6 is set. A set bit7 dispatches to 000499b8. The byte is \
+preserved; standalone alternative invocation does not read either gate \
+byte."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0004961e"
 
 [[link.evidence]]
 kind = "test"
@@ -595,41 +630,6 @@ reachability remain separate facts."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:00049614"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
-key = "test_knock_state_selection_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
-key = "test_knock_state_selection_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.ignition-state.md"
-key = "Bounded knock state selection"
-
-[[link]]
-type = "selector"
-to = "masked-inchworm/ram"
-slot = "bit7"
-via = ["knock_function/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Normal entry 00049614 selects direct arithmetic only when this bit7 is clear \
-and ffff2467.bit6 is set. A set bit7 dispatches to 000499b8. The byte is \
-preserved; standalone alternative invocation does not read either gate \
-byte."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0004961e"
 
 [[link.evidence]]
 kind = "test"

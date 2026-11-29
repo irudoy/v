@@ -31,7 +31,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "base"
-to = "amethyst-oyster/ram"
+to = "coolant_adc_conversion_adjustment_word/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -158,7 +158,7 @@ at = "jk78c:0002f4c8"
 
 [[link]]
 type = "depends"
-to = "amethyst-oyster/ram"
+to = "coolant_adc_conversion_adjustment_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

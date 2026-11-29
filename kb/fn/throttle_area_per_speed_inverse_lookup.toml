@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "rustling-ibis/fn"
+to = "airflow_coordinate_u16_product_high_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -163,19 +163,19 @@ relies = "structure"
 
 [[link]]
 type = "depends"
+to = "airflow_coordinate_u16_product_high_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "aloof-porcupine/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "depends"
-to = "rustling-ibis/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
 
 [[link]]
 type = "depends"

@@ -23,7 +23,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "impetuous-finch/tbl"
+to = "evap_base_product_q6_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "bald-bullmastiff/ram"
+to = "evap_oneshot_and_misfire_event_gate_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cream-sparrow/ram"
+to = "evap_q6_scaling_bypass_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "rustling-tuatara/ram"
+to = "evap_scaling_and_misfire_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "smart-wolf/ram"
+to = "evap_scaling_shared_admission_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -157,28 +157,28 @@ value = 12
 
 [[link]]
 type = "selector"
-to = "bald-bullmastiff/ram"
+to = "evap_oneshot_and_misfire_event_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "cream-sparrow/ram"
+to = "evap_q6_scaling_bypass_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "rustling-tuatara/ram"
+to = "evap_scaling_and_misfire_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "smart-wolf/ram"
+to = "evap_scaling_shared_admission_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

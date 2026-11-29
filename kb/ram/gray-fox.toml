@@ -10,7 +10,7 @@ at = "7mfk:0005678c"
 
 [[link]]
 type = "lookup"
-to = "quaint-platypus/tbl"
+to = "fuel_raw_lookup_15f1_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

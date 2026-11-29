@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "knock_mask/ram"
+to = "knock_current_metric_comparison_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "military-flamingo/ram"
+to = "knock_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"

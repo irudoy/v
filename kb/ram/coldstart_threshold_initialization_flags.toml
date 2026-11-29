@@ -1,0 +1,33 @@
+summary = "Init guard in 0009b816."
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 357
+fields = ["semantics", "units", "confidence"]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "coldstart_scaled_threshold_flag_select/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9290"
+former = ["pastoral-ape/ram/7mfk-ffff9290"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009b570"
+
+[[link]]
+type = "reader"
+to = "coldstart_scaled_threshold_flag_select/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

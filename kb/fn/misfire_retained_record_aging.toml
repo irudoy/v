@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "judicious-mouflon/ram"
+to = "liberal-coucal/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "liberal-coucal/ram"
+to = "low_speed_inhibit_and_diag_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -55,14 +55,6 @@ type = "reader"
 end = "to"
 link_role = "indexed_by"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "careful-coua/ram"
-type = "writer"
-end = "to"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -92,6 +84,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "misfire_retained_rpm_div_12p5_words/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "nats_and_misfire_capture_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

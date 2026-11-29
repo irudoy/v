@@ -140,7 +140,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "provocative-anteater/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -148,7 +148,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "shaggy-nyala/ram"
+to = "provocative-anteater/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -805,14 +805,14 @@ key = "Bounded injection slot construction"
 
 [[link]]
 type = "selector"
-to = "provocative-anteater/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "shaggy-nyala/ram"
+to = "provocative-anteater/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

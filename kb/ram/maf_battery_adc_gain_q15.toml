@@ -124,7 +124,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
 slot = "bit3"
 via = ["maf_battery_adc_trim_coefficient_guard/fn"]
 layouts = ["7mfk"]

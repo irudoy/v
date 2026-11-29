@@ -106,7 +106,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "blue-oyster/ram"
+to = "stationary_cut_and_evap_shared_flags/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

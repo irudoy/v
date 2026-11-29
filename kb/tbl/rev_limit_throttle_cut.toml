@@ -268,7 +268,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accomplished-cockle/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -276,7 +276,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_3p125_snapshot_word/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -1105,19 +1105,19 @@ two homologous consumers preserve the limiter scalar role and stock value"""
 
 [[link]]
 type = "index"
-to = "accomplished-cockle/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "index"
 to = "rpm_div_3p125_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
+
+[[link]]
+type = "index"
+to = "work_support_and_tcm_hold_shared_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
 
 [[link]]
 type = "reader"

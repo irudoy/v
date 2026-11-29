@@ -90,28 +90,6 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
-to = "beige-ermine/ram"
-slot = "bit5"
-note = "ffff24d0.bit5 opens the mode condition of both banks."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "charming-skunk/ram"
-slot = "bit2"
-note = "Both banks require ffff41be.bit2 clear."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
 to = "closed_loop_bank_feedback_status_flags/ram"
 slot = "bit0"
 note = "Bank 1 requires ffff22e1.bit0."
@@ -144,9 +122,31 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
+to = "dtc_attribute_bit8_shared_fault_summary_flags/ram"
+slot = "bit2"
+note = "Both banks require ffff41be.bit2 clear."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
 to = "engine_control_mode_flags_live_byte/ram"
 slot = "bit5"
 note = "The off-idle mode requires ffff2459.bit5 clear."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "engine_state_flags_snapshot_source_base/ram"
+slot = "bit1"
+note = "ffff24ce.bit1 opens the mode condition of both banks."
 
 [[link.evidence]]
 kind = "spec"
@@ -187,9 +187,20 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
-to = "greedy-rottweiler/ram"
-slot = "bit1"
-note = "ffff24ce.bit1 opens the mode condition of both banks."
+to = "idle_floor_and_fuel_control_flags_byte/ram"
+slot = "bit2"
+note = "Both banks require ffff4250.bit2 clear."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "injection_end_angle_shared_bypass_flags/ram"
+slot = "bit5"
+note = "ffff24d0.bit5 opens the mode condition of both banks."
 
 [[link.evidence]]
 kind = "spec"
@@ -306,17 +317,6 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 type = "selector"
 to = "ltft_idle_second_exclusion_byte_b2/ram"
 note = "The bank 2 idle mode requires ffff2eae == 0."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "macho-weasel/ram"
-slot = "bit2"
-note = "Both banks require ffff4250.bit2 clear."
 
 [[link.evidence]]
 kind = "spec"

@@ -9,7 +9,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "crimson-toad/fn"
+to = "timing_gated_multiplier_and_product_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -31,7 +31,7 @@ call."""
 
 [[link]]
 type = "reader"
-to = "crimson-toad/fn"
+to = "timing_gated_multiplier_and_product_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

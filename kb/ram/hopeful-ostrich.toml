@@ -10,7 +10,7 @@ at = "7mfk:000420f6"
 
 [[link]]
 type = "lookup"
-to = "colorful-dormouse/tbl"
+to = "coolant_indexed_times10_threshold_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = ["identity", "scale"]

@@ -34,7 +34,7 @@ scale = [16, 17, 18, 19, 20, 21, 22, 23, 24]
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -283,19 +283,19 @@ correspondence"""
 
 [[link]]
 type = "depends"
-to = "outstanding-marmot/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "base"
-
-[[link]]
-type = "depends"
 to = "radiant-robin/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "shared_stock_ram_field_base/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
 
 [[link]]
 type = "index"

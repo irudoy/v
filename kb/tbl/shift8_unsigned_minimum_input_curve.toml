@@ -208,7 +208,7 @@ at = "jk78c:0008ac6c"
 
 [[link]]
 type = "axis"
-to = "ruddy-lorikeet/axis"
+to = "shift8_unsigned_minimum_input_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

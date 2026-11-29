@@ -24,7 +24,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "independent-chachalaca/ram"
+to = "observant-pillbug/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "observant-pillbug/ram"
+to = "transient_and_exhaust_override_state_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -98,7 +98,7 @@ key = "reference"
 
 [[link]]
 type = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 offset = 0xf2
 layouts = ["7mfk"]
 relies = "structure"
@@ -113,14 +113,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "independent-chachalaca/ram"
+to = "observant-pillbug/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "observant-pillbug/ram"
+to = "transient_and_exhaust_override_state_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

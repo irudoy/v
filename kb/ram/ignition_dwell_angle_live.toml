@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "shaggy-nyala/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -150,7 +150,7 @@ key = "snapshot-copy-v1:jk08a-injection-140"
 
 [[link]]
 type = "selector"
-to = "shaggy-nyala/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

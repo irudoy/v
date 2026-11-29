@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "industrious-guillemot/ram"
+to = "area_baseline_and_standstill_flag_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

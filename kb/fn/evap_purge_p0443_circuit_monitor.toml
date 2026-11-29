@@ -53,7 +53,7 @@ key = "reference"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "blue-oyster/ram/7mfk"
+to = "stationary_cut_and_evap_shared_flags/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "blue-oyster/ram"
+to = "stationary_cut_and_evap_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

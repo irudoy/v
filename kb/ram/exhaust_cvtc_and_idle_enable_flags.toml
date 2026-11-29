@@ -40,7 +40,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "area_baseline_and_standstill_flag_byte/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "cvtc_coolant_hysteresis_status_byte/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "cvtc_shared_electrical_operating_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -57,22 +73,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "exhaust_cvtc_control_flags_byte/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "industrious-guillemot/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "onyx-jerboa/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -174,7 +174,21 @@ key = "reference"
 
 [[link]]
 type = "input"
+to = "area_baseline_and_standstill_flag_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "cvtc_coolant_hysteresis_status_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "cvtc_shared_electrical_operating_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -189,20 +203,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "exhaust_cvtc_control_flags_byte/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "industrious-guillemot/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "onyx-jerboa/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

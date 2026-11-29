@@ -1,0 +1,396 @@
+summary = """
+Multipurpose diagnostic status byte. In the P030 component, bit 0 is \
+recalculated on every coordinator pass and is set exactly when ffff1071 < \
+150, ffff1071 >= lookup_u8(0x12DE2,min(2*ffff1070,255)), ffff106e >= 40, and \
+ffff2736 >= 40. Bit 1 is the inter-cycle ffff42a8 qualification controlled \
+by ffff244f.bit5. Under the stock application-code lifecycle, ffff42a8 \
+remains zero, so the normal coordinator update clears bit 1 while \
+ffff244f.bit5 is clear and sets it while that phase bit is set. Bits 0 and 1 \
+must both be set in every external low-bit consumer: operating-point matcher \
+000847dc, auxiliary service 00085020, detection core 00085a70, six-bucket \
+updater 00086d2a, and revolution-window producer 000872d0. Bit 2 is a \
+coordinator-local event latch set at 00083848 and cleared at 00084552."""
+note = [
+    """
+Normal startup and the two recovery initializers clear the full byte through \
+descriptor-driven longword stores. A whole-program p-code census of all \
+2,315 functions found 79 exact accesses and no unresolved candidates. FUN \
+00082c8a is the only direct runtime writer that changes bits 0 or 1; every \
+other resolved direct writer changes only bits 4, 5, or 7. All other \
+resolved readers test only bits 4, 6, or 7. Bits 3..7 remain outside this \
+P030 claim.""",
+]
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 307
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_auxiliary_p030_state_service/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_detection_core/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_monitor_coordinator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_operating_point_snapshot_matcher/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_operating_range_bucket_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_revolution_window_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "misfire_intercycle_readiness_temp_curve/tbl"
+type = "lookup"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "misfire_ready_coolant_lower_threshold_curve/tbl"
+type = "lookup"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "an1_adjusted_transfer_code_snapshot/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "coolant_raw_scheduler_snapshot/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_latched_coolant_raw_snapshot/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "misfire_intercycle_readiness_latch/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "conditional_startup_ram_clear_service/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_monitor_coordinator/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "startup_primary_ram_initializer/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "startup_recovery_ram_init_loop/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41d2"
+former = ["loutish-puma/ram/7mfk-ffff41d2"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00027af0"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002fc98"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00034c04"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00082efa"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00083848"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0008391a"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0008397a"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00084552"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000847f8"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00085132"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000861e6"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00086d2e"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0008734a"
+value = {named = ["00012026", "00012de2", "00027ac0", "0002fc24", "00034b70", "00082c8a", "000847dc", "00085020", "00085a70", "00086d2a", "000872d0", "ffff106e", "ffff1071", "ffff244f", "ffff2736", "ffff41d2", "ffff42a8"], span = 1}
+key = "reference"
+
+[[link]]
+type = "input"
+to = "an1_adjusted_transfer_code_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "coolant_raw_scheduler_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "start_latched_coolant_raw_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "misfire_intercycle_readiness_temp_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "misfire_ready_coolant_lower_threshold_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_auxiliary_p030_state_service/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_detection_core/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_monitor_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_operating_point_snapshot_matcher/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_operating_range_bucket_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "misfire_revolution_window_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "selector"
+to = "misfire_intercycle_readiness_latch/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "pn_switch_and_mode_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "conditional_startup_ram_clear_service/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "misfire_monitor_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "level"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_primary_ram_initializer/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_recovery_ram_init_loop/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

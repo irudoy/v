@@ -124,7 +124,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "outgoing-tuna/ram"
+to = "overtemp_and_idle_store_status_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -509,7 +509,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "outgoing-tuna/ram"
+to = "overtemp_and_idle_store_status_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

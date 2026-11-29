@@ -56,6 +56,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "atu2_tcnt0/reg"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "capable-mamba/reg"
 type = "reader"
 end = "to"
@@ -66,15 +75,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "inescapable-bullfinch/reg"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "ingenious-kagu/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

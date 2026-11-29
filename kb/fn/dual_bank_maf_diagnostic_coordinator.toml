@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "maf_total/ram"
+to = "maf_fault_summary_live_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "slick-bullfinch/ram"
+to = "maf_total/ram"
 type = "writer"
 end = "to"
 relies = "structure"

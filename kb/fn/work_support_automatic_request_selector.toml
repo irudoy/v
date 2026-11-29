@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "accomplished-cockle/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "work_support_and_blend_mode_snapshot_flags/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -338,14 +338,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "accomplished-cockle/ram"
+to = "work_support_and_blend_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "work_support_and_blend_mode_snapshot_flags/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

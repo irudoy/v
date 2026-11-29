@@ -30,7 +30,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "maroon-unicorn/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -220,7 +220,7 @@ retain their existing qualification."""
 
 [[link]]
 type = "depends"
-to = "maroon-unicorn/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

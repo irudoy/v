@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "placid-jackrabbit/ram"
+to = "shared_curve_index_and_fuel_gain_input_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -408,7 +408,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "placid-jackrabbit/ram"
+to = "shared_curve_index_and_fuel_gain_input_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

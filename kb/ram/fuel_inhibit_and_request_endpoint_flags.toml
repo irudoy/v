@@ -1,0 +1,294 @@
+summary = """
+Multipurpose state byte. FUN 0004f662 uses bit 0 for a stock-inert BFS \
+hysteresis contributor. FUN 000507ce uses bit 2 for a 6375 RPM high-speed \
+contributor with 200 RPM hysteresis. Bit 1 independently selects endpoint \
+pairs in both parallel raw-output channels."""
+note = [
+    """
+The bit-set raw-output endpoints are pairwise identical in stock JK08A. \
+These three bit roles belong to independent state machines.""",
+]
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 194
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "fuel_output_inhibit_coordinator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_request_raw_channel1_endpoint_blend/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_request_raw_channel2_endpoint_blend/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "bfs_inhibit_latch_clear_threshold/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "bfs_inhibit_latch_set_threshold/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "fuel_composite_inhibit_rpm_set_threshold/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_0_endpoint_a_bit_clear/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_0_endpoint_a_bit_set/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_0_endpoint_b_bit_clear/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_0_endpoint_b_bit_set/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_1_endpoint_a_bit_clear/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_1_endpoint_a_bit_set/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_1_endpoint_b_bit_clear/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_channel_1_endpoint_b_bit_set/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "composite_status_rpm_inhibit/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "stock_inert_bfs_hysteresis_inhibit/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff249f"
+former = ["resolute-bullfinch/ram/7mfk-ffff249f"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004f6b8"
+value = {named = ["00012116", "00012984", "00012a32", "0001480a", "0001482a", "00015360", "00015380", "00018cf6", "00018d16", "00019090", "000190b0", "0004ed88", "0004f662", "000507ce", "0007a592", "0007a804", "ffff249f"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:000508f6"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0007a5e4"
+value = {named = ["00012116", "00012984", "00012a32", "0001480a", "0001482a", "00015360", "00015380", "00018cf6", "00018d16", "00019090", "000190b0", "0004ed88", "0004f662", "000507ce", "0007a592", "0007a804", "ffff249f"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0007a81c"
+value = {named = ["00012116", "00012984", "00012a32", "0001480a", "0001482a", "00015360", "00015380", "00018cf6", "00018d16", "00019090", "000190b0", "0004ed88", "0004f662", "000507ce", "0007a592", "0007a804", "ffff249f"], span = 1}
+key = "reference"
+
+[[link]]
+type = "input"
+to = "bfs_inhibit_latch_clear_threshold/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "bfs_inhibit_latch_set_threshold/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "fuel_composite_inhibit_rpm_set_threshold/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_0_endpoint_a_bit_clear/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_0_endpoint_a_bit_set/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_0_endpoint_b_bit_clear/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_0_endpoint_b_bit_set/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_1_endpoint_a_bit_clear/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_1_endpoint_a_bit_set/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_1_endpoint_b_bit_clear/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "request_channel_1_endpoint_b_bit_set/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "fuel_output_inhibit_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "torque_request_raw_channel1_endpoint_blend/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "torque_request_raw_channel2_endpoint_blend/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "composite_status_rpm_inhibit/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "stock_inert_bfs_hysteresis_inhibit/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

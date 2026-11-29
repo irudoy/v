@@ -128,7 +128,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "engine_event_task_dispatcher/fn"
+to = "engine_event_inhibit_and_control_flags_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -137,7 +137,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "knowing-manul/ram"
+to = "engine_event_task_dispatcher/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -925,7 +925,7 @@ value = "ffff12a400008c0dffff1e10000226e8ffff418c00008c0e"
 
 [[link]]
 type = "depends"
-to = "engine_event_task_dispatcher/fn"
+to = "engine_event_inhibit_and_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -933,7 +933,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "knowing-manul/ram"
+to = "engine_event_task_dispatcher/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

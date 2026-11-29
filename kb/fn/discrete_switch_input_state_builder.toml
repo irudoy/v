@@ -69,7 +69,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "silver-turaco/ram"
+to = "pn_off_and_start_signal_input_flags/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sensible-basilisk/tbl"
+to = "state_2_battery_voltage_test_enable_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "state_2_battery_voltage_test_enable_curve/tbl"
+to = "switch_state_3_coolant_hold_gate_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -103,10 +103,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "encouraging-scallop/reg"
+to = "port_l_data_register/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "brake_pn_and_mode_input_flags/ram"
+type = "writer"
+end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -120,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jolly-mule/ram"
+to = "park_neutral_and_misfire_selector_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -128,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nickel-magpie/ram"
+to = "pn_off_and_start_signal_input_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -136,15 +144,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silver-turaco/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -391,7 +391,7 @@ value = "85622fc0600d1f61c810"
 
 [[link]]
 type = "depends"
-to = "silver-turaco/ram"
+to = "pn_off_and_start_signal_input_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

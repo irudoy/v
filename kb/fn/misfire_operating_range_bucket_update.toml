@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "liberal-falcon/ram"
+to = "diagnostic_and_misfire_readiness_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "loutish-puma/ram"
+to = "liberal-falcon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

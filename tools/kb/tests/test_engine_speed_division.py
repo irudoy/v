@@ -75,7 +75,7 @@ def test_primary_rpm_step_and_selectors_keep_the_reviewed_contract():
     output = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff1196))
     selectors = {(link.to.key, link.slot): link for link in output.links
                  if link.type == 'selector'}
-    assert set(selectors) == {('nice-silkworm/ram', 'bit5'), ('crank_primary_event_interval/ram', None)}
+    assert set(selectors) == {('an1_running_min_shared_control_flags/ram', 'bit5'), ('crank_primary_event_interval/ram', None)}
     for link in selectors.values():
         assert link.stated == {'7mfk'}
         assert link.props['via'] == [SymbolKey('7mfk', 'fn', 0x38272)]

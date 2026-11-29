@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "burgundy-hoatzin/ram"
+to = "misfire_intercycle_shared_source_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -202,7 +202,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "burgundy-hoatzin/ram"
+to = "misfire_intercycle_shared_source_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

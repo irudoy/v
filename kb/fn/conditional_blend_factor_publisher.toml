@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "organic-markhor/tbl"
+to = "vehicle_speed_indexed_conditional_blend_gain/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

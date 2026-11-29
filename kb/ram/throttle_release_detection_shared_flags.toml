@@ -18,7 +18,7 @@ notes = [0]
 
 [[ledger.dependency]]
 role = "base"
-to = "greedy-rottweiler/ram"
+to = "engine_state_flags_snapshot_source_base/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -46,7 +46,7 @@ at = "7mfk:0002c98e"
 
 [[link]]
 type = "base"
-to = "greedy-rottweiler/ram"
+to = "engine_state_flags_snapshot_source_base/ram"
 offset = 0x4
 layouts = ["7mfk"]
 relies = "structure"

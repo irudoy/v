@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "classy-koel/reg"
+to = "sci2_rdr2/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "slick-seahorse/reg"
+to = "sci2_ssr2/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "satisfied-hoatzin/reg"
+to = "sci2_tdr2/reg"
 type = "writer"
 end = "to"
 relies = "structure"

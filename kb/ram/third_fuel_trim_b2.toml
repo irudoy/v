@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "true-quokka/fn"
+to = "third_trim_word_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -184,7 +184,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "true-quokka/fn"
+to = "third_trim_word_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -174,7 +174,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "maroon-unicorn/ram"
+to = "notorious-ringtail/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -182,7 +182,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "notorious-ringtail/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -667,14 +667,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "maroon-unicorn/ram"
+to = "notorious-ringtail/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "notorious-ringtail/ram"
+to = "throttle_and_fuel_cut_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

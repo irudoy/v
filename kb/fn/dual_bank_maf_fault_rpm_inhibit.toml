@@ -434,7 +434,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "resourceful-scorpion/ram"
+to = "maf_fault_and_mode_flags_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

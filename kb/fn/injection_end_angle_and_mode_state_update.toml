@@ -57,14 +57,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "beige-ermine/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "compensation_and_monitor_inhibit_flags/ram"
 type = "selector"
 end = "owner"
@@ -73,7 +65,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "lurking-locust/ram"
+to = "injection_end_angle_shared_bypass_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "injection_phase_and_pulse_sign_flag_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -300,40 +300,6 @@ value = 13
 
 [[link]]
 type = "depends"
-to = "agate-bull/fn"
-via = ["injection_end_angle_and_mode_state_update/fn", "agate-bull/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-note = """
-The connected contract executes the actual admitted callee path and natural \
-return; omitted entry domains retain separate evidence."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
-key = "test_connected_injection_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
-key = "test_connected_stock_regions_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel.md"
-key = "Connected injection calculation and raw scheduling"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.injection.md"
-key = "Connected injection calculation and raw scheduling"
-
-[[link]]
-type = "depends"
 to = "diagnostic_record_byte2_fault_predicate/fn"
 via = [
     "injection_end_angle_and_mode_state_update/fn",
@@ -412,6 +378,43 @@ to = "idle_ignition_lookup/fn"
 via = [
     "injection_end_angle_and_mode_state_update/fn",
     "idle_ignition_lookup/fn",
+]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+note = """
+The connected contract executes the actual admitted callee path and natural \
+return; omitted entry domains retain separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_injection_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_stock_regions_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[link]]
+type = "depends"
+to = "injection_mode_flag_and_counter_update/fn"
+via = [
+    "injection_end_angle_and_mode_state_update/fn",
+    "injection_mode_flag_and_counter_update/fn",
 ]
 layouts = ["7mfk"]
 relies = "structure"
@@ -558,13 +561,6 @@ key = "Connected injection calculation and raw scheduling"
 
 [[link]]
 type = "selector"
-to = "beige-ermine/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "compensation_and_monitor_inhibit_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -572,7 +568,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "lurking-locust/ram"
+to = "injection_end_angle_shared_bypass_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "injection_phase_and_pulse_sign_flag_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

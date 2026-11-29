@@ -16,7 +16,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "innocent-oryx/tbl"
+to = "first_longword_exceedance_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "poised-dormouse/tbl"
+to = "second_longword_exceedance_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "granite-aardwolf/axis"
+to = "paired_compare_threshold_curves_shared_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -284,7 +284,7 @@ value = 107
 
 [[link]]
 type = "depends"
-to = "granite-aardwolf/axis"
+to = "paired_compare_threshold_curves_shared_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

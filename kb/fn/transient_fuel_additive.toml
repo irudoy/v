@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "auspicious-jacamar/ram"
+to = "injection_reference_and_stationary_ready_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

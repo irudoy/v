@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "awesome-bobcat/tbl"
+to = "idle_normalized_byte_shift3_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "nickel-magpie/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -345,7 +345,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "nickel-magpie/ram"
+to = "brake_pn_and_mode_input_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

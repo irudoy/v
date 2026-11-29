@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "burrowing-platypus/ram"
+to = "maf_contribution_shared_enable_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -154,7 +154,7 @@ at = "jk78c:0005d068"
 
 [[link]]
 type = "selector"
-to = "burrowing-platypus/ram"
+to = "maf_contribution_shared_enable_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

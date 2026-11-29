@@ -190,14 +190,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "overjoyed-wildcat/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
@@ -206,7 +198,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "polite-rat/ram"
+to = "timing_decay_and_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -215,6 +207,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "timing_feature_lifecycle_gate_word/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "timing_mode_0_to_5_state_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -557,13 +557,6 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "overjoyed-wildcat/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -571,7 +564,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "polite-rat/ram"
+to = "timing_decay_and_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -579,6 +572,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "timing_feature_lifecycle_gate_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "timing_mode_0_to_5_state_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

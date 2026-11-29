@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "apc_mode/ram"
+to = "an1_running_min_shared_control_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "nice-silkworm/ram"
+to = "apc_mode/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -214,14 +214,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "apc_mode/ram"
+to = "an1_running_min_shared_control_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "nice-silkworm/ram"
+to = "apc_mode/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

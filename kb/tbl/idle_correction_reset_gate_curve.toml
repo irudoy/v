@@ -1,0 +1,215 @@
+summary = """
+One lookup result is written to ffff193c and ffff25d7; later, copy ffff25d7 \
+is tested for zero while controlling clearing bit 0x10 in ffff248a and \
+zeroing ffff19a8."""
+note = [
+    """
+One lookup result is written to ffff193c and ffff25d7. Copy ffff25d7 is \
+later tested for zero and controls clearing bit 0x10 in ffff248a and zeroing \
+ffff19a8. This confirms disposition=consumer without physically identifying \
+the quantity.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 204
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "idle_centered_curve_weighted_correction/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "subtle-pelican/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "000143ba"
+former = ["quirky-porcupine/tbl/1me3b-000143ba"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0006f272"
+to = "jk78c:00014088"
+note = """
+Target reader 0006ef14 corresponds to JK78C reader 0005ffc4 \
+(unyielding-duck): both read one curve through the byte lookup and then \
+three curves over shared axis tables through the 2D lookup. MOV.L 0006f272 \
+loads this table for call 5 of 6 at 0006f278 (jolly-guan), as MOV.L \
+jk78c:00060352 loads 00014088 for call 8 of 9 at 0006035e (brilliant-ibis). \
+Its 8 stock bytes differ from JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "0001452e"
+former = ["fanatic-pronghorn/tbl/1nd-0001452e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0006ae6c"
+to = "jk78c:00014088"
+note = """
+Target reader 0006ab04 corresponds to JK78C reader 0005ffc4 \
+(unyielding-duck): both read one curve through the byte lookup and then \
+three curves over shared axis tables through the 2D lookup. MOV.L 0006ae6c \
+loads this table for call 5 of 6 at 0006ae72 (brilliant-ibis), as MOV.L \
+jk78c:00060352 loads 00014088 for call 8 of 9 at 0006035e (brilliant-ibis). \
+Its 8 stock bytes equal JK78C on 1ND3B and differ on 1ND0A."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012c1a"
+former = ["green-unicorn/tbl/7mfk-00012c1a"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00046ffc"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047008"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004700c"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047012"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047016"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004701c"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047020"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047028"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047030"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047034"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047064"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047066"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047068"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047070"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047072"
+value = {named = ["00011d04", "00012c1a", "00046c70"], span = 1}
+key = "body"
+
+[[symbol]]
+layout = "jk78c"
+address = "00014088"
+former = ["smoky-narwhal/tbl/jk78c-00014088"]
+note = """
+Read by FUN_0005FFC4 (JK08A FUN_00046C70) through the literal-pool word \
+loaded at 0x60352. Stock values differ from JK08A 0x12C1A."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00060352"
+
+[[link]]
+type = "depends"
+to = "subtle-pelican/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_centered_curve_weighted_correction/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

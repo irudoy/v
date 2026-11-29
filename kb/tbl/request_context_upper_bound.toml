@@ -40,7 +40,7 @@ scale = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "courageous-snake/fn"
+to = "request_context_upper_bound_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -235,7 +235,7 @@ confidence is retained."""
 
 [[link]]
 type = "reader"
-to = "courageous-snake/fn"
+to = "request_context_upper_bound_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

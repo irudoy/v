@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jovial-buzzard/ram"
+to = "requested_rpm_ceiling_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "requested_rpm_ceiling_shared_flags/ram"
+to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

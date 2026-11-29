@@ -111,7 +111,7 @@ functions = [
     "000c2de0",
 ]
 maps = ["00008c89"]
-signals = ["ffff13c8", "ffff196c", "ffff8505"]
+signals = ["ffff13c8", "ffff196c", "ffff8505", "fffff404"]
 
 [[block]]
 id = "analog-inputs"

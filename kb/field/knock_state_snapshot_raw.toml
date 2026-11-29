@@ -1,5 +1,5 @@
 signal = "knock_branch_controls/signal"
-source = "glorious-spider/ram"
+source = "ignition_mode_flags_snapshot_byte/ram"
 origin = "ecu_ram"
 width = 1
 signed = false

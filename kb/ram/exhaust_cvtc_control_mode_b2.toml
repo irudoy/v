@@ -19,7 +19,7 @@ identity = [0, 2, 3, 4, 5, 6, 7, 1]
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "exhaust_cvtc_bank_enable_mask/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "onyx-jerboa/ram"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -141,7 +141,7 @@ key = "reference"
 
 [[link]]
 type = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 offset = 0x891
 layouts = ["7mfk"]
 relies = "structure"
@@ -170,14 +170,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "exhaust_cvtc_bank_enable_mask/ram"
+to = "cvtc_shared_electrical_operating_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "onyx-jerboa/ram"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

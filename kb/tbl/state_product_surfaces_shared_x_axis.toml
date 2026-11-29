@@ -1,0 +1,51 @@
+note = [
+    """
+The interpolation census gives this datum as the X axis of \
+[[interesting-coucal/tbl]] and \
+[[state_byte_product_multiplier_surface/tbl]]. It is a table meaning, and an \
+axis link joins a table to an axis meaning only, so no axis link reaches it. \
+[[interesting-coucal/tbl]] records it through an indexed_by dependency.""",
+]
+
+[[symbol]]
+layout = "1me3b"
+address = "00013380"
+level = "code"
+former = ["steadfast-robin/tbl/1me3b-00013380"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00048b0e"
+
+[[symbol]]
+layout = "1nd"
+address = "0001363c"
+level = "code"
+former = ["judicious-mammoth/tbl/1nd-0001363c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00045490"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011ac3"
+former = ["rainbow-oarfish/tbl/7mfk-00011ac3"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c2ae"
+
+[[symbol]]
+layout = "jk78c"
+address = "000132b2"
+level = "code"
+former = ["jasper-worm/tbl/jk78c-000132b2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00040f02"

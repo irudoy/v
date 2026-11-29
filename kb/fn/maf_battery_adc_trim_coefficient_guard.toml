@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -128,7 +128,7 @@ def test_maf_working_copy_bit5_history_and_anti_stall_keep_the_scoped_contract()
         assert input_link.to is working.meaning and input_link.stated == {'7mfk'}
         assert [ref.address for ref in input_link.props['via']] == [0x3a9aa]
         [selector] = [link for link in filtered.meaning.links if link.type == 'selector']
-        assert selector.to.key == 'satisfied-bulldog/ram' and selector.slot == 'bit5'
+        assert selector.to.key == 'misfire_and_signal_control_flags_byte/ram' and selector.slot == 'bit5'
         assert selector.stated == {'7mfk'} and '26/256' in selector.props['note']
         assert [ref.address for ref in selector.props['via']] == [0x3a9aa]
 

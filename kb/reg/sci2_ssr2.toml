@@ -1,0 +1,107 @@
+[[symbol]]
+layout = "1ek7a"
+address = "fffff014"
+level = "code"
+former = ["economic-penguin/reg/1ek7a-fffff014"]
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1ek7a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0009dc68"
+value = "e1f0411871108411924d650ce0ee600c0e55"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1ek7a"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffff014"
+level = "code"
+former = ["tested-moose/reg/1me3b-fffff014"]
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1me3b"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00099fac"
+value = "e1f0411871108411924d650ce0f4600c0e55"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1me3b"
+
+[[symbol]]
+layout = "1nd"
+address = "fffff014"
+level = "code"
+former = ["blue-deer/reg/1nd-fffff014"]
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1nd"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000941a8"
+value = "e1f0411871108411924d650ce0f4600c0e55"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1nd"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff014"
+former = ["classy-koel/reg/7mfk-fffff014"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006655a"
+
+[[symbol]]
+layout = "jk00c"
+address = "fffff014"
+level = "candidate"
+former = ["camouflaged-labrador/reg/jk00c-fffff014"]
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00c"
+
+[[symbol.evidence]]
+kind = "manual"
+key = "SH7058S-HW-Table-15.2-SSR2"
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00c"
+
+[[symbol]]
+layout = "jk00d"
+address = "fffff014"
+level = "candidate"
+former = ["silent-cheetah/reg/jk00d-fffff014"]
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00d"
+
+[[symbol.evidence]]
+kind = "manual"
+key = "SH7058S-HW-Table-15.2-SSR2"
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00d"
+
+[[symbol]]
+layout = "jk78c"
+address = "fffff014"
+level = "candidate"
+former = ["mature-flounder/reg/jk78c-fffff014"]
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk78c"
+
+[[symbol.evidence]]
+kind = "manual"
+key = "SH7058S-HW-Table-15.2-SSR2"
+note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk78c"
+
+[[link]]
+type = "reader"
+to = "sci2_eeprom_word_read/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

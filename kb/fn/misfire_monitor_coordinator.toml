@@ -574,15 +574,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mini-rooster/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "misfire_counting_inhibit_latch/ram"
 type = "reader"
 end = "to"
@@ -593,6 +584,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "misfire_inhibit_latch_threshold_input_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_readiness_prerequisite_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -619,18 +619,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "jolly-mule/ram"
-type = "selector"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "misfire_revolution_window_complete_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "park_neutral_and_misfire_selector_flags/ram"
+type = "selector"
+end = "owner"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -675,23 +675,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "diagnostic_and_misfire_readiness_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "diagnostic_and_p0301_to_p0305_flags_byte/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "jumping-carp/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "loutish-puma/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -707,7 +699,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "misfire_p0300_p0306_selection_flags_byte/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_retention_and_report_selector_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -719,14 +727,6 @@ to = "retained_intake_cvtc_coolant_and_misfire_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shaggy-nyala/ram"
-type = "writer"
-end = "to"
-relies = "structure"
 supports = "identity"
 
 [[symbol]]
@@ -1532,16 +1532,16 @@ value = "000a6bf8"
 
 [[link]]
 type = "selector"
-to = "jolly-mule/ram"
+to = "misfire_revolution_window_complete_flags/ram"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "misfire_revolution_window_complete_flags/ram"
+to = "park_neutral_and_misfire_selector_flags/ram"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[link]]

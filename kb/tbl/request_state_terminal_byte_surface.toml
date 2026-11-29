@@ -30,7 +30,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "beige-tapir/tbl"
+to = "request_state_terminal_surface_y_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "request_state_terminal_surface_y_breakpoints/tbl"
+to = "request_terminal_byte_surface_x_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -172,7 +172,7 @@ retained."""
 
 [[link]]
 type = "depends"
-to = "beige-tapir/tbl"
+to = "request_state_terminal_surface_y_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -180,7 +180,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "request_state_terminal_surface_y_breakpoints/tbl"
+to = "request_terminal_byte_surface_x_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

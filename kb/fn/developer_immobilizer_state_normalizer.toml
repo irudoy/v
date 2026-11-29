@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magnificent-sponge/ram"
+to = "developer_immobilizer_state_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -27,7 +27,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "writes"
-to = "stoic-lori/reg"
+to = "atu2_pscr1/reg"
 type = "writer"
 end = "to"
 relies = "structure"

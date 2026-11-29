@@ -60,14 +60,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "accomplished-cockle/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
 type = "selector"
 end = "owner"
@@ -77,6 +69,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -253,13 +253,6 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "accomplished-cockle/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -268,6 +261,13 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

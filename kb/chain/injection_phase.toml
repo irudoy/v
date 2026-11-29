@@ -114,11 +114,14 @@ specs = [
 ]
 
 [[step]]
-from = "lurking-locust/ram"
+from = "injection_phase_and_pulse_sign_flag_byte/ram"
 to = "injection_end_angle/ram"
 effect = "selects"
 sign = "none"
-via = ["injection_end_angle_and_mode_state_update/fn", "agate-bull/fn"]
+via = [
+    "injection_end_angle_and_mode_state_update/fn",
+    "injection_mode_flag_and_counter_update/fn",
+]
 note = """
 C = ((RAM8[ffff2484]>>4)&1)*((RAM8[ffff2484]>>5)&1)*((RAM8[ffff41d0]>>1)&1); \
 O = (1-C)*((RAM8[ffff24d0]>>1)&1)*(1-((RAM8[ffff24d0]>>4)&1)); I = \

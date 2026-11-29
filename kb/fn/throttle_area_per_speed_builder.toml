@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "greedy-rottweiler/ram"
+to = "engine_state_flags_snapshot_source_base/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -322,7 +322,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "greedy-rottweiler/ram"
+to = "engine_state_flags_snapshot_source_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

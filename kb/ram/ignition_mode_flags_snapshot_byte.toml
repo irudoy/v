@@ -1,0 +1,339 @@
+summary = """
+Multipurpose captured state byte. Bit 6 enables the direct Q8 timing-map \
+difference when the layout-specific coordinator inhibit is clear."""
+note = ["Other bits and consumers belong to separate calculations."]
+level = "code"
+width = 8
+signed = false
+unit = "bitfield"
+
+[[bit]]
+bit = 6
+name = "direct_difference_enable"
+
+[[ledger]]
+registry = "vars"
+order = 723
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "knock_function/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "knock_timing_state/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "knock_direct_difference_inhibit_shared_flags/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9489"
+level = "code"
+former = ["singing-axolotl/ram/1nd-fffe9489"]
+note = """
+Periodic state copier 00021218 reads byte fffe9488 at 00021520 and writes \
+fffe9489 at 00021524 before the task dispatch loop at 0002170a. Coordinator \
+0006d948 reads this snapshot at 0006dc98 for table selection and at 0006dd0c \
+for the direct timing-map difference path, requiring bit 6 after the \
+independent fffe948b.bit6 inhibit test. The read at 0006dd38 supplies \
+snapshot.bit6 for the subsequent inhibit-history update at 0006dd98. The \
+snapshot bit-6 role matches the shared field encoding. Other bits and the \
+physical upstream conditions remain unreviewed."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00021524"
+note = """
+The reviewed periodic state copier transfers fffe9488 to fffe9489 before its \
+task dispatch loop. Coordinator 0006d948 uses snapshot.bit6 in the direct \
+timing-map difference path and its inhibit-history update; the wire field \
+retains its bit-6 encoding. Physical switching-input identity remains \
+unestablished."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006dd0c"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2467"
+level = "code"
+former = ["glorious-spider/ram/7mfk-ffff2467"]
+width = 8
+signed = false
+note = """
+The scheduler copies FFFF2466 here before periodic tasks. The coordinator \
+reads bit 6 for its direct map-difference branch. Physical identity of the \
+upstream switching input and unrelated bits remain unreviewed."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021064"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00049626"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_chain_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.ignition-state.md"
+key = "Bounded knock state selection"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00021068"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff24eb"
+level = "code"
+former = ["meticulous-hyrax/ram/jk00c-ffff24eb"]
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0004a714"
+to = "7mfk:000496ce"
+count = 1
+value = 75
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff24f3"
+level = "code"
+former = ["strict-fossa/ram/jk00d-ffff24f3"]
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0004a718"
+to = "7mfk:000496ce"
+count = 1
+value = 75
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff23c7"
+level = "code"
+former = ["uppish-jaguarundi/ram/jk78c-ffff23c7"]
+note = """
+Scheduler 00020f1a loads byte ffff23c6 at 00021208 and stores it at ffff23c7 \
+at 0002120e. Normal coordinator 00062780 reads this snapshot at 00062e7a and \
+requires bit 6 for its direct timing-map difference, after checking the \
+separate inhibit byte ffff23c9.bit6. It also reads bit 6 at 00062eb2 before \
+updating the inhibit history. The snapshot's bit-6 role matches the \
+canonical field encoding. Other bits and physical upstream conditions remain \
+unreviewed."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0002120e"
+note = """
+The reviewed scheduler copies ffff23c6 to ffff23c7. Coordinator 00062780 \
+reads snapshot.bit6 for the direct map-difference path and its history \
+update; the target field retains the canonical bit-6 encoding. Physical \
+switching-input identity remains unestablished."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00062e7a"
+
+[[status]]
+layout = "1ek7a"
+state = "absent"
+note = """
+Periodic state copier 0x21274 transfers FFFE9463 to FFFE9462 and FFFE9464 to \
+FFFE9465, but does not snapshot the distinct knock surface byte FFFE9467."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00021612"
+value = "6e50d55126e02500c4c9d6508051c4cadc508052c4c4d74f2600"
+note = """
+Periodic state copier 0x21274 transfers FFFE9463 to FFFE9462 and FFFE9464 to \
+FFFE9465, but does not snapshot the distinct knock surface byte FFFE9467."""
+
+[[status]]
+layout = "1me3b"
+state = "absent"
+note = """
+1ME3B keeps no periodic snapshot of its knock surface byte and no consumer \
+of a snapshot bit 6. State copier 00021240 copies fffe9458 to fffe9459 at \
+000215fc/000215fe, the position of the 1ND copy of fffe9488, but the knock \
+surface byte of this layout is fffe945b, which no copier reads. Only \
+00096e2c writes fffe9458, setting bit 7 at 0009736a and clearing it at \
+000973ce, and readers 00094ea8 and 00096e2c test only bit 7 of fffe9459 at \
+000950b4 and 000973f0. Knock function 00071d64 has no direct Q8 timing-map \
+difference block, which the snapshot bit 6 enables on 7mfk, 1nd and jk78c."""
+
+[[status.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000215fe"
+note = """
+The state copier transfers fffe9458 to fffe9459; the knock surface byte \
+fffe945b has no copier access, and the copied byte carries only the bit 7 \
+that 00096e2c writes."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:0009736a"
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:000973ce"
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:000950b4"
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:000973f0"
+
+[[status.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00071d64"
+
+[[link]]
+type = "depends"
+to = "knock_timing_state/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "input"
+to = "knock_direct_difference_inhibit_shared_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "knock_function/fn"
+via = ["knock_function/fn"]
+layouts = ["7mfk", "jk78c", "1nd"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+note = """
+On 7mfk, with bit7 clear, normal entry reads this preserved byte at 00049626 \
+and tests bit6 at 00049628. The standalone alternative entry does not read \
+it. Other byte bits and producer lifecycles remain outside the selection \
+claim. On jk78c, normal coordinator 00062780 requires snapshot.bit6 at \
+00062e7a after the independent ffff23c9.bit6 inhibit test; the canonical \
+bit7 inhibit encoding is not transferred to that layout."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00049626"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.ignition-state.md"
+key = "Bounded knock state selection"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:00062e7a"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:00062eb2"
+
+[[link.evidence]]
+kind = "l0"
+at = "1nd:0006dc98"
+
+[[link.evidence]]
+kind = "l0"
+at = "1nd:0006dd0c"
+
+[[link.evidence]]
+kind = "l0"
+at = "1nd:0006dd38"
+
+[[link]]
+type = "writer"
+to = "canram_enable_commit/fn"
+layouts = ["1nd"]
+relies = "structure"
+supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "1nd:00021524"
+
+[[link]]
+type = "writer"
+to = "coherent_snapshot/fn"
+layouts = ["jk78c"]
+relies = "structure"
+supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002120e"

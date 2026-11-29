@@ -510,7 +510,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
 slot = "bit3"
 via = [
     "battery_voltage_publish/fn",

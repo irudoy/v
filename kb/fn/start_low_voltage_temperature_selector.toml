@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "small-sheep/ram"
+to = "start_signal_and_debounced_pldr_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

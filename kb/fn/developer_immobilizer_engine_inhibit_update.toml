@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "magnificent-sponge/ram"
+to = "developer_immobilizer_state_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "shaggy-nyala/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "knowing-manul/ram"
+to = "engine_event_inhibit_and_control_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -123,7 +123,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "magnificent-sponge/ram"
+to = "developer_immobilizer_state_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -131,7 +131,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "shaggy-nyala/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -47,7 +47,7 @@ scale = [12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "magenta-jellyfish/tbl"
+to = "weighted_correction_centered_q6_gain_curve/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -236,7 +236,7 @@ at = "jk78c:0006021c"
 
 [[link]]
 type = "depends"
-to = "magenta-jellyfish/tbl"
+to = "weighted_correction_centered_q6_gain_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

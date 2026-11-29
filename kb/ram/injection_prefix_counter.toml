@@ -39,8 +39,8 @@ key = "Connected injection calculation and raw scheduling"
 
 [[link]]
 type = "writer"
-to = "agate-bull/fn"
-via = ["agate-bull/fn"]
+to = "injection_mode_flag_and_counter_update/fn"
+via = ["injection_mode_flag_and_counter_update/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

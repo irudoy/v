@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "loutish-puma/ram"
+to = "diagnostic_and_misfire_readiness_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "shaggy-nyala/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "accomplished-cockle/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -232,14 +232,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "loutish-puma/ram"
+to = "diagnostic_and_misfire_readiness_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "shaggy-nyala/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

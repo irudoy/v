@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "conscious-oriole/ram"
+to = "ignition_bfs_ramp_lower_lookup_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

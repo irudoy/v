@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "outgoing-tuna/ram"
+to = "overtemp_and_idle_store_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

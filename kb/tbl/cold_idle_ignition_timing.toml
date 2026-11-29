@@ -134,7 +134,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "overjoyed-wildcat/ram"
+to = "timing_mode_0_to_5_state_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -531,7 +531,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "overjoyed-wildcat/ram"
+to = "timing_mode_0_to_5_state_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -34,18 +34,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
 type = "input"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "accomplished-cockle/ram"
-type = "depends"
-end = "owner"
-link_role = "writes"
 relies = "structure"
 supports = "identity"
 
@@ -62,6 +53,15 @@ role = "writes"
 to = "periodic_tick_isr/fn"
 type = "writer"
 end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_and_tcm_hold_shared_flags/ram"
+type = "depends"
+end = "owner"
+link_role = "writes"
 relies = "structure"
 supports = "identity"
 
@@ -113,7 +113,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "accomplished-cockle/ram"
+to = "work_support_and_tcm_hold_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -121,7 +121,7 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "shrewd-manul/ram"
+to = "shift_override_cruise_and_maf_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

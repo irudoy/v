@@ -10,7 +10,7 @@ at = "7mfk:00073c8a"
 
 [[link]]
 type = "lookup"
-to = "pink-sloth/tbl"
+to = "throttle_threshold_latch_set_map/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -53,18 +53,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "q7_difference_gain_u8_input_axis/axis"
-type = "depends"
+to = "alpha_n_flow_lookup_index_snapshot_byte/ram"
+type = "index"
 end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sapphire-leopard/ram"
-type = "index"
+to = "q7_difference_gain_u8_input_axis/axis"
+type = "depends"
 end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -341,7 +341,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "sapphire-leopard/ram"
+to = "alpha_n_flow_lookup_index_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

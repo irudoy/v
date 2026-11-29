@@ -268,31 +268,7 @@ test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock
 
 [[link]]
 type = "selector"
-to = "burrowing-platypus/ram"
-slot = "bit0"
-via = ["base_fuel_schedule_producer/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-The active signed correction requires bit0 set together with diagnostic bit2 \
-set, latch bit7 clear, and updated first/second counters zero. A failed \
-condition stores zero and caches zero in R7."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003baba"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
-key = """
-test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
-
-[[link]]
-type = "selector"
-to = "busy-bird/ram"
+to = "fuel_temperature_hold_and_bfs_gate_flags/ram"
 slot = "bit2"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
@@ -306,6 +282,30 @@ zero."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0003bacc"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
+key = """
+test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
+
+[[link]]
+type = "selector"
+to = "maf_contribution_shared_enable_flags/ram"
+slot = "bit0"
+via = ["base_fuel_schedule_producer/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The active signed correction requires bit0 set together with diagnostic bit2 \
+set, latch bit7 clear, and updated first/second counters zero. A failed \
+condition stores zero and caches zero in R7."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003baba"
 
 [[link.evidence]]
 kind = "test"

@@ -383,6 +383,40 @@ key = "Bounded knock event publication"
 
 [[link]]
 type = "input"
+to = "ignition_event_slew_accumulator_longword/ram"
+via = ["event_timing_correction_builder/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The final arithmetic uses the same signed32 working register R2 after MOV.L \
+0004db54 publishes S+W. There is no RAM readback from ffff1ff8 in this \
+bounded slice. The output alias denotes the shared widened value, retaining \
+sums below -32768 or above 32767 before the signed-byte clamp."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0004db54"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
+key = "test_knock_event_publication_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
+key = "test_knock_event_publication_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.ignition-state.md"
+key = "Bounded knock event publication"
+
+[[link]]
+type = "input"
 to = "ignition_knock_state_integer/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -427,40 +461,6 @@ to = "ignition_transition_state_q8/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
-
-[[link]]
-type = "input"
-to = "venomous-oyster/ram"
-via = ["event_timing_correction_builder/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-The final arithmetic uses the same signed32 working register R2 after MOV.L \
-0004db54 publishes S+W. There is no RAM readback from ffff1ff8 in this \
-bounded slice. The output alias denotes the shared widened value, retaining \
-sums below -32768 or above 32767 before the signed-byte clamp."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0004db54"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
-key = "test_knock_event_publication_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
-key = "test_knock_event_publication_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.ignition-state.md"
-key = "Bounded knock event publication"
 
 [[link]]
 type = "lookup"

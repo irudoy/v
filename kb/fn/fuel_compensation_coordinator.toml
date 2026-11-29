@@ -109,15 +109,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cerise-coot/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "fuel_compensation_main_column_axis/axis"
 type = "depends"
 end = "owner"
@@ -136,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "liberal-axolotl/tbl"
+to = "fuel_compensation_surface_x_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -145,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rainbow-oarfish/tbl"
+to = "fuel_compensation_surface_y_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -163,7 +154,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sexy-walrus/tbl"
+to = "start_latched_coolant_index_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "state_product_surfaces_shared_x_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -172,9 +172,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "start_latched_coolant_index_byte/ram"
-type = "reader"
-end = "to"
+to = "state_product_surfaces_shared_y_axis/tbl"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -506,14 +506,6 @@ state-code crossfade before its published byte."""
 
 [[link]]
 type = "depends"
-to = "cerise-coot/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "fuel_compensation_main_column_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
@@ -530,7 +522,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "liberal-axolotl/tbl"
+to = "fuel_compensation_surface_x_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -538,7 +530,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "rainbow-oarfish/tbl"
+to = "fuel_compensation_surface_y_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -546,7 +538,15 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "sexy-walrus/tbl"
+to = "state_product_surfaces_shared_x_axis/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "state_product_surfaces_shared_y_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

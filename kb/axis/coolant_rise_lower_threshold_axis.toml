@@ -1,0 +1,47 @@
+[[symbol]]
+layout = "1me3b"
+address = "00013450"
+level = "code"
+former = ["delightful-mongrel/axis/1me3b-00013450"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0008450a"
+
+[[symbol]]
+layout = "1nd"
+address = "0001370c"
+level = "code"
+former = ["urban-chupacabra/axis/1nd-0001370c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007f82e"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011bb3"
+level = "code"
+former = ["mellow-malkoha/axis/7mfk-00011bb3"]
+note = """
+The interpolation census gives these breakpoints as the X axis of \
+[[coolant_rise_comparison_lower_threshold_curve/tbl]]. The physical input \
+quantity and its scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00056cd4"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013372"
+level = "code"
+former = ["observant-dinosaur/axis/jk78c-00013372"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000731cc"

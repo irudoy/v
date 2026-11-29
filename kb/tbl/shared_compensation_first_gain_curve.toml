@@ -79,7 +79,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "rugged-turkey/tbl"
+to = "compound_correction_third_multiplier_curve/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -88,7 +88,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "solid-peccary/tbl"
+to = "shared_compensation_second_gain_curve/tbl"
 type = "depends"
 end = "owner"
 link_role = "from_map"
@@ -241,6 +241,14 @@ at = "jk78c:000607c4"
 
 [[link]]
 type = "depends"
+to = "compound_correction_third_multiplier_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "scale"
+role = "from_map"
+
+[[link]]
+type = "depends"
 to = "neat-aardwark/tbl"
 layouts = ["7mfk"]
 relies = "structure"
@@ -249,15 +257,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "rugged-turkey/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "scale"
-role = "from_map"
-
-[[link]]
-type = "depends"
-to = "solid-peccary/tbl"
+to = "shared_compensation_second_gain_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "scale"

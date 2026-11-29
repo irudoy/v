@@ -200,7 +200,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "mini-rooster/ram"
+to = "misfire_readiness_prerequisite_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -970,7 +970,7 @@ value = 28
 
 [[link]]
 type = "selector"
-to = "mini-rooster/ram"
+to = "misfire_readiness_prerequisite_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

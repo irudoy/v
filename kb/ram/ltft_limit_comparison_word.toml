@@ -33,7 +33,7 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 offset = 0x372
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]

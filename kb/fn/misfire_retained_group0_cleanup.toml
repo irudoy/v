@@ -31,26 +31,10 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "careful-coua/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "dtc_runtime_record_array/ram"
 type = "writer"
 end = "to"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "jumping-carp/ram"
-type = "writer"
-end = "to"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -72,6 +56,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "misfire_retained_rpm_div_12p5_words/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_retention_and_report_selector_flags/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "nats_and_misfire_capture_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

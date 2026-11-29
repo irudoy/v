@@ -123,7 +123,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "auspicious-jacamar/ram"
+to = "injection_reference_and_stationary_ready_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -139,7 +139,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "mini-rooster/ram"
+to = "misfire_readiness_prerequisite_shared_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -468,7 +468,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "auspicious-jacamar/ram"
+to = "injection_reference_and_stationary_ready_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -482,7 +482,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "mini-rooster/ram"
+to = "misfire_readiness_prerequisite_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

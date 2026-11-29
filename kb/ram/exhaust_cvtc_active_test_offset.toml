@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "jovial-buzzard/ram"
+to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "jovial-buzzard/ram"
+to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

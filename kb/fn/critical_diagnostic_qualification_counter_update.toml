@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
+to = "diagnostic_rpm_readiness_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mega-warthog/ram"
+to = "diagnostic_state_and_fuel_inhibit_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

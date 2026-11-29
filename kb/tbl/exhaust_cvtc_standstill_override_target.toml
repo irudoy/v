@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "independent-chachalaca/ram"
+to = "transient_and_exhaust_override_state_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -354,7 +354,7 @@ supports = "identity"
 
 [[link]]
 type = "index"
-to = "independent-chachalaca/ram"
+to = "transient_and_exhaust_override_state_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

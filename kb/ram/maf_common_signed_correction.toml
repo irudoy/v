@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "paper-mouflon/ram"
+to = "maf_piecewise_correction_source_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -140,7 +140,7 @@ instruction; this access takes the position of the JK08A access."""
 
 [[link]]
 type = "input"
-to = "paper-mouflon/ram"
+to = "maf_piecewise_correction_source_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

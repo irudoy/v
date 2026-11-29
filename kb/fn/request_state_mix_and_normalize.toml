@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "certain-skink/ram"
+to = "request_state_map_shared_enable_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -221,7 +221,7 @@ value = 28
 
 [[link]]
 type = "selector"
-to = "certain-skink/ram"
+to = "request_state_map_shared_enable_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "muscular-malamute/ram"
+to = "ignition_retard_bit2_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -173,7 +173,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "muscular-malamute/ram"
+to = "ignition_retard_bit2_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

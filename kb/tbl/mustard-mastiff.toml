@@ -46,7 +46,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "base"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -285,7 +285,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "outstanding-marmot/ram"
+to = "shared_stock_ram_field_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

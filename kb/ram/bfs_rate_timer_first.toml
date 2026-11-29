@@ -61,7 +61,7 @@ test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock
 
 [[link]]
 type = "selector"
-to = "slick-bullfinch/ram"
+to = "maf_fault_summary_live_status_byte/ram"
 slot = "bit7"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]

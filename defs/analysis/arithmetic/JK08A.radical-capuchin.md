@@ -11,7 +11,7 @@ independent uint16 timer at `FFFF8C90` in R1 and constant 10 in R0 after delay
 slot `00061628`. The table is neither divider operand. Comparison `0006162A`
 tests `threshold >= floor(timer / 10)`, and `0006162C` converts it to Boolean.
 Store `0006162E` publishes the full 32-bit Boolean at `FFFF8CB4`, whose native
-owner is `sage-chamois/ram`.
+owner is `raw_state_div10_threshold_result_longword/ram`.
 
 The exact comparison-output proposal replaces only the original attributed
 physical reader on `00021BBC` and its ledger selector. It retains the parent

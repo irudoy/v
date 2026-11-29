@@ -1,0 +1,226 @@
+summary = """
+The interpolated value serves as a nonzero enable condition for state 2: the \
+map result is stored in ffff25bf; while processing state 2, result != 0 \
+permits the subsequent test battery-voltage raw ffff1188 > 100, while zero \
+routes control to the branch that sets state 1. All map nodes are 26..60, so \
+a value obtained directly from the map is nonzero."""
+note = [
+    """
+Exact DID 0x1103 identifies ffff1188 as battery voltage. Under the \
+source-bound 0.08 V/count conversion, the enabled state-2 branch retains the \
+state only above 8.00 V. The physical meaning of input ffff27b5 and the \
+state itself remains unresolved. The zero branch cannot be treated as dead \
+because code tests a stored RAM byte rather than the direct result in the \
+same basic block; ffff25bf has no external readers.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 193
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "discrete_switch_input_state_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "battery_voltage/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "pink-gharial/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "000142ba"
+former = ["asparagus-angelfish/tbl/1me3b-000142ba"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00042aae"
+to = "jk78c:00013fb0"
+note = """
+Target function 000427d4 corresponds to JK78C 0003bd78 (expert-cockatoo): \
+the same sequence of calibration loads and lookup calls, with this table in \
+the same call and argument register. MOV.L 00042aae loads this table for the \
+call at 00042ab4 (jolly-guan), as MOV.L jk78c:0003c0ec loads 00013fb0 for \
+the call at jk78c:0003c0f6 (brilliant-ibis). The two helpers carry separate \
+meanings and pair by call position. Its 8 stock bytes differ from JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "0001444e"
+former = ["agile-bullfinch/tbl/1nd-0001444e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0003f92e"
+to = "jk78c:00013fb0"
+note = """
+Target function 0003f654 corresponds to JK78C 0003bd78 (expert-cockatoo): \
+the same sequence of calibration loads and lookup calls, with this table in \
+the same call and argument register. MOV.L 0003f92e loads this table for the \
+call at 0003f932 (brilliant-ibis), as MOV.L jk78c:0003c0ec loads 00013fb0 \
+for the call at jk78c:0003c0f6 (brilliant-ibis). Its 8 stock bytes equal \
+JK78C on 1ND3B and differ on 1ND0A."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012ae2"
+former = ["sensible-lorikeet/tbl/7mfk-00012ae2"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "60,60,60,40,40,26,26,26"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038aae"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038ab6"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038aba"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038ac4"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038af0"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038af2"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038af4"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038afc"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038afe"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00038b00"
+value = {named = ["00012ae2", "00012b02", "00026474", "00026740", "00026944", "00038618", "ffff1188"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_byte_8_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_byte_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013fb0"
+former = ["pistachio-ringtail/tbl/jk78c-00013fb0"]
+note = """
+State-0 curve of the FUN_0003BD78 state machine ffff3c1c, loaded at 0x3C0EC \
+and read through 0002829C over axis 0x13FD0 by uint8[ffff2707] into ffff2511 \
+before state 2 is selected, as the explicit path of JK08A FUN_00038618 reads \
+0x12AE2 over 0x12B02 by uint8[ffff27b5] into ffff25bf. JK08A also holds an \
+implicit alternative by ffff107f (0x12ADA); JK78C reads only the explicit \
+curve. Stock values differ from JK08A 0x12AE2."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0003c0ec"
+
+[[link]]
+type = "depends"
+to = "pink-gharial/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "index"
+to = "battery_voltage/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "discrete_switch_input_state_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

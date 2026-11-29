@@ -264,7 +264,30 @@ test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock
 
 [[link]]
 type = "selector"
-to = "burrowing-platypus/ram"
+to = "fuel_temperature_hold_and_bfs_gate_flags/ram"
+slot = "bit2"
+via = ["base_fuel_schedule_producer/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+With mode bit4 set, bit2 set selects direct copy; clear permits weighted \
+blend only with enable bit0 set and refreshed latch bit7 set."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003bb54"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
+key = """
+test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
+
+[[link]]
+type = "selector"
+to = "maf_contribution_shared_enable_flags/ram"
 slot = "bit0"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
@@ -279,29 +302,6 @@ stack-byte copy."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0003bb4a"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
-key = """
-test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
-
-[[link]]
-type = "selector"
-to = "busy-bird/ram"
-slot = "bit2"
-via = ["base_fuel_schedule_producer/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-With mode bit4 set, bit2 set selects direct copy; clear permits weighted \
-blend only with enable bit0 set and refreshed latch bit7 set."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003bb54"
 
 [[link.evidence]]
 kind = "test"

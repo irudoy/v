@@ -116,7 +116,7 @@ def test_primary_bfs_keeps_signed_input_split_product_speed_selectors_and_cohere
     }
     selectors = [link for link in quarter.links if link.type == 'selector']
     assert {link.to.key: link.slot for link in selectors} == {
-        'satisfied-bulldog/ram': 'bit5', 'small-sheep/ram': 'bit6',
+        'misfire_and_signal_control_flags_byte/ram': 'bit5', 'start_signal_and_debounced_pldr_flags/ram': 'bit6',
     }
     for link in selectors:
         assert link.stated == {'7mfk'}

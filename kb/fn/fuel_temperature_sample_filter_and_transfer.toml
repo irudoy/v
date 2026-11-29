@@ -51,14 +51,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "busy-bird/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "calculating-basilisk/ram"
 type = "writer"
 end = "to"
@@ -68,6 +60,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "fluffy-binturong/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_temperature_hold_and_bfs_gate_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

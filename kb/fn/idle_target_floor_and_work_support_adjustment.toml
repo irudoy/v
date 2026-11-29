@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "peculiar-centipede/tbl"
+to = "idle_local_aggregate_floor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

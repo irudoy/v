@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hallowed-cicada/axis"
+to = "q12_output_override_curves_shared_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -178,7 +178,7 @@ engineering conversions are not assertions about the JK78C image."""
 
 [[link]]
 type = "axis"
-to = "hallowed-cicada/axis"
+to = "q12_output_override_curves_shared_axis/axis"
 slot = "x"
 layouts = ["jk78c"]
 
@@ -190,7 +190,7 @@ note = "The reader loads axis 00014eec for its explicit 16-point lookup."
 
 [[link]]
 type = "depends"
-to = "hallowed-cicada/axis"
+to = "q12_output_override_curves_shared_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

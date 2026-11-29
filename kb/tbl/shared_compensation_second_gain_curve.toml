@@ -1,0 +1,415 @@
+summary = """
+Interpolated unsigned 8-bit table of a multiplicative coefficient: its \
+output ffff2fc1 enters two downstream products with ffff2fc0, fixed shifts, \
+and saturation."""
+note = [
+    """
+The lookup by uint8 ffff10f4 is written to ffff2fc1 and enters products at \
+0005444c and 000474a4 with ffff2fc0, fixed shifts, and saturation. Range \
+128..154 is not used for physical identification. The map value remains \
+raw.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[editor]
+name = "Paired Product Multiplier - raw u8 (0x12352)"
+category = "Internal Calculations"
+order = 171
+emit = false
+format = "0"
+fine = 1
+coarse = 16
+
+[[ledger]]
+registry = "findings"
+order = 383
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "idle_air_target_floor_apply/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "mini-wren/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "innocent-mayfly/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "abstract-jerboa/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013b86"
+former = ["discerning-gerbil/tbl/1me3b-00013b86"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0006f92c"
+to = "jk78c:00013960"
+note = """
+Target reader 0006f7b6 corresponds to JK78C reader 000606f8 (evasive-ibis): \
+both run a 2D lookup, a byte-axis lookup and a byte lookup in this order; \
+the targets then call the counterparts of JK78C 00060474 and 0005ffc4. MOV.L \
+0006f92c loads this table for call 2 of 5 at 0006f932 \
+(idle_ignition_lookup), as MOV.L jk78c:0006081e loads 00013960 for call 2 of \
+3 at 00060824 (idle_ignition_lookup). Its 8 stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "00013d92"
+former = ["cinnamon-gibbon/tbl/1nd-00013d92"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0006b524"
+to = "jk78c:00013960"
+note = """
+Target reader 0006b3b4 corresponds to JK78C reader 000606f8 (evasive-ibis): \
+both run a 2D lookup, a byte-axis lookup and a byte lookup in this order; \
+the targets then call the counterparts of JK78C 00060474 and 0005ffc4. MOV.L \
+0006b524 loads this table for call 2 of 5 at 0006b52a \
+(idle_ignition_lookup), as MOV.L jk78c:0006081e loads 00013960 for call 2 of \
+3 at 00060824 (idle_ignition_lookup). Its 8 stock bytes equal JK78C on 1ND0A \
+and 1ND3B."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00012352"
+former = ["rugged-turkey/tbl/7mfk-00012352"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008bbe"
+
+[[symbol.evidence]]
+kind = "unverified-site"
+supports = "identity"
+at = "7mfk:00026a80"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004745c"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004745e"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047462"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004746e"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047542"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047548"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004754a"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047550"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047554"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047558"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004755a"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004755c"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047560"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047564"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047566"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00047568"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004756a"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054456"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005445e"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054460"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054464"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054466"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005446c"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005446e"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054470"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054472"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054474"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054476"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054478"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005447a"
+value = {named = ["00008bbe", "00012352", "00026370", "00026740", "000474a4", "0005444c", "ffff10f4", "ffff2fc1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "idle_ignition_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "contract"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013960"
+former = ["ubiquitous-dogfish/tbl/jk78c-00013960"]
+note = """
+Read by FUN_000606F8 (JK08A FUN_000473AC) through the literal-pool word \
+loaded at 0x6081E. Stock bytes are identical to JK08A 0x12352."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006081e"
+
+[[link]]
+type = "index"
+to = "innocent-mayfly/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "fault_gated_paired_compensation_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "idle_air_target_floor_apply/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "mini-wren/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

@@ -507,7 +507,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jumping-carp/ram"
+to = "misfire_group_retention_shared_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -539,7 +539,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "puzzling-quetzal/ram"
+to = "misfire_retention_and_report_selector_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
