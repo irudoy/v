@@ -1307,7 +1307,7 @@
     </table>
 
     <!-- 0x0991A  16x16 uint8  map [code]; entry 0x26230 (explicit, core 0x26944)
-         accessor 0x4E1C0; r4 operand: sp
+         accessor 0x4E1C0; r4 operand: slice
          scaling x-64 deg [code]; Y Axis 0x11ECE rpm [code]; X Axis 0x11EBE load [code]
          The table is homologous to EV18A 0x9976 with a constant layout offset of +0x5c across
          the trio. Finisher 000267cc interpolates only bits 0..6 and copies bit 7 from the
@@ -1845,7 +1845,7 @@
 
     <!-- 0x09A1A  16x16 uint8  common-definition Map 1 storage projected from 0x09A1A [code]
          Map 1 uses canonical stock storage
-         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice, sp
+         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice
          Runtime redirection and storage ownership - patches/map-switching-selector.md
          scaling x-64 deg [code]; Y Axis 0x11ECE rpm [code]; X Axis 0x11EBE load [code]
          The physical name matches homolog EV18A 0x9a76. The low-seven field is a crank-degree
@@ -2273,7 +2273,7 @@
     <!-- 0xD2500  16x16 uint8  common-definition Map 2 storage projected from 0x09A1A [code]
          Stock firmware does not reference this erased allocation; runtime use requires the
          project map-switching patch
-         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice, sp
+         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice
          Runtime redirection and storage ownership - patches/map-switching-selector.md
          scaling x-64 deg [code]; Y Axis 0x11ECE rpm [code]; X Axis 0x11EBE load [code]
          The physical name matches homolog EV18A 0x9a76. The low-seven field is a crank-degree
@@ -2706,7 +2706,7 @@
     <!-- 0xD2600  16x16 uint8  common-definition Map 3 storage projected from 0x09A1A [code]
          Stock firmware does not reference this erased allocation; runtime use requires the
          project map-switching patch
-         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice, sp
+         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice
          Runtime redirection and storage ownership - patches/map-switching-selector.md
          scaling x-64 deg [code]; Y Axis 0x11ECE rpm [code]; X Axis 0x11EBE load [code]
          The physical name matches homolog EV18A 0x9a76. The low-seven field is a crank-degree
@@ -3139,7 +3139,7 @@
     <!-- 0xD2700  16x16 uint8  common-definition Map 4 storage projected from 0x09A1A [code]
          Stock firmware does not reference this erased allocation; runtime use requires the
          project map-switching patch
-         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice, sp
+         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice
          Runtime redirection and storage ownership - patches/map-switching-selector.md
          scaling x-64 deg [code]; Y Axis 0x11ECE rpm [code]; X Axis 0x11EBE load [code]
          The physical name matches homolog EV18A 0x9a76. The low-seven field is a crank-degree
@@ -3572,7 +3572,7 @@
     <!-- 0xD2800  16x16 uint8  common-definition Map 5 storage projected from 0x09A1A [code]
          Stock firmware does not reference this erased allocation; runtime use requires the
          project map-switching patch
-         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice, sp
+         canonical accessor 0x493E8, 0x4E1C0; r4 operand: phi, pool, slice
          Runtime redirection and storage ownership - patches/map-switching-selector.md
          scaling x-64 deg [code]; Y Axis 0x11ECE rpm [code]; X Axis 0x11EBE load [code]
          The physical name matches homolog EV18A 0x9a76. The low-seven field is a crank-degree
