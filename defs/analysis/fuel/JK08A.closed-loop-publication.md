@@ -77,8 +77,12 @@ reloads the counter without a tick. `FUN 000208f8` decrements the five counters
 from `ffff25f6` once per three cylinder events, one crank revolution, so a tick
 occurs once per reload count of revolutions. `FUN 00057c78` stores
 `ffff2474.bit5 = (FUN 00025d02(0x0129) != 0)`, the dual-bank MAF diagnostic
-record, calls `FUN 00058740`, and clears the tick bit. The scheduler entry of
-`0005911c` is indirect, so the call period is not established.
+record, calls `FUN 00058740`, and clears the tick bit. `0005911c` is zero-based
+slot 59 (`00021a58`, stock bytes `00 05 91 1c`) of the 124-entry periodic table
+at `0002196c` walked once per serviced pass by scheduler `00020dfe` (pending
+latch `ffff84b9.bit2`, set by ATU-II ISR `0002040c` every 10 phase ticks =
+`204800/Pphi`, nominally 10.24 ms on the measured 20 MHz clock; missed passes
+can coalesce). `00057ca0`/`00057ca2` reload `ffff25fa` to 16 on each tick.
 
 Before that stage `FUN 00057c34(b)` advances counter `ffff12ee+b` and, when it
 reaches `ROM8[000082c4]`, copies `af_adjustment` `ffff45a0+2*b` to
@@ -147,14 +151,26 @@ The code fixes the conditions above; the physical meaning of these inputs
 remains open:
 
 - `ffff22e1.bit(b)`: the feedback calculation `0005cbec` sets it at `0005d612`
-  when `ffff894e+b` is nonzero. `ffff894e` is the OR of `ffff893d`,
-  `ffff8943`, `ffff894c` and elapsed flag `ffff8969`, stored at `0005d1b2`;
-  bank 2 uses `ffff893e`, `ffff8944`, `ffff894d` and `ffff896a`, stored at
-  `0005d1ce`. The sources are not reviewed.
+  when `ffff894e+b` is nonzero. `ffff894e` is the logical NOR of `ffff893d`,
+  `ffff8943`, `ffff894c` and elapsed flag `ffff8969`, inverted via `TST`/`MOVT`
+  at `0005d1ae..0005d1b0` and stored at `0005d1b2` (`1` when all four bytes are
+  zero, `0` when any one is nonzero); bank 2 computes the same NOR over
+  `ffff893e`, `ffff8944`, `ffff894d` and `ffff896a` at `0005d1c8..0005d1ce`.
+  The physical meanings of the four source bytes remain open.
 - `ffff24d1.bit7`: `FUN 00069374` stores `ffff90f0` there at `0006d4c8`, with
-  `ffff90f0 = ffff90ec || (ffff48a8 >> 16) >= ROM16[000090c0]`. `ffff48a8` is
-  a saturating 32-bit sum that `00069374` advances at `0006ced2`; its operands
-  and reset are not reviewed.
+  `ffff90f0 = ffff90ec || (ffff48a8 >> 16) >= ROM16[000090c0]` (stock `0x0078`).
+  When `ffff9274 != 0` and copied previous byte `ffff9279 == 0`,
+  `0006ce4e..0006ceda` forms `Q = min(65535, floor(u16[ffff8ed4] * ROM16[000093d6] / 125))`
+  (stock `0x0097`), `L = uint16((Q * 0x369d) >> 14)`,
+  `R = uint16((u16[ffff3140] * 0xa3d7) >> 15)`, `D = uint16((L * R) >> 14)`,
+  and `A = min(0xffffffff, u32[ffff8dc4] + D)`, storing the saturated 32-bit
+  sum to `ffff48a8` and `ffff8dc4`. When `ffff90e4 != 0`, `0006d3d6..0006d424`
+  sets `ffff90ec` when `clamp((u32[ffff48a8] >> 15) - u16[ffff149e] + 0x8000, 0, 0xffff) > 0x8000 + u16[ffff13f4]`.
+  `0006e1c0` (called via `0002d940`) zeroes working sum `ffff8dc4` without
+  clearing `ffff48a8`; startup high-RAM clear `00027c7a` clears `[ffff84a0, ffff981c)`
+  including `ffff8dc4`, `ffff90ec`, `ffff90f0`, and episode counters `ffff8800/8801`;
+  retained-memory clear `00026f3e` (`[ffff4514, ffff5cf4)`) and broad low-RAM
+  clears `0002fc98`/`00034c04` (`[ffff1000, ffff5cf4)`) zero `ffff48a8`.
 - `ffff3140` and `ffff23bc`: idle-air words that `00069374` stores at
   `0006cbf4`/`0006cc2e` and `0006db90`.
 - `ffff15ce`: the composite output of `FUN 00055098`.
@@ -168,8 +184,12 @@ remains open:
 `ffff4201.bit6`. A set request with a clear latch sets both the pulse and the
 latch. A following call with the latch set clears the pulse. A clear request
 clears both and clears `ffff424f.bit4`; the preceding pulse and set latch can
-set that completion bit before the pulse clears. The exact diagnostic request
-identity remains open. The other reviewed direct writers preserve bit 0.
+set that completion bit before the pulse clears. Service `0x31` routine `0x06`
+(`00033f78`, descriptor `ROM16[00022e12 + 2*6] = 0x0020`) sets `ffff99d8.bit5`;
+service `0x32` routine `0x06` (`00033dd4`) clears it once completion bit
+`ffff424f.bit4` is set, and diagnostic-state reset `0002e81a` clears both
+request bytes at `0002e85a`. The CONSULT display name and on-vehicle sequence
+remain open. The other reviewed direct writers preserve bit 0.
 
 The matched JK78C producer at `00073e78` uses bit 6 of `ffff4514`, rather than
 the 7mfk bit 0. Its native binding retains that mask. The shared telemetry
