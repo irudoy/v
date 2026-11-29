@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 
 from patches import rom_address_profiles
 from patches import rom_checksums
+from patches import runtime_targets
 from tools import rom_homology
 from tools import rom_sources
 from tools.mapkit import definition_projections
@@ -292,6 +293,109 @@ def registered_manifests(registry=DEFAULT_IMAGE_REGISTRY):
             + ", ".join(_display_path(path) for path in missing)
         )
     return paths
+
+
+def validate_manifest_completeness(manifest_paths=None, registry=DEFAULT_IMAGE_REGISTRY):
+    """Ensure every ROM manifest declares every tracked registry source available for it."""
+    paths = tuple(
+        Path(path).resolve()
+        for path in (manifest_paths if manifest_paths is not None else registered_manifests(registry))
+    )
+    manifests = {}
+    for path in paths:
+        manifest = _load_manifest(path)
+        manifests[manifest["rom"]] = manifest
+
+    profiles_by_rom = rom_address_profiles.load_registry()
+    _checksum_layouts, checksum_by_rom = rom_checksums.load_registry()
+    _settings, families, _relationships = rom_homology.load_homology()
+    identity_path = ROOT / "defs" / "rom-identities.toml"
+    identities = {}
+    if identity_path.is_file():
+        with identity_path.open("rb") as source:
+            identities = tomllib.load(source).get("rom", {})
+
+    layout_by_rom = {}
+    exact_family_by_rom = {}
+    for family in families.values():
+        for layout_key, layout_roms in (family.get("layouts") or {}).items():
+            members = (layout_roms,) if isinstance(layout_roms, str) else tuple(layout_roms)
+            for member in members:
+                layout_by_rom[member] = layout_key
+        if family.get("same_address_inheritance"):
+            canonical = family.get("canonical")
+            for member in family.get("members", ()):
+                exact_family_by_rom[member] = canonical
+
+    errors = []
+    for rom, manifest in sorted(manifests.items()):
+        rel = _display_path(manifest["_path"])
+        xml_candidate = ROOT / "defs" / f"{rom}.xml"
+        if xml_candidate.is_file():
+            declared_xml = manifest.get("definition_xml") or manifest.get("published_definition")
+            if not declared_xml:
+                errors.append(
+                    f"{rel}: defs/{rom}.xml exists but neither definition_xml nor published_definition is declared"
+                )
+        dtc_candidate = ROOT / "defs" / "registries" / f"{rom}.dtc.csv"
+        if dtc_candidate.is_file() and "dtc" not in manifest:
+            errors.append(
+                f"{rel}: defs/registries/{rom}.dtc.csv exists but dtc is not declared"
+            )
+        if rom in identities and "identity_registry" not in manifest:
+            errors.append(
+                f"{rel}: {rom} is registered in defs/rom-identities.toml but identity_registry is not declared"
+            )
+        if rom in checksum_by_rom and "checksum_registry" not in manifest:
+            errors.append(
+                f"{rel}: {rom} has a checksum layout in patches/checksum-layouts.toml but checksum_registry is not declared"
+            )
+        expected_layout = layout_by_rom.get(rom)
+        if expected_layout is not None:
+            declared_layout = (manifest.get("architecture") or {}).get("layout")
+            if declared_layout != expected_layout:
+                errors.append(
+                    f"{rel}: architecture.layout is {declared_layout!r}, expected {expected_layout!r} from rom-images/homology.toml"
+                )
+        patches = manifest.get("patch", ())
+        if rom in profiles_by_rom:
+            address_patches = [spec for spec in patches if spec.get("kind") == "address-profile"]
+            if not address_patches:
+                errors.append(
+                    f"{rel}: {rom} is registered in patches/rom-address-profiles.toml but no address-profile [[patch]] is declared"
+                )
+            else:
+                expected_composed = rom in runtime_targets.SUPPORTED_ROMS
+                for spec in address_patches:
+                    status = spec.get("status")
+                    if expected_composed and status != "composed":
+                        errors.append(
+                            f"{rel}: {rom} is in runtime_targets.SUPPORTED_ROMS but address-profile status is {status!r} (expected 'composed')"
+                        )
+                    elif not expected_composed and status == "composed":
+                        errors.append(
+                            f"{rel}: {rom} is not in runtime_targets.SUPPORTED_ROMS but address-profile status is 'composed'"
+                        )
+        canonical = exact_family_by_rom.get(rom)
+        if canonical and canonical != rom and canonical in manifests:
+            canonical_sig = [
+                (spec.get("id"), spec.get("kind"), spec.get("status"), spec.get("path"))
+                for spec in manifests[canonical].get("patch", ())
+            ]
+            member_sig = [
+                (spec.get("id"), spec.get("kind"), spec.get("status"), spec.get("path"))
+                for spec in patches
+            ]
+            if member_sig != canonical_sig:
+                errors.append(
+                    f"{rel}: exact-family [[patch]] entries differ from canonical {canonical}"
+                )
+
+    if errors:
+        raise ModelError(
+            "romviz manifest completeness check failed:\n- " + "\n- ".join(errors)
+        )
+    return tuple(sorted(manifests))
 
 
 def expand_manifest_values(values):
@@ -1612,6 +1716,207 @@ def _address_profile_objects(spec, rom_size):
                 target=_hex(binding.target, 8),
                 value_width=binding.width,
             ),
+        )
+
+    if (
+        profile.rom in runtime_targets.RELOCATED_ROMS
+        and path.resolve() == rom_address_profiles.DEFAULT_REGISTRY.resolve()
+    ):
+        target = patch_layer.projected_relocated_target(profile.rom)
+
+        def add_sub(
+            sub_patch_id,
+            sub_patch_label,
+            kind,
+            key,
+            start,
+            end,
+            label,
+            *,
+            description="",
+            meta=(),
+            related=(),
+        ):
+            if not (0 <= start < end <= rom_size):
+                raise ModelError(f"{path}: {sub_patch_id}:{kind}.{key} is outside ROM")
+            objects.append(_object(
+                object_id=f"patch:{sub_patch_id}:{kind}:{key}",
+                layer="patches",
+                kind=kind,
+                start=start,
+                end=end,
+                label=label,
+                source=source_name,
+                description=description,
+                role=sub_patch_label,
+                patch=sub_patch_id,
+                patch_status=status,
+                tags=("patch", sub_patch_id, status, kind),
+                meta=meta,
+                related=related,
+            ))
+
+        map_layout = target.map_layout
+        for index, span in enumerate(map_layout.claimed_rom_extensions, 1):
+            add_sub(
+                "map-switching",
+                "Map switching",
+                "patch-claim",
+                f"extension-{index}",
+                span.start,
+                span.end,
+                "Map switching claimed ROM extension",
+            )
+        ms_unit_by_region = {
+            region_key: unit
+            for unit in map_layout.assembly_units
+            for region_key in unit.code_regions
+        }
+        for region in map_layout.code_regions:
+            unit = ms_unit_by_region.get(region.key)
+            add_sub(
+                "map-switching",
+                "Map switching",
+                "patch-code",
+                region.key,
+                region.span.start,
+                region.span.end,
+                f"Map switching: {_humanize(region.key)}",
+                meta=_meta(
+                    entry=_hex(region.entry),
+                    assembly=unit.source if unit else "",
+                    instructions=unit.instruction_count if unit else "",
+                    data_bytes=unit.data_bytes if unit else "",
+                ),
+            )
+        for unit in map_layout.assembly_units:
+            if unit.code_regions:
+                continue
+            add_sub(
+                "map-switching",
+                "Map switching",
+                "patch-data",
+                f"assembly-{unit.key}",
+                unit.span.start,
+                unit.span.end,
+                f"Map switching: {_humanize(unit.key)}",
+                meta=_meta(assembly=unit.source, data_bytes=unit.data_bytes),
+            )
+        for sub_key, sub_label, sub_obj in (
+            ("cruise_free", "Cruise-free configuration", map_layout.cruise_free),
+            ("eeprom_persistence", "EEPROM persistence configuration", map_layout.eeprom_persistence),
+        ):
+            if sub_obj is None:
+                continue
+            add_sub(
+                "map-switching",
+                "Map switching",
+                "patch-configuration",
+                sub_key,
+                sub_obj.config.start,
+                sub_obj.config.end,
+                f"Map switching: {sub_label}",
+            )
+        fb = map_layout.feedback
+        add_sub(
+            "map-switching",
+            "Map switching",
+            "patch-data",
+            "feedback-phase-counts",
+            fb.phase_counts_address,
+            fb.phase_counts_address + 2,
+            "Map switching feedback timing",
+        )
+        add_sub(
+            "map-switching",
+            "Map switching",
+            "patch-site",
+            "feedback-config-record",
+            fb.config_record_address,
+            fb.config_record_address + 4,
+            "Map switching CAN mailbox record",
+        )
+        slot_count = map_layout.slot_count
+        for fam in map_layout.families:
+            width = fam.byte_length
+            related = ({"label": "Canonical map", "address": fam.canonical_address},)
+            add_sub(
+                "map-switching",
+                "Map switching",
+                "patch-pointer-table",
+                fam.key,
+                fam.pointer_table,
+                fam.pointer_table + slot_count * 4,
+                f"{fam.name} pointer table",
+                related=related,
+            )
+            for slot, copy_start in enumerate(fam.copies, 2):
+                add_sub(
+                    "map-switching",
+                    "Map switching",
+                    "patch-map-copy",
+                    f"{fam.key}-map-{slot}",
+                    copy_start,
+                    copy_start + width,
+                    f"{fam.name} - Map {slot}",
+                    meta=_meta(group=fam.group, storage=fam.storage_type, bytes=width),
+                    related=related,
+                )
+
+        telemetry_layout = target.telemetry_layout
+        can_unit_by_region = {
+            region_key: unit
+            for unit in telemetry_layout.assembly_units
+            for region_key in unit.code_regions
+        }
+        for region in telemetry_layout.code_regions:
+            unit = can_unit_by_region.get(region.key)
+            add_sub(
+                "can-telemetry",
+                "CAN telemetry",
+                "patch-code",
+                region.key,
+                region.span.start,
+                region.span.end,
+                f"CAN telemetry: {_humanize(region.key)}",
+                meta=_meta(
+                    entry=_hex(region.entry),
+                    assembly=unit.source if unit else "",
+                    instructions=unit.instruction_count if unit else "",
+                    data_bytes=unit.data_bytes if unit else "",
+                ),
+            )
+        for unit in telemetry_layout.assembly_units:
+            if unit.code_regions:
+                continue
+            add_sub(
+                "can-telemetry",
+                "CAN telemetry",
+                "patch-data",
+                f"assembly-{unit.key}",
+                unit.span.start,
+                unit.span.end,
+                f"CAN telemetry: {_humanize(unit.key)}",
+                meta=_meta(assembly=unit.source, data_bytes=unit.data_bytes),
+            )
+        add_sub(
+            "can-telemetry",
+            "CAN telemetry",
+            "patch-configuration",
+            "configuration",
+            telemetry_layout.configuration.start,
+            telemetry_layout.configuration.end,
+            "CAN telemetry configuration",
+        )
+        add_sub(
+            "can-telemetry",
+            "CAN telemetry",
+            "patch-site",
+            "mailbox-record",
+            telemetry_layout.mailbox_record_address,
+            telemetry_layout.mailbox_record_address + 4,
+            "CAN telemetry mailbox record",
+            meta=_meta(stock=_hex(telemetry_layout.mailbox_record_stock)),
         )
     return objects
 

@@ -39,8 +39,11 @@ uv run python tools/romviz/build.py all \
 uv run python tools/romviz/build.py --check
 ```
 
-`all` cannot be combined with explicit ROM labels. The build fails if a flash
-ROM in the image registry lacks a tracked manifest.
+`all` cannot be combined with explicit ROM labels. Full builds and `--check`
+run `model.validate_manifest_completeness()`, which fails if any registered
+flash ROM lacks a manifest or omits a tracked definition XML, DTC registry,
+identity entry, checksum layout, homology layout, or runtime address profile
+(including `composed` status parity with `patches/runtime_targets.py`).
 
 The interface supports system/light/dark themes, mouse-wheel and trackpad-pinch
 zoom, pointer dragging, trackpad horizontal panning, whole-ROM navigation,
@@ -221,6 +224,7 @@ remains absent and produces a visible warning in the atlas.
 | 1ND0A, 1ND3B | Exact-family 1ND0A L0 structure, `kb` function, table and axis bindings, reviewed shared definition addresses, projected DTC registry, composed production runtime profiles, target identity, checksum layout, and stock-image metrics |
 | JK78C | Target L0 structure, `kb` function, table and axis bindings, reviewed target definition addresses, projected DTC registry, composed production runtime profile, complete checksum layout, and stock-image metrics |
 | 1ME3B | Target L0 structure, `kb` function, table and axis bindings, reviewed target definitions, projected DTC records and attributes, composed production runtime profile, checksum layout, stock-image metrics, and architecture from its bound symbols |
+| 1EK7A | Target L0 structure, `kb` function, table and axis bindings, reviewed target definitions, projected DTC records and attributes, composed production runtime profile (Map Switching and CAN telemetry), checksum layout, stock-image metrics, and architecture from its bound symbols |
 
 A manifest without `reviewed_functions` and `map_ledger` takes its annotations
 from the `kb` symbols of its layout that apply to the image. A bound function

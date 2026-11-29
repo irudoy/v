@@ -166,6 +166,8 @@ def _write_directory_bundle(bundle_dir, entry_name, html_text, files):
 def write_atlas(manifests, output=DEFAULT_OUTPUT):
     """Build the atlas bundle and replace the target atomically."""
     output = Path(output).resolve()
+    if not manifests or [str(v).strip().lower() for v in manifests] == ["all"]:
+        model.validate_manifest_completeness()
     atlas = model.build_atlas(manifests)
     if output.suffix.lower() in {".html", ".htm"}:
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -290,6 +292,8 @@ def main(argv=None):
     if args.check and args.serve:
         parser.error("--check and --serve cannot be combined")
     if args.check:
+        if not args.rom or [str(v).strip().lower() for v in args.rom] == ["all"]:
+            model.validate_manifest_completeness()
         atlas = model.build_atlas(args.rom)
         output = None
     else:

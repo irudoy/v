@@ -11,6 +11,13 @@ checksum_registry = "patches/checksum-layouts.toml"
 [architecture]
 layout = "1ek7a"
 
+[[patch]]
+id = "runtime-address-profile"
+label = "Unified production runtime profile"
+kind = "address-profile"
+status = "composed"
+path = "patches/rom-address-profiles.toml"
+
 [metadata]
 submodel = "VQ37VHR"
 memmodel = "SH7059"

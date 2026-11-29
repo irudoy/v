@@ -118,8 +118,13 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(architecture_ca
 
 
 @pytest.mark.slow
-def test_rom_without_patch_profile_exposes_only_stock_profile(architecture_cache):
-    rom = model.build_rom_model(model.resolve_manifest("1EK7A"), architecture_cache)
+def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, architecture_cache):
+    source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
+    stripped = source.split("[[patch]]", 1)[0].rstrip() + "\n\n[metadata]\n" + source.split("[metadata]\n", 1)[1]
+    manifest = tmp_path / "1EK7A.toml"
+    manifest.write_text(stripped, encoding="utf-8")
+
+    rom = model.build_rom_model(manifest, architecture_cache)
     layer = rom["patchLayer"]
 
     assert layer["defaultProfile"] == "stock"
@@ -134,20 +139,47 @@ def test_rom_without_patch_profile_exposes_only_stock_profile(architecture_cache
 
 
 @pytest.mark.slow
-def test_address_profile_rom_builds_patch_layer_with_explicit_links(architecture_cache):
-    rom = model.build_rom_model(model.resolve_manifest("JK78C"), architecture_cache)
+@pytest.mark.parametrize(("rom_id", "expected_families"), (("1EK7A", 18), ("JK78C", 14)))
+def test_address_profile_rom_builds_full_projected_patch_layer(
+    rom_id, expected_families, architecture_cache
+):
+    rom = model.build_rom_model(model.resolve_manifest(rom_id), architecture_cache)
     layer = rom["patchLayer"]
     by_node = {node["id"]: node for node in layer["nodes"]}
     by_obj = {item["id"]: item for item in rom["objects"]}
 
     assert layer["defaultProfile"] == "composed"
     assert [profile["id"] for profile in layer["profiles"]] == ["stock", "composed"]
+    assert {patch["id"] for patch in layer["patches"]} == {
+        "map-switching",
+        "can-telemetry",
+    }
+
     hook_id = "patch:runtime-address-profile:patch-hook:map-selector_host_call"
     assert hook_id in by_node
-    assert by_node[hook_id]["roms"] == ["JK78C"]
+    assert by_node[hook_id]["patch"] == "map-switching"
+    assert by_node[hook_id]["roms"] == [rom_id]
     assert by_node[hook_id]["addressObjectId"] == hook_id
     assert by_obj[hook_id]["patchNodeId"] == hook_id
     assert any(
-        edge["from"] == hook_id and edge["role"] == "redirects"
+        edge["from"] == hook_id
+        and edge["to"] == "patch:map-switching:patch-code:selector_host"
+        and edge["role"] == "redirects"
         for edge in layer["edges"]
+    )
+
+    copy_nodes = [node for node in layer["nodes"] if node["kind"] == "patch-map-copy"]
+    assert len(copy_nodes) == expected_families * 4
+    # Relocated bank copies link bidirectionally to both patch-map-copy and XML definition-map objects.
+    for copy in copy_nodes:
+        assert copy["addressObjectId"] == copy["id"]
+        assert any(obj_id.startswith("definition-map:") for obj_id in copy["addressObjectIds"])
+        for obj_id in copy["addressObjectIds"]:
+            assert by_obj[obj_id]["patchNodeId"] == copy["id"]
+
+    assert any(edge["role"] == "bank-copy-of" for edge in layer["edges"])
+    assert any(edge["role"] == "indexes-copy" for edge in layer["edges"])
+    assert any(
+        node["patch"] == "can-telemetry" and node["kind"] == "patch-code"
+        for node in layer["nodes"]
     )

@@ -38,6 +38,7 @@ def test_dimension_contract():
 def test_all_selection_covers_every_registered_flash_rom():
     assert model.registered_roms() == REGISTERED_ROMS
     assert tuple(path.stem for path in model.registered_manifests()) == REGISTERED_ROMS
+    assert model.validate_manifest_completeness() == REGISTERED_ROMS
     assert tuple(
         Path(value).stem for value in model.expand_manifest_values([])
     ) == REGISTERED_ROMS
@@ -46,6 +47,27 @@ def test_all_selection_covers_every_registered_flash_rom():
     ) == REGISTERED_ROMS
     with pytest.raises(model.ModelError, match="cannot be combined"):
         model.expand_manifest_values(["all", "JK08A"])
+
+
+def test_manifest_completeness_fails_when_address_profile_or_status_drifts(tmp_path):
+    source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
+    stripped = tmp_path / "1EK7A-no-patch.toml"
+    stripped.write_text(
+        source.split("[[patch]]", 1)[0].rstrip()
+        + "\n\n[metadata]\n"
+        + source.split("[metadata]\n", 1)[1],
+        encoding="utf-8",
+    )
+    with pytest.raises(model.ModelError, match="no address-profile"):
+        model.validate_manifest_completeness([stripped])
+
+    stale_status = tmp_path / "1EK7A-candidate.toml"
+    stale_status.write_text(
+        source.replace('status = "composed"', 'status = "candidate"'),
+        encoding="utf-8",
+    )
+    with pytest.raises(model.ModelError, match="expected 'composed'"):
+        model.validate_manifest_completeness([stale_status])
 
 
 def test_family_carries_its_fields_and_both_sides_of_its_relationships():
