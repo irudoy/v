@@ -301,9 +301,10 @@ This mailbox configuration is present even when startup streaming is disabled,
 because a later START command must be able to transmit without reinitializing
 HCAN1. No frame is requested while the runtime state remains disabled.
 
-The generated JK08A XML and XDF expose byte `0x000D4E03` as `CAN Telemetry at
-Startup`. `00` is the default disabled state and `01` starts streaming after
-reset. Other values fail closed.
+ROM byte `0x000D4E03` defaults to `00` (disabled) and is not exposed as a static
+editor switch; `01` enables build-time startup streaming and other values fail
+closed. Persistent startup streaming is controlled at runtime via the `AUTO`
+commands below and stored in the shared two-copy EEPROM record v2.
 
 ## Runtime control
 
@@ -315,13 +316,21 @@ operation, and CRC-16/CCITT-FALSE over the first six bytes:
 | --- | --- |
 | STOP | `54 45 4C 32 02 00 A6 13` |
 | START | `54 45 4C 32 02 01 B6 32` |
+| AUTOSTART_OFF | `54 45 4C 32 02 02 86 51` |
+| AUTOSTART_ON | `54 45 4C 32 02 03 96 70` |
 
-Runtime state byte `0xFFFF5E0B` uses `0` to follow the ROM startup flag, `1` to
-force streaming on, and `2` to force it off. START therefore activates
-telemetry even when byte `0x000D4E03` is `00`. It preloads the divider state so
-the capture immediately following the poll is due. STOP prevents new captures,
+Runtime state byte `0xFFFF5E0B` uses `1` to force streaming on, `2` to force it
+off (taking priority over autostart), and `0` to follow `telemetry_status`
+(`0xFFFF5E07`) bit 4 (`0x10`, `autostart_enabled`) or, when clear, ROM byte
+`0x000D4E03`. START activates telemetry immediately and preloads the divider
+state so the capture following the poll is due. STOP prevents new captures,
 discards a replaceable pending snapshot, and lets an already active 11-frame
-group finish coherently. A reset clears the override and restores the ROM flag.
+group finish coherently. AUTOSTART_ON sets bit 4 (`0x10`) and clears bit 5
+(`0x20`, `autostart_saved`); AUTOSTART_OFF clears bits 4..5. When two-copy
+EEPROM persistence is present, it commits the desired autostart bit to record
+v2 (`byte[3]` bit 7), sets bit 5 once saved, restores it on cold boot, and
+re-mirrors bits 4..5 across warm reinitialization. A reset clears the
+`0xFFFF5E0B` START/STOP override.
 
 Mailbox 31 uses non-overwrite receive mode. The poller rejects a retained RTR
 frame, clears RXPR, RFPR, and UMSR for every consumed or rejected frame, and
@@ -330,10 +339,10 @@ accepts only an exact command payload with DLC 8. A DLC-8 frame without the
 An invalid producer configuration does not consume the mailbox and cannot
 change runtime state.
 
-The executable gate covers STOP, START, and the rejection of invalid control
-frames. On the vehicle they remain untested: registry entry
-`can_telemetry.schema2_transport_2026_09_22` records that no capture carries a
-control frame.
+The executable gate covers STOP, START, AUTOSTART_ON, AUTOSTART_OFF, EEPROM v2
+persistence, and the rejection of invalid control frames. On the vehicle they
+remain untested: registry entry `can_telemetry.schema2_transport_2026_09_22`
+records that no capture carries a control frame.
 
 ## Wire protocol
 
