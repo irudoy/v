@@ -18,7 +18,7 @@ from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
 to = "thundering-bonobo/ram"
 effect = "stores"
 sign = "none"
-via = ["pompous-firefly/fn"]
+via = ["signed_divide/fn"]
 note = """
 P = uint16(prev); D = uint16(x); Z = min(1,D); G = (uint8(ffff8505)>>7)&1; C \
 = uint8(ffff196c); R = (1-Z)*255+Z*min(255,floor(64*P/max(1,D))); ffff196c = \

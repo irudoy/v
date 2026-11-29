@@ -1,0 +1,234 @@
+summary = """
+4x4 interpolation weight 0x9eca: bVar9*RAM(ffff2c80) + \
+(0x100-bVar9)*RAM(ffff2c7e) >>8, so code establishes x/256 scaling. The \
+branch is gated by bit 1 of ffff41b7, and the entire map block is gated by \
+bit 3 of ffff4208."""
+note = [
+    """
+Section 6 conflict: the 4x4 catalog gives x*0.78125 with unity=128, while \
+code gives unity=256. The trace using 0x100-bVar9 and >>8 takes \
+precedence.""",
+]
+level = "code"
+role = "accessor"
+block = "torque_request/block"
+
+[[ledger]]
+registry = "funcs"
+order = 242
+fields = ["role", "semantics", "confidence"]
+notes = [0]
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_state_mixing_weight_q8/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "tangerine-rat/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "white-chupacabra/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "certain-skink/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "tangible-puffin/ram"
+type = "selector"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "000b7cb2"
+level = "code"
+former = ["nifty-oxpecker/fn/1me3b-000b7cb2"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000b7cb2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000b7cb2"
+value = "2fd6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000b7f7a"
+value = "d514"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000b7e12"
+value = "d523"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000b7e14"
+value = "d423"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000b7f78"
+value = "d613"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000b7eda"
+value = "d635"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000b7ee0"
+value = "d534"
+
+[[symbol]]
+layout = "1nd"
+address = "000b072c"
+level = "code"
+former = ["bright-wallaby/fn/1nd-000b072c"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000b072c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000b072c"
+value = "2fd6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000b09f2"
+value = "d514"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000b088e"
+value = "d522"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000b0890"
+value = "d422"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000b09f0"
+value = "d613"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000b0952"
+value = "d635"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000b0958"
+value = "d534"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007a090"
+former = ["vagabond-lyrebird/fn/7mfk-0007a090"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a090"
+
+[[symbol]]
+layout = "jk00c"
+address = "0007cdf4"
+level = "code"
+former = ["pristine-mammoth/fn/jk00c-0007cdf4"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0007d088"
+to = "7mfk:0007a330"
+count = 1
+value = 55
+
+[[symbol]]
+layout = "jk00d"
+address = "0007cdf4"
+level = "code"
+former = ["bipedal-eel/fn/jk00d-0007cdf4"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0007d088"
+to = "7mfk:0007a330"
+count = 1
+value = 55
+
+[[symbol]]
+layout = "jk78c"
+address = "00099db0"
+level = "code"
+former = ["brainy-frigatebird/fn/jk78c-00099db0"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:0009a042"
+to = "7mfk:0007a330"
+count = 1
+value = 55
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00099f1c"
+to = "7mfk:0007a1f6"
+count = 1
+value = 38
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00099e18"
+to = "7mfk:0007a0f8"
+count = 1
+value = 28
+
+[[link]]
+type = "selector"
+to = "certain-skink/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "tangible-puffin/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

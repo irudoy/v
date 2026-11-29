@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "finicky-gazelle/ram"
+to = "misfire_total_event_count_threshold/ram"
 type = "lookup"
 end = "to"
 relies = "level"

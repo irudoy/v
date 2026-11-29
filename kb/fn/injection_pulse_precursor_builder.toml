@@ -56,7 +56,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dazzling-sawfly/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "enigmatic-mouse/ram"
+to = "fuel_multiplier_after_inhibit/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -92,7 +92,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "injection_common_pulse_gain_q14/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_signed_pulse_addend/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -109,17 +118,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "versatile-bobcat/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "dainty-oriole/ram"
+to = "injection_common_pulse_precursor/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "famous-grouse/ram"
+to = "injection_pulse_precursor_parity0/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -135,7 +135,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shapeless-worm/ram"
+to = "injection_pulse_precursor_parity1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -140,7 +140,7 @@ def test_maf_working_copy_bit5_history_and_anti_stall_keep_the_scoped_contract()
     filt = model.meaning_of(SymbolKey('7mfk', 'fn', 0x3a9aa))
     assert filt.props['level'] == 'code'
     thresholds = [link for link in filt.links if link.type == 'threshold']
-    assert {link.to.key for link in thresholds} == {'vegan-polecat/ram', 'spiked-dalmatian/ram'}
+    assert {link.to.key for link in thresholds} == {'maf_filtered_b1/ram', 'maf_filtered_b2/ram'}
     for link in thresholds:
         assert link.stated == {'7mfk'} and [ref.address for ref in link.props['via']] == [0x3a9aa]
         assert 'Previous unsigned word' in link.props['note'] and 'weight 230' in link.props['note']

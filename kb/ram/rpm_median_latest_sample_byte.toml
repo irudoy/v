@@ -78,7 +78,7 @@ key = "test_rpm_median_history_modes_and_zero_period_match_stock"
 
 [[link]]
 type = "selector"
-to = "spry-koel/ram"
+to = "crank_interval_10_degree/ram"
 via = ["engine_speed_interval_median_filter/fn"]
 layouts = ["7mfk"]
 relies = "structure"

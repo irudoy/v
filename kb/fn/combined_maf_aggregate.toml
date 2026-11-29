@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "imposing-auk/ram"
+to = "maf_common_signed_correction/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jasper-walrus/ram"
+to = "maf_contribution_b1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mindful-goose/ram"
+to = "maf_contribution_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "polar-viper/ram"
+to = "maf_bfs_aggregate/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -213,7 +213,7 @@ role = "consumer"
 
 [[link]]
 type = "threshold"
-to = "polar-viper/ram"
+to = "maf_bfs_aggregate/ram"
 via = ["combined_maf_aggregate/fn"]
 layouts = ["7mfk"]
 relies = "structure"

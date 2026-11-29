@@ -34,7 +34,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "aromatic-kagu/tbl/7mfk"
+to = "catalyst_metric_lower_limit_by_rpm/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -78,7 +78,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "aromatic-kagu/tbl/7mfk"
+to = "catalyst_metric_lower_limit_by_rpm/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "aromatic-kagu/tbl"
+to = "catalyst_metric_lower_limit_by_rpm/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -169,7 +169,7 @@ key = "reference"
 
 [[link]]
 type = "lookup"
-to = "aromatic-kagu/tbl"
+to = "catalyst_metric_lower_limit_by_rpm/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

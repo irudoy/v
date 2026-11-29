@@ -27,8 +27,8 @@ here."""
 
 [[link]]
 type = "axis"
-to = "hissing-donkey/axis"
-slot = "x"
+to = "maf_range_monitor_word_surface_axis/axis"
+slot = "y"
 
 [[link.evidence]]
 kind = "l0"
@@ -37,8 +37,8 @@ at = "jk78c:000a37fc"
 
 [[link]]
 type = "axis"
-to = "maf_range_monitor_word_surface_axis/axis"
-slot = "y"
+to = "maf_range_shared_rpm_axis/axis"
+slot = "x"
 
 [[link.evidence]]
 kind = "l0"

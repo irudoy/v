@@ -1,0 +1,66 @@
+note = [
+    """
+Value table for trustful angle-to-opening-area conversion and search axis \
+for the inverse conversion through 000190d0. Its contents are byte-identical \
+to primary table 00013202. The unit and scale remain catalog candidates.""",
+]
+level = "code"
+quantity = "raw"
+unit = "Throttle Opening Area [cm^2]"
+scale = "x*0.0008"
+to_raw = "x/0.0008"
+scale_level = "candidate"
+
+[[ledger]]
+registry = "axes"
+order = 37
+fields = ["kind", "units", "scale_expr", "to_byte", "scale_conf"]
+notes = [0]
+scale = [1]
+
+[[symbol]]
+layout = "7mfk"
+address = "00018766"
+former = ["evasive-quetzal/axis/7mfk-00018766"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007241e"
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "scale"
+value = "Target Throttle Valve Opening Table (Trustful)|Opening Area (x*0.0008)"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001b6f4"
+former = ["cute-fulmar/axis/jk00c-0001b6f4"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:000746be"
+to = "7mfk:0007241e"
+count = 1
+value = 0
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "0001b716"
+former = ["notorious-ant/axis/jk00d-0001b716"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:000746be"
+to = "7mfk:0007241e"
+count = 1
+value = 0
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""

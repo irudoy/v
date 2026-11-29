@@ -19,18 +19,18 @@ at = "jk78c:0004089e"
 
 [[link]]
 type = "input"
-to = "elite-dormouse/ram"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:0004088a"
-
-[[link]]
-type = "input"
-to = "tall-quoll/ram"
+to = "bfs_quarter_compensated/ram"
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0004088e"
+
+[[link]]
+type = "input"
+to = "bfs_unblended_word/ram"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004088a"

@@ -10,22 +10,22 @@ layouts = ["1me3b", "1ek7a", "1nd"]
 
 [[step]]
 from = "sh7059_coolant_adc_sample/ram"
-to = "adventurous-mushroom/ram"
+to = "ect_thermistor_lookup_input/ram"
 effect = "converts"
 sign = "none"
 via = ["sh7059_coolant_sensor_update/fn"]
 specs = ["defs/analysis/airflow/SH7059.input-state.md"]
 
 [[step]]
-from = "adventurous-mushroom/ram"
-to = "armored-whippet/ram"
+from = "ect_thermistor_lookup_input/ram"
+to = "ect_transfer_prefilter_code/ram"
 effect = "converts"
 sign = "none"
 via = ["sh7059_coolant_sensor_update/fn"]
 specs = ["defs/analysis/airflow/SH7059.input-state.md"]
 
 [[step]]
-from = "armored-whippet/ram"
+from = "ect_transfer_prefilter_code/ram"
 to = "coolant/ram"
 effect = "feeds"
 sign = "none"

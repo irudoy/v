@@ -103,7 +103,7 @@ def test_event_step_and_typed_alternatives_keep_the_reviewed_contract():
     selectors = {(link.to.key, link.slot): link for link in output.links
                  if link.type == 'selector'}
     assert set(selectors) == {('apc_mode/ram', 'bit5'), ('event_interval_holdoff/ram', None),
-                              ('busy-horse/ram', None)}
+                              ('crank_primary_previous_event_capture/ram', None)}
     for link in selectors.values():
         assert link.stated == {'7mfk'}
         assert link.props['via'] == [SymbolKey('7mfk', 'fn', 0x28af8)]

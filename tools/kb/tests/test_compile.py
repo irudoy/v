@@ -684,7 +684,7 @@ class ProfileAdapterTest(unittest.TestCase):
         self.assertIn("column of the target Fuel Compensation surfaces", role["note"])
         snapshot = m.meaning_of(role["symbol"])
         self.assertEqual((snapshot.key, snapshot.symbols["1nd"].address),
-                         ("diamond-macaque/ram", 0xFFFE93AA))
+                         ("fuel_compensation_column_coordinate_snapshot/ram", 0xFFFE93AA))
         self.assertNotIn("alpha_n_flow_raw", target.get("symbols", {}))
         # The source meaning of the field keeps the homolog of its producer.
         flow = m.meaning_of(SymbolKey("7mfk", "ram", 0xFFFF1170))

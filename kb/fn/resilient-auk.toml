@@ -22,9 +22,18 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "notorious-lyrebird/tbl"
+to = "idle_nonzero_gate_curve/tbl"
 type = "reader"
 end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_nonzero_gate_input_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -33,15 +42,6 @@ role = "indexed_by"
 to = "military-marmoset/ram"
 type = "reader"
 end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "polite-oryx/axis"
-type = "depends"
-end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -158,7 +158,7 @@ at = "jk78c:0005a57c"
 
 [[link]]
 type = "depends"
-to = "polite-oryx/axis"
+to = "idle_nonzero_gate_input_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

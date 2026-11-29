@@ -213,6 +213,16 @@ to curve 00013cf6; lookup call is 00048a30."""
 
 [[link]]
 type = "reader"
+to = "runtime_state_initializer_1ek7a/fn"
+layouts = ["1ek7a"]
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00034c2c"
+
+[[link]]
+type = "reader"
 to = "startup_initializer/fn"
 layouts = ["jk78c", "1nd", "1me3b"]
 role = "accessor"
@@ -234,13 +244,3 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:00033ee0"
 note = "Exact literal-pool word used by the startup reader of the curve channel."
-
-[[link]]
-type = "reader"
-to = "terrestrial-jacamar/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00034c2c"

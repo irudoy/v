@@ -156,7 +156,7 @@ set.\",\"sign\":\"none\",\"to\":\"heretic-aardwark/ram\",\"via\":[\"cherubic-goo
 
 [[step]]
 from = "spiffy-pronghorn/ram"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
 via = [
@@ -179,7 +179,7 @@ fault.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"paper-hipp
 
 [[step]]
 from = "heretic-aardwark/ram"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
 via = [
@@ -201,7 +201,7 @@ is \
 set.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"paper-hippo/fn\",\"naughty-oxpecker/fn\"]}"""
 
 [[step]]
-from = "hallowed-malkoha/ram"
+from = "dtc_runtime_record_array/ram"
 to = "onyx-jerboa/ram"
 effect = "gates"
 sign = "none"
@@ -224,7 +224,7 @@ enable ffff248b bit 0 in \
 000bf630.\",\"sign\":\"none\",\"to\":\"onyx-jerboa/ram\",\"via\":[\"diagnostic_record_byte1_bit7_predicate/fn\",\"boisterous-cuttlefish/fn\"]}"""
 
 [[step]]
-from = "hallowed-malkoha/ram"
+from = "dtc_runtime_record_array/ram"
 to = "khaki-narwhal/fn"
 effect = "transmits"
 sign = "none"

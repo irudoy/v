@@ -172,7 +172,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intake_cvtc_target/ram"
+to = "intake_cvtc_coolant_selected_target_copy/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -180,7 +180,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quantum-sambar/ram"
+to = "intake_cvtc_target/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -444,7 +444,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

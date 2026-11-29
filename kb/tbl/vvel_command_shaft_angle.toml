@@ -258,23 +258,13 @@ at = "1nd:0005531c"
 
 [[link]]
 type = "reader"
-to = "sandy-hare/fn"
+to = "vvel_actual_duration_filter_jk78c/fn"
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000569f4"
-
-[[link]]
-type = "reader"
-to = "spectral-yak/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:00055858"
 
 [[link]]
 type = "reader"
@@ -307,6 +297,16 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00066bd8"
+
+[[link]]
+type = "reader"
+to = "vvel_mode_and_command_task_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055858"
 
 [[link]]
 type = "reader"

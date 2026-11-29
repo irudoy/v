@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spiked-dalmatian/ram"
+to = "maf_filtered_b1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vegan-polecat/ram"
+to = "maf_filtered_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "imposing-auk/ram"
+to = "maf_contribution_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jasper-walrus/ram"
+to = "maf_contribution_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -151,7 +151,7 @@ role = "consumer"
 
 [[link]]
 type = "threshold"
-to = "imposing-auk/ram"
+to = "maf_contribution_b1/ram"
 via = ["maf_bank_contribution_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -178,7 +178,7 @@ test_maf_contribution_modes_signed_rounding_state_caps_and_natural_return_match_
 
 [[link]]
 type = "threshold"
-to = "jasper-walrus/ram"
+to = "maf_contribution_b2/ram"
 via = ["maf_bank_contribution_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"

@@ -141,7 +141,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "gleaming-walrus/fn/7mfk"
+to = "interp_2d_4x4_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

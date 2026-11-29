@@ -302,7 +302,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "private-aardwolf/fn/7mfk"
+to = "interp_2d_8x8_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

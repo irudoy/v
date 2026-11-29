@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "authentic-octopus/tbl"
+to = "p0128_temperature_difference_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "magic-kingfisher/tbl"
+to = "p0128_temperature_gain_coordinate_rpm_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fluorescent-skunk/axis"
+to = "p0128_temperature_difference_gain_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -341,7 +341,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
@@ -352,7 +352,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "fluorescent-skunk/axis"
+to = "p0128_temperature_difference_gain_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

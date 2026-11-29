@@ -1,0 +1,132 @@
+summary = """
+Previous selected Base Fuel Schedule working word. Init routine 0002c648 \
+initializes it together with ffff1dec; after the every-fourth-interrupt task \
+table completes, dispatcher 000209d8 copies ffff1dec here as part of the \
+24-byte ffff1dec..ffff1e03 -> ffff1e04..ffff1e1b snapshot."""
+level = "code"
+unit = "ms*2048"
+
+[[ledger]]
+registry = "vars"
+order = 253
+fields = ["semantics", "units", "confidence"]
+identity = [0, 1]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "base_fuel_schedule_producer/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "bfs_selected_before_limit/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "periodic_pending_task_dispatcher/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "startup_initializer/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1e04"
+former = ["nifty-otter/ram/7mfk-ffff1e04"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00020bd0"
+value = {named = ["000209d8", "0002c648", "0003b75c", "ffff1dec", "ffff1e04"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002cd4e"
+value = {named = ["000209d8", "0002c648", "0003b75c", "ffff1dec", "ffff1e04"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
+key = """
+test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff1d10"
+level = "code"
+former = ["rapid-kakapo/ram/jk78c-ffff1d10"]
+note = """
+fill_bfs_blend_stage copies the selected working word here before it updates \
+it; JK08A takes the previous selected word from a scheduler copy."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00040602"
+
+[[link]]
+type = "input"
+to = "bfs_selected_before_limit/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "base_fuel_schedule_producer/fn"
+via = ["base_fuel_schedule_producer/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = "The weighted-blend arm reads this unsigned previous selected word."
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003bb6e"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
+key = """
+test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
+
+[[link]]
+type = "writer"
+to = "periodic_pending_task_dispatcher/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_initializer/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

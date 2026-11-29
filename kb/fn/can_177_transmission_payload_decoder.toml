@@ -40,23 +40,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "can_177_shift_code_index/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "can_tcm_gear_phase_index_live/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "debonair-locust/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "innocent-boa/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "placid-camel/ram"
 type = "writer"
 end = "to"
 relies = "structure"

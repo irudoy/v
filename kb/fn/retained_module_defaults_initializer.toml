@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "aromatic-kagu/tbl"
+to = "catalyst_metric_lower_limit_by_rpm/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

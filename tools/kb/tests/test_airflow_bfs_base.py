@@ -111,7 +111,7 @@ def test_primary_bfs_keeps_signed_input_split_product_speed_selectors_and_cohere
     assert any('0x02017ffc' in note and 'Stock F=109' in note for note in quarter.props['note'])
     inputs = [link for link in quarter.links if link.type == 'input']
     assert {link.to.key for link in inputs} == {
-        'bfs_coolant_init_and_fallback_curve/tbl', 'polar-viper/ram', 'rpm_div_1p5625_word/ram',
+        'bfs_coolant_init_and_fallback_curve/tbl', 'maf_bfs_aggregate/ram', 'rpm_div_1p5625_word/ram',
         'bfs_alternate_speed/ram', 'rpm_div_12p5_median_or_fallback_byte/ram',
     }
     selectors = [link for link in quarter.links if link.type == 'selector']
@@ -131,7 +131,7 @@ def test_primary_bfs_keeps_signed_input_split_product_speed_selectors_and_cohere
         assert 'fixed address' in lookup.props['note'] and 'never indexes' in lookup.props['note']
     compensated = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff1062))
     assert {link.to.key for link in compensated.links if link.type == 'input'} == {
-        'voracious-oarfish/ram', 'majestic-jackrabbit/ram',
+        'bfs_quarter_before_compensation/ram', 'fuel_compensation_main_live_q7/ram',
     }
     assert any('coherent cache/RAM' in note for note in compensated.props['note'])
     producer = model.meaning_of(SymbolKey('7mfk', 'fn', 0x3b75c))

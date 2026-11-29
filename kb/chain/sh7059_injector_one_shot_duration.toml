@@ -9,14 +9,14 @@ home = "1me3b"
 layouts = ["1me3b", "1ek7a"]
 
 [[step]]
-from = "portable-gecko/ram"
+from = "injection_scheduled_duration_words/ram"
 to = "glossy-tarantula/reg"
 effect = "drives"
 sign = "none"
 via = ["injector_oneshot_mask_scheduler/fn"]
 
 [[step]]
-from = "portable-gecko/ram"
+from = "injection_scheduled_duration_words/ram"
 to = "imported-panther/reg"
 effect = "gates"
 sign = "none"

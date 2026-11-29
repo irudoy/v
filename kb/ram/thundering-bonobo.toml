@@ -99,7 +99,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[link]]
@@ -214,8 +214,8 @@ key = "test_ici0a_ratio_chain_owner_contract"
 
 [[link]]
 type = "selector"
-to = "pompous-firefly/fn"
-via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn", "pompous-firefly/fn"]
+to = "signed_divide/fn"
+via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn", "signed_divide/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

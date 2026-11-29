@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "heavenly-binturong/axis"
+to = "validation_torque_request_flow_column_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "pretty-numbat/axis"
+to = "validation_torque_request_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -237,7 +237,7 @@ note = "unique structural pair preserves interpolation-call order"
 
 [[link]]
 type = "depends"
-to = "heavenly-binturong/axis"
+to = "validation_torque_request_flow_column_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -245,7 +245,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "pretty-numbat/axis"
+to = "validation_torque_request_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

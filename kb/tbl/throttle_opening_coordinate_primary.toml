@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "courageous-puma/axis"
+to = "throttle_area_to_angle_primary_search_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -284,19 +284,19 @@ unresolved."""
 
 [[link]]
 type = "depends"
-to = "courageous-puma/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "throttle_angle_to_area_primary/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
+
+[[link]]
+type = "depends"
+to = "throttle_area_to_angle_primary_search_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "reader"

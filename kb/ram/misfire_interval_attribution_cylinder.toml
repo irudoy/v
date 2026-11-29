@@ -1,0 +1,694 @@
+summary = """
+Misfire attribution cylinder number 1..6 of the current interval sample. The \
+common tail of 00028ea2 writes ROM8[0002265c + ffff11de] on tooth 9 together \
+with interval ffff1dac; detection core 00085a70 and helper 00086b0c use \
+twice the value as the offset of the per-cylinder event counters."""
+note = [
+    """
+Event index c maps to cylinder c + 3 modulo six, the cylinder whose \
+expansion stroke fills the interval tested by the detection metrics. Counter \
+element 1 reports P0301 through 00084aa4 and 00084cd0, so event index \
+ffff11de is the cylinder number.""",
+]
+level = "code"
+unit = "cylinder number 1..6"
+
+[[ledger]]
+registry = "vars"
+order = 896
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "crankshaft_rotational_irregularity_metric/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_detection_core/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "knock_channel_primary/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffebaf0"
+level = "code"
+former = ["cordial-vulture/ram/1ek7a-fffebaf0"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003179e"
+value = "d24360d32242d242d543042c84192540cb808019"
+note = """
+Reads the map by unsigned event index, stores the cylinder byte, and sets \
+the capture status bit."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000318b0"
+value = "fffee94cfffebaf0"
+note = "Resolves the RAM map and published cylinder destinations."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d4d6c"
+value = "e0202241041c6e61604c7e01400026e10e2d64037e0102e5026d720106258491"
+note = """
+Reads and zero-extends the published cylinder byte, doubles it, and stores \
+an indexed count word."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d4f10"
+value = "fffeb132fffed49cfffebad0"
+note = "Resolves the count base and the cylinder-byte structure base."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000304ac"
+value = """
+8462e200c8018f0c2520e0058051e0068052e0018053e0028054e0038055a00be004e0048051e0058052e0068053e0018054e0028055e0038056e0018046"""
+note = """
+Builds one of two RAM cylinder maps according to the startup selector bit."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00030570"
+value = "fffebdeffffee94cfffe91fe"
+note = "Resolves the selector-byte structure base and RAM map address."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00036648"
+value = """
+d44e606381778444620c8442660c32638d02e507a09c000932538901a094000936538b01a0900009d645a08b8462"""
+note = """
+Reads and compares the calibrated teeth before deriving the map-selector \
+bit."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00036784"
+value = """
+00008b64fffebdefa00fc9fed6a58462a00bcb013253890536538b03d6a18462a003cb01d69f8462c9fed29f80626020d29eee4022e0"""
+note = """
+Includes the calibrated teeth base, the selector base, and the selector-bit \
+branches and store."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00036a28"
+value = "fffebdef"
+note = """
+Resolves the selector-byte structure base for the set-bit branch selected in \
+stock."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00008b66"
+value = "093209"
+note = "Stock end and start tooth bytes, at offsets 0 and 2."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeb778"
+level = "code"
+former = ["mighty-barracuda/ram/1me3b-fffeb778"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030a76"
+value = "d24360d32242d242d543042c84192540cb808019"
+note = """
+Reads the map by unsigned event index, stores the cylinder byte, and sets \
+the capture status bit."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030b88"
+value = "fffeea58fffeb778"
+note = "Resolves the RAM map and published cylinder destinations."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf52c"
+value = "041c7e01604c22e140000e2d64037e0102e5026d72010625"
+note = """
+Reads and zero-extends the published cylinder byte, doubles it, and stores \
+an indexed count word."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf6cc"
+value = "fffeadfcfffecf84fffeb758"
+note = "Resolves the count base and the cylinder-byte structure base."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0002f788"
+value = """
+8462e200c8018f0c2520e0058051e0068052e0018053e0028054e0038055a00be004e0048051e0058052e0068053e0018054e0028055e0038056e0018046"""
+note = """
+Builds one of two RAM cylinder maps according to the startup selector bit."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0002f84c"
+value = "fffeba4bfffeea58fffe9202"
+note = "Resolves the selector-byte structure base and RAM map address."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00035814"
+value = """
+de516063817784e5620c84e3660c32638d0ee5073253890136538904d64b8462c9fea0998062d6498462cb01a094806232538b0336538901a08a0009d6438462cb01a0898062"""
+note = """
+Reads and compares the calibrated teeth before deriving the map-selector \
+bit."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003595c"
+value = "00008aebfffeba4bd69d8462c9fe8062"
+note = "Resolves the calibrated teeth and selector-byte structure bases."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00008aee"
+value = "093209"
+note = "Stock end and start tooth bytes, at offsets 0 and 2."
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb634"
+level = "code"
+former = ["pumpkin-weasel/ram/1nd-fffeb634"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020154"
+value = "0002c948"
+note = "Stock ICI0A vector points to the crank capture handler."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002dc24"
+value = """
+e2f44218d547722054256252e068342844118d020f46644b0f46d24360d32242d242d543042c84192540cb808019"""
+note = """
+Computes the end capture interval, publishes the history head, maps the \
+event index, and stores the attributed cylinder."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002dd48"
+value = "fffede3cfffe8dac00022a1cfffeb634"
+note = "Resolves the interval RAM, attribution map, and cylinder destination."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022a1c"
+value = "00040506010203"
+note = "Stock attribution map."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c660a"
+value = """
+d58d5151525731228b60d48be020004c88068901a09b0009d6893218362de7057518060a60634004c901d485360c1f416463d27d44082f72346c676b341c"""
+note = """
+Reads history slots 1 and 7 and requires cylinder attribution 6 before \
+constructing the signed delta."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6646"
+value = "341c126f1f421f731f54"
+note = """
+Adds B[1] to five times the signed delta and stages the initial loop state."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6814"
+value = """
+fffe947bfffe92e0fffeb8f4fffeb8e0fffeba85fffeb81efffe81cc00008826fffeab7000008732fffead18fffe8dacfffeb6142aaaaaabfffeac680002231800008ac7fffece88fffece96fffeb8aefffeacda"""
+note = "Resolves the history, attribution, ratio, and sum bases."
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4038"
+former = ["gorgeous-sawfish/ram/7mfk-ffff4038"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "0002265c=[0,4,5,6,1,2,3]"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a222"
+value = {named = ["0002265c", "00028ea2", "00085a70", "00086b0c", "ffff11de", "ffff4038"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a228"
+value = {named = ["0002265c", "00028ea2", "00085a70", "00086b0c", "ffff11de", "ffff4038"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff4194"
+level = "code"
+former = ["elated-chachalaca/ram/jk00c-ffff4194"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000226e8"
+value = "0004050601020300"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002aeaa"
+value = "026ce01cd66c06249697846acb80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002b05c"
+value = "000226e8ffff4178"
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff41a8"
+level = "code"
+former = ["bouncy-catfish/ram/jk00d-ffff41a8"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000226e8"
+value = "0004050601020300"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002aeaa"
+value = "026ce01cd66c06249697846acb80"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002b05c"
+value = "000226e8ffff418c"
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff4348"
+level = "code"
+former = ["innocent-crocodile/ram/jk78c-ffff4348"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0002cdf0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002cde8"
+value = "d53f025ce020d53f0524"
+note = "Loads the attribution table and stores its indexed byte."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002cee8"
+value = "000226c4ffff4328"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000226c4"
+value = "00040506010203"
+
+[[link]]
+type = "input"
+to = "knock_channel_primary/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "crankshaft_rotational_irregularity_metric/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_detection_core/fn"
+layouts = ["7mfk", "jk78c"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:000a851c"
+
+[[link]]
+type = "reader"
+to = "misfire_interval_refresh_sh7059/fn"
+layouts = ["jk00c", "jk00d", "1nd", "jk78c"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b3e6"
+value = "006c8801"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b41e"
+value = "003c8802"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b44e"
+value = "063c606c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b3e6"
+value = "006c8801"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b41e"
+value = "003c8802"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b44e"
+value = "063c606c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002dd48"
+value = "fffede3cfffe8dac00022a1cfffeb634"
+note = "Resolves the interval RAM, attribution map, and cylinder destination."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6a16"
+value = """
+0127450945090e9cd653e35060ec4509021a336cd64f70fe450142004000352c5268004d2352642d650d05474229690dde48061a4619"""
+note = "Reloads the attributed cylinder and uses it to index Q[c-2]."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6b70"
+value = "fffeb614"
+note = """
+Resolves the cylinder state base; offset 0x20 holds the attribution byte."""
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:000a8c50"
+
+[[link]]
+type = "reader"
+to = "misfire_timing_ratio_collector_sh7059/fn"
+layouts = ["1me3b", "1ek7a", "jk00c", "jk00d", "1nd"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf9a6"
+value = """
+d58d5151525731228b60d48be020004c88068901a09b0009d6893218362de7057518060a60634004c901d485360c1f416463d27d44082f72346c676b"""
+note = """
+Requires B[1] >= B[7] and cylinder attribution 6, then forms the signed \
+difference divided by six."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cfbb0"
+value = """
+fffe944bfffe92acfffeba62fffeba4bfffebc00fffeb97efffe81b40000884afffeacb400008746fffeae5cfffe8d50fffeb7582aaaaaabfffeadac0002239400008b13fffecf84fffecf92fffeba18fffeae1e"""
+note = """
+Resolves the interval history, attribution, division routine, and sum \
+bases."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d51ea"
+value = """
+d5875151525731228b61d485e020004c88068901a09c0009d6833218362de7057518060a60634004c901d47f360cd2781f416463e0404408346c02662f72676b"""
+note = """
+Requires B[1] >= B[7] and cylinder attribution 6, then forms the signed \
+difference divided by six."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d53dc"
+value = """
+fffe9457fffe92a8fffebe06fffebdeffffebfa3fffebd0cfffe81d8000088b7fffeafe4000087a5fffeb194fffe8d64fffebad02aaaaaabfffeb0e00002242800008b8dfffed49cfffed4acfffebdbbfffeb154"""
+note = """
+Resolves the interval history, attribution, division routine, and sum \
+bases."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b058"
+value = "d522e01c005c88068901"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b0e4"
+value = "ffff4178"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b058"
+value = "d522e01c005c88068901"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b0e4"
+value = "ffff418c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c660a"
+value = """
+d58d5151525731228b60d48be020004c88068901a09b0009d6893218362de7057518060a60634004c901d485360c1f416463d27d44082f72346c676b341c"""
+note = """
+Reads history slots 1 and 7 and requires cylinder attribution 6 before \
+constructing the signed delta."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6646"
+value = "341c126f1f421f731f54"
+note = """
+Adds B[1] to five times the signed delta and stages the initial loop state."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6814"
+value = """
+fffe947bfffe92e0fffeb8f4fffeb8e0fffeba85fffeb81efffe81cc00008826fffeab7000008732fffead18fffe8dacfffeb6142aaaaaabfffeac680002231800008ac7fffece88fffece96fffeb8aefffeacda"""
+note = "Resolves the history, attribution, ratio, and sum bases."
+
+[[link]]
+type = "reader"
+to = "misfire_window_count_producer_sh7059/fn"
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf52c"
+value = "041c7e01604c22e140000e2d64037e0102e5026d72010625"
+note = "Reads the attribution byte in the first cylinder count update."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d4d6c"
+value = "e0202241041c6e61604c7e01400026e10e2d64037e0102e5026d720106258491"
+note = "Reads the attribution byte in the first cylinder count update."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf66a"
+value = "061c7401606c27414000027d6403720107258491"
+note = "Reads the byte again for another cylinder-indexed count."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d4eb4"
+value = "025c7101602c24114000024d6103720104258491"
+note = "Reads the byte again for another cylinder-indexed count."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf7b4"
+value = "027c602c4000025d6103720105258491c8088f13"
+note = "Reads the byte on a separate indexed count path."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d4ff8"
+value = "041c7201604c25214000025d6103720105258491"
+note = "Reads the byte on a separate indexed count path."
+
+[[link]]
+type = "reader"
+to = "misfire_window_producer_jk00cd/fn"
+layouts = ["jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008accc"
+value = "024c602c4000025d640372010525026d72010625"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008accc"
+value = "024c602c4000025d640372010525026d72010625"
+
+[[link]]
+type = "writer"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+layouts = ["7mfk", "1ek7a", "1me3b", "jk00c", "jk00d", "1nd"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030a3a"
+value = "dc4497806dc09e7d6ddc2dd8892fdc4cc42c65c030508f1b660391758418c8808916"
+note = """
+Reads the event index, rejects zero, and tests the configured end tooth and \
+capture flag."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030b4c"
+value = "fffe81bc"
+note = "Resolves the engine-event index byte."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030a76"
+value = "d24360d32242d242d543042c84192540cb808019"
+note = "Loads the attributed cylinder from the map and publishes it."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030b88"
+value = "fffeea58fffeb778"
+note = "Resolves the map and attribution-byte destinations."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00031762"
+value = "dc4497806dc09e7d6ddc2dd8892fdc4cc42c65c030508f1b660391758418c8808916"
+note = """
+Reads the event index, rejects zero, and tests the configured end tooth and \
+capture flag."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00031874"
+value = "fffe81e0"
+note = "Resolves the engine-event index byte."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003179e"
+value = "d24360d32242d242d543042c84192540cb808019"
+note = "Loads the attributed cylinder from the map and publishes it."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000318b0"
+value = "fffee94cfffebaf0"
+note = "Resolves the map and attribution-byte destinations."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002aeaa"
+value = "026ce01cd66c06249697846acb80"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002b05c"
+value = "000226e8ffff4178"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002aeaa"
+value = "026ce01cd66c06249697846acb80"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002b05c"
+value = "000226e8ffff418c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020154"
+value = "0002c948"
+note = "Stock ICI0A vector points to the crank capture handler."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002dc24"
+value = """
+e2f44218d547722054256252e068342844118d020f46644b0f46d24360d32242d242d543042c84192540cb808019"""
+note = """
+Computes the end capture interval, publishes the history head, maps the \
+event index, and stores the attributed cylinder."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002dd48"
+value = "fffede3cfffe8dac00022a1cfffeb634"
+note = "Resolves the interval RAM, attribution map, and cylinder destination."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022a1c"
+value = "00040506010203"
+note = "Stock attribution map."
+
+[[link]]
+type = "writer"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002cdf0"

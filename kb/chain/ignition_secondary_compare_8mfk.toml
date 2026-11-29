@@ -72,14 +72,14 @@ sign = "none"
 via = ["apc_reset_compare_scheduler/fn"]
 
 [[step]]
-from = "spry-koel/ram"
+from = "crank_interval_10_degree/ram"
 to = "steadfast-yak/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 
 [[step]]
-from = "soft-seagull/ram"
+from = "event_timing_reference_capture_word/ram"
 to = "steadfast-yak/reg"
 effect = "feeds"
 sign = "none"

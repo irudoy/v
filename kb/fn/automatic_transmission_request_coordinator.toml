@@ -136,6 +136,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "can_tcm_torque_b_decoded_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "charming-rottweiler/ram"
 type = "reader"
 end = "to"
@@ -155,15 +164,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "jasper-taipan/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "notorious-malamute/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -595,7 +595,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "gleaming-walrus/fn/7mfk"
+to = "interp_2d_4x4_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[link]]

@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "opalescent-pronghorn/ram"
+to = "maf_transfer_output_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vague-pony/ram"
+to = "maf_transfer_output_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,227 @@
+summary = """
+Current target mixture byte, Q7 fuel-multiplier command with 128 = \
+closed-loop stoichiometric target. Stage 0005594a writes the 0000a9aa \
+lookup, scaled around 128 by 00012552 when ffff2466 bit 6 selects the \
+high-detonation surface, then forces 128 unless enrichment latch ffff24a2 \
+bit 7 holds (set at value >= ROM8[00008b9b] = 130, held while value + \
+ROM8[00008b9b] - ROM8[00008b9f] >= 130). The same stage ramps ffff123a \
+toward this byte << 7 and reports the arrival in ffff2485 bit 5. 0004bbee \
+and 000659ae also read it."""
+note = [
+    """
+Stock bytes 128..149 of 0000a9aa give 1.00..1.16 commanded equivalence \
+ratio.""",
+]
+level = "code"
+unit = "ratio_q7"
+
+[[ledger]]
+registry = "vars"
+order = 98
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "bounded_engine_torque_state_builder/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "ignition_bfs_ramp_builder/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "target_mixture_high_detonation_multiplier/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "target_mixture_main/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "big-junglefowl/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "knock_surface_state/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "target_mixture_stage/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15eb"
+former = ["inquisitive-crow/ram/7mfk-ffff15eb"]
+width = 8
+note = [
+    """
+Bounded original prefix0005594a..00055a52 executes wide-open hysteresis \
+onffff3528 and16-cell curve0001214e, explicitRPM/load axis \
+search00011cc0/00011ac7, and8x8 surface0000a9aa with horizontal then \
+vertical positive-distance-floor interpolation. Optional00012552 correction \
+uses true signed seven-SHAR flooring of the deviation from128. The rich \
+latch uses unsigned32 hysteresis arithmetic with bytes00008b9b/00008b9f and \
+publishes surface value or128 atffff15eb. Synthetic calibrations expose \
+direction reversals and unsigned wrap; surface sign is none. The boundary \
+preserves the live outer frame and does not execute the subsequent state \
+machine.""",
+    "The admitted prefix context binds this storage as 8-bit raw data.",
+]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008b9b=130"
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008b9f=129"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00055a50"
+value = {named = ["00008b9b", "00008b9f", "0000a9aa", "00012552", "0004bbee", "0005594a", "000659ae", "ffff15eb", "ffff2466", "ffff24a2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056332"
+value = {named = ["00008b9b", "00008b9f", "0000a9aa", "00012552", "0004bbee", "0005594a", "000659ae", "ffff15eb", "ffff2466", "ffff24a2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00056444"
+value = {named = ["00008b9b", "00008b9f", "0000a9aa", "00012552", "0004bbee", "0005594a", "000659ae", "ffff15eb", "ffff2466", "ffff24a2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[link]]
+type = "input"
+to = "target_mixture_high_detonation_multiplier/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "target_mixture_main/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "bounded_engine_torque_state_builder/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "ignition_bfs_ramp_builder/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "big-junglefowl/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "knock_surface_state/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "target_mixture_stage/fn"
+via = ["target_mixture_stage/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+note = """
+Bounded original prefix0005594a..00055a52 executes wide-open hysteresis \
+onffff3528 and16-cell curve0001214e, explicitRPM/load axis \
+search00011cc0/00011ac7, and8x8 surface0000a9aa with horizontal then \
+vertical positive-distance-floor interpolation. Optional00012552 correction \
+uses true signed seven-SHAR flooring of the deviation from128. The rich \
+latch uses unsigned32 hysteresis arithmetic with bytes00008b9b/00008b9f and \
+publishes surface value or128 atffff15eb. Synthetic calibrations expose \
+direction reversals and unsigned wrap; surface sign is none. The boundary \
+preserves the live outer frame and does not execute the subsequent state \
+machine."""

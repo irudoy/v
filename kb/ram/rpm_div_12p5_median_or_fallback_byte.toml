@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_12p5_saturated_byte/ram"
+to = "crank_interval_10_degree/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spry-koel/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -132,6 +132,13 @@ key = "test_rpm_median_history_modes_and_zero_period_match_stock"
 
 [[link]]
 type = "input"
+to = "crank_interval_10_degree/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "rpm_div_12p5_saturated_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -156,13 +163,6 @@ at = "7mfk:0003df7a"
 kind = "test"
 path = "tools/kb/tests/test_engine_speed_median.py"
 key = "test_rpm_median_history_modes_and_zero_period_match_stock"
-
-[[link]]
-type = "input"
-to = "spry-koel/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

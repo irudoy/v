@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -169,7 +169,7 @@ role = "consumer"
 
 [[link]]
 type = "threshold"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 via = ["maf_battery_adc_trim_coefficient_guard/fn"]
 layouts = ["7mfk"]
 relies = "structure"

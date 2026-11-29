@@ -30,16 +30,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sassy-flamingo/tbl"
-type = "input"
+to = "p0128_state_selected_term_inverse_weight/tbl"
+type = "lookup"
 end = "owner"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sweet-bear/tbl"
-type = "lookup"
+to = "p0128_state_weight_speed_numerator_curve/tbl"
+type = "input"
 end = "owner"
 relies = "structure"
 supports = "identity"
@@ -151,6 +151,13 @@ supports = "identity"
 
 [[link]]
 type = "input"
+to = "p0128_state_weight_speed_numerator_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "peach-anteater/ram"
 layouts = ["7mfk"]
 relies = "level"
@@ -172,13 +179,6 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "sassy-flamingo/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "vehicle_speed/ram"
 layouts = ["7mfk"]
 relies = "level"
@@ -186,7 +186,7 @@ supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "sweet-bear/tbl"
+to = "p0128_state_selected_term_inverse_weight/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

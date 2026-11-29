@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "brown-jackrabbit/tbl"
+to = "raw_q12_output_floor_default_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -27,23 +27,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "placid-mastiff/tbl"
-type = "lookup"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "tested-dragon/tbl"
+to = "raw_q12_output_floor_normalization_gain/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "from_map"
+to = "raw_q12_output_floor_selected_curve/tbl"
+type = "lookup"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "spirited-lion/fn"
+to = "raw_q12_ramp_and_output_pair_update/fn"
 type = "writer"
 end = "owner"
 relies = "level"
@@ -91,14 +91,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "tested-dragon/tbl"
+to = "raw_q12_output_floor_normalization_gain/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "brown-jackrabbit/tbl"
+to = "raw_q12_output_floor_default_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -107,7 +107,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "placid-mastiff/tbl"
+to = "raw_q12_output_floor_selected_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -116,7 +116,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "spirited-lion/fn"
+to = "raw_q12_ramp_and_output_pair_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amaranth-leech/ram"
+to = "dtc_maf_aggregate_record/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tourmaline-jackal/ram"
+to = "maf_total_offset_corrected_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

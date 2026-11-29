@@ -38,14 +38,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "cautious-iguana/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
 to = "green-hog/tbl"
 type = "reader"
 end = "to"
@@ -53,8 +45,16 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "from_map"
+to = "shared_thermistor_transfer_curve/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "adventurous-mushroom/ram"
+to = "coolant/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "coolant/ram"
+to = "ect_thermistor_lookup_input/ram"
 type = "writer"
 end = "to"
 relies = "level"

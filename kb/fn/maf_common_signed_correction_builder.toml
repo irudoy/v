@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mindful-goose/ram"
+to = "maf_common_signed_correction/ram"
 type = "writer"
 end = "to"
 relies = "structure"

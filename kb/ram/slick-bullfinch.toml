@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tourmaline-jackal/ram"
+to = "dtc_maf_aggregate_record/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -89,7 +89,7 @@ at = "jk78c:000410fe"
 
 [[link]]
 type = "input"
-to = "tourmaline-jackal/ram"
+to = "dtc_maf_aggregate_record/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

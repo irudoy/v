@@ -3,7 +3,7 @@ summary = """
 Traces the bank 1 converter sample through fixed-point electrical scaling, \
 preparation, interpolation and output filtering."""
 quantity = "Filtered unsigned airflow transfer word"
-output = "vegan-polecat/ram"
+output = "maf_filtered_b1/ram"
 specs = ["defs/analysis/airflow/stock-maf-measurement.md"]
 home = "jk78c"
 layouts = ["jk78c"]
@@ -46,12 +46,12 @@ sign = "none"
 
 [[step]]
 from = "maf_bank_input_preprocessor/fn"
-to = "ginger-stingray/ram"
+to = "maf_transfer_input_b1/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "ginger-stingray/ram"
+from = "maf_transfer_input_b1/ram"
 to = "dual_bank_maf_coordinator/fn"
 effect = "indexes"
 sign = "none"
@@ -64,30 +64,30 @@ sign = "none"
 
 [[step]]
 from = "dual_bank_maf_coordinator/fn"
-to = "vague-pony/ram"
+to = "maf_transfer_output_b1/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "vague-pony/ram"
+from = "maf_transfer_output_b1/ram"
 to = "maf_bank_working_word_copy/fn"
 effect = "copies"
 sign = "none"
 
 [[step]]
 from = "maf_bank_working_word_copy/fn"
-to = "precious-adder/ram"
+to = "maf_filter_input_b1/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "precious-adder/ram"
+from = "maf_filter_input_b1/ram"
 to = "maf_bank_first_order_filter/fn"
 effect = "feeds"
 sign = "none"
 
 [[step]]
 from = "maf_bank_first_order_filter/fn"
-to = "vegan-polecat/ram"
+to = "maf_filtered_b1/ram"
 effect = "stores"
 sign = "none"

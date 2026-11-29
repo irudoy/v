@@ -177,6 +177,15 @@ note = "Reads the remainder used for the deferred compare."
 
 [[link]]
 type = "reader"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002bdac"
+
+[[link]]
+type = "reader"
 to = "stock_ignition_consumer/fn"
 layouts = ["7mfk", "jk00c", "jk00d"]
 relies = "structure"
@@ -204,15 +213,6 @@ note = "Reads the remainder before adding ten to carry a complete decade."
 kind = "l0"
 at = "jk00d:0002b5be"
 note = "Reads the remainder used for the immediate compare."
-
-[[link]]
-type = "reader"
-to = "stylish-loon/fn"
-layouts = ["jk78c"]
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002bdac"
 
 [[link]]
 type = "writer"

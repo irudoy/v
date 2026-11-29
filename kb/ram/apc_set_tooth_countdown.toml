@@ -182,6 +182,15 @@ Reads the pending primary ANG countdown before the common-tail decrement."""
 
 [[link]]
 type = "reader"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002bd8a"
+
+[[link]]
+type = "reader"
 to = "stock_ignition_consumer/fn"
 layouts = ["7mfk", "jk00c", "jk00d"]
 relies = "structure"
@@ -201,17 +210,8 @@ at = "jk00d:0002b58a"
 note = "Reads the ANG countdown before testing and adjusting it."
 
 [[link]]
-type = "reader"
-to = "stylish-loon/fn"
-layouts = ["jk78c"]
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002bd8a"
-
-[[link]]
 type = "selector"
-to = "tunneling-doberman/ram"
+to = "crank_signal_plate_tooth_counter/ram"
 layouts = ["jk00c", "jk00d"]
 
 [[link.evidence]]
@@ -262,6 +262,15 @@ the new value is zero."""
 
 [[link]]
 type = "writer"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002bd98"
+
+[[link]]
+type = "writer"
 to = "split_u8_by_ten/fn"
 layouts = ["7mfk"]
 relies = "contract"
@@ -299,12 +308,3 @@ at = "jk78c:0002d738"
 [[link.evidence]]
 kind = "l0"
 at = "jk78c:0002d770"
-
-[[link]]
-type = "writer"
-to = "stylish-loon/fn"
-layouts = ["jk78c"]
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002bd98"

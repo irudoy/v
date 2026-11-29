@@ -10,13 +10,13 @@ layouts = ["1ek7a"]
 
 [[step]]
 from = "bfs/ram"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 effect = "scales"
 sign = "positive"
 via = ["base_fuel_schedule_producer/fn"]
 
 [[step]]
-from = "benign-cassowary/ram"
+from = "normalized_bfs_live/ram"
 to = "normalized_load/ram"
 effect = "copies"
 sign = "positive"

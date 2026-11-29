@@ -279,16 +279,6 @@ at = "1nd:0005f760"
 
 [[link]]
 type = "reader"
-to = "solemn-aardwark/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:00056684"
-
-[[link]]
-type = "reader"
 to = "vvel_duration_and_intake_phase_candidates/fn"
 layouts = ["1ek7a"]
 role = "accessor"
@@ -296,6 +286,16 @@ role = "accessor"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064710"
+
+[[link]]
+type = "reader"
+to = "vvel_duration_phase_candidate_builder_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00056684"
 
 [[link]]
 type = "reader"
@@ -309,6 +309,16 @@ at = "1me3b:00063edc"
 
 [[link]]
 type = "reader"
+to = "vvel_idle_model_engagement_update_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00056f7c"
+
+[[link]]
+type = "reader"
 to = "vvel_target_resolver_1me3b/fn"
 role = "accessor"
 
@@ -316,13 +326,3 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:000633fc"
-
-[[link]]
-type = "reader"
-to = "wealthy-turaco/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:00056f7c"

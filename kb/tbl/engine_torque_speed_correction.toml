@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dangerous-sawfish/axis"
+to = "engine_torque_base_and_correction_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -271,7 +271,7 @@ note = "unique structural pair preserves mapped neighbors"
 
 [[link]]
 type = "depends"
-to = "dangerous-sawfish/axis"
+to = "engine_torque_base_and_correction_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -554,7 +554,7 @@ each binding. Under the stock calibration the knock timing field carries the
 start value of its word (`uv run kb show knock_timing_state/ram`), and the Fuel
 Compensation Main column field reads the column word of the target Fuel
 Compensation surfaces in place of the JK08A coordinate cell
-(`uv run kb show diamond-macaque/ram`). The knock branch field reads the
+(`uv run kb show fuel_compensation_column_coordinate_snapshot/ram`). The knock branch field reads the
 target direct-difference inhibit state in its role, and the capture moves the
 bits of the knock branch and LTFT neutral control bytes into the bits that the
 wire contract decodes. The profile also binds both SUM16 regions and both runtime SUM/XOR

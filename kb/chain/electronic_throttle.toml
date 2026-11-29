@@ -17,7 +17,7 @@ home = "7mfk"
 order = 9
 
 [[step]]
-from = "auburn-finch/ram"
+from = "adc_an10_sample/ram"
 to = "fiery-puma/ram"
 effect = "converts"
 sign = "positive"
@@ -37,7 +37,7 @@ checks share the first pedal DTC \
 thresholds.\",\"sign\":\"positive\",\"to\":\"fiery-puma/ram\",\"via\":[\"accelerator_pedal_channel_0_adjuster/fn\"]}"""
 
 [[step]]
-from = "merry-shrimp/ram"
+from = "adc_an17_sample/ram"
 to = "nifty-earthworm/ram"
 effect = "converts"
 sign = "positive"
@@ -357,7 +357,7 @@ progressive request reduction; 0xffff writes neutral \
 
 [[step]]
 from = "rpm_request_limiter_output/ram"
-to = "shapeless-cricket/ram"
+to = "torque_request_minimum_limit/ram"
 effect = "selects"
 sign = "positive"
 via = ["signed_request_limit_arbiter/fn"]
@@ -376,8 +376,8 @@ ffff19de, and the other bounds into \
 ffff243a.\",\"sign\":\"positive\",\"to\":\"shapeless-cricket/ram\",\"via\":[\"signed_request_limit_arbiter/fn\"]}"""
 
 [[step]]
-from = "shapeless-cricket/ram"
-to = "elegant-marmoset/ram"
+from = "torque_request_minimum_limit/ram"
+to = "torque_request_controller_selected/ram"
 effect = "selects"
 sign = "positive"
 via = ["request_limit_selector/fn"]
@@ -396,7 +396,7 @@ controller result ffff19c0, bounded by ffff243a while ffff25d6 is \
 zero.\",\"sign\":\"positive\",\"to\":\"elegant-marmoset/ram\",\"via\":[\"request_limit_selector/fn\"]}"""
 
 [[step]]
-from = "elegant-marmoset/ram"
+from = "torque_request_controller_selected/ram"
 to = "throttle_request_bounded/ram"
 effect = "limits"
 sign = "positive"
@@ -496,7 +496,7 @@ ffff1340 - (ffff120e >> \
 2)).\",\"sign\":\"positive\",\"to\":\"throttle_target_shared/ram\",\"via\":[\"throttle_area_compositor/fn\"]}"""
 
 [[step]]
-from = "analytic-mole/ram"
+from = "idle_opening_area_base/ram"
 to = "throttle_target_shared/ram"
 effect = "adds"
 sign = "positive"
@@ -597,7 +597,7 @@ applies.\",\"sign\":\"positive\",\"to\":\"throttle_target_channel_0/ram\",\"via\
 
 [[step]]
 from = "throttle_target_channel_0/ram"
-to = "omniscient-goat/ram"
+to = "throttle_regulator_effort_magnitudes/ram"
 effect = "feeds"
 sign = "none"
 via = [
@@ -623,8 +623,8 @@ target sat_u16(t * 16 + 0x2000) gives magnitude and direction for regulator \
 ffff369a.\",\"sign\":\"none\",\"to\":\"omniscient-goat/ram\",\"via\":[\"throttle_target_scaler/fn\",\"throttle_target_fault_selector/fn\",\"throttle_target_error_encoder/fn\",\"throttle_target_error_scaler/fn\",\"throttle_fixed_point_regulator/fn\",\"throttle_regulator_coordinator/fn\"]}"""
 
 [[step]]
-from = "pistachio-manatee/ram"
-to = "black-gazelle/ram"
+from = "throttle_feedback_first_estimate_words/ram"
+to = "throttle_feedback_first_candidate_words/ram"
 effect = "converts"
 sign = "positive"
 via = ["throttle_feedback_normalizer_a/fn"]
@@ -643,8 +643,8 @@ estimate of 0003e75a: ffff2660 = clamp_u16(ffff38a8 - 64 * ffff454e + \
 channel.\",\"sign\":\"positive\",\"to\":\"black-gazelle/ram\",\"via\":[\"throttle_feedback_normalizer_a/fn\"]}"""
 
 [[step]]
-from = "black-gazelle/ram"
-to = "omniscient-goat/ram"
+from = "throttle_feedback_first_candidate_words/ram"
+to = "throttle_regulator_effort_magnitudes/ram"
 effect = "feeds"
 sign = "none"
 via = [
@@ -669,8 +669,8 @@ direction, 000cb614 regulates. Sign none: closed-loop \
 feedback.\",\"sign\":\"none\",\"to\":\"omniscient-goat/ram\",\"via\":[\"throttle_feedback_plausibility_selector/fn\",\"throttle_feedback_fault_selector/fn\",\"throttle_feedback_error_encoder/fn\",\"throttle_fixed_point_regulator/fn\",\"throttle_regulator_coordinator/fn\"]}"""
 
 [[step]]
-from = "omniscient-goat/ram"
-to = "acrid-tarantula/ram"
+from = "throttle_regulator_effort_magnitudes/ram"
+to = "throttle_duty_command_words/ram"
 effect = "converts"
 sign = "positive"
 via = ["throttle_effort_to_duty/fn"]
@@ -689,7 +689,7 @@ capped at stock literal \
 490.\",\"sign\":\"positive\",\"to\":\"acrid-tarantula/ram\",\"via\":[\"throttle_effort_to_duty/fn\"]}"""
 
 [[step]]
-from = "acrid-tarantula/ram"
+from = "throttle_duty_command_words/ram"
 to = "steady-jaguar/reg"
 effect = "drives"
 sign = "none"

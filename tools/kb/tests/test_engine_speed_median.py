@@ -86,7 +86,7 @@ def test_median_step_history_and_selectors_keep_the_reviewed_contract():
     sample = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff3e34))
     expected = {
         output: {('apc_mode/ram', 'bit5')},
-        sample: {('apc_mode/ram', 'bit5'), ('spry-koel/ram', None)},
+        sample: {('apc_mode/ram', 'bit5'), ('crank_interval_10_degree/ram', None)},
     }
     for owner, choices in expected.items():
         selectors = {(link.to.key, link.slot): link for link in owner.links

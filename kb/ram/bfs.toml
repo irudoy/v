@@ -369,38 +369,7 @@ at = "jk78c:00040202"
 
 [[link]]
 type = "input"
-to = "charge_difference_bfs_correction/ram"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:0004020a"
-
-[[link]]
-type = "input"
-to = "elite-dormouse/ram"
-via = ["base_fuel_schedule_producer/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-With mode bit 4 clear, the normal candidate uses unsigned unblended ffff1dee \
-instead of the blended word; the same signed correction and zero clamp \
-apply."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003bb92"
-
-[[link.evidence]]
-kind = "test"
-path = "tools/kb/tests/test_airflow_bfs_limit.py"
-key = """
-test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_store_match_stock"""
-
-[[link]]
-type = "input"
-to = "magenta-anaconda/ram"
+to = "bfs_rate_correction_word/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -423,7 +392,7 @@ test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_s
 
 [[link]]
 type = "input"
-to = "wise-squirrel/ram"
+to = "bfs_selected_before_limit/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -441,6 +410,37 @@ kind = "test"
 path = "tools/kb/tests/test_airflow_bfs_limit.py"
 key = """
 test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_store_match_stock"""
+
+[[link]]
+type = "input"
+to = "bfs_unblended_word/ram"
+via = ["base_fuel_schedule_producer/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+With mode bit 4 clear, the normal candidate uses unsigned unblended ffff1dee \
+instead of the blended word; the same signed correction and zero clamp \
+apply."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003bb92"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_bfs_limit.py"
+key = """
+test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_store_match_stock"""
+
+[[link]]
+type = "input"
+to = "charge_difference_bfs_correction/ram"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004020a"
 
 [[link]]
 type = "lookup"

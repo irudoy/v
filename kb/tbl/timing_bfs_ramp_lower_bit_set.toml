@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "reader"
 end = "owner"
 relies = "contract"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -316,14 +316,14 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"
 
 [[link]]
 type = "threshold"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

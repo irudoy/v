@@ -49,15 +49,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "fanatic-snail/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "fuel_base_accumulator/fn"
 type = "depends"
 end = "owner"
@@ -68,6 +59,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "fuel_centered_cam_factor_and_accumulator_update/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "fuel_composite_accumulator_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -270,14 +270,6 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "fanatic-snail/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "fuel_base_accumulator/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -287,6 +279,14 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "fuel_centered_cam_factor_and_accumulator_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "fuel_composite_accumulator_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

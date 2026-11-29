@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -112,16 +112,16 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "engine_torque_surface/tbl"
+to = "bfs_scheduler_snapshot_word/ram"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "kickass-mole/ram"
+to = "engine_torque_surface/tbl"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]

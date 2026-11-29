@@ -47,15 +47,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-ape/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "cute-oyster/ram"
 type = "reader"
 end = "to"
@@ -66,6 +57,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "laughing-partridge/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_crank_interval_history/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -92,14 +92,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enlightened-panther/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "laughing-partridge/ram"
 type = "writer"
 end = "to"
@@ -109,6 +101,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "macho-hound/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_qualified_interval_streak/ram"
 type = "writer"
 end = "to"
 relies = "structure"

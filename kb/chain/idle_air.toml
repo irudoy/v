@@ -8,14 +8,14 @@ shared throttle target area."""
 quantity = """
 Idle/opening-area base, raw opening-area counts added to the shared throttle \
 target area FFFF19B2"""
-output = "analytic-mole/ram"
+output = "idle_opening_area_base/ram"
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]
 home = "7mfk"
 order = 10
 
 [[step]]
-from = "neat-dalmatian/tbl"
-to = "analytic-mole/ram"
+from = "idle_opening_area_coolant_base_curve/tbl"
+to = "idle_opening_area_base/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_opening_area_builder/fn"]
@@ -35,7 +35,7 @@ ffff133e).\",\"sign\":\"positive\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_
 
 [[step]]
 from = "hasty-eel/ram"
-to = "analytic-mole/ram"
+to = "idle_opening_area_base/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_opening_area_builder/fn"]
@@ -54,8 +54,8 @@ follows the table \
 shape.\",\"sign\":\"none\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
 
 [[step]]
-from = "fierce-tamarin/tbl"
-to = "analytic-mole/ram"
+from = "idle_opening_area_rpm_addend_curve/tbl"
+to = "idle_opening_area_base/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_opening_area_builder/fn"]
@@ -75,7 +75,7 @@ ffff12fa.\",\"sign\":\"positive\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_o
 
 [[step]]
 from = "rpm/ram"
-to = "analytic-mole/ram"
+to = "idle_opening_area_base/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_opening_area_builder/fn"]
@@ -152,7 +152,7 @@ ffff22e4).\",\"sign\":\"positive\",\"to\":\"silky-parakeet/ram\",\"via\":[\"vivi
 
 [[step]]
 from = "silky-parakeet/ram"
-to = "mindful-mamba/ram"
+to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_air_saturating_term_sum/fn"]
@@ -211,7 +211,7 @@ shape.\",\"sign\":\"none\",\"to\":\"eminent-rottweiler/ram\",\"via\":[\"burrowin
 
 [[step]]
 from = "eminent-rottweiler/ram"
-to = "mindful-mamba/ram"
+to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_air_saturating_term_sum/fn"]
@@ -229,11 +229,11 @@ ffff1765 is a term of saturating aggregate \
 ffff173a.\",\"sign\":\"positive\",\"to\":\"mindful-mamba/ram\",\"via\":[\"thick-lionfish/fn\"]}"""
 
 [[step]]
-from = "kind-mouse/tbl"
+from = "idle_coolant_addend_curve/tbl"
 to = "mahogany-otter/ram"
 effect = "looks-up"
 sign = "positive"
-via = ["able-crow/fn"]
+via = ["idle_coolant_addend_lookup/fn"]
 
 [step.research]
 state = "unresolved"
@@ -252,7 +252,7 @@ from = "coolant_index/ram"
 to = "mahogany-otter/ram"
 effect = "indexes"
 sign = "none"
-via = ["able-crow/fn"]
+via = ["idle_coolant_addend_lookup/fn"]
 
 [step.research]
 state = "unresolved"
@@ -268,7 +268,7 @@ shape.\",\"sign\":\"none\",\"to\":\"mahogany-otter/ram\",\"via\":[\"able-crow/fn
 
 [[step]]
 from = "mahogany-otter/ram"
-to = "mindful-mamba/ram"
+to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_air_saturating_term_sum/fn"]
@@ -286,8 +286,8 @@ is a term of saturating aggregate \
 ffff173a.\",\"sign\":\"positive\",\"to\":\"mindful-mamba/ram\",\"via\":[\"thick-lionfish/fn\"]}"""
 
 [[step]]
-from = "mindful-mamba/ram"
-to = "maroon-aardwolf/ram"
+from = "idle_opening_area_aggregate/ram"
+to = "idle_opening_area_upper_bound_input/ram"
 effect = "converts"
 sign = "none"
 via = ["idle_air_target_floor_apply/fn"]
@@ -327,7 +327,7 @@ ffff171a.\",\"sign\":\"positive\",\"to\":\"urban-ammonite/ram\",\"via\":[\"drama
 
 [[step]]
 from = "urban-ammonite/ram"
-to = "maroon-aardwolf/ram"
+to = "idle_opening_area_upper_bound_input/ram"
 effect = "limits"
 sign = "positive"
 via = ["idle_air_target_floor_apply/fn"]
@@ -346,7 +346,7 @@ calculation.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"a
 
 [[step]]
 from = "quaint-lion/tbl"
-to = "maroon-aardwolf/ram"
+to = "idle_opening_area_upper_bound_input/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_coolant_curve_pair_sat_sum/fn", "idle_air_target_floor_apply/fn"]
@@ -366,10 +366,13 @@ saturation.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"sc
 
 [[step]]
 from = "archetypal-herring/tbl"
-to = "maroon-aardwolf/ram"
+to = "idle_opening_area_upper_bound_input/ram"
 effect = "multiplies"
 sign = "positive"
-via = ["evasive-ibis/fn", "idle_air_target_floor_apply/fn"]
+via = [
+    "fault_gated_paired_compensation_update/fn",
+    "idle_air_target_floor_apply/fn",
+]
 
 [step.research]
 state = "unresolved"
@@ -386,10 +389,13 @@ product.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"evasi
 
 [[step]]
 from = "rugged-turkey/tbl"
-to = "maroon-aardwolf/ram"
+to = "idle_opening_area_upper_bound_input/ram"
 effect = "multiplies"
 sign = "positive"
-via = ["evasive-ibis/fn", "idle_air_target_floor_apply/fn"]
+via = [
+    "fault_gated_paired_compensation_update/fn",
+    "idle_air_target_floor_apply/fn",
+]
 
 [step.research]
 state = "unresolved"
@@ -406,7 +412,7 @@ product.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"evasi
 
 [[step]]
 from = "solid-peccary/tbl"
-to = "maroon-aardwolf/ram"
+to = "idle_opening_area_upper_bound_input/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["idle_air_target_floor_apply/fn"]
@@ -425,8 +431,8 @@ ffff2fc1 before limiting into \
 ffff122a.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"astonishing-macaw/fn\"]}"""
 
 [[step]]
-from = "maroon-aardwolf/ram"
-to = "attractive-sambar/ram"
+from = "idle_opening_area_upper_bound_input/ram"
+to = "idle_opening_area_upper_bound/ram"
 effect = "scales"
 sign = "positive"
 via = ["opening_area_upper_builder/fn"]
@@ -444,8 +450,8 @@ original = """
 0x235f.\",\"sign\":\"positive\",\"to\":\"attractive-sambar/ram\",\"via\":[\"opening_area_upper_builder/fn\"]}"""
 
 [[step]]
-from = "attractive-sambar/ram"
-to = "analytic-mole/ram"
+from = "idle_opening_area_upper_bound/ram"
+to = "idle_opening_area_base/ram"
 effect = "limits"
 sign = "positive"
 via = ["idle_opening_area_builder/fn"]
@@ -463,7 +469,7 @@ is the upper bound: ffff1340 = min(ffff12fa, \
 ffff133e).\",\"sign\":\"positive\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
 
 [[step]]
-from = "analytic-mole/ram"
+from = "idle_opening_area_base/ram"
 to = "throttle_target_shared/ram"
 effect = "adds"
 sign = "positive"

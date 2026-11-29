@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "imported-kudu/ram"
+to = "crank_primary_event_interval/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

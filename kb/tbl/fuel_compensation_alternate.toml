@@ -133,8 +133,8 @@ at = "jk78c:00040f70"
 
 [[link]]
 type = "axis"
-to = "fascinating-hog/axis"
-slot = "x"
+to = "fuel_compensation_main_column_axis/axis"
+slot = "y"
 
 [[link.evidence]]
 kind = "l0"
@@ -157,8 +157,8 @@ at = "1ek7a:00034a46"
 
 [[link]]
 type = "axis"
-to = "mellow-turtle/axis"
-slot = "y"
+to = "fuel_compensation_rpm_axis/axis"
+slot = "x"
 
 [[link.evidence]]
 kind = "l0"
@@ -201,6 +201,16 @@ at = "jk78c:00040f70"
 
 [[link]]
 type = "reader"
+to = "runtime_state_initializer_1ek7a/fn"
+layouts = ["1ek7a"]
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00034c24"
+
+[[link]]
+type = "reader"
 to = "startup_initializer/fn"
 role = "accessor"
 
@@ -218,13 +228,3 @@ at = "1nd:00031164"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00033ed8"
-
-[[link]]
-type = "reader"
-to = "terrestrial-jacamar/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00034c24"

@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enthusiastic-pillbug/ram"
+to = "maf_adc_sample_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hairy-dalmatian/ram"
+to = "maf_adc_sample_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

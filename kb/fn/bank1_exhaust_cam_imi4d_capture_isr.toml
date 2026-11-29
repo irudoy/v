@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "soft-seagull/ram"
+to = "crank_signal_plate_tooth_counter/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tunneling-doberman/ram"
+to = "event_timing_reference_capture_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

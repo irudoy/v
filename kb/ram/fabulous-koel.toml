@@ -80,8 +80,8 @@ key = "Bounded injection slot construction"
 
 [[link]]
 type = "copy"
-to = "flat-coyote/ram"
-via = ["coherent_snapshot/fn", "mahogany-bobcat/fn"]
+to = "injection_start_lead_events/ram"
+via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -118,8 +118,8 @@ key = "Bounded injection result snapshot"
 
 [[link]]
 type = "input"
-to = "flat-coyote/ram"
-via = ["coherent_snapshot/fn", "mahogany-bobcat/fn"]
+to = "injection_start_lead_events/ram"
+via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -197,7 +197,7 @@ key = "Bounded injection slot construction"
 [[link]]
 type = "writer"
 to = "coherent_snapshot/fn"
-via = ["coherent_snapshot/fn", "mahogany-bobcat/fn"]
+via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

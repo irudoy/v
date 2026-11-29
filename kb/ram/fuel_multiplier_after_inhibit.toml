@@ -1,0 +1,273 @@
+summary = """
+Published main-fuel control multiplier. FUN 000556ec writes working value \
+ffff18e4 here unless aggregate six-channel inhibit mask ffff22e0 equals \
+0x3f, in which case it writes zero. FUN 0004e974 scales current BFS or \
+alternate schedule by this word over 131072 before forming common and \
+bank-specific pulse precursors; FUN 0005727a independently uses it with a \
+right shift of 15."""
+note = [
+    """
+Its exact arithmetic roles and full-inhibit zero publication are \
+established. A single universal engineering scale and physical control name \
+are not assigned.""",
+]
+level = "code"
+unit = "raw_u16"
+
+[[ledger]]
+registry = "vars"
+order = 156
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "bank_base_pulse_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "injection_channel_held_reference_delta/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "injection_pulse_precursor_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_inhibit_mask/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_multiplier_rate_limited/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_multiplier_publisher/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff22e6"
+former = ["dazzling-sawfly/ram/7mfk-ffff22e6"]
+width = 16
+note = [
+    """
+The complete bank base-pulse entry consumes or publishes this raw16 word in \
+its stated legal bank context. Its unsigned16 reader interpretation is \
+explicit on typed reader/input/writer links; this storage-width fact does \
+not change producer signedness, units, physical identity, other readers or \
+layouts.""",
+    """
+Natural function000556ec scales min(65535,RAM16[ffff231a]+RAM16[ffff240a]) \
+by unsigned mixtureffff22e8 over16384. It executes special \
+multiplier0000838e, floorffff15cc, cap byte00008b9d, eligibility gates, \
+floor/phase latches and normal/transition rates000084e6/0000840d. Transition \
+progress usesffff84c3.bit7. It writes workingffff18e4 and publishesffff22e6 \
+as0 only when aggregateffff22e0 equals0x3f. Full admitted contexts contain \
+downward discontinuities, so both input views have sign none.""",
+    "The admitted multiplier context binds this storage as 16-bit raw data.",
+]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004e9f2"
+value = {named = ["0004e974", "0004ead4", "000556ec", "0005727a", "ffff18e4", "ffff22e0", "ffff22e6"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004e9fa"
+value = {named = ["0004e974", "0004ead4", "000556ec", "0005727a", "ffff18e4", "ffff22e0", "ffff22e6"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004eb22"
+value = {named = ["0004e974", "0004ead4", "000556ec", "0005727a", "ffff18e4", "ffff22e0", "ffff22e6"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00055932"
+value = {named = ["0004e974", "0004ead4", "000556ec", "0005727a", "ffff18e4", "ffff22e0", "ffff22e6"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005593c"
+value = {named = ["0004e974", "0004ead4", "000556ec", "0005727a", "ffff18e4", "ffff22e0", "ffff22e6"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0004eb22"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_bank_base_pulse_chain.py"""
+key = "test_bank_base_pulse_chain_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_bank_base_pulse_chain.py"""
+key = "test_bank_base_pulse_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded bank base-pulse builder"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[link]]
+type = "input"
+to = "fuel_inhibit_mask/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "fuel_multiplier_rate_limited/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "bank_base_pulse_builder/fn"
+via = ["bank_base_pulse_builder/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+note = """
+Only when ROM893d.bit1 is clear and ROM8940.bit4 is clear: selected \
+C=RAM16[ffff22e6]. C<=16384 includes LTFT; C>16384 omits it. MOV.W/EXTU.W \
+supplies an unsigned16 bounded-consumer context. Both banks, complete uint16 \
+word boundaries and independent sibling words are executed; producer \
+signedness, units, acquisition and physical meaning are unchanged."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0004eb22"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_bank_base_pulse_chain.py"""
+key = "test_bank_base_pulse_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_bank_base_pulse_chain.py"""
+key = "test_bank_base_pulse_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded bank base-pulse builder"
+
+[[link]]
+type = "reader"
+to = "injection_channel_held_reference_delta/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "injection_pulse_precursor_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "fuel_multiplier_publisher/fn"
+via = ["fuel_multiplier_publisher/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+note = """
+Natural function000556ec scales min(65535,RAM16[ffff231a]+RAM16[ffff240a]) \
+by unsigned mixtureffff22e8 over16384. It executes special \
+multiplier0000838e, floorffff15cc, cap byte00008b9d, eligibility gates, \
+floor/phase latches and normal/transition rates000084e6/0000840d. Transition \
+progress usesffff84c3.bit7. It writes workingffff18e4 and publishesffff22e6 \
+as0 only when aggregateffff22e0 equals0x3f. Full admitted contexts contain \
+downward discontinuities, so both input views have sign none."""

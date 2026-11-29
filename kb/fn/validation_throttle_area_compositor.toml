@@ -51,15 +51,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "neat-galago/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "papaya-swallow/ram"
 type = "reader"
 end = "to"
@@ -81,6 +72,15 @@ role = "indexed_by"
 to = "screeching-shellfish/ram"
 type = "reader"
 end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_angle_to_area_validation_search_axis/axis"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -262,7 +262,7 @@ value = 18
 
 [[link]]
 type = "depends"
-to = "neat-galago/axis"
+to = "throttle_angle_to_area_validation_search_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

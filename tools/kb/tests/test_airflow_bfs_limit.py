@@ -117,7 +117,7 @@ def test_bfs_limit_keeps_working_source_signed_cache_endpoint_and_diagnostic_gri
 
     inputs = {link.to.key: input_layouts(link) for link in output.links if link.type == 'input'}
     assert {key for key, layouts in inputs.items() if '7mfk' in layouts} == {
-        'wise-squirrel/ram', 'elite-dormouse/ram', 'magenta-anaconda/ram',
+        'bfs_selected_before_limit/ram', 'bfs_unblended_word/ram', 'bfs_rate_correction_word/ram',
     }
     assert {key: layouts for key, layouts in inputs.items() if '7mfk' not in layouts} == {
         'alpha_n_transient_bfs_correction/ram': {'jk78c'},

@@ -181,7 +181,7 @@ existing qualification."""
 
 [[link]]
 type = "axis"
-to = "tactful-hummingbird/axis"
+to = "bfs_inhibit_latch_clear_threshold_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

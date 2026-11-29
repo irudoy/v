@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

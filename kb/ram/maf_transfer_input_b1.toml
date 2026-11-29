@@ -1,0 +1,271 @@
+summary = """
+Bank 1 MAF-table input word on 7mfk. With ffff3976.bit0 clear, FUN 0003ae8a \
+copies diagnostic word ffff101c to ffff1e48 and sets mask 1. With the bit \
+set it subtracts the correction computed from the previous unsigned output \
+word and bank-specific uint32 input at ffff3998, then stores the low 16 bits \
+without a zero clamp. FUN 0003a904 indexes the transfer curve with the low \
+12 bits of this word."""
+note = [
+    """
+Init 0002d120 seeds K = 0x00180000, so c = floor(8040/(previous+80)) until \
+0003aa12 rewrites K: 32 counts, 0.16 V, at a steady 1 V input. The transfer \
+curve therefore follows this word, not diagnostic word ffff101c. The \
+physical meaning of the correction remains unresolved.""",
+    """
+The numerator is floor(K*335/65536), formed from the high and low halves of \
+the unsigned 32-bit K word. The denominator is min(65535,uint16(previous \
+output)+80). At raw 200 and K=0x00180000, calls produce 200, 172, 169, 168, \
+168 from a clear bank flag. This software sequence does not establish a \
+physical correction state or its reachability.""",
+]
+level = "code"
+unit = "V*200"
+
+[[ledger]]
+registry = "vars"
+order = 472
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "dual_bank_maf_coordinator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "maf_sensor_transfer_bank_1/tbl"
+type = "index"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "annoying-foxhound/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "maf_b1/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_bank_input_preprocessor/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1e48"
+former = ["ginger-stingray/ram/7mfk-ffff1e48"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00009586"
+value = "0x014f"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0000958c"
+value = "0x0050"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000095b6"
+value = "0x0018"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002d920"
+value = {named = ["00009586", "0000958c", "000095b6", "00014274", "0003a904", "0003ae8a", "ffff101c", "ffff1e48", "ffff3998"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003a926"
+value = {named = ["00009586", "0000958c", "000095b6", "00014274", "0003a904", "0003ae8a", "ffff101c", "ffff1e48", "ffff3998"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003aeac"
+value = {named = ["00009586", "0000958c", "000095b6", "00014274", "0003a904", "0003ae8a", "ffff101c", "ffff1e48", "ffff3998"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003aec0"
+value = {named = ["00009586", "0000958c", "000095b6", "00014274", "0003a904", "0003ae8a", "ffff101c", "ffff1e48", "ffff3998"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003af04"
+value = {named = ["00009586", "0000958c", "000095b6", "00014274", "0003a904", "0003ae8a", "ffff101c", "ffff1e48", "ffff3998"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003af20"
+value = {named = ["00009586", "0000958c", "000095b6", "00014274", "0003a904", "0003ae8a", "ffff101c", "ffff1e48", "ffff3998"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003af30"
+value = {named = ["00009586", "0000958c", "000095b6", "00014274", "0003a904", "0003ae8a", "ffff101c", "ffff1e48", "ffff3998"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff1dbc"
+level = "code"
+former = ["attentive-guillemot/ram/jk78c-ffff1dbc"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f5cc"
+value = """
+d217654cc40e6d534d007204670c60d3062d6253720127288f262f61d2117501275b722c02656073a053c00e"""
+note = "Initializes the bank-indexed prepared word."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f666"
+value = """
+0412d391743060534008054e6073673162534229677d0727655d011a0757021a4229312cd28a420b0009650366f17e2c60d3666d36580e65"""
+note = "Stores the electrical word minus the correction quotient."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f038"
+value = """
+2fc62fd62fe64f22ec00de2564c3b099ed01b09764d3b2b464c3b2b264d3e02cd42002edd720622d42084208470b652dd61ed41f8161e02e02edd71b652d45084508470b655dd619"""
+note = "Reads bank-1 prepared input for the transfer curve."
+
+[[link]]
+type = "copy"
+to = "maf_b1/ram"
+via = ["maf_bank_input_preprocessor/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+With ffff3976.bit0 clear, the first call copies unsigned word ffff101c into \
+ffff1e48, ORs mask 1 into the flag byte, and preserves the other bank and \
+all other flag bits."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003aec0"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_compensation.py"
+key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
+
+[[link]]
+type = "input"
+to = "annoying-foxhound/ram"
+via = ["maf_bank_input_preprocessor/fn", "unsigned_divide/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The selected unsigned 32-bit K word contributes floor(K*335/65536) through \
+two word-half products and their sum. Division by the saturated prior-word \
+denominator gives c; subtraction preserves only the low output word."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003af04"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_compensation.py"
+key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
+
+[[link]]
+type = "input"
+to = "maf_b1/ram"
+via = ["maf_bank_input_preprocessor/fn", "unsigned_divide/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Unsigned diagnostic word ffff101c is saved before the mode branch. An \
+initialized bank stores uint16(uint16(ffff101c)-c); a first call copies the \
+same word without evaluating c."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003aeac"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_compensation.py"
+key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
+
+[[link]]
+type = "reader"
+to = "dual_bank_maf_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "shapeless-bandicoot/ram"
+slot = "bit0"
+via = ["maf_bank_input_preprocessor/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bit0 clear selects the first-call word copy and sets initialization mask 1; \
+bit0 set selects compensation from the previous output word. The mask is \
+bank index+1 for the supported indices 0 and 1, not bit index+1."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003aeb2"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_compensation.py"
+key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
+
+[[link]]
+type = "writer"
+to = "maf_bank_input_preprocessor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

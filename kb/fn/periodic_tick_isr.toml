@@ -84,6 +84,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cvtc_learning_settle_countdown/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "fuel_cut_stationary_readiness_countdown/ram"
 type = "writer"
 end = "to"
@@ -101,14 +109,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "kind-stallion/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "magic-viper/ram"
 type = "writer"
 end = "to"
 relies = "structure"

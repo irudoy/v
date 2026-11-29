@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "fierce-tamarin/tbl"
+to = "idle_opening_area_coolant_base_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "neat-dalmatian/tbl"
+to = "idle_opening_area_rpm_addend_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "analytic-mole/ram"
+to = "classic-tarantula/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "classic-tarantula/ram"
+to = "idle_opening_area_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"

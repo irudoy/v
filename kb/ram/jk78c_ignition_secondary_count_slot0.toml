@@ -103,7 +103,7 @@ value = "0002b820"
 
 [[link]]
 type = "reader"
-to = "stylish-loon/fn"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]
@@ -112,7 +112,7 @@ at = "jk78c:0002bf16"
 
 [[link]]
 type = "writer"
-to = "stylish-loon/fn"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]

@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "slim-gharial/axis"
+to = "primary_torque_request_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -238,7 +238,7 @@ value = 18
 
 [[link]]
 type = "depends"
-to = "slim-gharial/axis"
+to = "primary_torque_request_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

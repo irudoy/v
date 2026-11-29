@@ -9,7 +9,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "fanatic-snail/fn"
+to = "fuel_composite_accumulator_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -75,7 +75,7 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "reader"
-to = "fanatic-snail/fn"
+to = "fuel_composite_accumulator_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

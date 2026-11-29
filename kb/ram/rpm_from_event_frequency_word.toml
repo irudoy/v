@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "berserk-woodlouse/ram"
+to = "crank_secondary_event_interval/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -100,7 +100,7 @@ relies = "contract"
 
 [[link]]
 type = "input"
-to = "berserk-woodlouse/ram"
+to = "crank_secondary_event_interval/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

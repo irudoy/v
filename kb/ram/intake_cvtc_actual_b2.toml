@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "intrepid-shellfish/ram"
+to = "intake_cam_latched_edge_phase_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "portable-dachshund/ram"
+to = "intrepid-shellfish/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -189,14 +189,14 @@ diagnostic identity and cadence require separate target qualification."""
 
 [[link]]
 type = "input"
-to = "intrepid-shellfish/ram"
+to = "intake_cam_latched_edge_phase_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "portable-dachshund/ram"
+to = "intrepid-shellfish/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

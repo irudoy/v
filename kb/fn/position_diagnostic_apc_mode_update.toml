@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hallowed-newt/ram"
+to = "crank_cam_diagnostic_mode_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

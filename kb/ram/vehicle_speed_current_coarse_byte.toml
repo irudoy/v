@@ -1,0 +1,192 @@
+summary = """
+Current coarse vehicle-speed byte written by FUN 0003a254 as min(255, \
+ffff115e/20) and copied by scheduler 00020dfe to ffff110e. FUN 00035856 \
+returns min(255, 2*ffff118e) for J1979 Mode 01 PID 0x0D at 00035d44."""
+note = [
+    """
+J1979 defines PID 0x0D as km/h, so one count is 2 km/h. The exact firmware \
+source is CAN 0x280 bytes 4 and 5 through ffff113c and ffff115e: the receive \
+path divides the km/h*100 word by 10, the filter keeps km/h*10, and this \
+producer divides by 20. Homologous Z34 CAN data identifies the field as \
+vehicle speed.""",
+]
+level = "code"
+unit = "km/h/2"
+
+[[ledger]]
+registry = "vars"
+order = 68
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "coherent_snapshot/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "obd_mode01_pid_dispatcher/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "vehicle_speed_coarse_byte_publisher/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffe8192"
+former = ["garrulous-manul/ram/1ek7a-fffe8192"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000459ce"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe816c"
+former = ["incredible-shark/ram/1me3b-fffe816c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000448bc"
+
+[[symbol]]
+layout = "1nd"
+address = "fffe8184"
+level = "code"
+former = ["roaring-capuchin/ram/1nd-fffe8184"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000413d0"
+note = """
+Load in sh7059_vehicle_speed_update (1nd:000413a8); copied to vehicle_speed \
+(1nd:fffe8104) at offset 0x78 of the 0x80-byte transfer in \
+canram_enable_commit (00021314). Agrees in stock 1ND0A and 1ND3B."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000413d0"
+value = "c456"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff118e"
+former = ["hulking-caribou/ram/7mfk-ffff118e"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00020f50"
+value = {named = ["00020dfe", "00035856", "0003a254", "ffff118e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00020f56"
+value = {named = ["00020dfe", "00035856", "0003a254", "ffff118e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00035d44"
+value = {named = ["00020dfe", "00035856", "0003a254", "ffff118e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00035d4a"
+value = {named = ["00020dfe", "00035856", "0003a254", "ffff118e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003a262"
+value = {named = ["00020dfe", "00035856", "0003a254", "ffff118e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003a27e"
+value = {named = ["00020dfe", "00035856", "0003a254", "ffff118e"], span = 1}
+key = "reference"
+
+[[link]]
+type = "input"
+to = "vehicle_speed_filter_state_word/ram"
+via = ["sh7059_vehicle_speed_update/fn"]
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:00044804"
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:000448bc"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:0004590c"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:000459ce"
+
+[[link]]
+type = "reader"
+to = "coherent_snapshot/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "obd_mode01_pid_dispatcher/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "sh7059_vehicle_speed_update/fn"
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:000448bc"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:000459ce"
+
+[[link]]
+type = "writer"
+to = "vehicle_speed_coarse_byte_publisher/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

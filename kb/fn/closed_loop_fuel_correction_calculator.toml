@@ -599,7 +599,7 @@ key = "Bounded feedback"
 
 [[link]]
 type = "depends"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

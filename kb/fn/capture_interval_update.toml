@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "berserk-woodlouse/ram"
+to = "crank_interval_10_degree/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -100,7 +100,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "imported-kudu/ram"
+to = "crank_primary_event_interval/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_secondary_event_interval/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "event_timing_reference_capture_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -109,22 +125,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "pistachio-porcupine/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "soft-seagull/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "spry-koel/ram"
 type = "writer"
 end = "to"
 relies = "structure"

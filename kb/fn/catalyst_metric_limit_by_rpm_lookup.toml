@@ -27,7 +27,7 @@ P0420 branch."""
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "aromatic-kagu/tbl/7mfk"
+to = "catalyst_metric_lower_limit_by_rpm/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -65,7 +65,7 @@ P0430 branch."""
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "aromatic-kagu/tbl/7mfk"
+to = "catalyst_metric_lower_limit_by_rpm/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -106,7 +106,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "aromatic-kagu/tbl"
+to = "catalyst_metric_lower_limit_by_rpm/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

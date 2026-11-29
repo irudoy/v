@@ -97,7 +97,7 @@ def test_battery_inputs_mode_and_widths_preserve_the_distinct_byte_contract():
     assert [ref.address for ref in selector.props['via']] == [0x39a9e, 0x67188]
     assert '0x7900..0x8700' in selector.props['note'] and '0x8000' in selector.props['note']
     inputs = {link.to.key: link for link in output.links if link.type == 'input'}
-    assert set(inputs) == {'battery_voltage_adc_sample/ram', 'satisfied-oarfish/ram', 'amaranth-swine/ram'}
+    assert set(inputs) == {'battery_voltage_adc_sample/ram', 'maf_battery_adc_gain_q15/ram', 'amaranth-swine/ram'}
     for link in inputs.values():
         assert link.stated == {'7mfk'}
         assert [ref.address for ref in link.props['via']] == [0x39a9e, 0x671d8]

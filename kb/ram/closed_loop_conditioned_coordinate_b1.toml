@@ -26,17 +26,17 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "elite-turaco/tbl"
-type = "input"
-end = "owner"
+to = "closed_loop_common_conversion_curve/tbl"
+type = "index"
+end = "to"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "esoteric-chachalaca/tbl"
-type = "index"
-end = "to"
+to = "closed_loop_deviation_divisor_curve/tbl"
+type = "input"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
@@ -97,7 +97,7 @@ key = "Coordinate conditioning"
 
 [[link]]
 type = "input"
-to = "elite-turaco/tbl"
+to = "closed_loop_deviation_divisor_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

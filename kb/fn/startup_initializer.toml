@@ -96,7 +96,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "majestic-jackrabbit/ram"
+to = "fuel_compensation_main_live_q7/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elite-dormouse/ram"
+to = "bfs_fallback_map_result/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -121,7 +121,55 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flashy-elk/ram"
+to = "bfs_previous_selected_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bfs_previous_unblended_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bfs_quarter_before_compensation/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bfs_quarter_compensated/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bfs_selected_before_limit/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bfs_unblended_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_compensation_main_live_q7/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -137,55 +185,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "majestic-jackrabbit/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nifty-otter/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "slick-parrot/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "tall-quoll/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "throttle_runtime/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "voracious-oarfish/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wise-squirrel/ram"
 type = "writer"
 end = "to"
 relies = "structure"

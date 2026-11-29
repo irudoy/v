@@ -58,7 +58,17 @@ lookup serves only the reference surface 0000a650 of the stock-inert path"""
 
 [[link]]
 type = "target"
-to = "determined-gaur/fn"
+to = "interp_8x8_u8_byte_axes_1nd/fn"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00074fb0"
+value = "000285b4"
+
+[[link]]
+type = "target"
+to = "interp_8x8_u8_x4_first_axis_mask7f_sh7059/fn"
 
 [[link.evidence]]
 kind = "rom-bytes"
@@ -72,13 +82,3 @@ supports = "identity"
 at = "1ek7a:0007b07c"
 value = "00029f6c"
 note = "The exact stock word holds the displaced target."
-
-[[link]]
-type = "target"
-to = "industrious-aardwark/fn"
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "1nd:00074fb0"
-value = "000285b4"

@@ -20,18 +20,18 @@ notes = [0]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "evasive-ibis/fn"
-type = "reader"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "exhaust_vtc_enable_hysteresis_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "fault_gated_paired_compensation_update/fn"
+type = "reader"
+end = "owner"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -98,16 +98,16 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "evasive-ibis/fn"
+to = "exhaust_vtc_enable_hysteresis_update/fn"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "exhaust_vtc_enable_hysteresis_update/fn"
+to = "fault_gated_paired_compensation_update/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[link]]

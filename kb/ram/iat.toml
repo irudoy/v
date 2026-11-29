@@ -42,7 +42,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "cautious-iguana/tbl/7mfk"
+to = "shared_thermistor_transfer_curve/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "cautious-iguana/tbl"
+to = "shared_thermistor_transfer_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -269,7 +269,7 @@ note = "Aligned diagnostic pointer table and direct references agree"
 
 [[link]]
 type = "input"
-to = "cautious-iguana/tbl"
+to = "shared_thermistor_transfer_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

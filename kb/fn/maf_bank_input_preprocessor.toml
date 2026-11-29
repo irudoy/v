@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "careful-penguin/ram"
+to = "maf_transfer_input_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ginger-stingray/ram"
+to = "maf_transfer_input_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -254,13 +254,13 @@ role = "consumer"
 
 [[link]]
 type = "threshold"
-to = "careful-penguin/ram"
+to = "maf_transfer_input_b1/ram"
 via = ["maf_bank_input_preprocessor/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-The previous unsigned word ffff1e4a forms denominator \
+The previous unsigned word ffff1e48 forms denominator \
 min(65535,previous+ROM16[0x958c]). With stock bias 80 this denominator is \
 strictly positive. The stock zero-denominator branch skips division and \
 stores uint16(raw+1); only explicit direct entry supplies that unreachable \
@@ -277,13 +277,13 @@ key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
 
 [[link]]
 type = "threshold"
-to = "ginger-stingray/ram"
+to = "maf_transfer_input_b2/ram"
 via = ["maf_bank_input_preprocessor/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-The previous unsigned word ffff1e48 forms denominator \
+The previous unsigned word ffff1e4a forms denominator \
 min(65535,previous+ROM16[0x958c]). With stock bias 80 this denominator is \
 strictly positive. The stock zero-denominator branch skips division and \
 stores uint16(raw+1); only explicit direct entry supplies that unreachable \

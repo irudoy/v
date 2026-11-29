@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "important-chital/ram"
+to = "throttle_regulator_bounded_states/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nocturnal-millipede/ram"
+to = "throttle_regulator_effort_directions/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "omniscient-goat/ram"
+to = "throttle_regulator_effort_magnitudes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

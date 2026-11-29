@@ -87,28 +87,28 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-buffalo/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "functional-jackrabbit/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "index"
 end = "owner"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_torque_normalized_bfs_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_torque_surface_rpm_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -121,7 +121,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "engine_torque_state/ram"
+to = "engine_torque_centered_map_output/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -129,7 +129,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "kickass-fossa/ram"
+to = "engine_torque_state/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -310,13 +310,13 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "mahogany-bobcat/fn/7mfk"
+to = "copy_byte_span/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
@@ -400,7 +400,7 @@ note = "unique structural map pair preserves normalized geometry"
 
 [[link]]
 type = "depends"
-to = "capable-buffalo/axis"
+to = "engine_torque_normalized_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -408,7 +408,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "functional-jackrabbit/axis"
+to = "engine_torque_surface_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -416,7 +416,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

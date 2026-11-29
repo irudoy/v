@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hallowed-newt/ram"
+to = "crank_cam_diagnostic_mode_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -225,7 +225,7 @@ note = "APC control path binds the mode byte"
 
 [[link]]
 type = "depends"
-to = "hallowed-newt/ram"
+to = "crank_cam_diagnostic_mode_live/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["jk00c", "jk00d"]
 role = "snapshot-source"
@@ -272,7 +272,7 @@ value = "6423340c6024210034268b0c60248011"
 
 [[link]]
 type = "input"
-to = "hallowed-newt/ram"
+to = "crank_cam_diagnostic_mode_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

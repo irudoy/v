@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "charming-rottweiler/ram"
+to = "can_tcm_target_gear_index_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "faithful-wildebeest/ram"
+to = "charming-rottweiler/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -227,14 +227,14 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "charming-rottweiler/ram"
+to = "can_tcm_target_gear_index_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "faithful-wildebeest/ram"
+to = "charming-rottweiler/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

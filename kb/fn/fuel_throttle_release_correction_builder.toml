@@ -100,6 +100,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "bfs_scheduler_snapshot_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "daffodil-gibbon/ram"
 type = "reader"
 end = "to"
@@ -114,15 +123,6 @@ type = "reader"
 end = "to"
 link_role = "indexed_by"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "kickass-mole/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]

@@ -29,8 +29,8 @@ at = "7mfk:000449dc"
 
 [[link]]
 type = "input"
-to = "opalescent-puma/ram"
-note = "Bit 1 is ffff894f != 0."
+to = "ltft_feedback_composite_b1/ram"
+note = "Bit 0 is ffff894e != 0."
 
 [[link.evidence]]
 kind = "spec"
@@ -39,8 +39,8 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "input"
-to = "radical-ocelot/ram"
-note = "Bit 0 is ffff894e != 0."
+to = "ltft_feedback_composite_b2/ram"
+note = "Bit 1 is ffff894f != 0."
 
 [[link.evidence]]
 kind = "spec"

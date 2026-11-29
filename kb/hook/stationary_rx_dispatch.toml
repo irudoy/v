@@ -106,7 +106,7 @@ note = "rxhook on jk78c"
 
 [[link]]
 type = "target"
-to = "berserk-wolverine/fn"
+to = "hcan1_periodic_rx_dispatch_jk78c/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]

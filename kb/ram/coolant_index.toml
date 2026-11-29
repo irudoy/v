@@ -158,14 +158,6 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "able-crow/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
 to = "base_fuel_schedule_producer/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
@@ -185,6 +177,14 @@ role = "indexed_by"
 [[link]]
 type = "reader"
 to = "computed_start_signal_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_coolant_addend_lookup/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

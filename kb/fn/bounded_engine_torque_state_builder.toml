@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-fossa/ram"
+to = "engine_torque_adjusted_base_term/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -48,7 +48,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "pink-vulture/ram"
+to = "engine_torque_centered_map_output/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_multiplier_rate_limited/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -60,15 +69,6 @@ role = "indexed_by"
 to = "savvy-bobcat/axis"
 type = "depends"
 end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "vigorous-chihuahua/ram"
-type = "reader"
-end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"

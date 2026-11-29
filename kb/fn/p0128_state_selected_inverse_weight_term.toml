@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "blond-panther/tbl"
+to = "p0128_state_selected_term_inverse_weight/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sassy-flamingo/tbl"
+to = "p0128_state_weight_divisor_rpm_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sweet-bear/tbl"
+to = "p0128_state_weight_speed_numerator_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adventurous-mustang/axis"
+to = "competent-zebu/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "competent-zebu/tbl"
+to = "p0128_state_selected_inverse_weight_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -517,7 +517,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
@@ -540,7 +540,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "adventurous-mustang/axis"
+to = "competent-zebu/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -548,7 +548,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "competent-zebu/tbl"
+to = "p0128_state_selected_inverse_weight_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

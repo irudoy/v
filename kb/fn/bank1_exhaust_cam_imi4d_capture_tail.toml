@@ -27,6 +27,24 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "crank_interval_10_degree/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "crank_signal_plate_tooth_counter/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "enormous-limpet/ram"
 type = "reader"
 end = "to"
@@ -46,24 +64,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rose-mastodon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "spry-koel/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tunneling-doberman/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -188,7 +188,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

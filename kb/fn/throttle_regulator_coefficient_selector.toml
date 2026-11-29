@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "black-gazelle/ram"
+to = "mahogany-barracuda/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mahogany-barracuda/ram"
+to = "throttle_feedback_first_candidate_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "precious-ostrich/ram"
+to = "power_balance_requested_channel_mask/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

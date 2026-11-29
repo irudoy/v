@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "enigmatic-silkworm/tbl"
+to = "raw_q12_alternate_state_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "hopeful-caracara/tbl"
+to = "raw_q12_ramp_normal_initializer/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "lavender-butterfly/tbl"
+to = "raw_q12_ramp_step_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ochre-coua/tbl"
+to = "raw_q12_ramp_target_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spirited-lion/fn"
+to = "raw_q12_ramp_and_output_pair_update/fn"
 type = "writer"
 end = "owner"
 relies = "level"
@@ -108,7 +108,7 @@ key = "reference"
 
 [[link]]
 type = "lookup"
-to = "enigmatic-silkworm/tbl"
+to = "raw_q12_alternate_state_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -117,7 +117,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "hopeful-caracara/tbl"
+to = "raw_q12_ramp_normal_initializer/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -126,7 +126,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "lavender-butterfly/tbl"
+to = "raw_q12_ramp_step_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -135,7 +135,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "ochre-coua/tbl"
+to = "raw_q12_ramp_target_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -144,7 +144,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "spirited-lion/fn"
+to = "raw_q12_ramp_and_output_pair_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

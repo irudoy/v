@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "mini-starfish/tbl"
+to = "obd_calculated_load_secondary_divisor_q7/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "overjoyed-markhor/axis"
+to = "obd_calculated_load_secondary_divisor_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -192,7 +192,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "overjoyed-markhor/axis"
+to = "obd_calculated_load_secondary_divisor_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

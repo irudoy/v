@@ -61,7 +61,7 @@ key = "reference"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 note = "trace"
 

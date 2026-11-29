@@ -28,7 +28,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "writes"
-to = "auburn-finch/ram"
+to = "adc_an10_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "merry-shrimp/ram"
+to = "adc_an17_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"

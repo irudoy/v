@@ -118,7 +118,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fascinating-hog/axis"
+to = "fuel_compensation_main_column_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_compensation_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -128,15 +137,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "liberal-axolotl/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "mellow-turtle/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -181,7 +181,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fanatic-marten/ram"
+to = "bfs_selected_compensation_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -189,7 +189,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "majestic-jackrabbit/ram"
+to = "fuel_compensation_main_live_q7/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -412,7 +412,7 @@ key = "body"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "amusing-ara/fn/7mfk"
+to = "interp_2d_4x4_byte_axes_row_x4/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -514,7 +514,15 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "fascinating-hog/axis"
+to = "fuel_compensation_main_column_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "fuel_compensation_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -523,14 +531,6 @@ role = "indexed_by"
 [[link]]
 type = "depends"
 to = "liberal-axolotl/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
-to = "mellow-turtle/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

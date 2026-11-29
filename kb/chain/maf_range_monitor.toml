@@ -9,7 +9,7 @@ and blocks the exhaust-VTC operating enable; P010B mirrors the path in \
 quantity = """
 P0101 composite threshold Q0, raw byte: model byte ffff15bc below it is a \
 fault candidate while ROM8[0x8D92].bit5 is clear"""
-output = "clay-dugong/ram"
+output = "maf_range_weighted_threshold_b1/ram"
 specs = [
     "defs/analysis/diagnostics/JK08A.maf-range-monitor.md",
     "defs/analysis/fuel/JK08A.fuel-inhibit.md",
@@ -19,7 +19,7 @@ order = 16
 
 [[step]]
 from = "tough-earwig/ram"
-to = "elegant-guan/ram"
+to = "maf_range_rpm_factor_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -37,8 +37,8 @@ ffff11ae indexes axis 0x1238A = 8..128, exactly 400..6400 \
 RPM.\",\"sign\":\"none\",\"to\":\"elegant-guan/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "golden-goose/tbl"
-to = "elegant-guan/ram"
+from = "maf_range_rpm_factor_curve/tbl"
+to = "maf_range_rpm_factor_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -56,8 +56,8 @@ interp(0x1236A, 0x1238A, ffff11ae), raw 74..125, shared by P0101 and \
 P010B.\",\"sign\":\"positive\",\"to\":\"elegant-guan/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "elegant-guan/ram"
-to = "idealistic-wren/ram"
+from = "maf_range_rpm_factor_byte/ram"
+to = "maf_range_combined_factor_byte/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -75,8 +75,8 @@ min(255, \
 floor(M*A*B/16384)).\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "persimmon-crow/tbl"
-to = "idealistic-wren/ram"
+from = "maf_range_runtime_byte_factor_curve/tbl"
+to = "maf_range_combined_factor_byte/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -95,7 +95,7 @@ lookup_u8_1d8(0x12AC2, ffff10f5), raw \
 
 [[step]]
 from = "feathered-boobook/ram"
-to = "idealistic-wren/ram"
+to = "maf_range_combined_factor_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -113,8 +113,8 @@ byte ffff10f5 indexes factor A; the ledgers do not identify the \
 byte.\",\"sign\":\"none\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "smiling-piculet/tbl"
-to = "idealistic-wren/ram"
+from = "maf_range_high_byte_factor_curve/tbl"
+to = "maf_range_combined_factor_byte/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -133,7 +133,7 @@ lookup_u8_1d8(0x12868, high8(ffff517c)), raw \
 
 [[step]]
 from = "wondrous-bumblebee/ram"
-to = "idealistic-wren/ram"
+to = "maf_range_combined_factor_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -152,8 +152,8 @@ the word at 51865, so B is constant in \
 stock.\",\"sign\":\"none\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "idealistic-wren/ram"
-to = "clay-dugong/ram"
+from = "maf_range_combined_factor_byte/ram"
+to = "maf_range_weighted_threshold_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -173,7 +173,7 @@ floor(ROM8[0x82BA]*R0/256) with stock \
 
 [[step]]
 from = "provocative-axolotl/ram"
-to = "clay-dugong/ram"
+to = "maf_range_weighted_threshold_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -192,7 +192,7 @@ floor(ffff1733*C/256).\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\
 
 [[step]]
 from = "glittering-ostrich/ram"
-to = "clay-dugong/ram"
+to = "maf_range_weighted_threshold_b1/ram"
 effect = "scales"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -212,7 +212,7 @@ zero.\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_pe
 
 [[step]]
 from = "teal-gibbon/ram"
-to = "clay-dugong/ram"
+to = "maf_range_weighted_threshold_b1/ram"
 effect = "scales"
 sign = "negative"
 via = ["maf_range_performance_bank_1_monitor/fn"]
@@ -232,7 +232,7 @@ Q0.\",\"sign\":\"negative\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_perf
 
 [[step]]
 from = "maf_scaling_factor/tbl"
-to = "friendly-poodle/ram"
+to = "maf_range_comparison_model_bytes/ram"
 effect = "feeds"
 sign = "none"
 via = ["maf_range_model_byte_builder/fn"]
@@ -252,7 +252,7 @@ unresolved.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_ra
 
 [[step]]
 from = "maf_fuel_k_value/tbl"
-to = "friendly-poodle/ram"
+to = "maf_range_comparison_model_bytes/ram"
 effect = "feeds"
 sign = "none"
 via = ["maf_range_model_byte_builder/fn"]
@@ -271,7 +271,7 @@ Fuel Schedule K-Value enters model bytes ffff15bc (P0101) and ffff15bd \
 stated.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_range_model_byte_builder/fn\"]}"""
 
 [[step]]
-from = "clay-dugong/ram"
+from = "maf_range_weighted_threshold_b1/ram"
 to = "muscular-turaco/ram"
 effect = "copies"
 sign = "positive"
@@ -290,7 +290,7 @@ copy at 0x81C62, the stock terminal consumer of Q0; the model byte goes to \
 ffff4564.\",\"sign\":\"positive\",\"to\":\"muscular-turaco/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "clay-dugong/ram"
+from = "maf_range_weighted_threshold_b1/ram"
 to = "dtc_fault_state_dispatcher/fn"
 effect = "compares"
 sign = "none"
@@ -313,7 +313,7 @@ stock 0x7A bypasses \
 it.\",\"sign\":\"none\",\"to\":\"naughty-oxpecker/fn\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\",\"dual_bank_maf_diagnostic_dispatch/fn\"]}"""
 
 [[step]]
-from = "friendly-poodle/ram"
+from = "maf_range_comparison_model_bytes/ram"
 to = "dtc_fault_state_dispatcher/fn"
 effect = "compares"
 sign = "none"
@@ -337,7 +337,7 @@ described.\",\"sign\":\"none\",\"to\":\"naughty-oxpecker/fn\",\"via\":[\"maf_ran
 
 [[step]]
 from = "dtc_fault_state_dispatcher/fn"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
 via = ["dtc_runtime_stored_fault_set/fn"]
@@ -358,7 +358,7 @@ of ffff5718 + \
 
 [[step]]
 from = "dtc_fault_state_dispatcher/fn"
-to = "succinct-worm/ram"
+to = "dtc_attribute_bit10_event_latch/ram"
 effect = "stores"
 sign = "none"
 via = ["dtc_runtime_stored_fault_set/fn"]
@@ -378,8 +378,8 @@ MAF records \
 carry.\",\"sign\":\"none\",\"specs\":[\"defs/JK08A.cvtc.md\"],\"to\":\"succinct-worm/ram\",\"via\":[\"prehistoric-skua/fn\"]}"""
 
 [[step]]
-from = "hallowed-malkoha/ram"
-to = "tourmaline-jackal/ram"
+from = "dtc_runtime_record_array/ram"
+to = "dtc_maf_aggregate_record/ram"
 effect = "detects"
 sign = "none"
 via = ["diagnostic_group_summary_update/fn"]
@@ -398,7 +398,7 @@ and 0x09 (P0101..P0103, \
 P010B..P010D).\",\"sign\":\"none\",\"to\":\"tourmaline-jackal/ram\",\"via\":[\"diagnostic_group_summary_update/fn\"]}"""
 
 [[step]]
-from = "tourmaline-jackal/ram"
+from = "dtc_maf_aggregate_record/ram"
 to = "fuel_inhibit_mask/ram"
 effect = "masks"
 sign = "none"
@@ -422,7 +422,7 @@ requests the full fuel-inhibit mask at >= 2400 \
 RPM.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"dual_bank_maf_diagnostic_coordinator/fn\",\"dual_bank_maf_fault_rpm_inhibit/fn\",\"fuel_output_inhibit_coordinator/fn\"]}"""
 
 [[step]]
-from = "succinct-worm/ram"
+from = "dtc_attribute_bit10_event_latch/ram"
 to = "merciful-bobcat/ram"
 effect = "copies"
 sign = "none"

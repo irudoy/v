@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "reader"
 end = "owner"
 relies = "contract"
@@ -69,7 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "reader"
 end = "owner"
 relies = "contract"
@@ -300,14 +300,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "pompous-firefly/fn"
-layouts = ["7mfk"]
-relies = "contract"
-supports = ["identity", "scale"]
-
-[[link]]
-type = "reader"
 to = "quiet-cat/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "signed_divide/fn"
+layouts = ["7mfk"]
+relies = "contract"
+supports = ["identity", "scale"]

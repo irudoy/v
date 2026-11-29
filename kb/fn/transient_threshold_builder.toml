@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "myrtle-cougar/tbl"
+to = "transient_state_threshold_base_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

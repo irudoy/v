@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "colorful-snake/tbl"
+to = "bfs_range_code_0_lower_threshold/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "eggplant-skylark/tbl"
+to = "bfs_range_code_1_lower_threshold/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "friendly-raven/tbl"
+to = "bfs_range_code_2_lower_threshold/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "hypersonic-lorikeet/tbl"
+to = "bfs_range_code_3_lower_threshold/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -138,35 +138,35 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "colorful-snake/tbl"
+to = "bfs_range_code_0_lower_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "eggplant-skylark/tbl"
+to = "bfs_range_code_1_lower_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "friendly-raven/tbl"
+to = "bfs_range_code_2_lower_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "hypersonic-lorikeet/tbl"
+to = "bfs_range_code_3_lower_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

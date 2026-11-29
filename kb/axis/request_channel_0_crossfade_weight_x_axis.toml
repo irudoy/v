@@ -1,0 +1,47 @@
+[[symbol]]
+layout = "1me3b"
+address = "000157d6"
+level = "code"
+former = ["celadon-robin/axis/1me3b-000157d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b85e6"
+
+[[symbol]]
+layout = "1nd"
+address = "00015962"
+level = "code"
+former = ["convivial-mongrel/axis/1nd-00015962"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b0d70"
+
+[[symbol]]
+layout = "7mfk"
+address = "00013fe4"
+level = "code"
+former = ["olive-mouse/axis/7mfk-00013fe4"]
+note = """
+The interpolation census gives these breakpoints as the X axis of \
+[[request_channel_0_crossfade_weight_q15/tbl]]. The physical input quantity \
+and its scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a5d2"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001543c"
+level = "code"
+former = ["shiny-beaver/axis/jk78c-0001543c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0009a2fe"

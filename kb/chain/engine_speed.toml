@@ -16,14 +16,14 @@ order = 2
 
 [[step]]
 from = "atu1_osbr1/reg"
-to = "soft-seagull/ram"
+to = "event_timing_reference_capture_word/ram"
 effect = "stores"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 note = "prev = ffff158a; ffff158a = fffff456"
 
 [[step]]
-from = "soft-seagull/ram"
+from = "event_timing_reference_capture_word/ram"
 to = "pistachio-porcupine/ram"
 effect = "subtracts"
 sign = "none"
@@ -32,14 +32,14 @@ note = "ffff22ba = uint16(ffff158a - prev)"
 
 [[step]]
 from = "pistachio-porcupine/ram"
-to = "spry-koel/ram"
+to = "crank_interval_10_degree/ram"
 effect = "copies"
 sign = "positive"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 note = "ffff22bc = ffff22ba"
 
 [[step]]
-from = "spry-koel/ram"
+from = "crank_interval_10_degree/ram"
 to = "rpm_div_12p5_selected_word/ram"
 effect = "converts"
 sign = "negative"
@@ -47,7 +47,7 @@ via = ["current_rpm_div_12p5_publisher/fn"]
 note = "ffff114a = floor(0xA2C2 / ffff22bc)"
 
 [[step]]
-from = "spry-koel/ram"
+from = "crank_interval_10_degree/ram"
 to = "rpm_div_12p5_median_or_fallback_byte/ram"
 effect = "converts"
 sign = "negative"
@@ -67,7 +67,7 @@ ffff1e50 = min(65535, 64*(ffff1f76 - ffff114a) + floor(192*ffff1e58/256))"""
 
 [[step]]
 from = "abstract-pudu/reg"
-to = "imported-kudu/ram"
+to = "crank_primary_event_interval/ram"
 effect = "schedules"
 sign = "none"
 via = [
@@ -78,7 +78,7 @@ via = [
 note = "ffff11fc = uint32(ffff185c - ffff84cc) >> 5; ffff84cc = ffff185c"
 
 [[step]]
-from = "imported-kudu/ram"
+from = "crank_primary_event_interval/ram"
 to = "rpm_mul_5p12_word/ram"
 effect = "converts"
 sign = "negative"
@@ -175,7 +175,7 @@ note = "ffff11b2 = ffff11ea"
 
 [[step]]
 from = "rpm_div_12p5_source_word/ram"
-to = "fascinating-hog/axis"
+to = "fuel_compensation_rpm_axis/axis"
 effect = "indexes"
 sign = "none"
 note = "x = uint16(ffff11f4)"
@@ -189,7 +189,7 @@ note = "x = uint16(ffff11bc)"
 
 [[step]]
 from = "private-sloth/ram"
-to = "functional-jackrabbit/axis"
+to = "engine_torque_surface_rpm_axis/axis"
 effect = "indexes"
 sign = "none"
 via = ["engine_torque_map_lookup/fn"]

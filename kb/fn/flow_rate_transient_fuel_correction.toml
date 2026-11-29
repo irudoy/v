@@ -22,7 +22,7 @@ notes = [0]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ancient-tuna/tbl"
+to = "flow_rate_transient_raw_addend_surface/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

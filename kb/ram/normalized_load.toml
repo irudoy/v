@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "fanatic-snail/fn"
+to = "fuel_composite_accumulator_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -166,7 +166,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -410,7 +410,7 @@ at = "jk78c:00020f78"
 
 [[link]]
 type = "copy"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 via = [
     "coherent_snapshot/fn",
     "canram_enable_commit/fn",
@@ -473,7 +473,14 @@ at = "1ek7a:00021326"
 
 [[link]]
 type = "input"
-to = "benign-cassowary/ram"
+to = "ignition_cam_deviation_normalized_bfs_threshold/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "normalized_bfs_live/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -495,13 +502,6 @@ kind = "test"
 path = "tools/kb/tests/test_load_snapshot.py"
 key = """
 test_load_snapshot_history_length_dispatch_delay_load_and_all_seven_word_stores_match_stock"""
-
-[[link]]
-type = "input"
-to = "ignition_cam_deviation_normalized_bfs_threshold/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "lookup"
@@ -562,7 +562,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "fanatic-snail/fn"
+to = "fuel_composite_accumulator_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

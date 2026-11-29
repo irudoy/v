@@ -315,7 +315,7 @@ Canonical physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "pistachio-bug/axis"
+to = "request_conditioning_crossfade_weight_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

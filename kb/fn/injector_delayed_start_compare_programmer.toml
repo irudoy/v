@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "soft-seagull/ram"
+to = "crank_interval_10_degree/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spry-koel/ram"
+to = "event_timing_reference_capture_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "economic-collie/ram"
+to = "injection_start_delay_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "huge-lori/ram"
+to = "injection_start_phase_remainder/ram"
 type = "writer"
 end = "to"
 relies = "structure"

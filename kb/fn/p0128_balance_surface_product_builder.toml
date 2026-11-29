@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "origami-hare/tbl"
+to = "p0128_balance_minuend_surface/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -30,29 +30,29 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "arrogant-bear/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "eminent-turtle/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_balance_surface_bfs_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_balance_surface_rpm_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -199,7 +199,7 @@ at = "jk78c:000dfc74"
 
 [[link]]
 type = "depends"
-to = "arrogant-bear/axis"
+to = "p0128_balance_surface_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -207,7 +207,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "eminent-turtle/axis"
+to = "p0128_balance_surface_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

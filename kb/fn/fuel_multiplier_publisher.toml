@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dazzling-sawfly/ram"
+to = "fuel_multiplier_after_inhibit/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vigorous-chihuahua/ram"
+to = "fuel_multiplier_rate_limited/ram"
 type = "writer"
 end = "to"
 relies = "structure"

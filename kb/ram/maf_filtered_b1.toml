@@ -1,0 +1,199 @@
+summary = """
+Filtered bank 1 MAF word ffff1df0 on 7mfk. With ffff2461.bit5 clear, FUN \
+0003a9aa copies unsigned working word ffff1058. With bit5 set, \
+f=floor((ROM8[0x870a]*uint16(ffff1058)+(256-ROM8[0x870a])*uint16(previous \
+output))/256); stock ROM8[0x870a]=26. If f equals the previous output but \
+differs from the input, the function moves one count toward the input before \
+storing the word."""
+note = [
+    """
+At input 1000 and previous output zero, five stock weighted calls produce \
+101, 192, 274, 347, 413. With the positive stock coefficient 26, a lower \
+input gives a weighted result strictly below the previous word, making the \
+downward anti-stall branch unreachable from function entry. Explicit \
+post-arithmetic entry supplies input, previous, and weighted words plus \
+saved GBR/MACL to execute both correction directions without changing \
+instructions. The physical bit5 state, scheduler timing, and coefficient \
+time constant remain unresolved.""",
+]
+level = "code"
+unit = "raw MAF quantity"
+
+[[ledger]]
+registry = "vars"
+order = 476
+fields = ["semantics", "units", "confidence"]
+identity = [0, 1, 2, 3]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "maf_bank_contribution_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "maf_filter_input_b1/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_bank_first_order_filter/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1df0"
+former = ["vegan-polecat/ram/7mfk-ffff1df0"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003a9ce"
+value = {named = ["0003a9aa", "0003af42", "ffff1058", "ffff1df0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003aa06"
+value = {named = ["0003a9aa", "0003af42", "ffff1058", "ffff1df0"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003aa0a"
+value = {named = ["0003a9aa", "0003af42", "ffff1058", "ffff1df0"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003af68"
+value = {named = ["0003a9aa", "0003af42", "ffff1058", "ffff1df0"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff1d64"
+level = "code"
+former = ["axiomatic-stallion/ram/jk78c-ffff1d64"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f114"
+value = """
+4f124f13d084401ed282614cd583410072066013062d84510212c808666d72048d1e6013042dd27e644d6720e2014218677c07673278051a0247"""
+note = "Selects the direct or weighted update of the selected bank."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f328"
+value = "ffff1042ffff1d60ffff23c000008604"
+note = "Resolves the working and filtered word bases."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00008604"
+value = "1a"
+note = "Stock filter coefficient 26."
+
+[[link]]
+type = "copy"
+to = "maf_filter_input_b1/ram"
+via = ["maf_bank_first_order_filter/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+With ffff2461.bit5 clear, the selected unsigned word ffff1058 is copied \
+directly into ffff1df0, without reading the previous output or applying the \
+weighted update. Other flag bits and the sibling bank remain unchanged."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003aa0a"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_filter.py"
+key = """
+test_maf_working_copy_mode_previous_word_weight_and_anti_stall_match_stock"""
+
+[[link]]
+type = "input"
+to = "maf_filter_input_b1/ram"
+via = ["maf_bank_first_order_filter/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The selected unsigned working word ffff1058 is read before the bit5 mode \
+branch. A clear bit selects direct copy; a set bit supplies its weight \
+ROM8[0x870a]=26 in a 256-denominator update with the previous output. The \
+one-count rule prevents a changing higher input from leaving the stored word \
+unchanged through floor truncation."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003a9be"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_filter.py"
+key = """
+test_maf_working_copy_mode_previous_word_weight_and_anti_stall_match_stock"""
+
+[[link]]
+type = "reader"
+to = "maf_bank_contribution_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "selector"
+to = "satisfied-bulldog/ram"
+slot = "bit5"
+via = ["maf_bank_first_order_filter/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+On 7mfk, bit5 clear selects an unsigned word copy; bit5 set selects the \
+stock 26/256 weighted update from the previous output plus the conditional \
+one-count rule. Other bits do not select this mode; the byte is read-only in \
+the filter."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003a9c4"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_filter.py"
+key = """
+test_maf_working_copy_mode_previous_word_weight_and_anti_stall_match_stock"""
+
+[[link]]
+type = "writer"
+to = "maf_bank_first_order_filter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

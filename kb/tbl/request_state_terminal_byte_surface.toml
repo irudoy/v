@@ -124,7 +124,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "private-aardwolf/fn/7mfk"
+to = "interp_2d_8x8_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -142,7 +142,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "vagabond-lyrebird/fn/7mfk"
+to = "request_state_mix_and_normalize/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

@@ -197,16 +197,6 @@ at = "1nd:0005f7a8"
 
 [[link]]
 type = "reader"
-to = "solemn-aardwark/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:000566ac"
-
-[[link]]
-type = "reader"
 to = "timing_vvel_state_compositor/fn"
 layouts = ["1nd"]
 role = "accessor"
@@ -225,6 +215,16 @@ role = "accessor"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064740"
+
+[[link]]
+type = "reader"
+to = "vvel_duration_phase_candidate_builder_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000566ac"
 
 [[link]]
 type = "reader"

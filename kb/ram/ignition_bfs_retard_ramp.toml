@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -77,7 +77,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

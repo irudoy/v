@@ -126,7 +126,7 @@ def test_maf_equations_widths_and_typed_conditions_keep_the_scoped_contract():
         inputs = [link for link in symbol.meaning.links
                   if link.type == 'input' and '7mfk' in link.stated]
         assert {link.to.key for link in inputs} == {
-            model.meaning_of(SymbolKey('7mfk', 'ram', raw)).key, 'satisfied-oarfish/ram'}
+            model.meaning_of(SymbolKey('7mfk', 'ram', raw)).key, 'maf_battery_adc_gain_q15/ram'}
         for link in inputs:
             assert link.stated == {'7mfk'}
             assert {ref.address for ref in link.props['via']} == {0x3c408, 0x671d8}

@@ -118,7 +118,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "amusing-ara/fn/7mfk"
+to = "interp_2d_4x4_byte_axes_row_x4/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

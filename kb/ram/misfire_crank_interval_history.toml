@@ -1,0 +1,561 @@
+summary = """
+Newest misfire crank interval and head of the 14-longword interval history. \
+The common tail of 00028ea2 writes abs(ICR0A - ffff84d4) on tooth 9, the \
+ICR0A time between consecutive tooth-9 captures over 120 crank degrees; \
+updater 0003cf24 shifts the history and detection helper 00086b0c reads it."""
+note = [
+    """
+The interval captured on event index c spans 50..170 degrees after \
+compression TDC of index c - 2.""",
+]
+level = "code"
+unit = "ICR0A timer count"
+
+[[ledger]]
+registry = "vars"
+order = 895
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "crankshaft_rotational_irregularity_metric/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_detection_core/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "rotation_reference_interval_history_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffe8d64"
+level = "code"
+former = ["outstanding-macaw/ram/1ek7a-fffe8d64"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00031762"
+value = """
+dc4497806dc09e7d6ddc2dd8892fdc4cc42c65c030508f1b660391758418c8808916e2f44218d547722054256252e064342844118d020f46644b0f46d24360d32242d242d543042c84192540cb80801984c2"""
+note = """
+Subtracts the saved ICR0A start capture and publishes the 32-bit interval."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000317b2"
+value = "84c2666c620c36208b099655e4f4846844187420cb805245d53780682522"
+note = "Saves the ICR0A start capture on the configured start tooth."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000318a4"
+value = "00008b66fffee684fffe8d64fffee94c"
+note = "Resolves the end tooth, start capture, and history-base addresses."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00008b66"
+value = "093209"
+note = "Contains the stock end and start tooth bytes."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d55b4"
+value = "d6506070de505463e1545568596931ecc9fb270021421151a0d21192"
+note = "Copies history slots 3, 8, and 9 into the three timing inputs."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d56f8"
+value = "fffe8d64fffeafe4"
+note = "Resolves the history base and timing state base."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe8d50"
+level = "code"
+former = ["rebel-petrel/ram/1me3b-fffe8d50"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030a3a"
+value = """
+dc4497806dc09e7d6ddc2dd8892fdc4cc42c65c030508f1b660391758418c8808916e2f44218d547722054256252e064342844118d020f46644b0f46d24360d32242d242d543042c84192540cb80801984c2"""
+note = """
+Subtracts the saved ICR0A start capture and publishes the 32-bit interval."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030a8a"
+value = "84c2666c620c36208b099655e4f4846844187420cb805245d53780682522"
+note = "Saves the ICR0A start capture on the configured start tooth."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030b7c"
+value = "00008aeefffedfd4fffe8d50fffeea58"
+note = "Resolves the end tooth, start capture, and history-base addresses."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00008aee"
+value = "093209"
+note = "Contains the stock end and start tooth bytes."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cfd4c"
+value = "d66d6070de6d5463e1505568596931ecc9fb270021421151a0ae1192"
+note = "Copies history slots 3, 8, and 9 into the three timing inputs."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cff04"
+value = "fffe8d50fffeacb4"
+note = "Resolves the history base and timing state base."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe8dac"
+level = "code"
+former = ["crimson-condor/ram/1nd-fffe8dac"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000466b4"
+value = "fffe8dac"
+note = "Resolves the history base used by event preparation."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6b68"
+value = "fffe8dac"
+note = "Resolves the history base used by the refresh."
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1dac"
+former = ["capable-ape/ram/7mfk-ffff1dac"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008bdc"
+value = "0x09"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008bdd"
+value = "0x09"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a21e"
+value = {named = ["00008bdc", "00008bdd", "00028ea2", "0003cf24", "00085a70", "00086b0c", "ffff1dac"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff1e1c"
+level = "code"
+former = ["prudent-sunfish/ram/jk00c-ffff1e1c"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002ae6a"
+value = """
+de7394b884ea670c2778892fdd7690b3de7605dc62e0655c622c35208b1896ac8469c880891492a99ea9522566e2326842118900622bd66d6073979e1625d66c026ce01cd66c06249697846acb80807ad66a6260622c35208b08928f9e8f5625958b2e6296898469cb808059"""
+note = """
+Saves the start capture and publishes the interval formed from two ICR0A \
+reads."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002afe4"
+value = "84e8f42084d4"
+note = "Resolves the ICR0A register base and the saved start address."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002b054"
+value = "00008c0cffff1e08000226e8ffff417800008c0d"
+note = "Resolves the tooth addresses and the base used to store the interval."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00008c0c"
+value = "0909"
+note = "Contains both configured stock tooth bytes."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b4be"
+value = "d660c9fddd6052632e00e0480d26e04c52680d26e05052690d26"
+note = "Copies history slots 3, 8, and 9 into the three timing inputs."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b640"
+value = "ffff1e1cffff37e4"
+note = "Resolves the history base and timing state base."
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff1e24"
+level = "code"
+former = ["bold-lori/ram/jk00d-ffff1e24"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002ae6a"
+value = """
+de7394b884ea670c2778892fdd7690b3de7605dc62e0655c622c35208b1896ac8469c880891492a99ea9522566e2326842118900622bd66d6073979e1625d66c026ce01cd66c06249697846acb80807ad66a6260622c35208b08928f9e8f5625958b2e6296898469cb808059"""
+note = """
+Saves the start capture and publishes the interval formed from two ICR0A \
+reads."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002afe4"
+value = "84e8f42084d4"
+note = "Resolves the ICR0A register base and the saved start address."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002b054"
+value = "00008c0dffff1e10000226e8ffff418c00008c0e"
+note = "Resolves the tooth addresses and the base used to store the interval."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00008c0d"
+value = "0909"
+note = "Contains both configured stock tooth bytes."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b4be"
+value = "d660c9fddd6052632e00e0480d26e04c52680d26e05052690d26"
+note = "Copies history slots 3, 8, and 9 into the three timing inputs."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b640"
+value = "ffff1e24ffff37f8"
+note = "Resolves the history base and timing state base."
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff1d24"
+level = "code"
+former = ["remarkable-cuttlefish/ram/jk78c-ffff1d24"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0002cde6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002cee4"
+value = "ffff1d10"
+note = "Capture structure base."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00041d20"
+value = "ffff1d24"
+note = "History base passed to the shift and fill loops."
+
+[[link]]
+type = "reader"
+to = "crankshaft_rotational_irregularity_metric/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_detection_core/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "misfire_interval_refresh_sh7059/fn"
+layouts = ["1me3b", "1ek7a", "1nd"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cfd4c"
+value = "d66d6070de6d5463e1505568596931ecc9fb270021421151a0ae1192"
+note = "Copies history slots 3, 8, and 9 into the three timing inputs."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cff04"
+value = "fffe8d50fffeacb4"
+note = "Resolves the history base and timing state base."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d55b4"
+value = "d6506070de505463e1545568596931ecc9fb270021421151a0d21192"
+note = "Copies history slots 3, 8, and 9 into the three timing inputs."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d56f8"
+value = "fffe8d64fffeafe4"
+note = "Resolves the history base and timing state base."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6b10"
+value = "d615c9fbde1527005563e15057685969"
+note = "Loads the history base and reads slots 3, 8 and 9."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6b68"
+value = "fffe8dac"
+
+[[link]]
+type = "reader"
+to = "misfire_timing_ratio_collector_sh7059/fn"
+layouts = ["1me3b", "1ek7a", "jk00c", "jk00d", "1nd"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf9a6"
+value = """
+d58d5151525731228b60d48be020004c88068901a09b0009d6893218362de7057518060a60634004c901d485360c1f416463d27d44082f72346c676b"""
+note = """
+Requires B[1] >= B[7] and cylinder attribution 6, then forms the signed \
+difference divided by six."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cf9e2"
+value = "341c126f1f421f731f54"
+note = """
+Initialises the reference to B[1] plus five times the delta and stages the \
+measured-interval pointer."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000cfbb0"
+value = """
+fffe944bfffe92acfffeba62fffeba4bfffebc00fffeb97efffe81b40000884afffeacb400008746fffeae5cfffe8d50fffeb7582aaaaaabfffeadac0002239400008b13fffecf84fffecf92fffeba18fffeae1e"""
+note = """
+Resolves the interval history, attribution, division routine, and sum \
+bases."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d51ea"
+value = """
+d5875151525731228b61d485e020004c88068901a09c0009d6833218362de7057518060a60634004c901d47f360cd2781f416463e0404408346c02662f72676b"""
+note = """
+Requires B[1] >= B[7] and cylinder attribution 6, then forms the signed \
+difference divided by six."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d522a"
+value = "341c1f421f731f54e700"
+note = """
+Initialises the reference to B[1] plus five times the delta and stages the \
+measured-interval pointer."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000d53dc"
+value = """
+fffe9457fffe92a8fffebe06fffebdeffffebfa3fffebd0cfffe81d8000088b7fffeafe4000087a5fffeb194fffe8d64fffebad02aaaaaabfffeb0e00002242800008b8dfffed49cfffed4acfffebdbbfffeb154"""
+note = """
+Resolves the interval history, attribution, division routine, and sum \
+bases."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b048"
+value = "d5325651525736228d022f62a080"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0008b114"
+value = "ffff1e1c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b048"
+value = "d5325651525736228d022f62a080"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0008b114"
+value = "ffff1e24"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c660a"
+value = """
+d58d5151525731228b60d48be020004c88068901a09b0009d6893218362de7057518060a60634004c901d485360c1f416463d27d44082f72346c676b341c"""
+note = """
+Reads history slots 1 and 7 and requires cylinder attribution 6 before \
+constructing the signed delta."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6646"
+value = "341c126f1f421f731f54"
+note = """
+Adds B[1] to five times the signed delta and stages the initial loop state."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000c6814"
+value = """
+fffe947bfffe92e0fffeb8f4fffeb8e0fffeba85fffeb81efffe81cc00008826fffeab7000008732fffead18fffe8dacfffeb6142aaaaaabfffeac680002231800008ac7fffece88fffece96fffeb8aefffeacda"""
+note = "Resolves the history, attribution, ratio, and sum bases."
+
+[[link]]
+type = "reader"
+to = "rotation_reference_interval_history_update/fn"
+layouts = ["7mfk", "1nd", "jk78c"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link.evidence]]
+kind = "l0"
+at = "1nd:000465e2"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:00041cd0"
+
+[[link]]
+type = "writer"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+layouts = ["7mfk", "1me3b", "1ek7a", "jk00c", "jk00d", "1nd"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030a3a"
+value = """
+dc4497806dc09e7d6ddc2dd8892fdc4cc42c65c030508f1b660391758418c8808916e2f44218d547722054256252e064342844118d020f46644b0f46d24360d32242d242d543042c84192540cb80801984c2"""
+note = """
+Subtracts the saved ICR0A start capture and publishes the 32-bit interval."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00030b7c"
+value = "00008aeefffedfd4fffe8d50fffeea58"
+note = "Resolves the end tooth, start capture, and history-base addresses."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00031762"
+value = """
+dc4497806dc09e7d6ddc2dd8892fdc4cc42c65c030508f1b660391758418c8808916e2f44218d547722054256252e064342844118d020f46644b0f46d24360d32242d242d543042c84192540cb80801984c2"""
+note = """
+Subtracts the saved ICR0A start capture and publishes the 32-bit interval."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000318a4"
+value = "00008b66fffee684fffe8d64fffee94c"
+note = "Resolves the end tooth, start capture, and history-base addresses."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002ae94"
+value = "522566e2326842118900622bd66d6073979e1625"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002b058"
+value = "ffff1e08"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002ae94"
+value = "522566e2326842118900622bd66d6073979e1625"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002b058"
+value = "ffff1e10"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020154"
+value = "0002c948"
+note = "Stock ICI0A vector points to the crank capture handler."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002dc24"
+value = """
+e2f44218d547722054256252e068342844118d020f46644b0f46d24360d32242d242d543042c84192540cb808019"""
+note = """
+Computes the end capture interval, publishes the history head, maps the \
+event index, and stores the attributed cylinder."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002dd48"
+value = "fffede3cfffe8dac00022a1cfffeb634"
+note = "Resolves the interval RAM, attribution map, and cylinder destination."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022a1c"
+value = "00040506010203"
+note = "Stock attribution map."
+
+[[link]]
+type = "writer"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002cde6"

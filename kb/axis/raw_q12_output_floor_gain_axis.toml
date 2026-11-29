@@ -1,0 +1,72 @@
+[[symbol]]
+layout = "7mfk"
+address = "00013a98"
+former = ["cyber-bat/axis/7mfk-00013a98"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000627aa"
+
+[[symbol]]
+layout = "jk00c"
+address = "00015e5a"
+former = ["malachite-kagu/axis/jk00c-00015e5a"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:00064a1a"
+to = "7mfk:000627aa"
+count = 1
+value = 13
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00015e7a"
+former = ["flat-snail/axis/jk00d-00015e7a"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:00064a16"
+to = "7mfk:000627aa"
+count = 1
+value = 13
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "00014e0c"
+level = "code"
+former = ["shaggy-kestrel/axis/jk78c-00014e0c"]
+note = """
+The 16-point uint16 axis is loaded at 00080130 for the corresponding lookup \
+of 0007f9f2 and 7mfk 0006205c. Matching table operands and wrapper geometry \
+qualify the axis role; physical input conversion remains unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:00080130"
+to = "7mfk:00013a98"
+note = """
+The 16-point uint16 axis is loaded at 00080130 for the corresponding lookup \
+of 0007f9f2 and 7mfk 0006205c. Matching table operands and wrapper geometry \
+qualify the axis role; physical input conversion remains unresolved."""
+
+[[link]]
+type = "reader"
+to = "raw_q12_ramp_and_output_pair_update/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00080130"
+note = "The reader supplies axis 00014e0c to its explicit lookup wrapper."

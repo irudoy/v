@@ -156,7 +156,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -402,7 +402,7 @@ key = "test_battery_shift_byte_truncation_guard_calls_and_cap_match_stock"
 
 [[link]]
 type = "input"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 via = ["battery_voltage_publish/fn", "maf_battery_adc_q15_trim_scaler/fn"]
 layouts = ["7mfk"]
 relies = "structure"

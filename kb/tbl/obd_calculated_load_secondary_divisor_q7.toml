@@ -1,0 +1,279 @@
+summary = """
+Q1.7 secondary divisor for the calculated-load byte. FUN 000b997c looks up K \
+by high8(uint16[ffff4524]) and writes ffff329f. When ROM8[0000870e].bit4 is \
+set, FUN 0008083c converts its intermediate q as floor((q<<7)/K), with K=0 \
+forcing 255."""
+note = [
+    """
+Stock ROM8[0000870e]=0x28 has bit4 clear, so this normalization is inactive \
+in stock JK08A. The physical meaning of ffff4524 is unresolved. Result \
+disposition: conditional consumer.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "ratio"
+scale = "x/128"
+to_raw = "x*128"
+scale_level = "code"
+
+[editor]
+name = "Calculated Load Secondary Divisor Q1.7 (0x129D2)"
+category = "Internal Calculations"
+order = 196
+emit = false
+format = "0.0000"
+fine = 0.0078125
+coarse = 0.0625
+
+[[ledger]]
+registry = "findings"
+order = 456
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+scale = [10, 11, 12, 13, 14, 15, 16]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "obd_calculated_load_byte_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "obd_calculated_load_divisor_lookup/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "obd_calculated_load_secondary_divisor_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "placid-jackrabbit/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "adaptable-hamster/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "000129d2"
+former = ["mini-starfish/tbl/7mfk-000129d2"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0000870e"
+value = "0x28"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000808f4"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00080906"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0008091a"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00080926"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000b9984"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000b998c"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_byte_16_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "contract"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_byte_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "scale"
+value = "128"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000808f4"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:00080906"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0008091a"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:00080926"
+value = {named = ["0000870e", "00011b7b", "000129d2", "000264a0", "00026740", "00026944", "0008083c", "000b997c", "ffff329f", "ffff4524"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1*128=128"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "128/128=1"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014d57"
+former = ["analytic-barracuda/tbl/jk00c-00014d57"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:000beab0"
+to = "7mfk:000b998c"
+count = 1
+value = 0
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00014d77"
+former = ["colossal-ermine/tbl/jk00d-00014d77"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:000bea90"
+to = "7mfk:000b998c"
+count = 1
+value = 0
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "00013ed0"
+level = "code"
+former = ["sepia-weasel/tbl/jk78c-00013ed0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:000e18f0"
+to = "7mfk:000129d2"
+note = """
+JK78C 000e18ec corresponds to 7mfk 000b997c (successful-ammonite): the \
+diagnostic dispatchers 0009c284 and 0007bfc4 call them at their lowest call \
+sites, and they have the same instruction count and the same explicit 1D-16 \
+byte lookup. MOV.L 000e18f0 loads this datum for fortunate-adder, as 7mfk \
+MOV.L 000b9980 loads 000129d2."""
+
+[[link]]
+type = "depends"
+to = "obd_calculated_load_secondary_divisor_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "index"
+to = "placid-jackrabbit/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "obd_calculated_load_byte_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "obd_calculated_load_divisor_lookup/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

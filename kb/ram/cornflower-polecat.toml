@@ -72,7 +72,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "tacky-cobra/ram/7mfk"
+to = "idle_work_support_adjustment/ram/7mfk"
 relies = "structure"
 note = "writes"
 
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tacky-cobra/ram"
+to = "idle_work_support_adjustment/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,7 +139,7 @@ key = "pointer"
 
 [[link]]
 type = "input"
-to = "tacky-cobra/ram"
+to = "idle_work_support_adjustment/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

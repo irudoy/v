@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "polite-echidna/tbl"
+to = "p0128_speed_selected_term_inverse_weight/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -138,7 +138,7 @@ supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "polite-echidna/tbl"
+to = "p0128_speed_selected_term_inverse_weight/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

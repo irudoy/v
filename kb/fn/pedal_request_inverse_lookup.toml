@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "slim-gharial/axis"
+to = "primary_torque_request_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -166,16 +166,16 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
+to = "primary_torque_request_rpm_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "rotational_speed_request_limiter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "slim-gharial/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"

@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "analytic-mole/ram"
+to = "idle_opening_area_base/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

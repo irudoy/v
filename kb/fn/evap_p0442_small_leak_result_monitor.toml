@@ -42,7 +42,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "solid-jackdaw/ram/7mfk"
+to = "evap_leak_final_result_word/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "solid-jackdaw/ram"
+to = "evap_leak_final_result_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

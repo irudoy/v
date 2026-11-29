@@ -64,7 +64,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "soft-seagull/ram"
+to = "event_timing_reference_capture_word/ram"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 layouts = ["7mfk"]
 relies = "structure"

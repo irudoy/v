@@ -20,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "myrtle-cougar/tbl"
+to = "transient_state_threshold_base_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -55,7 +55,7 @@ key = "reference"
 
 [[link]]
 type = "lookup"
-to = "myrtle-cougar/tbl"
+to = "transient_state_threshold_base_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

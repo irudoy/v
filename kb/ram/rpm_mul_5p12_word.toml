@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "imported-kudu/ram"
+to = "crank_primary_event_interval/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -85,7 +85,7 @@ relies = "contract"
 
 [[link]]
 type = "input"
-to = "imported-kudu/ram"
+to = "crank_primary_event_interval/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -102,7 +102,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "imported-kudu/ram"
+to = "crank_primary_event_interval/ram"
 via = ["engine_speed_from_event_interval/fn"]
 layouts = ["7mfk"]
 relies = "structure"

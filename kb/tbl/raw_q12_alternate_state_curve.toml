@@ -1,0 +1,181 @@
+summary = """
+Alternate-mode direct initializer for Q12 accumulator ffff33a8: the \
+interpolated uint16 result is shifted left by 12 and stored without a ramp \
+update."""
+note = [
+    """
+The branch executes when the outer mode inputs select the alternate path. \
+Base 000131c2 is loaded at 00062702, interpolation returns at 0006270c, \
+shifts at 00062710-00062714 form result << 12, and the delay-slot write at \
+00062718 stores it in ffff33a8. The physical quantity and engineering scale \
+are not assigned. Result disposition: writes. Result target: ffff33a8 at \
+00062718.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+
+[[ledger]]
+registry = "findings"
+order = 236
+fields = ["confidence", "role", "semantics"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6]
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "raw_q12_ramp_and_floor_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "skilled-mole/ram"
+type = "lookup"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "000131c2"
+former = ["enigmatic-silkworm/tbl/7mfk-000131c2"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062702"
+value = {named = ["000131c2", "00015ce0", "ffff33a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062708"
+value = {named = ["000131c2", "00015ce0", "ffff33a8"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006270c"
+value = {named = ["000131c2", "00015ce0", "ffff33a8"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062710"
+value = {named = ["000131c2", "00015ce0", "ffff33a8"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062712"
+value = {named = ["000131c2", "00015ce0", "ffff33a8"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062714"
+value = {named = ["000131c2", "00015ce0", "ffff33a8"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062718"
+value = {named = ["000131c2", "00015ce0", "ffff33a8"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "00015554"
+former = ["funny-alpaca/tbl/jk00c-00015554"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:00064978"
+to = "7mfk:00062708"
+count = 1
+value = 12
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00015574"
+former = ["adaptable-pillbug/tbl/jk00d-00015574"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:00064974"
+to = "7mfk:00062708"
+count = 1
+value = 12
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "000144d8"
+level = "code"
+former = ["thick-heron/tbl/jk78c-000144d8"]
+note = """
+The corresponding readers 0007f9f2 and 7mfk 0006205c load this 16-point \
+uint16 operand at 0008008a and 00062702. The interpolation geometry and the \
+surrounding raw operation agree; the source stock cell values and \
+engineering conversions are not assertions about the JK78C image."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:0008008a"
+to = "7mfk:000131c2"
+note = """
+The corresponding readers 0007f9f2 and 7mfk 0006205c load this 16-point \
+uint16 operand at 0008008a and 00062702. The interpolation geometry and the \
+surrounding raw operation agree; the source stock cell values and \
+engineering conversions are not assertions about the JK78C image."""
+
+[[link]]
+type = "axis"
+to = "raw_q12_ramp_and_floor_axis/axis"
+slot = "x"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0007fff6"
+note = "The reader loads axis 00016f64 for its explicit 16-point lookup."
+
+[[link]]
+type = "depends"
+to = "raw_q12_ramp_and_floor_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "raw_q12_ramp_and_output_pair_update/fn"
+layouts = ["7mfk", "jk78c"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0008008a"
+note = "This literal-pool load supplies the table operand of the reader lookup."

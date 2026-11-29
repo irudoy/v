@@ -370,7 +370,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "fanatic-snail/fn"
+to = "fuel_composite_accumulator_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

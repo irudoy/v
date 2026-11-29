@@ -1,0 +1,177 @@
+summary = """
+Shared unsigned Q1.15 coefficient at ffff4970 on 7mfk. FUN 000671d8 scales \
+both MAF ADC words and the shifted battery sample. With ffff4252.bit3 clear, \
+FUN 00067188 preserves the inclusive range 0x7900..0x8700 and replaces other \
+values with ROM16[0x92be]=0x8000; bit3 set preserves any coefficient word."""
+note = [
+    """
+At coefficient 0x8000, the scaler is an identity. MAF publisher 0003c408 \
+adds one after scaling only when its original raw word equals 0x03ff; \
+battery publisher 00039a9e has a separate byte-width output contract. The \
+physical meaning and scheduler reachability of ffff4252.bit3, and the \
+lifecycle of non-stock coefficient values, remain unresolved.""",
+]
+level = "code"
+unit = "Q1.15 coefficient"
+
+[[ledger]]
+registry = "vars"
+order = 487
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "battery_voltage_publish/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "maf_bank_diagnostic_word_publisher/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "maf_battery_adc_q15_trim_scaler/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_battery_adc_trim_coefficient_guard/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4970"
+former = ["satisfied-oarfish/ram/7mfk-ffff4970"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000092be"
+value = "0x8000"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006719a"
+value = {named = ["000092be", "00039a9e", "0003c408", "00067188", "000671d8", "ffff4970"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000671bc"
+value = {named = ["000092be", "00039a9e", "0003c408", "00067188", "000671d8", "ffff4970"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000671e0"
+value = {named = ["000092be", "00039a9e", "0003c408", "00067188", "000671d8", "ffff4970"], span = 1}
+key = "reference"
+
+[[link]]
+type = "reader"
+to = "battery_voltage_publish/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "maf_bank_diagnostic_word_publisher/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "maf_battery_adc_q15_trim_scaler/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "maf_battery_adc_trim_coefficient_guard/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "selector"
+to = "shrewd-manul/ram"
+slot = "bit3"
+via = ["maf_battery_adc_trim_coefficient_guard/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bit3 set bypasses both range comparisons and preserves ffff4970, returning \
+the unsigned mode byte. Bit3 clear selects the inclusive-range check: \
+0x7900..0x8700 is preserved with return 0x55; other words reset to \
+ROM16[0x92be]=0x8000 with return 0xaa. The MAF publisher invokes this guard \
+before loading either selected raw sample."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00067190"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_scaling.py"
+key = "test_maf_scaling_guard_and_order_match_stock"
+
+[[link]]
+type = "writer"
+to = "maf_battery_adc_trim_coefficient_guard/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "maf_calibration_coefficient_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "maf_calibration_coefficient_import/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "maf_calibration_sample_accumulator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

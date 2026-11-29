@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dainty-oriole/ram"
+to = "fuel_multiplier_after_inhibit/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -51,7 +51,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dazzling-sawfly/ram"
+to = "injection_opening_addend_and_override/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_pulse_precursor_parity0/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -61,15 +70,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "ltft_b1/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "portable-kingfisher/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "able-cougar/ram"
+to = "injection_base_pulse_parity0/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -122,7 +122,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enlightened-mastodon/ram"
+to = "injection_base_pulse_parity1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -50,24 +50,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "grumpy-barnacle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "invaluable-wasp/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "puzzling-crab/ram"
 type = "reader"
 end = "to"
@@ -78,6 +60,24 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "slim-hornet/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_sensor_pair_first_corrected/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_sensor_pair_second_corrected/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

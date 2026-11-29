@@ -12,14 +12,14 @@ home = "1me3b"
 layouts = ["1me3b", "1ek7a"]
 
 [[step]]
-from = "capable-ape/ram"
+from = "misfire_crank_interval_history/ram"
 to = "misfire_timing_ratio_collector_sh7059/fn"
 effect = "feeds"
 sign = "none"
 specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
 
 [[step]]
-from = "gorgeous-sawfish/ram"
+from = "misfire_interval_attribution_cylinder/ram"
 to = "misfire_timing_ratio_collector_sh7059/fn"
 effect = "feeds"
 sign = "none"
@@ -69,7 +69,7 @@ specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
 
 [[step]]
 from = "misfire_timing_correction_update_sh7059/fn"
-to = "unyielding-stingray/ram"
+to = "misfire_interval_correction_gains_q15/ram"
 effect = "stores"
 sign = "none"
 specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
@@ -89,7 +89,7 @@ sign = "none"
 specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
 
 [[step]]
-from = "unyielding-stingray/ram"
+from = "misfire_interval_correction_gains_q15/ram"
 to = "misfire_interval_refresh_sh7059/fn"
 effect = "feeds"
 sign = "none"
@@ -160,13 +160,13 @@ specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "gorgeous-sawfish/ram"
+to = "misfire_interval_attribution_cylinder/ram"
 effect = "stores"
 sign = "none"
 specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
 
 [[step]]
-from = "gorgeous-sawfish/ram"
+from = "misfire_interval_attribution_cylinder/ram"
 to = "misfire_window_count_producer_sh7059/fn"
 effect = "indexes"
 sign = "none"
@@ -180,20 +180,20 @@ sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "capable-ape/ram"
+to = "misfire_crank_interval_history/ram"
 effect = "stores"
 sign = "none"
 specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
 
 [[step]]
-from = "capable-ape/ram"
+from = "misfire_crank_interval_history/ram"
 to = "rotation_reference_interval_history_update/fn"
 effect = "feeds"
 sign = "none"
 specs = ["defs/analysis/diagnostics/SH7059.misfire.md"]
 
 [[step]]
-from = "capable-ape/ram"
+from = "misfire_crank_interval_history/ram"
 to = "misfire_interval_refresh_sh7059/fn"
 effect = "feeds"
 sign = "none"

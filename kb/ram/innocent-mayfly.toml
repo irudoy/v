@@ -10,7 +10,7 @@ at = "7mfk:0004328c"
 
 [[link]]
 type = "reader"
-to = "evasive-ibis/fn"
+to = "fault_gated_paired_compensation_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

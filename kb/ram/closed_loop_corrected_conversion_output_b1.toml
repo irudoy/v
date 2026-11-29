@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "dandelion-cow/tbl"
+to = "closed_loop_common_conversion_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "esoteric-chachalaca/tbl"
+to = "closed_loop_conversion_addend_surface_lane_0/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -142,7 +142,7 @@ supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "dandelion-cow/tbl"
+to = "closed_loop_common_conversion_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -151,7 +151,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "esoteric-chachalaca/tbl"
+to = "closed_loop_conversion_addend_surface_lane_0/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

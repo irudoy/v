@@ -191,7 +191,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "spirited-lion/fn"
+to = "raw_q12_ramp_and_output_pair_update/fn"
 layouts = ["7mfk", "jk78c"]
 reverse_relies = "structure"
 reverse_supports = "identity"

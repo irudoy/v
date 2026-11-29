@@ -17,7 +17,7 @@ order = 3
 
 [[step]]
 from = "real-sawfish/reg"
-to = "enthusiastic-pillbug/ram"
+to = "maf_adc_sample_b1/ram"
 effect = "receives"
 sign = "positive"
 via = ["on_chip_adc_four_channel_sampler/fn"]
@@ -25,14 +25,14 @@ note = "ffff1d62 = uint16(fffff808) >> 6"
 
 [[step]]
 from = "zircon-stallion/reg"
-to = "hairy-dalmatian/ram"
+to = "maf_adc_sample_b2/ram"
 effect = "receives"
 sign = "positive"
 via = ["on_chip_adc_four_channel_sampler/fn"]
 note = "ffff1d64 = uint16(fffff826) >> 6"
 
 [[step]]
-from = "enthusiastic-pillbug/ram"
+from = "maf_adc_sample_b1/ram"
 to = "maf_b1/ram"
 effect = "scales"
 sign = "positive"
@@ -43,7 +43,7 @@ via = [
 note = "ffff101c = min(65535, floor(uint16(ffff1d62)*uint16(ffff4970)/32768))"
 
 [[step]]
-from = "hairy-dalmatian/ram"
+from = "maf_adc_sample_b2/ram"
 to = "maf_b2/ram"
 effect = "scales"
 sign = "positive"
@@ -55,7 +55,7 @@ note = "ffff101e = min(65535, floor(uint16(ffff1d64)*uint16(ffff4970)/32768))"
 
 [[step]]
 from = "maf_b1/ram"
-to = "ginger-stingray/ram"
+to = "maf_transfer_input_b1/ram"
 effect = "subtracts"
 sign = "positive"
 via = ["maf_bank_input_preprocessor/fn", "unsigned_divide/fn"]
@@ -66,7 +66,7 @@ uint16(uint16(ffff101c)-c)"""
 
 [[step]]
 from = "maf_b2/ram"
-to = "careful-penguin/ram"
+to = "maf_transfer_input_b2/ram"
 effect = "subtracts"
 sign = "positive"
 via = ["maf_bank_input_preprocessor/fn", "unsigned_divide/fn"]
@@ -76,7 +76,7 @@ floor(floor(K*335/65536)/min(65535,prev+80)); ffff1e4a = \
 uint16(uint16(ffff101e)-c)"""
 
 [[step]]
-from = "ginger-stingray/ram"
+from = "maf_transfer_input_b1/ram"
 to = "maf_sensor_transfer_bank_1/tbl"
 effect = "indexes"
 sign = "none"
@@ -88,7 +88,7 @@ via = [
 note = "x = uint16(ffff1e48<<4); to = min(63,x>>8); frac = uint16(x<<8)"
 
 [[step]]
-from = "careful-penguin/ram"
+from = "maf_transfer_input_b2/ram"
 to = "maf_sensor_transfer_bank_2/tbl"
 effect = "indexes"
 sign = "none"
@@ -101,7 +101,7 @@ note = "x = uint16(ffff1e4a<<4); to = min(63,x>>8); frac = uint16(x<<8)"
 
 [[step]]
 from = "maf_sensor_transfer_bank_1/tbl"
-to = "vague-pony/ram"
+to = "maf_transfer_output_b1/ram"
 effect = "looks-up"
 sign = "positive"
 via = [
@@ -114,7 +114,7 @@ note = "ffff1054 = uint16(lookup(0x00014274,uint16(ffff1e48<<4)))"
 
 [[step]]
 from = "maf_sensor_transfer_bank_2/tbl"
-to = "opalescent-pronghorn/ram"
+to = "maf_transfer_output_b2/ram"
 effect = "looks-up"
 sign = "positive"
 via = [
@@ -126,8 +126,8 @@ via = [
 note = "ffff1056 = uint16(lookup(0x000141f4,uint16(ffff1e4a<<4)))"
 
 [[step]]
-from = "vague-pony/ram"
-to = "vegan-polecat/ram"
+from = "maf_transfer_output_b1/ram"
+to = "maf_filtered_b1/ram"
 effect = "filters"
 sign = "positive"
 via = [
@@ -140,8 +140,8 @@ ffff1058 = uint16(ffff1054); prev = uint16(ffff1df0); k = ROM8[0x0000870a]; \
 f = floor((k*ffff1058+(256-k)*prev)/256); ffff1df0 = uint16(f)"""
 
 [[step]]
-from = "opalescent-pronghorn/ram"
-to = "spiked-dalmatian/ram"
+from = "maf_transfer_output_b2/ram"
+to = "maf_filtered_b2/ram"
 effect = "filters"
 sign = "positive"
 via = [
@@ -154,8 +154,8 @@ ffff105a = uint16(ffff1056); prev = uint16(ffff1df2); k = ROM8[0x0000870a]; \
 f = floor((k*ffff105a+(256-k)*prev)/256); ffff1df2 = uint16(f)"""
 
 [[step]]
-from = "vegan-polecat/ram"
-to = "jasper-walrus/ram"
+from = "maf_filtered_b1/ram"
+to = "maf_contribution_b1/ram"
 effect = "converts"
 sign = "positive"
 via = ["maf_bank_contribution_builder/fn"]
@@ -169,8 +169,8 @@ ffff1e1c = d; v = b+floor((ROM8[0x000082b6]*max(0,d)+64*min(0,d))/64); \
 ffff1df8 = clamp(v+e,0,0xffffff)"""
 
 [[step]]
-from = "spiked-dalmatian/ram"
-to = "imposing-auk/ram"
+from = "maf_filtered_b2/ram"
+to = "maf_contribution_b2/ram"
 effect = "converts"
 sign = "positive"
 via = ["maf_bank_contribution_builder/fn"]
@@ -184,8 +184,8 @@ ffff1e1e = d; v = b+floor((ROM8[0x000082b6]*max(0,d)+64*min(0,d))/64); \
 ffff1dfc = clamp(v+e,0,0xffffff)"""
 
 [[step]]
-from = "jasper-walrus/ram"
-to = "polar-viper/ram"
+from = "maf_contribution_b1/ram"
+to = "maf_bfs_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["combined_maf_aggregate/fn"]
@@ -194,8 +194,8 @@ s = int32(uint32(ffff1df8+ffff1dfc+int16(ffff1e2a)+uint16(ffff2368))); \
 ffff1e38 = max(0,s)"""
 
 [[step]]
-from = "imposing-auk/ram"
-to = "polar-viper/ram"
+from = "maf_contribution_b2/ram"
+to = "maf_bfs_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["combined_maf_aggregate/fn"]
@@ -204,8 +204,8 @@ s = int32(uint32(ffff1df8+ffff1dfc+int16(ffff1e2a)+uint16(ffff2368))); \
 ffff1e38 = max(0,s)"""
 
 [[step]]
-from = "polar-viper/ram"
-to = "voracious-oarfish/ram"
+from = "maf_bfs_aggregate/ram"
+to = "bfs_quarter_before_compensation/ram"
 effect = "scales"
 sign = "positive"
 via = ["base_fuel_schedule_producer/fn"]
@@ -218,7 +218,7 @@ floor(fixed*9163/65536)"""
 
 [[step]]
 from = "maf_fuel_k_value/tbl"
-to = "voracious-oarfish/ram"
+to = "bfs_quarter_before_compensation/ram"
 effect = "scales"
 sign = "positive"
 via = ["base_fuel_schedule_producer/fn"]
@@ -231,7 +231,7 @@ floor(fixed*9163/65536)"""
 
 [[step]]
 from = "maf_scaling_factor/tbl"
-to = "voracious-oarfish/ram"
+to = "bfs_quarter_before_compensation/ram"
 effect = "scales"
 sign = "positive"
 via = ["base_fuel_schedule_producer/fn"]
@@ -244,7 +244,7 @@ floor(fixed*9163/65536)"""
 
 [[step]]
 from = "rpm_div_1p5625_word/ram"
-to = "voracious-oarfish/ram"
+to = "bfs_quarter_before_compensation/ram"
 effect = "scales"
 sign = "negative"
 via = ["base_fuel_schedule_producer/fn"]
@@ -256,8 +256,8 @@ min(0x726f9,floor(t/(ROM8[0x000088fb]*N))); ffff1e40 = \
 floor(fixed*9163/65536)"""
 
 [[step]]
-from = "voracious-oarfish/ram"
-to = "tall-quoll/ram"
+from = "bfs_quarter_before_compensation/ram"
+to = "bfs_quarter_compensated/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["base_fuel_schedule_producer/fn"]
@@ -265,7 +265,7 @@ note = "ffff1062 = min(65535,floor(uint32(ffff1e40*uint8(ffff1160))/128))"
 
 [[step]]
 from = "fuel_compensation_main/tbl"
-to = "majestic-jackrabbit/ram"
+to = "fuel_compensation_main_live_q7/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["fuel_compensation_coordinator/fn"]
@@ -274,15 +274,15 @@ ffff1160 = \
 uint8(interpolate(ROM8[0x0000a29a],uint16(ffff11f4),uint8(ffff1170)))"""
 
 [[step]]
-from = "majestic-jackrabbit/ram"
-to = "tall-quoll/ram"
+from = "fuel_compensation_main_live_q7/ram"
+to = "bfs_quarter_compensated/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["base_fuel_schedule_producer/fn"]
 note = "ffff1062 = min(65535,floor(uint32(ffff1e40*uint8(ffff1160))/128))"
 
 [[step]]
-from = "tall-quoll/ram"
+from = "bfs_quarter_compensated/ram"
 to = "bfs/ram"
 effect = "filters"
 sign = "none"
@@ -309,7 +309,7 @@ max(0,uint16(ffff1dec)+int16(ffff1060)); ffff1026 = min(candidate,c*256)"""
 
 [[step]]
 from = "bfs/ram"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 effect = "scales"
 sign = "positive"
 via = ["base_fuel_schedule_producer/fn"]
@@ -317,14 +317,14 @@ note = "ffff1048 = min(255,floor(uint16(ffff1026)*128/ROM16[0x00009534]))"
 
 [[step]]
 from = "base_fuel_schedule_reference/tbl"
-to = "benign-cassowary/ram"
+to = "normalized_bfs_live/ram"
 effect = "scales"
 sign = "negative"
 via = ["base_fuel_schedule_producer/fn"]
 note = "ffff1048 = min(255,floor(uint16(ffff1026)*128/ROM16[0x00009534]))"
 
 [[step]]
-from = "benign-cassowary/ram"
+from = "normalized_bfs_live/ram"
 to = "normalized_load/ram"
 effect = "copies"
 sign = "positive"

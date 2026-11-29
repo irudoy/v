@@ -1,0 +1,143 @@
+summary = """
+Source byte of work-support timing adjustment ffff564c. FUN 0004aad0 is its \
+sole direct writer: zero with ffff41b9.bit0 set, the clamped LID-1 slot \
+ffff99dc with ffff424c.bit4 set, the clamped automatic step of ffff10da with \
+ffff424c.bit5 set, and otherwise stored adjustment ffff29c6 when it lies \
+within -5..0."""
+note = [
+    """
+Bounded to ROM8[0x821d]=-5..ROM8[0x821c]=0 crank degrees; the snapshot \
+ffff564c enters the final coordinate ffff11d4 with coefficient 1 inside the \
+ffff5b31 window. The timing latch of 00068040 copies it to ffff29c6 and into \
+the high byte of record 0x74.""",
+]
+level = "code"
+unit = "deg"
+
+[[ledger]]
+registry = "vars"
+order = 609
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "coherent_snapshot/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "eeprom_stored_record_write_request_coordinator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bounded_mode_state_source/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff56b2"
+former = ["papaya-adder/ram/7mfk-ffff56b2"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00021332"
+value = {named = ["00020dfe", "0004aad0", "00068040", "ffff56b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004ab6e"
+value = {named = ["00020dfe", "0004aad0", "00068040", "ffff56b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000680a2"
+value = {named = ["00020dfe", "0004aad0", "00068040", "ffff56b2"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff5820"
+level = "code"
+former = ["passionate-ocelot/ram/jk00c-ffff5820"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000213aa"
+value = "d125e057d225490b4008"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00021440"
+value = "ffff56c4ffff5820"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000220c4"
+value = "2f36e34033028b4bd301033e432b0009"
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff5834"
+level = "code"
+former = ["origami-boar/ram/jk00d-ffff5834"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000213aa"
+value = "d125e057d225490b4008"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00021440"
+value = "ffff56d8ffff5834"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000220c4"
+value = "2f36e34033028b4bd301033e432b0009"
+
+[[link]]
+type = "reader"
+to = "coherent_snapshot/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "eeprom_stored_record_write_request_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "bounded_mode_state_source/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

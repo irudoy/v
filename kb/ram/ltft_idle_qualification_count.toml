@@ -30,7 +30,7 @@ at = "7mfk:00059098"
 
 [[link]]
 type = "selector"
-to = "furry-jacamar/ram"
+to = "ltft_idle_qualification_input_word/ram"
 note = "The count advances while ffff3140 / 40 <= ROM8[00008705]."
 
 [[link.evidence]]

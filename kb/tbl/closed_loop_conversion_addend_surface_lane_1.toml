@@ -1,0 +1,228 @@
+summary = "AFR Correction Map (Bank 2), candidate"
+note = [
+    """
+The candidate for a second-bank AFR correction map is based on the second of \
+two adjacent 8x8 uint16 maps with shared axes, values near offset neutral \
+0x8000, and shared use of a 1D map compatible with the cataloged AFR \
+Conversion Table. Catalog and structure do not prove Bank 2, and the code \
+trace does not reach a physically named consumer. Blocking condition: At \
+0003edfe, the result of call 0003edf8 is written through GBR+0x0c; the \
+listing shows ffff8550, but the binding section does not associate this sink \
+with an output Reg claim, and no traced consumer exists. The code trace to \
+physical consumption and bank semantics stops at this instruction. Result \
+disposition: unresolved.""",
+    """
+The complete bounded conversion executes both channels with exact bytes and \
+real helpers; both signed16 clamps, admission/bypass, integer lookup \
+rounding and final output saturation are independently checked. The \
+independent software domain and reader interpretation do not establish \
+source producers, physical units, engine reachability, permission or \
+cadence.""",
+]
+level = "candidate"
+role = "table"
+block = "fuel_closed_loop/block"
+access = "explicit"
+unit = "AFR Adjustment"
+scale = "x*0.002"
+to_raw = "x/0.002"
+scale_level = "candidate"
+
+[[ledger]]
+registry = "findings"
+order = 81
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5]
+scale = [6]
+
+[[ledger.dependency]]
+role = "from_map"
+to = "closed_loop_common_conversion_curve/tbl"
+type = "depends"
+end = "owner"
+link_role = "from_map"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "closed_loop_conversion_addend_surface_lane_0/tbl"
+type = "depends"
+end = "owner"
+link_role = "from_map"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "0000c9fc"
+former = ["radiant-cassowary/tbl/1me3b-0000c9fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0004cbc6"
+to = "jk78c:0000c64e"
+note = """
+Target function 0004cb40 corresponds to JK78C 000440e4 \
+(enlightened-orangutan): the same sequence of calibration loads and lookup \
+calls, with this table in the same call and argument register. MOV.L \
+0004cbc6 loads this table for the call at 0004cbce (glorious-elk), as MOV.L \
+jk78c:0004411e loads 0000c64e for the call at jk78c:00044128 \
+(nondescript-seagull). The two helpers carry separate meanings and pair by \
+call position. Its 128 stock bytes differ from JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "0000cb48"
+former = ["tricky-parakeet/tbl/1nd-0000cb48"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0004917c"
+to = "jk78c:0000c64e"
+note = """
+Target function 00049138 corresponds to JK78C 000440e4 \
+(enlightened-orangutan): the same sequence of calibration loads and lookup \
+calls, with this table in the same call and argument register. MOV.L \
+0004917c loads this table for the call at 00049184 (nondescript-seagull), as \
+MOV.L jk78c:0004411e loads 0000c64e for the call at jk78c:00044128 \
+(nondescript-seagull). Its 128 stock bytes differ from JK78C on 1ND0A and \
+1ND3B, and the two images agree."""
+
+[[symbol]]
+layout = "7mfk"
+address = "0000c18e"
+former = ["optimal-wolf/tbl/7mfk-0000c18e"]
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "identity"
+value = "AFR Correction Map (Bank 2)"
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "32752..32787"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003edf0"
+value = {named = ["0000c10e", "0000c18e", "000148fa", "00026270", "00026848"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003edf8"
+value = {named = ["0000c10e", "0000c18e", "000148fa", "00026270", "00026848"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_2d_8x8_explicit_word_axes/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_bilinear_u16_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "scale"
+value = "AFR Correction Map (Bank 2), AFR Adjustment, x*0.002"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0003edf0"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_conversion_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_registered_conversion_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Coordinate conditioning"
+
+[[symbol]]
+layout = "jk78c"
+address = "0000c64e"
+former = ["dancing-panther/tbl/jk78c-0000c64e"]
+note = """
+Second 8x8 word channel table of FUN_000440E4, loaded at 0x4411E and read \
+through 00028058 over the same axes, as JK08A FUN_0003EDB4 reads 0xC18E. \
+Stock values differ from JK08A 0xC18E."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004411e"
+
+[[link]]
+type = "depends"
+to = "closed_loop_common_conversion_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "from_map"
+
+[[link]]
+type = "depends"
+to = "closed_loop_conversion_addend_surface_lane_0/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "from_map"
+
+[[link]]
+type = "reader"
+to = "closed_loop_paired_input_conversion/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003edf0"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_conversion_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_registered_conversion_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Coordinate conditioning"

@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "esoteric-chachalaca/tbl"
+to = "closed_loop_common_conversion_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "optimal-wolf/tbl"
+to = "closed_loop_conversion_addend_surface_lane_1/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -130,14 +130,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "optimal-wolf/tbl"
+to = "closed_loop_conversion_addend_surface_lane_1/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "esoteric-chachalaca/tbl"
+to = "closed_loop_common_conversion_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

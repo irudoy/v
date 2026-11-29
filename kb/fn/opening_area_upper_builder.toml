@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "maroon-aardwolf/ram"
+to = "idle_opening_area_upper_bound_input/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "attractive-sambar/ram"
+to = "idle_opening_area_upper_bound/ram"
 type = "writer"
 end = "to"
 relies = "structure"

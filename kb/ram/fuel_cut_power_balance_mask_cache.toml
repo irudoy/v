@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "precious-ostrich/ram"
+to = "power_balance_requested_channel_mask/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -58,7 +58,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "precious-ostrich/ram"
+to = "power_balance_requested_channel_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

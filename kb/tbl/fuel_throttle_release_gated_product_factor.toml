@@ -59,7 +59,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -336,7 +336,7 @@ retain their existing qualification."""
 
 [[link]]
 type = "index"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

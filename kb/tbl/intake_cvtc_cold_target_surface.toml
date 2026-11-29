@@ -123,7 +123,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flawless-raccoon/ram"
+to = "intake_cvtc_cold_target/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -194,13 +194,13 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "private-aardwolf/fn/7mfk"
+to = "interp_2d_8x8_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -339,7 +339,7 @@ value = "(208-128)*0.5=40"
 [[symbol.evidence]]
 kind = "trace"
 supports = "scale"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

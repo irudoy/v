@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "voracious-oarfish/ram"
+to = "bfs_quarter_before_compensation/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

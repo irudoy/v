@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-quetzal/axis"
+to = "throttle_area_to_angle_validation_search_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -236,19 +236,19 @@ FUN_00093044 uses the same pair at 0009305C, preserving JK08A 190D0/18766."""
 
 [[link]]
 type = "depends"
-to = "evasive-quetzal/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "throttle_angle_to_area_validation/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]
 role = "from_map"
+
+[[link]]
+type = "depends"
+to = "throttle_area_to_angle_validation_search_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "reader"

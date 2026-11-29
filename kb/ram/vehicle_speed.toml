@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hulking-caribou/ram"
+to = "vehicle_speed_current_coarse_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -266,7 +266,7 @@ Homologous DFCO consumers compare this byte against the same raw threshold"""
 
 [[link]]
 type = "copy"
-to = "hulking-caribou/ram"
+to = "vehicle_speed_current_coarse_byte/ram"
 via = ["canram_enable_commit/fn", "sh7059_periodic_snapshot_1ek7a/fn"]
 layouts = ["1me3b", "1ek7a"]
 note = """
@@ -283,7 +283,7 @@ at = "1ek7a:00021386"
 
 [[link]]
 type = "input"
-to = "hulking-caribou/ram"
+to = "vehicle_speed_current_coarse_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -308,6 +308,14 @@ at = "1nd:000cb9a0"
 [[link]]
 type = "reader"
 to = "commanded_mixture_ramp_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "conditional_blend_factor_publisher/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
@@ -487,14 +495,6 @@ key = "Vehicle-speed fuel-cut state"
 [[link]]
 type = "reader"
 to = "vtc_output_control_active_test/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "xanthic-wolf/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

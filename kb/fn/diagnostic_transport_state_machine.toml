@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "abiding-malkoha/ram"
+to = "diagnostic_response_transport_state/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "refreshing-grouse/ram"
+to = "diagnostic_response_tx_mode/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -235,14 +235,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "abiding-malkoha/ram"
+to = "diagnostic_response_transport_state/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "refreshing-grouse/ram"
+to = "diagnostic_response_tx_mode/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

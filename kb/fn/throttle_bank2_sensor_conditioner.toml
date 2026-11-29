@@ -68,22 +68,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grumpy-barnacle/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "invaluable-wasp/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "secondary_tps_b2/ram"
 type = "writer"
 end = "to"
@@ -93,6 +77,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "super-bloodhound/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "throttle_sensor_pair_first_corrected/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "throttle_sensor_pair_second_corrected/ram"
 type = "writer"
 end = "to"
 relies = "structure"

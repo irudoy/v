@@ -292,14 +292,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "adorable-shrew/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "amber-urchin/ram"
 type = "lookup"
 end = "to"
@@ -317,14 +309,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "cherry-chupacabra/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "elegant-marmoset/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -381,14 +365,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "rpm_request_limiter_recovery_limit/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shapeless-cricket/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -464,6 +440,30 @@ to = "thundering-elk/reg"
 type = "lookup"
 end = "to"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_request_controller_selected/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_request_controller_selected_copy/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_request_minimum_limit/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]

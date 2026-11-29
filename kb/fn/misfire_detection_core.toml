@@ -92,7 +92,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "clay-lizard/ram/7mfk"
+to = "misfire_total_and_cylinder_event_counts/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -154,7 +154,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "clay-lizard/ram/7mfk"
+to = "misfire_total_and_cylinder_event_counts/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -216,7 +216,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "clay-lizard/ram/7mfk"
+to = "misfire_total_and_cylinder_event_counts/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -278,7 +278,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "clay-lizard/ram/7mfk"
+to = "misfire_total_and_cylinder_event_counts/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -340,7 +340,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "clay-lizard/ram/7mfk"
+to = "misfire_total_and_cylinder_event_counts/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -402,7 +402,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "clay-lizard/ram/7mfk"
+to = "misfire_total_and_cylinder_event_counts/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -464,7 +464,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "clay-lizard/ram/7mfk"
+to = "misfire_total_and_cylinder_event_counts/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -540,15 +540,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-ape/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "cryptic-kudu/ram"
 type = "reader"
 end = "to"
@@ -558,7 +549,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "gorgeous-sawfish/ram"
+to = "heavenly-shrew/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_crank_interval_history/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -567,11 +567,11 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "heavenly-shrew/ram"
+to = "misfire_interval_attribution_cylinder/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -625,14 +625,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "clay-lizard/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "evasive-manatee/ram"
 type = "writer"
 end = "to"
@@ -642,6 +634,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "gray-goat/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_total_and_cylinder_event_counts/ram"
 type = "writer"
 end = "to"
 relies = "level"

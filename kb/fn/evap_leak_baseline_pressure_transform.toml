@@ -50,7 +50,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ancient-terrier/tbl"
+to = "evap_negative_pressure_leak_transfer/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elegant-woodlouse/ram"
+to = "evap_leak_baseline_lookup_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enchanted-ocelot/ram"
+to = "evap_leak_final_result_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "solid-jackdaw/ram"
+to = "evap_leak_normalized_base_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "daffodil-gibbon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

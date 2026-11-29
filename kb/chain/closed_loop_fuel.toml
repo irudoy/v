@@ -8,13 +8,13 @@ ffff29e4, ffff40ae, ffff22de, ffff4b10, ffff2304, and ffff191e."""
 quantity = """
 Bank-1 trimmed pulse base, 10 us counts: precursor ffff18c0 times the STFT, \
 LTFT, and third-trim sum plus opening time"""
-output = "enlightened-mastodon/ram"
+output = "injection_base_pulse_parity0/ram"
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 home = "7mfk"
 order = 5
 
 [[step]]
-from = "elite-turaco/tbl"
+from = "closed_loop_deviation_divisor_curve/tbl"
 to = "closed_loop_conditioned_coordinate_b1/ram"
 effect = "scales"
 sign = "none"
@@ -34,7 +34,7 @@ specs = ["defs/analysis/fuel/JK08A.closed-loop-conversion.md"]
 
 [[step]]
 from = "closed_loop_conditioned_coordinate_b1/ram"
-to = "esoteric-chachalaca/tbl"
+to = "closed_loop_common_conversion_curve/tbl"
 effect = "indexes"
 sign = "none"
 via = ["closed_loop_paired_input_conversion/fn"]
@@ -60,7 +60,7 @@ to = I"""
 specs = ["defs/analysis/fuel/JK08A.closed-loop-conversion.md"]
 
 [[step]]
-from = "esoteric-chachalaca/tbl"
+from = "closed_loop_common_conversion_curve/tbl"
 to = "closed_loop_corrected_conversion_output_b1/ram"
 effect = "looks-up"
 sign = "positive"
@@ -72,7 +72,7 @@ int16(RAM16[0xffff2b54+2*B]); to = min(65535,max(0,Y+A+O+P-32768))"""
 specs = ["defs/analysis/fuel/JK08A.closed-loop-conversion.md"]
 
 [[step]]
-from = "dandelion-cow/tbl"
+from = "closed_loop_conversion_addend_surface_lane_0/tbl"
 to = "closed_loop_corrected_conversion_output_b1/ram"
 effect = "adds"
 sign = "positive"
@@ -184,7 +184,7 @@ Q+E*(2*min(1,max(0,(W)-(25600)+1))-1); G = \
 specs = ["defs/analysis/fuel/JK08A.closed-loop-publication.md"]
 
 [[step]]
-from = "kickass-mole/ram"
+from = "bfs_scheduler_snapshot_word/ram"
 to = "ltft_learned_b1/ram"
 effect = "indexes"
 sign = "none"
@@ -316,7 +316,7 @@ to = Z*25600+(1-Z)*uint16(W)"""
 
 [[step]]
 from = "stft_b1/ram"
-to = "enlightened-mastodon/ram"
+to = "injection_base_pulse_parity0/ram"
 effect = "multiplies"
 sign = "none"
 via = ["bank_base_pulse_builder/fn"]
@@ -331,7 +331,7 @@ uint32(I*T); V = A+floor(P/65536); Z = min(1,I); R = \
 
 [[step]]
 from = "ltft_b1/ram"
-to = "enlightened-mastodon/ram"
+to = "injection_base_pulse_parity0/ram"
 effect = "multiplies"
 sign = "none"
 via = ["bank_base_pulse_builder/fn"]
@@ -346,7 +346,7 @@ uint32(I*T); V = A+floor(P/65536); Z = min(1,I); R = \
 
 [[step]]
 from = "third_fuel_trim_b1/ram"
-to = "enlightened-mastodon/ram"
+to = "injection_base_pulse_parity0/ram"
 effect = "multiplies"
 sign = "none"
 via = ["bank_base_pulse_builder/fn"]
@@ -360,8 +360,8 @@ uint32(I*T); V = A+floor(P/65536); Z = min(1,I); R = \
 (1-Z)*V+Z*floor(uint32(256*V+O-32768)/256); to = min(65535,R)"""
 
 [[step]]
-from = "dainty-oriole/ram"
-to = "enlightened-mastodon/ram"
+from = "injection_pulse_precursor_parity0/ram"
+to = "injection_base_pulse_parity0/ram"
 effect = "multiplies"
 sign = "none"
 via = ["bank_base_pulse_builder/fn"]

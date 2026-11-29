@@ -10,7 +10,7 @@ at = "7mfk:0002c63c"
 
 [[link]]
 type = "lookup"
-to = "kind-mouse/tbl"
+to = "idle_coolant_addend_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
@@ -33,7 +33,7 @@ role = "indexed_by"
 
 [[link]]
 type = "writer"
-to = "able-crow/fn"
+to = "idle_coolant_addend_lookup/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -56,15 +56,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "shapeless-cricket/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "signed_request_boundary/fn"
 type = "depends"
 end = "owner"
@@ -73,8 +64,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "consumer"
+to = "torque_request_minimum_limit/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "adorable-shrew/ram"
+to = "torque_request_controller_selected/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elegant-marmoset/ram"
+to = "torque_request_controller_selected_copy/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -205,7 +205,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "shapeless-cricket/ram"
+to = "signed_request_boundary/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -213,7 +213,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "signed_request_boundary/fn"
+to = "torque_request_minimum_limit/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

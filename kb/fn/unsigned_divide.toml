@@ -34,6 +34,15 @@ supports = "contract"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "raw_q12_ramp_and_output_pair_update/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "signed_timing_state_accumulator/fn"
 type = "depends"
 end = "owner"
@@ -42,17 +51,8 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "consumer"
-to = "spirited-lion/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "from_map"
-to = "placid-mastiff/tbl"
+to = "raw_q12_output_floor_default_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "tested-dragon/tbl"
+to = "raw_q12_output_floor_normalization_gain/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -238,16 +238,16 @@ role = "homolog"
 
 [[link]]
 type = "depends"
-to = "signed_timing_state_accumulator/fn"
+to = "raw_q12_ramp_and_output_pair_update/fn"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 role = "consumer"
 
 [[link]]
 type = "depends"
-to = "spirited-lion/fn"
+to = "signed_timing_state_accumulator/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 role = "consumer"

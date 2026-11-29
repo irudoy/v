@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cornflower-moth/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "cornflower-moth/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -3,7 +3,7 @@ summary = """
 Traces the bank 2 converter sample through fixed-point electrical scaling, \
 preparation, interpolation and output filtering."""
 quantity = "Filtered unsigned airflow transfer word"
-output = "spiked-dalmatian/ram"
+output = "maf_filtered_b2/ram"
 specs = ["defs/analysis/airflow/stock-maf-measurement.md"]
 home = "jk78c"
 layouts = ["jk78c"]
@@ -46,12 +46,12 @@ sign = "none"
 
 [[step]]
 from = "maf_bank_input_preprocessor/fn"
-to = "careful-penguin/ram"
+to = "maf_transfer_input_b2/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "careful-penguin/ram"
+from = "maf_transfer_input_b2/ram"
 to = "dual_bank_maf_coordinator/fn"
 effect = "indexes"
 sign = "none"
@@ -64,30 +64,30 @@ sign = "none"
 
 [[step]]
 from = "dual_bank_maf_coordinator/fn"
-to = "opalescent-pronghorn/ram"
+to = "maf_transfer_output_b2/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "opalescent-pronghorn/ram"
+from = "maf_transfer_output_b2/ram"
 to = "maf_bank_working_word_copy/fn"
 effect = "copies"
 sign = "none"
 
 [[step]]
 from = "maf_bank_working_word_copy/fn"
-to = "dancing-hippo/ram"
+to = "maf_filter_input_b2/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "dancing-hippo/ram"
+from = "maf_filter_input_b2/ram"
 to = "maf_bank_first_order_filter/fn"
 effect = "feeds"
 sign = "none"
 
 [[step]]
 from = "maf_bank_first_order_filter/fn"
-to = "spiked-dalmatian/ram"
+to = "maf_filtered_b2/ram"
 effect = "stores"
 sign = "none"

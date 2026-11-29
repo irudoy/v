@@ -1592,7 +1592,6 @@ class MoveMeaningTest(unittest.TestCase):
     WRONG = f"{INHIBIT}/jk78c-{THROTTLE_JK78C:08x}"
     INHIBIT_FILE = store.path_of("ram", "fuel_inhibit")
     THROTTLE_FILE = store.path_of("ram", "throttle_runtime")
-    WRAPPER, WRAPPER_JK00C = "amusing-ara/fn", 0x26C84
 
     @classmethod
     def setUpClass(cls):
@@ -1606,6 +1605,17 @@ class MoveMeaningTest(unittest.TestCase):
             if meaning is not None and meaning.kind == "fn" and not meaning.semantic
             and not meaning.props and not meaning.tables
             and set(meaning.symbols) == {"jk78c"})
+        wrapper = min(
+            (meaning for meaning, _ in cls.base.files.values()
+             if meaning is not None and meaning.kind == "fn" and not meaning.semantic
+             and "jk00c" in meaning.symbols and len(meaning.symbols) > 1
+             and meaning.home != "jk00c"
+             and (repo.ROOT / store.path_of("fn", meaning.name)).is_file()),
+            key=lambda meaning: meaning.key)
+        cls.WRAPPER = wrapper.key
+        cls.WRAPPER_NAME = wrapper.name
+        cls.WRAPPER_HOME = wrapper.symbols[wrapper.home].key
+        cls.WRAPPER_JK00C = wrapper.symbols["jk00c"].address
 
     def plan(self, *ops):
         return write.plan(list(ops), self.base, write.model_resolver(self.base))
@@ -1645,7 +1655,7 @@ class MoveMeaningTest(unittest.TestCase):
         self.assertEqual(target["home"], "jk78c")
         self.assertIn({"layout": "jk00c", "address": f"{self.WRAPPER_JK00C:08x}", "name": name,
                        "evidence": [SPEC]}, target["symbol"])
-        wrapper = tomllib.loads(texts[store.path_of("fn", "amusing-ara")])
+        wrapper = tomllib.loads(texts[store.path_of("fn", self.WRAPPER_NAME)])
         self.assertNotIn("jk00c", [entry["layout"] for entry in wrapper["symbol"]])
         self.assertEqual((result.meaning_of(key).key, result.symbols[key].generated),
                          (self.ACCESSOR, name))
@@ -1687,9 +1697,10 @@ class MoveMeaningTest(unittest.TestCase):
              f"{self.WRONG} is a ram symbol and {SELECTOR} a fn meaning"),
             (move("jk78c:ffff1084", THROTTLE), 3, "cocky-quetzal/ram/jk78c-ffff1084 is the only "
              "symbol of cocky-quetzal/ram; `kb merge` joins the two meanings"),
-            (move("7mfk:00026100", "fuel_cut_coordinator/fn"), 3,
-             f"{self.WRAPPER}/7mfk-00026100 is the home symbol of {self.WRAPPER} and gives its "
-             f"name; `kb rename {self.WRAPPER} <semantic-name>` names the meaning first"),
+            (move(self.WRAPPER_HOME.location, "fuel_cut_coordinator/fn"), 3,
+             f"{self.WRAPPER}/{self.WRAPPER_HOME.layout}-{self.WRAPPER_HOME.address:08x} is the "
+             f"home symbol of {self.WRAPPER} and gives its name; "
+             f"`kb rename {self.WRAPPER} <semantic-name>` names the meaning first"),
             # The remaining relocated symbols require a stated home.
             (move(alternate.symbols["jk78c"].key.location, inverse.key), 3,
              f"the home of {alternate.key} is jk78c; `kb set {alternate.key} home=<layout>` "

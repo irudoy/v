@@ -328,7 +328,7 @@ relies = "contract"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "rousing-kingfisher/fn/7mfk"
+to = "interp_2d_8x8_byte_axes_row_x4/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

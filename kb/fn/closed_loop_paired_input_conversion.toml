@@ -56,7 +56,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
-to = "dandelion-cow/tbl"
+to = "closed_loop_common_conversion_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "elite-turaco/tbl"
+to = "closed_loop_conversion_addend_surface_lane_0/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "esoteric-chachalaca/tbl"
+to = "closed_loop_conversion_addend_surface_lane_1/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "optimal-wolf/tbl"
+to = "closed_loop_deviation_divisor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "brainy-rat/tbl"
+to = "closed_loop_conversion_coordinate_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "discreet-whale/axis"
+to = "closed_loop_conversion_surface_bfs_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -106,7 +106,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-caracara/axis"
+to = "closed_loop_conversion_surface_rpm_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -115,7 +115,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "truthful-chupacabra/tbl"
+to = "closed_loop_deviation_divisor_input_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -416,7 +416,31 @@ at = "jk78c:000440e4"
 
 [[link]]
 type = "depends"
-to = "brainy-rat/tbl"
+to = "closed_loop_conversion_coordinate_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "closed_loop_conversion_surface_bfs_breakpoints/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "closed_loop_conversion_surface_rpm_breakpoints/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "closed_loop_deviation_divisor_input_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -453,22 +477,6 @@ key = "test_registered_conversion_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
 key = "Coordinate conditioning"
-
-[[link]]
-type = "depends"
-to = "discreet-whale/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
-to = "evasive-caracara/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "depends"
@@ -533,11 +541,3 @@ key = "test_registered_conversion_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
 key = "Coordinate conditioning"
-
-[[link]]
-type = "depends"
-to = "truthful-chupacabra/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"

@@ -412,37 +412,7 @@ Canonical physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "nano-squirrel/axis"
-slot = "y"
-layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "7mfk:0007a86e"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:0009a59a"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:000b112c"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1me3b:000b8a48"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link]]
-type = "axis"
-to = "nondescript-goose/axis"
+to = "request_channel_1_crossfade_weight_x_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 
@@ -469,6 +439,36 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:000b8a4c"
 note = "The census interpolation call passes this axis in the x slot."
+
+[[link]]
+type = "axis"
+to = "request_channel_1_crossfade_weight_y_axis/axis"
+slot = "y"
+layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a86e"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0009a59a"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b112c"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b8a48"
+note = "The census interpolation call passes this axis in the y slot."
 
 [[link]]
 type = "reader"

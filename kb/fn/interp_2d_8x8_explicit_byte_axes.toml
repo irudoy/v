@@ -1,0 +1,133 @@
+summary = """
+Explicit-axis 8x8 wrapper over the byte core; geometry is in the entry \
+registry."""
+level = "code"
+role = "wrapper"
+block = "library/block"
+
+[interp]
+access = "explicit"
+kernel = "explicit_byte_axis_interp_search_core/fn"
+cols = 8
+rows = 8
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[ledger]]
+registry = "funcs"
+order = 65
+fields = ["role", "semantics", "confidence"]
+identity = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "flow_rate_transient_fuel_correction/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "interp_2d_u8/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "1nd"
+address = "000284fc"
+former = ["fierce-gharial/fn/1nd-000284fc"]
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026140"
+value = "exact-wrapper-bytes-and-reviewed-core-finisher-topology"
+key = "00026140"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00028506"
+
+[[symbol]]
+layout = "7mfk"
+address = "00026140"
+former = ["private-aardwolf/fn/7mfk-00026140"]
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "identity"
+path = "defs/registries/JK08A.interp.csv"
+
+[[symbol]]
+layout = "jk00c"
+address = "00026cc4"
+former = ["ancient-barracuda/fn/jk00c-00026cc4"]
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk00c:00026cc4"
+to = "jk00d:00026cc4"
+sha256 = "bc4c2a049efb136e85aa6db973ce4de0670438c6f9599c427616d6e54aed7751"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00026cce"
+
+[[symbol]]
+layout = "jk00d"
+address = "00026cc4"
+former = ["fat-elephant/fn/jk00d-00026cc4"]
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026140"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026140"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00026cce"
+
+[[symbol]]
+layout = "jk78c"
+address = "00027ee0"
+former = ["inquisitive-wallaby/fn/jk78c-00027ee0"]
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026140"
+value = "exact-wrapper-bytes-and-reviewed-library-order"
+key = "00026140"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00027eea"
+
+[[link]]
+type = "depends"
+to = "flow_rate_transient_fuel_correction/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "interp_2d_u8/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+role = "consumer"

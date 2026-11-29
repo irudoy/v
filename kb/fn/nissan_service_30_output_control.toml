@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "precious-ostrich/ram"
+to = "power_balance_requested_channel_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"

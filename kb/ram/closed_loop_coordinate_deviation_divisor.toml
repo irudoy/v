@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "elite-turaco/tbl"
+to = "closed_loop_deviation_divisor_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -125,7 +125,7 @@ key = "Coordinate conditioning"
 
 [[link]]
 type = "lookup"
-to = "elite-turaco/tbl"
+to = "closed_loop_deviation_divisor_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "tall-quoll/ram"
+to = "bfs_quarter_compensated/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -158,7 +158,7 @@ at = "jk78c:0003c944"
 
 [[link]]
 type = "depends"
-to = "tall-quoll/ram"
+to = "bfs_quarter_compensated/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

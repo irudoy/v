@@ -15,7 +15,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "analytic-mole/ram"
+to = "idle_opening_area_base/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -43,7 +43,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "analytic-mole/ram"
+to = "idle_opening_area_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

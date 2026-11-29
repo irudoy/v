@@ -29,7 +29,7 @@ note = "The exact stock word holds the displaced target."
 
 [[link]]
 type = "target"
-to = "determined-gaur/fn"
+to = "interp_8x8_u8_x4_first_axis_mask7f_sh7059/fn"
 layouts = ["1ek7a"]
 
 [[link.evidence]]

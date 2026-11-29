@@ -10,7 +10,7 @@ at = "7mfk:000b6d2e"
 
 [[link]]
 type = "lookup"
-to = "origami-hare/tbl"
+to = "p0128_balance_minuend_surface/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

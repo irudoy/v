@@ -97,6 +97,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "primary_torque_request_flow_column_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "primary_torque_request_rpm_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "primary_torque_request_rpm_row/ram"
 type = "reader"
 end = "to"
@@ -106,27 +124,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rampant-poodle/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raspberry-dragon/ram"
 type = "reader"
 end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "slim-gharial/axis"
-type = "depends"
-end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -423,7 +423,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -487,7 +487,15 @@ to = "7mfk:00075c48"
 
 [[link]]
 type = "depends"
-to = "rampant-poodle/axis"
+to = "primary_torque_request_flow_column_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "primary_torque_request_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -500,14 +508,6 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "slim-gharial/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "selector"

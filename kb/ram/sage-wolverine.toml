@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "daffodil-gibbon/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -105,14 +105,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "daffodil-gibbon/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "kickass-mole/ram"
+to = "daffodil-gibbon/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

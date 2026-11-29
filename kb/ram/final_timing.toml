@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cryptic-honeybee/ram"
+to = "ignition_pre_slew_clamped_sum/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ignition_pre_slew_clamped_sum/ram"
+to = "work_support_timing_adjustment_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -335,14 +335,14 @@ role = "consumer"
 
 [[link]]
 type = "input"
-to = "cryptic-honeybee/ram"
+to = "ignition_pre_slew_clamped_sum/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "ignition_pre_slew_clamped_sum/ram"
+to = "work_support_timing_adjustment_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

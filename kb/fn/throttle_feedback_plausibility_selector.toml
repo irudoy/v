@@ -28,7 +28,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "black-gazelle/ram"
+to = "throttle_feedback_first_candidate_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "maize-dogfish/ram"
+to = "throttle_feedback_second_candidate_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

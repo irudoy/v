@@ -89,7 +89,7 @@ mailbox_mask = "HCAN1 mailbox 26 pending mask is unchanged"
 note = """
 The Fuel Compensation caller at 0x49D1E uses the high byte of FFFE937A as \
 its column. The stock word publisher remains unresolved."""
-symbol = "diamond-macaque/ram"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
 
 [target.symbols]
 coherent_snapshot = "coherent_snapshot/fn"
@@ -180,7 +180,7 @@ table column. Its direct consumer and periodic-copy path are recorded in \
 diamond-macaque/ram; the live-word producer remains unresolved. The JK08A \
 byte-producer homolog, alpha_n_flow/ram at fffe8150, indexes only 4x4 \
 surface 00009bd4."""
-symbol = "diamond-macaque/ram"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
 
 [target.symbols]
 coherent_snapshot = "coherent_snapshot/fn"
@@ -270,7 +270,7 @@ The high byte of snapshot word fffe93aa is the column of the target Fuel \
 Compensation surfaces. Its independent producer and periodic-copy path are \
 recorded in diamond-macaque/ram. The JK08A byte-producer homolog, \
 alpha_n_flow/ram at fffe8164, indexes only 4x4 surface 00009ce0."""
-symbol = "diamond-macaque/ram"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
 
 [target.roles.knock_branch_state_raw]
 note = """
@@ -612,7 +612,7 @@ note = """
 The high byte of this word, not the JK08A coordinate cell, is the column of \
 the target Fuel Compensation surfaces; diamond-macaque/ram holds the \
 evidence."""
-symbol = "diamond-macaque/ram"
+symbol = "fuel_compensation_column_coordinate_snapshot/ram"
 
 [target.roles.knock_branch_state_raw]
 note = """

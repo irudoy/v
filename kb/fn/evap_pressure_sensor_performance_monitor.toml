@@ -51,7 +51,7 @@ key = "reference"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "messy-cuckoo/ram/7mfk"
+to = "evap_p0451_pressure_sample_metric/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -96,7 +96,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "messy-cuckoo/ram"
+to = "evap_p0451_pressure_sample_metric/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,41 @@
+home = "1me3b"
+
+[interp]
+access = "explicit"
+kernel = "interp_8x8_u8_byte_axes_sh7059/fn"
+cols = 8
+rows = 8
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000299a4"
+former = ["vigilant-oyster/fn/1ek7a-000299a4"]
+
+[symbol.interp]
+access = "explicit"
+kernel = "interp_8x8_u8_byte_axes_sh7059/fn"
+cols = 8
+rows = 8
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ek7a:000299a4"
+to = "1me3b:00028e10"
+sha256 = "49568206ab59d96a880539c7e42035ac3285701df2497dee9d42beeb3dada9e8"
+
+[[symbol]]
+layout = "1me3b"
+address = "00028e10"
+former = ["vague-peacock/fn/1me3b-00028e10"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00028e10"

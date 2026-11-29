@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "handsome-spaniel/ram"
+to = "injection_0/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -69,7 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "injection_0/ram"
+to = "injection_transformed_pulse_words/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

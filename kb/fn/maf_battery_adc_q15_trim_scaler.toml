@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

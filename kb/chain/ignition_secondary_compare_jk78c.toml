@@ -12,13 +12,13 @@ home = "jk78c"
 layouts = ["jk78c"]
 
 [[step]]
-from = "stylish-loon/fn"
-to = "jasmine-peccary/fn"
+from = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+to = "crank_event_task_feeder_jk78c/fn"
 effect = "schedules"
 sign = "none"
 
 [[step]]
-from = "jasmine-peccary/fn"
+from = "crank_event_task_feeder_jk78c/fn"
 to = "engine_event_timing_dispatch/fn"
 effect = "schedules"
 sign = "none"
@@ -122,42 +122,42 @@ from = "jk78c_ignition_secondary_count_slot0/ram"
 to = "steadfast-yak/reg"
 effect = "gates"
 sign = "none"
-via = ["stylish-loon/fn"]
+via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "jk78c_ignition_secondary_fraction_slot0/ram"
 to = "steadfast-yak/reg"
 effect = "feeds"
 sign = "none"
-via = ["stylish-loon/fn"]
+via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "jk78c_ignition_secondary_count_slot1/ram"
 to = "steadfast-yak/reg"
 effect = "gates"
 sign = "none"
-via = ["stylish-loon/fn"]
+via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "jk78c_ignition_secondary_fraction_slot1/ram"
 to = "steadfast-yak/reg"
 effect = "feeds"
 sign = "none"
-via = ["stylish-loon/fn"]
+via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
-from = "soft-seagull/ram"
+from = "event_timing_reference_capture_word/ram"
 to = "steadfast-yak/reg"
 effect = "feeds"
 sign = "none"
-via = ["stylish-loon/fn"]
+via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
-from = "spry-koel/ram"
+from = "crank_interval_10_degree/ram"
 to = "steadfast-yak/reg"
 effect = "feeds"
 sign = "none"
-via = ["stylish-loon/fn"]
+via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "alluring-galago/reg"
@@ -172,7 +172,7 @@ effect = "stores"
 sign = "none"
 
 [[step]]
-from = "stylish-loon/fn"
+from = "crank_tooth_ici0a_capture_isr_jk78c/fn"
 to = "steadfast-yak/reg"
 effect = "stores"
 sign = "none"
@@ -184,7 +184,7 @@ effect = "masks"
 sign = "none"
 
 [[step]]
-from = "stylish-loon/fn"
+from = "crank_tooth_ici0a_capture_isr_jk78c/fn"
 to = "spry-uakari/reg"
 effect = "masks"
 sign = "none"
@@ -495,7 +495,7 @@ effect = "feeds"
 sign = "none"
 
 [[step]]
-from = "spry-koel/ram"
+from = "crank_interval_10_degree/ram"
 to = "apc_gr11b_rearm_delay/ram"
 effect = "converts"
 sign = "none"

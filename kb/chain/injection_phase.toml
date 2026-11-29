@@ -147,7 +147,7 @@ specs = [
 
 [[step]]
 from = "injection_end_angle/ram"
-to = "flat-coyote/ram"
+to = "injection_start_lead_events/ram"
 effect = "converts"
 sign = "none"
 via = ["transformed_pulse_maximum/fn"]
@@ -163,7 +163,7 @@ C = uint8(ffff4251)&1; to = (1-C)*uint8(q)+3*C"""
 
 [[step]]
 from = "injection_end_angle/ram"
-to = "righteous-scorpion/ram"
+to = "injection_start_intra_event_angle/ram"
 effect = "converts"
 sign = "none"
 via = ["transformed_pulse_maximum/fn"]
@@ -178,8 +178,8 @@ min(255,floor(K*P/65536)); E = uint16(ffff192e); D0 = max(0,2*E-4*p); W = \
 floor(min(116,max(4,r))/4)"""
 
 [[step]]
-from = "handsome-spaniel/ram"
-to = "flat-coyote/ram"
+from = "injection_transformed_pulse_words/ram"
+to = "injection_start_lead_events/ram"
 effect = "subtracts"
 sign = "none"
 via = ["transformed_pulse_maximum/fn"]
@@ -195,7 +195,7 @@ C = uint8(ffff4251)&1; to = (1-C)*uint8(q)+3*C"""
 
 [[step]]
 from = "rpm/ram"
-to = "flat-coyote/ram"
+to = "injection_start_lead_events/ram"
 effect = "scales"
 sign = "none"
 via = ["transformed_pulse_maximum/fn"]
@@ -210,11 +210,11 @@ min(255,floor(K*P/65536)); E = uint16(ffff192e); D0 = max(0,2*E-4*p); W = \
 C = uint8(ffff4251)&1; to = (1-C)*uint8(q)+3*C"""
 
 [[step]]
-from = "flat-coyote/ram"
+from = "injection_start_lead_events/ram"
 to = "fabulous-koel/ram"
 effect = "copies"
 sign = "positive"
-via = ["coherent_snapshot/fn", "mahogany-bobcat/fn"]
+via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
 note = "to = uint8(from)"
 specs = [
     "defs/analysis/fuel/JK08A.fuel.md",
@@ -222,11 +222,11 @@ specs = [
 ]
 
 [[step]]
-from = "righteous-scorpion/ram"
+from = "injection_start_intra_event_angle/ram"
 to = "nippy-caribou/ram"
 effect = "copies"
 sign = "positive"
-via = ["coherent_snapshot/fn", "mahogany-bobcat/fn"]
+via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
 note = "to = uint8(from)"
 specs = [
     "defs/analysis/fuel/JK08A.fuel.md",
@@ -235,7 +235,7 @@ specs = [
 
 [[step]]
 from = "fabulous-koel/ram"
-to = "acrid-bonobo/ram"
+to = "injection_current_target_slot/ram"
 effect = "indexes"
 sign = "none"
 via = ["sequential_injection_event_task/fn"]
@@ -249,7 +249,7 @@ specs = [
 
 [[step]]
 from = "knock_channel_primary/ram"
-to = "acrid-bonobo/ram"
+to = "injection_current_target_slot/ram"
 effect = "indexes"
 sign = "none"
 via = ["sequential_injection_event_task/fn"]
@@ -262,8 +262,8 @@ specs = [
 ]
 
 [[step]]
-from = "acrid-bonobo/ram"
-to = "uber-deer/ram"
+from = "injection_current_target_slot/ram"
+to = "injection_start_pending_channel_mask/ram"
 effect = "selects"
 sign = "none"
 via = ["sequential_injection_event_task/fn"]
@@ -301,7 +301,7 @@ specs = [
 ]
 
 [[step]]
-from = "spry-koel/ram"
+from = "crank_interval_10_degree/ram"
 to = "amphibian-panda/ram"
 effect = "scales"
 sign = "none"
@@ -331,7 +331,7 @@ specs = [
 ]
 
 [[step]]
-from = "uber-deer/ram"
+from = "injection_start_pending_channel_mask/ram"
 to = "imported-panther/reg"
 effect = "drives"
 sign = "none"
@@ -343,7 +343,7 @@ specs = [
 ]
 
 [[step]]
-from = "uber-deer/ram"
+from = "injection_start_pending_channel_mask/ram"
 to = "glossy-tarantula/reg"
 effect = "selects"
 sign = "none"

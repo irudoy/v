@@ -24,7 +24,16 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "great-fulmar/ram"
+to = "can_160_limited_request_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "can_160_parallel_actual_torque_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -34,15 +43,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "lyrical-skylark/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "mauve-koel/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -168,7 +168,7 @@ def test_maf_indices_lookups_last_cell_and_unsigned_stores_keep_the_scoped_contr
     assert signature == {'access': 'implicit', 'kernel': SymbolKey('7mfk', 'fn', 0x26a60),
                          'offset': 0x14, 'cols': 64, 'step': 256}
     thresholds = [link for link in wrapper.links if link.type == 'threshold']
-    assert {link.to.key for link in thresholds} == {'ginger-stingray/ram', 'careful-penguin/ram'}
+    assert {link.to.key for link in thresholds} == {'maf_transfer_input_b1/ram', 'maf_transfer_input_b2/ram'}
     for link in thresholds:
         assert link.stated == {'7mfk'} and 'sign-extended' in link.props['note']
         assert '0x3f00' in link.props['note'] and 'word-cell branch' in link.props['note']

@@ -277,6 +277,43 @@ note = "The deferred compare adds the retained R2 offset to the capture."
 
 [[link]]
 type = "input"
+to = "event_timing_reference_capture_word/ram"
+layouts = ["jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00c:0002b6b8"
+value = "941c901f624105ed900f662d655d365807ed626d677d720332778b146041a0147003"
+note = """
+A sufficient lead retains the captured timestamp as the immediate compare \
+base."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00c:00029fbe"
+value = "400e90389738008d9637302c8171"
+note = "The deferred primary compare uses the captured timestamp as its base."
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00d:0002b6b8"
+value = "941c901f624105ed900f662d655d365807ed626d677d720332778b146041a0147003"
+note = """
+A sufficient lead retains the captured timestamp as the immediate compare \
+base."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00d:00029fbe"
+value = "400e90389738008d9637302c8171"
+note = "The deferred primary compare uses the captured timestamp as its base."
+
+[[link]]
+type = "input"
 to = "intake_capture_crank_timestamp_sh7059/ram"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 layouts = ["1me3b", "1ek7a"]
@@ -341,43 +378,6 @@ value = "85816a10650d6aac0a57e4ff644dd7430b1a37b5060a4609460136468d011f65"
 kind = "rom-bytes"
 at = "1ek7a:000308de"
 value = "85816a10650d6aac0a57e4ff644dd7430b1a37b5060a4609460136468d011f65"
-
-[[link]]
-type = "input"
-to = "soft-seagull/ram"
-layouts = ["jk00c", "jk00d"]
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00c:0002b6b8"
-value = "941c901f624105ed900f662d655d365807ed626d677d720332778b146041a0147003"
-note = """
-A sufficient lead retains the captured timestamp as the immediate compare \
-base."""
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00c:00029fbe"
-value = "400e90389738008d9637302c8171"
-note = "The deferred primary compare uses the captured timestamp as its base."
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00d:0002b6b8"
-value = "941c901f624105ed900f662d655d365807ed626d677d720332778b146041a0147003"
-note = """
-A sufficient lead retains the captured timestamp as the immediate compare \
-base."""
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00d:00029fbe"
-value = "400e90389738008d9637302c8171"
-note = "The deferred primary compare uses the captured timestamp as its base."
 
 [[link]]
 type = "lookup"
@@ -616,6 +616,15 @@ note = "Masks interrupts and writes capture plus the capped offset."
 
 [[link]]
 type = "writer"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002bdde"
+
+[[link]]
+type = "writer"
 to = "stock_ignition_consumer/fn"
 layouts = ["7mfk", "1me3b", "1ek7a", "1nd", "jk00c", "jk00d", "jk78c"]
 relies = "structure"
@@ -708,12 +717,3 @@ same store."""
 [[link.evidence]]
 kind = "l0"
 at = "jk78c:0002d8de"
-
-[[link]]
-type = "writer"
-to = "stylish-loon/fn"
-layouts = ["jk78c"]
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002bdde"

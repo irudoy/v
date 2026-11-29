@@ -35,7 +35,7 @@ scale = [2, 3, 4]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "reader"
 end = "owner"
 relies = "contract"
@@ -229,7 +229,7 @@ role = "from_map"
 
 [[link]]
 type = "reader"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

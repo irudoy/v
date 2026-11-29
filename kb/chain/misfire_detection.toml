@@ -8,14 +8,14 @@ and handler 0007dc32."""
 quantity = """
 Misfire event count: total element 0 of the ffff3806 array, with \
 per-cylinder elements 1..6 at byte offset 2*cylinder"""
-output = "clay-lizard/ram"
+output = "misfire_total_and_cylinder_event_counts/ram"
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 home = "7mfk"
 order = 15
 
 [[step]]
 from = "abstract-pudu/reg"
-to = "capable-ape/ram"
+to = "misfire_crank_interval_history/ram"
 effect = "subtracts"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
@@ -34,7 +34,7 @@ degrees, spanning 50..170 degrees after TDC of index c - \
 2.\",\"sign\":\"none\",\"to\":\"capable-ape/ram\",\"via\":[\"pastel-yak/fn\"]}"""
 
 [[step]]
-from = "capable-ape/ram"
+from = "misfire_crank_interval_history/ram"
 to = "meek-griffin/ram"
 effect = "filters"
 sign = "none"
@@ -57,7 +57,7 @@ offset-binary with 0x80 \
 neutral.\",\"sign\":\"none\",\"to\":\"meek-griffin/ram\",\"via\":[\"fat-buzzard/fn\",\"lovely-koala/fn\"]}"""
 
 [[step]]
-from = "capable-ape/ram"
+from = "misfire_crank_interval_history/ram"
 to = "sexy-flounder/ram"
 effect = "filters"
 sign = "none"
@@ -200,7 +200,7 @@ channel.\",\"sign\":\"none\",\"to\":\"amazing-pegasus/ram\",\"via\":[\"dashing-c
 
 [[step]]
 from = "amazing-pegasus/ram"
-to = "clay-lizard/ram"
+to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "compares"
 sign = "none"
 via = ["misfire_detection_core/fn"]
@@ -220,7 +220,7 @@ detection core \
 
 [[step]]
 from = "meek-griffin/ram"
-to = "clay-lizard/ram"
+to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "integrates"
 sign = "none"
 via = ["misfire_detection_core/fn"]
@@ -240,7 +240,7 @@ ffff4038 and total element \
 
 [[step]]
 from = "sexy-flounder/ram"
-to = "clay-lizard/ram"
+to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "integrates"
 sign = "none"
 via = ["misfire_detection_core/fn"]
@@ -260,7 +260,7 @@ ffff36f4.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-couc
 
 [[step]]
 from = "knock_channel_primary/ram"
-to = "gorgeous-sawfish/ram"
+to = "misfire_interval_attribution_cylinder/ram"
 effect = "looks-up"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
@@ -279,8 +279,8 @@ expansion stroke fills tested interval \
 T[n-7].\",\"sign\":\"none\",\"to\":\"gorgeous-sawfish/ram\",\"via\":[\"pastel-yak/fn\"]}"""
 
 [[step]]
-from = "gorgeous-sawfish/ram"
-to = "clay-lizard/ram"
+from = "misfire_interval_attribution_cylinder/ram"
+to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "indexes"
 sign = "none"
 via = ["misfire_detection_core/fn"]
@@ -300,7 +300,7 @@ P0301.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/
 
 [[step]]
 from = "shaggy-nyala/ram"
-to = "clay-lizard/ram"
+to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "gates"
 sign = "none"
 via = ["misfire_detection_core/fn"]
@@ -320,7 +320,7 @@ writer 00082c8a) needs 300 <= RPM < 7600 (6 <= ffff11ae < 0x98), ffff1108 >= \
 
 [[step]]
 from = "loutish-puma/ram"
-to = "clay-lizard/ram"
+to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "gates"
 sign = "none"
 via = ["misfire_detection_core/fn"]
@@ -340,7 +340,7 @@ ffff106e >= 40, and ffff2736 >= \
 
 [[step]]
 from = "stylish-bandicoot/tbl"
-to = "finicky-gazelle/ram"
+to = "misfire_total_event_count_threshold/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["misfire_monitor_coordinator/fn"]
@@ -359,8 +359,8 @@ it from \
 ffff106f.\",\"sign\":\"positive\",\"to\":\"finicky-gazelle/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
 
 [[step]]
-from = "finicky-gazelle/ram"
-to = "clay-lizard/ram"
+from = "misfire_total_event_count_threshold/ram"
+to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "compares"
 sign = "none"
 
@@ -377,7 +377,7 @@ element 0 is compared with ffff2b90; the ledgers do not state the outcome of \
 the comparison.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\"}"""
 
 [[step]]
-from = "clay-lizard/ram"
+from = "misfire_total_and_cylinder_event_counts/ram"
 to = "charming-lynx/ram"
 effect = "compares"
 sign = "none"
@@ -401,7 +401,7 @@ ffff41ff bits 4..0 for \
 P0301..P0305.\",\"sign\":\"none\",\"to\":\"charming-lynx/ram\",\"via\":[\"dashing-coucal/fn\",\"marvellous-malamute/fn\",\"cornflower-wolverine/fn\"]}"""
 
 [[step]]
-from = "clay-lizard/ram"
+from = "misfire_total_and_cylinder_event_counts/ram"
 to = "tricky-basilisk/ram"
 effect = "compares"
 sign = "none"
@@ -426,7 +426,7 @@ elements set bit 6 \
 
 [[step]]
 from = "charming-lynx/ram"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
 via = [
@@ -450,7 +450,7 @@ maps bits 4..0 to records 0x0f..0x0b; descriptor byte 8 = 0x40 routes \
 
 [[step]]
 from = "tricky-basilisk/ram"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
 via = [
@@ -494,7 +494,7 @@ calls.\",\"sign\":\"none\",\"to\":\"jumping-carp/ram\",\"via\":[\"marvellous-mal
 
 [[step]]
 from = "jumping-carp/ram"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 effect = "selects"
 sign = "none"
 via = [
@@ -517,7 +517,7 @@ bits 4..6 set: 0008c942 sets third-byte bits 3 and 6; all clear: bit 5, \
 3.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"ultraviolet-mushroom/fn\",\"provocative-vulture/fn\",\"cherry-wildcat/fn\"]}"""
 
 [[step]]
-from = "hallowed-malkoha/ram"
+from = "dtc_runtime_record_array/ram"
 to = "satisfied-bulldog/ram"
 effect = "detects"
 sign = "none"

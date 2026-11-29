@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "burrowing-caracara/ram"
+to = "can_meter_fuel_level_field/ram"
 type = "writer"
 end = "to"
 relies = "structure"

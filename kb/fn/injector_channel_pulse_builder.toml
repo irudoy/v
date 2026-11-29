@@ -39,34 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "able-cougar/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "apricot-raven/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "berserk-ocelot/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "enlightened-mastodon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -84,7 +57,34 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "portable-kingfisher/ram"
+to = "injection_base_pulse_parity0/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_base_pulse_parity1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_channel_additive_corrections/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_opening_addend_and_override/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "handsome-spaniel/ram"
+to = "injection_0/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "injection_0/ram"
+to = "injection_transformed_pulse_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

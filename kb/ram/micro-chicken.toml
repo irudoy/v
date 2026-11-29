@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -86,7 +86,7 @@ key = "reference"
 
 [[link]]
 type = "copy"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -110,7 +110,7 @@ test_load_snapshot_history_length_dispatch_delay_load_and_all_seven_word_stores_
 
 [[link]]
 type = "input"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["7mfk"]
 relies = "structure"

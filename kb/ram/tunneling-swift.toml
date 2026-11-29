@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "gleaming-bettong/ram"
+to = "can_174_tcm_status_code/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -153,7 +153,7 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "gleaming-bettong/ram"
+to = "can_174_tcm_status_code/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

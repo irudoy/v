@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -225,7 +225,7 @@ at = "jk78c:0005b136"
 
 [[link]]
 type = "depends"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

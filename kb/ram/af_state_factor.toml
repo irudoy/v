@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "efficient-skylark/ram"
+to = "commanded_mixture_ramped_q14/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -135,7 +135,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rugged-chipmunk/ram"
+to = "commanded_mixture_secondary_q14/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -143,7 +143,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "heavy-poodle/ram"
+to = "commanded_mixture_stoichiometric_hold_countdown/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -411,14 +411,14 @@ note = "Aligned diagnostic pointer table and direct references agree"
 
 [[link]]
 type = "input"
-to = "efficient-skylark/ram"
+to = "commanded_mixture_ramped_q14/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "rugged-chipmunk/ram"
+to = "commanded_mixture_secondary_q14/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -496,7 +496,7 @@ key = "sid22-v1:jk08a-pointer-read"
 
 [[link]]
 type = "selector"
-to = "heavy-poodle/ram"
+to = "commanded_mixture_stoichiometric_hold_countdown/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

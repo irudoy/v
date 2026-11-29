@@ -107,7 +107,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "gleaming-walrus/fn/7mfk"
+to = "interp_2d_4x4_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -131,7 +131,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "fanatic-snail/fn/7mfk"
+to = "fuel_composite_accumulator_update/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -159,17 +159,17 @@ existing qualification."""
 
 [[link]]
 type = "reader"
-to = "fanatic-snail/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-
-[[link]]
-type = "reader"
 to = "fuel_base_accumulator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
+
+[[link]]
+type = "reader"
+to = "fuel_composite_accumulator_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
 
 [[link]]
 type = "reader"

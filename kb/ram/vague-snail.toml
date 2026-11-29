@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "attentive-axolotl/tbl"
+to = "dfco_entry_stage1_vehicle_speed_delay/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -62,7 +62,7 @@ key = "body"
 
 [[link]]
 type = "lookup"
-to = "attentive-axolotl/tbl"
+to = "dfco_entry_stage1_vehicle_speed_delay/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

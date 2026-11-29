@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-degu/ram"
+to = "intake_cam_latched_edge_phase_b1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "portable-dachshund/ram"
+to = "intake_cam_latched_edge_phase_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

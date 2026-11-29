@@ -31,18 +31,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "unsigned_divide/fn"
+to = "request_state_mix_and_normalize/fn"
 type = "reader"
 end = "owner"
-relies = "contract"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "vagabond-lyrebird/fn"
+to = "unsigned_divide/fn"
 type = "reader"
 end = "owner"
-relies = "structure"
+relies = "contract"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -269,14 +269,14 @@ role = "base"
 
 [[link]]
 type = "reader"
-to = "unsigned_divide/fn"
+to = "request_state_mix_and_normalize/fn"
 layouts = ["7mfk"]
-relies = "contract"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "vagabond-lyrebird/fn"
+to = "unsigned_divide/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "contract"
 supports = "identity"

@@ -18,7 +18,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "gleaming-whale/tbl"
+to = "misfire_bfs_event_context_threshold/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -44,7 +44,7 @@ at = "7mfk:00083af8"
 
 [[link]]
 type = "input"
-to = "gleaming-whale/tbl"
+to = "misfire_bfs_event_context_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

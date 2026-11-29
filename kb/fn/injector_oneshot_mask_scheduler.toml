@@ -134,7 +134,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "portable-gecko/ram"
+to = "injection_scheduled_duration_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

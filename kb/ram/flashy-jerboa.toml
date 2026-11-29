@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "portable-kingfisher/ram"
+to = "injection_opening_addend_and_override/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -150,7 +150,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "portable-kingfisher/ram"
+to = "injection_opening_addend_and_override/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

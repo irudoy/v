@@ -26,7 +26,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "colorful-dogfish/tbl"
+to = "obd_calculated_load_bfs_rpm_reference/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "daffodil-gibbon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

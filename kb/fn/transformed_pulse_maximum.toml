@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "handsome-spaniel/ram"
+to = "injection_end_angle/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "injection_end_angle/ram"
+to = "injection_transformed_pulse_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -135,7 +135,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flat-coyote/ram"
+to = "injection_start_intra_event_angle/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -143,7 +143,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "righteous-scorpion/ram"
+to = "injection_start_lead_events/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -325,7 +325,7 @@ value = "6/1.49998=4.00005"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -428,14 +428,14 @@ value = 13
 
 [[link]]
 type = "depends"
-to = "pompous-firefly/fn"
-via = ["transformed_pulse_maximum/fn", "pompous-firefly/fn"]
+to = "sage-tapir/fn"
+via = ["transformed_pulse_maximum/fn", "sage-tapir/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
 note = """
-The natural caller executes the real quotient helper with nonnegative D in \
+The natural caller executes the real remainder helper with nonnegative D in \
 0..131070 and fixed divisor120. Zero numerator, short and long positive \
 branches, calls and natural returns execute. Negative numerator, \
 zero/negative/wide divisor and result-sign correction semantics are \
@@ -444,7 +444,7 @@ their separate evidence."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:00052246"
+at = "7mfk:00052250"
 
 [[link.evidence]]
 kind = "test"
@@ -465,14 +465,14 @@ key = "Bounded injection start-delay publication"
 
 [[link]]
 type = "depends"
-to = "sage-tapir/fn"
-via = ["transformed_pulse_maximum/fn", "sage-tapir/fn"]
+to = "signed_divide/fn"
+via = ["transformed_pulse_maximum/fn", "signed_divide/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
 note = """
-The natural caller executes the real remainder helper with nonnegative D in \
+The natural caller executes the real quotient helper with nonnegative D in \
 0..131070 and fixed divisor120. Zero numerator, short and long positive \
 branches, calls and natural returns execute. Negative numerator, \
 zero/negative/wide divisor and result-sign correction semantics are \
@@ -481,7 +481,7 @@ their separate evidence."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:00052250"
+at = "7mfk:00052246"
 
 [[link.evidence]]
 kind = "test"

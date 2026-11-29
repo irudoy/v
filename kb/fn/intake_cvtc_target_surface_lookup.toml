@@ -133,7 +133,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flawless-raccoon/ram"
+to = "intake_cvtc_cold_target/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -141,7 +141,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "golden-rhino/ram"
+to = "intake_cvtc_main_target/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -251,13 +251,13 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "gleaming-walrus/fn/7mfk"
+to = "interp_2d_4x4_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "private-aardwolf/fn/7mfk"
+to = "interp_2d_8x8_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

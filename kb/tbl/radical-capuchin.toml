@@ -26,7 +26,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "reader"
 end = "owner"
 relies = "contract"
@@ -202,7 +202,7 @@ note = "This literal-pool load supplies the table operand of the reader lookup."
 
 [[link]]
 type = "reader"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

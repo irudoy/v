@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "papaya-adder/ram"
+to = "work_support_timing_adjustment_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

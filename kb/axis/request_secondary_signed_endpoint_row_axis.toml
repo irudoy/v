@@ -1,0 +1,61 @@
+note = [
+    """
+Row axis shared by signed endpoint surfaces 000171c8 and 00016fc8. With \
+ffff4255.bit7 clear, FUN 00074028 uses uint16[ffff10d2]; with the bit set it \
+uses max(uint16[ffff10d2],uint16[ffff10e2]). It is byte-identical to axis \
+00013d34. The physical quantity and engineering scale are unresolved.""",
+]
+level = "code"
+quantity = "raw"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "axes"
+order = 49
+fields = ["kind", "units", "scale_expr", "to_byte"]
+notes = [0]
+
+[[symbol]]
+layout = "1me3b"
+address = "0001b308"
+level = "code"
+former = ["real-duck/axis/1me3b-0001b308"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ac96c"
+
+[[symbol]]
+layout = "1nd"
+address = "0001b22e"
+level = "code"
+former = ["tested-skunk/axis/1nd-0001b22e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a63b4"
+
+[[symbol]]
+layout = "7mfk"
+address = "00018936"
+former = ["beryl-mongoose/axis/7mfk-00018936"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074072"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001abda"
+level = "code"
+former = ["greedy-catfish/axis/jk78c-0001abda"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00093578"

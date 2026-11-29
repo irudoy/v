@@ -162,7 +162,7 @@ supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "myrtle-cougar/tbl"
+to = "transient_state_threshold_base_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

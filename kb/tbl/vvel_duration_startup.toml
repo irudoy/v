@@ -161,16 +161,6 @@ at = "1ek7a:00064ba8"
 
 [[link]]
 type = "reader"
-to = "origami-sawfish/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:00056cb8"
-
-[[link]]
-type = "reader"
 to = "spicy-waxbill/fn"
 role = "accessor"
 
@@ -198,3 +188,13 @@ role = "accessor"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064cf8"
+
+[[link]]
+type = "reader"
+to = "vvel_startup_duration_update_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00056cb8"

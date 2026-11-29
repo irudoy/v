@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "papaya-adder/ram"
+to = "terrestrial-degu/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -99,7 +99,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "terrestrial-degu/ram"
+to = "work_support_timing_adjustment_live/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

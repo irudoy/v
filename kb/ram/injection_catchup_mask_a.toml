@@ -48,7 +48,7 @@ key = "Bounded injection positive-delta mask accumulation"
 
 [[link]]
 type = "input"
-to = "lurking-swine/ram"
+to = "injection_last_accepted_slot/ram"
 via = ["sequential_injection_event_task/fn"]
 layouts = ["7mfk"]
 relies = "structure"

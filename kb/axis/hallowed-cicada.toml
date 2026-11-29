@@ -62,7 +62,7 @@ qualify the axis role; physical input conversion remains unresolved."""
 
 [[link]]
 type = "reader"
-to = "spirited-lion/fn"
+to = "raw_q12_ramp_and_output_pair_update/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]

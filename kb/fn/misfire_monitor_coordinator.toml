@@ -508,7 +508,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "colorful-snake/tbl"
+to = "bfs_range_code_0_lower_threshold/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -516,7 +516,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "eggplant-skylark/tbl"
+to = "bfs_range_code_1_lower_threshold/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -524,7 +524,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "friendly-raven/tbl"
+to = "bfs_range_code_2_lower_threshold/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "bfs_range_code_3_lower_threshold/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -533,14 +541,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "from_map"
 to = "helpful-hoatzin/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "hypersonic-lorikeet/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

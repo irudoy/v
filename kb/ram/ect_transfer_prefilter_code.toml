@@ -1,0 +1,193 @@
+summary = """
+Engine-coolant transfer code. FUN 00039550 stores lookup(00012dea, ffff1186) \
+through implicit-axis primitive 000263a0 at 0003957e while ROM8[0x8b42] has \
+bit 7 or bit 0 set and constant 0x82 otherwise. Fall-rate limiter 00039588 \
+reads it."""
+note = [
+    """
+Stock ROM8[0x8b42] = 0xe0 selects the lookup. Constant 0x82 is 80 deg C \
+under deg C = raw-50.""",
+]
+level = "code"
+unit = "degC+50"
+
+[[ledger]]
+registry = "vars"
+order = 880
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "coolant_temperature_fall_rate_limiter/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "shared_thermistor_transfer_curve/tbl"
+type = "lookup"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ect_thermistor_lookup_input/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "coolant_sample_transfer_lookup/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffe8189"
+level = "code"
+former = ["arrogant-agouti/ram/1ek7a-fffe8189"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00044330"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0004431a"
+value = "d087cc818d05e282d486d686460b655c6203d685e0650d24"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe8163"
+level = "code"
+former = ["amphibian-junglefowl/ram/1me3b-fffe8163"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:00043338"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00043320"
+value = "d08ccc818d05e282d48bd68c460b655c6203d187d68ae0630124"
+
+[[symbol]]
+layout = "1nd"
+address = "fffe817b"
+level = "code"
+former = ["unbiased-mongoose/ram/1nd-fffe817b"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000401bc"
+note = """
+Store of thermistor curve output byte in sh7059_coolant_sensor_update \
+(1nd:00040188). Agrees in stock 1ND0A and 1ND3B."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000401bc"
+value = "0124"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1187"
+former = ["armored-whippet/ram/7mfk-ffff1187"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008b42"
+value = "0xe0"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00039566"
+value = {named = ["00008b42", "00012dea", "00039550", "00039588", "ffff1186", "ffff1187"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003956a"
+value = {named = ["00008b42", "00012dea", "00039550", "00039588", "ffff1186", "ffff1187"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00039576"
+value = {named = ["00008b42", "00012dea", "00039550", "00039588", "ffff1186", "ffff1187"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003957e"
+value = {named = ["00008b42", "00012dea", "00039550", "00039588", "ffff1186", "ffff1187"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003958e"
+value = {named = ["00008b42", "00012dea", "00039550", "00039588", "ffff1186", "ffff1187"], span = 1}
+key = "reference"
+
+[[link]]
+type = "input"
+to = "ect_thermistor_lookup_input/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "shared_thermistor_transfer_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "coolant_temperature_fall_rate_limiter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "coolant_sample_transfer_lookup/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "sh7059_coolant_sensor_update/fn"
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:00043338"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00044330"

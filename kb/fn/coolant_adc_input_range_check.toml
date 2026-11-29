@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adventurous-mushroom/ram"
+to = "ect_thermistor_lookup_input/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

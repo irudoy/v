@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "cautious-iguana/tbl"
+to = "shared_thermistor_transfer_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adventurous-mushroom/ram"
+to = "ect_thermistor_lookup_input/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

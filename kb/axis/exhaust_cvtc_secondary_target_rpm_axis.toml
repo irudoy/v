@@ -59,7 +59,7 @@ key = "axis-rpm-x50"
 [[symbol.evidence]]
 kind = "trace"
 supports = "scale"
-to = "private-aardwolf/fn/7mfk"
+to = "interp_2d_8x8_explicit_byte_axes/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

@@ -115,7 +115,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "majestic-jackrabbit/ram"
+to = "fuel_compensation_main_live_q7/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -131,7 +131,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tall-quoll/ram"
+to = "bfs_quarter_compensated/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -390,7 +390,7 @@ supports = "identity"
 
 [[link]]
 type = "index"
-to = "majestic-jackrabbit/ram"
+to = "fuel_compensation_main_live_q7/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

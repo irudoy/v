@@ -1,0 +1,185 @@
+summary = """
+Working bank 2 MAF word on 7mfk, copied from unsigned transfer output \
+ffff1056 to ffff105a by FUN 0003a982 before the per-bank filter and \
+total-MAF producer. The copy publishes the low word in its RTS delay slot; \
+its signed cap and negative-value branches are unreachable after the input \
+EXTU.W."""
+note = [
+    """
+Normal calls use bank-byte indices 0 and 1. Explicit direct entry at \
+0003a996 supplies wide R2 to execute the otherwise unreachable cap and zero \
+branches; these cases do not establish a reachable stored input state.""",
+]
+level = "code"
+unit = "raw MAF quantity"
+
+[[ledger]]
+registry = "vars"
+order = 475
+fields = ["semantics", "units", "confidence"]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "maf_bank_first_order_filter/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "maf_total_diagnostic_word_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "maf_transfer_output_b2/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_bank_working_word_copy/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff105a"
+former = ["dancing-hippo/ram/7mfk-ffff105a"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003a990"
+value = {named = ["0003a982", "0003a9aa", "0003b27e", "ffff1056", "ffff105a"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003a9a0"
+value = {named = ["0003a982", "0003a9aa", "0003b27e", "ffff1056", "ffff105a"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003b29a"
+value = {named = ["0003a982", "0003a9aa", "0003b27e", "ffff1056", "ffff105a"], span = 1}
+key = "body"
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff104a"
+level = "code"
+former = ["olive-mongrel/ram/jk78c-ffff104a"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f0ec"
+value = "d58e644c4400625372026043062d626de6ff666d32678b00626342118900e2007506"
+note = "Copies the bank-indexed transfer output to the working word."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f328"
+value = "ffff1042ffff1d60ffff23c000008604"
+note = "Resolves the working copy base."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003f114"
+value = """
+4f124f13d084401ed282614cd583410072066013062d84510212c808666d72048d1e6013042dd27e644d6720e2014218677c07673278051a0247"""
+note = "Loads that working word for the filter."
+
+[[link]]
+type = "copy"
+to = "maf_transfer_output_b2/ram"
+via = ["maf_bank_working_word_copy/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The complete 7mfk working-value refresh copies the selected unsigned word \
+ffff1056 into ffff105a, preserves the sibling bank, and stores in the RTS \
+delay slot. The bank argument is first truncated to a byte."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003a9a8"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_filter.py"
+key = """
+test_maf_working_copy_mode_previous_word_weight_and_anti_stall_match_stock"""
+
+[[link]]
+type = "input"
+to = "maf_transfer_output_b2/ram"
+via = ["maf_bank_working_word_copy/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bank index 0 or 1 selects unsigned word ffff1056. EXTU.W guarantees 0..65535 \
+before the signed cap and zero tests; the normal function returns an exact \
+word copy in ffff105a."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003a98e"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_filter.py"
+key = """
+test_maf_working_copy_mode_previous_word_weight_and_anti_stall_match_stock"""
+
+[[link]]
+type = "lookup"
+to = "maf_sensor_transfer_bank_2/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "maf_bank_first_order_filter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "maf_total_diagnostic_word_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "maf_bank_working_word_copy/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

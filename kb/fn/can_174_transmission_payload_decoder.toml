@@ -30,7 +30,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "writes"
-to = "faithful-wildebeest/ram"
+to = "can_tcm_current_gear_index_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "strange-jackrabbit/ram"
+to = "can_tcm_target_gear_index_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

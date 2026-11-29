@@ -16,7 +16,7 @@ contract = [1]
 
 [[ledger.dependency]]
 role = "writes"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 type = "writer"
 end = "to"
 relies = "level"

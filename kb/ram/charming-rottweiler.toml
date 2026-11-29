@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-squid/ram"
+to = "can_tcm_current_gear_index_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "strange-jackrabbit/ram"
+to = "private-squid/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -187,14 +187,14 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "private-squid/ram"
+to = "can_tcm_current_gear_index_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "strange-jackrabbit/ram"
+to = "private-squid/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

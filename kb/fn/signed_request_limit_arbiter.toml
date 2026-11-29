@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shapeless-cricket/ram"
+to = "torque_request_minimum_limit/ram"
 type = "writer"
 end = "to"
 relies = "structure"

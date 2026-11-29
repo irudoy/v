@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "omniscient-goat/ram"
+to = "throttle_regulator_effort_magnitudes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "acrid-tarantula/ram"
+to = "throttle_duty_command_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

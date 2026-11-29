@@ -194,7 +194,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "majestic-jackrabbit/ram"
+to = "fuel_compensation_main_live_q7/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -203,7 +203,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "polar-viper/ram"
+to = "maf_bfs_aggregate/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -229,14 +229,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "benign-cassowary/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "bfs/ram"
 type = "writer"
 end = "to"
@@ -245,7 +237,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elite-dormouse/ram"
+to = "bfs_fallback_map_result/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -253,7 +245,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magenta-anaconda/ram"
+to = "bfs_quarter_before_compensation/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -261,7 +253,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "slick-parrot/ram"
+to = "bfs_quarter_compensated/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -269,7 +261,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tall-quoll/ram"
+to = "bfs_rate_correction_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -277,7 +269,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "voracious-oarfish/ram"
+to = "bfs_selected_before_limit/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -285,7 +277,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wise-squirrel/ram"
+to = "bfs_unblended_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "normalized_bfs_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -738,27 +738,50 @@ key = "test_normalized_bfs_cached_word_division_byte_cap_and_store_match_stock"
 
 [[link]]
 type = "threshold"
-to = "benign-cassowary/ram"
+to = "bfs_quarter_before_compensation/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-On 7mfk, CMP/HI at 0003bd32 compares the first unsigned quotient from cached \
-R5 against 255. A greater quotient stores byte 255 without rereading BFS; \
-otherwise the second quotient of the explicitly reread unsigned word \
-supplies its low byte. The min-255 formula requires the stock coherent \
-cached word. Artificial cache/RAM mismatches are direct slice contexts \
-without a live reachability claim."""
+Signed aggregate <=0 stores zero; positive aggregate and zero denominator \
+select fixed cap 0x726f9. Nonzero denominator uses low-40-bit product and \
+two unsigned divide calls plus unsigned remainder. Word and cached-byte \
+speed choices clamp to at least 64. The final factor 9163/65536 maps the \
+fixed cap to 65535."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0003bd32"
+at = "7mfk:0003b806"
 
 [[link.evidence]]
 kind = "test"
-path = "tools/kb/tests/test_load_normalization.py"
-key = "test_normalized_bfs_cached_word_division_byte_cap_and_store_match_stock"
+path = "tools/kb/tests/test_airflow_bfs_base.py"
+key = """
+test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_match_stock"""
+
+[[link]]
+type = "threshold"
+to = "bfs_quarter_compensated/ram"
+via = ["base_fuel_schedule_producer/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Cached quarter times unsigned compensation byte retains low 32 bits, shifts \
+logically by seven, and clamps to 65535 before a word store. Coherent stock \
+quarter never exceeds 65535; explicit wide or mismatched caches are software \
+boundary contexts."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003b8f8"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_bfs_base.py"
+key = """
+test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_match_stock"""
 
 [[link]]
 type = "threshold"
@@ -807,47 +830,24 @@ test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_s
 
 [[link]]
 type = "threshold"
-to = "tall-quoll/ram"
+to = "normalized_bfs_live/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-Cached quarter times unsigned compensation byte retains low 32 bits, shifts \
-logically by seven, and clamps to 65535 before a word store. Coherent stock \
-quarter never exceeds 65535; explicit wide or mismatched caches are software \
-boundary contexts."""
+On 7mfk, CMP/HI at 0003bd32 compares the first unsigned quotient from cached \
+R5 against 255. A greater quotient stores byte 255 without rereading BFS; \
+otherwise the second quotient of the explicitly reread unsigned word \
+supplies its low byte. The min-255 formula requires the stock coherent \
+cached word. Artificial cache/RAM mismatches are direct slice contexts \
+without a live reachability claim."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0003b8f8"
+at = "7mfk:0003bd32"
 
 [[link.evidence]]
 kind = "test"
-path = "tools/kb/tests/test_airflow_bfs_base.py"
-key = """
-test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_match_stock"""
-
-[[link]]
-type = "threshold"
-to = "voracious-oarfish/ram"
-via = ["base_fuel_schedule_producer/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Signed aggregate <=0 stores zero; positive aggregate and zero denominator \
-select fixed cap 0x726f9. Nonzero denominator uses low-40-bit product and \
-two unsigned divide calls plus unsigned remainder. Word and cached-byte \
-speed choices clamp to at least 64. The final factor 9163/65536 maps the \
-fixed cap to 65535."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003b806"
-
-[[link.evidence]]
-kind = "test"
-path = "tools/kb/tests/test_airflow_bfs_base.py"
-key = """
-test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_match_stock"""
+path = "tools/kb/tests/test_load_normalization.py"
+key = "test_normalized_bfs_cached_word_division_byte_cap_and_store_match_stock"

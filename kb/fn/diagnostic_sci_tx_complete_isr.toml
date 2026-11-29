@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "humongous-deer/ram"
+to = "diagnostic_requested_response_count/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "refreshing-grouse/ram"
+to = "diagnostic_response_tx_mode/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "friendly-jaybird/ram"
+to = "diagnostic_finite_response_count/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rigorous-goshawk/ram"
+to = "friendly-jaybird/ram"
 type = "writer"
 end = "to"
 relies = "level"

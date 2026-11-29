@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_12p5_source_word/ram"
+to = "crank_interval_10_degree/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spry-koel/ram"
+to = "rpm_div_12p5_source_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -116,14 +116,14 @@ key = "test_rpm_override_masks_branches_and_operands_match_stock"
 
 [[link]]
 type = "input"
-to = "rpm_div_12p5_source_word/ram"
+to = "crank_interval_10_degree/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "spry-koel/ram"
+to = "rpm_div_12p5_source_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

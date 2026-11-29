@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cream-puffin/ram"
+to = "maf_adc_calibration_sample_sum/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"

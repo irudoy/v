@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "berserk-terrier/ram"
+to = "flashy-jerboa/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "flashy-jerboa/ram"
+to = "injection_transformed_pulse_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -129,7 +129,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "portable-gecko/ram"
+to = "injection_scheduled_duration_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -71,25 +71,7 @@ test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock
 
 [[link]]
 type = "input"
-to = "fill_maf_inflow/ram"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:000403f8"
-
-[[link]]
-type = "input"
-to = "fill_outflow_previous/ram"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:000403f2"
-
-[[link]]
-type = "input"
-to = "flashy-elk/ram"
+to = "bfs_previous_unblended_word/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -111,7 +93,7 @@ test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock
 
 [[link]]
 type = "input"
-to = "tall-quoll/ram"
+to = "bfs_quarter_compensated/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -130,6 +112,24 @@ path = """
 git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
 key = """
 test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
+
+[[link]]
+type = "input"
+to = "fill_maf_inflow/ram"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000403f8"
+
+[[link]]
+type = "input"
+to = "fill_outflow_previous/ram"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000403f2"
 
 [[link]]
 type = "reader"

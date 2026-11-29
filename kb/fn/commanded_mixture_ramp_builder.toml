@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "commanded_mixture_secondary_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dandelion-bear/ram"
+to = "daffodil-gibbon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "crouching-hedgehog/ram"
+to = "commanded_mixture_secondary_q14/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "efficient-skylark/ram"
+to = "crouching-hedgehog/ram"
 type = "writer"
 end = "to"
 relies = "structure"

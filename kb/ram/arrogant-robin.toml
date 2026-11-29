@@ -34,14 +34,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benign-cassowary/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "coolant/ram"
 type = "input"
 end = "owner"
@@ -51,6 +43,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "daffodil-gibbon/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "normalized_bfs_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -142,13 +142,6 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "benign-cassowary/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "coolant/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -157,6 +150,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "daffodil-gibbon/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "normalized_bfs_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

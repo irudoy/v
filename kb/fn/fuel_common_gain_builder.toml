@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "daffodil-gibbon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -127,6 +127,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "injection_common_pulse_gain_q14/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "magic-pony/ram"
 type = "writer"
 end = "to"
@@ -152,14 +160,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "shapeless-wildcat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "versatile-bobcat/ram"
 type = "writer"
 end = "to"
 relies = "structure"

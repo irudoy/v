@@ -110,7 +110,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cobalt-groundhog/ram"
+to = "daffodil-gibbon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -119,7 +119,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "engine_torque_accessory_load_sum/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_torque_adjusted_base_term/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -147,15 +156,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "observant-beagle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "pink-vulture/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -599,7 +599,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

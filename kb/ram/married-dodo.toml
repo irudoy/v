@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "rigorous-parakeet/tbl"
+to = "evap_fuel_level_coordinate_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -81,7 +81,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "mahogany-bobcat/fn/7mfk"
+to = "copy_byte_span/fn/7mfk"
 relies = "contract"
 
 [[link]]
@@ -94,7 +94,7 @@ role = "writes"
 
 [[link]]
 type = "lookup"
-to = "rigorous-parakeet/tbl"
+to = "evap_fuel_level_coordinate_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

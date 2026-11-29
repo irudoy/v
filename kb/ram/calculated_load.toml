@@ -47,7 +47,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "colorful-dogfish/tbl/7mfk"
+to = "obd_calculated_load_bfs_rpm_reference/tbl/7mfk"
 relies = "structure"
 note = "from_map"
 
@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "colorful-dogfish/tbl"
+to = "obd_calculated_load_bfs_rpm_reference/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -262,7 +262,7 @@ note = "Aligned diagnostic pointer table and direct references agree"
 
 [[link]]
 type = "lookup"
-to = "colorful-dogfish/tbl"
+to = "obd_calculated_load_bfs_rpm_reference/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -14,7 +14,7 @@ order = 11
 
 [[step]]
 from = "tough-earwig/ram"
-to = "golden-rhino/ram"
+to = "intake_cvtc_main_target/ram"
 effect = "indexes"
 sign = "none"
 via = ["intake_cvtc_target_surface_lookup/fn"]
@@ -34,7 +34,7 @@ shape.\",\"sign\":\"none\",\"to\":\"golden-rhino/ram\",\"via\":[\"victorious-cat
 
 [[step]]
 from = "normalized_load/ram"
-to = "golden-rhino/ram"
+to = "intake_cvtc_main_target/ram"
 effect = "indexes"
 sign = "none"
 via = ["intake_cvtc_target_surface_lookup/fn"]
@@ -53,7 +53,7 @@ surfaces.\",\"sign\":\"none\",\"to\":\"golden-rhino/ram\",\"via\":[\"victorious-
 
 [[step]]
 from = "intake_cvtc_target/tbl"
-to = "golden-rhino/ram"
+to = "intake_cvtc_main_target/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["intake_cvtc_target_surface_lookup/fn"]
@@ -72,7 +72,7 @@ positive.\",\"sign\":\"positive\",\"to\":\"golden-rhino/ram\",\"via\":[\"victori
 
 [[step]]
 from = "intake_cvtc_target_subtractive_correction/tbl"
-to = "golden-rhino/ram"
+to = "intake_cvtc_main_target/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["intake_cvtc_target_surface_lookup/fn"]
@@ -92,7 +92,7 @@ base_main.\",\"sign\":\"negative\",\"to\":\"golden-rhino/ram\",\"via\":[\"victor
 
 [[step]]
 from = "intake_cvtc_cold_target_surface/tbl"
-to = "flawless-raccoon/ram"
+to = "intake_cvtc_cold_target/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["intake_cvtc_target_surface_lookup/fn"]
@@ -110,7 +110,7 @@ original = """
 keys.\",\"sign\":\"positive\",\"to\":\"flawless-raccoon/ram\",\"via\":[\"victorious-catfish/fn\"]}"""
 
 [[step]]
-from = "golden-rhino/ram"
+from = "intake_cvtc_main_target/ram"
 to = "intake_cvtc_target/ram"
 effect = "selects"
 sign = "positive"
@@ -130,7 +130,7 @@ mode, rate, and offset logic \
 follow.\",\"sign\":\"positive\",\"to\":\"intake_cvtc_target/ram\",\"via\":[\"radiant-cuckoo/fn\"]}"""
 
 [[step]]
-from = "flawless-raccoon/ram"
+from = "intake_cvtc_cold_target/ram"
 to = "intake_cvtc_target/ram"
 effect = "selects"
 sign = "positive"
@@ -249,7 +249,7 @@ original = """
 
 [[step]]
 from = "capable-mamba/reg"
-to = "evasive-degu/ram"
+to = "intake_cam_latched_edge_phase_b1/ram"
 effect = "converts"
 sign = "positive"
 via = ["bank1_intake_cam_gr1f_capture_handler/fn"]
@@ -269,7 +269,7 @@ degCA.\",\"sign\":\"positive\",\"to\":\"evasive-degu/ram\",\"via\":[\"quick-mant
 
 [[step]]
 from = "inescapable-bullfinch/reg"
-to = "portable-dachshund/ram"
+to = "intake_cam_latched_edge_phase_b2/ram"
 effect = "converts"
 sign = "positive"
 via = ["bank2_intake_cam_gr1e_capture_handler/fn"]
@@ -288,7 +288,7 @@ state ffff13c8 is 1, 3, or \
 5.\",\"sign\":\"positive\",\"to\":\"portable-dachshund/ram\",\"via\":[\"lovely-cuttlefish/fn\"]}"""
 
 [[step]]
-from = "evasive-degu/ram"
+from = "intake_cam_latched_edge_phase_b1/ram"
 to = "intake_cvtc_actual_b1/ram"
 effect = "subtracts"
 sign = "negative"
@@ -308,7 +308,7 @@ reads above 0x80; DID \
 0x1135.\",\"sign\":\"negative\",\"to\":\"intake_cvtc_actual_b1/ram\",\"via\":[\"hallowed-chameleon/fn\"]}"""
 
 [[step]]
-from = "portable-dachshund/ram"
+from = "intake_cam_latched_edge_phase_b2/ram"
 to = "intake_cvtc_actual_b2/ram"
 effect = "subtracts"
 sign = "negative"

@@ -10,7 +10,7 @@ at = "7mfk:000a5294"
 
 [[link]]
 type = "writer"
-to = "xanthic-wolf/fn"
+to = "conditional_blend_factor_publisher/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

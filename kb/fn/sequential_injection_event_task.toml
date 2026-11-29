@@ -156,14 +156,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "acrid-bonobo/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "arcane-chinchilla/ram"
 type = "writer"
 end = "to"
@@ -196,7 +188,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lime-caracara/ram"
+to = "injection_current_target_slot/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -204,7 +196,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lurking-swine/ram"
+to = "injection_last_accepted_slot/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_start_pending_channel_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "lime-caracara/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -221,14 +229,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "transparent-grebe/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "uber-deer/ram"
 type = "writer"
 end = "to"
 relies = "structure"

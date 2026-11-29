@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "golden-goose/tbl"
+to = "maf_range_high_byte_factor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -106,7 +106,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "persimmon-crow/tbl"
+to = "maf_range_rpm_factor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "smiling-piculet/tbl"
+to = "maf_range_runtime_byte_factor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -149,7 +149,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "clay-dugong/ram"
+to = "maf_range_combined_factor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -157,7 +157,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elegant-guan/ram"
+to = "maf_range_comparison_model_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -165,7 +165,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "friendly-poodle/ram"
+to = "maf_range_rpm_factor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -173,7 +173,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "idealistic-wren/ram"
+to = "maf_range_weighted_threshold_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -63,7 +63,7 @@ key = "reference"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 note = "trace"
 
@@ -461,6 +461,41 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "dtc_maf_aggregate_record/ram"
+slot = "byte1.bit7"
+via = [
+    "ltft_raw_word_publisher/fn",
+    "diagnostic_record_byte1_bit7_predicate/fn",
+]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The natural publisher calls the existing real predicate at 00025e20 with \
+fixed id 0129. Record byte1 at ffff5a94 has bit7 set exactly when D=1, which \
+short-circuits remaining neutral conditions and writes 25600. The sentinel \
+helper arm is identity-only for this caller; no record producer or \
+general-id execution is claimed."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded LTFT publication"
+
+[[link]]
+type = "selector"
 to = "jovial-buzzard/ram"
 slot = "bit6"
 via = ["ltft_raw_word_publisher/fn"]
@@ -623,41 +658,6 @@ note = """
 After D=0 and F=0, ffff41fa.bit0 set together with ffff248b.bit1 set selects \
 neutral 25600. Otherwise the next short-circuit condition or the numerical \
 result applies. No hardware mode or unrelated-bit role is inferred."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
-key = "test_ltft_publication_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
-key = "test_ltft_publication_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel.md"
-key = "Bounded LTFT publication"
-
-[[link]]
-type = "selector"
-to = "tourmaline-jackal/ram"
-slot = "byte1.bit7"
-via = [
-    "ltft_raw_word_publisher/fn",
-    "diagnostic_record_byte1_bit7_predicate/fn",
-]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-The natural publisher calls the existing real predicate at 00025e20 with \
-fixed id 0129. Record byte1 at ffff5a94 has bit7 set exactly when D=1, which \
-short-circuits remaining neutral conditions and writes 25600. The sentinel \
-helper arm is identity-only for this caller; no record producer or \
-general-id execution is claimed."""
 
 [[link.evidence]]
 kind = "test"

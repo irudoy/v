@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enigmatic-mouse/ram"
+to = "injection_signed_pulse_addend/ram"
 type = "writer"
 end = "to"
 relies = "structure"

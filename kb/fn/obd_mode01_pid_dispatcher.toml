@@ -118,15 +118,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "amaranth-leech/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "apc_output/ram"
 type = "depends"
 end = "owner"
@@ -172,15 +163,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "hulking-caribou/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "ltft_b1/ram"
 type = "depends"
 end = "owner"
@@ -191,6 +173,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "ltft_b2/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "maf_total_offset_corrected_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -227,6 +218,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "stft_b2/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "vehicle_speed_current_coarse_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -607,7 +607,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
@@ -712,14 +712,6 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "amaranth-leech/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "apc_output/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -760,14 +752,6 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "hulking-caribou/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "ltft_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -777,6 +761,14 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "ltft_b2/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "maf_total_offset_corrected_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -809,6 +801,14 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "stft_b2/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "vehicle_speed_current_coarse_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

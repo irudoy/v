@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grumpy-giraffe/ram"
+to = "exhaust_cvtc_retained_integrators/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_12p5_source_word/ram"
+to = "crank_interval_10_degree/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spry-koel/ram"
+to = "rpm_div_12p5_source_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -206,7 +206,7 @@ value = 33
 
 [[link]]
 type = "depends"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "cautious-iguana/tbl"
+to = "shared_thermistor_transfer_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

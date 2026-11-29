@@ -49,7 +49,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "evasive-degu/ram/7mfk"
+to = "intake_cam_latched_edge_phase_b1/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -144,7 +144,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-degu/ram"
+to = "intake_cam_latched_edge_phase_b1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -323,7 +323,7 @@ and cadence retain separate qualification."""
 
 [[link]]
 type = "input"
-to = "evasive-degu/ram"
+to = "intake_cam_latched_edge_phase_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

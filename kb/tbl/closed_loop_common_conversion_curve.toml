@@ -1,0 +1,360 @@
+summary = """
+Common conversion curve for two adjusted channels. FUN 0003edb4 interpolates \
+it at Z1/Z2 from FUN 0003ef74, then combines each result Y with one \
+offset-binary correction-map result, one signed state, and one optional \
+signed term as clamp(Y+A+O+P-32768,0,65535). The outputs are ffff29e2 and \
+ffff29e4."""
+note = [
+    """
+The output values span 5000..30000. The vendor AFR Conversion Table name and \
+downstream two-bank fuel-trim context are supporting evidence, but code does \
+not establish a physical AFR scale. Result disposition: consumer.""",
+    """
+The complete bounded conversion executes both channels with exact bytes and \
+real helpers; both signed16 clamps, admission/bypass, integer lookup \
+rounding and final output saturation are independently checked. The \
+independent software domain and reader interpretation do not establish \
+source producers, physical units, engine reachability, permission or \
+cadence.""",
+]
+level = "code"
+role = "table"
+block = "fuel_closed_loop/block"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[editor]
+name = "Dual-Channel Conversion Curve - raw u16 (0x148FA)"
+category = "Internal Calculations"
+order = 194
+emit = false
+format = "0"
+fine = 1
+coarse = 100
+
+[[ledger]]
+registry = "findings"
+order = 454
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "closed_loop_paired_input_conversion/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "closed_loop_conversion_addend_surface_lane_0/tbl"
+type = "depends"
+end = "owner"
+link_role = "from_map"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "closed_loop_conversion_addend_surface_lane_1/tbl"
+type = "depends"
+end = "owner"
+link_role = "from_map"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "closed_loop_conditioned_coordinate_b1/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "closed_loop_conditioned_coordinate_b2/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "closed_loop_conversion_coordinate_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "closed_loop_corrected_conversion_output_b1/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "closed_loop_corrected_conversion_output_b2/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00016034"
+former = ["gay-binturong/tbl/1me3b-00016034"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0004ccc4"
+to = "jk78c:00015b82"
+note = """
+Target function 0004cb40 corresponds to JK78C 000440e4 \
+(enlightened-orangutan): the same sequence of calibration loads and lookup \
+calls, with this table in the same call and argument register. MOV.L \
+0004ccc4 loads this table for the call at 0004ccd2 (debonair-grouse), as \
+MOV.L jk78c:00044198 loads 00015b82 for the call at jk78c:000441b6 \
+(eminent-lynx). The two helpers carry separate meanings and pair by call \
+position. Its 32 stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "00016170"
+former = ["able-gharial/tbl/1nd-00016170"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:000493aa"
+to = "jk78c:00015b82"
+note = """
+Target function 00049138 corresponds to JK78C 000440e4 \
+(enlightened-orangutan): the same sequence of calibration loads and lookup \
+calls, with this table in the same call and argument register. MOV.L \
+000493aa loads this table for the call at 000493b0 (eminent-lynx), as MOV.L \
+jk78c:00044198 loads 00015b82 for the call at jk78c:000441b6 (eminent-lynx). \
+Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "7mfk"
+address = "000148fa"
+former = ["esoteric-chachalaca/tbl/7mfk-000148fa"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008ea4"
+value = "0x0000"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee68"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee80"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee86"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee8a"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee8e"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee90"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee98"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ee9c"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003eeda"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ef24"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003ef60"
+value = {named = ["00008ea4", "0000c10e", "0000c18e", "000148fa", "00015d20", "000264f8", "00026740", "00026984", "0003edb4", "ffff29e2", "ffff29e4", "ffff322c", "ffff322e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_word_16_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "contract"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_word_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0003ee80"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_conversion_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_registered_conversion_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Coordinate conditioning"
+
+[[symbol]]
+layout = "jk78c"
+address = "00015b82"
+former = ["nebulous-kiwi/tbl/jk78c-00015b82"]
+note = """
+Common conversion curve of FUN_000440E4, loaded at 0x44198 and read twice \
+through 00028320 over axis 0x16FA4 at the two conditioned coordinates, as \
+JK08A FUN_0003EDB4 reads 0x148FA. Stock bytes are identical to JK08A \
+0x148FA."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00044198"
+
+[[link]]
+type = "depends"
+to = "closed_loop_conversion_addend_surface_lane_0/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "from_map"
+
+[[link]]
+type = "depends"
+to = "closed_loop_conversion_addend_surface_lane_1/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "from_map"
+
+[[link]]
+type = "depends"
+to = "closed_loop_conversion_coordinate_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "index"
+to = "closed_loop_conditioned_coordinate_b1/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "index"
+to = "closed_loop_conditioned_coordinate_b2/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "closed_loop_paired_input_conversion/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003ee80"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_conversion_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_registered_conversion_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Coordinate conditioning"

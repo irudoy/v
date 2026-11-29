@@ -102,7 +102,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mindful-mamba/ram"
+to = "idle_opening_area_aggregate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

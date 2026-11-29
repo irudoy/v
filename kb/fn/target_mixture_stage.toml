@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "efficient-skylark/ram"
+to = "commanded_mixture_ramp_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ethereal-piculet/ram"
+to = "commanded_mixture_secondary_q14/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -201,7 +201,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cornflower-whippet/ram"
+to = "commanded_mixture_mode_request/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -209,7 +209,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "heavy-poodle/ram"
+to = "commanded_mixture_ramp_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -217,7 +217,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "inquisitive-crow/ram"
+to = "commanded_mixture_ramped_q14/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "commanded_mixture_stoichiometric_hold_countdown/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "commanded_mixture_target_q7/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -226,22 +242,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "lavender-scorpion/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "passionate-malkoha/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "rugged-chipmunk/ram"
 type = "writer"
 end = "to"
 relies = "structure"

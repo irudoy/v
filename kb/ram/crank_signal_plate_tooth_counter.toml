@@ -1,0 +1,422 @@
+summary = """
+Crank tooth counter 0..9 of the crank signal plate. The ICI0A handler \
+prologue at 00028ea2 increments it with saturation on every tooth and \
+restarts it at zero on the tooth after gap detection, so tooth 7 is the last \
+tooth before the two-missing-teeth gap and teeth 8, 9, and 0 follow it at \
+30, 40, and 50 crank degrees. FUN 00028ea2 dispatches values 0, 4, 6, 7, 8, \
+and 9; tooth 9 carries the misfire ICR0A interval path. FUN 00028dc8, FUN \
+0002a36a, FUN 0002a5cc, FUN 0003e04e, FUN 000c2c58, and FUN 000c2d76 read \
+the same counter in timer scheduling, capture arithmetic, or phase \
+conversion."""
+note = [
+    """
+The writer addresses the byte as offset 0x126 from window base ffff128c held \
+in a register, inside prologue 00028ea2..00029587 that lies outside the \
+function boundaries of the structure export. Gap detection compares 64 * \
+previous interval / current interval with ROM8[00008c89] = 118 once the \
+count reaches ROM8[00008c81] = 8, or ROM8[00008c82] = 8 after sync; the \
+ratio is 192 on tooth 9.""",
+]
+level = "code"
+unit = "crank tooth 0..9"
+
+[[ledger]]
+registry = "vars"
+order = 331
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "apc_command_phase_normalizer/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "bank1_exhaust_cam_imi4d_capture_isr/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "bank1_intake_cam_gr1f_capture_handler/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "bank2_exhaust_cam_imi4c_capture_isr/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "bank2_intake_cam_gr1e_capture_handler/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "delightful-inchworm/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff13b2"
+former = ["tunneling-doberman/ram/7mfk-ffff13b2"]
+width = 8
+signed = false
+note = [
+    """
+Bounded 7mfk entry 0002b660 applies A=uint8(R4) in the BT/S delay slot on \
+both mode paths. With ffff24c9.bit6 clear it executes the real reciprocal \
+splitter and phase normalizer through count word ffff13b8 and remainder byte \
+ffff193b. With bit6 set it stores count 0 and remainder A below 120, or \
+count 1 and remainder A-120 otherwise. Direct 0002b676 contexts cover the \
+signed clamp unreachable after byte truncation. Direct normalizer contexts \
+cover full unsigned count words and raw remainder/position bytes, including \
+signed byte scratch registers. Prologue, source-argument dispatch, count \
+decision, compare programming, live tooth validity and hardware remain \
+separate evidence.""",
+]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008c81"
+value = "0x08"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008c82"
+value = "0x08"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008c89"
+value = "0x76"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00029020"
+value = "ffff128c"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00028dce"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00028ff6"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002905e"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00029126"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002964c"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a1f4"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a44e"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a700"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003e06c"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c2c9e"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c2dbc"
+value = {named = ["00008c81", "00008c82", "00008c89", "00028dc8", "00028ea2", "00029020", "0002a36a", "0002a5cc", "0003e04e", "000c2c58", "000c2d76", "ffff128c", "ffff13b2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00028dce"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection argument splitting and phase normalization"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff13d6"
+level = "code"
+former = ["stimulating-rhino/ram/jk00c-ffff13d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00029c7e"
+note = "ICI0A restarts the tooth index at zero."
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00029ce6"
+note = "ICI0A increments the tooth index with saturation."
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00029a56"
+note = "The gap normalizer reads this tooth index."
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff13d6"
+level = "code"
+former = ["spry-fox/ram/jk00d-ffff13d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00029c7e"
+note = "ICI0A restarts the tooth index at zero."
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00029ce6"
+note = "ICI0A increments the tooth index with saturation."
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00029a56"
+note = "The gap normalizer reads this tooth index."
+
+[[link]]
+type = "reader"
+to = "apc_command_phase_normalizer/fn"
+via = [
+    "injector_delayed_start_compare_programmer/fn",
+    "apc_command_phase_normalizer/fn",
+]
+layouts = ["7mfk", "jk00c", "jk00d"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+note = """
+Bounded 7mfk entry 0002b660 applies A=uint8(R4) in the BT/S delay slot on \
+both mode paths. With ffff24c9.bit6 clear it executes the real reciprocal \
+splitter and phase normalizer through count word ffff13b8 and remainder byte \
+ffff193b. With bit6 set it stores count 0 and remainder A below 120, or \
+count 1 and remainder A-120 otherwise. Direct 0002b676 contexts cover the \
+signed clamp unreachable after byte truncation. Direct normalizer contexts \
+cover full unsigned count words and raw remainder/position bytes, including \
+signed byte scratch registers. Prologue, source-argument dispatch, count \
+decision, compare programming, live tooth validity and hardware remain \
+separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection argument splitting and phase normalization"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk00c:00029a56"
+note = "Read of the synchronized crank tooth index selects the gap correction."
+
+[[link.evidence]]
+kind = "l0"
+at = "jk00d:00029a56"
+note = "Read of the synchronized crank tooth index selects the gap correction."
+
+[[link]]
+type = "reader"
+to = "bank1_exhaust_cam_imi4d_capture_isr/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "bank1_exhaust_cam_imi4d_capture_tail/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "bank1_intake_cam_gr1f_capture_handler/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "bank2_exhaust_cam_imi4c_capture_isr/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "bank2_intake_cam_gr1e_capture_handler/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "delightful-inchworm/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+layouts = ["7mfk", "jk00c", "jk00d"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk00c:00029c7e"
+note = "Resets to tooth zero when the pending gap is consumed."
+
+[[link.evidence]]
+kind = "l0"
+at = "jk00c:00029ce6"
+note = "Increments the count with saturation when the gap is not pending."
+
+[[link.evidence]]
+kind = "l0"
+at = "jk00d:00029c7e"
+note = "Resets to tooth zero when the pending gap is consumed."
+
+[[link.evidence]]
+kind = "l0"
+at = "jk00d:00029ce6"
+note = "Increments the count with saturation when the gap is not pending."

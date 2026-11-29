@@ -39,18 +39,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "heavenly-binturong/axis"
-type = "depends"
-end = "owner"
+to = "throttle_request_bounded/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "throttle_request_bounded/ram"
-type = "reader"
-end = "to"
+to = "validation_torque_request_rpm_axis/axis"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -235,7 +235,7 @@ value = 52
 
 [[link]]
 type = "depends"
-to = "heavenly-binturong/axis"
+to = "validation_torque_request_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -17,7 +17,7 @@ via = ["canram_enable_commit/fn"]
 specs = ["defs/analysis/diagnostics/SH7059.native-monitors.md"]
 
 [[step]]
-from = "adventurous-mushroom/ram"
+from = "ect_thermistor_lookup_input/ram"
 to = "ect_reduced_adc_diagnostic_snapshot_sh7059/ram"
 effect = "copies"
 sign = "none"

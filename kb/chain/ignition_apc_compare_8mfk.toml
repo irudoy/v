@@ -53,14 +53,14 @@ sign = "none"
 via = ["final_timing_coordinate_builder/fn"]
 
 [[step]]
-from = "papaya-adder/ram"
-to = "cryptic-honeybee/ram"
+from = "work_support_timing_adjustment_live/ram"
+to = "work_support_timing_adjustment_snapshot/ram"
 effect = "copies"
 sign = "none"
 via = ["coherent_snapshot/fn"]
 
 [[step]]
-from = "cryptic-honeybee/ram"
+from = "work_support_timing_adjustment_snapshot/ram"
 to = "final_timing/ram"
 effect = "adds"
 sign = "none"
@@ -68,12 +68,12 @@ via = ["final_timing_coordinate_builder/fn"]
 
 [[step]]
 from = "position_diagnostic_apc_mode_update/fn"
-to = "hallowed-newt/ram"
+to = "crank_cam_diagnostic_mode_live/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "hallowed-newt/ram"
+from = "crank_cam_diagnostic_mode_live/ram"
 to = "apc_mode/ram"
 effect = "copies"
 sign = "none"
@@ -112,14 +112,14 @@ effect = "stores"
 sign = "none"
 
 [[step]]
-from = "spry-koel/ram"
+from = "crank_interval_10_degree/ram"
 to = "loyal-snail/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 
 [[step]]
-from = "soft-seagull/ram"
+from = "event_timing_reference_capture_word/ram"
 to = "loyal-snail/reg"
 effect = "feeds"
 sign = "none"
@@ -144,7 +144,7 @@ effect = "stores"
 sign = "none"
 
 [[step]]
-from = "tunneling-doberman/ram"
+from = "crank_signal_plate_tooth_counter/ram"
 to = "apc_set_tooth_countdown/ram"
 effect = "selects"
 sign = "none"
@@ -164,7 +164,7 @@ effect = "stores"
 sign = "none"
 
 [[step]]
-from = "tunneling-doberman/ram"
+from = "crank_signal_plate_tooth_counter/ram"
 to = "apc_set_phase_remainder/ram"
 effect = "selects"
 sign = "none"

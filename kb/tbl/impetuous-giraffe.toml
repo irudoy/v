@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -378,7 +378,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

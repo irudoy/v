@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "attentive-axolotl/tbl"
+to = "dfco_entry_stage1_vehicle_speed_delay/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

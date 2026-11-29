@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "humongous-deer/ram"
+to = "diagnostic_requested_response_count/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "refreshing-grouse/ram"
+to = "diagnostic_response_tx_mode/ram"
 type = "writer"
 end = "to"
 relies = "level"

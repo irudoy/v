@@ -1,0 +1,365 @@
+summary = """
+Pending one-hot channel mask of the delayed injection start. Sequencer \
+00054a44 writes ROM8[00022695 + slot] for the slot accepted on the current \
+engine event and zero when no slot is accepted; engine-event driver 00028ea2 \
+seeds it during the start phase. Compare-match handler 0002be40 fires it \
+through one-shot scheduler 0002c13c, and the sequencer fires it on the next \
+event when ffff84ec.bit7 is still set."""
+note = [
+    """
+Slot masks at 00022695 are 02 04 08 10 20 01. Channel bit k drives the \
+injector of cylinder k + 1: Power Balance service 0x30 IOLID 0x0c replaces \
+the same six-channel mask bit for bit and the Nissan-family profile assigns \
+bits 1..32 to cylinders 1..6. The assignment is not measured electrically.""",
+]
+level = "code"
+unit = "six-channel bit mask"
+
+[[ledger]]
+registry = "vars"
+order = 889
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "injector_event_isr/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "injector_oneshot_mask_scheduler/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "sequential_injection_event_task/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2228"
+former = ["uber-deer/ram/7mfk-ffff2228"]
+width = 8
+signed = false
+note = [
+    """
+Bounded 7mfk entries 00054d06, 00054bdc and 00054c0e execute the accepted \
+lookup, zero-lead-delta selection and negative-lead-delta clear. The direct \
+lookup requires slot 0..5 and uses ROM8[00022695+slot]. Zero-delta selection \
+clears the pending byte, computes next = cursor+1 for unsigned cursor <5 and \
+0 otherwise, and accepts only slot==next; acceptance updates cursor and the \
+pending mask. Negative-delta entry clears only the pending byte. Full \
+unsigned cursor and slot contexts do not imply service reachability. Earlier \
+mode exits, positive-delta catch-up, other calls, complete sequencer \
+execution and MMIO retain separate evidence.""",
+    """
+The complete natural 00054a44 dispatcher executes its real selector, \
+one-shot and programmer calls. The enabled entry follows the optional \
+trigger setup. Equal lead accepts only the next cursor matching the staged \
+slot; negative lead clears pending. Positive lead accumulates the exact ROM \
+masks across every advanced cursor, updates queue/history, calls mode3 \
+selection and one-shot, then publishes the final slot mask. The programmer \
+argument is 4*unsigned8[ffff2333] or52 underffff4251.bit0 and wraps in the \
+callee. All register state,192 frame bytes,64k RAM and declared alias \
+neighbors are checked. Producer reachability and physical event timing are \
+not inferred.""",
+]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00022695"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00029756"
+value = {named = ["00022695", "00028ea2", "0002be40", "0002c13c", "00054a44", "ffff2228"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a170"
+value = {named = ["00022695", "00028ea2", "0002be40", "0002c13c", "00054a44", "ffff2228"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054b6e"
+value = {named = ["00022695", "00028ea2", "0002be40", "0002c13c", "00054a44", "ffff2228"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054be2"
+value = {named = ["00022695", "00028ea2", "0002be40", "0002c13c", "00054a44", "ffff2228"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054c14"
+value = {named = ["00022695", "00028ea2", "0002be40", "0002c13c", "00054a44", "ffff2228"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054cec"
+value = {named = ["00022695", "00028ea2", "0002be40", "0002c13c", "00054a44", "ffff2228"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00054d0a"
+value = {named = ["00022695", "00028ea2", "0002be40", "0002c13c", "00054a44", "ffff2228"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00054d0a"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection pending-mask selection"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_injection_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel-cut-consumer.md"
+key = "Fuel-cut consumer and event history"
+
+[[link]]
+type = "input"
+to = "injection_current_target_slot/ram"
+via = ["sequential_injection_event_task/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bounded 7mfk entries 00054d06, 00054bdc and 00054c0e execute the accepted \
+lookup, zero-lead-delta selection and negative-lead-delta clear. The direct \
+lookup requires slot 0..5 and uses ROM8[00022695+slot]. Zero-delta selection \
+clears the pending byte, computes next = cursor+1 for unsigned cursor <5 and \
+0 otherwise, and accepts only slot==next; acceptance updates cursor and the \
+pending mask. Negative-delta entry clears only the pending byte. Full \
+unsigned cursor and slot contexts do not imply service reachability. Earlier \
+mode exits, positive-delta catch-up, other calls, complete sequencer \
+execution and MMIO retain separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection pending-mask selection"
+
+[[link]]
+type = "input"
+to = "injection_last_accepted_slot/ram"
+via = ["sequential_injection_event_task/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bounded 7mfk entries 00054d06, 00054bdc and 00054c0e execute the accepted \
+lookup, zero-lead-delta selection and negative-lead-delta clear. The direct \
+lookup requires slot 0..5 and uses ROM8[00022695+slot]. Zero-delta selection \
+clears the pending byte, computes next = cursor+1 for unsigned cursor <5 and \
+0 otherwise, and accepts only slot==next; acceptance updates cursor and the \
+pending mask. Negative-delta entry clears only the pending byte. Full \
+unsigned cursor and slot contexts do not imply service reachability. Earlier \
+mode exits, positive-delta catch-up, other calls, complete sequencer \
+execution and MMIO retain separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection pending-mask selection"
+
+[[link]]
+type = "reader"
+to = "injector_event_isr/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "injector_oneshot_mask_scheduler/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "injector_event_isr/fn"
+via = ["injector_event_isr/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Explicit ISR invocation stages the mask before the raw one-shot publication. \
+Physical event delivery and SH-2E exception stacking are unverified."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_injection_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_stock_regions_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[link]]
+type = "writer"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "sequential_injection_event_task/fn"
+via = ["sequential_injection_event_task/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+note = """
+Bounded 7mfk entries 00054d06, 00054bdc and 00054c0e execute the accepted \
+lookup, zero-lead-delta selection and negative-lead-delta clear. The direct \
+lookup requires slot 0..5 and uses ROM8[00022695+slot]. Zero-delta selection \
+clears the pending byte, computes next = cursor+1 for unsigned cursor <5 and \
+0 otherwise, and accepts only slot==next; acceptance updates cursor and the \
+pending mask. Negative-delta entry clears only the pending byte. Full \
+unsigned cursor and slot contexts do not imply service reachability. Earlier \
+mode exits, positive-delta catch-up, other calls, complete sequencer \
+execution and MMIO retain separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection pending-mask selection"

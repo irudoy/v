@@ -1,0 +1,142 @@
+note = [
+    """
+Axis for dual-channel deviation divisor 00012292. FUN 0003ef74 passes \
+high8(uint16[ffff4524]) directly to wrapper 000264a0. Stored points are 0, \
+5, 6, 25..225 in steps of 25, followed by four 255 endpoints. The physical \
+quantity and engineering scale of ffff4524 are unresolved.""",
+    """
+The complete bounded conversion executes both channels with exact bytes and \
+real helpers; both signed16 clamps, admission/bypass, integer lookup \
+rounding and final output saturation are independently checked. The \
+independent software domain and reader interpretation do not establish \
+source producers, physical units, engine reachability, permission or \
+cadence.""",
+]
+level = "code"
+block = "fuel_closed_loop/block"
+quantity = "raw"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "axes"
+order = 54
+fields = ["kind", "units", "scale_expr", "to_byte"]
+notes = [0]
+
+[[symbol]]
+layout = "1me3b"
+address = "000133e4"
+former = ["dandelion-jacamar/axis/1me3b-000133e4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0004cb5e"
+to = "jk78c:00013306"
+note = """
+Target function 0004cb40 corresponds to JK78C 000442a0 (screeching-panther): \
+the same sequence of calibration loads and lookup calls, with this axis in \
+the same call and argument register. The target inlines JK78C subroutine \
+000442a0 (screeching-panther), which JK78C calls from 000440e4. 1ME3B \
+evaluates the inlined lookup first and holds 00008d1e in GBR through the \
+function. MOV.L 0004cb5e loads this axis for the call at 0004cb70 \
+(groovy-lynx), as MOV.L jk78c:000442ca loads 00013306 for the call at \
+jk78c:000442d2 (fortunate-adder). The two helpers carry separate meanings \
+and pair by call position. Its 16 stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "000136a0"
+former = ["shiny-dove/axis/1nd-000136a0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:000491f8"
+to = "jk78c:00013306"
+note = """
+Target function 00049138 corresponds to JK78C 000442a0 (screeching-panther): \
+the same sequence of calibration loads and lookup calls, with this axis in \
+the same call and argument register. The target inlines JK78C subroutine \
+000442a0 (screeching-panther), which JK78C calls from 000440e4. MOV.L \
+000491f8 loads this axis for the call at 00049202 (fortunate-adder), as \
+MOV.L jk78c:000442ca loads 00013306 for the call at jk78c:000442d2 \
+(fortunate-adder). Its 16 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00011b47"
+former = ["evasive-caracara/axis/7mfk-00011b47"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003efa6"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0003ef9e"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_conversion_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_conversion_chain.py"""
+key = "test_registered_conversion_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Coordinate conditioning"
+
+[[symbol]]
+layout = "jk00c"
+address = "00013dec"
+former = ["gray-seahorse/axis/jk00c-00013dec"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:0003fd00"
+to = "7mfk:0003efa6"
+count = 1
+value = 0
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00013dfc"
+former = ["gainful-vole/axis/jk00d-00013dfc"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:0003fd00"
+to = "7mfk:0003efa6"
+count = 1
+value = 0
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "00013306"
+former = ["acrid-tuatara/axis/jk78c-00013306"]
+note = """
+Axis of the divisor curve of FUN_000442A0, loaded at 0x442CA, as JK08A \
+passes 0x11B47. Stock bytes are identical to JK08A 0x11B47."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000442ca"

@@ -683,6 +683,23 @@ at = "jk00d:0002a22a"
 
 [[link]]
 type = "writer"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002be06"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002bf98"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002c02a"
+
+[[link]]
+type = "writer"
 to = "sh7059_ignition_secondary_compare/fn"
 layouts = ["1me3b", "1ek7a", "1nd"]
 
@@ -710,20 +727,3 @@ reverse_supports = "identity"
 [[link.evidence]]
 kind = "l0"
 at = "jk78c:0002d914"
-
-[[link]]
-type = "writer"
-to = "stylish-loon/fn"
-layouts = ["jk78c"]
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002be06"
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002bf98"
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002c02a"

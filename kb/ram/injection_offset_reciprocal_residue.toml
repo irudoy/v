@@ -42,7 +42,7 @@ key = "Bounded injection offset multiplication"
 
 [[link]]
 type = "input"
-to = "economic-collie/ram"
+to = "crank_interval_10_degree/ram"
 via = ["injector_delayed_start_compare_programmer/fn", "split_u8_by_ten/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -76,7 +76,7 @@ key = "Bounded injection offset multiplication"
 
 [[link]]
 type = "input"
-to = "spry-koel/ram"
+to = "injection_start_phase_remainder/ram"
 via = ["injector_delayed_start_compare_programmer/fn", "split_u8_by_ten/fn"]
 layouts = ["7mfk"]
 relies = "structure"

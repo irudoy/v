@@ -22,7 +22,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "cornflower-dog/tbl"
+to = "misfire_bfs_zone_lower_threshold/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "tall-agouti/tbl"
+to = "misfire_bfs_zone_upper_threshold/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -58,14 +58,14 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "cornflower-dog/tbl"
+to = "misfire_bfs_zone_lower_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "tall-agouti/tbl"
+to = "misfire_bfs_zone_upper_threshold/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

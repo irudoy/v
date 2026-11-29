@@ -156,7 +156,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "xanthic-wolf/fn"
+to = "conditional_blend_factor_publisher/fn"
 layouts = ["7mfk", "jk78c"]
 reverse_relies = "structure"
 reverse_supports = "identity"

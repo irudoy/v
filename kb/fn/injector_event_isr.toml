@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "portable-gecko/ram"
+to = "injection_scheduled_duration_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "uber-deer/ram"
+to = "injection_start_pending_channel_mask/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

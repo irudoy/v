@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "benign-cassowary/ram"
+to = "ignition_event_corrected_timing/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "ignition_event_corrected_timing/ram"
+to = "normalized_bfs_live/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -105,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cryptic-honeybee/ram"
+to = "daffodil-gibbon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "work_support_timing_adjustment_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -464,7 +464,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "benign-cassowary/ram"
+to = "ignition_event_corrected_timing/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -472,7 +472,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "ignition_event_corrected_timing/ram"
+to = "normalized_bfs_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

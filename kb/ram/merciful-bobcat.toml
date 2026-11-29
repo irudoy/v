@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-worm/ram"
+to = "dtc_attribute_bit10_event_latch/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -113,7 +113,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "succinct-worm/ram"
+to = "dtc_attribute_bit10_event_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

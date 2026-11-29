@@ -8,7 +8,7 @@ the channel multiplier and minimum-pulse floor to the durations that \
 quantity = """
 Injector pulse duration after the minimum-pulse floor, 10 us counts (ms = \
 raw/100)"""
-output = "handsome-spaniel/ram"
+output = "injection_transformed_pulse_words/ram"
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 home = "7mfk"
 order = 4
@@ -39,7 +39,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "target_mixture_main/tbl"
-to = "inquisitive-crow/ram"
+to = "commanded_mixture_target_q7/ram"
 effect = "looks-up"
 sign = "none"
 via = ["target_mixture_stage/fn"]
@@ -53,7 +53,7 @@ to = H*M+(1-H)*128"""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "inquisitive-crow/ram"
+from = "commanded_mixture_target_q7/ram"
 to = "af_state_factor/ram"
 effect = "limits"
 sign = "positive"
@@ -87,7 +87,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "af_state_factor/ram"
-to = "dazzling-sawfly/ram"
+to = "fuel_multiplier_after_inhibit/ram"
 effect = "multiplies"
 sign = "none"
 via = ["fuel_multiplier_publisher/fn"]
@@ -153,7 +153,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "happy-curassow/ram"
-to = "dazzling-sawfly/ram"
+to = "fuel_multiplier_after_inhibit/ram"
 effect = "multiplies"
 sign = "none"
 via = ["fuel_multiplier_publisher/fn"]
@@ -175,8 +175,8 @@ to = (1-Z)*((1-E)*T+E*R)"""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "kickass-mole/ram"
-to = "dainty-oriole/ram"
+from = "bfs_scheduler_snapshot_word/ram"
+to = "injection_pulse_precursor_parity0/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["injection_pulse_precursor_builder/fn"]
@@ -191,8 +191,8 @@ max(ROM16[000094e8],max(0,min(65535,trunc0((B+int16(RAM16[ffff2300]))*RAM16[ffff
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "dazzling-sawfly/ram"
-to = "dainty-oriole/ram"
+from = "fuel_multiplier_after_inhibit/ram"
+to = "injection_pulse_precursor_parity0/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["injection_pulse_precursor_builder/fn"]
@@ -208,7 +208,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "fuel_transient_negative_term_gain_curve/tbl"
-to = "enigmatic-mouse/ram"
+to = "injection_signed_pulse_addend/ram"
 effect = "scales"
 sign = "negative"
 via = ["transient_fuel_term_coordinator/fn", "transient_fuel_additive/fn"]
@@ -220,8 +220,8 @@ N*floor(lookup(00012176,min(255,2*RAM8[ffff102c]))/2)+(1-N)*64; Z = \
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "enigmatic-mouse/ram"
-to = "dainty-oriole/ram"
+from = "injection_signed_pulse_addend/ram"
+to = "injection_pulse_precursor_parity0/ram"
 effect = "adds"
 sign = "positive"
 via = ["injection_pulse_precursor_builder/fn"]
@@ -237,7 +237,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "married-whippet/tbl"
-to = "versatile-bobcat/ram"
+to = "injection_common_pulse_gain_q14/ram"
 effect = "scales"
 sign = "positive"
 via = ["fuel_common_gain_builder/fn"]
@@ -258,7 +258,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "greedy-sunfish/tbl"
-to = "versatile-bobcat/ram"
+to = "injection_common_pulse_gain_q14/ram"
 effect = "scales"
 sign = "positive"
 via = ["fuel_common_gain_builder/fn"]
@@ -278,8 +278,8 @@ E*G+(1-E)*uint16(prev)"""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "versatile-bobcat/ram"
-to = "dainty-oriole/ram"
+from = "injection_common_pulse_gain_q14/ram"
+to = "injection_pulse_precursor_parity0/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["injection_pulse_precursor_builder/fn"]
@@ -294,8 +294,8 @@ max(ROM16[000094e8],max(0,min(65535,trunc0((B+int16(RAM16[ffff2300]))*uint16(fro
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "dainty-oriole/ram"
-to = "enlightened-mastodon/ram"
+from = "injection_pulse_precursor_parity0/ram"
+to = "injection_base_pulse_parity0/ram"
 effect = "multiplies"
 sign = "none"
 via = ["bank_base_pulse_builder/fn"]
@@ -310,7 +310,7 @@ uint32(I*T); V = A+floor(P/65536); Z = min(1,I); R = \
 
 [[step]]
 from = "battery_voltage_snapshot/ram"
-to = "portable-kingfisher/ram"
+to = "injection_opening_addend_and_override/ram"
 effect = "scales"
 sign = "negative"
 via = ["fuel_output_override_word/fn"]
@@ -323,8 +323,8 @@ specs = [
 ]
 
 [[step]]
-from = "portable-kingfisher/ram"
-to = "enlightened-mastodon/ram"
+from = "injection_opening_addend_and_override/ram"
+to = "injection_base_pulse_parity0/ram"
 effect = "adds"
 sign = "none"
 via = ["bank_base_pulse_builder/fn"]
@@ -338,7 +338,7 @@ uint32(I*T); V = A+floor(P/65536); Z = min(1,I); R = \
 (1-Z)*V+Z*floor(uint32(256*V+O-32768)/256); to = min(65535,R)"""
 
 [[step]]
-from = "enlightened-mastodon/ram"
+from = "injection_base_pulse_parity0/ram"
 to = "injection_0/ram"
 effect = "scales"
 sign = "positive"
@@ -367,7 +367,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "injection_0/ram"
-to = "handsome-spaniel/ram"
+to = "injection_transformed_pulse_words/ram"
 effect = "limits"
 sign = "none"
 via = ["injector_channel_pulse_builder/fn", "pulse_affine_floor_transform/fn"]
@@ -380,17 +380,17 @@ min(65535,floor(uint32(C*X+100*D)/16384)); I = uint8(x); Z = \
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "handsome-spaniel/ram"
-to = "berserk-terrier/ram"
+from = "injection_transformed_pulse_words/ram"
+to = "injection_transformed_pulse_snapshot/ram"
 effect = "copies"
 sign = "positive"
-via = ["coherent_snapshot/fn", "mahogany-bobcat/fn"]
+via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
 note = "to = uint16(from)"
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "berserk-terrier/ram"
-to = "portable-gecko/ram"
+from = "injection_transformed_pulse_snapshot/ram"
+to = "injection_scheduled_duration_words/ram"
 effect = "selects"
 sign = "positive"
 via = [
@@ -413,7 +413,7 @@ specs = [
 ]
 
 [[step]]
-from = "portable-gecko/ram"
+from = "injection_scheduled_duration_words/ram"
 to = "glossy-tarantula/reg"
 effect = "drives"
 sign = "none"
@@ -430,7 +430,7 @@ specs = [
 ]
 
 [[step]]
-from = "portable-gecko/ram"
+from = "injection_scheduled_duration_words/ram"
 to = "imported-panther/reg"
 effect = "schedules"
 sign = "none"

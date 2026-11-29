@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garnet-millipede/ram"
+to = "exhaust_cvtc_learned_reference_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "perfect-beaver/ram"
+to = "garnet-millipede/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -121,7 +121,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "mahogany-bobcat/fn/7mfk"
+to = "copy_byte_span/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

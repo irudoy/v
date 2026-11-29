@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_12p5_saturated_byte/ram"
+to = "crank_interval_10_degree/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spry-koel/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -100,7 +100,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

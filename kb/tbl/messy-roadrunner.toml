@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "reader"
 end = "owner"
 relies = "contract"
@@ -350,7 +350,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

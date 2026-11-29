@@ -141,7 +141,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "golden-rhino/ram"
+to = "intake_cvtc_main_target/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -400,7 +400,7 @@ value = "(208-128)*0.5=40"
 [[symbol.evidence]]
 kind = "trace"
 supports = "scale"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

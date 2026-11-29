@@ -442,7 +442,7 @@ Canonical physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "olive-mouse/axis"
+to = "request_channel_0_crossfade_weight_x_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 
@@ -472,7 +472,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "axis"
-to = "perky-taipan/axis"
+to = "request_channel_0_crossfade_weight_y_axis/axis"
 slot = "y"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

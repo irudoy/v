@@ -24,7 +24,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -352,19 +352,19 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "pompous-firefly/fn"
-layouts = ["7mfk"]
-relies = "contract"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "psychedelic-ostrich/const"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "signed_divide/fn"
+layouts = ["7mfk"]
+relies = "contract"
+supports = "identity"
+role = "consumer"
 
 [[link]]
 type = "selector"

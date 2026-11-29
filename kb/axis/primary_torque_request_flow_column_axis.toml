@@ -1,0 +1,189 @@
+note = [
+    """
+Column axis for primary requested-torque surface 0000e98e and the \
+returned-value table for its inverse lookup in FUN 00073432. FUN 00073948 \
+passes column ffff1980, the value of segment table 00015690 over 00015500 or \
+000156d0 over 00015540 at ffff1824 = 8192*ffff12a0/RPM, which is an opening \
+area of 00013202 divided by engine speed, to wrapper 000262e0 at 000739e2; \
+its word core 00026984 compares each stored point with that word directly, \
+so one stored count is one coordinate count, unlike row core 00026a0c, which \
+multiplies each row point by 16. 000702c6, 00075540, 00075c48, and 0007ab18 \
+evaluate the last column, 0007584e the first, and 000753d4 and 0007a9fc \
+columns they form through the lower segment. The QH0 name, percent unit, and \
+scale are catalog candidates.""",
+]
+level = "code"
+quantity = "load"
+unit = "QH0 Flow Potential [%]"
+scale = "x*0.00152588"
+to_raw = "x/0.00152588"
+scale_level = "candidate"
+
+[[ledger]]
+registry = "axes"
+order = 32
+fields = ["kind", "units", "scale_expr", "to_byte", "scale_conf"]
+notes = [0]
+scale = [1, 2, 3, 4, 5, 6]
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "request_flow/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "scale"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00015fe6"
+former = ["spiked-guppy/axis/1ek7a-00015fe6"]
+scale_level = "pattern"
+note = """
+The primary QH0 lookup passes the uint16 result of 0002BC68 at 000B035E \
+directly to axis 00015FE6 and stores the same index at FFFE899E. Other \
+readers exercise full-scale 65535 as a lookup boundary. The valid endpoint \
+and the breakpoints do not set a percentage reference for the calibrated \
+lookup result. The primary QH0 potential coordinate remains a stored count."""
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000b0378"
+note = """
+The target operand 00015fe6 at site 000b0378 corresponds to the 1ME3B \
+definition operand 000158a6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:000b0358"
+value = "d518d419de114e0b0009640de0074018701e0d452f4685ccd614d515d415de164e0b670d"
+note = """
+The primary helper result is passed as an unsigned column without a physical \
+conversion."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000158a6"
+former = ["smiling-skink/axis/1me3b-000158a6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:000a6660"
+to = "7mfk:00014114"
+note = """
+the same four normalized-shape pairs read the exact 16-word axis as the \
+second-axis operand at the same call ordinal through 0002a388"""
+
+[[symbol]]
+layout = "1nd"
+address = "00015a52"
+former = ["liberal-chinchilla/axis/1nd-00015a52"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:000a068a"
+to = "7mfk:00014114"
+note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "7mfk"
+address = "00014114"
+former = ["rampant-poodle/axis/7mfk-00014114"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070328"
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "scale"
+value = "QH0/ Torque Conversion Map|Axis Percentage (x*0.00152588)"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000739d6"
+value = {named = ["00014114", "000262e0", "00026984", "00073948", "00152588", "ffff1980"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:000739e2"
+value = {named = ["00014114", "000262e0", "00026984", "00073948", "00152588", "ffff1980"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "scale"
+to = "interp_2d_u16_16x16_u8_u16_axes/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "scale"
+to = "explicit_word_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "scale"
+to = "primary_throttle_torque_request_builder/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk00c"
+address = "000164e6"
+former = ["persimmon-squid/axis/jk00c-000164e6"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:00075c70"
+to = "7mfk:000734d4"
+count = 1
+value = 0
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00016506"
+former = ["mini-boar/axis/jk00d-00016506"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:00075c70"
+to = "7mfk:000734d4"
+count = 1
+value = 0
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "0001552c"
+former = ["brawny-jerboa/axis/jk78c-0001552c"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk78c:000949c8"
+to = "7mfk:000754ac"
+count = 1
+value = 4
+note = "unique structural axis pair preserves interpolation-call order"
+
+[[link]]
+type = "index"
+to = "request_flow/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "scale"

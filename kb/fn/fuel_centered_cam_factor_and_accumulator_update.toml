@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "fanatic-snail/fn"
+to = "fuel_composite_accumulator_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "conscious-groundhog/axis"
+to = "fuel_min_intake_cam_code_gain_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -332,19 +332,19 @@ coordinates, and no target physical cam-angle dependency is inherited."""
 
 [[link]]
 type = "depends"
-to = "conscious-groundhog/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
-to = "fanatic-snail/fn"
+to = "fuel_composite_accumulator_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
+
+[[link]]
+type = "depends"
+to = "fuel_min_intake_cam_code_gain_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "depends"

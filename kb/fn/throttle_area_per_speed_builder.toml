@@ -56,18 +56,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "orange-elephant/axis"
-type = "depends"
-end = "owner"
+to = "private-sloth/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-sloth/ram"
-type = "reader"
-end = "to"
+to = "throttle_angle_to_area_primary_search_axis/axis"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -314,7 +314,7 @@ value = 14
 
 [[link]]
 type = "depends"
-to = "orange-elephant/axis"
+to = "throttle_angle_to_area_primary_search_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

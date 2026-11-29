@@ -1,0 +1,159 @@
+summary = """
+Conditional accessor for 1D-8 multiplier 000123e2. The lookup is written to \
+ffff2ff2; the bypass path writes raw 128 instead. 000a5284 includes ffff2ff2 \
+in a product with uint8 ffff338a and uint16 param_2, after which the derived \
+value participates in saturated 16-bit blending with param_1."""
+note = [
+    "The physical subsystem and individual multiplier scale are unresolved.",
+]
+level = "code"
+role = "accessor"
+block = "sensor_monitors/block"
+
+[[ledger]]
+registry = "funcs"
+order = 312
+fields = ["role", "semantics", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "cherubic-narwhal/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "organic-markhor/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "vehicle_speed/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "evasive-hummingbird/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a5560"
+former = ["xanthic-wolf/fn/7mfk-000a5560"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000a55a4"
+value = {named = ["000123e2", "000a5284", "000a5560", "ffff110e", "ffff2ff2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000a55a8"
+value = {named = ["000123e2", "000a5284", "000a5560", "ffff110e", "ffff2ff2"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000a55ac"
+value = {named = ["000123e2", "000a5284", "000a5560", "ffff110e", "ffff2ff2"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000a55b2"
+value = {named = ["000123e2", "000a5284", "000a5560", "ffff110e", "ffff2ff2"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "000aa78c"
+level = "code"
+former = ["burgundy-echidna/fn/jk00c-000aa78c"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000aa78c"
+to = "7mfk:000a5560"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000aa7a0"
+to = "7mfk:000a5574"
+count = 1
+value = 110
+
+[[symbol]]
+layout = "jk00d"
+address = "000aa778"
+level = "code"
+former = ["wakeful-salmon/fn/jk00d-000aa778"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000aa778"
+to = "7mfk:000a5560"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000aa78c"
+to = "7mfk:000a5574"
+count = 1
+value = 110
+
+[[symbol]]
+layout = "jk78c"
+address = "000c9584"
+level = "code"
+former = ["wisteria-spaniel/fn/jk78c-000c9584"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000c958e"
+to = "7mfk:000a556c"
+count = 1
+value = 36
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000c9906"
+to = "7mfk:000a5904"
+count = 1
+value = 27
+
+[[link]]
+type = "depends"
+to = "cherubic-narwhal/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"

@@ -27,7 +27,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "congenial-wren/ram"
+to = "can_limited_request_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nippy-skink/ram"
+to = "can_net_torque_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sage-dog/ram"
+to = "can_pre_limiter_request_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -62,7 +62,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "adaptable-orangutan/ram"
+to = "can_160_limited_request_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "can_160_parallel_actual_torque_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "can_180_actual_torque_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "can_180_pre_limiter_torque_request_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -78,23 +102,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "great-fulmar/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "grumpy-warthog/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "icy-cuscus/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -110,14 +118,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mauve-koel/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "peculiar-bug/ram"
 type = "writer"
 end = "to"
@@ -126,7 +126,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "persimmon-kagu/ram"
+to = "torque_packer_base_accessory_sum_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -207,7 +207,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

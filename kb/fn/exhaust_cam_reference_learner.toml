@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cvtc_reference_learned_mask/ram"
+to = "exhaust_cvtc_learned_reference_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "perfect-beaver/ram"
+to = "exhaust_cvtc_reference_learned_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -109,7 +109,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

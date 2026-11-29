@@ -38,7 +38,7 @@ key = "Stored-count producer"
 
 [[link]]
 type = "reader"
-to = "spectral-yak/fn"
+to = "vvel_mode_and_command_task_jk78c/fn"
 layouts = ["jk78c"]
 relies = "structure"
 supports = "identity"

@@ -16,7 +16,7 @@ at = "jk78c:000405a0"
 
 [[link]]
 type = "copy"
-to = "magenta-anaconda/ram"
+to = "bfs_rate_correction_word/ram"
 
 [[link.evidence]]
 kind = "l0"

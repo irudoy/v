@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "ancient-terrier/tbl"
+to = "evap_negative_pressure_leak_transfer/tbl"
 type = "index"
 end = "to"
 relies = "structure"

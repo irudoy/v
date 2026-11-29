@@ -145,7 +145,7 @@ def test_maf_recurrences_initialization_bits_and_widths_keep_the_scoped_contract
     producer = model.meaning_of(SymbolKey('7mfk', 'fn', 0x3ae8a))
     assert producer.props['level'] == 'code'
     thresholds = [link for link in producer.links if link.type == 'threshold']
-    assert {link.to.key for link in thresholds} == {'ginger-stingray/ram', 'careful-penguin/ram'}
+    assert {link.to.key for link in thresholds} == {'maf_transfer_input_b1/ram', 'maf_transfer_input_b2/ram'}
     for link in thresholds:
         assert link.stated == {'7mfk'} and 'strictly positive' in link.props['note']
         assert 'uint16(raw+1)' in link.props['note'] and 'explicit direct entry' in link.props['note']

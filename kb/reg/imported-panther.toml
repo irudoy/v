@@ -257,7 +257,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "portable-gecko/ram"
+to = "injection_scheduled_duration_words/ram"
 via = ["injector_oneshot_mask_scheduler/fn"]
 layouts = ["7mfk"]
 relies = "structure"

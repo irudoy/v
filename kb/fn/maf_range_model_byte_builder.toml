@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "friendly-poodle/ram"
+to = "maf_range_comparison_model_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

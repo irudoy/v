@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "berserk-ocelot/ram"
+to = "injection_channel_additive_corrections/ram"
 type = "writer"
 end = "to"
 relies = "structure"

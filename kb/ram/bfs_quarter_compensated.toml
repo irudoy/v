@@ -1,0 +1,179 @@
+summary = """
+Unsigned Q7-compensated quarter-BFS word on 7mfk. Stock primary and fallback \
+paths provide cached quarter BFS in R6; the consumer forms \
+uint32(R6*uint8(ffff1160)), shifts logically by seven, and caps the result \
+at 65535 before storing ffff1062. Other consumers use four times this value \
+as a comparison width or tolerance."""
+note = [
+    """
+The operational role and relationship to the Base Fuel Schedule producer are \
+exact. Its standalone physical unit is not assigned.""",
+    """
+The chain formula describes coherent cache/RAM quarter BFS. The independent \
+consumer also executes deliberately mismatched cached R6 and RAM, wide \
+cached-product wrap, neutral 128, zero and maximum byte coefficients, and \
+word saturation. Those explicit contexts do not assert a concurrent RAM race \
+or live-state reachability. The selected primary and Q7 slices preserve the \
+source words, coefficient, flags, neighboring RAM, and fixed ROM \
+coefficients.""",
+]
+level = "code"
+unit = "raw"
+
+[[ledger]]
+registry = "vars"
+order = 251
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "airflow_monitor_tolerance_and_reference_update/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "ultramarine-taipan/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
+type = "lookup"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "base_fuel_schedule_producer/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "startup_initializer/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1062"
+former = ["tall-quoll/ram/7mfk-ffff1062"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002cd1a"
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff1050"
+level = "code"
+former = ["uptight-chimpanzee/ram/jk78c-ffff1050"]
+note = """
+base_fuel_schedule_producer stores min(0xffff, floor(ffff1db4 * ffff114c / \
+128)) and compares four times the word with elite-dormouse in \
+bfs_maf_model_compare_flags."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00040832"
+
+[[link]]
+type = "input"
+to = "bfs_quarter_before_compensation/ram"
+via = ["base_fuel_schedule_producer/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The consumer uses the already cached quarter-BFS R6, with coherent cache/RAM \
+required for the chain formula. A low-32-bit unsigned product precedes the \
+logical /128 and 65535 cap; stock coherent quarter is at most 65535."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003b8e6"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_bfs_base.py"
+key = """
+test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_match_stock"""
+
+[[link]]
+type = "input"
+to = "fuel_compensation_main_live_q7/ram"
+via = ["base_fuel_schedule_producer/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Unsigned byte coefficient is multiplied by cached quarter BFS. Raw 128 is \
+neutral; zero, 127, 128, 129, and 255 execute, including the word output \
+cap."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003b8e0"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_bfs_base.py"
+key = """
+test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_match_stock"""
+
+[[link]]
+type = "lookup"
+to = "bfs_coolant_init_and_fallback_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "airflow_monitor_tolerance_and_reference_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "ultramarine-taipan/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "base_fuel_schedule_producer/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_initializer/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

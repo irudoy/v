@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rampant-poodle/axis"
+to = "primary_torque_request_flow_column_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "slim-gharial/axis"
+to = "primary_torque_request_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -249,7 +249,7 @@ interpolation-call order"""
 
 [[link]]
 type = "depends"
-to = "rampant-poodle/axis"
+to = "primary_torque_request_flow_column_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -257,7 +257,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "slim-gharial/axis"
+to = "primary_torque_request_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

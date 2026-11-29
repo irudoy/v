@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "placid-camel/ram"
+to = "can_tcm_gear_phase_index_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -127,7 +127,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "placid-camel/ram"
+to = "can_tcm_gear_phase_index_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

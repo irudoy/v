@@ -65,7 +65,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "hallowed-malkoha/ram/7mfk"
+to = "dtc_runtime_record_array/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -113,7 +113,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "hallowed-malkoha/ram/7mfk"
+to = "dtc_runtime_record_array/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -161,7 +161,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "hallowed-malkoha/ram/7mfk"
+to = "dtc_runtime_record_array/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -209,7 +209,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "hallowed-malkoha/ram/7mfk"
+to = "dtc_runtime_record_array/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -257,7 +257,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "hallowed-malkoha/ram/7mfk"
+to = "dtc_runtime_record_array/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -305,7 +305,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "hallowed-malkoha/ram/7mfk"
+to = "dtc_runtime_record_array/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -353,7 +353,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "hallowed-malkoha/ram/7mfk"
+to = "dtc_runtime_record_array/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -471,7 +471,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hallowed-malkoha/ram"
+to = "dtc_runtime_record_array/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

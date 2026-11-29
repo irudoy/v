@@ -1,0 +1,146 @@
+summary = """
+Filtered vehicle-speed word. FUN 0003a174 applies a first-order filter to \
+ffff113c and preserves the word for FUN 0003a254, which divides it by 20 \
+into coarse byte ffff118e."""
+note = ["The unit follows from J1979 PID 0x0D as described at ffff118e."]
+level = "code"
+unit = "km/h*10"
+
+[[ledger]]
+registry = "vars"
+order = 433
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "vehicle_speed_coarse_byte_publisher/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "can_vehicle_speed/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "vehicle_speed_first_order_filter/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffe8164"
+former = ["zealous-woodlouse/ram/1ek7a-fffe8164"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004590c"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe8140"
+former = ["purple-crocodile/ram/1me3b-fffe8140"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00044804"
+
+[[symbol]]
+layout = "1nd"
+address = "fffe8152"
+level = "code"
+former = ["tentacled-rattlesnake/ram/1nd-fffe8152"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000413ee"
+note = """
+Load in sh7059_vehicle_speed_update (1nd:000413a8), aligned with \
+1me3b:fffe8140. Agrees in stock 1ND0A and 1ND3B."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000413ee"
+value = "c512"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff115e"
+former = ["stoic-crow/ram/7mfk-ffff115e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039f18"
+
+[[link]]
+type = "input"
+to = "can_vehicle_speed/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "sh7059_can_vehicle_speed_word/ram"
+via = ["sh7059_vehicle_speed_update/fn"]
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:000447cc"
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:00044804"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:000458d4"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:0004590c"
+
+[[link]]
+type = "reader"
+to = "vehicle_speed_coarse_byte_publisher/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "sh7059_vehicle_speed_update/fn"
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+at = "1me3b:00044804"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:0004590c"
+
+[[link]]
+type = "writer"
+to = "vehicle_speed_first_order_filter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

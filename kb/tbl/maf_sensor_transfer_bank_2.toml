@@ -134,7 +134,7 @@ note = "from_map"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "careful-penguin/ram/7mfk"
+to = "maf_transfer_input_b2/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -245,7 +245,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "careful-penguin/ram"
+to = "maf_transfer_input_b2/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -253,7 +253,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dancing-hippo/ram"
+to = "maf_filter_input_b2/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -261,7 +261,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "opalescent-pronghorn/ram"
+to = "maf_transfer_output_b2/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -428,7 +428,7 @@ key = "body"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
@@ -588,7 +588,7 @@ note = "unique structural pair preserves interpolation-call order"
 
 [[link]]
 type = "index"
-to = "careful-penguin/ram"
+to = "maf_transfer_input_b2/ram"
 via = [
     "dual_bank_maf_coordinator/fn",
     "implicit_1d_u16_64_lookup/fn",

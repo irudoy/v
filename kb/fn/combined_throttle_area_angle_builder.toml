@@ -69,15 +69,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "courageous-puma/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "gigantic-cockle/ram"
 type = "reader"
 end = "to"
@@ -99,6 +90,15 @@ role = "indexed_by"
 to = "resolute-carp/ram"
 type = "reader"
 end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_area_to_angle_primary_search_axis/axis"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -257,7 +257,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -296,7 +296,7 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
-to = "courageous-puma/axis"
+to = "throttle_area_to_angle_primary_search_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

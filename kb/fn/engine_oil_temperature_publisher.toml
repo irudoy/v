@@ -35,7 +35,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "subtle-turaco/tbl"
+to = "engine_oil_thermistor_transfer_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

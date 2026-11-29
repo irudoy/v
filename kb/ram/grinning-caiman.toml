@@ -20,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "notorious-lyrebird/tbl"
+to = "idle_nonzero_gate_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -62,7 +62,7 @@ key = "body"
 
 [[link]]
 type = "lookup"
-to = "notorious-lyrebird/tbl"
+to = "idle_nonzero_gate_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

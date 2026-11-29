@@ -10,20 +10,20 @@ layouts = ["1ek7a"]
 
 [[step]]
 from = "sh7059_can_vehicle_speed_word/ram"
-to = "stoic-crow/ram"
+to = "vehicle_speed_filter_state_word/ram"
 effect = "filters"
 sign = "none"
 via = ["sh7059_vehicle_speed_update/fn"]
 
 [[step]]
-from = "stoic-crow/ram"
-to = "hulking-caribou/ram"
+from = "vehicle_speed_filter_state_word/ram"
+to = "vehicle_speed_current_coarse_byte/ram"
 effect = "converts"
 sign = "positive"
 via = ["sh7059_vehicle_speed_update/fn"]
 
 [[step]]
-from = "hulking-caribou/ram"
+from = "vehicle_speed_current_coarse_byte/ram"
 to = "vehicle_speed/ram"
 effect = "copies"
 sign = "positive"

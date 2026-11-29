@@ -19,7 +19,7 @@ note = "Declared lookup literal in the 1ME3B patch consumer contract."
 
 [[link]]
 type = "target"
-to = "determined-gaur/fn"
+to = "interp_8x8_u8_x4_first_axis_mask7f_sh7059/fn"
 
 [[link.evidence]]
 kind = "rom-bytes"

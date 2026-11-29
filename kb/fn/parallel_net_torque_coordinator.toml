@@ -15,15 +15,6 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cobalt-groundhog/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "cunning-bird/ram"
 type = "reader"
 end = "to"
@@ -32,8 +23,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "engine_torque_accessory_load_sum/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "sepia-armadillo/ram"
+to = "engine_torque_parallel_net/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -126,6 +126,16 @@ channel."""
 
 [[link]]
 type = "reader"
+to = "runtime_state_initializer_1ek7a/fn"
+layouts = ["1ek7a"]
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00034c28"
+
+[[link]]
+type = "reader"
 to = "startup_initializer/fn"
 layouts = ["jk78c", "1nd", "1me3b"]
 role = "accessor"
@@ -147,13 +157,3 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:00033edc"
 note = "Exact literal-pool word used by the startup reader of the curve channel."
-
-[[link]]
-type = "reader"
-to = "terrestrial-jacamar/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00034c28"

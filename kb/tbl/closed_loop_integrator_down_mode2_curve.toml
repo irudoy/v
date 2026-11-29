@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "astonishing-leech/tbl"
+to = "closed_loop_integrator_down_mode2_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -197,7 +197,7 @@ retain their existing qualification."""
 
 [[link]]
 type = "depends"
-to = "astonishing-leech/tbl"
+to = "closed_loop_integrator_down_mode2_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -81,6 +81,18 @@ note = "Literal jump target identifies the startup initializer"
 
 [[link]]
 type = "target"
+to = "runtime_state_initializer_1ek7a/fn"
+layouts = ["1ek7a"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0002ee94"
+value = "000342c0"
+note = "The exact stock word holds the displaced target."
+
+[[link]]
+type = "target"
 to = "startup_initializer/fn"
 
 [[link.evidence]]
@@ -112,15 +124,3 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:0002a6fc"
 value = "0002f596"
-
-[[link]]
-type = "target"
-to = "terrestrial-jacamar/fn"
-layouts = ["1ek7a"]
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "1ek7a:0002ee94"
-value = "000342c0"
-note = "The exact stock word holds the displaced target."

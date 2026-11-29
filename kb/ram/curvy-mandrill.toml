@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "prehistoric-boa/tbl"
+to = "p0128_speed_selected_weight_divisor_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -149,7 +149,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "prehistoric-boa/tbl"
+to = "p0128_speed_selected_weight_divisor_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

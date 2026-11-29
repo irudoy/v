@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-ape/ram"
+to = "crank_signal_plate_tooth_counter/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tunneling-doberman/ram"
+to = "misfire_crank_interval_history/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -171,7 +171,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "capable-ape/ram"
+to = "crank_signal_plate_tooth_counter/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -185,7 +185,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "tunneling-doberman/ram"
+to = "misfire_crank_interval_history/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

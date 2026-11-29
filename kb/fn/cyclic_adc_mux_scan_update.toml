@@ -87,6 +87,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "coolant_adc_mux_sample/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "smoky-puffin/ram"
 type = "writer"
 end = "to"
@@ -96,14 +104,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ultra-wrasse/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ultramarine-worm/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cobalt-groundhog/ram"
+to = "engine_torque_accessory_load_sum/ram"
 type = "writer"
 end = "to"
 relies = "structure"

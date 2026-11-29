@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "unyielding-stingray/ram"
+to = "misfire_interval_correction_gains_q15/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

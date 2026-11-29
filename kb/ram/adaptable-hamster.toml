@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "mini-starfish/tbl"
+to = "obd_calculated_load_secondary_divisor_q7/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -89,7 +89,7 @@ key = "reference"
 
 [[link]]
 type = "lookup"
-to = "mini-starfish/tbl"
+to = "obd_calculated_load_secondary_divisor_q7/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

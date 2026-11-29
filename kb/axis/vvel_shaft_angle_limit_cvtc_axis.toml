@@ -127,7 +127,7 @@ at = "1nd:0005e5bc"
 
 [[link]]
 type = "reader"
-to = "spectral-yak/fn"
+to = "vvel_mode_and_command_task_jk78c/fn"
 role = "accessor"
 
 [[link.evidence]]

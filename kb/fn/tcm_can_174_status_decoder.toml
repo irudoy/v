@@ -24,7 +24,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "athletic-uakari/ram"
+to = "can_174_packed_torque_word_a/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eccentric-catfish/ram"
+to = "can_174_packed_torque_word_b/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "gleaming-bettong/ram"
+to = "can_174_tcm_status_code/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

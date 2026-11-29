@@ -44,7 +44,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "enthusiastic-pillbug/ram/7mfk"
+to = "maf_adc_sample_b1/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "enthusiastic-pillbug/ram"
+to = "maf_adc_sample_b1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -269,7 +269,7 @@ note = "Aligned diagnostic pointer table and direct references agree"
 
 [[link]]
 type = "input"
-to = "enthusiastic-pillbug/ram"
+to = "maf_adc_sample_b1/ram"
 via = [
     "maf_bank_diagnostic_word_publisher/fn",
     "maf_battery_adc_q15_trim_scaler/fn",
@@ -311,7 +311,7 @@ note = "Loads actual ADC word and invokes the gain scaler."
 
 [[link]]
 type = "input"
-to = "satisfied-oarfish/ram"
+to = "maf_battery_adc_gain_q15/ram"
 via = [
     "maf_bank_diagnostic_word_publisher/fn",
     "maf_battery_adc_q15_trim_scaler/fn",
@@ -420,7 +420,7 @@ at = "1me3b:00046dda"
 
 [[link]]
 type = "selector"
-to = "enthusiastic-pillbug/ram"
+to = "maf_adc_sample_b1/ram"
 via = ["maf_bank_diagnostic_word_publisher/fn"]
 layouts = ["7mfk"]
 relies = "structure"

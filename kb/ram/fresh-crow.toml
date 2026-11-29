@@ -10,7 +10,7 @@ at = "7mfk:00041f58"
 
 [[link]]
 type = "input"
-to = "magenta-agama/ram"
+to = "idle_air_ltft_after_start_gate/ram"
 note = "Bit 7 copies ffff90f0."
 
 [[link.evidence]]

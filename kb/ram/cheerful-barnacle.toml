@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "cautious-iguana/tbl"
+to = "shared_thermistor_transfer_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -77,14 +77,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "cautious-iguana/tbl"
+to = "shapeless-raven/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "shapeless-raven/ram"
+to = "shared_thermistor_transfer_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

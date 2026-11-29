@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wandering-chachalaca/ram"
+to = "throttle_regulator_selected_target_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

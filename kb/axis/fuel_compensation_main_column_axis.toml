@@ -1,0 +1,262 @@
+note = [
+    """
+Column axis for Fuel Compensation Map 0xA29A. FUN 0002c648 and FUN 0003bd74 \
+pass byte ffff1170 as the column input of wrapper 000261f0, and its byte \
+core 00026944 compares each stored point with that byte directly, so one \
+stored count is one coordinate count. FUN 0003b498 writes ffff1170 as the \
+high byte of curve 00015042/00015022 at coordinate \
+min(65535,(ffff1e60*ffff114e>>9)+(ffff120e*ffff114e>>11)), where FUN \
+0003b40a forms ffff1f46=min(65535,ROM8[00008d8f]*ffff11f4) and FUN 0003b436 \
+forms ffff114e=min(65535,0xdc1d00/ffff1f46), or 0 while ffff1f46 is 0, in \
+inverse proportion to engine speed. Throttle area ffff1e60 and inflow area \
+ffff120e/4 are both opening areas in the value domain of 00013202, so the \
+coordinate is an alpha-N flow estimate: opening area over engine speed \
+through a saturating curve. The raw range 16..255 corresponds to \
+6.25..99.609375% QH0 flow; the physical name and scale have candidate \
+confidence based on A2L.""",
+]
+level = "code"
+quantity = "load"
+unit = "QH0 Flow Quantity [%]"
+scale = "x*0.390625"
+to_raw = "x/0.390625"
+scale_level = "candidate"
+
+[[ledger]]
+registry = "axes"
+order = 6
+fields = ["kind", "units", "scale_expr", "to_byte", "scale_conf"]
+notes = [0]
+scale = [1, 2, 3, 4, 5, 6, 7, 8]
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "alpha_n_flow/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "scale"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000141ae"
+former = ["true-mussel/axis/1ek7a-000141ae"]
+unit = "Model Ratio [%]"
+scale = "x*100/256"
+to_raw = "x*256/100"
+scale_level = "code"
+note = """
+Periodic task 000521DC constructs its internal ratio from unsigned FFFEA522 \
+and FFFE89A4 using the binary coefficients at 00052420 and 00052428. It \
+multiplies by 100, compares with 99.99799346923828, then truncates the \
+result after multiplying by 655.3599853515625, or uses 65535 above the \
+threshold. Store 000522C0 publishes the unsigned fixed-word representation \
+to FFFE941E. The scheduler copies it unchanged to FFFE937A, whose high byte \
+feeds column axis 000141AE at 00049D1E. Startup takes the high byte of \
+FFFE941E directly. The scale gives the nominal percent of the internal \
+modeled ratio. The physical airflow unit and percentage reference are \
+unqualified."""
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00034a24"
+note = """
+The target operand 000141ae at site 00034a24 corresponds to the 1ME3B \
+definition operand 00013d26."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00022210"
+value = "000521dc"
+note = "The periodic task list selects the target producer at 000521DC."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00052224"
+value = """
+d17d67116673626d425af82dc77bf208f822d17b6711627d425af92df892c779fe08f8e2f68ce01cff67f86cc776f208f822f98cc775f208f9258b03d1746c13a0060009c773f208f922f93d025a6c23"""
+note = """
+The producer performs the unsigned-word float conversion, ratio product, \
+percent multiplication, saturation comparison and quantization."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0005241c"
+value = "fffea52238800000fffe89a4377fffff42c8000042c7fef90000ffff4423d70a"
+note = """
+The exact RAM source words and binary float constants bind the ratio, \
+percent and quantization arithmetic."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000522bc"
+value = "69c3da662a91"
+note = "The live quantized model word is stored at FFFE941E."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00021286"
+value = "d0bb401e"
+note = """
+The scheduler sets GBR to FFFE93A0 through the stock literal at 00021574."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000217b8"
+value = """
+d18cd68d85146703210185156e03811185166d0381128517620381136073811860e3811960d3eea4811a60236eec811b71180212d781460b60e3"""
+note = """
+The scheduler copies 0x9C bytes from FFFE93A0 to FFFE92FC. Offset 0x7E is \
+the live FFFE941E word and its FFFE937A copy."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00049d02"
+value = "dc656dc162dd42196e2964ee2e4d6eec2fe6dc61dd62d462de6366c34e0b65d3"
+note = """
+The running Fuel Compensation path loads FFFE937A and passes its high byte \
+as the coordinate of axis 000141AE."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00034a02"
+value = "6c91d88062cd42196d2964de2d4d6ddc81822fd6db7ddd7d67b1d57dd47ede7e66d34e0b"
+note = """
+The initialization path computes the same high-byte coordinate from the live \
+producer word FFFE941E."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00013d26"
+former = ["judicious-ara/axis/1me3b-00013d26"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00033cca"
+to = "7mfk:00011d4c"
+note = """
+both target compensation accessors 0003357c and 000486e0 read the exact \
+16-point Y axis with the exact surface 0000a0f4 through the 16x16 uint8 leaf \
+000298b4"""
+
+[[symbol]]
+layout = "1nd"
+address = "00013f4a"
+former = ["hidden-jacamar/axis/1nd-00013f4a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:00030f5a"
+to = "7mfk:00011d4c"
+note = "both target compensation accessors share the exact 16-point Y axis"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011d4c"
+former = ["mellow-turtle/axis/7mfk-00011d4c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002cc9c"
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "scale"
+value = "Axis Percentage (x*0.390625)"
+
+[[symbol.evidence]]
+kind = "registry"
+supports = "scale"
+value = "Fuel Compensation Map (16x16)"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0002cc8a"
+value = {named = ["00011d4c", "000261f0", "00026944", "ffff1170"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0002cc8e"
+value = {named = ["00011d4c", "000261f0", "00026944", "ffff1170"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0003c288"
+value = {named = ["00011d4c", "000261f0", "00026944", "ffff1170"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0003c294"
+value = {named = ["00011d4c", "000261f0", "00026944", "ffff1170"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "scale"
+to = "fuel_compensation_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "scale"
+to = "explicit_byte_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk00c"
+address = "00014019"
+former = ["nickel-caiman/axis/jk00c-00014019"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:0002d90a"
+note = "target-specific interpolation operands and bank topology"
+
+[[symbol]]
+layout = "jk00d"
+address = "00014029"
+former = ["ludicrous-mayfly/axis/jk00d-00014029"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:0002d90a"
+note = "target-specific interpolation operands and bank topology"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013b18"
+former = ["upbeat-rabbit/axis/jk78c-00013b18"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:0002fcf8"
+to = "7mfk:00011d4c"
+note = "both target compensation accessors share the reviewed 16-point Y axis"
+
+[[link]]
+type = "index"
+to = "alpha_n_flow/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "scale"

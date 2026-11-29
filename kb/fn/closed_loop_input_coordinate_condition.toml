@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "elite-turaco/tbl"
+to = "closed_loop_deviation_divisor_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-caracara/axis"
+to = "closed_loop_deviation_divisor_input_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -234,7 +234,7 @@ key = "body"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pompous-firefly/fn/7mfk"
+to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
@@ -323,19 +323,19 @@ at = "jk78c:000442a0"
 
 [[link]]
 type = "depends"
+to = "closed_loop_deviation_divisor_input_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "closed_loop_paired_input_conversion/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "evasive-caracara/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "depends"
@@ -371,7 +371,7 @@ key = "Coordinate conditioning"
 
 [[link]]
 type = "depends"
-to = "pompous-firefly/fn"
+to = "signed_divide/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

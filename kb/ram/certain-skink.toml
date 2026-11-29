@@ -9,7 +9,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "vagabond-lyrebird/fn"
+to = "request_state_mix_and_normalize/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -27,7 +27,7 @@ at = "7mfk:000210dc"
 
 [[link]]
 type = "reader"
-to = "vagabond-lyrebird/fn"
+to = "request_state_mix_and_normalize/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

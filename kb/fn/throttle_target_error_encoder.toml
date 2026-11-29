@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "wandering-chachalaca/ram"
+to = "throttle_regulator_selected_target_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

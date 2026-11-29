@@ -82,7 +82,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dangerous-sawfish/axis"
+to = "bfs_scheduler_snapshot_word/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_torque_base_and_correction_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -90,16 +98,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "kickass-mole/ram"
-type = "index"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "pink-vulture/ram"
+to = "engine_torque_adjusted_base_term/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -351,7 +351,7 @@ note = "unique structural pair preserves normalized geometry"
 
 [[link]]
 type = "depends"
-to = "dangerous-sawfish/axis"
+to = "engine_torque_base_and_correction_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -359,7 +359,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

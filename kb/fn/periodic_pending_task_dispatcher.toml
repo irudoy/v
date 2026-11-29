@@ -175,7 +175,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flashy-elk/ram"
+to = "bfs_previous_selected_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "bfs_previous_unblended_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -184,14 +192,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "mauve-cicada/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nifty-otter/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -466,7 +466,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "mahogany-bobcat/fn/7mfk"
+to = "copy_byte_span/fn/7mfk"
 relies = "contract"
 
 [[link]]

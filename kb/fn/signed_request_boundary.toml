@@ -39,29 +39,29 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "adorable-shrew/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "elegant-marmoset/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "primary_request_inverse_lookup/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_request_controller_selected/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_request_controller_selected_copy/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -239,25 +239,25 @@ value = 45
 
 [[link]]
 type = "depends"
-to = "adorable-shrew/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "elegant-marmoset/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "primary_request_inverse_lookup/fn"
 layouts = ["7mfk"]
 relies = "level"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "torque_request_controller_selected/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "torque_request_controller_selected_copy/ram"
+layouts = ["7mfk"]
+relies = "structure"
 supports = "identity"
 role = "consumer"
 

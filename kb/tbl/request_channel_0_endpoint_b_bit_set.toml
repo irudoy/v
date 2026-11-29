@@ -173,7 +173,7 @@ correspondence."""
 
 [[link]]
 type = "axis"
-to = "elastic-mayfly/axis"
+to = "request_channel_0_curve_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd"]
 

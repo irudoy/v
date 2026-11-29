@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "stoic-crow/ram"
+to = "vehicle_speed_filter_state_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

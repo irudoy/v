@@ -30,18 +30,18 @@ at = "jk78c:00041c3a"
 
 [[link]]
 type = "writer"
+to = "crank_tooth_ici0a_capture_isr_jk78c/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002cdf8"
+
+[[link]]
+type = "writer"
 to = "rotation_reference_interval_history_update/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]
 kind = "l0"
 at = "jk78c:00041c44"
-
-[[link]]
-type = "writer"
-to = "stylish-loon/fn"
-layouts = ["jk78c"]
-
-[[link.evidence]]
-kind = "l0"
-at = "jk78c:0002cdf8"

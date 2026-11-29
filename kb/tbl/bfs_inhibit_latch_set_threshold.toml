@@ -37,7 +37,7 @@ scale = [15]
 
 [[ledger.dependency]]
 role = "base"
-to = "kickass-mole/ram"
+to = "bfs_scheduler_snapshot_word/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -46,18 +46,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
-type = "index"
+to = "bfs_inhibit_latch_set_threshold_breakpoints/tbl"
+type = "depends"
 end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nice-macaw/tbl"
-type = "depends"
+to = "daffodil-gibbon/ram"
+type = "index"
 end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -245,19 +245,19 @@ existing qualification."""
 
 [[link]]
 type = "depends"
-to = "kickass-mole/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "base"
-
-[[link]]
-type = "depends"
-to = "nice-macaw/tbl"
+to = "bfs_inhibit_latch_set_threshold_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "bfs_scheduler_snapshot_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
 
 [[link]]
 type = "index"

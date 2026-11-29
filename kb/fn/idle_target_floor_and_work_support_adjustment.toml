@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mighty-caracara/ram"
+to = "idle_work_support_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tacky-cobra/ram"
+to = "mighty-caracara/ram"
 type = "writer"
 end = "to"
 relies = "structure"

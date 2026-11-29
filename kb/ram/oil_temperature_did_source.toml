@@ -117,7 +117,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "subtle-turaco/tbl"
+to = "engine_oil_thermistor_transfer_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -401,6 +401,13 @@ supports = "identity"
 
 [[link]]
 type = "input"
+to = "engine_oil_thermistor_transfer_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "exuberant-sidewinder/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -409,13 +416,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "prophetic-fox/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "subtle-turaco/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
