@@ -59,3 +59,26 @@ Bit `b` of the independent byte at `ffff2b4d` selects
 The surface results are retained as unsigned words at `ffff8544+14-2*b`.
 Their positive output influence and the signed-state influence refer to these
 declared software values. The stock optional offset is zero.
+
+## Engineering scale (candidate)
+
+The conversion chain operates in a shared `0.002 AFR` (`raw / 500`) count
+domain:
+
+- Common conversion curve `000148fa` holds 16 unsigned words from `5000`
+  (`10.000 AFR`) to `30000` (`60.000 AFR`) over the 16-word coordinate axis
+  `00015d20` (`0..1960`). At the stock conditioning midpoint `H = 880`
+  (`2.200 V` at `raw / 400 V`, matching the `2.20 V` stoichiometric reference
+  of `ffff2780`/`ffff2782` at `raw / 200 V`), the curve reads `7387`
+  (`14.774 AFR`).
+- Signed adjustment words `ffff45a0` and `ffff45a2` (DIDs `0x1249` and
+  `0x124A`, `A/F ADJ-B1`/`B2`) enter `Y + A + O + P - 32768` with unity count
+  weight and carry the Nissan diagnostic conversion `raw * 0.002`
+  (`-500..+500` counts = `-1.000..+1.000 AFR`).
+- Downstream closed-loop feedback compares `ffff29e2`/`ffff29e4` against
+  nominal targets `ffff28b8`/`ffff28ba`, which initialize to `7350` (`0x1cb6`,
+  `7350 * 0.002 = 14.700 AFR`), with hysteresis bounds `ROM16[000092ee]` and
+  `ROM16[000092f0]` equal to `150` (`0.300 AFR`).
+
+Physical validation against an independent wideband sensor in vehicle
+operation remains open (`scale_level = "candidate"`).

@@ -735,6 +735,8 @@ class Decoder:
                 )
             identity = (schema["protocol_version"], other["id"], other["_crc16"])
             self._profiles.setdefault(identity, other)
+            for name, calibration in calibrations(other).items():
+                self.calibrations.setdefault(name, calibration)
         self._pages = []
         self._sequence = None
         self._last_tick = None

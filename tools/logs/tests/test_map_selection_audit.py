@@ -141,10 +141,10 @@ class MapSelectionAuditTest(unittest.TestCase):
         self.assertEqual(section["status"], "INCOMPLETE")
 
     def test_dynamic_coverage_counts_the_configuration_byte_and_both_groups(self):
-        result = self.audit(self.capture(configuration=4), expected_configurations=[0, 4])
+        result = self.audit(self.capture(configuration=2), expected_configurations=[0, 2])
         section = result["dynamic_configurations"]
         self.assertEqual(section["status"], "PASS", section)
-        config = next(row for row in section["configurations"] if row["configuration_id"] == 4)
+        config = next(row for row in section["configurations"] if row["configuration_id"] == 2)
         self.assertEqual([group["group"] for group in config["groups"]], [0, 1])
         self.assertTrue(all(group["snapshots"] > 0 for group in config["groups"]))
         self.assertEqual(result["status"], "PASS")

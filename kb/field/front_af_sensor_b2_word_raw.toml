@@ -1,3 +1,4 @@
+retired = true
 signal = "front_af_sensor_words/signal"
 source = "front_af_sensor_b2_word/ram"
 origin = "ecu_ram"

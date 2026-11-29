@@ -14,7 +14,7 @@ panel = "Trims and supply"
 panel_label = "A/F ADJ B2"
 order = 40
 description = """
-A/F adjustment of bank 2: the signed correction that the ECU integrates from \
-the difference between the target mixture and the A/F sensor 1 mixture, \
-bounded to -500..500 counts. The candidate factor 0.002 maps the factory \
-running range to -0.33..0.33. Every recording so far reads 0."""
+A/F adjustment of bank 2: the signed AFR offset that the ECU integrates into \
+the bank-2 measured AFR conversion, bounded to -500..500 counts \
+(-1.000..1.000 AFR at 0.002 AFR per count; factory running range \
+-0.330..0.330 AFR). Every recording so far reads 0."""

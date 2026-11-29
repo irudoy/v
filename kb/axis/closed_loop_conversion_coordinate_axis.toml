@@ -2,9 +2,9 @@ note = [
     """
 Axis for common dual-channel conversion curve 000148fa. FUN 0003edb4 passes \
 the two uint16 coordinates returned by FUN 0003ef74 directly to wrapper \
-000264f8. Stored points span 0..1960. Code proves the adjusted-sample \
-coordinate role; the physical sensor quantity and engineering scale are \
-unresolved.""",
+000264f8. Stored points span 0..1960 (0.000..4.900 V at candidate scale \
+x/400 V, with midpoint 880 = 2.200 V matching the 2.20 V stoichiometric \
+sensor reference).""",
     """
 The complete bounded conversion executes both channels with exact bytes and \
 real helpers; both signed16 clamps, admission/bypass, integer lookup \
@@ -16,15 +16,33 @@ cadence.""",
 level = "code"
 block = "fuel_closed_loop/block"
 quantity = "raw"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+points = 16
+storage = "uint16"
+unit = "V"
+scale = "x/400"
+to_raw = "x*400"
+scale_level = "candidate"
 
 [[ledger]]
 registry = "axes"
 order = 55
-fields = ["kind", "units", "scale_expr", "to_byte"]
+fields = ["kind", "units", "scale_expr", "to_byte", "scale_conf"]
 notes = [0]
+
+[[symbol]]
+layout = "1ek7a"
+address = "0001805e"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ek7a:0001805e"
+to = "1me3b:00017666"
+sha256 = "919f3c4ac078690e18b0e05038078ebf582d5c2fb6a5a74deae7574a59b6fa13"
+note = """
+Paired conversion literal pool at 0004e580 references axis 0001805e \
+alongside curve 0001676c at 0004e584; its 32 stock bytes equal 1ME3B \
+00017666."""
 
 [[symbol]]
 layout = "1me3b"
@@ -94,6 +112,46 @@ key = "test_registered_conversion_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
 key = "Coordinate conditioning"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Engineering scale (candidate)"
+note = """
+Conditioning midpoint ROM16[00008f98] = 880 equals 2.200 V at raw/400 V, \
+matching the 2.20 V stoichiometric front A/F sensor reference."""
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "880/400=2.2"
+
+[[symbol]]
+layout = "jk00c"
+address = "000181b2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00c:0003fbe0"
+to = "7mfk:00015d20"
+note = """
+Function 0003fb10 (closed_loop_paired_input_conversion) passes axis 000181b2 \
+to the common curve lookup at 0003fbe0 and 0003fbf0."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000181d2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00d:0003fbe0"
+to = "7mfk:00015d20"
+note = """
+Function 0003fb10 (closed_loop_paired_input_conversion) passes axis 000181d2 \
+to the common curve lookup at 0003fbe0 and 0003fbf0."""
 
 [[symbol]]
 layout = "jk78c"

@@ -4,11 +4,12 @@ like ffff45a0 from the up step ffff97a6 and the down step ffff97a2 of the \
 same maps 0x1462a and 0x1463a, with the same saturation and -500..500 \
 bounds, and published as exact DID 0x124a."""
 note = [
-    "The -500..500 bounds limit the candidate factor to -1..1.",
+    "The -500..500 bounds limit the candidate offset to -1.000..1.000 AFR.",
     """
-Structured Nissan diagnostics identify DID 0x124a as A/F ADJ-B2. The code \
-fixes the signed count range; public sources disagree on the scale, so the \
-physical conversion remains unresolved.""",
+Structured Nissan diagnostics identify DID 0x124a as A/F ADJ-B2 with \
+conversion raw*0.002. Because FUN 0003edb4 adds this signed word directly to \
+the common AFR curve output (7387 = 14.774 AFR at 2.200 V) and feedback \
+nominal 7350 (14.700 AFR), the candidate unit is AFR.""",
     """
 The complete bounded conversion executes both channels with exact bytes and \
 real helpers; both signed16 clamps, admission/bypass, integer lookup \
@@ -27,7 +28,7 @@ engine reachability.""",
 level = "code"
 block = "fuel_closed_loop/block"
 width = 16
-unit = "ratio"
+unit = "AFR"
 scale = "x*0.002"
 scale_level = "candidate"
 

@@ -4,8 +4,10 @@ clamp(Y+A+O+P-32768,0,65535), where Y comes from common curve 000148fa, A \
 from 0000c10e, O from ffff45a0, and P from ffff2b54."""
 note = [
     """
-The paired outputs feed two-bank fuel-trim calculations, but the exact AFR \
-engineering scale is not established by this trace.""",
+The paired outputs feed two-bank fuel-trim calculations in the shared 0.002 \
+AFR (raw/500) count domain established by common curve 000148fa, A/F \
+adjustment ffff45a0 (DID 0x1249, raw*0.002), and feedback nominal ffff28b8 \
+(7350 = 14.700 AFR). Wideband vehicle validation remains open.""",
     """
 The complete bounded conversion executes both channels with exact bytes and \
 real helpers; both signed16 clamps, admission/bypass, integer lookup \
@@ -22,7 +24,11 @@ or engine reachability.""",
 ]
 level = "code"
 block = "fuel_closed_loop/block"
-unit = "raw converted value"
+width = 16
+signed = false
+unit = "AFR"
+scale = "x*0.002"
+scale_level = "candidate"
 
 [[ledger]]
 registry = "vars"
@@ -80,6 +86,71 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffebc42"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0008da70"
+note = """
+Reader 0008d9be loads bank-1 word fffebc42 alongside sibling bank-2 word \
+fffebc44; the paired conversion routine loads literal fffebc42 from \
+0004e59c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0004e59c"
+value = "fffebc42"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeb8be"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004cd28"
+note = """
+Function 0004cb40 (closed_loop_paired_input_conversion) stores the bank-1 \
+corrected conversion output word at fffeb8be (also stored at 0004cd36 and \
+0004cd40); sibling bank-2 word is at fffeb8c0."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004cd36"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004cd40"
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb76a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004941e"
+note = """
+Conversion function 00049138 stores the bank-1 corrected conversion output \
+word at fffeb76a (also stored at 00049426 and 0004942c); sibling bank-2 word \
+is at fffeb76c."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00049426"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004942c"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff29e2"
 former = ["ruddy-reindeer/ram/7mfk-ffff29e2"]
@@ -132,6 +203,67 @@ key = "test_registered_feedback_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-feedback.md"
 key = "Bounded feedback"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Engineering scale (candidate)"
+note = """
+FUN 0003edb4 sums common curve 000148fa and signed A/F adjustment ffff45a0 \
+(DID 0x1249, raw*0.002) into ffff29e2, which feedback compares against \
+nominal ffff28b8 (7350 = 14.700 AFR)."""
+
+[[symbol.evidence]]
+kind = "diagnostic"
+supports = "scale"
+key = "ecudocs-p32m-997c5a9:data:cid-1249h-a-f-adj-b1-19feb8a2"
+note = "A/F ADJ-B1 enters ffff29e2 with unity count weight at raw*0.002 AFR."
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff42aa"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0005a2f2"
+to = "7mfk:000583d2"
+count = 1
+value = 88
+note = """
+Masked-match reader homology and function 0003fb10 store at 0003fc7e bind \
+bank-1 corrected conversion output word ffff42aa (sibling +2 ffff42ac)."""
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff42be"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0005a2ee"
+to = "7mfk:000583d2"
+count = 1
+value = 88
+note = """
+Masked-match reader homology and function 0003fb10 store at 0003fc7e bind \
+bank-1 corrected conversion output word ffff42be (sibling +2 ffff42c0)."""
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff446a"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000b61a4"
+to = "7mfk:0009581c"
+count = 1
+value = 36
+note = """
+Masked-match reader homology and function 000440e4 store at 00044252 bind \
+bank-1 corrected conversion output word ffff446a (sibling +2 ffff446c)."""
 
 [[link]]
 type = "input"

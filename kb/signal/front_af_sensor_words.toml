@@ -1,7 +1,7 @@
 title = "Front A/F sensor words"
 domain = "fuel"
 priority = "high"
-coverage = "rotating"
+coverage = "absent"
 basis = "exact-code+homologous-diagnostic"
 observes = ["front_af_sensor_b1_word/ram", "front_af_sensor_b2_word/ram"]
 note = """

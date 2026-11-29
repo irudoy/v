@@ -309,6 +309,10 @@ LEGACY_CHANNEL_SOURCES = {
     # Profile 5 recordings retain the scheduler-latch channels.
     "Intake CVTC duty command B1": "intake_cvtc_duty_command_b1_raw",
     "Intake CVTC duty command B2": "intake_cvtc_duty_command_b2_raw",
+    # Profiles 5 through 9 carry the raw front A/F sensor voltage words in
+    # page 10 tag 2 before profile 10 replaced them with measured AFR B1/B2.
+    "Front A/F sensor B1": "front_af_sensor_b1_word_raw",
+    "Front A/F sensor B2": "front_af_sensor_b2_word_raw",
     # Recordings made before commit 693ac83c name these fields by their
     # earlier labels. The channels hold the same raw words under another
     # label and header scale.

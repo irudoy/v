@@ -1,0 +1,15 @@
+title = "Measured AFR"
+domain = "fuel"
+priority = "high"
+coverage = "rotating"
+basis = "exact-code+homologous-diagnostic"
+observes = [
+    "closed_loop_corrected_conversion_output_b1/ram",
+    "closed_loop_corrected_conversion_output_b2/ram",
+]
+note = """
+FUN 0003EDB4 converts each conditioned front A/F sensor coordinate through \
+common curve 0x148FA (axis 0x15D20), adds the 2D correction surface and \
+signed A/F adjustment word, and writes the clamped unsigned word to ffff29e2 \
+(bank 1) and ffff29e4 (bank 2). Candidate scale is raw*0.002 AFR (raw/500), \
+matching feedback nominal 7350 = 14.700 AFR and DIDs 0x1249/0x124A."""

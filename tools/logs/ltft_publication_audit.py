@@ -94,7 +94,8 @@ LEARNED_TAG = 0
 STFT_TAG = 1
 PUBLISHED_TAG = 2
 AF_ADJUSTMENT_B2_TAG = 3
-PHASE_SOURCE = "front_af_sensor_b1_word_raw"
+PHASE_SOURCE = "measured_afr_b1_raw"
+PHASE_SOURCES = ("measured_afr_b1_raw", "front_af_sensor_b1_word_raw")
 BRACKET_BEFORE = 2
 BRACKET_AFTER = 3
 STABLE_VISIT = 5
@@ -284,8 +285,13 @@ def read_snapshots(path: Path) -> Snapshots:
         kept_ticks.append(tick)
     selected = {}
     for name in COLUMNS:
-        source = (columns.get(name, [None] * recording.record_count)
-                  if name in OPTIONAL_COLUMNS else columns[name])
+        if name == PHASE_SOURCE:
+            phase_key = next((key for key in PHASE_SOURCES if key in columns), name)
+            source = columns[phase_key]
+        elif name in OPTIONAL_COLUMNS:
+            source = columns.get(name, [None] * recording.record_count)
+        else:
+            source = columns[name]
         if name in FLOAT_COLUMNS:
             selected[name] = [
                 None if source[index] is None or math.isnan(source[index]) else float(source[index])

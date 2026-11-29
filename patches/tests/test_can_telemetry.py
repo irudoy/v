@@ -27,6 +27,7 @@ SLOT_ASSIGNMENT_SHA256 = {
     7: "99f46715917a3e0d3d8c4dd666b6fc5848764f36377fb5898161e181ffd43228",
     8: "7b2efd638d3fc25e8859d7b381e9d21f3608fb62aaae4c270fd2ea6b2eabd6e2",
     9: "af383f1b8d7bd30f207b2ef81cafd9884a18d60f4726a800121f2c05da0d4df4",
+    10: "970d482a14e072e14e019fe9529ada46daceffaf4f7fdc30c8e32677e9bd0f48",
 }
 
 
@@ -185,7 +186,8 @@ class CanTelemetryContractTest(unittest.TestCase):
             "active_map_index",
             "rolling_launch_abort_reason",
             "battery_voltage_raw",
-            "front_af_sensor_b1_word_raw",
+            "measured_afr_b1_raw",
+            "measured_afr_b2_raw",
             "secondary_tps_b2_raw",
         } <= context_names)
         self.assertFalse({

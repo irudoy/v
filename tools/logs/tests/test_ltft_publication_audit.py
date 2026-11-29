@@ -54,7 +54,7 @@ def synthetic_row(tick):
     return {
         "tick16": tick,
         "schema_verified": 1,
-        "front_af_sensor_b1_word_raw": published_tick,
+        "measured_afr_b1_raw": published_tick,
         "ltft_learned_b1_raw": learned_at(learned_tick),
         "ltft_adjustment_b1_raw": NEUTRAL,
         "ltft_learned_b2_raw": NEUTRAL,
@@ -196,7 +196,7 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(phase[audit.PUBLISHED_TAG], PUBLISHED_RESIDUE)
         self.assertEqual(phase[audit.LEARNED_TAG], PUBLISHED_RESIDUE - 2)
         rows = [dict(row) for row in self.rows]
-        rows[10]["front_af_sensor_b1_word_raw"] = -1
+        rows[10]["measured_afr_b1_raw"] = -1
         with self.assertRaises(ValueError):
             audit.refresh_phase(snapshots_from(rows))
 

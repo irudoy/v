@@ -6,9 +6,11 @@ signed term as clamp(Y+A+O+P-32768,0,65535). The outputs are ffff29e2 and \
 ffff29e4."""
 note = [
     """
-The output values span 5000..30000. The vendor AFR Conversion Table name and \
-downstream two-bank fuel-trim context are supporting evidence, but code does \
-not establish a physical AFR scale. Result disposition: consumer.""",
+The 16 unsigned output words span 5000..30000 (10.000..60.000 AFR at \
+candidate scale x*0.002 AFR, reading 7387 = 14.774 AFR at midpoint 880 = \
+2.200 V). The curve shares the 0.002 AFR count domain with A/F adjustment \
+ffff45a0/ffff45a2 and feedback nominal ffff28b8/ffff28ba. Result \
+disposition: consumer.""",
     """
 The complete bounded conversion executes both channels with exact bytes and \
 real helpers; both signed16 clamps, admission/bypass, integer lookup \
@@ -21,9 +23,12 @@ level = "code"
 role = "table"
 block = "fuel_closed_loop/block"
 access = "explicit"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+cols = 16
+storage = "uint16"
+unit = "AFR"
+scale = "x*0.002"
+to_raw = "x*500"
+scale_level = "candidate"
 
 [editor]
 name = "Dual-Channel Conversion Curve - raw u16 (0x148FA)"
@@ -37,7 +42,15 @@ coarse = 100
 [[ledger]]
 registry = "findings"
 order = 454
-fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
@@ -107,6 +120,20 @@ type = "lookup"
 end = "to"
 relies = "structure"
 supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0001676c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ek7a:0001676c"
+to = "7mfk:000148fa"
+sha256 = "3c3faf663b1c66c043ac1f79c6bf28c57e913f895bbecd007066cb6042dc8774"
+note = """
+Paired conversion literal pool at 0004e584 references 0001676c alongside \
+axis 0001805e at 0004e580; its 32 stock bytes equal JK08A 000148fa."""
 
 [[symbol]]
 layout = "1me3b"
@@ -271,6 +298,43 @@ key = "test_registered_conversion_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
 key = "Coordinate conditioning"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Engineering scale (candidate)"
+note = """
+Curve values 5000..30000 map 10.000..60.000 AFR at 0.002 AFR per count, \
+matching A/F ADJ DIDs 0x1249/0x124A and feedback nominal 7350 = 14.700 AFR."""
+
+[[symbol]]
+layout = "jk00c"
+address = "00016d0c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00c:0003fbdc"
+to = "7mfk:000148fa"
+note = """
+Function 0003fb10 (closed_loop_paired_input_conversion) passes 00016d0c to \
+the 1D word curve lookup at 0003fbdc and 0003fbec; stock bytes equal JK08A \
+000148fa."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00016d2c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00d:0003fbdc"
+to = "7mfk:000148fa"
+note = """
+Function 0003fb10 (closed_loop_paired_input_conversion) passes 00016d2c to \
+the 1D word curve lookup at 0003fbdc and 0003fbec; stock bytes equal JK08A \
+000148fa."""
 
 [[symbol]]
 layout = "jk78c"

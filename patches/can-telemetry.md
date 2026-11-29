@@ -481,9 +481,9 @@ Context pages 9 and 10, bytes 2..7 after the tag in byte 1:
 | 2 | 9 | `long_fuel_trim_map_index_flow` | 4..5 | `ltft_b2_raw` | s16 | ECU RAM `0xFFFF2304` | raw / 256 - 100 percent |
 | 2 | 9 | `long_fuel_trim_map_index_flow` | 6 | `active_map_index` | u8 | `map_switching` RAM `0xFFFF5D00` | raw + 1; 0 through 4 select Maps 1 through 5, and any other value selects Map 1 |
 | 2 | 9 | `long_fuel_trim_map_index_flow` | 7 | `alpha_n_flow_raw` | u8 | ECU RAM `0xFFFF1170` | raw count |
-| 2 | 10 | `front_af_and_adjustment_b1` | 2..3 | `front_af_sensor_b1_word_raw` | u16 | ECU RAM `0xFFFF2780` | raw / 200 V |
-| 2 | 10 | `front_af_and_adjustment_b1` | 4..5 | `front_af_sensor_b2_word_raw` | u16 | ECU RAM `0xFFFF2782` | raw / 200 V |
-| 2 | 10 | `front_af_and_adjustment_b1` | 6..7 | `af_adjustment_b1_raw` | s16 | ECU RAM `0xFFFF45A0` | candidate raw * 0.002 ratio |
+| 2 | 10 | `measured_afr_and_adjustment_b1` | 2..3 | `measured_afr_b1_raw` | u16 | ECU RAM `0xFFFF29E2` | candidate raw * 0.002 AFR |
+| 2 | 10 | `measured_afr_and_adjustment_b1` | 4..5 | `measured_afr_b2_raw` | u16 | ECU RAM `0xFFFF29E4` | candidate raw * 0.002 AFR |
+| 2 | 10 | `measured_afr_and_adjustment_b1` | 6..7 | `af_adjustment_b1_raw` | s16 | ECU RAM `0xFFFF45A0` | candidate raw * 0.002 AFR |
 | 3 | 9 | `health` | 2 | `protocol_version` | u8 | ROM configuration `0x000D4E02` | identity |
 | 3 | 9 | `health` | 3 | `profile_id` | u8 | ROM configuration `0x000D4E04` | identity |
 | 3 | 9 | `health` | 4..5 | `profile_crc16` | u16 | ROM configuration `0x000D4E0A` | CRC-16/CCITT-FALSE |
@@ -491,7 +491,7 @@ Context pages 9 and 10, bytes 2..7 after the tag in byte 1:
 | 3 | 9 | `health` | 7 | `tx_abort_count` | u8 | `can_telemetry` RAM `0xFFFF5E0F` | saturating count |
 | 3 | 10 | `secondary_throttle_and_adjustment_b2` | 2..3 | `secondary_tps_b1_raw` | u16 | ECU RAM `0xFFFF275E` | raw / 200 V |
 | 3 | 10 | `secondary_throttle_and_adjustment_b2` | 4..5 | `secondary_tps_b2_raw` | u16 | ECU RAM `0xFFFF2864` | raw / 200 V |
-| 3 | 10 | `secondary_throttle_and_adjustment_b2` | 6..7 | `af_adjustment_b2_raw` | s16 | ECU RAM `0xFFFF45A2` | candidate raw * 0.002 ratio |
+| 3 | 10 | `secondary_throttle_and_adjustment_b2` | 6..7 | `af_adjustment_b2_raw` | s16 | ECU RAM `0xFFFF45A2` | candidate raw * 0.002 AFR |
 | 4 | 9 | `knock_margin_channels_1_to_3` | 2..3 | `knock_margin_min_ch1_raw` | s16 | `can_telemetry` RAM `0xFFFF5E10` | threshold minus metric in evaluator units, minimum since the previous capture of this context; 32767 without an evaluation or for a margin of 32767 or more |
 | 4 | 9 | `knock_margin_channels_1_to_3` | 4..5 | `knock_margin_min_ch2_raw` | s16 | `can_telemetry` RAM `0xFFFF5E12` | threshold minus metric in evaluator units, minimum since the previous capture of this context; 32767 without an evaluation or for a margin of 32767 or more |
 | 4 | 9 | `knock_margin_channels_1_to_3` | 6..7 | `knock_margin_min_ch3_raw` | s16 | `can_telemetry` RAM `0xFFFF5E14` | threshold minus metric in evaluator units, minimum since the previous capture of this context; 32767 without an evaluation or for a margin of 32767 or more |

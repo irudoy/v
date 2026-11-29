@@ -8,6 +8,9 @@ upstream producers, permission, cadence, full ECU scheduling or engine \
 reachability.""",
 ]
 block = "fuel_closed_loop/block"
+unit = "AFR"
+scale = "x*0.002"
+scale_level = "candidate"
 
 [[symbol]]
 layout = "7mfk"
@@ -36,3 +39,17 @@ key = "test_registered_feedback_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-feedback.md"
 key = "Bounded feedback"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Engineering scale (candidate)"
+note = """
+Nominal initializes to 7350 (0x1cb6), equal to 14.700 AFR at 0.002 AFR per \
+count."""
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "7350*0.002=14.7"

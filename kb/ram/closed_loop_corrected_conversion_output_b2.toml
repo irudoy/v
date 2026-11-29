@@ -4,8 +4,10 @@ offset formula using common curve 000148fa, correction map 0000c18e, \
 ffff45a2, and ffff2b56."""
 note = [
     """
-The channel is parallel to ffff29e2. Its physical engineering scale remains \
-unresolved.""",
+The bank-2 channel is parallel to ffff29e2 in the same 0.002 AFR (raw/500) \
+count domain established by common curve 000148fa, A/F adjustment ffff45a2 \
+(DID 0x124a, raw*0.002), and feedback nominal ffff28ba. Wideband vehicle \
+validation remains open.""",
     """
 The complete bounded conversion executes both channels with exact bytes and \
 real helpers; both signed16 clamps, admission/bypass, integer lookup \
@@ -22,7 +24,11 @@ or engine reachability.""",
 ]
 level = "code"
 block = "fuel_closed_loop/block"
-unit = "raw converted value"
+width = 16
+signed = false
+unit = "AFR"
+scale = "x*0.002"
+scale_level = "candidate"
 
 [[ledger]]
 registry = "vars"
@@ -70,6 +76,42 @@ type = "writer"
 end = "owner"
 relies = "structure"
 supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffebc44"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0008da9a"
+note = """
+Reader 0008d9be loads bank-2 word fffebc44 alongside sibling bank-1 word \
+fffebc42."""
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeb8c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004cd68"
+note = """
+Function 0004cb40 (closed_loop_paired_input_conversion) stores the bank-2 \
+corrected conversion output word at fffeb8c0 (sibling +2 of fffeb8be)."""
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb76c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004945e"
+note = """
+Conversion function 00049138 stores the bank-2 corrected conversion output \
+word at fffeb76c (sibling +2 of fffeb76a)."""
 
 [[symbol]]
 layout = "7mfk"
@@ -120,6 +162,57 @@ key = "test_registered_feedback_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-feedback.md"
 key = "Bounded feedback"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Engineering scale (candidate)"
+note = """
+FUN 0003edb4 sums common curve 000148fa and signed A/F adjustment ffff45a2 \
+(DID 0x124a, raw*0.002) into ffff29e4, parallel to ffff29e2."""
+
+[[symbol.evidence]]
+kind = "diagnostic"
+supports = "scale"
+key = "ecudocs-p32m-997c5a9:data:cid-124ah-a-f-adj-b2-f1d5ae33"
+note = "A/F ADJ-B2 enters ffff29e4 with unity count weight at raw*0.002 AFR."
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff42ac"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:0003fcba"
+note = """
+Function 0003fb10 (closed_loop_paired_input_conversion) stores the bank-2 \
+corrected conversion output word at ffff42ac (sibling +2 of ffff42aa)."""
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff42c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:0003fcba"
+note = """
+Function 0003fb10 (closed_loop_paired_input_conversion) stores the bank-2 \
+corrected conversion output word at ffff42c0 (sibling +2 of ffff42be)."""
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff446c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004428e"
+note = """
+Function 000440e4 (closed_loop_paired_input_conversion) stores the bank-2 \
+corrected conversion output word at ffff446c (sibling +2 of ffff446a)."""
 
 [[link]]
 type = "input"

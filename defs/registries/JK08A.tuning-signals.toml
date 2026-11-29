@@ -257,15 +257,15 @@ sources = [0xFFFF45A0, 0xFFFF45A2]
 widths = [2, 2]
 dids = [0x1249, 0x124A]
 evidence = "exact-code+homologous-diagnostic"
-note = "FUN 000A0EE8 integrates up steps from map 0x1462A and down steps from map 0x1463A into signed words bounded to -500..500, and every consumer reads them as signed; the profile slots are unsigned, so hosts read them as signed words. The candidate factor 0.002 per count maps the bounds to -1..1 and the factory running range -0.330..0.330 to 165 counts. Every recording reads 0."
+note = "FUN 000A0EE8 integrates up steps from map 0x1462A and down steps from map 0x1463A into signed words bounded to -500..500, and every consumer reads them as signed; the profile slots are signed words. The candidate factor 0.002 AFR per count maps the bounds to -1.000..1.000 AFR and the factory running range -0.330..0.330 AFR to +-165 counts. Every recording reads 0."
 
 [[signal]]
 id = "front_af_sensor_words"
 domain = "fuel"
 label = "Front A/F sensor words"
 priority = "high"
-coverage = "rotating"
-current_fields = ["front_af_sensor_b1_word_raw", "front_af_sensor_b2_word_raw"]
+coverage = "absent"
+current_fields = []
 sources = [0xFFFF2780, 0xFFFF2782]
 widths = [2, 2]
 dids = [0x1225, 0x1226]
@@ -310,6 +310,19 @@ widths = [2, 2, 2, 2]
 dids = []
 evidence = "exact-code"
 note = "Diagnostic long-term trim is the selected learned cell plus the adjustment term minus neutral 0x6400, so the pair separates the learned grid value from the running adjustment."
+
+[[signal]]
+id = "measured_afr"
+domain = "fuel"
+label = "Measured AFR"
+priority = "high"
+coverage = "rotating"
+current_fields = ["measured_afr_b1_raw", "measured_afr_b2_raw"]
+sources = [0xFFFF29E2, 0xFFFF29E4]
+widths = [2, 2]
+dids = []
+evidence = "exact-code+homologous-diagnostic"
+note = "FUN 0003EDB4 converts each conditioned front A/F sensor coordinate through common curve 0x148FA (axis 0x15D20), adds the 2D correction surface and signed A/F adjustment word, and writes the clamped unsigned word to ffff29e2 (bank 1) and ffff29e4 (bank 2). Candidate scale is raw*0.002 AFR (raw/500), matching feedback nominal 7350 = 14.700 AFR and DIDs 0x1249/0x124A."
 
 [[signal]]
 id = "fuel_pressure"

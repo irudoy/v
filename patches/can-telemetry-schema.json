@@ -835,45 +835,23 @@
         {
           "fields": [
             {
-              "candidate": false,
+              "candidate": true,
               "conversion": {
-                "factor": 0.005,
+                "factor": 0.002,
                 "offset": 0.0
               },
               "dashboard": {
-                "description": "Front A/F sensor signal of bank 1 in volts, the item the factory data monitor calls A/F SEN1: 2.20 V is the sensor reference, and lower is richer. It is not converted to AFR: the ECU curve from voltage to lambda is not identified, and under sustained enrichment the reading moves lean.",
-                "digits": 3,
+                "description": "ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA plus 2D correction surface and A/F adjustment, at candidate scale raw * 0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open.",
+                "digits": 2,
                 "group": "Fuel",
-                "label": "Front A/F sensor B1",
+                "label": "Measured AFR B1",
                 "order": 60,
-                "panel": "Air and fuel",
-                "panel_label": "A/F sensor 1 B1"
+                "panel": "Air and fuel"
               },
-              "name": "front_af_sensor_b1_word_raw",
-              "scale": "raw / 200 V",
+              "name": "measured_afr_b1_raw",
+              "scale": "candidate raw * 0.002 AFR",
               "signed": false,
-              "unit": "V",
-              "width": 2
-            },
-            {
-              "candidate": false,
-              "conversion": {
-                "factor": 0.005,
-                "offset": 0.0
-              },
-              "dashboard": {
-                "description": "Front A/F sensor signal of bank 2 in volts, the item the factory data monitor calls A/F SEN1: 2.20 V is the sensor reference, and lower is richer. It is not converted to AFR: the ECU curve from voltage to lambda is not identified, and under sustained enrichment the reading moves lean.",
-                "digits": 3,
-                "group": "Fuel",
-                "label": "Front A/F sensor B2",
-                "order": 70,
-                "panel": "Air and fuel",
-                "panel_label": "A/F sensor 1 B2"
-              },
-              "name": "front_af_sensor_b2_word_raw",
-              "scale": "raw / 200 V",
-              "signed": false,
-              "unit": "V",
+              "unit": "AFR",
               "width": 2
             },
             {
@@ -883,7 +861,27 @@
                 "offset": 0.0
               },
               "dashboard": {
-                "description": "A/F adjustment of bank 1: the signed correction that the ECU integrates from the difference between the target mixture and the A/F sensor 1 mixture, bounded to -500..500 counts. The candidate factor 0.002 maps the factory running range to -0.33..0.33. Every recording so far reads 0.",
+                "description": "ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA plus 2D correction surface and A/F adjustment, at candidate scale raw * 0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open.",
+                "digits": 2,
+                "group": "Fuel",
+                "label": "Measured AFR B2",
+                "order": 70,
+                "panel": "Air and fuel"
+              },
+              "name": "measured_afr_b2_raw",
+              "scale": "candidate raw * 0.002 AFR",
+              "signed": false,
+              "unit": "AFR",
+              "width": 2
+            },
+            {
+              "candidate": true,
+              "conversion": {
+                "factor": 0.002,
+                "offset": 0.0
+              },
+              "dashboard": {
+                "description": "A/F adjustment of bank 1: the signed AFR offset that the ECU integrates into the bank-1 measured AFR conversion, bounded to -500..500 counts (-1.000..1.000 AFR at 0.002 AFR per count; factory running range -0.330..0.330 AFR). Every recording so far reads 0.",
                 "digits": 3,
                 "group": "Fuel",
                 "label": "A/F adjustment B1",
@@ -892,13 +890,13 @@
                 "panel_label": "A/F ADJ B1"
               },
               "name": "af_adjustment_b1_raw",
-              "scale": "candidate raw * 0.002 ratio",
+              "scale": "candidate raw * 0.002 AFR",
               "signed": true,
-              "unit": "ratio",
+              "unit": "AFR",
               "width": 2
             }
           ],
-          "name": "front_af_and_adjustment_b1",
+          "name": "measured_afr_and_adjustment_b1",
           "page": 10,
           "tag": 2
         },
@@ -951,7 +949,7 @@
                 "offset": 0.0
               },
               "dashboard": {
-                "description": "A/F adjustment of bank 2: the signed correction that the ECU integrates from the difference between the target mixture and the A/F sensor 1 mixture, bounded to -500..500 counts. The candidate factor 0.002 maps the factory running range to -0.33..0.33. Every recording so far reads 0.",
+                "description": "A/F adjustment of bank 2: the signed AFR offset that the ECU integrates into the bank-2 measured AFR conversion, bounded to -500..500 counts (-1.000..1.000 AFR at 0.002 AFR per count; factory running range -0.330..0.330 AFR). Every recording so far reads 0.",
                 "digits": 3,
                 "group": "Fuel",
                 "label": "A/F adjustment B2",
@@ -960,9 +958,9 @@
                 "panel_label": "A/F ADJ B2"
               },
               "name": "af_adjustment_b2_raw",
-              "scale": "candidate raw * 0.002 ratio",
+              "scale": "candidate raw * 0.002 AFR",
               "signed": true,
-              "unit": "ratio",
+              "unit": "AFR",
               "width": 2
             }
           ],
@@ -1023,7 +1021,7 @@
           "tag": 4
         }
       ],
-      "crc16_ccitt_false": "0x5DEF",
+      "crc16_ccitt_false": "0xA61C",
       "dynamic": {
         "configuration_offset": 7,
         "data_bytes": 6,
@@ -2531,7 +2529,7 @@
           "width": 1
         }
       ],
-      "id": 9,
+      "id": 10,
       "name": "tuning",
       "page_count": 11
     }

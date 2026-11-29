@@ -1,0 +1,18 @@
+signal = "measured_afr/signal"
+source = "closed_loop_corrected_conversion_output_b2/ram"
+origin = "ecu_ram"
+width = 2
+signed = false
+context = "measured_afr_and_adjustment_b1"
+position = 1
+
+[dashboard]
+label = "Measured AFR B2"
+digits = 2
+group = "Fuel"
+panel = "Air and fuel"
+order = 70
+description = """
+ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA \
+plus 2D correction surface and A/F adjustment, at candidate scale raw * \
+0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open."""

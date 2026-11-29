@@ -32,7 +32,7 @@ state_address = 0xFFFF5E00
 
 [[profile]]
 name = "tuning"
-id = 9
+id = 10
 page_count = 11
 
 [profile.dynamic]
@@ -1679,49 +1679,45 @@ event."""
 [[context]]
 page = 10
 tag = 2
-name = "front_af_and_adjustment_b1"
+name = "measured_afr_and_adjustment_b1"
 
 [[context.field]]
-name = "front_af_sensor_b1_word_raw"
+name = "measured_afr_b1_raw"
 width = 2
-source = 0xFFFF2780
+source = 0xFFFF29E2
 kind = "ecu_ram"
 signed = false
-scale = "raw / 200 V"
+scale = "candidate raw * 0.002 AFR"
 
 [context.field.dashboard]
-label = "Front A/F sensor B1"
-digits = 3
+label = "Measured AFR B1"
+digits = 2
 group = "Fuel"
 panel = "Air and fuel"
-panel_label = "A/F sensor 1 B1"
 order = 60
 description = """
-Front A/F sensor signal of bank 1 in volts, the item the factory data \
-monitor calls A/F SEN1: 2.20 V is the sensor reference, and lower is richer. \
-It is not converted to AFR: the ECU curve from voltage to lambda is not \
-identified, and under sustained enrichment the reading moves lean."""
+ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA \
+plus 2D correction surface and A/F adjustment, at candidate scale raw * \
+0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open."""
 
 [[context.field]]
-name = "front_af_sensor_b2_word_raw"
+name = "measured_afr_b2_raw"
 width = 2
-source = 0xFFFF2782
+source = 0xFFFF29E4
 kind = "ecu_ram"
 signed = false
-scale = "raw / 200 V"
+scale = "candidate raw * 0.002 AFR"
 
 [context.field.dashboard]
-label = "Front A/F sensor B2"
-digits = 3
+label = "Measured AFR B2"
+digits = 2
 group = "Fuel"
 panel = "Air and fuel"
-panel_label = "A/F sensor 1 B2"
 order = 70
 description = """
-Front A/F sensor signal of bank 2 in volts, the item the factory data \
-monitor calls A/F SEN1: 2.20 V is the sensor reference, and lower is richer. \
-It is not converted to AFR: the ECU curve from voltage to lambda is not \
-identified, and under sustained enrichment the reading moves lean."""
+ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA \
+plus 2D correction surface and A/F adjustment, at candidate scale raw * \
+0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open."""
 
 [[context.field]]
 name = "af_adjustment_b1_raw"
@@ -1729,7 +1725,7 @@ width = 2
 source = 0xFFFF45A0
 kind = "ecu_ram"
 signed = true
-scale = "candidate raw * 0.002 ratio"
+scale = "candidate raw * 0.002 AFR"
 
 [context.field.dashboard]
 label = "A/F adjustment B1"
@@ -1739,10 +1735,10 @@ panel = "Trims and supply"
 panel_label = "A/F ADJ B1"
 order = 30
 description = """
-A/F adjustment of bank 1: the signed correction that the ECU integrates from \
-the difference between the target mixture and the A/F sensor 1 mixture, \
-bounded to -500..500 counts. The candidate factor 0.002 maps the factory \
-running range to -0.33..0.33. Every recording so far reads 0."""
+A/F adjustment of bank 1: the signed AFR offset that the ECU integrates into \
+the bank-1 measured AFR conversion, bounded to -500..500 counts \
+(-1.000..1.000 AFR at 0.002 AFR per count; factory running range \
+-0.330..0.330 AFR). Every recording so far reads 0."""
 
 [[context]]
 page = 10
@@ -1791,7 +1787,7 @@ width = 2
 source = 0xFFFF45A2
 kind = "ecu_ram"
 signed = true
-scale = "candidate raw * 0.002 ratio"
+scale = "candidate raw * 0.002 AFR"
 
 [context.field.dashboard]
 label = "A/F adjustment B2"
@@ -1801,10 +1797,10 @@ panel = "Trims and supply"
 panel_label = "A/F ADJ B2"
 order = 40
 description = """
-A/F adjustment of bank 2: the signed correction that the ECU integrates from \
-the difference between the target mixture and the A/F sensor 1 mixture, \
-bounded to -500..500 counts. The candidate factor 0.002 maps the factory \
-running range to -0.33..0.33. Every recording so far reads 0."""
+A/F adjustment of bank 2: the signed AFR offset that the ECU integrates into \
+the bank-2 measured AFR conversion, bounded to -500..500 counts \
+(-1.000..1.000 AFR at 0.002 AFR per count; factory running range \
+-0.330..0.330 AFR). Every recording so far reads 0."""
 
 [[context]]
 page = 10

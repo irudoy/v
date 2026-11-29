@@ -861,18 +861,23 @@ class HistoricalSchemaTest(unittest.TestCase):
         self.assertIn("rolling_launch_law_output_raw", snapshot.fields)
         self.assertEqual(decoder.unknown_configurations, 0)
 
-    def test_the_frozen_profile_fields_are_fields_of_the_current_profile(self):
-        """The host presents a frozen profile through the current one."""
+    def test_the_frozen_profile_fields_are_compatible_with_the_current_profile(self):
+        """Shared frozen fields keep wire types and conversions; retired ones stay calibrated."""
         current = {
             field["name"]: field
             for field in can_telemetry.profile_fields(can_telemetry.load_schema()[1]["tuning"])
         }
+        decoder = can_telemetry.Decoder("tuning")
         for path in can_telemetry.HISTORICAL_SCHEMAS:
             profile = can_telemetry.load_schema(path)[1]["tuning"]
             for field in can_telemetry.profile_fields(profile):
                 with self.subTest(schema=path.name, field=field["name"]):
-                    other = current[field["name"]]
-                    for key in ("width", "signed", "conversion", "unit", "candidate"):
+                    other = current.get(field["name"])
+                    if other is None:
+                        if field.get("conversion") is not None:
+                            self.assertIn(field["name"], decoder.calibrations)
+                        continue
+                    for key in ("width", "signed", "conversion", "candidate"):
                         self.assertEqual(field.get(key), other.get(key))
                     for key in ("values", "bits"):
                         self.assertLessEqual(
@@ -1033,7 +1038,8 @@ class HostContractTest(unittest.TestCase):
         for name, unit in {
             "stft_b1_raw": "%",
             "af_state_factor_raw": "",
-            "af_adjustment_b1_raw": "*",
+            "af_adjustment_b1_raw": "AFR*",
+            "measured_afr_b1_raw": "AFR*",
             "engine_torque_state_raw": "cnt",
             "coolant_raw": "degC",
             "knock_margin_min_ch1_raw": "cnt",
