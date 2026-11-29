@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "classic-caracal/ram"
+to = "rpm_mul_5p12_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

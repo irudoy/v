@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "famous-skink/ram"
+to = "fragrant-hippo/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fragrant-hippo/ram"
+to = "validation_torque_request_rpm_row/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

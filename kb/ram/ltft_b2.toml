@@ -131,7 +131,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benevolent-anteater/ram"
+to = "ltft_adjustment_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,7 +139,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "inquisitive-dormouse/ram"
+to = "ltft_learned_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -354,7 +354,7 @@ key = "Bounded bank base-pulse builder"
 
 [[link]]
 type = "input"
-to = "benevolent-anteater/ram"
+to = "ltft_adjustment_b2/ram"
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -384,7 +384,7 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "input"
-to = "inquisitive-dormouse/ram"
+to = "ltft_learned_b2/ram"
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]
 relies = "structure"

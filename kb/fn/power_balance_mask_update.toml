@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cuddly-dragon/ram"
+to = "fluffy-salamander/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-salamander/ram"
+to = "fuel_cut_power_balance_mask_cache/ram"
 type = "writer"
 end = "to"
 relies = "structure"

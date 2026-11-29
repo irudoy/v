@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "statuesque-husky/ram"
+to = "rpm_div_12p5_median_or_fallback_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "statuesque-husky/ram"
+to = "rpm_div_12p5_median_or_fallback_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

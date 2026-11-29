@@ -113,7 +113,69 @@ Target evaluator stores the offset-binary metric of channel n at base plus 4 \
 
 [[link]]
 type = "input"
-to = "gigantic-goshawk/ram"
+to = "knock_channel_alternate/ram"
+via = ["knock_metric_scaler/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+bit3 set selects this independently seeded channel byte. \
+D=(ROM8[00008b3d]>>3)&1; bit3 clear selects uint8(ffff11de), bit3 set \
+selects uint8(ffff2143). The declared selected c is 1..6; the unused channel \
+byte is independently different and preserved. No caller channel-zero guard \
+or physical channel order is executed."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
+key = "test_knock_metric_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
+key = "test_knock_metric_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.knock-detection.md"
+key = "Bounded post-acquisition knock metric"
+
+[[link]]
+type = "input"
+to = "knock_channel_primary/ram"
+via = ["knock_metric_scaler/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+bit3 clear selects this independently seeded channel byte. \
+D=(ROM8[00008b3d]>>3)&1; bit3 clear selects uint8(ffff11de), bit3 set \
+selects uint8(ffff2143). The declared selected c is 1..6; the unused channel \
+byte is independently different and preserved. No caller channel-zero guard \
+or physical channel order is executed."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
+key = "test_knock_metric_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
+key = "test_knock_metric_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.knock-detection.md"
+key = "Bounded post-acquisition knock metric"
+
+[[link]]
+type = "input"
+to = "knock_reference_rows/ram"
 via = [
     "knock_slice_evaluator/fn",
     "knock_selected_difference_sum/fn",
@@ -167,68 +229,6 @@ G = \
 min(65535,floor(ROM8[0x000086ac]*ROM8[0x00008694]*ROM8[0x000086a7]/128)); q \
 = floor(abs(A)*G/16384); Z = min(1,max(0,A+1)); to = \
 uint32(Z*min(2147483647,q)-(1-Z)*min(2147483648,q)+0x80000000)"""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
-key = "test_knock_metric_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
-key = "test_knock_metric_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.knock-detection.md"
-key = "Bounded post-acquisition knock metric"
-
-[[link]]
-type = "input"
-to = "knock_channel_alternate/ram"
-via = ["knock_metric_scaler/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-bit3 set selects this independently seeded channel byte. \
-D=(ROM8[00008b3d]>>3)&1; bit3 clear selects uint8(ffff11de), bit3 set \
-selects uint8(ffff2143). The declared selected c is 1..6; the unused channel \
-byte is independently different and preserved. No caller channel-zero guard \
-or physical channel order is executed."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
-key = "test_knock_metric_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
-key = "test_knock_metric_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.knock-detection.md"
-key = "Bounded post-acquisition knock metric"
-
-[[link]]
-type = "input"
-to = "knock_channel_primary/ram"
-via = ["knock_metric_scaler/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-bit3 clear selects this independently seeded channel byte. \
-D=(ROM8[00008b3d]>>3)&1; bit3 clear selects uint8(ffff11de), bit3 set \
-selects uint8(ffff2143). The declared selected c is 1..6; the unused channel \
-byte is independently different and preserved. No caller channel-zero guard \
-or physical channel order is executed."""
 
 [[link.evidence]]
 kind = "test"

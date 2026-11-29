@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cuddly-crow/ram"
+to = "ignition_dwell_angle_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -135,7 +135,7 @@ value = "0240000222e8ffff2282"
 
 [[link]]
 type = "input"
-to = "cuddly-crow/ram"
+to = "ignition_dwell_angle_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

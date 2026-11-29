@@ -80,6 +80,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "ignition_active_map_sample/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "knock_count/ram"
 type = "reader"
 end = "to"
@@ -106,11 +115,10 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "rare-weasel/ram"
-type = "reader"
+role = "writes"
+to = "ignition_knock_state_integer/ram"
+type = "writer"
 end = "to"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -133,14 +141,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "knock_timing_state/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "steady-lionfish/ram"
 type = "writer"
 end = "to"
 relies = "structure"

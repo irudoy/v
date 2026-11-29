@@ -117,7 +117,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "athletic-jackal/axis"
+to = "exhaust_cvtc_main_target_bfs_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -126,7 +126,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "loose-termite/axis"
+to = "exhaust_cvtc_main_target_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -135,18 +135,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cvtc_target/ram"
+to = "exhaust_cvtc_main_target/ram"
 type = "lookup"
 end = "to"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "illegal-husky/ram"
+to = "exhaust_cvtc_target/ram"
 type = "lookup"
 end = "to"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -373,7 +373,15 @@ P0014 and P0024 have no record"""
 
 [[link]]
 type = "depends"
-to = "athletic-jackal/axis"
+to = "exhaust_cvtc_main_target_bfs_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "exhaust_cvtc_main_target_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -386,14 +394,6 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
-
-[[link]]
-type = "depends"
-to = "loose-termite/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "reader"

@@ -18,7 +18,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "peridot-pony/ram"
+to = "apc_set_phase_remainder/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -179,6 +179,53 @@ word."""
 
 [[link]]
 type = "input"
+to = "apc_set_phase_remainder/ram"
+layouts = ["7mfk", "jk00c", "jk00d"]
+relies = "structure"
+supports = "identity"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00c:0002b5b4"
+value = """
+d7739093067d908f666d02ece00a652c0567d670460b011ae6ff666d30668f016203626390830e25"""
+note = """
+The immediate path multiplies the normalized tooth period by the unsigned \
+ANG remainder."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00c:00029f90"
+value = """
+904c069d904b666d028ce00a622c0267d652460b011ae6ff666d30668f0162036263903d0825"""
+note = """
+The deferred path multiplies the normalized tooth period by the unsigned ANG \
+remainder."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00d:0002b5b4"
+value = """
+d7739093067d908f666d02ece00a652c0567d670460b011ae6ff666d30668f016203626390830e25"""
+note = """
+The immediate path multiplies the normalized tooth period by the unsigned \
+ANG remainder."""
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "role"
+at = "jk00d:00029f90"
+value = """
+904c069d904b666d028ce00a622c0267d652460b011ae6ff666d30668f0162036263903d0825"""
+note = """
+The deferred path multiplies the normalized tooth period by the unsigned ANG \
+remainder."""
+
+[[link]]
+type = "input"
 to = "economic-collie/ram"
 via = ["injector_delayed_start_compare_programmer/fn", "split_u8_by_ten/fn"]
 layouts = ["7mfk"]
@@ -254,53 +301,6 @@ key = "Connected injection calculation and raw scheduling"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
-
-[[link]]
-type = "input"
-to = "peridot-pony/ram"
-layouts = ["7mfk", "jk00c", "jk00d"]
-relies = "structure"
-supports = "identity"
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00c:0002b5b4"
-value = """
-d7739093067d908f666d02ece00a652c0567d670460b011ae6ff666d30668f016203626390830e25"""
-note = """
-The immediate path multiplies the normalized tooth period by the unsigned \
-ANG remainder."""
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00c:00029f90"
-value = """
-904c069d904b666d028ce00a622c0267d652460b011ae6ff666d30668f0162036263903d0825"""
-note = """
-The deferred path multiplies the normalized tooth period by the unsigned ANG \
-remainder."""
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00d:0002b5b4"
-value = """
-d7739093067d908f666d02ece00a652c0567d670460b011ae6ff666d30668f016203626390830e25"""
-note = """
-The immediate path multiplies the normalized tooth period by the unsigned \
-ANG remainder."""
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "role"
-at = "jk00d:00029f90"
-value = """
-904c069d904b666d028ce00a622c0267d652460b011ae6ff666d30668f0162036263903d0825"""
-note = """
-The deferred path multiplies the normalized tooth period by the unsigned ANG \
-remainder."""
 
 [[link]]
 type = "input"

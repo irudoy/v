@@ -115,7 +115,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cornflower-millipede/ram"
+to = "exhaust_cvtc_main_target/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -124,7 +124,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "illegal-husky/ram"
+to = "exhaust_cvtc_position_error_integrator/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "exhaust_cvtc_secondary_target/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -141,11 +150,26 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "resourceful-kangaroo/ram"
-type = "reader"
+role = "writes"
+to = "exhaust_cvtc_captured_integrator/ram"
+type = "writer"
 end = "to"
-link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_first_learning_store_request/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_integrator_reload_request/ram"
+type = "writer"
+end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -168,30 +192,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "honored-cricket/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "modest-jackrabbit/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "paper-numbat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "saffron-carp/ram"
 type = "writer"
 end = "to"
 relies = "structure"

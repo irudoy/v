@@ -19,7 +19,7 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "base"
-to = "vivid-meerkat/ram"
+to = "rpm_drop_filtered_publication_byte/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -143,7 +143,7 @@ note = "Coolant activation index is recovered from target consumers"
 
 [[link]]
 type = "base"
-to = "vivid-meerkat/ram"
+to = "rpm_drop_filtered_publication_byte/ram"
 offset = 0x5
 layouts = ["7mfk"]
 relies = "structure"

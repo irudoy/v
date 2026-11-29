@@ -153,7 +153,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "victorious-chihuahua/ram"
+to = "knock_sensor_monitor_accumulator_threshold/ram"
 type = "threshold"
 end = "owner"
 relies = "level"
@@ -193,7 +193,7 @@ supports = "identity"
 
 [[link]]
 type = "threshold"
-to = "victorious-chihuahua/ram"
+to = "knock_sensor_monitor_accumulator_threshold/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -96,6 +96,6 @@ def test_median_step_history_and_selectors_keep_the_reviewed_contract():
             assert link.stated == {'7mfk'}
             assert link.props['via'] == [SymbolKey('7mfk', 'fn', 0x3df2c)]
     copies = [link for link in output.links if link.type == 'copy']
-    assert len(copies) == 1 and copies[0].to.key == 'angelic-shark/ram'
+    assert len(copies) == 1 and copies[0].to.key == 'rpm_div_12p5_saturated_byte/ram'
     assert any(link.type == 'input' and link.to is sample for link in output.links)
     assert '10-degree' in output.props['summary'] and '120-degree' not in output.props['summary']

@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "satisfied-macaque/ram"
+to = "rpm_drop_filtered_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -89,7 +89,7 @@ relies = "contract"
 
 [[link]]
 type = "input"
-to = "satisfied-macaque/ram"
+to = "rpm_drop_filtered_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

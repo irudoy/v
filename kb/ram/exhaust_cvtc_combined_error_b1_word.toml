@@ -1,0 +1,116 @@
+summary = """
+Bank-1 exhaust-VTC error word at window offset 0x88c of base ffff128c. FUN \
+000c1152 writes it at 000c1dac as the 0..65535 clamp of saturating sum \
+000265c4, only while bit 0 of ffff1246 is set. FUN 000c1dec multiplies it by \
+ROM16[00009212] on the stock ROM8[00008615] bit-3 branch."""
+note = [
+    """
+The bank-2 word ffff1b1a shares the writer and the reader with coefficient \
+ROM16[00009214].""",
+]
+level = "code"
+unit = "unsigned raw"
+
+[[ledger]]
+registry = "vars"
+order = 767
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3]
+
+[[ledger.dependency]]
+role = "base"
+to = "outstanding-marmot/ram"
+type = "base"
+end = "owner"
+relies = "structure"
+supports = "identity"
+offset_text = "2188"
+offset = 0x88c
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_vtc_bank_control_mode_update/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "exhaust_cvtc_bank_enable_mask/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_vtc_position_error_integrator/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1b18"
+former = ["aquatic-guillemot/ram/7mfk-ffff1b18"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008615"
+value = "0xab"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00009212"
+value = "0x22a2"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c1dac"
+value = {named = ["00008615", "00009212", "000265c4", "000c1152", "000c1dec", "ffff1246", "ffff128c", "ffff1b18"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c1f0c"
+value = {named = ["00008615", "00009212", "000265c4", "000c1152", "000c1dec", "ffff1246", "ffff128c", "ffff1b18"], span = 1}
+key = "reference"
+
+[[link]]
+type = "base"
+to = "outstanding-marmot/ram"
+offset = 0x88c
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "exhaust_cvtc_bank_enable_mask/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "exhaust_vtc_bank_control_mode_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_position_error_integrator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

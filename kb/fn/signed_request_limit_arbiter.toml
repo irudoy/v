@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "snobbish-tapir/ram"
+to = "rpm_request_limiter_output/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -228,7 +228,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "snobbish-tapir/ram"
+to = "rpm_request_limiter_output/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

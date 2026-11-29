@@ -148,7 +148,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "satisfied-macaque/ram"
+to = "rpm_drop_filtered_publication_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_drop_filtered_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -158,15 +167,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "sensible-hummingbird/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "vivid-meerkat/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

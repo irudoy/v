@@ -32,7 +32,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benign-aardwolf/ram"
+to = "exhaust_cvtc_captured_integrator/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "modest-jackrabbit/ram"
+to = "exhaust_cvtc_position_error_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "ambitious-condor/ram"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "paper-numbat/ram"
+to = "exhaust_cvtc_first_learning_store_request/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "saffron-carp/ram"
+to = "exhaust_cvtc_integrator_reload_request/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grumpy-giraffe/ram"
+to = "exhaust_cvtc_position_error_integrator/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "resourceful-kangaroo/ram"
+to = "grumpy-giraffe/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -225,21 +225,21 @@ value = "0x000c73ca"
 
 [[link]]
 type = "selector"
-to = "ambitious-condor/ram"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "paper-numbat/ram"
+to = "exhaust_cvtc_first_learning_store_request/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "saffron-carp/ram"
+to = "exhaust_cvtc_integrator_reload_request/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

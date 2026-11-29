@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "perky-agama/ram"
+to = "battery_voltage_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-groundhog/ram"
+to = "perky-agama/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

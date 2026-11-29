@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "truthful-duck/ram"
+to = "rpm_request_limiter_ramp_state/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

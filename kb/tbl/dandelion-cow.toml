@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ruddy-reindeer/ram"
+to = "closed_loop_corrected_conversion_output_b1/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

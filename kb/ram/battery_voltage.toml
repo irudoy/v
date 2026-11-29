@@ -62,7 +62,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "eager-alligator/ram/7mfk"
+to = "battery_voltage_adc_sample/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -148,7 +148,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eager-alligator/ram"
+to = "battery_voltage_adc_sample/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -172,7 +172,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "private-groundhog/ram"
+to = "battery_voltage_snapshot/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -352,7 +352,7 @@ note = "Aligned diagnostic pointer table and direct references agree"
 
 [[link]]
 type = "depends"
-to = "private-groundhog/ram"
+to = "battery_voltage_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -381,7 +381,7 @@ key = "test_battery_shift_byte_truncation_guard_calls_and_cap_match_stock"
 
 [[link]]
 type = "input"
-to = "eager-alligator/ram"
+to = "battery_voltage_adc_sample/ram"
 via = ["battery_voltage_publish/fn", "maf_battery_adc_q15_trim_scaler/fn"]
 layouts = ["7mfk"]
 relies = "structure"

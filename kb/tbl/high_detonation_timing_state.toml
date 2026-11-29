@@ -116,15 +116,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "able-butterfly/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "ignition_normalized_bfs_axis/axis"
 type = "depends"
 end = "owner"
@@ -133,8 +124,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_shared_rpm_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "steady-lionfish/ram"
+to = "ignition_knock_state_integer/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -595,7 +595,7 @@ at = "1me3b:000797cc"
 
 [[link]]
 type = "depends"
-to = "able-butterfly/axis"
+to = "ignition_normalized_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -603,7 +603,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "ignition_normalized_bfs_axis/axis"
+to = "ignition_shared_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -90,7 +90,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-groundhog/ram"
+to = "battery_voltage_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

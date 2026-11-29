@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "benevolent-bird/ram"
+to = "stft_working_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "groovy-ape/ram"
+to = "stft_working_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

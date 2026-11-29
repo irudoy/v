@@ -8,7 +8,7 @@ Acquisition and physical cadence have separate evidence."""
 quantity = """
 Knock timing-state correction, crank degrees; negative values retard the \
 spark"""
-output = "steady-lionfish/ram"
+output = "ignition_knock_state_integer/ram"
 specs = [
     "defs/analysis/ignition/JK08A.knock-detection.md",
     "defs/analysis/ignition/JK08A.ignition-state.md",
@@ -69,7 +69,7 @@ uint32(Z*min(2147483647,q)-(1-Z)*min(2147483648,q)+0x80000000)"""
 
 [[step]]
 from = "knock_reference_samples/ram"
-to = "gigantic-goshawk/ram"
+to = "knock_reference_rows/ram"
 effect = "learns"
 sign = "none"
 via = ["knock_reference_learning/fn"]
@@ -81,7 +81,7 @@ floor((W*uint16(v)+(255-W)*uint16(old))/256); to = \
 min(65535,q+min(1,max(0,uint16(old)-q)))"""
 
 [[step]]
-from = "gigantic-goshawk/ram"
+from = "knock_reference_rows/ram"
 to = "knock_metric_base/ram"
 effect = "subtracts"
 sign = "negative"
@@ -142,7 +142,7 @@ D = (ROM8[0x00008b3d]>>3)&1; c = (1-D)*uint8(ffff11de)+D*uint8(ffff2143); \
 row = 0x0001108e+32*(c-1); slot = 0xffff2144+2*(c-1)"""
 
 [[step]]
-from = "authentic-wasp/ram"
+from = "rpm_div_12p5_source_word/ram"
 to = "knock_threshold_base/ram"
 effect = "indexes"
 sign = "none"
@@ -245,15 +245,15 @@ uint16(R)"""
 
 [[step]]
 from = "knock_timing_state/ram"
-to = "steady-lionfish/ram"
+to = "ignition_knock_state_integer/ram"
 effect = "scales"
 sign = "positive"
 via = ["knock_function/fn"]
 note = "ffff22fa = trunc0(int16(ffff121a)/256)"
 
 [[step]]
-from = "steady-lionfish/ram"
-to = "eccentric-badger/ram"
+from = "ignition_knock_state_integer/ram"
+to = "ignition_event_retard_addend_word/ram"
 effect = "adds"
 sign = "positive"
 via = ["event_timing_correction_builder/fn"]
@@ -265,8 +265,8 @@ int8(ffff11fa); H = uint16(ffff23c2)>>8; ffff11d6 = \
 (1-G)*uint16(ffff11d8)+G*((1-Q)*(-B)+Q*min(K,-B))"""
 
 [[step]]
-from = "eccentric-badger/ram"
-to = "viridian-koel/ram"
+from = "ignition_event_retard_addend_word/ram"
+to = "ignition_event_corrected_timing/ram"
 effect = "adds"
 sign = "positive"
 via = ["event_timing_correction_builder/fn"]

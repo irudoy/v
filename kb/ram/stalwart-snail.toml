@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-taipan/ram"
+to = "rpm_div_3p125_event_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -102,7 +102,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "evasive-taipan/ram"
+to = "rpm_div_3p125_event_word/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

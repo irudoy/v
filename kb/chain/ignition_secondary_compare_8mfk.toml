@@ -28,7 +28,7 @@ sign = "none"
 
 [[step]]
 from = "apc_reset_command_builder/fn"
-to = "elated-dalmatian/ram"
+to = "apc_reset_edge_offset/ram"
 effect = "stores"
 sign = "none"
 
@@ -40,7 +40,7 @@ sign = "none"
 via = ["apc_reset_command_builder/fn"]
 
 [[step]]
-from = "elated-dalmatian/ram"
+from = "apc_reset_edge_offset/ram"
 to = "apc_reset_compare_scheduler/fn"
 effect = "feeds"
 sign = "none"

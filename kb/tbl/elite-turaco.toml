@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grinning-skink/ram"
+to = "closed_loop_coordinate_deviation_divisor/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -171,39 +171,6 @@ Target threshold lookup stores the threshold of channel n at base plus 2 * \
 
 [[link]]
 type = "input"
-to = "authentic-wasp/ram"
-via = ["knock_slice_threshold_lookup/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-The raw uint16 coordinate x is the zero-extended word ffff11f4 at \
-0004a024/0004a02e. It supplies the interpolation fraction; no hardware \
-cadence or current sample alignment is asserted."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0004a024"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
-key = "test_knock_threshold_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
-key = "test_knock_threshold_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.knock-detection.md"
-key = "Executable lookup contract"
-
-[[link]]
-type = "input"
 to = "knock_channel_alternate/ram"
 via = ["knock_slice_threshold_lookup/fn"]
 layouts = ["7mfk"]
@@ -320,6 +287,39 @@ exercise the kernel separately from the stock-axis chain equations."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:00026986"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
+key = "test_knock_threshold_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
+key = "test_knock_threshold_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.knock-detection.md"
+key = "Executable lookup contract"
+
+[[link]]
+type = "input"
+to = "rpm_div_12p5_source_word/ram"
+via = ["knock_slice_threshold_lookup/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The raw uint16 coordinate x is the zero-extended word ffff11f4 at \
+0004a024/0004a02e. It supplies the interpolation fraction; no hardware \
+cadence or current sample alignment is asserted."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0004a024"
 
 [[link.evidence]]
 kind = "test"

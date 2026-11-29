@@ -39,15 +39,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "famous-skink/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "heavenly-binturong/axis"
 type = "depends"
 end = "owner"
@@ -58,6 +49,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "throttle_request_bounded/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "validation_torque_request_rpm_row/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

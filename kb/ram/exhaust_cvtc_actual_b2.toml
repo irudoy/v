@@ -112,7 +112,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dandelion-goshawk/ram"
+to = "exhaust_cvtc_learned_rest_edge_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -327,7 +327,7 @@ EC-735"""
 
 [[link]]
 type = "input"
-to = "dandelion-goshawk/ram"
+to = "exhaust_cvtc_learned_rest_edge_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

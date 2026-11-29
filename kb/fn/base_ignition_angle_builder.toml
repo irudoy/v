@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silky-agama/ram"
+to = "ignition_base_angle/ram"
 type = "writer"
 end = "to"
 relies = "structure"

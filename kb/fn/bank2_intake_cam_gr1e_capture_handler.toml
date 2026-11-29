@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "silky-dugong/ram"
+to = "crank_identified_cylinder_number/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

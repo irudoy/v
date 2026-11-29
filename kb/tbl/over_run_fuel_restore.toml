@@ -104,7 +104,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sassy-markhor/ram"
+to = "dfco_full_restore_rpm_threshold/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

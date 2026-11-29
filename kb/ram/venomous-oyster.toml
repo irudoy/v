@@ -76,7 +76,7 @@ key = "Bounded knock event publication"
 
 [[link]]
 type = "input"
-to = "eccentric-badger/ram"
+to = "ignition_event_retard_addend_word/ram"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -110,7 +110,7 @@ key = "Bounded knock event publication"
 
 [[link]]
 type = "input"
-to = "liberal-gorilla/ram"
+to = "ignition_timing_state_snapshot/ram"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"

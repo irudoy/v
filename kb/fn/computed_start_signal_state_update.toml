@@ -69,7 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "angelic-shark/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -232,7 +232,7 @@ at = "jk78c:0003c394"
 
 [[link]]
 type = "threshold"
-to = "angelic-shark/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

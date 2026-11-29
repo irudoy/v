@@ -190,8 +190,8 @@ at = "jk78c:0006a1bc"
 
 [[link]]
 type = "axis"
-to = "able-butterfly/axis"
-slot = "x"
+to = "ignition_normalized_bfs_axis/axis"
+slot = "y"
 
 [[link.evidence]]
 kind = "l0"
@@ -214,8 +214,8 @@ at = "1ek7a:0007b442"
 
 [[link]]
 type = "axis"
-to = "ignition_normalized_bfs_axis/axis"
-slot = "y"
+to = "ignition_shared_rpm_axis/axis"
+slot = "x"
 
 [[link.evidence]]
 kind = "l0"

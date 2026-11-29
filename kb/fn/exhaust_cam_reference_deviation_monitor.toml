@@ -43,6 +43,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "exhaust_cvtc_reference_learned_mask/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "exhaust_cvtc_target/ram"
 type = "selector"
 end = "owner"
@@ -52,14 +60,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "flat-doberman/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "whispering-taipan/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -182,6 +182,13 @@ value = 30
 
 [[link]]
 type = "selector"
+to = "exhaust_cvtc_reference_learned_mask/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "exhaust_cvtc_target/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -190,13 +197,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "flat-doberman/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "whispering-taipan/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

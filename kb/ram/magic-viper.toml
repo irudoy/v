@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benign-aardwolf/ram"
+to = "exhaust_cvtc_position_error_bytes/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -74,7 +74,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "benign-aardwolf/ram"
+to = "exhaust_cvtc_position_error_bytes/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

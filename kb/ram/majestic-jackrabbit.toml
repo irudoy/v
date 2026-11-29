@@ -157,28 +157,6 @@ test_fuel_compensation_axes_interpolation_selectors_bypass_and_store_match_stock
 
 [[link]]
 type = "input"
-to = "authentic-wasp/ram"
-via = ["fuel_compensation_coordinator/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-The surface row coordinate is coherent cached uint16(ffff11f4), with byte \
-row-axis points multiplied by four."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003c28a"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_fuel_compensation.py"""
-key = """
-test_fuel_compensation_axes_interpolation_selectors_bypass_and_store_match_stock"""
-
-[[link]]
-type = "input"
 to = "fuel_compensation_bypass_first/ram"
 via = ["fuel_compensation_coordinator/fn"]
 layouts = ["7mfk"]
@@ -249,6 +227,28 @@ to = "fuel_compensation_main/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
+
+[[link]]
+type = "input"
+to = "rpm_div_12p5_source_word/ram"
+via = ["fuel_compensation_coordinator/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The surface row coordinate is coherent cached uint16(ffff11f4), with byte \
+row-axis points multiplied by four."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003c28a"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_fuel_compensation.py"""
+key = """
+test_fuel_compensation_axes_interpolation_selectors_bypass_and_store_match_stock"""
 
 [[link]]
 type = "lookup"

@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "affable-prawn/ram"
+to = "fuel_cut_stationary_readiness_accumulator/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meaty-dragon/ram"
+to = "fuel_cut_stationary_readiness_countdown/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -128,14 +128,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "affable-prawn/ram"
+to = "fuel_cut_stationary_readiness_accumulator/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "meaty-dragon/ram"
+to = "fuel_cut_stationary_readiness_countdown/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

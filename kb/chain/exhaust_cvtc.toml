@@ -15,7 +15,7 @@ order = 12
 
 [[step]]
 from = "tough-earwig/ram"
-to = "illegal-husky/ram"
+to = "exhaust_cvtc_main_target/ram"
 effect = "indexes"
 sign = "none"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
@@ -35,7 +35,7 @@ shape.\",\"sign\":\"none\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-mon
 
 [[step]]
 from = "normalized_load/ram"
-to = "illegal-husky/ram"
+to = "exhaust_cvtc_main_target/ram"
 effect = "indexes"
 sign = "none"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
@@ -54,7 +54,7 @@ surfaces.\",\"sign\":\"none\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-
 
 [[step]]
 from = "exhaust_cvtc_target/tbl"
-to = "illegal-husky/ram"
+to = "exhaust_cvtc_main_target/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
@@ -73,7 +73,7 @@ positive.\",\"sign\":\"positive\",\"to\":\"illegal-husky/ram\",\"via\":[\"diverg
 
 [[step]]
 from = "exhaust_cvtc_main_target_subtractive_correction/tbl"
-to = "illegal-husky/ram"
+to = "exhaust_cvtc_main_target/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
@@ -93,7 +93,7 @@ base_main.\",\"sign\":\"negative\",\"to\":\"illegal-husky/ram\",\"via\":[\"diver
 
 [[step]]
 from = "exhaust_cvtc_secondary_target_surface/tbl"
-to = "cornflower-millipede/ram"
+to = "exhaust_cvtc_secondary_target/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
@@ -111,8 +111,8 @@ interpolate_u8(0xB2FA, rpm50, load); stock 0xB2FA is neutral 128 \
 throughout.\",\"sign\":\"positive\",\"to\":\"cornflower-millipede/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
 
 [[step]]
-from = "illegal-husky/ram"
-to = "lovely-hyrax/ram"
+from = "exhaust_cvtc_main_target/ram"
+to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "selects"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
@@ -131,8 +131,8 @@ trunc0((c-106)*(main-cold)/25); the override stage passes it \
 otherwise.\",\"sign\":\"positive\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\"]}"""
 
 [[step]]
-from = "cornflower-millipede/ram"
-to = "lovely-hyrax/ram"
+from = "exhaust_cvtc_secondary_target/ram"
+to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "selects"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
@@ -152,7 +152,7 @@ across \
 
 [[step]]
 from = "raspberry-dragon/ram"
-to = "lovely-hyrax/ram"
+to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "selects"
 sign = "none"
 via = ["exhaust_cvtc_target_coordinator/fn"]
@@ -171,7 +171,7 @@ cold.\",\"sign\":\"none\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\
 
 [[step]]
 from = "exhaust_cvtc_standstill_override_target/tbl"
-to = "lovely-hyrax/ram"
+to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "overrides"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
@@ -190,7 +190,7 @@ clamp_u8(ROM8[0x8E36] + 128) = 168 (+20 \
 degCA).\",\"sign\":\"positive\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\"]}"""
 
 [[step]]
-from = "lovely-hyrax/ram"
+from = "exhaust_cvtc_target_after_standstill_override/ram"
 to = "voracious-cougar/ram"
 effect = "limits"
 sign = "positive"
@@ -313,7 +313,7 @@ ffff11c9 passes the same filter against learned rest edge ffff479c; DID \
 
 [[step]]
 from = "exhaust_cvtc_target/ram"
-to = "benign-aardwolf/ram"
+to = "exhaust_cvtc_position_error_bytes/ram"
 effect = "compares"
 sign = "positive"
 via = ["neon-beaver/fn"]
@@ -333,7 +333,7 @@ ffff2325.\",\"sign\":\"positive\",\"to\":\"benign-aardwolf/ram\",\"via\":[\"neon
 
 [[step]]
 from = "exhaust_cvtc_actual_b1/ram"
-to = "benign-aardwolf/ram"
+to = "exhaust_cvtc_position_error_bytes/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["neon-beaver/fn"]
@@ -352,8 +352,8 @@ reloads settle countdown \
 ffff25e7.\",\"sign\":\"negative\",\"to\":\"benign-aardwolf/ram\",\"via\":[\"neon-beaver/fn\"]}"""
 
 [[step]]
-from = "benign-aardwolf/ram"
-to = "aquatic-guillemot/ram"
+from = "exhaust_cvtc_position_error_bytes/ram"
+to = "exhaust_cvtc_combined_error_b1_word/ram"
 effect = "feeds"
 sign = "none"
 via = ["exhaust_vtc_position_error_integrator/fn"]
@@ -372,8 +372,8 @@ original = """
 stated.\",\"sign\":\"none\",\"to\":\"aquatic-guillemot/ram\",\"via\":[\"nice-chihuahua/fn\"]}"""
 
 [[step]]
-from = "aquatic-guillemot/ram"
-to = "neon-fennec/ram"
+from = "exhaust_cvtc_combined_error_b1_word/ram"
+to = "exhaust_cvtc_controller_state_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["exhaust_vtc_bank_control_mode_update/fn"]
@@ -393,7 +393,7 @@ floor(floor(u16*ROM16[0x9212])*gain*2/625), K = 8866, clamped to \
 
 [[step]]
 from = "exhaust_cvtc_controller_state_gain/tbl"
-to = "neon-fennec/ram"
+to = "exhaust_cvtc_controller_state_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["exhaust_vtc_bank_control_mode_update/fn"]
@@ -412,7 +412,7 @@ ffff2772, stock 102..128; P scales with \
 it.\",\"sign\":\"positive\",\"to\":\"neon-fennec/ram\",\"via\":[\"orange-hamster/fn\"]}"""
 
 [[step]]
-from = "neon-fennec/ram"
+from = "exhaust_cvtc_controller_state_b1/ram"
 to = "exhaust_cvtc_duty_b1_word/ram"
 effect = "scales"
 sign = "positive"
@@ -432,7 +432,7 @@ mode 2 ramps down; stored at \
 0xC213E.\",\"sign\":\"positive\",\"to\":\"exhaust_cvtc_duty_b1_word/ram\",\"via\":[\"grinning-fulmar/fn\"]}"""
 
 [[step]]
-from = "private-groundhog/ram"
+from = "battery_voltage_snapshot/ram"
 to = "exhaust_cvtc_duty_b1_word/ram"
 effect = "scales"
 sign = "negative"

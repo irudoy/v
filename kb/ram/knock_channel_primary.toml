@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "silky-dugong/ram"
+to = "crank_identified_cylinder_number/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -253,7 +253,7 @@ note = "Target evaluator reads this channel byte while selector bit 3 is clear"
 
 [[link]]
 type = "input"
-to = "silky-dugong/ram"
+to = "crank_identified_cylinder_number/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

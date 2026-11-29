@@ -41,6 +41,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "ignition_event_corrected_timing/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "obd_mode01_pid_dispatcher/fn"
 type = "reader"
 end = "owner"
@@ -52,15 +61,6 @@ role = "consumer"
 to = "stock_ignition_consumer/fn"
 type = "reader"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "viridian-koel/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
 relies = "structure"
 supports = "identity"
 
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "holistic-mouflon/ram"
+to = "ignition_pre_slew_clamped_sum/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -327,7 +327,7 @@ physical degree conversion and cadence require separate qualification."""
 
 [[link]]
 type = "depends"
-to = "viridian-koel/ram"
+to = "ignition_event_corrected_timing/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -342,7 +342,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "holistic-mouflon/ram"
+to = "ignition_pre_slew_clamped_sum/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

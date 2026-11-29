@@ -23,7 +23,7 @@ offset = 0x9e6
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "flat-oryx/ram"
+to = "battery_voltage_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-groundhog/ram"
+to = "exhaust_cvtc_controller_state_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -67,14 +67,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "flat-oryx/ram"
+to = "battery_voltage_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "private-groundhog/ram"
+to = "exhaust_cvtc_controller_state_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

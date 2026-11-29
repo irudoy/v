@@ -93,7 +93,7 @@ output; a non-zero duty zeroes the \
 counter.\",\"sign\":\"none\",\"to\":\"magenta-nightingale/ram\",\"via\":[\"cherubic-goose/fn\"]}"""
 
 [[step]]
-from = "private-groundhog/ram"
+from = "battery_voltage_snapshot/ram"
 to = "magenta-nightingale/ram"
 effect = "gates"
 sign = "none"

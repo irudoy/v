@@ -1,0 +1,62 @@
+summary = """
+Learned mask of the exhaust cam reference, bits 0 and 1. FUN 00090884 sets \
+bit b at 000909be when it stores the first reference of the bank; FUN \
+00090bd2 requires the bit for its reference-deviation path."""
+note = [
+    """
+No code in the whole-program references clears a bit of the byte. Stock \
+JK08A never runs 00090bd2.""",
+]
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 924
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_cam_reference_deviation_monitor/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cam_reference_learner/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff48df"
+former = ["whispering-taipan/ram/7mfk-ffff48df"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000909be"
+value = {named = ["00090884", "00090bd2", "ffff48df"], span = 1}
+key = "reference"
+
+[[link]]
+type = "reader"
+to = "exhaust_cam_reference_deviation_monitor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_reference_learner/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

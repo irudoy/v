@@ -1,0 +1,144 @@
+summary = """
+Unsigned activation-delay counter used by bounded main RPM entry0004f282. An \
+inactive request at activation or above loads ROM8[00008c69] only when \
+armffff2497.bit1 is clear. An existing arm retains the counter. Counter zero \
+sets active bit2; nonzero leaves it inactive. Active hold/release preserves \
+the incoming counter. This invocation does not decrement it; its periodic \
+producer and cadence require separate evidence."""
+note = [
+    """
+Stock ROM8[00008c69]=0 activates a newly armed request immediately; an \
+already armed nonzero counter still waits.""",
+]
+level = "code"
+unit = "count"
+
+[[ledger]]
+registry = "vars"
+order = 212
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "main_rpm_fuel_cut_state_machine/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "main_rpm_fuel_cut_state_machine/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff24f1"
+former = ["sparkling-echidna/ram/7mfk-ffff24f1"]
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008c69"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004f2fa"
+value = {named = ["00008c69", "0004f282", "ffff24f1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004f2fc"
+value = {named = ["00008c69", "0004f282", "ffff24f1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004f304"
+value = {named = ["00008c69", "0004f282", "ffff24f1"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004f306"
+value = {named = ["00008c69", "0004f282", "ffff24f1"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
+key = "Main RPM fuel-cut state"
+
+[[link]]
+type = "reader"
+to = "main_rpm_fuel_cut_state_machine/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
+key = "Main RPM fuel-cut state"
+
+[[link]]
+type = "writer"
+to = "main_rpm_fuel_cut_state_machine/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
+key = "Main RPM fuel-cut state"

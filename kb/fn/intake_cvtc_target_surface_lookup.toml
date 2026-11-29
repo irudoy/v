@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adorable-bulldog/axis"
+to = "intake_cvtc_cold_target_bfs_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -62,7 +62,43 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glossy-antelope/axis"
+to = "intake_cvtc_cold_target_rpm_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "intake_cvtc_main_target_bfs_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "intake_cvtc_main_target_rpm_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "intake_cvtc_target_correction_bfs_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "intake_cvtc_target_correction_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -80,45 +116,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "scrupulous-ladybug/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "sexy-avocet/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "strange-pogona/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "tough-earwig/ram"
 type = "reader"
 end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "witty-bobcat/axis"
-type = "depends"
-end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -280,7 +280,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "adorable-bulldog/axis"
+to = "intake_cvtc_cold_target_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -288,7 +288,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "glossy-antelope/axis"
+to = "intake_cvtc_cold_target_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -296,7 +296,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "scrupulous-ladybug/axis"
+to = "intake_cvtc_main_target_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -304,7 +304,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "sexy-avocet/axis"
+to = "intake_cvtc_main_target_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -312,7 +312,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "strange-pogona/axis"
+to = "intake_cvtc_target_correction_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -320,7 +320,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "witty-bobcat/axis"
+to = "intake_cvtc_target_correction_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

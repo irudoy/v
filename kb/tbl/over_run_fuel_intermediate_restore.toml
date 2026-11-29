@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nocturnal-adder/ram"
+to = "dfco_intermediate_restore_rpm_threshold/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

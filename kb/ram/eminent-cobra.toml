@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ambitious-condor/ram"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -103,7 +103,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "ambitious-condor/ram"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meaty-dragon/ram"
+to = "fuel_cut_stationary_readiness_accumulator/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -261,7 +261,7 @@ note = "aligned readiness state machine preserves the threshold role"
 
 [[link]]
 type = "index"
-to = "meaty-dragon/ram"
+to = "fuel_cut_stationary_readiness_accumulator/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

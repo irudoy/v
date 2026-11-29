@@ -67,25 +67,25 @@ via = ["apc_set_command_builder/fn"]
 
 [[step]]
 from = "stock_ignition_consumer/fn"
-to = "vivacious-petrel/ram"
+to = "apc_set_tooth_countdown/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "stock_ignition_consumer/fn"
-to = "peridot-pony/ram"
+to = "apc_set_phase_remainder/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "vivacious-petrel/ram"
+from = "apc_set_tooth_countdown/ram"
 to = "loyal-snail/reg"
 effect = "gates"
 sign = "none"
 via = ["stylish-loon/fn"]
 
 [[step]]
-from = "peridot-pony/ram"
+from = "apc_set_phase_remainder/ram"
 to = "loyal-snail/reg"
 effect = "feeds"
 sign = "none"

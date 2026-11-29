@@ -44,13 +44,13 @@ specs = ["defs/analysis/diagnostics/SH7059.intake-cvtc.md"]
 
 [[step]]
 from = "battery_voltage/ram"
-to = "private-groundhog/ram"
+to = "battery_voltage_snapshot/ram"
 effect = "copies"
 sign = "none"
 specs = ["defs/analysis/diagnostics/SH7059.native-monitors.md"]
 
 [[step]]
-from = "private-groundhog/ram"
+from = "battery_voltage_snapshot/ram"
 to = "intake_cvtc_secondary_timing_reports_sh7059/fn"
 effect = "gates"
 sign = "none"

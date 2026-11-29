@@ -21,18 +21,18 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "selected_timing_state_terms/fn"
-type = "reader"
+to = "ignition_map_above_follower/ram"
+type = "depends"
 end = "owner"
+link_role = "consumer"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spicy-stoat/ram"
-type = "depends"
+to = "selected_timing_state_terms/fn"
+type = "reader"
 end = "owner"
-link_role = "consumer"
 relies = "structure"
 supports = "identity"
 
@@ -86,7 +86,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "spicy-stoat/ram"
+to = "ignition_map_above_follower/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

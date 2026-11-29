@@ -116,7 +116,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "liberal-gorilla/ram"
+to = "ignition_knock_state_integer/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_timing_state_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -126,15 +135,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "lumpy-kudu/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "steady-lionfish/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -199,7 +199,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eccentric-badger/ram"
+to = "ignition_event_companion_retard_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_event_corrected_timing/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_event_retard_addend_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -216,22 +232,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "venomous-oyster/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "viridian-koel/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wooden-aardwolf/ram"
 type = "writer"
 end = "to"
 relies = "structure"

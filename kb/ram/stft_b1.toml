@@ -130,7 +130,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benevolent-bird/ram"
+to = "stft_working_b1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -312,7 +312,7 @@ note = "Aligned diagnostic pointer table and direct references agree"
 
 [[link]]
 type = "input"
-to = "benevolent-bird/ram"
+to = "stft_working_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -165,15 +165,15 @@ override gate. Stored-byte timing units are not established here."""
 
 [[link]]
 type = "axis"
-to = "able-butterfly/axis"
-slot = "x"
+to = "ignition_normalized_bfs_axis/axis"
+slot = "y"
 layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000658e2"
-note = "The reviewed lookup supplies axis 000135c8 in slot x for table 0000a5ca."
+note = "The reviewed lookup supplies axis 000135b8 in slot y for table 0000a5ca."
 
 [[link.evidence]]
 kind = "l0"
@@ -197,15 +197,15 @@ at = "1ek7a:0007607c"
 
 [[link]]
 type = "axis"
-to = "ignition_normalized_bfs_axis/axis"
-slot = "y"
+to = "ignition_shared_rpm_axis/axis"
+slot = "x"
 layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000658e2"
-note = "The reviewed lookup supplies axis 000135b8 in slot y for table 0000a5ca."
+note = "The reviewed lookup supplies axis 000135c8 in slot x for table 0000a5ca."
 
 [[link.evidence]]
 kind = "l0"

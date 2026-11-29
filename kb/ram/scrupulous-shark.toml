@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "khaki-antelope/ram"
+to = "primary_torque_request_rpm_row/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -95,7 +95,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "khaki-antelope/ram"
+to = "primary_torque_request_rpm_row/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

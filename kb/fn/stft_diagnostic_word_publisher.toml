@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benevolent-bird/ram"
+to = "stft_working_b1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "groovy-ape/ram"
+to = "stft_working_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

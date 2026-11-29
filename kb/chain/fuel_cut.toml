@@ -28,7 +28,7 @@ order = 13
 
 [[step]]
 from = "asparagus-cockle/ram"
-to = "fortunate-sunfish/ram"
+to = "dfco_state/ram"
 effect = "gates"
 sign = "none"
 via = [
@@ -52,7 +52,7 @@ snapshot ffff2458.bit5 of upstream DFCO mode bit ffff2459.bit5 clear, \
 
 [[step]]
 from = "over_run_fuel_cut/tbl"
-to = "fortunate-sunfish/ram"
+to = "dfco_state/ram"
 effect = "compares"
 sign = "none"
 via = ["dfco_cut_request/fn", "dfco_state_machine/fn"]
@@ -72,7 +72,7 @@ coolant.\",\"sign\":\"none\",\"to\":\"fortunate-sunfish/ram\",\"via\":[\"dfco_cu
 
 [[step]]
 from = "over_run_fuel_hold/tbl"
-to = "fortunate-sunfish/ram"
+to = "dfco_state/ram"
 effect = "compares"
 sign = "none"
 via = ["dfco_cut_request/fn", "dfco_state_machine/fn"]
@@ -92,7 +92,7 @@ cut.\",\"sign\":\"none\",\"to\":\"fortunate-sunfish/ram\",\"via\":[\"dfco_cut_re
 
 [[step]]
 from = "daffodil-gibbon/ram"
-to = "fortunate-sunfish/ram"
+to = "dfco_state/ram"
 effect = "compares"
 sign = "none"
 via = [
@@ -116,7 +116,7 @@ thresholds.\",\"sign\":\"none\",\"to\":\"fortunate-sunfish/ram\",\"via\":[\"dfco
 
 [[step]]
 from = "over_run_fuel_restore/tbl"
-to = "sassy-markhor/ram"
+to = "dfco_full_restore_rpm_threshold/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["dfco_restore_classify/fn"]
@@ -136,7 +136,7 @@ offsets.\",\"sign\":\"positive\",\"to\":\"sassy-markhor/ram\",\"via\":[\"dfco_re
 
 [[step]]
 from = "over_run_fuel_intermediate_restore/tbl"
-to = "nocturnal-adder/ram"
+to = "dfco_intermediate_restore_rpm_threshold/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["dfco_restore_classify/fn"]
@@ -156,7 +156,7 @@ offsets.\",\"sign\":\"positive\",\"to\":\"nocturnal-adder/ram\",\"via\":[\"dfco_
 
 [[step]]
 from = "teal-giraffe/ram"
-to = "sassy-markhor/ram"
+to = "dfco_full_restore_rpm_threshold/ram"
 effect = "limits"
 sign = "none"
 via = ["dfco_restore_classify/fn"]
@@ -175,8 +175,8 @@ RPM-drop byte ffff106a at 0x11CB5 = [4, 8, 12] selects restore floor 0x1299C \
 RPM).\",\"sign\":\"none\",\"to\":\"sassy-markhor/ram\",\"via\":[\"dfco_restore_classify/fn\"]}"""
 
 [[step]]
-from = "sassy-markhor/ram"
-to = "fortunate-sunfish/ram"
+from = "dfco_full_restore_rpm_threshold/ram"
+to = "dfco_state/ram"
 effect = "compares"
 sign = "none"
 via = ["dfco_restore_classify/fn", "dfco_state_machine/fn"]
@@ -195,8 +195,8 @@ a higher threshold vetoes DFCO up to a higher \
 RPM.\",\"sign\":\"none\",\"to\":\"fortunate-sunfish/ram\",\"via\":[\"dfco_restore_classify/fn\",\"dfco_state_machine/fn\"]}"""
 
 [[step]]
-from = "nocturnal-adder/ram"
-to = "fortunate-sunfish/ram"
+from = "dfco_intermediate_restore_rpm_threshold/ram"
+to = "dfco_state/ram"
 effect = "compares"
 sign = "none"
 via = ["dfco_restore_classify/fn", "dfco_state_machine/fn"]
@@ -215,7 +215,7 @@ coarse speed 4, ffff16aa < ffff11b3 <= ffff1778 returns intermediate class \
 ffff1778.\",\"sign\":\"none\",\"to\":\"fortunate-sunfish/ram\",\"via\":[\"dfco_restore_classify/fn\",\"dfco_state_machine/fn\"]}"""
 
 [[step]]
-from = "fortunate-sunfish/ram"
+from = "dfco_state/ram"
 to = "fuel_inhibit_mask/ram"
 effect = "masks"
 sign = "none"
@@ -447,7 +447,7 @@ fuel-inhibit bit ffff41f2.bit5 is a global Boolean and makes G = \
 0x3F.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"engine_overtemperature_fuel_inhibit/fn\",\"fuel_output_inhibit_coordinator/fn\"]}"""
 
 [[step]]
-from = "cuddly-dragon/ram"
+from = "fuel_cut_power_balance_mask_cache/ram"
 to = "fuel_inhibit_mask/ram"
 effect = "overrides"
 sign = "none"
@@ -485,7 +485,7 @@ max(0,D-J*RAM16[ffff23aa]); C = RAM8[ffff4251]&1; A = \
 specs = ["defs/analysis/fuel/JK08A.fuel-cut-consumer.md"]
 
 [[step]]
-from = "wealthy-toad/ram"
+from = "dfco_release_events_remaining/ram"
 to = "quantum-tiger/ram"
 effect = "stores"
 sign = "none"

@@ -50,7 +50,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chestnut-pony/ram"
+to = "exhaust_cvtc_actual_previous_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "exhaust_cvtc_learned_rest_edge_b1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -69,15 +78,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "garnet-millipede/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "inescapable-termite/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -112,14 +112,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dashing-meerkat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "exhaust_cvtc_actual_b1/ram"
 type = "writer"
 end = "to"
@@ -129,6 +121,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exhaust_cvtc_actual_b2/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_actual_filter_gain/ram"
 type = "writer"
 end = "to"
 relies = "structure"

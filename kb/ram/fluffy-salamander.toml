@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cuddly-dragon/ram"
+to = "fuel_cut_power_balance_mask_cache/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -86,7 +86,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "cuddly-dragon/ram"
+to = "fuel_cut_power_balance_mask_cache/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

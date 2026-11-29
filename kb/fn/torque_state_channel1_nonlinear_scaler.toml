@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "functional-corgi/ram"
+to = "ignition_base_angle/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -52,7 +52,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "silky-agama/ram"
+to = "ignition_bfs_retard_ramp/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_latched_timing_state/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_reference_map_positive_delta/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -62,24 +80,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "simple-piculet/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "unique-loon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "xanthic-wren/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

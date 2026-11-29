@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "famous-skink/ram"
+to = "validation_torque_request_rpm_row/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -109,16 +109,16 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "famous-skink/ram"
+to = "throttle_request_conversion_validation/tbl"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "throttle_request_conversion_validation/tbl"
+to = "validation_torque_request_rpm_row/ram"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[link]]

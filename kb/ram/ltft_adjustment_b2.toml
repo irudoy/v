@@ -1,0 +1,256 @@
+summary = """
+Bank 2 companion of adjustment term ffff5648. It is maintained by the same \
+bank-indexed function and combined with selected learned cell ffff2308 when \
+forming ffff2304."""
+note = ["The arithmetic and neutral behavior mirror bank 1."]
+level = "code"
+width = 16
+signed = false
+unit = "percent"
+scale = "x/256-100"
+
+[[ledger]]
+registry = "vars"
+order = 153
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "ltft_raw_word_publisher/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ltft_adjustment_builder/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ltft_b2/ram"
+type = "depends"
+end = "owner"
+link_role = "writes"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffed66e"
+former = ["fuzzy-husky/ram/1ek7a-fffed66e"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000d79a2"
+note = """
+The operand corresponding to 000d1e8e in 1ME3B is FFFED66E here \
+(normalized-shape)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "fffed0e6"
+level = "code"
+former = ["illegal-booby/ram/1me3b-fffed0e6"]
+note = """
+Independent initializer 00087218 directly writes 0x6400 to word fffed0e6 at \
+0008724a. Runtime updater 00085c2e retains base fffed0e4 and offset 2*b \
+through stores 00085d7e, 00085e38 and 00085fca. Publisher 000854f0 reads the \
+corresponding unsigned adjustment as the second summand at 000854fc; \
+dispatcher 00086bd4 supplies b=1 for this bank-2 source. The runtime indexed \
+accesses remain attributed to the base in normalized L0, so their verified \
+target reader/writer relations remain unresolved. Physical operating-mode \
+identity and cadence remain unreviewed."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0008724a"
+note = """
+The initializer directly writes word fffed0e6 from the neutral 0x6400 value \
+at 0008724a. The independently reviewed updater and publication arithmetic \
+use base fffed0e4+2*b with b=1 for this bank-2 adjustment. The binding does \
+not qualify a base-only normalized runtime access as a bank-2 relation."""
+
+[[symbol]]
+layout = "1nd"
+address = "fffecfe6"
+level = "code"
+former = ["prophetic-bonobo/ram/1nd-fffecfe6"]
+note = """
+Independent initializer 00082908 directly writes 0x6400 to word fffecfe6 at \
+0008293a. Runtime updater 000812fa retains base fffecfe4 and offset 2*b \
+through stores 00081448, 00081500 and 00081694. Publisher 00080bc0 reads the \
+corresponding unsigned adjustment as the second summand at 00080bcc; \
+dispatcher 000822a0 supplies b=1 for this bank-2 source. The runtime indexed \
+accesses remain attributed to the base in normalized L0, so their verified \
+target reader/writer relations remain unresolved. Physical operating-mode \
+identity and cadence remain unreviewed."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0008293a"
+note = """
+The initializer directly writes word fffecfe6 from the neutral 0x6400 value \
+at 0008293a. The independently reviewed updater and publication arithmetic \
+use base fffecfe4+2*b with b=1 for this bank-2 adjustment. The binding does \
+not qualify a base-only normalized runtime access as a bank-2 relation."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff564a"
+former = ["benevolent-anteater/ram/7mfk-ffff564a"]
+width = 16
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00057b3a"
+value = {named = ["00057b26", "00058168", "ffff2304", "ffff564a"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00058186"
+value = {named = ["00057b26", "00058168", "ffff2304", "ffff564a"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005848e"
+value = {named = ["00057b26", "00058168", "ffff2304", "ffff564a"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_chain_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded LTFT publication"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff56c2"
+level = "code"
+former = ["skilled-skua/ram/jk00c-ffff56c2"]
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00082dd0"
+to = "7mfk:0007ea00"
+count = 1
+value = 74
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff56d6"
+level = "code"
+former = ["classic-grebe/ram/jk00d-ffff56d6"]
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00082dd0"
+to = "7mfk:0007ea00"
+count = 1
+value = 74
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff5be2"
+level = "code"
+former = ["fierce-herring/ram/jk78c-ffff5be2"]
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000a06de"
+to = "7mfk:0007ea00"
+count = 1
+value = 74
+note = """
+Unique aligned source accesses bind this storage cell. This code \
+correspondence does not establish hardware behavior."""
+
+[[link]]
+type = "depends"
+to = "ltft_b2/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "writes"
+
+[[link]]
+type = "reader"
+to = "ltft_raw_word_publisher/fn"
+via = ["ltft_raw_word_publisher/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+note = """
+b=1: A=RAM16[ffff5648+2]. The bounded indexed MOV.W/EXTU.W supplies \
+unsigned16 A; b=0 does not read this sibling."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_ltft_publication_chain.py"""
+key = "test_ltft_publication_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded LTFT publication"
+
+[[link]]
+type = "writer"
+to = "ltft_adjustment_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

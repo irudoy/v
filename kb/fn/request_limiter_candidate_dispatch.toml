@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "snobbish-tapir/ram"
+to = "rpm_request_limiter_output/ram"
 type = "writer"
 end = "to"
 relies = "structure"

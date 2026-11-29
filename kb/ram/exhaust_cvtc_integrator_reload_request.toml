@@ -1,0 +1,78 @@
+summary = """
+Reload request of the learned exhaust integrator, bits 0 and 1. FUN 000bfe88 \
+sets both at 000c0c02 after a refresh of both banks; error stage 000c1152 \
+loads ffff4838 + 4b into the integrator longwords and clears bit b."""
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 918
+fields = ["semantics", "units", "confidence"]
+identity = [0, 1]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_vtc_position_error_integrator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_target_coordinator/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_vtc_position_error_integrator/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1c7f"
+former = ["saffron-carp/ram/7mfk-ffff1c7f"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c0c02"
+value = {named = ["000bfe88", "000c1152", "ffff1c7f"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c12e4"
+value = {named = ["000bfe88", "000c1152", "ffff1c7f"], span = 1}
+key = "reference"
+
+[[link]]
+type = "reader"
+to = "exhaust_vtc_position_error_integrator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "exhaust_cvtc_target_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_position_error_integrator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

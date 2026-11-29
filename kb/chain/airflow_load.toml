@@ -243,7 +243,7 @@ min(0x726f9,floor(t/(ROM8[0x000088fb]*N))); ffff1e40 = \
 floor(fixed*9163/65536)"""
 
 [[step]]
-from = "vigorous-horse/ram"
+from = "rpm_div_1p5625_word/ram"
 to = "voracious-oarfish/ram"
 effect = "scales"
 sign = "negative"

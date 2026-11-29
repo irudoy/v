@@ -317,7 +317,7 @@ ceiling.\",\"sign\":\"positive\",\"to\":\"vigorous-binturong/ram\",\"via\":[\"pe
 
 [[step]]
 from = "vigorous-binturong/ram"
-to = "snobbish-tapir/ram"
+to = "rpm_request_limiter_output/ram"
 effect = "limits"
 sign = "positive"
 via = ["rotational_speed_request_limiter/fn"]
@@ -337,7 +337,7 @@ APP.\",\"sign\":\"positive\",\"to\":\"snobbish-tapir/ram\",\"via\":[\"rotational
 
 [[step]]
 from = "rev_limit_throttle_cut/tbl"
-to = "snobbish-tapir/ram"
+to = "rpm_request_limiter_output/ram"
 effect = "limits"
 sign = "positive"
 via = ["rotational_speed_request_limiter/fn"]
@@ -356,7 +356,7 @@ progressive request reduction; 0xffff writes neutral \
 0x7fff.\",\"sign\":\"positive\",\"to\":\"snobbish-tapir/ram\",\"via\":[\"rotational_speed_request_limiter/fn\"]}"""
 
 [[step]]
-from = "snobbish-tapir/ram"
+from = "rpm_request_limiter_output/ram"
 to = "shapeless-cricket/ram"
 effect = "selects"
 sign = "positive"

@@ -217,6 +217,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "crank_identified_cylinder_number/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "cute-oyster/ram"
 type = "writer"
 end = "to"
@@ -282,14 +290,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "pistachio-porcupine/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "silky-dugong/ram"
 type = "writer"
 end = "to"
 relies = "structure"

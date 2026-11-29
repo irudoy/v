@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crimson-binturong/ram"
+to = "ignition_warm_transition_countdown/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -256,7 +256,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "crimson-binturong/ram"
+to = "ignition_warm_transition_countdown/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -132,6 +132,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "ignition_event_corrected_timing/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "loyal-snail/reg"
 type = "lookup"
 end = "to"
@@ -149,14 +157,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "steadfast-yak/reg"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "viridian-koel/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

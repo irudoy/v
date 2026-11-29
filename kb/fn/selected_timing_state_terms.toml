@@ -38,7 +38,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "esoteric-rat/ram"
+to = "ignition_active_map_sample/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_reference_map_sample/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -55,17 +64,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "rare-weasel/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "devious-hyena/ram"
+to = "ignition_active_map_low7/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spicy-stoat/ram"
+to = "ignition_map_above_follower/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ubiquitous-whale/ram"
+to = "ignition_reference_map_low7/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "xanthic-wren/ram"
+to = "ignition_reference_map_positive_delta/ram"
 type = "writer"
 end = "to"
 relies = "structure"

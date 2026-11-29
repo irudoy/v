@@ -135,7 +135,7 @@ scalar quiet increment."""
 
 [[link]]
 type = "axis"
-to = "able-butterfly/axis"
+to = "ignition_shared_rpm_axis/axis"
 slot = "x"
 layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
 

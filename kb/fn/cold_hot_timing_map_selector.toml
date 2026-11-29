@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "esoteric-rat/ram"
+to = "ignition_active_map_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rare-weasel/ram"
+to = "ignition_reference_map_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"

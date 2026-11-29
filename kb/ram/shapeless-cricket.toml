@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "snobbish-tapir/ram"
+to = "rpm_request_limiter_output/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "snobbish-tapir/ram"
+to = "rpm_request_limiter_output/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elated-dalmatian/ram"
+to = "apc_reset_edge_offset/ram"
 type = "writer"
 end = "to"
 relies = "structure"

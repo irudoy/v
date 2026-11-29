@@ -155,7 +155,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "grinning-rooster/ram"
+to = "battery_voltage_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-groundhog/ram"
+to = "grinning-rooster/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

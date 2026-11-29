@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "affable-prawn/ram"
+to = "fuel_cut_stationary_readiness_countdown/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meaty-dragon/ram"
+to = "fuel_cut_stationary_readiness_accumulator/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -252,7 +252,7 @@ note = "unique state-machine accessor preserves the lookup role and geometry"
 
 [[link]]
 type = "index"
-to = "affable-prawn/ram"
+to = "fuel_cut_stationary_readiness_countdown/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -309,7 +309,7 @@ uint32(I*T); V = A+floor(P/65536); Z = min(1,I); R = \
 (1-Z)*V+Z*floor(uint32(256*V+O-32768)/256); to = min(65535,R)"""
 
 [[step]]
-from = "private-groundhog/ram"
+from = "battery_voltage_snapshot/ram"
 to = "portable-kingfisher/ram"
 effect = "scales"
 sign = "negative"

@@ -20,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "authentic-wasp/ram"
+to = "rpm_div_12p5_source_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -81,7 +81,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "authentic-wasp/ram"
+to = "rpm_div_12p5_source_word/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

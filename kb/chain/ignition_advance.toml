@@ -20,7 +20,7 @@ order = 7
 
 [[step]]
 from = "rpm/ram"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 effect = "indexes"
 sign = "none"
 via = ["cold_hot_timing_map_selector/fn"]
@@ -41,7 +41,7 @@ RPM.\",\"sign\":\"none\",\"specs\":[\"defs/JK08A.ignition-state.md\"],\"to\":\"r
 
 [[step]]
 from = "normalized_load/ram"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 effect = "indexes"
 sign = "none"
 via = ["cold_hot_timing_map_selector/fn"]
@@ -60,7 +60,7 @@ ffff1048.\",\"sign\":\"none\",\"to\":\"rare-weasel/ram\",\"via\":[\"cold_hot_tim
 
 [[step]]
 from = "ignition_gated_surface_1/tbl"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["cold_hot_timing_map_selector/fn"]
@@ -80,7 +80,7 @@ path.\",\"sign\":\"positive\",\"to\":\"rare-weasel/ram\",\"via\":[\"cold_hot_tim
 
 [[step]]
 from = "high_octane_timing_state/tbl"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["cold_hot_timing_map_selector/fn"]
@@ -99,7 +99,7 @@ clear.\",\"sign\":\"positive\",\"to\":\"rare-weasel/ram\",\"via\":[\"cold_hot_ti
 
 [[step]]
 from = "high_detonation_timing_state/tbl"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["cold_hot_timing_map_selector/fn"]
@@ -118,7 +118,7 @@ set.\",\"sign\":\"positive\",\"to\":\"rare-weasel/ram\",\"via\":[\"cold_hot_timi
 
 [[step]]
 from = "raspberry-dragon/ram"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 effect = "selects"
 sign = "none"
 via = ["cold_hot_timing_map_selector/fn"]
@@ -138,7 +138,7 @@ hot.\",\"sign\":\"none\",\"to\":\"rare-weasel/ram\",\"via\":[\"cold_hot_timing_m
 
 [[step]]
 from = "knock_surface_state/ram"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 effect = "selects"
 sign = "none"
 via = ["cold_hot_timing_map_selector/fn"]
@@ -176,8 +176,8 @@ ROM16[0x8F00] = 8192 clears \
 it.\",\"sign\":\"none\",\"to\":\"knock_surface_state/ram\",\"via\":[\"knock_function/fn\"]}"""
 
 [[step]]
-from = "rare-weasel/ram"
-to = "spicy-stoat/ram"
+from = "ignition_active_map_sample/ram"
+to = "ignition_map_above_follower/ram"
 effect = "masks"
 sign = "positive"
 via = ["selected_timing_state_terms/fn"]
@@ -196,8 +196,8 @@ follower \
 ffff11e7.\",\"sign\":\"positive\",\"to\":\"spicy-stoat/ram\",\"via\":[\"selected_timing_state_terms/fn\"]}"""
 
 [[step]]
-from = "spicy-stoat/ram"
-to = "obedient-civet/ram"
+from = "ignition_map_above_follower/ram"
+to = "ignition_composed_timing_state/ram"
 effect = "adds"
 sign = "positive"
 via = ["timing_state_compositor/fn"]
@@ -216,8 +216,8 @@ ffff1830 = clamp_s8(ffff23f1 + ffff23bd - ffff23c5 - ffff12dc - ffff15ea - \
 ffff134a).\",\"sign\":\"positive\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_state_compositor/fn\"]}"""
 
 [[step]]
-from = "silky-agama/ram"
-to = "obedient-civet/ram"
+from = "ignition_base_angle/ram"
+to = "ignition_composed_timing_state/ram"
 effect = "adds"
 sign = "positive"
 via = ["timing_state_compositor/fn"]
@@ -237,7 +237,7 @@ otherwise.\",\"sign\":\"positive\",\"to\":\"obedient-civet/ram\",\"via\":[\"timi
 
 [[step]]
 from = "purple-chihuahua/ram"
-to = "obedient-civet/ram"
+to = "ignition_composed_timing_state/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["timing_state_compositor/fn"]
@@ -256,8 +256,8 @@ branches subtract \
 it.\",\"sign\":\"negative\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_state_compositor/fn\"]}"""
 
 [[step]]
-from = "fine-herring/ram"
-to = "obedient-civet/ram"
+from = "ignition_rpm_coolant_retard/ram"
+to = "ignition_composed_timing_state/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["timing_state_compositor/fn"]
@@ -276,8 +276,8 @@ the normal branch subtracts \
 it.\",\"sign\":\"negative\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_state_compositor/fn\"]}"""
 
 [[step]]
-from = "unique-loon/ram"
-to = "obedient-civet/ram"
+from = "ignition_bfs_retard_ramp/ram"
+to = "ignition_composed_timing_state/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["timing_state_compositor/fn"]
@@ -297,7 +297,7 @@ it.\",\"sign\":\"negative\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_stat
 
 [[step]]
 from = "just-dog/ram"
-to = "obedient-civet/ram"
+to = "ignition_composed_timing_state/ram"
 effect = "adds"
 sign = "positive"
 via = ["timing_state_compositor/fn"]
@@ -316,7 +316,7 @@ it.\",\"sign\":\"positive\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_stat
 
 [[step]]
 from = "cold_idle_ignition_timing/tbl"
-to = "truthful-agama/ram"
+to = "ignition_mode_timing_addend/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["signed_timing_state_accumulator/fn"]
@@ -335,7 +335,7 @@ map.\",\"sign\":\"positive\",\"to\":\"truthful-agama/ram\",\"via\":[\"signed_tim
 
 [[step]]
 from = "idle_ignition_timing/tbl"
-to = "truthful-agama/ram"
+to = "ignition_mode_timing_addend/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["signed_timing_state_accumulator/fn"]
@@ -354,8 +354,8 @@ window timer ffff2590 is \
 nonzero.\",\"sign\":\"positive\",\"to\":\"truthful-agama/ram\",\"via\":[\"signed_timing_state_accumulator/fn\"]}"""
 
 [[step]]
-from = "truthful-agama/ram"
-to = "space-bird/ram"
+from = "ignition_mode_timing_addend/ram"
+to = "ignition_alternate_state_sum/ram"
 effect = "adds"
 sign = "positive"
 via = ["signed_timing_state_accumulator/fn"]
@@ -374,8 +374,8 @@ u8(ffff1349) - \
 128).\",\"sign\":\"positive\",\"to\":\"space-bird/ram\",\"via\":[\"signed_timing_state_accumulator/fn\"]}"""
 
 [[step]]
-from = "space-bird/ram"
-to = "obedient-civet/ram"
+from = "ignition_alternate_state_sum/ram"
+to = "ignition_composed_timing_state/ram"
 effect = "adds"
 sign = "positive"
 via = ["timing_state_compositor/fn"]
@@ -393,8 +393,8 @@ branch: ffff1830 = clamp_s8(ffff1a7d + ffff23ee - ffff23c5 - \
 64).\",\"sign\":\"positive\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_state_compositor/fn\"]}"""
 
 [[step]]
-from = "obedient-civet/ram"
-to = "functional-corgi/ram"
+from = "ignition_composed_timing_state/ram"
+to = "ignition_latched_timing_state/ram"
 effect = "stores"
 sign = "positive"
 via = ["timing_state_latch/fn"]
@@ -412,8 +412,8 @@ latch 0004c136 stores ffff1830 or ffff1831 into \
 ffff2404.\",\"sign\":\"positive\",\"to\":\"functional-corgi/ram\",\"via\":[\"timing_state_latch/fn\"]}"""
 
 [[step]]
-from = "functional-corgi/ram"
-to = "liberal-gorilla/ram"
+from = "ignition_latched_timing_state/ram"
+to = "ignition_timing_state_snapshot/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn"]
@@ -432,8 +432,8 @@ previous-pass latched \
 state.\",\"sign\":\"positive\",\"to\":\"liberal-gorilla/ram\",\"via\":[\"coherent_snapshot/fn\"]}"""
 
 [[step]]
-from = "liberal-gorilla/ram"
-to = "viridian-koel/ram"
+from = "ignition_timing_state_snapshot/ram"
+to = "ignition_event_corrected_timing/ram"
 effect = "adds"
 sign = "positive"
 via = ["event_timing_correction_builder/fn"]
@@ -442,8 +442,8 @@ P = x; ffff1ff8 = int8(ffff2378)+int16(ffff11d6); ffff12d6 = \
 max(-128,min(127,ffff1ff8+int8(ffff2356)-P))"""
 
 [[step]]
-from = "eccentric-badger/ram"
-to = "viridian-koel/ram"
+from = "ignition_event_retard_addend_word/ram"
+to = "ignition_event_corrected_timing/ram"
 effect = "adds"
 sign = "positive"
 via = ["event_timing_correction_builder/fn"]
@@ -453,7 +453,7 @@ max(-128,min(127,ffff1ff8+int8(ffff2356)-P))"""
 
 [[step]]
 from = "hopeful-hedgehog/ram"
-to = "eccentric-badger/ram"
+to = "ignition_event_retard_addend_word/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["event_timing_correction_builder/fn"]
@@ -465,8 +465,8 @@ int8(ffff11fa); H = uint16(ffff23c2)>>8; ffff11d6 = \
 (1-G)*uint16(ffff11d8)+G*((1-Q)*(-B)+Q*min(K,-B))"""
 
 [[step]]
-from = "steady-lionfish/ram"
-to = "eccentric-badger/ram"
+from = "ignition_knock_state_integer/ram"
+to = "ignition_event_retard_addend_word/ram"
 effect = "adds"
 sign = "positive"
 via = ["event_timing_correction_builder/fn"]
@@ -479,7 +479,7 @@ int8(ffff11fa); H = uint16(ffff23c2)>>8; ffff11d6 = \
 
 [[step]]
 from = "event_timing_subtraction_amplitude/tbl"
-to = "viridian-koel/ram"
+to = "ignition_event_corrected_timing/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["event_timing_correction_builder/fn"]
@@ -498,8 +498,8 @@ operating-mode qualifier is \
 unresolved.\",\"sign\":\"negative\",\"to\":\"viridian-koel/ram\",\"via\":[\"event_timing_correction_builder/fn\"]}"""
 
 [[step]]
-from = "viridian-koel/ram"
-to = "holistic-mouflon/ram"
+from = "ignition_event_corrected_timing/ram"
+to = "ignition_pre_slew_clamped_sum/ram"
 effect = "adds"
 sign = "positive"
 via = ["final_timing_coordinate_builder/fn"]
@@ -518,7 +518,7 @@ clamp(ffff12d6 + gated ffff564c, ROM8[0x8221] = -7, ROM8[0x821E] = \
 
 [[step]]
 from = "cryptic-honeybee/ram"
-to = "holistic-mouflon/ram"
+to = "ignition_pre_slew_clamped_sum/ram"
 effect = "adds"
 sign = "positive"
 via = ["final_timing_coordinate_builder/fn"]
@@ -538,7 +538,7 @@ adjustment TARGET IGN TIM ADJ, -5..0 degrees, added only while ffff5b31 bits \
 clear.\",\"sign\":\"positive\",\"specs\":[\"defs/JK08A.work-support.md\"],\"to\":\"holistic-mouflon/ram\",\"via\":[\"final_timing_coordinate_builder/fn\"]}"""
 
 [[step]]
-from = "holistic-mouflon/ram"
+from = "ignition_pre_slew_clamped_sum/ram"
 to = "final_timing/ram"
 effect = "limits"
 sign = "positive"

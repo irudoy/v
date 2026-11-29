@@ -143,24 +143,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ambitious-condor/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "angelic-shark/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "aquamarine-spaniel/ram"
 type = "reader"
 end = "to"
@@ -171,15 +153,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "artichoke-quail/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "authentic-wasp/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -270,6 +243,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "exhaust_cvtc_actual_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -404,6 +386,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "rpm_div_12p5_saturated_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_12p5_source_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "small-sheep/ram"
 type = "reader"
 end = "to"
@@ -464,7 +464,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "berserk-terrier/ram"
+to = "battery_voltage_snapshot/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -472,7 +472,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "chestnut-pony/ram"
+to = "berserk-terrier/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -521,6 +521,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "enormous-limpet/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_actual_previous_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -633,14 +641,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "normalized_load/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "private-groundhog/ram"
 type = "writer"
 end = "to"
 relies = "structure"

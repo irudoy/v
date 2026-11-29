@@ -37,37 +37,6 @@ key = "Bounded post-acquisition knock metric"
 
 [[link]]
 type = "input"
-to = "gigantic-goshawk/ram"
-via = ["knock_slice_evaluator/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-D = (ROM8[0x00008b3d]>>3)&1; c = (1-D)*uint8(ffff11de)+D*uint8(ffff2143); i \
-= x; row = 0xffff2178+16*(c-1); to = \
-uint16(RAM16[0xffff20c2+2*i])-uint16(RAM16[row+2*i]). The per-word negative \
-view fixes c and the other unsigned operand. Each difference is \
--65535..65535 and has no signed32 wrap."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
-key = "test_knock_metric_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
-key = "test_knock_metric_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.knock-detection.md"
-key = "Bounded post-acquisition knock metric"
-
-[[link]]
-type = "input"
 to = "knock_channel_alternate/ram"
 via = ["knock_slice_evaluator/fn"]
 layouts = ["7mfk"]
@@ -110,6 +79,37 @@ D=(ROM8[00008b3d]>>3)&1; bit3 clear selects uint8(ffff11de), bit3 set \
 selects uint8(ffff2143). The declared selected c is 1..6; the unused channel \
 byte is independently different and preserved. No caller channel-zero guard \
 or physical channel order is executed."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
+key = "test_knock_metric_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_metric_chain.py"""
+key = "test_knock_metric_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.knock-detection.md"
+key = "Bounded post-acquisition knock metric"
+
+[[link]]
+type = "input"
+to = "knock_reference_rows/ram"
+via = ["knock_slice_evaluator/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+D = (ROM8[0x00008b3d]>>3)&1; c = (1-D)*uint8(ffff11de)+D*uint8(ffff2143); i \
+= x; row = 0xffff2178+16*(c-1); to = \
+uint16(RAM16[0xffff20c2+2*i])-uint16(RAM16[row+2*i]). The per-word negative \
+view fixes c and the other unsigned operand. Each difference is \
+-65535..65535 and has no signed32 wrap."""
 
 [[link.evidence]]
 kind = "test"

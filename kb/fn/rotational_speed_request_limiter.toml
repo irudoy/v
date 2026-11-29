@@ -307,7 +307,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dandelion-locust/ram"
+to = "porcelain-boobook/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -315,7 +315,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "porcelain-boobook/ram"
+to = "rpm_request_limiter_output/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_request_limiter_ramp_state/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_request_limiter_recovery_limit/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -331,23 +347,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "snobbish-tapir/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "throttle_runtime/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "truthful-duck/ram"
 type = "writer"
 end = "to"
 relies = "structure"

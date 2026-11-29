@@ -23,7 +23,7 @@ scale = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "authentic-wasp/ram"
+to = "rpm_div_12p5_source_word/ram"
 type = "index"
 end = "owner"
 relies = "level"
@@ -203,7 +203,7 @@ note = "both target compensation accessors share the reviewed 16-point X axis"
 
 [[link]]
 type = "index"
-to = "authentic-wasp/ram"
+to = "rpm_div_12p5_source_word/ram"
 via = ["startup_initializer/fn", "fuel_compensation_coordinator/fn"]
 layouts = ["7mfk"]
 relies = "level"

@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "angelic-shark/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -104,7 +104,7 @@ relies = "structure"
 
 [[link]]
 type = "copy"
-to = "angelic-shark/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -123,7 +123,7 @@ key = "test_rpm_snapshot_dispatch_and_all_fourteen_words_match_stock"
 
 [[link]]
 type = "input"
-to = "angelic-shark/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

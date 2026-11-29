@@ -6,8 +6,8 @@ basis = "exact-code"
 observes = [
     "ltft_learned_b1/ram",
     "ltft_adjustment_b1/ram",
-    "inquisitive-dormouse/ram",
-    "benevolent-anteater/ram",
+    "ltft_learned_b2/ram",
+    "ltft_adjustment_b2/ram",
 ]
 note = """
 Diagnostic long-term trim is the selected learned cell plus the adjustment \

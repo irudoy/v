@@ -79,6 +79,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "battery_voltage_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "dainty-cheetah/ram"
 type = "reader"
 end = "to"
@@ -89,15 +98,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "friendly-hawk/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "private-groundhog/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

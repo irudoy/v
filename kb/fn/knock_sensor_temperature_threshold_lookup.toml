@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "victorious-chihuahua/ram"
+to = "knock_sensor_monitor_accumulator_threshold/ram"
 type = "writer"
 end = "to"
 relies = "structure"

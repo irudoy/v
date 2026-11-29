@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cornflower-millipede/ram"
+to = "exhaust_cvtc_main_target/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "illegal-husky/ram"
+to = "exhaust_cvtc_secondary_target/ram"
 type = "writer"
 end = "to"
 relies = "level"

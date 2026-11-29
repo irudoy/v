@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "famous-skink/ram"
+to = "primary_torque_request_rpm_row/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "khaki-antelope/ram"
+to = "validation_torque_request_rpm_row/ram"
 type = "writer"
 end = "to"
 relies = "structure"

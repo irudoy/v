@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vigorous-horse/ram"
+to = "rpm_div_1p5625_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

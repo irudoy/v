@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eager-alligator/ram"
+to = "battery_voltage_adc_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"

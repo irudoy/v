@@ -41,12 +41,12 @@ sign = "none"
 
 [[step]]
 from = "event_timing_correction_builder/fn"
-to = "viridian-koel/ram"
+to = "ignition_event_corrected_timing/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
-from = "viridian-koel/ram"
+from = "ignition_event_corrected_timing/ram"
 to = "final_timing/ram"
 effect = "converts"
 sign = "none"
@@ -139,19 +139,19 @@ sign = "none"
 
 [[step]]
 from = "stock_ignition_consumer/fn"
-to = "vivacious-petrel/ram"
+to = "apc_set_tooth_countdown/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "tunneling-doberman/ram"
-to = "vivacious-petrel/ram"
+to = "apc_set_tooth_countdown/ram"
 effect = "selects"
 sign = "none"
 via = ["stock_ignition_consumer/fn"]
 
 [[step]]
-from = "vivacious-petrel/ram"
+from = "apc_set_tooth_countdown/ram"
 to = "loyal-snail/reg"
 effect = "gates"
 sign = "none"
@@ -159,19 +159,19 @@ via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 
 [[step]]
 from = "stock_ignition_consumer/fn"
-to = "peridot-pony/ram"
+to = "apc_set_phase_remainder/ram"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "tunneling-doberman/ram"
-to = "peridot-pony/ram"
+to = "apc_set_phase_remainder/ram"
 effect = "selects"
 sign = "none"
 via = ["stock_ignition_consumer/fn"]
 
 [[step]]
-from = "peridot-pony/ram"
+from = "apc_set_phase_remainder/ram"
 to = "loyal-snail/reg"
 effect = "schedules"
 sign = "none"

@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lovely-hyrax/ram"
+to = "exhaust_cvtc_target_after_standstill_override/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

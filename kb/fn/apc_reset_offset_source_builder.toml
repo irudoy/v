@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cuddly-crow/ram"
+to = "horned-turkey/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "horned-turkey/ram"
+to = "ignition_dwell_angle_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

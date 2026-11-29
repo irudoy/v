@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cuddly-dragon/ram"
+to = "fluffy-salamander/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fluffy-salamander/ram"
+to = "fuel_cut_power_balance_mask_cache/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "viridian-koel/ram"
+to = "ignition_event_corrected_timing/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -163,7 +163,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "holistic-mouflon/ram"
+to = "ignition_pre_slew_clamped_sum/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -472,7 +472,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "viridian-koel/ram"
+to = "ignition_event_corrected_timing/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

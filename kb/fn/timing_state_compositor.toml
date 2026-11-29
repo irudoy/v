@@ -83,7 +83,43 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fine-herring/ram"
+to = "ignition_alternate_state_sum/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_base_angle/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_bfs_retard_ramp/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_map_above_follower/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_rpm_coolant_retard/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -119,45 +155,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "silky-agama/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "space-bird/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "spicy-stoat/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "steadfast-frigatebird/tbl"
 type = "depends"
 end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "unique-loon/ram"
-type = "reader"
-end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -172,7 +172,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "obedient-civet/ram"
+to = "ignition_composed_timing_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"

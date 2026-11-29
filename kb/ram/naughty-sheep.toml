@@ -13,7 +13,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "famous-skink/ram"
+to = "paper-quoll/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -21,7 +21,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "paper-quoll/ram"
+to = "validation_torque_request_rpm_row/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -102,14 +102,14 @@ relies = "contract"
 
 [[link]]
 type = "input"
-to = "famous-skink/ram"
+to = "paper-quoll/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "paper-quoll/ram"
+to = "validation_torque_request_rpm_row/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -44,24 +44,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benevolent-anteater/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "inquisitive-dormouse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "ltft_adjustment_b1/ram"
 type = "reader"
 end = "to"
@@ -71,7 +53,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "ltft_adjustment_b2/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "ltft_learned_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ltft_learned_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

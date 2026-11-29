@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dandelion-goshawk/ram"
+to = "exhaust_cvtc_learned_rest_edge_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "honored-eel/ram"
+to = "exhaust_cvtc_learned_rest_edge_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -105,7 +105,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "inescapable-termite/ram"
+to = "exhaust_cvtc_rest_edge_deviation_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_rest_edge_deviation_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -114,14 +122,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "russet-crow/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "strict-shark/ram"
 type = "writer"
 end = "to"
 relies = "structure"

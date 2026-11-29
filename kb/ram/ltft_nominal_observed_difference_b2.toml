@@ -18,7 +18,7 @@ at = "7mfk:00059170"
 
 [[link]]
 type = "input"
-to = "cherubic-chamois/ram"
+to = "closed_loop_corrected_conversion_output_b2/ram"
 note = "Subtrahend of sat16(ffff28ba - ffff29e4)."
 
 [[link.evidence]]

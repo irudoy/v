@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -138,7 +138,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "rare-weasel/ram"
+to = "ignition_active_map_sample/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

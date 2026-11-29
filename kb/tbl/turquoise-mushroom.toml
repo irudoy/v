@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sophisticated-magpie/ram"
+to = "rpm_div_12p5_selected_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -92,7 +92,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "purring-shellfish/ram"
+to = "rpm_drop_filtered_publication_byte/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_drop_publication_gate_latch/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -101,14 +109,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "teal-giraffe/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "vivid-meerkat/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -301,7 +301,7 @@ at = "jk78c:00043160"
 
 [[link]]
 type = "index"
-to = "sophisticated-magpie/ram"
+to = "rpm_div_12p5_selected_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

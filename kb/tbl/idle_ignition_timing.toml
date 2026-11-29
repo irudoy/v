@@ -121,7 +121,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "crimson-binturong/ram"
+to = "friendly-hawk/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -129,7 +129,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "friendly-hawk/ram"
+to = "ignition_warm_transition_countdown/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -153,7 +153,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "space-bird/ram"
+to = "ignition_alternate_state_sum/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -161,7 +161,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "truthful-agama/ram"
+to = "ignition_mode_timing_addend/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -514,14 +514,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "crimson-binturong/ram"
+to = "friendly-hawk/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "friendly-hawk/ram"
+to = "ignition_warm_transition_countdown/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

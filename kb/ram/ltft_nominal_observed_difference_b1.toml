@@ -18,8 +18,8 @@ at = "7mfk:0005914c"
 
 [[link]]
 type = "input"
-to = "closed_loop_feedback_nominal_b1/ram"
-note = "Minuend of sat16(ffff28b8 - ffff29e2)."
+to = "closed_loop_corrected_conversion_output_b1/ram"
+note = "Subtrahend of sat16(ffff28b8 - ffff29e2)."
 
 [[link.evidence]]
 kind = "spec"
@@ -28,8 +28,8 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "input"
-to = "ruddy-reindeer/ram"
-note = "Subtrahend of sat16(ffff28b8 - ffff29e2)."
+to = "closed_loop_feedback_nominal_b1/ram"
+note = "Minuend of sat16(ffff28b8 - ffff29e2)."
 
 [[link.evidence]]
 kind = "spec"

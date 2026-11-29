@@ -84,15 +84,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "authentic-wasp/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "bfs/ram"
 type = "depends"
 end = "owner"
@@ -170,6 +161,15 @@ type = "depends"
 end = "owner"
 link_role = "consumer"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "rpm_div_12p5_source_word/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -659,14 +659,6 @@ value = "627060ec0d2470016e0ca0148471627060ec"
 
 [[link]]
 type = "depends"
-to = "authentic-wasp/ram"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "bfs/ram"
 layouts = ["7mfk"]
 relies = "level"
@@ -1002,6 +994,14 @@ value = "ffff3a9a"
 kind = "rom-bytes"
 at = "jk78c:00035d54"
 value = "627060ec0d2470016e0ca0148471627060ec"
+
+[[link]]
+type = "depends"
+to = "rpm_div_12p5_source_word/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+role = "consumer"
 
 [[link]]
 type = "depends"

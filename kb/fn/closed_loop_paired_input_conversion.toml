@@ -124,7 +124,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherubic-chamois/ram"
+to = "closed_loop_conditioned_coordinate_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -132,7 +132,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "chestnut-buffalo/ram"
+to = "closed_loop_conditioned_coordinate_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -140,7 +140,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rough-wren/ram"
+to = "closed_loop_corrected_conversion_output_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -148,7 +148,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ruddy-reindeer/ram"
+to = "closed_loop_corrected_conversion_output_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

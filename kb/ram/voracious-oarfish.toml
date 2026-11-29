@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vigorous-horse/ram"
+to = "rpm_div_1p5625_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -244,7 +244,7 @@ test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_m
 
 [[link]]
 type = "input"
-to = "statuesque-husky/ram"
+to = "rpm_div_12p5_median_or_fallback_byte/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -266,7 +266,7 @@ test_primary_bfs_speed_selection_split_product_unsigned_divisions_and_q7_store_m
 
 [[link]]
 type = "input"
-to = "vigorous-horse/ram"
+to = "rpm_div_1p5625_word/ram"
 via = ["base_fuel_schedule_producer/fn"]
 layouts = ["7mfk"]
 relies = "structure"

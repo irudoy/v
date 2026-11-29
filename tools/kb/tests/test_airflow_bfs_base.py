@@ -111,8 +111,8 @@ def test_primary_bfs_keeps_signed_input_split_product_speed_selectors_and_cohere
     assert any('0x02017ffc' in note and 'Stock F=109' in note for note in quarter.props['note'])
     inputs = [link for link in quarter.links if link.type == 'input']
     assert {link.to.key for link in inputs} == {
-        'bfs_coolant_init_and_fallback_curve/tbl', 'polar-viper/ram', 'vigorous-horse/ram',
-        'bfs_alternate_speed/ram', 'statuesque-husky/ram',
+        'bfs_coolant_init_and_fallback_curve/tbl', 'polar-viper/ram', 'rpm_div_1p5625_word/ram',
+        'bfs_alternate_speed/ram', 'rpm_div_12p5_median_or_fallback_byte/ram',
     }
     selectors = [link for link in quarter.links if link.type == 'selector']
     assert {link.to.key: link.slot for link in selectors} == {

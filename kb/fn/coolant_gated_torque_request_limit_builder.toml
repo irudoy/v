@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "khaki-antelope/ram"
+to = "primary_torque_request_rpm_row/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

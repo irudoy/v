@@ -52,15 +52,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "inquisitive-dormouse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "invaluable-barracuda/ram"
 type = "reader"
 end = "to"
@@ -71,6 +62,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "ltft_learned_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ltft_learned_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "diligent-bat/ram"
+to = "learned_fuel_trim_grid_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -105,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "learned_fuel_trim_grid_b1/ram"
+to = "learned_fuel_trim_grid_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

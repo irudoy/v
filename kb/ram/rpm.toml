@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "authentic-wasp/ram"
+to = "rpm_div_12p5_source_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -344,7 +344,7 @@ key = "Bounded injection start-delay publication"
 
 [[link]]
 type = "copy"
-to = "authentic-wasp/ram"
+to = "rpm_div_12p5_source_word/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -363,7 +363,7 @@ key = "test_rpm_snapshot_dispatch_and_all_fourteen_words_match_stock"
 
 [[link]]
 type = "input"
-to = "authentic-wasp/ram"
+to = "rpm_div_12p5_source_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

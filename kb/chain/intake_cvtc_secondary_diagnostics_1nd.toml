@@ -27,7 +27,7 @@ effect = "gates"
 sign = "none"
 
 [[step]]
-from = "wild-markhor/ram"
+from = "battery_voltage_snapshot/ram"
 to = "intake_cvtc_secondary_timing_reports_sh7059/fn"
 effect = "gates"
 sign = "none"

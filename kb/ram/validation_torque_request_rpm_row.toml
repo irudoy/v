@@ -1,0 +1,363 @@
+summary = """
+Trustful requested-torque conversion row coordinate. FUN 0003de4c writes \
+max(32, ffff11d0) each pass, and initializer 0002c648 seeds 32. Wrapper \
+00026660 passes it to byte core 00026bc4, which multiplies each stored \
+0x18716 point by 16, so one row-axis count is 50 RPM. Lookups of 0x175c8 in \
+00073a44, 00074728, 000749bc, and 0007acb4 pass it as the row input, inverse \
+lookup 00073628 compares it with the 0x18716 points after the same \
+multiplication, and 00073a44 divides the doubled trustful opening area by \
+it."""
+level = "code"
+block = "engine_speed/block"
+unit = "rpm/3.125"
+
+[logparam]
+id = "X_VQ_Engine_Speed"
+unit = "RPM"
+
+[[ledger]]
+registry = "vars"
+order = 953
+fields = ["semantics", "units", "confidence"]
+identity = [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "requested_torque_validation_ratio_lookup/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "solid-leech/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "spirited-avocet/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "throttle_piecewise_output_and_baseline_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "throttle_target_signed_bound_arbitrate/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "validation_throttle_torque_request_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "validation_torque_row_inverse_lookup/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "stalwart-snail/ram"
+type = "input"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "startup_initializer/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_request_rpm_rows_and_overspeed_update/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1cca"
+former = ["famous-skink/ram/7mfk-ffff1cca"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00026bca"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00026bcc"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002ca28"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002ca9c"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003de66"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003de6a"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003de6e"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003de76"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00073644"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00073648"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0007364c"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00073a94"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00073ad8"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00073ae0"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00074770"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0007477a"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00074a80"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00074a86"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0007adfe"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0007ae08"
+value = {named = ["00026660", "00026bc4", "0002c648", "0003de4c", "00073628", "00073824", "00073a44", "000743c4", "00074728", "000749bc", "0007acb4", "ffff11d0", "ffff1cca"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_2d_u16_16x16_u8_u16_axes_copy2/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_mixed_axis_u8_search_copy2/fn/7mfk"
+relies = "structure"
+
+[[link]]
+type = "input"
+to = "stalwart-snail/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "requested_torque_validation_ratio_lookup/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "solid-leech/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "spirited-avocet/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "throttle_piecewise_output_and_baseline_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "throttle_target_signed_bound_arbitrate/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "validation_throttle_torque_request_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "validation_torque_row_inverse_lookup/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "startup_initializer/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "torque_request_rpm_rows_and_overspeed_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

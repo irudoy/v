@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adorable-bulldog/axis"
+to = "intake_cvtc_target_correction_bfs_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glossy-antelope/axis"
+to = "intake_cvtc_target_correction_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -534,7 +534,7 @@ dispatcher 000bd170 calls target accessor 000bda64"""
 
 [[link]]
 type = "depends"
-to = "adorable-bulldog/axis"
+to = "intake_cvtc_target_correction_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -542,7 +542,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "glossy-antelope/axis"
+to = "intake_cvtc_target_correction_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

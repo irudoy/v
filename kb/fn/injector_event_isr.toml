@@ -71,6 +71,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "dfco_release_events_remaining/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "provocative-anteater/ram"
 type = "writer"
 end = "to"
@@ -88,14 +96,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "thundering-newt/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wealthy-toad/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -426,13 +426,14 @@ return; omitted entry domains retain separate evidence."""
 
 [[link]]
 type = "selector"
-to = "fuel_inhibit_mask/ram"
+to = "dfco_release_events_remaining/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-The count/history transition tests the entire aggregate inhibit byte for \
-nonzero, independent of its intersection with the current mask."""
+Any nonzero unsigned count together with any nonzero aggregate inhibit \
+decrements the count once and ORs the entire current event mask into \
+history."""
 
 [[link.evidence]]
 kind = "test"
@@ -453,14 +454,13 @@ key = "Fuel-cut consumer and event history"
 
 [[link]]
 type = "selector"
-to = "wealthy-toad/ram"
+to = "fuel_inhibit_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-Any nonzero unsigned count together with any nonzero aggregate inhibit \
-decrements the count once and ORs the entire current event mask into \
-history."""
+The count/history transition tests the entire aggregate inhibit byte for \
+nonzero, independent of its intersection with the current mask."""
 
 [[link.evidence]]
 kind = "test"

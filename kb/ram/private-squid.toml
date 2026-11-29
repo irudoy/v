@@ -96,7 +96,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dandelion-locust/ram"
+to = "rpm_request_limiter_recovery_limit/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -211,7 +211,7 @@ role = "writes"
 
 [[link]]
 type = "depends"
-to = "dandelion-locust/ram"
+to = "rpm_request_limiter_recovery_limit/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

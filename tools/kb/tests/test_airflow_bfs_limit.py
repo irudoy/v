@@ -135,7 +135,7 @@ def test_bfs_limit_keeps_working_source_signed_cache_endpoint_and_diagnostic_gri
     assert curve.props['scale_level'] == 'candidate'
     grid = model.meaning_of(SymbolKey('7mfk', 'tbl', 0x974e))
     assert {link.to.key for link in grid.links if link.type == 'index'} == {
-        'angelic-shark/ram', 'absolute_throttle/ram',
+        'rpm_div_12p5_saturated_byte/ram', 'absolute_throttle/ram',
     }
     throttle = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff1075))
     assert throttle.key == 'absolute_throttle/ram' and throttle.props['unit'] == 'percent'

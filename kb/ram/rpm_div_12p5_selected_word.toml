@@ -1,0 +1,188 @@
+summary = """
+Current RPM/12.5 word. FUN 0003deec normally derives it from captured \
+engine-event interval ffff22bc and can directly copy independently \
+established RPM/12.5 word ffff11f4."""
+note = [
+    """
+The normal expression is floor(0xA2C2/uint16[ffff22bc]); runtime gates can \
+instead copy ffff11f4 or write zero.""",
+]
+level = "code"
+unit = "RPM/12.5"
+
+[[ledger]]
+registry = "vars"
+order = 8
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "positive_rpm_drop_filter/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_12p5_source_word/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "spry-koel/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "current_rpm_div_12p5_publisher/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff114a"
+former = ["sophisticated-magpie/ram/7mfk-ffff114a"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0003e150"
+value = "0x0000a2c2"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003df0c"
+value = {named = ["0003deec", "0003e150", "0003e1da", "ffff114a", "ffff11f4", "ffff22bc"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003df16"
+value = {named = ["0003deec", "0003e150", "0003e1da", "ffff114a", "ffff11f4", "ffff22bc"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003df20"
+value = {named = ["0003deec", "0003e150", "0003e1da", "ffff114a", "ffff11f4", "ffff22bc"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003e210"
+value = {named = ["0003deec", "0003e150", "0003e1da", "ffff114a", "ffff11f4", "ffff22bc"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003e2b0"
+value = {named = ["0003deec", "0003e150", "0003e1da", "ffff114a", "ffff11f4", "ffff22bc"], span = 1}
+key = "body"
+
+[[link]]
+type = "copy"
+to = "rpm_div_12p5_source_word/ram"
+via = ["current_rpm_div_12p5_publisher/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+note = """
+The producer copies this word when ffff417f.bit5 is clear and ffff24c9.bit5 \
+is set."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003df06"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_engine_speed_conditions.py"
+key = "test_rpm_override_masks_branches_and_operands_match_stock"
+
+[[link]]
+type = "input"
+to = "rpm_div_12p5_source_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "spry-koel/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "positive_rpm_drop_filter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "selector"
+to = "apc_mode/ram"
+slot = "bit5"
+via = ["current_rpm_div_12p5_publisher/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+note = """
+When bit 5 is set and ffff417f.bit5 is clear, the producer copies ffff11f4 \
+instead of the conversion."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003df00"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_engine_speed_conditions.py"
+key = "test_rpm_override_masks_branches_and_operands_match_stock"
+
+[[link]]
+type = "selector"
+to = "nice-silkworm/ram"
+slot = "bit5"
+via = ["current_rpm_div_12p5_publisher/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+note = """
+When bit 5 is set, the producer writes zero. This branch precedes the \
+ffff24c9.bit5 test."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003def8"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_engine_speed_conditions.py"
+key = "test_rpm_override_masks_branches_and_operands_match_stock"
+
+[[link]]
+type = "writer"
+to = "current_rpm_div_12p5_publisher/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

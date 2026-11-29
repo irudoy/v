@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sophisticated-magpie/ram"
+to = "rpm_div_12p5_selected_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "purring-shellfish/ram"
+to = "rpm_drop_filtered_publication_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "satisfied-macaque/ram"
+to = "rpm_drop_filtered_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vivid-meerkat/ram"
+to = "rpm_drop_publication_gate_latch/ram"
 type = "writer"
 end = "to"
 relies = "structure"

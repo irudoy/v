@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fine-herring/ram"
+to = "ignition_rpm_coolant_retard/ram"
 type = "writer"
 end = "to"
 relies = "structure"

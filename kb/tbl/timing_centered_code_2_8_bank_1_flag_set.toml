@@ -160,15 +160,15 @@ center 128. Physical output conversion remains unresolved."""
 
 [[link]]
 type = "axis"
-to = "able-butterfly/axis"
-slot = "x"
+to = "ignition_normalized_bfs_axis/axis"
+slot = "y"
 layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00066962"
-note = "The reviewed lookup supplies axis 000135c8 in slot x for table 0000adca."
+note = "The reviewed lookup supplies axis 000135b8 in slot y for table 0000adca."
 
 [[link.evidence]]
 kind = "l0"
@@ -192,15 +192,15 @@ at = "1ek7a:00076f06"
 
 [[link]]
 type = "axis"
-to = "ignition_normalized_bfs_axis/axis"
-slot = "y"
+to = "ignition_shared_rpm_axis/axis"
+slot = "x"
 layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00066962"
-note = "The reviewed lookup supplies axis 000135b8 in slot y for table 0000adca."
+note = "The reviewed lookup supplies axis 000135c8 in slot x for table 0000adca."
 
 [[link.evidence]]
 kind = "l0"

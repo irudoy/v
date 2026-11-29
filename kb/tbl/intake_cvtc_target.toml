@@ -107,6 +107,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "intake_cvtc_main_target_bfs_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "intake_cvtc_main_target_rpm_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "normalized_load/ram"
 type = "index"
 end = "owner"
@@ -115,27 +133,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "scrupulous-ladybug/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "tough-earwig/ram"
 type = "index"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "witty-bobcat/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -548,7 +548,7 @@ dispatcher 000bd170 calls target accessor 000bda64"""
 
 [[link]]
 type = "depends"
-to = "scrupulous-ladybug/axis"
+to = "intake_cvtc_main_target_bfs_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -556,7 +556,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "witty-bobcat/axis"
+to = "intake_cvtc_main_target_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

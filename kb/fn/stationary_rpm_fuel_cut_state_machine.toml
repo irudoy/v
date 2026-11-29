@@ -113,14 +113,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "affable-prawn/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "blue-oyster/ram"
 type = "writer"
 end = "to"
@@ -129,7 +121,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meaty-dragon/ram"
+to = "fuel_cut_stationary_readiness_accumulator/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_cut_stationary_readiness_countdown/ram"
 type = "writer"
 end = "to"
 relies = "structure"

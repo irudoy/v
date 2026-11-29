@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "competent-scorpion/ram"
+to = "dfco_entry_stage1_countdown/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

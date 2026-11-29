@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuel_inhibit/ram"
+to = "fuel_cut_main_rpm_activation_delay_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sparkling-echidna/ram"
+to = "fuel_inhibit/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -285,6 +285,33 @@ key = "Main RPM fuel-cut state"
 
 [[link]]
 type = "selector"
+to = "fuel_cut_main_rpm_activation_delay_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+All unsigned counter bytes are admitted. Zero activates an armed request; \
+nonzero waits, without an in-call decrement."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
+key = "test_main_rpm_fuel_cut_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
+key = "Main RPM fuel-cut state"
+
+[[link]]
+type = "selector"
 to = "fuel_inhibit/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -316,33 +343,6 @@ to = "maroon-unicorn/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
-key = "test_main_rpm_fuel_cut_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_main_rpm_fuel_cut_chain.py"""
-key = "test_main_rpm_fuel_cut_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
-key = "Main RPM fuel-cut state"
-
-[[link]]
-type = "selector"
-to = "sparkling-echidna/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-All unsigned counter bytes are admitted. Zero activates an armed request; \
-nonzero waits, without an in-call decrement."""
 
 [[link.evidence]]
 kind = "test"

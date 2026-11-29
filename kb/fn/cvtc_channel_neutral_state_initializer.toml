@@ -39,6 +39,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cvtc_rest_edge_deviation_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cvtc_rest_edge_deviation_b2/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "hairy-goshawk/ram"
 type = "writer"
 end = "to"
@@ -47,23 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "honored-eel/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "rapid-caiman/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "strict-shark/ram"
 type = "writer"
 end = "to"
 relies = "structure"

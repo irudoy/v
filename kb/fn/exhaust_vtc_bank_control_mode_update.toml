@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ambitious-condor/ram"
+to = "exhaust_cvtc_bank_enable_mask/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aquatic-guillemot/ram"
+to = "exhaust_cvtc_combined_error_b1_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -140,7 +140,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "curious-perch/ram"
+to = "exhaust_cvtc_control_mode_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -148,7 +148,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "godlike-markhor/ram"
+to = "exhaust_cvtc_controller_gain_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -156,7 +156,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neon-fennec/ram"
+to = "exhaust_cvtc_controller_state_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

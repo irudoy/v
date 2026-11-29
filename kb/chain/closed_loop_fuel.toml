@@ -15,7 +15,7 @@ order = 5
 
 [[step]]
 from = "elite-turaco/tbl"
-to = "chestnut-buffalo/ram"
+to = "closed_loop_conditioned_coordinate_b1/ram"
 effect = "scales"
 sign = "none"
 via = [
@@ -33,7 +33,7 @@ to = uint16((1-G)*X+G*max(0,H+Q))"""
 specs = ["defs/analysis/fuel/JK08A.closed-loop-conversion.md"]
 
 [[step]]
-from = "chestnut-buffalo/ram"
+from = "closed_loop_conditioned_coordinate_b1/ram"
 to = "esoteric-chachalaca/tbl"
 effect = "indexes"
 sign = "none"
@@ -61,7 +61,7 @@ specs = ["defs/analysis/fuel/JK08A.closed-loop-conversion.md"]
 
 [[step]]
 from = "esoteric-chachalaca/tbl"
-to = "ruddy-reindeer/ram"
+to = "closed_loop_corrected_conversion_output_b1/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["closed_loop_paired_input_conversion/fn"]
@@ -73,7 +73,7 @@ specs = ["defs/analysis/fuel/JK08A.closed-loop-conversion.md"]
 
 [[step]]
 from = "dandelion-cow/tbl"
-to = "ruddy-reindeer/ram"
+to = "closed_loop_corrected_conversion_output_b1/ram"
 effect = "adds"
 sign = "positive"
 via = ["closed_loop_paired_input_conversion/fn"]
@@ -113,7 +113,7 @@ specs = ["defs/analysis/fuel/JK08A.closed-loop-adjustment.md"]
 
 [[step]]
 from = "af_adjustment_b1/ram"
-to = "ruddy-reindeer/ram"
+to = "closed_loop_corrected_conversion_output_b1/ram"
 effect = "adds"
 sign = "positive"
 via = ["closed_loop_paired_input_conversion/fn"]
@@ -124,8 +124,8 @@ to = min(65535,max(0,Y+A+O+P-32768))"""
 specs = ["defs/analysis/fuel/JK08A.closed-loop-conversion.md"]
 
 [[step]]
-from = "ruddy-reindeer/ram"
-to = "benevolent-bird/ram"
+from = "closed_loop_corrected_conversion_output_b1/ram"
+to = "stft_working_b1/ram"
 effect = "feeds"
 sign = "none"
 via = ["closed_loop_fuel_correction_calculator/fn"]
@@ -152,7 +152,7 @@ max(ROM16[0x00008fc4],min(ROM16[0x00008fc6],W))"""
 specs = ["defs/analysis/fuel/JK08A.closed-loop-feedback.md"]
 
 [[step]]
-from = "benevolent-bird/ram"
+from = "stft_working_b1/ram"
 to = "stft_b1/ram"
 effect = "copies"
 sign = "positive"

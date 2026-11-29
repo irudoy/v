@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "groovy-ape/ram"
+to = "stft_working_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -341,7 +341,7 @@ key = "Bounded bank base-pulse builder"
 
 [[link]]
 type = "input"
-to = "groovy-ape/ram"
+to = "stft_working_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

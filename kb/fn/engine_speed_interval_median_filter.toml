@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "angelic-shark/ram"
+to = "rpm_div_12p5_saturated_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meek-iguana/ram"
+to = "rpm_div_12p5_median_or_fallback_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "statuesque-husky/ram"
+to = "rpm_median_latest_sample_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

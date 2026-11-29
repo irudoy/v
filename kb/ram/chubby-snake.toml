@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "silky-agama/ram"
+to = "ignition_base_angle/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -116,14 +116,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "nonlinear_weighting_forward_curve/tbl"
+to = "ignition_base_angle/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "silky-agama/ram"
+to = "nonlinear_weighting_forward_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

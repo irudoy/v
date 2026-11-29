@@ -324,14 +324,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dandelion-locust/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "elegant-marmoset/ram"
 type = "lookup"
 end = "to"
@@ -372,6 +364,30 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "rpm_request_limiter_output/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_request_limiter_ramp_state/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_request_limiter_recovery_limit/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "shapeless-cricket/ram"
 type = "lookup"
 end = "to"
@@ -381,14 +397,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "small-oarfish/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "snobbish-tapir/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -456,14 +464,6 @@ to = "thundering-elk/reg"
 type = "lookup"
 end = "to"
 relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "truthful-duck/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]

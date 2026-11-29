@@ -130,7 +130,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "authentic-monkey/ram"
+to = "dfco_entry_stage1_countdown/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -138,7 +138,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "competent-scorpion/ram"
+to = "dfco_entry_stage2_countdown/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -146,7 +146,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fortunate-sunfish/ram"
+to = "dfco_exit_countdown/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "dfco_release_events_remaining/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "dfco_release_pending_event_count/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "dfco_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -163,30 +187,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "piquant-lemur/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "prehistoric-polecat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shrewd-caracara/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wealthy-toad/ram"
 type = "writer"
 end = "to"
 relies = "structure"

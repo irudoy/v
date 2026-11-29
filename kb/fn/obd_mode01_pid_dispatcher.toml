@@ -100,6 +100,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "af_sensor_diagnostic_word_b1/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "af_sensor_diagnostic_word_b2/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "amaranth-leech/ram"
 type = "depends"
 end = "owner"
@@ -110,15 +128,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "apc_output/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "authentic-wasp/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -163,15 +172,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "fanatic-eagle/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "hulking-caribou/ram"
 type = "depends"
 end = "owner"
@@ -199,7 +199,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "solid-guppy/ram"
+to = "rpm_div_12p5_source_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -208,7 +208,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "sparkling-koala/ram"
+to = "solid-guppy/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -696,6 +696,22 @@ role = "consumer"
 
 [[link]]
 type = "depends"
+to = "af_sensor_diagnostic_word_b1/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "af_sensor_diagnostic_word_b2/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "amaranth-leech/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -705,14 +721,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "apc_output/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "authentic-wasp/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -752,14 +760,6 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "fanatic-eagle/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "hulking-caribou/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -784,7 +784,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "solid-guppy/ram"
+to = "rpm_div_12p5_source_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -792,7 +792,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "sparkling-koala/ram"
+to = "solid-guppy/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

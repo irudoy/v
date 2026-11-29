@@ -15,7 +15,7 @@ home = "7mfk"
 order = 6
 
 [[step]]
-from = "classic-caracal/ram"
+from = "rpm_mul_5p12_word/ram"
 to = "daffodil-gibbon/ram"
 effect = "converts"
 sign = "positive"
