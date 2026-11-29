@@ -83,6 +83,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "iat_runtime_snapshot_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_model_temperature_live/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "p0128_temperature_difference_gain_axis/axis"
 type = "depends"
 end = "owner"
@@ -91,26 +109,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "perky-agama/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "ruddy-anaconda/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "cherubic-ibex/ram"
+to = "p0128_temperature_difference_term/ram"
 type = "writer"
 end = "to"
 relies = "level"

@@ -40,15 +40,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruby-mouse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "tungsten-goat/ram"
 type = "reader"
 end = "to"
@@ -57,8 +48,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "work_support_lid_1_to_4_apply_store_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "quaint-magpie/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "thankful-jaybird/ram"
+to = "work_support_session_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

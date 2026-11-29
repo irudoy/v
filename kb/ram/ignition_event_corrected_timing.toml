@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "nifty-clam/ram"
+to = "ignition_conditional_correction_lookup_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "athletic-coucal/ram"
+to = "ignition_bounded_signed_correction_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lumpy-kudu/ram"
+to = "ignition_transition_state_q8/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -271,7 +271,7 @@ value = "ffff12a4"
 
 [[link]]
 type = "depends"
-to = "nifty-clam/ram"
+to = "ignition_conditional_correction_lookup_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -316,10 +316,36 @@ key = "Bounded knock event publication"
 
 [[link]]
 type = "input"
-to = "athletic-coucal/ram"
+to = "ignition_bounded_signed_correction_snapshot/ram"
+via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
+note = """
+MOV.B 0004db58 sign-extends C; ADD 0004db5a adds it to the widened working \
+value before SUB 0004db5c consumes R6. The signed-byte output clamp retains \
+both lower and upper saturation branches."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0004db58"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
+key = "test_knock_event_publication_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
+key = "test_knock_event_publication_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.ignition-state.md"
+key = "Bounded knock event publication"
 
 [[link]]
 type = "input"
@@ -397,36 +423,10 @@ key = "Bounded knock event publication"
 
 [[link]]
 type = "input"
-to = "lumpy-kudu/ram"
-via = ["event_timing_correction_builder/fn"]
+to = "ignition_transition_state_q8/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
-note = """
-MOV.B 0004db58 sign-extends C; ADD 0004db5a adds it to the widened working \
-value before SUB 0004db5c consumes R6. The signed-byte output clamp retains \
-both lower and upper saturation branches."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0004db58"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
-key = "test_knock_event_publication_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_event_publication_chain.py"""
-key = "test_knock_event_publication_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.ignition-state.md"
-key = "Bounded knock event publication"
 
 [[link]]
 type = "input"

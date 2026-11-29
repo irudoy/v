@@ -191,7 +191,7 @@ at = "jk78c:00083404"
 
 [[link]]
 type = "input"
-to = "rough-panther/ram"
+to = "can_tcm_reduction_request_byte/ram"
 via = ["transmission_reduction_state_update/fn"]
 layouts = ["7mfk"]
 note = """

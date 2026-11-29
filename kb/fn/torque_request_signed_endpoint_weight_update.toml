@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vagabond-manatee/ram"
+to = "raw_request_signed_endpoint_q16_weight/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vagabond-manatee/ram"
+to = "raw_request_signed_endpoint_q16_weight/ram"
 type = "writer"
 end = "to"
 relies = "structure"

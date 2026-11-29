@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "interesting-wapiti/ram"
+to = "raw_q12_first_output_override_word/ram"
 type = "lookup"
 end = "to"
 relies = "level"

@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-quail/ram"
+to = "scheduler_live_tick_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -99,7 +99,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nostalgic-ant/ram"
+to = "misfire_counting_inhibit_latch/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -217,7 +217,7 @@ relies = "level"
 
 [[link]]
 type = "depends"
-to = "nostalgic-ant/ram"
+to = "misfire_counting_inhibit_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -233,7 +233,7 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "artichoke-quail/ram"
+to = "scheduler_live_tick_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

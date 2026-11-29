@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "heavenly-shrew/ram"
+to = "crank_irregularity_bfs_weight_class/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -189,7 +189,7 @@ at = "jk78c:000a5364"
 
 [[link]]
 type = "selector"
-to = "heavenly-shrew/ram"
+to = "crank_irregularity_bfs_weight_class/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

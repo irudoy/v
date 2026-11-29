@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "urban-marmot/fn"
+to = "sensor_state_coefficient_and_correction_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -28,23 +28,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "conscious-caterpillar/tbl"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "impetuous-giraffe/tbl"
+to = "sensor_state_cycle_coefficient_surface/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "from_map"
+to = "sensor_state_subtractive_correction_curve/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "urban-marmot/fn"
+to = "sensor_state_coefficient_and_correction_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -92,14 +92,14 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "conscious-caterpillar/tbl"
+to = "sensor_state_subtractive_correction_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "impetuous-giraffe/tbl"
+to = "sensor_state_cycle_coefficient_surface/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -108,14 +108,14 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "urban-marmot/fn"
+to = "sensor_state_coefficient_and_correction_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "urban-marmot/fn"
+to = "sensor_state_coefficient_and_correction_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

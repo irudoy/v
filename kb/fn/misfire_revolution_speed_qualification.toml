@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tungsten-smilodon/ram"
+to = "misfire_speed_qualified_revolution_streak/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "umber-dove/ram"
+to = "tungsten-smilodon/ram"
 type = "writer"
 end = "to"
 relies = "structure"

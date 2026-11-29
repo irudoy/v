@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "marigold-marmot/ram"
+to = "work_support_automatic_step_input_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rare-butterfly/ram"
+to = "work_support_lid_1_to_4_apply_store_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruby-mouse/ram"
+to = "work_support_lid_3_value/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -107,7 +107,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shrewd-whippet/ram"
+to = "work_support_requested_idle_adjustment/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -116,7 +116,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vivid-fossa/ram"
+to = "work_support_start_afterrun_countdown/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -165,14 +165,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cordial-squirrel/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "expert-lion/ram"
 type = "writer"
 end = "to"
@@ -181,15 +173,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exuberant-galago/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nippy-wolf/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -205,7 +189,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quaint-magpie/ram"
+to = "work_support_lid_3_maf_correction_value/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -213,7 +197,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "terrestrial-degu/ram"
+to = "work_support_pending_idle_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -221,7 +205,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "thankful-jaybird/ram"
+to = "work_support_session_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_status_class/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_status_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

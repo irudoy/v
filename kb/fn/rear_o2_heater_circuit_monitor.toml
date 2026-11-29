@@ -37,7 +37,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "esoteric-gecko/ram/7mfk"
+to = "rear_o2_heater_circuit_feedback_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -90,7 +90,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "esoteric-gecko/ram/7mfk"
+to = "rear_o2_heater_circuit_feedback_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -143,7 +143,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "esoteric-gecko/ram/7mfk"
+to = "rear_o2_heater_circuit_feedback_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -196,7 +196,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "esoteric-gecko/ram/7mfk"
+to = "rear_o2_heater_circuit_feedback_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -265,7 +265,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aloof-lobster/ram"
+to = "rear_o2_heater_circuit_feedback_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -274,7 +274,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "esoteric-gecko/ram"
+to = "rear_o2_heater_monitor_state_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -283,7 +283,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "aloof-lobster/ram"
+to = "rear_o2_heater_monitor_state_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

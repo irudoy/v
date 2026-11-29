@@ -39,15 +39,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "apricot-raven/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "fuel_inhibit_mask/ram"
 type = "reader"
 end = "to"
@@ -76,6 +67,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "injection_channel_additive_corrections/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_channel_subtractive_trim_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

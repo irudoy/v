@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "asparagus-toucan/ram"
+to = "injection_common_gain_factor_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -155,7 +155,7 @@ key = "Upstream fuel pulse calculations"
 
 [[link]]
 type = "input"
-to = "asparagus-toucan/ram"
+to = "injection_common_gain_factor_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

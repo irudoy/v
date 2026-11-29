@@ -38,25 +38,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "fuel_base_conditional_addend_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_base_saturated_sum_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "fuel_inhibit_mask/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "happy-curassow/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "mega-kudu/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

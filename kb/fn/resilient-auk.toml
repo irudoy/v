@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wine-puma/ram"
+to = "idle_gate_curve_first_retained_output/ram"
 type = "writer"
 end = "to"
 relies = "structure"

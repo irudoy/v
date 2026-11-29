@@ -4,7 +4,7 @@ The synchronized crank event selects the ignition sequence. It bounds the \
 signed timing coordinate and publishes APC for the immediate or deferred \
 GR11A compare."""
 quantity = "APC compare timing"
-output = "loyal-snail/reg"
+output = "atu2_gr11a/reg"
 specs = ["defs/analysis/ignition/SH7058.ignition-compare.md"]
 home = "jk00c"
 layouts = ["jk00c", "jk00d"]
@@ -107,33 +107,33 @@ sign = "none"
 
 [[step]]
 from = "stock_ignition_consumer/fn"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "crank_interval_10_degree/ram"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 
 [[step]]
 from = "event_timing_reference_capture_word/ram"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 
 [[step]]
-from = "loyal-snail/reg"
+from = "atu2_gr11a/reg"
 to = "apc_set_compare_continuation/fn"
 effect = "feeds"
 sign = "none"
 
 [[step]]
 from = "apc_set_compare_continuation/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
@@ -152,7 +152,7 @@ via = ["stock_ignition_consumer/fn"]
 
 [[step]]
 from = "apc_set_tooth_countdown/ram"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "gates"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
@@ -172,7 +172,7 @@ via = ["stock_ignition_consumer/fn"]
 
 [[step]]
 from = "apc_set_phase_remainder/ram"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "schedules"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]

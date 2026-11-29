@@ -50,6 +50,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "coolant_raw_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "exhaust_cvtc_active_test_requested_offset/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "fresh-ferret/ram"
 type = "reader"
 end = "to"
@@ -59,25 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raspberry-dragon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "vehicle_speed/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "wine-swallow/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -110,7 +110,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-salamander/ram"
+to = "exhaust_cvtc_active_test_offset/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "humongous-coua/ram"
+to = "fluffy-salamander/ram"
 type = "writer"
 end = "to"
 relies = "structure"

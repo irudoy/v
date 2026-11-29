@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -81,6 +81,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "catalyst_monitor_metric_bytes/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "catalyst_monitor_metric_limit_bytes/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "intrepid-lemming/ram"
 type = "writer"
 end = "to"
@@ -90,22 +106,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "platinum-cat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "unbiased-panda/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "venomous-dachshund/ram"
 type = "writer"
 end = "to"
 relies = "structure"

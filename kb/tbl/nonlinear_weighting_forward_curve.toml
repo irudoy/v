@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "xanthic-cricket/axis"
+to = "nonlinear_weighting_forward_search_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -252,19 +252,19 @@ value = 90
 
 [[link]]
 type = "depends"
+to = "nonlinear_weighting_forward_search_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "nonlinear_weighting_inverse_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
-
-[[link]]
-type = "depends"
-to = "xanthic-cricket/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "reader"

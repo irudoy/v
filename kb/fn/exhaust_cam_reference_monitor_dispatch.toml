@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

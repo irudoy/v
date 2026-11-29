@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cinnamon-mandrill/ram"
+to = "throttle_mean_area_opening_coordinate_div4/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -130,7 +130,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "spiritual-rattlesnake/fn/7mfk"
+to = "alpha_n_flow_coordinate_update/fn/7mfk"
 relies = "level"
 
 [[symbol]]
@@ -171,7 +171,7 @@ role = "base"
 
 [[link]]
 type = "depends"
-to = "cinnamon-mandrill/ram"
+to = "throttle_mean_area_opening_coordinate_div4/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

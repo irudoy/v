@@ -42,6 +42,14 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "consumer"
+to = "fuel_upper_bound_blend_update/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "lush-degu/fn"
 type = "reader"
 end = "owner"
@@ -49,16 +57,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "consumer"
-to = "true-fennec/fn"
-type = "reader"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "indexed_by"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -174,9 +174,16 @@ existing qualification."""
 
 [[link]]
 type = "index"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+relies = "level"
 supports = "identity"
 
 [[link]]
@@ -184,11 +191,4 @@ type = "reader"
 to = "lush-degu/fn"
 layouts = ["7mfk"]
 relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "true-fennec/fn"
-layouts = ["7mfk"]
-relies = "level"
 supports = "identity"

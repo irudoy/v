@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chocolate-earwig/ram"
+to = "an1_filter_initialized_mask/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "smoky-puffin/ram"
+to = "an1_phase_sample_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "upbeat-silkworm/ram"
+to = "an1_filtered_sample_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

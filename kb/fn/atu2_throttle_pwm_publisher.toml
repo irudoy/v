@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "blazing-hog/reg"
+to = "atu2_bfr6a/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "steady-jaguar/reg"
+to = "atu2_bfr6b/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "thundering-elk/reg"
+to = "atu2_bfr6c/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wondrous-giraffe/reg"
+to = "atu2_bfr6d/reg"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -18,7 +18,7 @@ home = "7mfk"
 order = 16
 
 [[step]]
-from = "tough-earwig/ram"
+from = "engine_speed_rpm_div_50_snapshot/ram"
 to = "maf_range_rpm_factor_byte/ram"
 effect = "indexes"
 sign = "none"
@@ -132,7 +132,7 @@ lookup_u8_1d8(0x12868, high8(ffff517c)), raw \
 56..148.\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "wondrous-bumblebee/ram"
+from = "injection_gain_model_base_word/ram"
 to = "maf_range_combined_factor_byte/ram"
 effect = "indexes"
 sign = "none"
@@ -272,7 +272,7 @@ stated.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_range_
 
 [[step]]
 from = "maf_range_weighted_threshold_b1/ram"
-to = "muscular-turaco/ram"
+to = "maf_b1_p0101_event_context_byte/ram"
 effect = "copies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]

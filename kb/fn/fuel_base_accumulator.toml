@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "happy-curassow/ram"
+to = "fuel_base_saturated_sum_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

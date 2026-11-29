@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "normalized_load/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "normalized_load/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

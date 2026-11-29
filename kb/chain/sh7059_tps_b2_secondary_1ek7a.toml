@@ -10,13 +10,13 @@ layouts = ["1ek7a"]
 
 [[step]]
 from = "sh7059_adc_addr18/reg"
-to = "attractive-magpie/ram"
+to = "throttle_b2_secondary_adc_sample/ram"
 effect = "scales"
 sign = "positive"
 via = ["sh7059_maf_adc_capture/fn"]
 
 [[step]]
-from = "attractive-magpie/ram"
+from = "throttle_b2_secondary_adc_sample/ram"
 to = "secondary_tps_b2/ram"
 effect = "converts"
 sign = "negative"

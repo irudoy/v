@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "prophetic-junglefowl/ram"
+to = "misfire_intercycle_readiness_latch/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -117,7 +117,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "prophetic-junglefowl/ram"
+to = "misfire_intercycle_readiness_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

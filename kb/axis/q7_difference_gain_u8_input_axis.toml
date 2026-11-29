@@ -1,0 +1,81 @@
+note = [
+    """
+Uniform 16-point explicit axis for Q1.7 coefficient map 000124f2. On the \
+ffff420b.bit4-clear branch, FUN 00069374 passes uint8[ffff10f0] directly to \
+wrapper 000264a0. Stored points are 0..240 in steps of 16. The physical \
+quantity and engineering scale of the coordinate are unresolved.""",
+]
+level = "code"
+quantity = "raw"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "axes"
+order = 52
+fields = ["kind", "units", "scale_expr", "to_byte"]
+notes = [0]
+
+[[symbol]]
+layout = "1me3b"
+address = "00024e08"
+former = ["conscious-basilisk/axis/1me3b-00024e08"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:000a374e"
+to = "jk78c:000246f4"
+note = """
+Target function 000a373c, which dispatcher 0009c754 calls, evaluates the two \
+coefficient lookups that JK78C 00087bd0 evaluates in two sections: the \
+lookup of 00013ab0 over axis 000246f4 at 00088590 and the lookup of 00015fda \
+over axis 00014a9c at 00087de4. The target passes the corresponding tables \
+and axes to the same helpers in reverse order. MOV.L 000a374e loads this \
+axis for call 1 of 2 at 000a3754 (groovy-lynx), as MOV.L jk78c:0008858c \
+loads 000246f4 for the call at 00088590 (fortunate-adder). Its 16 stock \
+bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "00024cd8"
+former = ["tall-cockatoo/axis/1nd-00024cd8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0009d7b6"
+to = "jk78c:000246f4"
+note = """
+Target function 0009d7a4, which dispatcher 0009679c calls, evaluates the two \
+coefficient lookups that JK78C 00087bd0 evaluates in two sections: the \
+lookup of 00013ab0 over axis 000246f4 at 00088590 and the lookup of 00015fda \
+over axis 00014a9c at 00087de4. The target passes the corresponding tables \
+and axes to the same helpers in reverse order. MOV.L 0009d7b6 loads this \
+axis for call 1 of 2 at 0009d7bc (fortunate-adder), as MOV.L jk78c:0008858c \
+loads 000246f4 for the call at 00088590 (fortunate-adder). Its 16 stock \
+bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00023814"
+former = ["daft-caracal/axis/7mfk-00023814"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00069d3a"
+
+[[symbol]]
+layout = "jk78c"
+address = "000246f4"
+former = ["granite-vole/axis/jk78c-000246f4"]
+note = """
+Read by FUN_00087BD0 (JK08A FUN_00069374) through the literal-pool word \
+loaded at 0x8858C."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0008858c"

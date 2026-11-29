@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "humongous-bumblebee/ram"
+to = "tcm_gear_indexed_request_bound_term_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "manipulative-coati/ram"
+to = "transmission_signed_request_candidate/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

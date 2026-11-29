@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "teal-curassow/ram"
+to = "rpm_drop_filter_previous_state/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -138,7 +138,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "teal-curassow/ram"
+to = "rpm_drop_filter_previous_state/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

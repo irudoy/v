@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "classic-unicorn/axis"
+to = "request_surface_multiplier_q12_x_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tunneling-dragon/axis"
+to = "request_surface_multiplier_q12_y_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -262,7 +262,7 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "classic-unicorn/axis"
+to = "request_surface_multiplier_q12_x_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 
@@ -304,7 +304,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "axis"
-to = "tunneling-dragon/axis"
+to = "request_surface_multiplier_q12_y_axis/axis"
 slot = "y"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 
@@ -346,14 +346,6 @@ note = "The census interpolation call passes this axis in the y slot."
 
 [[link]]
 type = "depends"
-to = "classic-unicorn/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "request_curve_multiplier_q12/tbl"
 layouts = ["7mfk"]
 relies = "structure"
@@ -362,7 +354,15 @@ role = "from_map"
 
 [[link]]
 type = "depends"
-to = "tunneling-dragon/axis"
+to = "request_surface_multiplier_q12_x_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "request_surface_multiplier_q12_y_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

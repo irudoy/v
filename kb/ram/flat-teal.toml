@@ -17,14 +17,6 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "copper-swallow/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "torque_request_primary_surface_conditioner/fn"
 type = "reader"
 end = "owner"
@@ -34,6 +26,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "work_support_automatic_request_selector/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "work_support_transition_count_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -90,16 +90,6 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "copper-swallow/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
 to = "torque_request_primary_surface_conditioner/fn"
 layouts = ["7mfk"]
 relies = "level"
@@ -111,6 +101,16 @@ to = "work_support_automatic_request_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
+
+[[link]]
+type = "reader"
+to = "work_support_transition_count_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "writer"

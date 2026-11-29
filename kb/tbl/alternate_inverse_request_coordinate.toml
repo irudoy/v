@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chocolate-dalmatian/ram"
+to = "signed_surface_paired_inverse_target/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -109,7 +109,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cyber-rhino/ram"
+to = "signed_surface_primary_only_inverse_target/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -117,7 +117,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "auspicious-earthworm/ram"
+to = "signed_surface_alternate_inverse_coordinate/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -125,7 +125,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "certain-urchin/ram"
+to = "signed_surface_blended_inverse_coordinate/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -133,7 +133,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "excellent-barnacle/ram"
+to = "signed_surface_channel_0_output_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -141,7 +141,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "unselfish-tamarin/ram"
+to = "signed_surface_primary_inverse_coordinate/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -157,7 +157,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "auspicious-earthworm/ram"
+to = "signed_surface_alternate_inverse_coordinate/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -165,7 +165,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "certain-urchin/ram"
+to = "signed_surface_blended_inverse_coordinate/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -173,7 +173,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "excellent-barnacle/ram"
+to = "signed_surface_channel_0_output_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -181,7 +181,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "unselfish-tamarin/ram"
+to = "signed_surface_primary_inverse_coordinate/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -481,14 +481,14 @@ role = "from_map"
 
 [[link]]
 type = "index"
-to = "chocolate-dalmatian/ram"
+to = "signed_surface_paired_inverse_target/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "index"
-to = "cyber-rhino/ram"
+to = "signed_surface_primary_only_inverse_target/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -89,15 +89,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "athletic-coucal/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "crazy-degu/ram"
 type = "reader"
 end = "to"
@@ -107,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hopeful-hedgehog/ram"
+to = "ignition_bounded_signed_correction_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -125,6 +116,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "ignition_retard_request_magnitude/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "ignition_timing_state_snapshot/ram"
 type = "reader"
 end = "to"
@@ -134,7 +134,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lumpy-kudu/ram"
+to = "ignition_transition_state_q8/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -199,6 +199,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "ignition_conditional_correction_lookup_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "ignition_event_companion_retard_word/ram"
 type = "writer"
 end = "to"
@@ -216,14 +224,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ignition_event_retard_addend_word/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nifty-clam/ram"
 type = "writer"
 end = "to"
 relies = "structure"

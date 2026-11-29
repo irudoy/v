@@ -41,15 +41,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "glossy-tody/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "icy-orangutan/ram"
 type = "depends"
 end = "owner"
@@ -73,6 +64,15 @@ type = "depends"
 end = "owner"
 link_role = "consumer"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_request_secondary_limit_candidate/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -212,14 +212,6 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "glossy-tody/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "icy-orangutan/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -239,5 +231,13 @@ type = "depends"
 to = "torque_limiter_feedback_state_update/fn"
 layouts = ["7mfk"]
 relies = "level"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "torque_request_secondary_limit_candidate/ram"
+layouts = ["7mfk"]
+relies = "structure"
 supports = "identity"
 role = "consumer"

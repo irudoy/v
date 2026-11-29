@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "true-fennec/fn"
+to = "fuel_upper_bound_blend_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -105,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "didactic-alligator/ram"
+to = "fuel_pulse_intake_cvtc_factor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -348,19 +348,19 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "golden-tench/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "base"
-
-[[link]]
-type = "depends"
-to = "true-fennec/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
 
 [[link]]
 type = "selector"

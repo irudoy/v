@@ -91,7 +91,7 @@ x*25 RPM by coolant; a higher threshold needs more RPM to \
 cut.\",\"sign\":\"none\",\"to\":\"fortunate-sunfish/ram\",\"via\":[\"dfco_cut_request/fn\",\"dfco_state_machine/fn\"]}"""
 
 [[step]]
-from = "daffodil-gibbon/ram"
+from = "rpm_div_25_snapshot_byte/ram"
 to = "dfco_state/ram"
 effect = "compares"
 sign = "none"
@@ -155,7 +155,7 @@ ffff1778, RPM/25, after runtime floors and \
 offsets.\",\"sign\":\"positive\",\"to\":\"nocturnal-adder/ram\",\"via\":[\"dfco_restore_classify/fn\"]}"""
 
 [[step]]
-from = "teal-giraffe/ram"
+from = "positive_rpm_drop_snapshot_byte/ram"
 to = "dfco_full_restore_rpm_threshold/ram"
 effect = "limits"
 sign = "none"
@@ -370,7 +370,7 @@ mask.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"stationary
 
 [[step]]
 from = "vehicle_speed/ram"
-to = "xanthic-yak/ram"
+to = "vehicle_speed_fuel_cut_state/ram"
 effect = "compares"
 sign = "none"
 via = ["vehicle_speed_fuel_cut_state_machine/fn"]
@@ -383,7 +383,7 @@ min(1,max(0,S-L+1)); V = min(1,max(0,S-H+1)); U = (1-A)*N*(1-B); K = \
 specs = ["defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"]
 
 [[step]]
-from = "xanthic-yak/ram"
+from = "vehicle_speed_fuel_cut_state/ram"
 to = "fuel_inhibit_mask/ram"
 effect = "gates"
 sign = "none"
@@ -405,8 +405,8 @@ vehicle-speed cut bit ffff24a6.bit0 is a global Boolean and makes G = \
 0x3F.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"vehicle_speed_fuel_cut_state_machine/fn\",\"fuel_output_inhibit_coordinator/fn\"]}"""
 
 [[step]]
-from = "raspberry-dragon/ram"
-to = "heavenly-whippet/ram"
+from = "coolant_raw_scheduler_snapshot/ram"
+to = "p1217_overtemperature_inhibit_state/ram"
 effect = "compares"
 sign = "none"
 via = ["engine_overtemperature_fuel_inhibit/fn"]
@@ -425,7 +425,7 @@ needs 1900/1700 RPM hysteresis and ffff2458.bit5 \
 clear.\",\"sign\":\"none\",\"to\":\"heavenly-whippet/ram\",\"via\":[\"engine_overtemperature_fuel_inhibit/fn\"]}"""
 
 [[step]]
-from = "heavenly-whippet/ram"
+from = "p1217_overtemperature_inhibit_state/ram"
 to = "fuel_inhibit_mask/ram"
 effect = "gates"
 sign = "none"
@@ -472,7 +472,7 @@ it.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"power_balanc
 
 [[step]]
 from = "fuel_inhibit_mask/ram"
-to = "glossy-tarantula/reg"
+to = "atu2_dcnt8a/reg"
 effect = "gates"
 sign = "none"
 via = ["injector_oneshot_mask_scheduler/fn"]
@@ -486,7 +486,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel-cut-consumer.md"]
 
 [[step]]
 from = "dfco_release_events_remaining/ram"
-to = "quantum-tiger/ram"
+to = "injection_fallback_history_mask/ram"
 effect = "stores"
 sign = "none"
 via = ["injector_event_isr/fn"]
@@ -498,8 +498,8 @@ H|(K*M)"""
 specs = ["defs/analysis/fuel/JK08A.fuel-cut-consumer.md"]
 
 [[step]]
-from = "quantum-tiger/ram"
-to = "glossy-tarantula/reg"
+from = "injection_fallback_history_mask/ram"
+to = "atu2_dcnt8a/reg"
 effect = "gates"
 sign = "none"
 via = ["injector_oneshot_mask_scheduler/fn"]

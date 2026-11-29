@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "burgundy-hoatzin/ram"
+to = "an1_filter_initialized_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -42,7 +42,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "chocolate-earwig/ram"
+to = "an1_running_min_lane_0/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "burgundy-hoatzin/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -58,23 +66,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "misfire_intercycle_readiness_latch/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "obedient-stoat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "prophetic-junglefowl/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shapeless-raven/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -79,23 +79,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "injection_current_event_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_fallback_history_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "provocative-anteater/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "quantum-tiger/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "thundering-newt/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "caped-hornet/ram"
+to = "primary_request_opening_area_over_speed/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -331,7 +331,7 @@ passes it as the column of surface 0000face"""
 
 [[link]]
 type = "input"
-to = "caped-hornet/ram"
+to = "primary_request_opening_area_over_speed/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

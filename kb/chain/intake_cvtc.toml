@@ -13,7 +13,7 @@ home = "7mfk"
 order = 11
 
 [[step]]
-from = "tough-earwig/ram"
+from = "engine_speed_rpm_div_50_snapshot/ram"
 to = "intake_cvtc_main_target/ram"
 effect = "indexes"
 sign = "none"
@@ -149,7 +149,7 @@ coolant <= 106 selects cold; the weight of cold falls from 1 to 0 across \
 106..131.\",\"sign\":\"positive\",\"to\":\"intake_cvtc_target/ram\",\"via\":[\"radiant-cuckoo/fn\"]}"""
 
 [[step]]
-from = "raspberry-dragon/ram"
+from = "coolant_raw_scheduler_snapshot/ram"
 to = "intake_cvtc_target/ram"
 effect = "selects"
 sign = "none"
@@ -368,7 +368,7 @@ code.\",\"sign\":\"positive\",\"to\":\"intake_cvtc_duty_command_b2/ram\",\"via\"
 
 [[step]]
 from = "intake_cvtc_duty_command_b1/ram"
-to = "stalwart-ape/reg"
+to = "atu2_bfr7b/reg"
 effect = "converts"
 sign = "positive"
 via = ["smart-chicken/fn"]
@@ -388,7 +388,7 @@ percent).\",\"sign\":\"positive\",\"to\":\"stalwart-ape/reg\",\"via\":[\"smart-c
 
 [[step]]
 from = "intake_cvtc_duty_command_b2/ram"
-to = "outrageous-pug/reg"
+to = "atu2_bfr7a/reg"
 effect = "converts"
 sign = "positive"
 via = ["smart-chicken/fn"]
@@ -407,7 +407,7 @@ percent).\",\"sign\":\"positive\",\"to\":\"outrageous-pug/reg\",\"via\":[\"smart
 
 [[step]]
 from = "imaginary-labradoodle/tbl"
-to = "lime-tuna/reg"
+to = "atu2_cylr7b/reg"
 effect = "scales"
 sign = "positive"
 via = ["exhaust_vtc_duty_and_checksum_reset/fn"]
@@ -426,7 +426,7 @@ period.\",\"sign\":\"positive\",\"to\":\"lime-tuna/reg\",\"via\":[\"striped-tige
 
 [[step]]
 from = "imaginary-labradoodle/tbl"
-to = "visionary-saluki/reg"
+to = "atu2_cylr7a/reg"
 effect = "scales"
 sign = "positive"
 via = ["exhaust_vtc_duty_and_checksum_reset/fn"]

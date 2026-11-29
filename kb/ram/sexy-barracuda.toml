@@ -21,7 +21,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "onyx-barnacle/tbl"
+to = "diagnostic_path_1_bank_gain_q7/tbl"
 type = "index"
 end = "to"
 relies = "structure"

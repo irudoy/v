@@ -58,15 +58,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amphibian-vicugna/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "fuel_inhibit_mask/ram"
 type = "reader"
 end = "to"
@@ -76,7 +67,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "pygmy-caracara/ram"
+to = "injector_channel_mask_inhibit_bits/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injector_channel_signed_difference_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "straight-labradoodle/ram"
+to = "injection_channel_update_eligibility_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"

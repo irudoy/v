@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nickel-fulmar/ram"
+to = "work_support_lid_1_to_4_apply_store_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ruby-mouse/ram"
+to = "work_support_requested_timing_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"

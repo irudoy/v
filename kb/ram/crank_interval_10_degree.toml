@@ -299,7 +299,7 @@ value = "021a4229a0060925905509e59054079d9053097584d9"
 
 [[link]]
 type = "copy"
-to = "pistachio-porcupine/ram"
+to = "crank_tooth_interval_word/ram"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 layouts = ["7mfk"]
 relies = "structure"

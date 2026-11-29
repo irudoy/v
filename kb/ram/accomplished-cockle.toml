@@ -77,22 +77,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aboriginal-dinosaur/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "manipulative-coati/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "shrewd-manul/ram"
 type = "input"
 end = "owner"
@@ -100,11 +84,18 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "amber-urchin/ram"
-type = "depends"
+role = "indexed_by"
+to = "transmission_signed_request_candidate/ram"
+type = "input"
 end = "owner"
-link_role = "writes"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "transmission_transition_hold_timer/ram"
+type = "input"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
@@ -126,7 +117,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spicy-smilodon/ram"
+to = "transmission_signed_request_lower_bound/ram"
+type = "depends"
+end = "owner"
+link_role = "writes"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "transmission_signed_request_upper_bound/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -232,7 +232,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "amber-urchin/ram"
+to = "transmission_signed_request_lower_bound/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -240,7 +240,7 @@ role = "writes"
 
 [[link]]
 type = "depends"
-to = "spicy-smilodon/ram"
+to = "transmission_signed_request_upper_bound/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -248,21 +248,21 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "aboriginal-dinosaur/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "manipulative-coati/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "shrewd-manul/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "transmission_signed_request_candidate/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "transmission_transition_hold_timer/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

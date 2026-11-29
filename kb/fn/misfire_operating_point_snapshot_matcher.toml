@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm/ram"
+to = "coolant_pid_and_misfire_sample_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "solid-guppy/ram"
+to = "rpm/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

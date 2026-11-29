@@ -10,7 +10,7 @@ at = "7mfk:000a5a3c"
 
 [[link]]
 type = "lookup"
-to = "conscious-caterpillar/tbl"
+to = "sensor_state_subtractive_correction_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

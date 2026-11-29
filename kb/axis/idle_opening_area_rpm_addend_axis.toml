@@ -1,0 +1,47 @@
+[[symbol]]
+layout = "1me3b"
+address = "00015f14"
+level = "code"
+former = ["married-cougar/axis/1me3b-00015f14"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006fbd0"
+
+[[symbol]]
+layout = "1nd"
+address = "00016050"
+level = "code"
+former = ["sophisticated-walrus/axis/1nd-00016050"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006b7c8"
+
+[[symbol]]
+layout = "7mfk"
+address = "000146ba"
+level = "code"
+former = ["spotted-pogona/axis/7mfk-000146ba"]
+note = """
+The interpolation census gives these breakpoints as the X axis of \
+[[idle_opening_area_rpm_addend_curve/tbl]]. The physical input quantity and \
+its scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000476f8"
+
+[[symbol]]
+layout = "jk78c"
+address = "00015a62"
+level = "code"
+former = ["acoustic-sidewinder/axis/jk78c-00015a62"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00060ace"

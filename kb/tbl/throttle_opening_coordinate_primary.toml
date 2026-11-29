@@ -300,6 +300,13 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "alpha_n_flow_coordinate_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
 to = "combined_throttle_area_angle_builder/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
@@ -314,7 +321,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
@@ -329,13 +336,6 @@ supports = "scale"
 [[link]]
 type = "reader"
 to = "primary_throttle_torque_request_builder/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-
-[[link]]
-type = "reader"
-to = "spiritual-rattlesnake/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

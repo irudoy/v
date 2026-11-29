@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "married-jaguarundi/ram"
+to = "raw_request_channel_0_final_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "onyx-axolotl/ram"
+to = "raw_request_channel_0_override_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "origami-curassow/ram"
+to = "raw_request_normalized_lower_operand_0/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "phenomenal-aardwolf/ram"
+to = "raw_request_normalized_lower_operand_1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "real-orca/ram"
+to = "raw_request_normalized_upper_operand/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

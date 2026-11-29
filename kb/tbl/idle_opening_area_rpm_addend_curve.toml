@@ -182,7 +182,7 @@ at = "jk78c:00060acc"
 
 [[link]]
 type = "axis"
-to = "spotted-pogona/axis"
+to = "idle_opening_area_rpm_addend_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

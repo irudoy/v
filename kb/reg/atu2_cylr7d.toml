@@ -1,0 +1,124 @@
+summary = """
+CYLR7D, the ATU-II channel-7D cycle register, programmed with the same \
+exhaust-VTC PWM period as CYLR7C."""
+note = [
+    """
+Register identity comes from the SH7058S hardware manual channel-7 register \
+list.""",
+]
+level = "code"
+unit = "timer counts"
+
+[[ledger]]
+registry = "vars"
+order = 741
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3]
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_vtc_duty_and_checksum_reset/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "precise-angelfish/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff58e"
+former = ["cryptic-potoo/reg/7mfk-fffff58e"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008dfd=20"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000c21ce"
+value = {named = ["00008dfd", "000c2152", "000cd75c", "fffff58e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000cd832"
+value = {named = ["00008dfd", "000c2152", "000cd75c", "fffff58e"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "sh7058-hw-atu2-cylr7"
+
+[[symbol]]
+layout = "jk00c"
+address = "fffff58e"
+level = "code"
+former = ["raspberry-auk/reg/jk00c-fffff58e"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000c7e9e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000c7e9e"
+value = "8167"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00027fb6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00027fb6"
+value = "8157"
+
+[[symbol]]
+layout = "jk00d"
+address = "fffff58e"
+level = "code"
+former = ["efficient-herring/reg/jk00d-fffff58e"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000c85b6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000c85b6"
+value = "8167"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00027fb6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00027fb6"
+value = "8157"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_duty_and_checksum_reset/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "precise-angelfish/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

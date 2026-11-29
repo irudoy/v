@@ -41,23 +41,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "devout-chicken/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "meteoric-wildebeest/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
 to = "peach-skunk/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "q7_difference_gain_u16_input_curve/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "q7_difference_gain_u8_input_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -91,15 +91,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daft-caracal/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "grinning-macaw/const"
 type = "depends"
 end = "owner"
@@ -109,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "opal-fox/axis"
+to = "psychedelic-ostrich/const"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -118,7 +109,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "psychedelic-ostrich/const"
+to = "q7_difference_gain_u16_input_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "q7_difference_gain_u8_input_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -328,14 +328,6 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "daft-caracal/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "grinning-macaw/const"
 layouts = ["7mfk"]
 relies = "structure"
@@ -344,7 +336,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "opal-fox/axis"
+to = "psychedelic-ostrich/const"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -352,7 +344,15 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "psychedelic-ostrich/const"
+to = "q7_difference_gain_u16_input_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "q7_difference_gain_u8_input_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "garrulous-chicken/ram"
+to = "throttle_plausibility_selected_feedback_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

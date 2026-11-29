@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "unselfish-tanuki/ram"
+to = "p0011_p0021_fuel_inhibit_qualification_count/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -65,7 +65,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "unselfish-tanuki/ram"
+to = "p0011_p0021_fuel_inhibit_qualification_count/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

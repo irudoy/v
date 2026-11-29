@@ -406,7 +406,7 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
                 self.assertEqual(len(barriers), 4)
                 self.assertEqual({i.subject for i in barriers},
                                  {"knowing-manul/ram", "crank_tooth_ici0a_capture_and_dispatch_isr/fn",
-                                  "pink-mustang/ram", "spry-uakari/reg"})
+                                  "apc_gr11b_puls_reset_mask/ram", "apc_popcr/reg"})
                 self.assertTrue(all("link" in i.message for i in barriers))
                 symbol.evidence = evidence
                 self.assertTrue(levels.held(m, symbol))

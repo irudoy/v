@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "meteoric-wildebeest/tbl"
+to = "q7_difference_gain_u8_input_curve/tbl"
 type = "index"
 end = "to"
 relies = "structure"

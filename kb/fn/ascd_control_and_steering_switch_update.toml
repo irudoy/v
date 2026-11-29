@@ -31,6 +31,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "ascd_steering_switch_window_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "mature-waxbill/ram"
 type = "reader"
 end = "to"
@@ -41,15 +50,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "notorious-earthworm/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "rapid-perch/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -76,7 +76,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "abstract-newt/ram"
+to = "ascd_did_130d_status_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ascd_previous_stable_switch_code/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -93,14 +101,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "diagnostic_state/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ludicrous-buzzard/ram"
 type = "writer"
 end = "to"
 relies = "structure"

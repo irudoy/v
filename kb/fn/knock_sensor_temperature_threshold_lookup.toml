@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fuzzy-mouse/ram"
+to = "start_latched_coolant_raw_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -67,7 +67,16 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "enormous-limpet/ram"
+to = "exhaust_cvtc_extra_edge_arm_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "exhaust_cvtc_missing_edge_arm_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -84,17 +93,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "rose-mastodon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "chestnut-robin/ram"
+to = "exhaust_cam_edge_count_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -102,7 +102,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "imperial-beagle/ram"
+to = "exhaust_cam_edge_window_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -110,7 +110,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "muscular-kittiwake/ram"
+to = "exhaust_cam_window_edge_count_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nano-trout/ram"
+to = "exhaust_cam_window_edge_count_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -126,7 +126,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "primitive-earthworm/ram"
+to = "exhaust_cvtc_b1_extra_edge_window_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -134,7 +134,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "proud-eel/ram"
+to = "exhaust_cvtc_b1_missing_edge_window_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "romantic-oxpecker/ram"
+to = "exhaust_cvtc_b2_extra_edge_window_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -150,7 +150,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spiritual-coati/ram"
+to = "exhaust_cvtc_b2_missing_edge_window_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"

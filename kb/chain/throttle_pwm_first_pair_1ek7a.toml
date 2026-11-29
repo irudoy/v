@@ -3,21 +3,21 @@ summary = """
 The first duty word is scaled and switched to one of the complementary \
 channel-6A/B buffers."""
 quantity = "ATU-II BFR6A compare count"
-output = "steady-jaguar/reg"
+output = "atu2_bfr6a/reg"
 home = "1ek7a"
 layouts = ["1ek7a"]
 order = 29
 
 [[step]]
 from = "throttle_pwm_duty_channel_0_1ek7a/ram"
-to = "steady-jaguar/reg"
+to = "atu2_bfr6a/reg"
 effect = "drives"
 sign = "none"
 via = ["throttle_pwm_buffer_writer_sh7059/fn"]
 
 [[step]]
 from = "throttle_pwm_duty_channel_0_1ek7a/ram"
-to = "blazing-hog/reg"
+to = "atu2_bfr6b/reg"
 effect = "drives"
 sign = "none"
 via = ["throttle_pwm_buffer_writer_sh7059/fn"]

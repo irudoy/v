@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "papaya-swallow/ram"
+to = "arbitrated_request_opening_area_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amigurumi-hare/ram"
+to = "throttle_opening_coordinate_monitor/ram"
 type = "writer"
 end = "to"
 relies = "structure"

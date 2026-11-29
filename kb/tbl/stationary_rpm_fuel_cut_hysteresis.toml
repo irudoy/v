@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -411,7 +411,7 @@ role and stock values"""
 
 [[link]]
 type = "index"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

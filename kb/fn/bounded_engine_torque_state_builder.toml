@@ -57,18 +57,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fuel_multiplier_rate_limited/ram"
-type = "reader"
-end = "to"
+to = "engine_torque_state_attenuation_axis/axis"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "savvy-bobcat/axis"
-type = "depends"
-end = "owner"
+to = "fuel_multiplier_rate_limited/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -336,7 +336,7 @@ value = 25
 
 [[link]]
 type = "depends"
-to = "savvy-bobcat/axis"
+to = "engine_torque_state_attenuation_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

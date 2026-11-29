@@ -117,7 +117,7 @@ hot surface; it is the hot input while ffff2466 bit 6 is \
 set.\",\"sign\":\"positive\",\"to\":\"rare-weasel/ram\",\"via\":[\"cold_hot_timing_map_selector/fn\"]}"""
 
 [[step]]
-from = "raspberry-dragon/ram"
+from = "coolant_raw_scheduler_snapshot/ram"
 to = "ignition_active_map_sample/ram"
 effect = "selects"
 sign = "none"
@@ -156,7 +156,7 @@ original = """
 0x9B1A.\",\"sign\":\"none\",\"to\":\"rare-weasel/ram\",\"via\":[\"cold_hot_timing_map_selector/fn\"]}"""
 
 [[step]]
-from = "magnificent-crab/ram"
+from = "ignition_high_detonation_hysteresis_input_q8/ram"
 to = "knock_surface_state/ram"
 effect = "compares"
 sign = "none"
@@ -236,7 +236,7 @@ stored as r - 14 below 0x8E and 127 \
 otherwise.\",\"sign\":\"positive\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_state_compositor/fn\"]}"""
 
 [[step]]
-from = "purple-chihuahua/ram"
+from = "ignition_compositor_combined_retard/ram"
 to = "ignition_composed_timing_state/ram"
 effect = "subtracts"
 sign = "negative"
@@ -296,7 +296,7 @@ subtracts \
 it.\",\"sign\":\"negative\",\"to\":\"obedient-civet/ram\",\"via\":[\"timing_state_compositor/fn\"]}"""
 
 [[step]]
-from = "just-dog/ram"
+from = "ignition_cam_coordinate_correction/ram"
 to = "ignition_composed_timing_state/ram"
 effect = "adds"
 sign = "positive"
@@ -452,7 +452,7 @@ P = x; ffff1ff8 = int8(ffff2378)+int16(ffff11d6); ffff12d6 = \
 max(-128,min(127,ffff1ff8+int8(ffff2356)-P))"""
 
 [[step]]
-from = "hopeful-hedgehog/ram"
+from = "ignition_retard_request_magnitude/ram"
 to = "ignition_event_retard_addend_word/ram"
 effect = "subtracts"
 sign = "negative"
@@ -579,7 +579,7 @@ crank degrees after tooth \
 
 [[step]]
 from = "apc_output/ram"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "schedules"
 sign = "none"
 via = [
@@ -604,7 +604,7 @@ counts teeth down, then GR11A = ffff158a + ffff22bc * remainder / \
 
 [[step]]
 from = "apc_output/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "schedules"
 sign = "none"
 via = ["apc_reset_command_builder/fn", "apc_reset_compare_scheduler/fn"]
@@ -623,8 +623,8 @@ edge with the same divide-by-ten \
 scheme.\",\"sign\":\"none\",\"to\":\"steadfast-yak/reg\",\"via\":[\"apc_reset_command_builder/fn\",\"apc_reset_compare_scheduler/fn\"]}"""
 
 [[step]]
-from = "invaluable-weasel/ram"
-to = "spry-uakari/reg"
+from = "apc_gr11a_puls_set_mask/ram"
+to = "apc_popcr/reg"
 effect = "selects"
 sign = "none"
 via = ["stock_ignition_consumer/fn"]
@@ -643,8 +643,8 @@ drives the PULS pin high at \
 GR11A.\",\"sign\":\"none\",\"to\":\"spry-uakari/reg\",\"via\":[\"stock_ignition_consumer/fn\"]}"""
 
 [[step]]
-from = "pink-mustang/ram"
-to = "spry-uakari/reg"
+from = "apc_gr11b_puls_reset_mask/ram"
+to = "apc_popcr/reg"
 effect = "selects"
 sign = "none"
 via = ["apc_reset_compare_scheduler/fn"]

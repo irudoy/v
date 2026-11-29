@@ -1,0 +1,132 @@
+summary = """
+CYLR7B, the ATU-II channel-7B cycle register, programmed with the same \
+intake-VTC PWM period as CYLR7A."""
+note = [
+    """
+Register identity comes from the SH7058S hardware manual channel-7 register \
+list.""",
+]
+level = "code"
+unit = "timer counts"
+
+[[ledger]]
+registry = "vars"
+order = 739
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_vtc_duty_and_checksum_reset/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1nd"
+address = "fffff58a"
+level = "code"
+former = ["debonair-boobook/reg/1nd-fffff58a"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:00029936"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00029936"
+value = "8165"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff58a"
+former = ["lime-tuna/reg/7mfk-fffff58a"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008dfc=33"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000cd81a"
+value = {named = ["00008dfc", "000cd75c", "fffff58a"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "sh7058-hw-atu2-cylr7"
+
+[[symbol]]
+layout = "jk00c"
+address = "fffff58a"
+level = "code"
+former = ["imperial-horse/reg/jk00c-fffff58a"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:000d9490"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000d9490"
+value = "8165"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00027faa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00027faa"
+value = "8155"
+
+[[symbol]]
+layout = "jk00d"
+address = "fffff58a"
+level = "code"
+former = ["attentive-loon/reg/jk00d-fffff58a"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000d9bcc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000d9bcc"
+value = "8165"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00027faa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00027faa"
+value = "8155"
+
+[[symbol]]
+layout = "jk78c"
+address = "fffff58a"
+level = "code"
+former = ["greedy-rabbit/reg/jk78c-fffff58a"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:000291fa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000291fa"
+value = "8145"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_duty_and_checksum_reset/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

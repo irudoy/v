@@ -28,7 +28,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "arcane-cuscus/ram"
+to = "app_request_precursor_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "aloof-chameleon/ram"
+to = "app_scaled_request_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

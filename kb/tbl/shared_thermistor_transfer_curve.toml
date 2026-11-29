@@ -136,6 +136,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "an1_filtered_sample_words/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "ect_thermistor_lookup_input/ram"
 type = "index"
 end = "owner"
@@ -143,16 +151,24 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "upbeat-silkworm/ram"
-type = "index"
-end = "owner"
+role = "writes"
+to = "an1_running_min_lane_0/ram"
+type = "lookup"
+end = "to"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
 to = "coolant/ram"
+type = "lookup"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "coolant_pid_and_misfire_sample_byte/ram"
 type = "lookup"
 end = "to"
 relies = "level"
@@ -180,22 +196,6 @@ to = "fluffy-binturong/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shapeless-raven/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "solid-guppy/ram"
-type = "lookup"
-end = "to"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -581,19 +581,19 @@ at = "jk78c:0002f47e"
 
 [[link]]
 type = "index"
+to = "an1_filtered_sample_words/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "index"
 to = "ect_thermistor_lookup_input/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
-
-[[link]]
-type = "index"
-to = "upbeat-silkworm/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

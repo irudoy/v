@@ -77,15 +77,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "flashy-jerboa/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "injection_transformed_pulse_snapshot/ram"
 type = "reader"
 end = "to"
@@ -95,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "outstanding-magpie/ram"
+to = "injector_minimum_pulse_duration_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -104,7 +95,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "quiet-gerbil/ram"
+to = "injector_opening_time_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "outstanding-magpie/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

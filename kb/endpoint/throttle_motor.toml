@@ -6,10 +6,10 @@ summary = """
 000407c0 converts duty commands 0xFFFF374C and 0xFFFF374E to 0..320 counts \
 in BFR6A..BFR6D."""
 registers = [
-    "steady-jaguar/reg",
-    "blazing-hog/reg",
-    "thundering-elk/reg",
-    "wondrous-giraffe/reg",
+    "atu2_bfr6a/reg",
+    "atu2_bfr6b/reg",
+    "atu2_bfr6c/reg",
+    "atu2_bfr6d/reg",
 ]
 functions = ["atu2_throttle_pwm_publisher/fn"]
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]

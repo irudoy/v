@@ -21,7 +21,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "writes"
-to = "meek-griffin/ram"
+to = "misfire_irregularity_seven_metric_bytes/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sexy-flounder/ram"
+to = "misfire_irregularity_six_metric_bytes/ram"
 type = "writer"
 end = "to"
 relies = "level"

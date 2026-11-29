@@ -10,7 +10,7 @@ at = "7mfk:00021074"
 
 [[link]]
 type = "reader"
-to = "copper-swallow/fn"
+to = "work_support_transition_count_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

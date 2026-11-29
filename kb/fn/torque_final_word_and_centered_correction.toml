@@ -96,15 +96,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glorious-grasshopper/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "glossy-auk/ram"
 type = "reader"
 end = "to"
@@ -114,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lilac-wildebeest/axis"
+to = "request_gated_byte_ratio_divisor_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -123,18 +114,27 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-sloth/ram"
+to = "request_gated_centered_surface_x_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "request_gated_centered_surface_y_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_3p125_snapshot_word/ram"
 type = "reader"
 end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "umber-coyote/axis"
-type = "depends"
-end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -149,7 +149,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "prompt-turaco/ram"
+to = "raw_request_alternate_centered_correction/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "raw_request_selected_signed_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -158,14 +166,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "skilled-chipmunk/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wandering-horse/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -522,7 +522,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "glorious-grasshopper/axis"
+to = "request_gated_byte_ratio_divisor_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -530,7 +530,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "lilac-wildebeest/axis"
+to = "request_gated_centered_surface_x_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -538,7 +538,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "umber-coyote/axis"
+to = "request_gated_centered_surface_y_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

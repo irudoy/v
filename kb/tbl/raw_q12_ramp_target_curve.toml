@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "skilled-mole/ram"
+to = "raw_q12_state_accumulator/ram"
 type = "lookup"
 end = "to"
 relies = "level"

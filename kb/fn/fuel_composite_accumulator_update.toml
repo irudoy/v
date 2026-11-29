@@ -87,6 +87,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "coolant_index_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "demonic-mammoth/tbl"
 type = "depends"
 end = "owner"
@@ -96,16 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "didactic-alligator/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "hasty-eel/ram"
+to = "fuel_pulse_intake_cvtc_factor_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

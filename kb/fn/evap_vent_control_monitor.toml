@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elegant-lorikeet/ram"
+to = "evap_vent_control_result_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

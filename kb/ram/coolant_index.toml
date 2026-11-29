@@ -166,6 +166,14 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "bfs_window_and_coolant_lookup_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
 to = "coherent_snapshot/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -220,14 +228,6 @@ to = "startup_initializer/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "ultramarine-taipan/fn"
-layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"

@@ -14,7 +14,7 @@ home = "7mfk"
 order = 15
 
 [[step]]
-from = "abstract-pudu/reg"
+from = "atu2_icr0a/reg"
 to = "misfire_crank_interval_history/ram"
 effect = "subtracts"
 sign = "none"
@@ -35,7 +35,7 @@ degrees, spanning 50..170 degrees after TDC of index c - \
 
 [[step]]
 from = "misfire_crank_interval_history/ram"
-to = "meek-griffin/ram"
+to = "misfire_irregularity_six_metric_bytes/ram"
 effect = "filters"
 sign = "none"
 via = [
@@ -58,7 +58,7 @@ neutral.\",\"sign\":\"none\",\"to\":\"meek-griffin/ram\",\"via\":[\"fat-buzzard/
 
 [[step]]
 from = "misfire_crank_interval_history/ram"
-to = "sexy-flounder/ram"
+to = "misfire_irregularity_seven_metric_bytes/ram"
 effect = "filters"
 sign = "none"
 via = [
@@ -80,8 +80,8 @@ ffff3820..3826 from the same history, e.g. ffff3822 = 3*(2*T[n-6] - T[n-12] \
 1%.\",\"sign\":\"none\",\"to\":\"sexy-flounder/ram\",\"via\":[\"fat-buzzard/fn\",\"lovely-koala/fn\"]}"""
 
 [[step]]
-from = "vermilion-panda/tbl"
-to = "cryptic-kudu/ram"
+from = "crank_irregularity_base_qualifier_surface/tbl"
+to = "crank_irregularity_base_qualifier_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["misfire_monitor_coordinator/fn"]
@@ -100,8 +100,8 @@ equals sentinel 0x80, so the != 0x80 predicate is always \
 true.\",\"sign\":\"positive\",\"to\":\"cryptic-kudu/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
 
 [[step]]
-from = "primitive-sawfish/tbl"
-to = "obedient-dingo/ram"
+from = "crank_irregularity_bit_clear_qualifier_surface/tbl"
+to = "crank_irregularity_selected_qualifier_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["misfire_monitor_coordinator/fn"]
@@ -121,7 +121,7 @@ sentinel.\",\"sign\":\"positive\",\"to\":\"obedient-dingo/ram\",\"via\":[\"marve
 
 [[step]]
 from = "sceptical-galago/tbl"
-to = "obedient-dingo/ram"
+to = "crank_irregularity_selected_qualifier_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["misfire_monitor_coordinator/fn"]
@@ -139,8 +139,8 @@ while ffff4217 bit 0 is set; same axes, output 34..128, raw 0x80 blocks its \
 conjunct.\",\"sign\":\"positive\",\"to\":\"obedient-dingo/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
 
 [[step]]
-from = "tough-earwig/ram"
-to = "cryptic-kudu/ram"
+from = "engine_speed_rpm_div_50_snapshot/ram"
+to = "crank_irregularity_base_qualifier_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["misfire_monitor_coordinator/fn"]
@@ -159,8 +159,8 @@ ffff1024 indexes axis \
 0x11B8B.\",\"sign\":\"none\",\"to\":\"cryptic-kudu/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
 
 [[step]]
-from = "cryptic-kudu/ram"
-to = "amazing-pegasus/ram"
+from = "crank_irregularity_base_qualifier_byte/ram"
+to = "misfire_speed_irregularity_threshold_bytes/ram"
 effect = "scales"
 sign = "none"
 via = ["misfire_detection_core/fn", "arithmetic_right_shift_7/fn"]
@@ -179,8 +179,8 @@ helper 000224f8; the build formula is not \
 stated.\",\"sign\":\"none\",\"to\":\"amazing-pegasus/ram\",\"via\":[\"dashing-coucal/fn\",\"truthful-nightingale/fn\"]}"""
 
 [[step]]
-from = "obedient-dingo/ram"
-to = "amazing-pegasus/ram"
+from = "crank_irregularity_selected_qualifier_byte/ram"
+to = "misfire_speed_irregularity_threshold_bytes/ram"
 effect = "scales"
 sign = "none"
 via = ["misfire_detection_core/fn", "arithmetic_right_shift_7/fn"]
@@ -199,7 +199,7 @@ where 0xff disables a \
 channel.\",\"sign\":\"none\",\"to\":\"amazing-pegasus/ram\",\"via\":[\"dashing-coucal/fn\",\"truthful-nightingale/fn\"]}"""
 
 [[step]]
-from = "amazing-pegasus/ram"
+from = "misfire_speed_irregularity_threshold_bytes/ram"
 to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "compares"
 sign = "none"
@@ -219,7 +219,7 @@ detection core \
 00085a70.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
 
 [[step]]
-from = "meek-griffin/ram"
+from = "misfire_irregularity_six_metric_bytes/ram"
 to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "integrates"
 sign = "none"
@@ -239,7 +239,7 @@ ffff4038 and total element \
 0.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
 
 [[step]]
-from = "sexy-flounder/ram"
+from = "misfire_irregularity_seven_metric_bytes/ram"
 to = "misfire_total_and_cylinder_event_counts/ram"
 effect = "integrates"
 sign = "none"
@@ -473,7 +473,7 @@ reports record 0x0a (P0306); bit 6 or the no-cylinder fallback reports 0x10 \
 route.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"berserk-sturgeon/fn\",\"naughty-oxpecker/fn\",\"ultraviolet-mushroom/fn\"]}"""
 
 [[step]]
-from = "clever-dragon/ram"
+from = "misfire_revolution_window_complete_flags/ram"
 to = "jumping-carp/ram"
 effect = "selects"
 sign = "none"

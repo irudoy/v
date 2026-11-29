@@ -313,35 +313,6 @@ note = "Aligned diagnostic pointer table and channel-array producer agree"
 
 [[link]]
 type = "input"
-to = "apricot-raven/ram"
-via = ["injector_channel_pulse_builder/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Only uninhibited i in 0..5 with ROM8[8d92].bit3 set reads signed16 at \
-base+2*i and subtracts it. A clear bit omits the read. This relation denotes \
-the value publication, not physical causation."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_channel_pulse_chain.py"""
-key = "test_channel_pulse_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_channel_pulse_chain.py"""
-key = "test_channel_pulse_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel.md"
-key = "Bounded channel pulse calculation and word snapshot"
-
-[[link]]
-type = "input"
 to = "injection_base_pulse_parity0/ram"
 via = ["injector_channel_pulse_builder/fn"]
 layouts = ["7mfk"]
@@ -408,6 +379,35 @@ supports = "identity"
 note = """
 Only uninhibited i in 0..5 reads signed16 at base+2*i and adds it before \
 scaling. Producer physical decomposition is unchanged. This relation denotes \
+the value publication, not physical causation."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_channel_pulse_chain.py"""
+key = "test_channel_pulse_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_channel_pulse_chain.py"""
+key = "test_channel_pulse_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded channel pulse calculation and word snapshot"
+
+[[link]]
+type = "input"
+to = "injection_channel_subtractive_trim_words/ram"
+via = ["injector_channel_pulse_builder/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Only uninhibited i in 0..5 with ROM8[8d92].bit3 set reads signed16 at \
+base+2*i and subtracts it. A clear bit omits the read. This relation denotes \
 the value publication, not physical causation."""
 
 [[link.evidence]]

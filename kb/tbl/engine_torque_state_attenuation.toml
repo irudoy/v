@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "savvy-bobcat/axis"
+to = "engine_torque_state_attenuation_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -233,7 +233,7 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "savvy-bobcat/axis"
+to = "engine_torque_state_attenuation_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 
@@ -275,7 +275,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "depends"
-to = "savvy-bobcat/axis"
+to = "engine_torque_state_attenuation_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

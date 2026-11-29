@@ -116,7 +116,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "event_timing_reference_capture_word/ram"
+to = "crank_tooth_interval_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -124,7 +124,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pistachio-porcupine/ram"
+to = "event_timing_reference_capture_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

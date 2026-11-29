@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "married-jaguarundi/ram"
+to = "raw_request_channel_0_override_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tentacled-fossa/ram"
+to = "raw_request_common_upper_bound/ram"
 type = "writer"
 end = "to"
 relies = "structure"

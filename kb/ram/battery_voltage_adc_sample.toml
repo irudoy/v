@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "blue-condor/reg"
+to = "sh7058_addr0/reg"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -102,7 +102,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "blue-condor/reg"
+to = "sh7058_addr0/reg"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

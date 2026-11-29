@@ -189,7 +189,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "charming-rottweiler/ram"
+to = "app_signed_request_candidate/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -198,7 +198,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ginger-raven/ram"
+to = "can_tcm_current_gear_index_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -207,7 +207,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-sloth/ram"
+to = "can_tcm_gear_phase_index_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -216,7 +216,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-squid/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -225,7 +225,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raspberry-dragon/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -234,7 +234,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vigorous-binturong/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -283,7 +283,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "shrewd-manul/ram"
+to = "rpm_request_limiter_fast_ramp_mode/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -291,7 +291,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "spirited-taipan/ram"
+to = "shrewd-manul/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -299,7 +299,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherry-chupacabra/ram"
+to = "rpm_limiter_aux_request_parameter_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -307,7 +307,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "porcelain-boobook/ram"
+to = "rpm_limiter_auxiliary_signed_request/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_request_limiter_blended_threshold/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_request_limiter_filtered_speed/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -339,23 +355,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "small-oarfish/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "throttle_runtime/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "white-dove/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -715,14 +715,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "shrewd-manul/ram"
+to = "rpm_request_limiter_fast_ramp_mode/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "spirited-taipan/ram"
+to = "shrewd-manul/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

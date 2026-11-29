@@ -1,0 +1,119 @@
+summary = """
+Flat 200 output of implicit map 0001214e on ffff11b3 (rpm/25), written by \
+0005594a and compared in the same pass with throttle-opening byte ffff3528 \
+for wide-open latch ffff2468 bit 3. No external reader."""
+level = "code"
+unit = "raw throttle opening"
+
+[[ledger]]
+registry = "vars"
+order = 754
+fields = ["semantics", "units", "confidence"]
+identity = [0, 1]
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_target_mixture_wot_threshold/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "target_mixture_stage/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14ef"
+former = ["lavender-scorpion/ram/7mfk-ffff14ef"]
+width = 8
+note = [
+    """
+Bounded original prefix0005594a..00055a52 executes wide-open hysteresis \
+onffff3528 and16-cell curve0001214e, explicitRPM/load axis \
+search00011cc0/00011ac7, and8x8 surface0000a9aa with horizontal then \
+vertical positive-distance-floor interpolation. Optional00012552 correction \
+uses true signed seven-SHAR flooring of the deviation from128. The rich \
+latch uses unsigned32 hysteresis arithmetic with bytes00008b9b/00008b9f and \
+publishes surface value or128 atffff15eb. Synthetic calibrations expose \
+direction reversals and unsigned wrap; surface sign is none. The boundary \
+preserves the live outer frame and does not execute the subsequent state \
+machine.""",
+    "The admitted prefix context binds this storage as 8-bit raw data.",
+]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005596e"
+value = {named = ["0001214e", "0005594a", "ffff14ef"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00055982"
+value = {named = ["0001214e", "0005594a", "ffff14ef"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[link]]
+type = "input"
+to = "fuel_target_mixture_wot_threshold/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "fuel_target_mixture_wot_threshold/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "target_mixture_stage/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

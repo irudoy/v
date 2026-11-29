@@ -89,6 +89,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "intake_cvtc_cold_target_bfs_axis/axis"
 type = "depends"
 end = "owner"
@@ -108,14 +116,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "normalized_load/ram"
-type = "index"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tough-earwig/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -504,14 +504,14 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "normalized_load/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "index"
-to = "tough-earwig/ram"
+to = "normalized_load/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

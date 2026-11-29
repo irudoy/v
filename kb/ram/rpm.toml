@@ -556,6 +556,14 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "sensor_state_coefficient_and_correction_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
 to = "stationary_rpm_fuel_cut_state_machine/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
@@ -598,14 +606,6 @@ key = "test_injection_start_delay_registered_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Bounded injection start-delay publication"
-
-[[link]]
-type = "reader"
-to = "urban-marmot/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "writer"

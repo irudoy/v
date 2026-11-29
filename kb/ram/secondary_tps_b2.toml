@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "attractive-magpie/ram"
+to = "throttle_b2_secondary_adc_sample/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -231,7 +231,7 @@ conversion and cadence require separate target qualification."""
 
 [[link]]
 type = "input"
-to = "attractive-magpie/ram"
+to = "throttle_b2_secondary_adc_sample/ram"
 via = ["throttle_bank2_sensor_conditioner/fn"]
 layouts = ["7mfk", "1me3b", "1ek7a"]
 relies = "structure"

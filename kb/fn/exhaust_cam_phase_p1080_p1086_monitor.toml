@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garnet-millipede/ram"
+to = "exhaust_cam_edge_phase_snapshot_b1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -48,18 +48,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nimble-cat/ram"
+to = "exhaust_cam_p1080_p1086_judged_mask/ram"
 type = "writer"
 end = "to"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rigorous-numbat/ram"
+to = "nimble-cat/ram"
 type = "writer"
 end = "to"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]

@@ -37,7 +37,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "garrulous-koala/ram/7mfk"
+to = "evap_pressure_circuit_result_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -92,7 +92,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "garrulous-koala/ram/7mfk"
+to = "evap_pressure_circuit_result_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -328,7 +328,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "elegant-lorikeet/ram/7mfk"
+to = "evap_vent_control_result_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -383,7 +383,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "elegant-lorikeet/ram/7mfk"
+to = "evap_vent_control_result_flags/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -494,7 +494,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "elegant-lorikeet/ram"
+to = "evap_pressure_circuit_result_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -503,7 +503,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garrulous-koala/ram"
+to = "evap_vent_control_result_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "heavy-leopard/ram"
+to = "evap_monitor_sample_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

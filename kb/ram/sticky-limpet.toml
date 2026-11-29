@@ -26,7 +26,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "exhaust_cvtc_target/ram"
+to = "evap_pressure_circuit_result_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garrulous-koala/ram"
+to = "exhaust_cvtc_target/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -68,14 +68,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "exhaust_cvtc_target/ram"
+to = "evap_pressure_circuit_result_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "garrulous-koala/ram"
+to = "exhaust_cvtc_target/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

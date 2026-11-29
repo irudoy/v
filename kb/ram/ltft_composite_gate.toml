@@ -101,8 +101,9 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
-to = "capable-cockatoo/ram"
-note = "The bank 1 idle mode requires ffff2ead == 0."
+to = "charming-skunk/ram"
+slot = "bit2"
+note = "Both banks require ffff41be.bit2 clear."
 
 [[link.evidence]]
 kind = "spec"
@@ -111,9 +112,8 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
-to = "charming-skunk/ram"
-slot = "bit2"
-note = "Both banks require ffff41be.bit2 clear."
+to = "coolant_raw_scheduler_snapshot/ram"
+note = "Both banks require ffff1071 >= ROM8[00008cfd]."
 
 [[link.evidence]]
 kind = "spec"
@@ -135,28 +135,6 @@ type = "selector"
 to = "efficient-toad/ram"
 slot = "bit4"
 note = "Both banks require ffff2486.bit4 clear."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "enchanted-heron/ram"
-slot = "bit0"
-note = "The bank 1 idle mode requires ffff29d5.bit0 clear."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "enchanted-heron/ram"
-slot = "bit1"
-note = "The bank 2 idle mode requires ffff29d5.bit1 clear."
 
 [[link.evidence]]
 kind = "spec"
@@ -209,8 +187,9 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
-to = "interesting-butterfly/ram"
-note = "The bank 1 idle mode requires ffff2eab == 0."
+to = "ltft_idle_bank_exclusion_mask_1/ram"
+slot = "bit0"
+note = "The bank 1 idle mode requires ffff29d4.bit0 clear."
 
 [[link.evidence]]
 kind = "spec"
@@ -219,8 +198,31 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
-to = "jumping-catfish/ram"
-note = "The bank 2 idle mode requires ffff2eae == 0."
+to = "ltft_idle_bank_exclusion_mask_1/ram"
+slot = "bit1"
+note = "The bank 2 idle mode requires ffff29d4.bit1 clear."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "ltft_idle_bank_exclusion_mask_2/ram"
+slot = "bit0"
+note = "The bank 1 idle mode requires ffff29d5.bit0 clear."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "ltft_idle_bank_exclusion_mask_2/ram"
+slot = "bit1"
+note = "The bank 2 idle mode requires ffff29d5.bit1 clear."
 
 [[link.evidence]]
 kind = "spec"
@@ -251,8 +253,48 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
+to = "ltft_idle_first_exclusion_byte_b1/ram"
+note = "The bank 1 idle mode requires ffff2eab == 0."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "ltft_idle_first_exclusion_byte_b2/ram"
+note = "The bank 2 idle mode requires ffff2eac == 0."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
 to = "ltft_idle_qualification_count/ram"
 note = "The idle mode requires ffff881a / 5 > ROM8[00008704]."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "ltft_idle_second_exclusion_byte_b1/ram"
+note = "The bank 1 idle mode requires ffff2ead == 0."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "ltft_idle_second_exclusion_byte_b2/ram"
+note = "The bank 2 idle mode requires ffff2eae == 0."
 
 [[link.evidence]]
 kind = "spec"
@@ -264,48 +306,6 @@ type = "selector"
 to = "macho-weasel/ram"
 slot = "bit2"
 note = "Both banks require ffff4250.bit2 clear."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "outgoing-ostrich/ram"
-note = "The bank 2 idle mode requires ffff2eac == 0."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "pastel-kittiwake/ram"
-slot = "bit0"
-note = "The bank 1 idle mode requires ffff29d4.bit0 clear."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "pastel-kittiwake/ram"
-slot = "bit1"
-note = "The bank 2 idle mode requires ffff29d4.bit1 clear."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
-to = "raspberry-dragon/ram"
-note = "Both banks require ffff1071 >= ROM8[00008cfd]."
 
 [[link.evidence]]
 kind = "spec"

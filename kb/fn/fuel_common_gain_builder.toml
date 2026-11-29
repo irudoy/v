@@ -84,16 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "perky-agama/ram"
+to = "iat_runtime_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -110,16 +101,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "asparagus-toucan/ram"
-type = "writer"
+role = "indexed_by"
+to = "rpm_div_25_snapshot_byte/ram"
+type = "reader"
 end = "to"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "famous-potoo/ram"
+to = "injection_common_gain_factor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -135,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magic-pony/ram"
+to = "injection_gain_combined_reduction_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -143,7 +135,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "provocative-panda/ram"
+to = "injection_gain_corrected_load_index/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -151,7 +143,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rare-dolphin/ram"
+to = "injection_gain_load_reduction_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -159,7 +151,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shapeless-wildcat/ram"
+to = "injection_gain_model_base_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -167,7 +159,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wondrous-bumblebee/ram"
+to = "injection_gain_model_residual_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -175,7 +167,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "woodoo-mule/ram"
+to = "injection_gain_reference_ratio_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_gain_rpm_reduction_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

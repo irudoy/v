@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "porcelain-boobook/ram"
+to = "rpm_request_limiter_blended_threshold/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "white-dove/ram"
+to = "rpm_request_limiter_filtered_speed/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "spirited-taipan/ram"
+to = "rpm_request_limiter_fast_ramp_mode/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -198,14 +198,14 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "index"
-to = "porcelain-boobook/ram"
+to = "rpm_request_limiter_blended_threshold/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "index"
-to = "white-dove/ram"
+to = "rpm_request_limiter_filtered_speed/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -229,7 +229,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "spirited-taipan/ram"
+to = "rpm_request_limiter_fast_ramp_mode/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

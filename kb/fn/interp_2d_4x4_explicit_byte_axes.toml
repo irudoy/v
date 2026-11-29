@@ -31,6 +31,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "fuel_upper_bound_blend_update/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "interp_2d_u8/fn"
 type = "depends"
 end = "owner"
@@ -41,15 +50,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "torque_request_scaled_threshold_flag_update/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "true-fennec/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -144,6 +144,14 @@ role = "consumer"
 
 [[link]]
 type = "depends"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "interp_2d_u8/fn"
 layouts = ["7mfk"]
 relies = "level"
@@ -153,14 +161,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "torque_request_scaled_threshold_flag_update/fn"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "true-fennec/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

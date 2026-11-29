@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "devout-chicken/tbl"
+to = "q7_difference_gain_u16_input_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "meteoric-wildebeest/tbl"
+to = "q7_difference_gain_u8_input_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -93,7 +93,7 @@ key = "body"
 
 [[link]]
 type = "lookup"
-to = "devout-chicken/tbl"
+to = "q7_difference_gain_u16_input_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -102,7 +102,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "meteoric-wildebeest/tbl"
+to = "q7_difference_gain_u8_input_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

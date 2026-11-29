@@ -47,7 +47,7 @@ scale = [5]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -317,7 +317,14 @@ role = "from_map"
 
 [[link]]
 type = "reader"
-to = "helpful-swine/fn"
+to = "alpha_n_flow_coordinate_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
@@ -334,13 +341,6 @@ reverse_supports = "identity"
 [[link]]
 type = "reader"
 to = "signed_torque_request_lower_bound_builder/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-
-[[link]]
-type = "reader"
-to = "spiritual-rattlesnake/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -219,7 +219,7 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "meek-mink/axis"
+to = "request_curve_multiplier_q12_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 

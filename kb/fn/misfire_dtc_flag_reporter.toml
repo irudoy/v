@@ -471,6 +471,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "coolant_pid_and_misfire_sample_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "dtc_runtime_record_array/ram"
 type = "reader"
 end = "to"
@@ -481,15 +490,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "solid-guppy/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -523,7 +523,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neon-seagull/ram"
+to = "misfire_retained_calculated_load_bytes/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_retained_coolant_bytes/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_retained_rpm_div_12p5_words/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -532,22 +548,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "puzzling-quetzal/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "rampant-lobster/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "realistic-capybara/ram"
 type = "writer"
 end = "to"
 relies = "level"

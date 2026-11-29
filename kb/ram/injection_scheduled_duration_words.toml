@@ -30,14 +30,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "flashy-jerboa/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "injection_transformed_pulse_snapshot/ram"
 type = "input"
 end = "owner"
@@ -46,7 +38,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "quiet-gerbil/ram"
+to = "injector_minimum_pulse_duration_snapshot/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injector_opening_time_scheduler_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -222,13 +222,6 @@ key = "Fuel-cut consumer and event history"
 
 [[link]]
 type = "input"
-to = "flashy-jerboa/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "injection_transformed_pulse_snapshot/ram"
 via = ["injector_duration_array_builder/fn"]
 layouts = ["7mfk"]
@@ -248,7 +241,14 @@ contexts."""
 
 [[link]]
 type = "input"
-to = "quiet-gerbil/ram"
+to = "injector_minimum_pulse_duration_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "injector_opening_time_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

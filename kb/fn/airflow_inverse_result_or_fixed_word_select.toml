@@ -14,7 +14,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spiritual-rattlesnake/fn"
+to = "alpha_n_flow_coordinate_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "upbeat-stallion/ram"
+to = "qh0_selected_throttle_opening_area/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -125,7 +125,7 @@ at = "jk78c:0003fc74"
 
 [[link]]
 type = "depends"
-to = "spiritual-rattlesnake/fn"
+to = "alpha_n_flow_coordinate_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

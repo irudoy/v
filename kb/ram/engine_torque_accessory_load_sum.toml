@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -176,7 +176,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

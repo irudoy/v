@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glistening-spoonbill/ram"
+to = "secondary_tps_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "secondary_tps_b2/ram"
+to = "throttle_pair_second_adc_correction_offset/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -77,14 +77,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "glistening-spoonbill/ram"
+to = "secondary_tps_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "secondary_tps_b2/ram"
+to = "throttle_pair_second_adc_correction_offset/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

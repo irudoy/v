@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "zealous-salmon/ram"
+to = "throttle_common_target_opening_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

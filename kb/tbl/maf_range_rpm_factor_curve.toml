@@ -224,7 +224,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -414,7 +414,7 @@ fortunate-adder, as 7mfk MOV.L 00081722 loads 0001236a."""
 
 [[link]]
 type = "index"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

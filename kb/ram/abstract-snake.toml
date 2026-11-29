@@ -10,21 +10,21 @@ at = "7mfk:0005323a"
 
 [[link]]
 type = "lookup"
-to = "illegal-raptor/tbl"
+to = "fuel_bound_blend_bfs_limit_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "remarkable-oriole/tbl"
+to = "fuel_bound_blend_rpm_limit_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "true-fennec/fn"
+to = "fuel_upper_bound_blend_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

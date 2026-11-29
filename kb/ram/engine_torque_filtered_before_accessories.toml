@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spiritual-alligator/fn"
+to = "request_centered_correction_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "spiritual-alligator/fn"
+to = "request_centered_correction_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

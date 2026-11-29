@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -221,7 +221,7 @@ existing qualification."""
 
 [[link]]
 type = "index"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

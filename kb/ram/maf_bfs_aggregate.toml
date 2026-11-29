@@ -129,6 +129,30 @@ instruction; this access takes the position of the JK08A access."""
 
 [[link]]
 type = "input"
+to = "maf_auxiliary_addend_word/ram"
+via = ["combined_maf_aggregate/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+On 7mfk, the word ffff2368 is explicitly zero-extended before the final \
+wrapping ADD. The signed result of that final addition selects the zero \
+clamp; the high word bit does not make the auxiliary input negative. \
+Recovered writer coverage and physical identity remain unresolved."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003b268"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_aggregate.py"""
+key = """
+test_combined_maf_longword_wrap_signed_correction_unsigned_addition_and_zero_clamp_match_stock"""
+
+[[link]]
+type = "input"
 to = "maf_common_signed_correction/ram"
 via = ["combined_maf_aggregate/fn"]
 layouts = ["7mfk"]
@@ -192,30 +216,6 @@ additions. No individual bank is clamped before the sum."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0003b262"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_aggregate.py"""
-key = """
-test_combined_maf_longword_wrap_signed_correction_unsigned_addition_and_zero_clamp_match_stock"""
-
-[[link]]
-type = "input"
-to = "wondrous-sparrow/ram"
-via = ["combined_maf_aggregate/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-On 7mfk, the word ffff2368 is explicitly zero-extended before the final \
-wrapping ADD. The signed result of that final addition selects the zero \
-clamp; the high word bit does not make the auxiliary input negative. \
-Recovered writer coverage and physical identity remain unresolved."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003b268"
 
 [[link.evidence]]
 kind = "test"

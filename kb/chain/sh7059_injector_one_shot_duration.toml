@@ -3,21 +3,21 @@ summary = """
 The one-shot programmer selects a duration for each masked channel, scales \
 the count and updates the down-counter and start bit."""
 quantity = "ATU-II injector channel A timer counts"
-output = "glossy-tarantula/reg"
+output = "atu2_dcnt8a/reg"
 specs = ["defs/analysis/runtime/SH7059.actuation.md"]
 home = "1me3b"
 layouts = ["1me3b", "1ek7a"]
 
 [[step]]
 from = "injection_scheduled_duration_words/ram"
-to = "glossy-tarantula/reg"
+to = "atu2_dcnt8a/reg"
 effect = "drives"
 sign = "none"
 via = ["injector_oneshot_mask_scheduler/fn"]
 
 [[step]]
 from = "injection_scheduled_duration_words/ram"
-to = "imported-panther/reg"
+to = "atu2_dstr/reg"
 effect = "gates"
 sign = "none"
 via = ["injector_oneshot_mask_scheduler/fn"]

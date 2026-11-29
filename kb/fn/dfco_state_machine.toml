@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "teal-giraffe/ram"
+to = "positive_rpm_drop_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -170,23 +170,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "dfco_rotating_release_class/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "dfco_rotating_release_countdown/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "dfco_state/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "just-cat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "piquant-lemur/ram"
 type = "writer"
 end = "to"
 relies = "structure"

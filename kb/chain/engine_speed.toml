@@ -24,14 +24,14 @@ note = "prev = ffff158a; ffff158a = fffff456"
 
 [[step]]
 from = "event_timing_reference_capture_word/ram"
-to = "pistachio-porcupine/ram"
+to = "crank_tooth_interval_word/ram"
 effect = "subtracts"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 note = "ffff22ba = uint16(ffff158a - prev)"
 
 [[step]]
-from = "pistachio-porcupine/ram"
+from = "crank_tooth_interval_word/ram"
 to = "crank_interval_10_degree/ram"
 effect = "copies"
 sign = "positive"
@@ -66,7 +66,7 @@ note = """
 ffff1e50 = min(65535, 64*(ffff1f76 - ffff114a) + floor(192*ffff1e58/256))"""
 
 [[step]]
-from = "abstract-pudu/reg"
+from = "atu2_icr0a/reg"
 to = "crank_primary_event_interval/ram"
 effect = "schedules"
 sign = "none"
@@ -95,7 +95,7 @@ note = "ffff11e8 = ffff1196 >> 3"
 
 [[step]]
 from = "rpm_mul_5p12_word/ram"
-to = "hungry-sawfish/ram"
+to = "rpm_div_3p125_live_word/ram"
 effect = "scales"
 sign = "positive"
 via = ["engine_speed_scaled_state_publisher/fn"]
@@ -134,8 +134,8 @@ via = ["engine_speed_byte_and_rise_flag_update/fn"]
 note = "ffff11ea = min(255, ffff11e8 >> 3) = min(255, ffff1196 >> 6)"
 
 [[step]]
-from = "hungry-sawfish/ram"
-to = "private-sloth/ram"
+from = "rpm_div_3p125_live_word/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn"]
@@ -151,7 +151,7 @@ note = "ffff11bc = ffff11f4"
 
 [[step]]
 from = "aquamarine-spaniel/ram"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn"]
@@ -159,7 +159,7 @@ note = "ffff11ae = ffff11e6"
 
 [[step]]
 from = "liberal-falcon/ram"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn"]
@@ -167,7 +167,7 @@ note = "ffff11b3 = ffff11eb"
 
 [[step]]
 from = "rpm_div_12p5_saturated_byte/ram"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn"]
@@ -188,7 +188,7 @@ sign = "none"
 note = "x = uint16(ffff11bc)"
 
 [[step]]
-from = "private-sloth/ram"
+from = "rpm_div_3p125_snapshot_word/ram"
 to = "engine_torque_surface_rpm_axis/axis"
 effect = "indexes"
 sign = "none"
@@ -196,7 +196,7 @@ via = ["engine_torque_map_lookup/fn"]
 note = "x = uint16(ffff11b6)"
 
 [[step]]
-from = "tough-earwig/ram"
+from = "engine_speed_rpm_div_50_snapshot/ram"
 to = "intake_cvtc_target/tbl"
 effect = "indexes"
 sign = "none"
@@ -204,7 +204,7 @@ via = ["intake_cvtc_target_surface_lookup/fn"]
 note = "x = uint8(ffff11ae)"
 
 [[step]]
-from = "daffodil-gibbon/ram"
+from = "rpm_div_25_snapshot_byte/ram"
 to = "injection_end_angle_base_implicit_u8/tbl"
 effect = "indexes"
 sign = "none"
@@ -212,7 +212,7 @@ via = ["injection_end_angle_and_mode_state_update/fn"]
 note = "x = uint8(ffff11b3)"
 
 [[step]]
-from = "succinct-pudu/ram"
+from = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 to = "cold_idle_ignition_timing/tbl"
 effect = "indexes"
 sign = "none"

@@ -1,0 +1,205 @@
+summary = """
+Interpolated table upper limit: min(lookup(000126b8), lookup(000126b0)) \
+before weighted blending."""
+note = [
+    """
+The lookup by uint8 ffff11b2 forms a minimum with lookup 000126b8 and \
+thereby defines a table-based upper boundary before weighted blending. The \
+selected value enters ffff15df, which 000532ae reads. All cells equal zero, \
+but the threshold role follows from the min operation rather than the \
+content; the physical quantity is unknown.""",
+]
+level = "code"
+role = "threshold"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 394
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "lush-degu/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "fuel_bound_blend_bfs_limit_curve/tbl"
+type = "depends"
+end = "owner"
+link_role = "from_map"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "abstract-snake/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1me3b"
+address = "00013e94"
+level = "code"
+former = ["emerald-termite/tbl/1me3b-00013e94"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0007fa1c"
+to = "jk78c:00013c2e"
+note = """
+Target reader 0007f7b4 corresponds to JK78C reader 0006eff0. MOV.L 0007fa1c \
+loads this table for call 5 of 7 at 0007fa1e (idle_ignition_lookup), the \
+call position where MOV.L jk78c:0006f2bc loads 00013c2e for call 6 of 8 at \
+0006f2be (idle_ignition_lookup)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00014088"
+level = "code"
+former = ["monumental-oxpecker/tbl/1nd-00014088"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0007b094"
+to = "jk78c:00013c2e"
+note = """
+Target reader 0007ae28 corresponds to JK78C reader 0006eff0. MOV.L 0007b094 \
+loads this table for call 5 of 8 at 0007b096 (idle_ignition_lookup), the \
+call position where MOV.L jk78c:0006f2bc loads 00013c2e for call 6 of 8 at \
+0006f2be (idle_ignition_lookup)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "000126b0"
+former = ["remarkable-oriole/tbl/7mfk-000126b0"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000531e6"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000531e8"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000531ec"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000531f4"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000531f8"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00053216"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005321a"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005323a"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00053280"
+value = {named = ["000126b0", "000126b8", "000532ae", "ffff11b2", "ffff15df"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk78c"
+address = "00013c2e"
+level = "code"
+former = ["precious-rook/tbl/jk78c-00013c2e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006f2bc"
+note = """
+Reader 0006eff0 establishes second lookup limiting the weighted-blend \
+minimum. The paired canonical reader 00052f00 supplies the comparison with \
+7mfk:000126b0. Literal operands, lookup geometry and the local result use \
+are reviewed independently; physical quantity and units retain their \
+existing qualification."""
+
+[[link]]
+type = "depends"
+to = "fuel_bound_blend_bfs_limit_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "from_map"
+
+[[link]]
+type = "index"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "lush-degu/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

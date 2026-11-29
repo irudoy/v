@@ -64,7 +64,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "base"
-to = "red-sidewinder/ram"
+to = "inflow_opening_area_word/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -92,11 +92,11 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amphibian-vicugna/ram"
+to = "bfs_previous_scheduler_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -146,11 +146,11 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "micro-chicken/ram"
+to = "injector_channel_signed_difference_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -163,26 +163,26 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "brilliant-dugong/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "messy-hawk/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "straight-labradoodle/ram"
+to = "injection_channel_update_eligibility_mask/ram"
 type = "writer"
 end = "to"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_mask_gated_pulse_words/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_mask_gated_transformed_pulse_words/ram"
+type = "writer"
+end = "to"
+relies = "structure"
 supports = "identity"
 
 [[symbol]]
@@ -508,19 +508,19 @@ value = 38
 
 [[link]]
 type = "depends"
+to = "inflow_opening_area_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
+
+[[link]]
+type = "depends"
 to = "injection_duration_pipeline_dispatch/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "red-sidewinder/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "base"
 
 [[link]]
 type = "selector"

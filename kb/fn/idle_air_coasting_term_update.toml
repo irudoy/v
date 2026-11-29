@@ -122,6 +122,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "coolant_raw_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "fluffy-peacock/ram"
 type = "reader"
 end = "to"
@@ -140,7 +149,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raspberry-dragon/ram"
+to = "positive_rpm_drop_snapshot_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -150,24 +168,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "saffron-manul/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "succinct-pudu/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "teal-giraffe/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

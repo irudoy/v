@@ -24,7 +24,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "poetic-chipmunk/reg"
+to = "hcan1_aback1/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "small-hoatzin/reg"
+to = "hcan1_txack1/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -42,7 +42,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fantastic-mongrel/reg"
+to = "hcan1_aback1/reg"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "hcan1_irr1/reg"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "hcan1_txack1/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -51,22 +67,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "hissing-raptor/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "poetic-chipmunk/reg"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "small-hoatzin/reg"
 type = "writer"
 end = "to"
 relies = "structure"

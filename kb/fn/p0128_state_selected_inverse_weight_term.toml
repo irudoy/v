@@ -128,6 +128,24 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "iat_runtime_snapshot_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_model_temperature_live/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "p0128_state_selected_inverse_weight_axis/axis"
 type = "depends"
 end = "owner"
@@ -137,25 +155,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "peach-anteater/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "perky-agama/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "ruddy-anaconda/ram"
+to = "p0128_state_term_normalization_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -173,7 +173,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "gainful-crab/ram"
+to = "p0128_term_coefficient_selector_state/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -181,7 +181,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eminent-guan/ram"
+to = "p0128_state_selected_inverse_weight_longword/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -564,7 +564,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "gainful-crab/ram"
+to = "p0128_term_coefficient_selector_state/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -36,7 +36,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "unbiased-panda/ram/7mfk"
+to = "catalyst_monitor_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -48,7 +48,7 @@ key = "reference"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "venomous-dachshund/ram/7mfk"
+to = "catalyst_monitor_metric_limit_bytes/ram/7mfk"
 relies = "level"
 note = "threshold"
 
@@ -75,7 +75,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "unbiased-panda/ram/7mfk"
+to = "catalyst_monitor_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -87,7 +87,7 @@ key = "reference"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "venomous-dachshund/ram/7mfk"
+to = "catalyst_monitor_metric_limit_bytes/ram/7mfk"
 relies = "level"
 note = "threshold"
 
@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "unbiased-panda/ram"
+to = "catalyst_monitor_metric_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "venomous-dachshund/ram"
+to = "catalyst_monitor_metric_limit_bytes/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -290,7 +290,7 @@ role = "consumer"
 
 [[link]]
 type = "threshold"
-to = "venomous-dachshund/ram"
+to = "catalyst_monitor_metric_limit_bytes/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -49,7 +49,7 @@ static_axis = [
     110,
 ]
 static_axis_name = "Coolant Temperature [deg C]"
-static_axis_operand = "hasty-eel/ram"
+static_axis_operand = "coolant_index_scheduler_snapshot/ram"
 
 [[ledger]]
 registry = "findings"
@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hasty-eel/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -109,7 +109,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -337,17 +337,17 @@ note = "unique accessor and coordinator preserve lookup role and order"
 
 [[link]]
 type = "index"
-to = "daffodil-gibbon/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = ["identity", "scale"]
-
-[[link]]
-type = "index"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
+
+[[link]]
+type = "index"
+to = "rpm_div_25_snapshot_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = ["identity", "scale"]
 
 [[link]]
 type = "reader"

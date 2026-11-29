@@ -27,7 +27,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "writes"
-to = "excellent-toucan/ram"
+to = "exhaust_cvtc_magnet_driver_status_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

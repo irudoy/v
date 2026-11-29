@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "snobbish-bird/ram"
+to = "raw_request_channel_1_scaled_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -70,7 +70,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "loose-nightingale/ram"
+to = "request_conditioning_channel_1_publication/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "request_conditioning_channel_1_q16_blend/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -79,14 +87,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "tiny-marmoset/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "tungsten-jellyfish/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -251,7 +251,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "snobbish-bird/ram"
+to = "raw_request_channel_1_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

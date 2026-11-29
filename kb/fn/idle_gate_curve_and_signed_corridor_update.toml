@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grinning-caiman/ram"
+to = "idle_gate_curve_second_retained_output/ram"
 type = "writer"
 end = "to"
 relies = "structure"

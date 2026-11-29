@@ -48,6 +48,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "engine_oil_temperature_scheduler_snapshot/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "friendly-hawk/ram"
 type = "input"
 end = "owner"
@@ -65,14 +73,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "onyx-jerboa/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "sassy-oyster/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -181,6 +181,13 @@ supports = "identity"
 
 [[link]]
 type = "input"
+to = "engine_oil_temperature_scheduler_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "friendly-hawk/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -196,13 +203,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "onyx-jerboa/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "sassy-oyster/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "nano-ape/tbl"
+to = "diagnostic_path_2_bank_gain_q7/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -72,7 +72,7 @@ key = "body"
 
 [[link]]
 type = "lookup"
-to = "nano-ape/tbl"
+to = "diagnostic_path_2_bank_gain_q7/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

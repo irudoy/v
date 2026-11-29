@@ -130,7 +130,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "antique-hawk/ram"
+to = "engine_event_task_pending_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -139,7 +139,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "illustrious-narwhal/ram"
+to = "periodic_scheduler_pending_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -199,7 +199,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ruby-goat/ram"
+to = "rpm_drop_filter_previous_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -207,7 +207,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "teal-curassow/ram"
+to = "ruby-goat/ram"
 type = "writer"
 end = "to"
 relies = "structure"

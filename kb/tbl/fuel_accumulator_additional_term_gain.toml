@@ -173,7 +173,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "true-fennec/fn"
+to = "fuel_upper_bound_blend_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

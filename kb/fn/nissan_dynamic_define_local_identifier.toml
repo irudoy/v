@@ -65,7 +65,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "writes"
-to = "graceful-stoat/ram"
+to = "diag_active_dynamic_lid/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "illustrious-oriole/ram"
+to = "diag_dynamic_lid_source_count/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neat-capybara/ram"
+to = "diag_dynamic_lid_source_pointer_array/ram"
 type = "writer"
 end = "to"
 relies = "level"

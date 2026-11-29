@@ -19,6 +19,14 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "maf_auxiliary_addend_word/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "maf_filter_input_b1/ram"
 type = "input"
 end = "owner"
@@ -28,14 +36,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "maf_filter_input_b2/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "wondrous-sparrow/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -76,6 +76,13 @@ relies = "contract"
 
 [[link]]
 type = "input"
+to = "maf_auxiliary_addend_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "maf_filter_input_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -84,13 +91,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "maf_filter_input_b2/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "wondrous-sparrow/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -105,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "athletic-coucal/ram"
+to = "cherubic-dogfish/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherubic-dogfish/ram"
+to = "ignition_transition_state_q8/ram"
 type = "writer"
 end = "to"
 relies = "structure"

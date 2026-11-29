@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garnet-basilisk/ram"
+to = "evap_monitor_sample_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "heavy-leopard/ram"
+to = "garnet-basilisk/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eggplant-mamba/ram"
+to = "evap_p0447_path_a_timer/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elegant-lorikeet/ram"
+to = "evap_vent_control_result_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -106,7 +106,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "curvy-mandrill/ram"
+to = "iat_runtime_snapshot_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_model_temperature_live/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -124,16 +133,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "perky-agama/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "ruddy-anaconda/ram"
+to = "p0128_speed_term_normalization_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -151,7 +151,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "large-turkey/ram"
+to = "p0128_vehicle_speed_inverse_weight_longword/ram"
 type = "writer"
 end = "to"
 relies = "level"

@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "large-spoonbill/ram"
+to = "evap_leak_baseline_depression_coordinate/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

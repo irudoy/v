@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "elated-frog/tbl"
+to = "throttle_primary_upper_bound_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fantastic-armadillo/ram"
+to = "throttle_channel_target_upper_bound/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -244,7 +244,7 @@ value = 82
 
 [[link]]
 type = "depends"
-to = "elated-frog/tbl"
+to = "throttle_primary_upper_bound_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

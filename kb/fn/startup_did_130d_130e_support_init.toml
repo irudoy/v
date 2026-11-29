@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "writes"
-to = "peach-asp/ram"
+to = "ascd_did_130d_support_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tiny-spider/ram"
+to = "ascd_did_130e_support_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"

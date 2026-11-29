@@ -155,7 +155,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "abstract-pudu/reg"
+to = "atu1_osbr1/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "atu1_osbr1/reg"
+to = "atu2_icr0a/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -209,6 +209,38 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "apc_gr11a_puls_set_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "apc_gr11b_dwell_cylinder/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "apc_gr11b_puls_reset_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "apc_popcr/reg"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "crank_gap_latched_tooth_count/ram"
 type = "writer"
 end = "to"
@@ -241,6 +273,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "crank_tooth_interval_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "cute-oyster/ram"
 type = "writer"
 end = "to"
@@ -257,6 +297,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "icr0a_tooth_9_previous_capture/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "injection_start_pending_channel_mask/ram"
 type = "writer"
 end = "to"
@@ -265,23 +313,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "invaluable-weasel/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "knock_channel_primary/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "laughing-partridge/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -305,39 +337,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "organic-coati/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "pink-mustang/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "pistachio-porcupine/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "spry-uakari/reg"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stirring-panda/ram"
+to = "misfire_tooth_9_interval_pending_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "xanthic-yak/ram"
+to = "vehicle_speed_fuel_cut_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -277,7 +277,7 @@ key = "Vehicle-speed fuel-cut state"
 
 [[link]]
 type = "selector"
-to = "xanthic-yak/ram"
+to = "vehicle_speed_fuel_cut_state/ram"
 slot = "bit0"
 layouts = ["7mfk"]
 relies = "structure"
@@ -305,7 +305,7 @@ key = "Vehicle-speed fuel-cut state"
 
 [[link]]
 type = "selector"
-to = "xanthic-yak/ram"
+to = "vehicle_speed_fuel_cut_state/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

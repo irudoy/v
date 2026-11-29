@@ -30,18 +30,18 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "helpful-swine/fn"
-type = "reader"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "maf_bank_working_word_copy/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "maf_weighted_split_and_throttle_area_update/fn"
+type = "reader"
+end = "owner"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -168,13 +168,6 @@ key = "test_maf_coordinate_word_curve_and_both_publications_match_stock"
 
 [[link]]
 type = "reader"
-to = "helpful-swine/fn"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "maf_bank_working_word_copy/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -182,6 +175,13 @@ supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "maf_weighted_split_and_throttle_area_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
 
 [[link]]
 type = "writer"

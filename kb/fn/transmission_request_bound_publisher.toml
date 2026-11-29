@@ -51,18 +51,10 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "manipulative-coati/ram"
+to = "transmission_signed_request_candidate/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "amber-urchin/ram"
-type = "writer"
-end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -76,7 +68,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spicy-smilodon/ram"
+to = "transmission_signed_request_lower_bound/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "transmission_signed_request_upper_bound/ram"
 type = "writer"
 end = "to"
 relies = "structure"

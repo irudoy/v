@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "adventurous-falcon/ram"
+to = "ascd_display_state_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,177 @@
+summary = """
+Load coordinate of builder 00053698: min(255, ((uint16(ffff1024)*R >> 8)*T) \
+>> 15), where R is the pressure ratio of ffff517c and T = floor(76288/(b + \
+223)) bounded to ROM8[0x83C5]+128..ROM8[0x83C6]+128. Byte b is \
+intake-temperature snapshot ffff2733, or ROM8[0x8B51] when 00025e20(0x125) \
+is nonzero. It indexes curve 000129e2."""
+note = [
+    """
+With the ECU-declared degC = raw - 50 temperature scale, b + 223 is kelvin \
+and T is 256*298/kelvin, 256 at 25 degC; stock bounds 179 and 343 correspond \
+to 426 K and 222 K. At R = 256 and T = 256 the coordinate is Base Fuel \
+Schedule over 128, 16 counts per millisecond.""",
+]
+level = "code"
+unit = "raw_u8"
+
+[[ledger]]
+registry = "vars"
+order = 904
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7]
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "bfs_scheduler_snapshot_word/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "iat_runtime_snapshot_byte/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_common_gain_builder/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff13b1"
+former = ["woodoo-mule/ram/7mfk-ffff13b1"]
+width = 8
+note = [
+    """
+Natural function00053698 alternatesffff2485.bit3: inactive entries set the \
+bit and retain all gain intermediates; active entries clear it. Diagnostic \
+argument-1 has a fixed false predicate. Raw \
+P=floor(RAM16[ffff4524]*ROM8[000089fe]/128)+ROM16[000093c6] is retained for \
+arithmetic after min(65535,P) publication atffff517c. Selected correction, \
+ordered low/high clamps, BFS scaling and two16-cell curves000129e2/000129f2 \
+precede saturated sum, complement load, ratio and \
+floor((ratio*5259+1213696)/10000). Final \
+gainffff165e=floor(byteffff160d*ROM16[00009332]/256). No temperature, \
+pressure scale or acquisition cadence follows from these consumer \
+contexts.""",
+    "The admitted common context binds this storage as 8-bit raw data.",
+]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000083c5"
+value = "0x33"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000083c6"
+value = "0xd7"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008b51"
+value = "0x4b"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00053718"
+value = {named = ["000083c5", "000083c6", "00008b51", "00053698", "ffff1024", "ffff13b1", "ffff2733"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00053750"
+value = {named = ["000083c5", "000083c6", "00008b51", "00053698", "ffff1024", "ffff13b1", "ffff2733"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005375a"
+value = {named = ["000083c5", "000083c6", "00008b51", "00053698", "ffff1024", "ffff13b1", "ffff2733"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00053768"
+value = {named = ["000083c5", "000083c6", "00008b51", "00053698", "ffff1024", "ffff13b1", "ffff2733"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000537ae"
+value = {named = ["000083c5", "000083c6", "00008b51", "00053698", "ffff1024", "ffff13b1", "ffff2733"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[link]]
+type = "input"
+to = "bfs_scheduler_snapshot_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "iat_runtime_snapshot_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_common_gain_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

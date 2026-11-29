@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "didactic-alligator/ram"
+to = "fuel_pulse_intake_cvtc_factor_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -168,7 +168,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "didactic-alligator/ram"
+to = "fuel_pulse_intake_cvtc_factor_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

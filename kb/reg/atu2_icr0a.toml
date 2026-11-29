@@ -1,0 +1,159 @@
+summary = """
+Root of the 32-bit ATU-II channel 0A input-capture register pair ICR0A. FUN \
+00028ea2 uses a longword read as the current capture for the tooth-9 \
+interval sample and previous-reference refresh."""
+note = [
+    """
+The hardware register identity is exact. The handler runs on every crank \
+tooth and the tooth-9 sample recurs every 120 crank degrees.""",
+]
+level = "code"
+unit = "timer counts"
+
+[[ledger]]
+registry = "vars"
+order = 340
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffff434"
+former = ["curly-bullfinch/reg/1ek7a-fffff434"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000304ea"
+value = "e1f44118e00071202f0080f48516dd1f81f4e0fe600cde1e8116e00180d384e95215"
+note = "Builds FFFFF420 in R1 and reads ICR0A at R1+0x14."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffff434"
+former = ["wakeful-shrew/reg/1me3b-fffff434"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+at = "1me3b:0002f7e6"
+value = {named = ["0002f730", "fffff434"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff434"
+former = ["abstract-pudu/reg/7mfk-fffff434"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a20c"
+value = {named = ["00028ea2", "fffff434"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002a240"
+value = {named = ["00028ea2", "fffff434"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "sh7058-hw-icr0a"
+
+[[symbol]]
+layout = "jk00c"
+address = "fffff434"
+level = "code"
+former = ["primitive-jackrabbit/reg/jk00c-fffff434"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002ae90"
+value = "92a99ea9522566e23268"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002afe6"
+value = "f420"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002aec4"
+value = "928f9e8f5625958b2e62"
+
+[[symbol]]
+layout = "jk00d"
+address = "fffff434"
+level = "code"
+former = ["authentic-bettong/reg/jk00d-fffff434"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002ae90"
+value = "92a99ea9522566e23268"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002afe6"
+value = "f420"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002aec4"
+value = "928f9e8f5625958b2e62"
+
+[[symbol]]
+layout = "jk78c"
+address = "fffff434"
+level = "code"
+former = ["diamond-vulture/reg/jk78c-fffff434"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0002b95c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002b95c"
+value = "5265"
+
+[[link]]
+type = "reader"
+to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
+layouts = ["7mfk", "jk00c", "jk00d"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002ae90"
+value = "92a99ea9522566e23268"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0002afe6"
+value = "f420"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002ae90"
+value = "92a99ea9522566e23268"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0002afe6"
+value = "f420"

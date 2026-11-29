@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gregarious-turkey/ram"
+to = "scheduler_previous_mode_flags_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -176,7 +176,7 @@ key = "body"
 
 [[link]]
 type = "depends"
-to = "gregarious-turkey/ram"
+to = "scheduler_previous_mode_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

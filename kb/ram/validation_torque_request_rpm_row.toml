@@ -102,7 +102,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "stalwart-snail/ram"
+to = "engine_speed_rpm_div_3p125_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -283,7 +283,7 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "stalwart-snail/ram"
+to = "engine_speed_rpm_div_3p125_snapshot/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -10,7 +10,7 @@ at = "7mfk:0006959e"
 
 [[link]]
 type = "lookup"
-to = "devout-chicken/tbl"
+to = "q7_difference_gain_u16_input_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

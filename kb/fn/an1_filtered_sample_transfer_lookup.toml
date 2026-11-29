@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "upbeat-silkworm/ram"
+to = "an1_filtered_sample_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

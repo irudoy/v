@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "demonic-wrasse/axis"
+to = "nonlinear_weighting_inverse_search_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -180,19 +180,19 @@ value = 90
 
 [[link]]
 type = "depends"
-to = "demonic-wrasse/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "nonlinear_weighting_forward_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
+
+[[link]]
+type = "depends"
+to = "nonlinear_weighting_inverse_search_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "reader"

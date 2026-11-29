@@ -11,7 +11,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "base"
-to = "amazing-pegasus/ram"
+to = "misfire_speed_irregularity_threshold_bytes/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ at = "7mfk:00083402"
 
 [[link]]
 type = "base"
-to = "amazing-pegasus/ram"
+to = "misfire_speed_irregularity_threshold_bytes/ram"
 offset = 0x4
 layouts = ["7mfk"]
 relies = "structure"

@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "charming-rottweiler/ram"
+to = "can_tcm_current_gear_index_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-squid/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherry-chupacabra/ram"
+to = "rpm_limiter_aux_request_parameter_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -176,14 +176,14 @@ retained."""
 
 [[link]]
 type = "index"
-to = "charming-rottweiler/ram"
+to = "can_tcm_current_gear_index_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "index"
-to = "private-squid/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

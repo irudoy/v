@@ -146,6 +146,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "evap_leak_corrected_depression_coordinate/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "evap_leak_final_result_word/ram"
 type = "reader"
 end = "to"
@@ -163,15 +172,6 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "umber-bandicoot/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
 to = "evap_leak_adjusted_lookup_word/ram"
 type = "writer"
@@ -181,7 +181,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "umber-bandicoot/ram"
+to = "evap_leak_corrected_depression_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

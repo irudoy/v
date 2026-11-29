@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -271,7 +271,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

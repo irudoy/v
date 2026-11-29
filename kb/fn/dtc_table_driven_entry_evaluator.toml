@@ -48,7 +48,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "precise-kagu/reg/7mfk"
+to = "sh7058_pedr/reg/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "precise-kagu/reg"
+to = "sh7058_pedr/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

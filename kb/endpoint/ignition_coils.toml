@@ -7,11 +7,11 @@ The APC compares GR11A and GR11B with TCNT11. The low byte of POPCR selects \
 the rising PULS actions, and the high byte selects the falling PULS \
 actions."""
 registers = [
-    "loyal-snail/reg",
-    "steadfast-yak/reg",
-    "diligent-manatee/reg",
-    "alluring-galago/reg",
-    "spry-uakari/reg",
+    "atu2_gr11a/reg",
+    "atu2_gr11b/reg",
+    "atu2_tsr11/reg",
+    "atu2_tcnt11/reg",
+    "apc_popcr/reg",
 ]
 functions = ["stock_ignition_consumer/fn", "apc_reset_compare_scheduler/fn"]
 specs = [

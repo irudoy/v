@@ -147,16 +147,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "nano-axolotl/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "pretty-caracal/ram"
+to = "rear_oxygen_heater_did_130b_status_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -202,6 +193,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "stft_b2/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "throttle_relay_did_130a_status_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -889,14 +889,6 @@ value = "627060ec0d2470016e0ca0148471627060ec"
 
 [[link]]
 type = "depends"
-to = "nano-axolotl/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "pink-pudu/did"
 layouts = ["7mfk", "jk00c", "jk00d", "jk78c"]
 role = "publishes"
@@ -943,14 +935,6 @@ value = "62e0042470018d07670c6053"
 
 [[link]]
 type = "depends"
-to = "pretty-caracal/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "prophetic-marten/did"
 layouts = ["7mfk", "jk00c", "jk00d", "jk78c"]
 role = "publishes"
@@ -994,6 +978,14 @@ value = "ffff3a9a"
 kind = "rom-bytes"
 at = "jk78c:00035d54"
 value = "627060ec0d2470016e0ca0148471627060ec"
+
+[[link]]
+type = "depends"
+to = "rear_oxygen_heater_did_130b_status_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
 
 [[link]]
 type = "depends"
@@ -1126,6 +1118,14 @@ value = "ffff227a"
 kind = "rom-bytes"
 at = "jk78c:00035bfc"
 value = "62e0042470018d07670c6053"
+
+[[link]]
+type = "depends"
+to = "throttle_relay_did_130a_status_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
 
 [[link]]
 type = "depends"

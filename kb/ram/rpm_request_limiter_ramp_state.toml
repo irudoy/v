@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vigorous-binturong/ram"
+to = "app_signed_request_candidate/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "shrewd-manul/ram"
+to = "rpm_request_limiter_fast_ramp_mode/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "spirited-taipan/ram"
+to = "shrewd-manul/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -157,14 +157,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "throttle_request_conversion_primary/tbl"
+to = "app_signed_request_candidate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "vigorous-binturong/ram"
+to = "throttle_request_conversion_primary/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -210,14 +210,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "shrewd-manul/ram"
+to = "rpm_request_limiter_fast_ramp_mode/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "spirited-taipan/ram"
+to = "shrewd-manul/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

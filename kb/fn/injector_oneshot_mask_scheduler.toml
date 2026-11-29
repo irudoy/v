@@ -107,25 +107,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "brilliant-dugong/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "flashy-jerboa/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "fuel_inhibit_mask/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_fallback_history_mask/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_mask_gated_transformed_pulse_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -143,7 +143,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "quantum-tiger/ram"
+to = "injector_opening_time_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -160,7 +160,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "glossy-tarantula/reg"
+to = "atu2_dcnt8a/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -168,7 +168,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "imported-panther/reg"
+to = "atu2_dstr/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -575,6 +575,34 @@ role = "consumer"
 
 [[link]]
 type = "selector"
+to = "atu2_dstr/reg"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+For selected channel i in0..5, bit i set subtracts unsigned opening with \
+floor0; the same raw start word is ORed with selected bits after each \
+channel."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel-cut-consumer.md"
+key = "Fuel-cut consumer and event history"
+
+[[link]]
+type = "selector"
 to = "fuel_inhibit_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -630,35 +658,7 @@ key = "Fuel-cut consumer and event history"
 
 [[link]]
 type = "selector"
-to = "imported-panther/reg"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-For selected channel i in0..5, bit i set subtracts unsigned opening with \
-floor0; the same raw start word is ORed with selected bits after each \
-channel."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
-key = "test_fuel_cut_consumer_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
-key = "test_fuel_cut_consumer_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel-cut-consumer.md"
-key = "Fuel-cut consumer and event history"
-
-[[link]]
-type = "selector"
-to = "quantum-tiger/ram"
+to = "injection_fallback_history_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

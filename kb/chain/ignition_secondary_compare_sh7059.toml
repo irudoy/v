@@ -4,7 +4,7 @@ The event task combines the APC byte and interval offset. The secondary \
 scheduler programs immediate comparisons or alternating tooth slots for \
 ICI0A. GR11B and the high-byte POPCR mask select the falling PULS action."""
 quantity = "Secondary APC timing"
-output = "steadfast-yak/reg"
+output = "atu2_gr11b/reg"
 specs = ["defs/analysis/runtime/SH7059.actuation.md"]
 home = "1me3b"
 layouts = ["1me3b", "1ek7a", "1nd"]
@@ -85,24 +85,24 @@ sign = "none"
 
 [[step]]
 from = "sh7059_ignition_secondary_compare/fn"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "sh7059_ignition_secondary_compare/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"

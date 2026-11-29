@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "wonderful-uakari/ram"
+to = "fuel_level_monitor_filtered_coordinate/ram"
 type = "index"
 end = "owner"
 relies = "level"
@@ -103,18 +103,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cerise-monkey/ram"
+to = "evap_fuel_level_coordinate_live_word/ram"
 type = "lookup"
 end = "to"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "married-dodo/ram"
+to = "evap_fuel_level_coordinate_snapshot_word/ram"
 type = "lookup"
 end = "to"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[symbol]]
@@ -323,7 +323,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "wonderful-uakari/ram"
+to = "fuel_level_monitor_filtered_coordinate/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

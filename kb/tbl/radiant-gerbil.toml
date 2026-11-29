@@ -57,7 +57,7 @@ scale = [23, 24, 25, 26, 27, 28, 29, 30, 31]
 
 [[ledger.dependency]]
 role = "selector"
-to = "quiet-cat/fn"
+to = "intake_cvtc_indexed_difference_correction/fn"
 type = "depends"
 end = "owner"
 link_role = "selector"
@@ -329,7 +329,7 @@ correspondence"""
 
 [[link]]
 type = "depends"
-to = "quiet-cat/fn"
+to = "intake_cvtc_indexed_difference_correction/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

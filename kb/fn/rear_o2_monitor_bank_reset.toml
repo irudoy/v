@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "writes"
-to = "berserk-heron/ram"
+to = "rear_o2_low_condition_metric_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "peculiar-mayfly/ram"
+to = "rear_o2_path_a_high_condition_metric_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "platinum-mole/ram"
+to = "rear_o2_slow_response_first_metric_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "polar-guillemot/ram"
+to = "rear_o2_slow_response_second_metric_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

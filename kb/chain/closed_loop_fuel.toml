@@ -217,7 +217,7 @@ F = RAM8[0xffff41b5]&1; D = (RAM8[0xffff5718+3*297+1]>>7)&1; Z = \
 specs = ["defs/analysis/fuel/JK08A.closed-loop-publication.md"]
 
 [[step]]
-from = "tough-earwig/ram"
+from = "engine_speed_rpm_div_50_snapshot/ram"
 to = "ltft_learned_b1/ram"
 effect = "indexes"
 sign = "none"

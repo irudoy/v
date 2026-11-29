@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 type = "writer"
 end = "owner"
 relies = "level"
@@ -75,7 +75,7 @@ relies = "contract"
 
 [[link]]
 type = "reader"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

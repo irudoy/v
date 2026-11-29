@@ -132,7 +132,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "organic-cow/ram/7mfk"
+to = "did_1302_first_status_byte/ram/7mfk"
 relies = "structure"
 note = "writes"
 

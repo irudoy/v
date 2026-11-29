@@ -107,6 +107,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "intake_cvtc_main_target_bfs_axis/axis"
 type = "depends"
 end = "owner"
@@ -126,14 +134,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "normalized_load/ram"
-type = "index"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tough-earwig/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -564,6 +564,27 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+via = ["intake_cvtc_target_surface_lookup/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Function 000bda64 passes uint8(ffff11ae) in R7 to byte wrapper 000261b8 for \
+main table 0000b43a. The row axis at 00012f3e contains unsigned byte points \
+compared directly by 00026944, without the factor four of 000269c4."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000bdb02"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_engine_speed_byte_tables.py"
+key = "test_last_rpm_byte_inputs_and_cvtc_load_selection_match_stock"
+
+[[link]]
+type = "index"
 to = "normalized_load/ram"
 via = ["intake_cvtc_target_surface_lookup/fn"]
 layouts = ["7mfk"]
@@ -578,27 +599,6 @@ image. The load axis at 00012f1e is searched as direct unsigned bytes."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:000bdace"
-
-[[link.evidence]]
-kind = "test"
-path = "tools/kb/tests/test_engine_speed_byte_tables.py"
-key = "test_last_rpm_byte_inputs_and_cvtc_load_selection_match_stock"
-
-[[link]]
-type = "index"
-to = "tough-earwig/ram"
-via = ["intake_cvtc_target_surface_lookup/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Function 000bda64 passes uint8(ffff11ae) in R7 to byte wrapper 000261b8 for \
-main table 0000b43a. The row axis at 00012f3e contains unsigned byte points \
-compared directly by 00026944, without the factor four of 000269c4."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:000bdb02"
 
 [[link.evidence]]
 kind = "test"

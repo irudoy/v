@@ -42,6 +42,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "arbitrated_request_opening_area_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "furry-tamarin/ram"
 type = "reader"
 end = "to"
@@ -51,16 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "papaya-swallow/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "red-sidewinder/ram"
+to = "inflow_opening_area_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

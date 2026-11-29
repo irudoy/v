@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cerise-monkey/ram"
+to = "evap_fuel_level_coordinate_snapshot_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -211,7 +211,7 @@ role = "from_map"
 
 [[link]]
 type = "index"
-to = "cerise-monkey/ram"
+to = "evap_fuel_level_coordinate_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

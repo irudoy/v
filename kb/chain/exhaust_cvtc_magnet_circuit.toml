@@ -7,14 +7,14 @@ ffff3584, and a stored record clears the exhaust-CVTC electrical enable."""
 quantity = """
 P0078 magnet retarder circuit fault count, bank 1 (bank 2 at ffff3597): \
 consecutive zero-duty passes with driver status code 1"""
-output = "magenta-nightingale/ram"
+output = "exhaust_cvtc_magnet_status_1_streaks/ram"
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
 home = "7mfk"
 order = 17
 
 [[step]]
 from = "divergent-koala/ram"
-to = "excellent-toucan/ram"
+to = "exhaust_cvtc_magnet_driver_status_bytes/ram"
 effect = "converts"
 sign = "none"
 via = ["output_driver_diagnostic_status_decoder/fn"]
@@ -33,8 +33,8 @@ word (identifier 0x4000) received by 00040e6c; channel 2 gets (word >> 6) & \
 bytes.\",\"sign\":\"none\",\"to\":\"excellent-toucan/ram\",\"via\":[\"brawny-sheep/fn\"]}"""
 
 [[step]]
-from = "excellent-toucan/ram"
-to = "mauve-guillemot/ram"
+from = "exhaust_cvtc_magnet_driver_status_bytes/ram"
+to = "exhaust_cvtc_magnet_driver_status_snapshot/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn"]
@@ -53,8 +53,8 @@ ffff109f are the bank-1 status \
 bytes.\",\"sign\":\"positive\",\"to\":\"mauve-guillemot/ram\",\"via\":[\"coherent_snapshot/fn\"]}"""
 
 [[step]]
-from = "mauve-guillemot/ram"
-to = "magenta-nightingale/ram"
+from = "exhaust_cvtc_magnet_driver_status_snapshot/ram"
+to = "exhaust_cvtc_magnet_status_1_streaks/ram"
 effect = "integrates"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
@@ -74,7 +74,7 @@ otherwise.\",\"sign\":\"none\",\"to\":\"magenta-nightingale/ram\",\"via\":[\"che
 
 [[step]]
 from = "exhaust_cvtc_duty_b1_word/ram"
-to = "magenta-nightingale/ram"
+to = "exhaust_cvtc_magnet_status_1_streaks/ram"
 effect = "gates"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
@@ -94,7 +94,7 @@ counter.\",\"sign\":\"none\",\"to\":\"magenta-nightingale/ram\",\"via\":[\"cheru
 
 [[step]]
 from = "battery_voltage_snapshot/ram"
-to = "magenta-nightingale/ram"
+to = "exhaust_cvtc_magnet_status_1_streaks/ram"
 effect = "gates"
 sign = "none"
 via = [
@@ -116,8 +116,8 @@ clear, and ROM8[0x186DE] bit 1 for bank \
 1.\",\"sign\":\"none\",\"to\":\"magenta-nightingale/ram\",\"via\":[\"paper-hippo/fn\",\"cherubic-goose/fn\"]}"""
 
 [[step]]
-from = "magenta-nightingale/ram"
-to = "spiffy-pronghorn/ram"
+from = "exhaust_cvtc_magnet_status_1_streaks/ram"
+to = "exhaust_cvtc_magnet_circuit_fault_flags/ram"
 effect = "compares"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
@@ -135,8 +135,8 @@ count of ROM8[0x8B00] = 10 sets result bit b of \
 ffff358d.\",\"sign\":\"none\",\"to\":\"spiffy-pronghorn/ram\",\"via\":[\"cherubic-goose/fn\"]}"""
 
 [[step]]
-from = "magenta-nightingale/ram"
-to = "heretic-aardwark/ram"
+from = "exhaust_cvtc_magnet_status_1_streaks/ram"
+to = "exhaust_cvtc_magnet_circuit_judged_flags/ram"
 effect = "compares"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
@@ -155,7 +155,7 @@ the latch bit is \
 set.\",\"sign\":\"none\",\"to\":\"heretic-aardwark/ram\",\"via\":[\"cherubic-goose/fn\"]}"""
 
 [[step]]
-from = "spiffy-pronghorn/ram"
+from = "exhaust_cvtc_magnet_circuit_fault_flags/ram"
 to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
@@ -178,7 +178,7 @@ or 0x44 (P0084), bit 4 on a fresh \
 fault.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"paper-hippo/fn\",\"prehistoric-skua/fn\"]}"""
 
 [[step]]
-from = "heretic-aardwark/ram"
+from = "exhaust_cvtc_magnet_circuit_judged_flags/ram"
 to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"

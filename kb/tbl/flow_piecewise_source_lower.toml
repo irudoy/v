@@ -74,6 +74,14 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
+to = "alpha_n_flow_coordinate_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "maf_range_performance_bank_1_monitor/fn"
 type = "reader"
 end = "owner"
@@ -83,14 +91,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "maf_range_performance_bank_2_monitor/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "spiritual-rattlesnake/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -475,6 +475,13 @@ physical conversion is asserted."""
 
 [[link]]
 type = "reader"
+to = "alpha_n_flow_coordinate_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "maf_range_performance_bank_1_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -483,13 +490,6 @@ supports = "identity"
 [[link]]
 type = "reader"
 to = "maf_range_performance_bank_2_monitor/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "spiritual-rattlesnake/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

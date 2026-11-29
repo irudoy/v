@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "helpful-hoatzin/tbl"
+to = "misfire_intercycle_readiness_temp_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "jovial-axolotl/tbl"
+to = "misfire_ready_coolant_lower_threshold_curve/tbl"
 type = "lookup"
 end = "owner"
 relies = "structure"
@@ -96,7 +96,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fuzzy-mouse/ram"
+to = "an1_adjusted_transfer_code_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -104,7 +104,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raspberry-dragon/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -112,7 +112,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "wisteria-flamingo/ram"
+to = "start_latched_coolant_raw_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "prophetic-junglefowl/ram"
+to = "misfire_intercycle_readiness_latch/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -264,28 +264,28 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "fuzzy-mouse/ram"
+to = "an1_adjusted_transfer_code_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "raspberry-dragon/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "wisteria-flamingo/ram"
+to = "start_latched_coolant_raw_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "helpful-hoatzin/tbl"
+to = "misfire_intercycle_readiness_temp_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -294,7 +294,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "jovial-axolotl/tbl"
+to = "misfire_ready_coolant_lower_threshold_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -358,7 +358,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "prophetic-junglefowl/ram"
+to = "misfire_intercycle_readiness_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

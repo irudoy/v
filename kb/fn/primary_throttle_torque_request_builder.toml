@@ -84,15 +84,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "conscious-caracal/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "primary_torque_request_rpm_row/ram"
 type = "reader"
 end = "to"
@@ -101,8 +92,33 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "request_conditioning_channel_0_publication/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "caped-hornet/ram"
+to = "primary_request_forward_signed_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "primary_request_opening_area_over_speed/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "primary_request_opening_area_times_2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -111,22 +127,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "request_flow/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "resolute-carp/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "scrupulous-shark/ram"
 type = "writer"
 end = "to"
 relies = "structure"

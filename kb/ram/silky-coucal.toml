@@ -35,6 +35,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "honored-cricket/ram"
 type = "input"
 end = "owner"
@@ -44,14 +52,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "sticky-limpet/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tough-earwig/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -130,6 +130,13 @@ key = "reference"
 
 [[link]]
 type = "input"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "honored-cricket/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -138,13 +145,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "sticky-limpet/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "tough-earwig/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

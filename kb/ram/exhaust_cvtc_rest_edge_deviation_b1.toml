@@ -15,7 +15,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garnet-millipede/ram"
+to = "exhaust_cam_edge_phase_snapshot_b1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -83,7 +83,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "garnet-millipede/ram"
+to = "exhaust_cam_edge_phase_snapshot_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

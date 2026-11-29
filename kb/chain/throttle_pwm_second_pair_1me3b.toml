@@ -3,21 +3,21 @@ summary = """
 The second duty word is scaled and switched to one of the complementary \
 channel-6C/D buffers."""
 quantity = "ATU-II BFR6C compare count"
-output = "thundering-elk/reg"
+output = "atu2_bfr6c/reg"
 home = "1me3b"
 layouts = ["1me3b"]
 order = 23
 
 [[step]]
 from = "throttle_pwm_duty_channel_1_1me3b/ram"
-to = "thundering-elk/reg"
+to = "atu2_bfr6c/reg"
 effect = "drives"
 sign = "none"
 via = ["throttle_pwm_buffer_writer_sh7059/fn"]
 
 [[step]]
 from = "throttle_pwm_duty_channel_1_1me3b/ram"
-to = "wondrous-giraffe/reg"
+to = "atu2_bfr6d/reg"
 effect = "drives"
 sign = "none"
 via = ["throttle_pwm_buffer_writer_sh7059/fn"]

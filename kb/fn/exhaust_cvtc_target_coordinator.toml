@@ -115,6 +115,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "coolant_raw_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "exhaust_cvtc_main_target/ram"
 type = "reader"
 end = "to"
@@ -138,15 +147,6 @@ type = "reader"
 end = "to"
 link_role = "indexed_by"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "raspberry-dragon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]

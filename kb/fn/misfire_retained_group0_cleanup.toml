@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neon-seagull/ram"
+to = "misfire_retained_calculated_load_bytes/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rampant-lobster/ram"
+to = "misfire_retained_coolant_bytes/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "realistic-capybara/ram"
+to = "misfire_retained_rpm_div_12p5_words/ram"
 type = "writer"
 end = "to"
 relies = "level"

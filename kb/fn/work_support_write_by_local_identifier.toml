@@ -112,7 +112,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "subtle-elephant/ram"
+to = "work_support_lid_4_to_20_status_snapshot/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "winged-pegasus/ram"
+to = "work_support_status_snapshot/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -129,22 +129,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exuberant-uakari/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nickel-fulmar/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ruby-mouse/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -161,6 +145,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "uncovered-bullfinch/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_lid_1_to_4_apply_store_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_requested_timing_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -542,14 +542,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "subtle-elephant/ram"
+to = "work_support_lid_4_to_20_status_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "winged-pegasus/ram"
+to = "work_support_status_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

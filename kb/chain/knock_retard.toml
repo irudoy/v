@@ -201,7 +201,7 @@ n = uint8(x); ffff1380 = \
 max(-32768,min(32767,int16(ffff1258)-ROM16[0x00008eae]*n)); ffff2142 = 0"""
 
 [[step]]
-from = "thick-dalmatian/ram"
+from = "knock_state_accumulator_q8/ram"
 to = "curious-mustang/ram"
 effect = "adds"
 sign = "positive"

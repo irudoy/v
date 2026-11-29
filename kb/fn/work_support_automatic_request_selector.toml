@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "armored-chupacabra/ram"
+to = "work_support_automatic_step_input_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "marigold-marmot/ram"
+to = "work_support_transition_count/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "thankful-jaybird/ram"
+to = "work_support_session_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -105,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quaint-magpie/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "thankful-jaybird/ram"
+to = "work_support_session_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -359,7 +359,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "thankful-jaybird/ram"
+to = "work_support_session_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -28,7 +28,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chestnut-robin/ram"
+to = "exhaust_cam_edge_window_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "enigmatic-oyster/ram"
+to = "exhaust_cam_extra_edge_arm_mask/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "great-owl/ram"
+to = "exhaust_cam_edge_count_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "handsome-tuna/ram"
+to = "exhaust_cam_no_edge_arm_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "imperial-beagle/ram"
+to = "exhaust_cam_no_edge_judged_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silent-elephant/ram"
+to = "exhaust_cam_position_judgement_timers/ram"
 type = "writer"
 end = "to"
 relies = "structure"

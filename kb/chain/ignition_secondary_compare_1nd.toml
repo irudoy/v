@@ -3,7 +3,7 @@ summary = """
 The task adds the interval offset to the command before the secondary tail \
 transfer. The scheduler and crank handler program GR11B and POPCR."""
 quantity = "APC compare timing"
-output = "steadfast-yak/reg"
+output = "atu2_gr11b/reg"
 specs = ["defs/analysis/runtime/SH7059.actuation.md"]
 home = "1nd"
 layouts = ["1nd"]
@@ -17,24 +17,24 @@ via = ["ignition_event_command_1me3b/fn"]
 
 [[step]]
 from = "sh7059_ignition_secondary_compare/fn"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "sh7059_ignition_secondary_compare/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"

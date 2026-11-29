@@ -147,7 +147,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "red-mantis/fn"
+to = "request_gate_and_upper_limit_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -163,7 +163,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "magnificent-crab/ram"
+to = "ignition_high_detonation_hysteresis_input_q8/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -373,7 +373,7 @@ note = "Ignition and correction consumers test bit 0x40 to select the surface"
 
 [[link]]
 type = "input"
-to = "magnificent-crab/ram"
+to = "ignition_high_detonation_hysteresis_input_q8/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -401,7 +401,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "red-mantis/fn"
+to = "request_gate_and_upper_limit_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

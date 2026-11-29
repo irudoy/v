@@ -32,23 +32,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "athletic-coucal/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "hopeful-hedgehog/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "ignition_knock_state_integer/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_retard_request_magnitude/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ignition_transition_state_q8/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -161,20 +161,19 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "input"
-to = "athletic-coucal/ram"
+to = "ignition_knock_state_integer/ram"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-For Q1,G1, MOV.W 0004d9fa, EXTU.W 0004d9fe and SHLR8 0004da02 form \
-H=uint16(ffff23c2)>>8. Its unsigned high byte is subtracted from K before \
-min(K-H,-B); the low byte is ignored. Producer signedness, scale and \
-execution remain separate."""
+Signed-byte K participates only when Q1. For G0 FIRST=min(K,-A); for G1 \
+FIRST=min(K-H,-B). K is an explicit RAM input context and its producer is \
+not executed by this slice."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004d9fa"
+at = "7mfk:0004d9e4"
 
 [[link.evidence]]
 kind = "test"
@@ -195,7 +194,7 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "input"
-to = "hopeful-hedgehog/ram"
+to = "ignition_retard_request_magnitude/ram"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -228,19 +227,20 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "input"
-to = "ignition_knock_state_integer/ram"
+to = "ignition_transition_state_q8/ram"
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 note = """
-Signed-byte K participates only when Q1. For G0 FIRST=min(K,-A); for G1 \
-FIRST=min(K-H,-B). K is an explicit RAM input context and its producer is \
-not executed by this slice."""
+For Q1,G1, MOV.W 0004d9fa, EXTU.W 0004d9fe and SHLR8 0004da02 form \
+H=uint16(ffff23c2)>>8. Its unsigned high byte is subtracted from K before \
+min(K-H,-B); the low byte is ignored. Producer signedness, scale and \
+execution remain separate."""
 
 [[link.evidence]]
 kind = "l0"
-at = "7mfk:0004d9e4"
+at = "7mfk:0004d9fa"
 
 [[link.evidence]]
 kind = "test"

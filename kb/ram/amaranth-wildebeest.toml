@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ingenious-honeybee/ram"
+to = "raw_request_channel_0_final_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "phenomenal-aardwolf/ram"
+to = "raw_request_channel_1_override_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -118,14 +118,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "ingenious-honeybee/ram"
+to = "raw_request_channel_0_final_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "phenomenal-aardwolf/ram"
+to = "raw_request_channel_1_override_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

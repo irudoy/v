@@ -96,7 +96,7 @@ scale = [
 
 [[ledger.dependency]]
 role = "writes"
-to = "victorious-jaguar/ram"
+to = "raw_request_channel_0_crossfade_weight_q15/ram"
 type = "lookup"
 end = "to"
 relies = "level"

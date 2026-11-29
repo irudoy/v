@@ -55,7 +55,7 @@ note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "invisible-monkey/ram/7mfk"
+to = "intake_cvtc_phase_reference_channel_0/ram/7mfk"
 relies = "structure"
 note = "indexed_by"
 
@@ -152,7 +152,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "invisible-monkey/ram"
+to = "intake_cvtc_phase_reference_channel_0/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -330,7 +330,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "invisible-monkey/ram"
+to = "intake_cvtc_phase_reference_channel_0/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

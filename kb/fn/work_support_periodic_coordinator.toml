@@ -98,7 +98,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "copper-swallow/fn/7mfk"
+to = "work_support_transition_count_update/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

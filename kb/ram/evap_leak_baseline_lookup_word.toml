@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "large-spoonbill/ram"
+to = "evap_leak_baseline_depression_coordinate/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -98,7 +98,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "large-spoonbill/ram"
+to = "evap_leak_baseline_depression_coordinate/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

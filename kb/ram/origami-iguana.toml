@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raspberry-dragon/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -165,7 +165,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "raspberry-dragon/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

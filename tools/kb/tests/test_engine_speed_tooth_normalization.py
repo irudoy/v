@@ -140,7 +140,7 @@ def test_normalization_keeps_the_exact_arithmetic_and_typed_conditions():
         address = 0x2b768 if key[0].startswith('cam_fallback_') else 0x28ea2
         assert link.props['via'] == [SymbolKey('7mfk', 'fn', address)]
     copies = [link for link in output.links if link.type == 'copy']
-    assert len(copies) == 1 and copies[0].to.key == 'pistachio-porcupine/ram'
+    assert len(copies) == 1 and copies[0].to.key == 'crank_tooth_interval_word/ram'
     sync = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff8501))
     assert sync.key == 'engine_sync_flags/ram' and sync.props['width'] == 8
     assert [(bit['bit'], bit['name']) for bit in sync.props['bit']] == [(7, 'synchronized')]

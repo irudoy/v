@@ -37,7 +37,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jasper-taipan/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -149,7 +149,7 @@ role = "writes"
 
 [[link]]
 type = "index"
-to = "jasper-taipan/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "scale"

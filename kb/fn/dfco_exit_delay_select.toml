@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "teal-giraffe/ram"
+to = "positive_rpm_drop_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

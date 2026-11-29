@@ -21,16 +21,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cheerful-barnacle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "myrtle-coot/ram"
+to = "an1_running_min_staging_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,8 +38,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "start_latched_coolant_raw_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "olive-yak/ram"
+to = "an1_adjusted_transfer_code_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruby-mouse/ram"
+to = "work_support_lid_1_to_4_apply_store_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -90,14 +90,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hypnotic-toad/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "realistic-bullfrog/ram"
 type = "writer"
 end = "to"
@@ -115,6 +107,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "whimsical-guppy/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_lid_4_to_20_status/ram"
 type = "writer"
 end = "to"
 relies = "structure"

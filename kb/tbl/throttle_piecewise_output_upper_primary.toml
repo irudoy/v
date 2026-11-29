@@ -278,7 +278,7 @@ role = "from_map"
 
 [[link]]
 type = "reader"
-to = "helpful-swine/fn"
+to = "maf_weighted_split_and_throttle_area_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

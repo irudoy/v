@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pastoral-starling/ram"
+to = "raw_request_common_trim_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"

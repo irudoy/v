@@ -25,7 +25,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

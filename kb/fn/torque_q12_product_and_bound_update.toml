@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "classic-unicorn/axis"
+to = "request_surface_multiplier_q12_x_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tunneling-dragon/axis"
+to = "request_surface_multiplier_q12_y_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -364,7 +364,7 @@ value = 13
 
 [[link]]
 type = "depends"
-to = "classic-unicorn/axis"
+to = "request_surface_multiplier_q12_x_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -372,7 +372,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "tunneling-dragon/axis"
+to = "request_surface_multiplier_q12_y_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -540,7 +540,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "helpful-hoatzin/tbl"
+to = "misfire_intercycle_readiness_temp_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -548,7 +548,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "jovial-axolotl/tbl"
+to = "misfire_ready_coolant_lower_threshold_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -574,6 +574,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "mini-rooster/ram"
 type = "reader"
 end = "to"
@@ -583,7 +592,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nostalgic-ant/ram"
+to = "misfire_counting_inhibit_latch/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_speed_qualified_revolution_streak/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -600,37 +618,19 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "tough-earwig/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "umber-dove/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "clever-dragon/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "selector"
 to = "jolly-mule/ram"
 type = "selector"
 end = "owner"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "misfire_revolution_window_complete_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -643,14 +643,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "alluring-skunk/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "charming-lynx/ram"
 type = "writer"
 end = "to"
@@ -659,7 +651,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cryptic-kudu/ram"
+to = "crank_irregularity_base_qualifier_byte/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_irregularity_bfs_weight_class/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_irregularity_classifier_enable_flags/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_irregularity_selected_qualifier_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -668,14 +684,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "defiant-tiger/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "heavenly-shrew/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -699,18 +707,10 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nostalgic-ant/ram"
+to = "misfire_counting_inhibit_latch/ram"
 type = "writer"
 end = "to"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "obedient-dingo/ram"
-type = "writer"
-end = "to"
-relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -1532,16 +1532,16 @@ value = "000a6bf8"
 
 [[link]]
 type = "selector"
-to = "clever-dragon/ram"
+to = "jolly-mule/ram"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "jolly-mule/ram"
+to = "misfire_revolution_window_complete_flags/ram"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]

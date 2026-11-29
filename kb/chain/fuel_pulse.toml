@@ -109,7 +109,7 @@ to = (1-Z)*((1-E)*T+E*R)"""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "hasty-eel/ram"
+from = "coolant_index_scheduler_snapshot/ram"
 to = "fuel_rate_limited_term_base_curve/tbl"
 effect = "indexes"
 sign = "none"
@@ -142,7 +142,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "competent-pillbug/ram"
-to = "happy-curassow/ram"
+to = "fuel_base_saturated_sum_word/ram"
 effect = "adds"
 sign = "none"
 via = ["fuel_base_accumulator/fn"]
@@ -152,7 +152,7 @@ max(0,min(65535,int32(uint32(RAM32[ffff15f8]+16384+RAM16[ffff230c]+uint16(from))
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "happy-curassow/ram"
+from = "fuel_base_saturated_sum_word/ram"
 to = "fuel_multiplier_after_inhibit/ram"
 effect = "multiplies"
 sign = "none"
@@ -414,7 +414,7 @@ specs = [
 
 [[step]]
 from = "injection_scheduled_duration_words/ram"
-to = "glossy-tarantula/reg"
+to = "atu2_dcnt8a/reg"
 effect = "drives"
 sign = "none"
 via = ["injector_oneshot_mask_scheduler/fn"]
@@ -431,7 +431,7 @@ specs = [
 
 [[step]]
 from = "injection_scheduled_duration_words/ram"
-to = "imported-panther/reg"
+to = "atu2_dstr/reg"
 effect = "schedules"
 sign = "none"
 via = ["injector_oneshot_mask_scheduler/fn"]

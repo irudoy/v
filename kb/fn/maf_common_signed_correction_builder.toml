@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nippy-wolf/ram"
+to = "paper-mouflon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "paper-mouflon/ram"
+to = "work_support_lid_3_maf_correction_value/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

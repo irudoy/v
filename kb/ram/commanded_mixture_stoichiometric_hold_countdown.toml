@@ -14,7 +14,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "selector"
-to = "whispering-wolf/ram"
+to = "rpm_div_12p5_median_or_fallback_snapshot/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ key = "reference"
 
 [[link]]
 type = "selector"
-to = "whispering-wolf/ram"
+to = "rpm_div_12p5_median_or_fallback_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

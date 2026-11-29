@@ -45,16 +45,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eminent-guan/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "greedy-capuchin/ram"
+to = "p0128_balance_surface_product_longword/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -63,7 +54,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "large-turkey/ram"
+to = "p0128_model_temperature_live/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_state_selected_inverse_weight_longword/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_vehicle_speed_inverse_weight_longword/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -73,15 +82,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "pygmy-husky/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "ruddy-anaconda/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

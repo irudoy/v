@@ -103,6 +103,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "fuel_upper_bound_blend_update/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "target_mixture_stage/fn"
 type = "depends"
 end = "owner"
@@ -113,15 +122,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "throttle_opening_byte_scaler/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "true-fennec/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -318,6 +318,14 @@ role = "consumer"
 
 [[link]]
 type = "depends"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "target_mixture_stage/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -327,14 +335,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "throttle_opening_byte_scaler/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "true-fennec/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

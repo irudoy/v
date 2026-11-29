@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "delectable-echidna/axis"
+to = "request_state_threshold_surface_x_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "gifted-millipede/axis"
+to = "request_state_threshold_surface_y_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -178,7 +178,7 @@ value = 12
 
 [[link]]
 type = "depends"
-to = "delectable-echidna/axis"
+to = "request_state_threshold_surface_x_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -186,7 +186,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "gifted-millipede/axis"
+to = "request_state_threshold_surface_y_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fuzzy-mouse/ram"
+to = "coolant_raw_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raspberry-dragon/ram"
+to = "rpm/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -122,7 +122,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm/ram"
+to = "start_latched_coolant_raw_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

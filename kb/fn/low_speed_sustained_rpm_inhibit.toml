@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sepia-mongrel/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "fuel_inhibit_low_speed_rpm_exposure/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

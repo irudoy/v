@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "festive-lemming/ram"
+to = "coolant_failsafe_ramp_step_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "topaz-lemur/ram"
+to = "festive-lemming/ram"
 type = "writer"
 end = "to"
 relies = "structure"

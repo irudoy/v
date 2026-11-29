@@ -83,16 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "futuristic-muskox/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "granite-dalmatian/ram"
+to = "fuel_temperature_previous_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -102,6 +93,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "robust-catfish/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_latched_fuel_temperature_previous/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -150,7 +150,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tough-caterpillar/ram"
+to = "start_latched_fuel_temperature_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

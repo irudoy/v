@@ -1,0 +1,150 @@
+summary = """
+First-sample mask for the two filtered AN1 lanes. When bit 0 or 1 is clear, \
+FUN 0003d258 copies the corresponding raw sample directly to \
+ffff2832/ffff2834 and sets the bit; later admitted updates use the \
+first-order filter. Startup and conditional recovery ranges clear the byte."""
+note = [
+    """
+The claim is limited to bits 0 and 1. Other uses of the byte are not \
+assigned semantics.""",
+]
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 466
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "an1_phase_gated_sample_filter/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "an1_phase_gated_sample_filter/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "conditional_startup_ram_clear_service/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "startup_primary_ram_initializer/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "startup_recovery_ram_init_loop/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3f44"
+former = ["chocolate-earwig/ram/7mfk-ffff3f44"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00027af0"
+value = {named = ["00027ac0", "0002fc24", "00034b70", "0003d258", "ffff3f44"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002fc98"
+value = {named = ["00027ac0", "0002fc24", "00034b70", "0003d258", "ffff3f44"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00034c04"
+value = {named = ["00027ac0", "0002fc24", "00034b70", "0003d258", "ffff3f44"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003d27c"
+value = {named = ["00027ac0", "0002fc24", "00034b70", "0003d258", "ffff3f44"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003d292"
+value = {named = ["00027ac0", "0002fc24", "00034b70", "0003d258", "ffff3f44"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0003d298"
+value = {named = ["00027ac0", "0002fc24", "00034b70", "0003d258", "ffff3f44"], span = 1}
+key = "reference"
+
+[[link]]
+type = "reader"
+to = "an1_phase_gated_sample_filter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "an1_phase_gated_sample_filter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "conditional_startup_ram_clear_service/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_primary_ram_initializer/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_recovery_ram_init_loop/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -66,15 +66,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-stork/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "commanded_mixture_ramp_snapshot/ram"
 type = "reader"
 end = "to"
@@ -85,6 +76,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "commanded_mixture_secondary_q14/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "rpm_div_12p5_median_or_fallback_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "whispering-wolf/ram"
+to = "throttle_opening_monitor_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -241,7 +241,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lavender-scorpion/ram"
+to = "wide_open_throttle_threshold_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

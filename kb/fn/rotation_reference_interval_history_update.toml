@@ -56,15 +56,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "laughing-partridge/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "misfire_crank_interval_history/ram"
 type = "reader"
 end = "to"
@@ -74,7 +65,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "umber-dove/ram"
+to = "misfire_speed_qualified_revolution_streak/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_tooth_9_interval_pending_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -92,14 +92,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "laughing-partridge/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "macho-hound/ram"
 type = "writer"
 end = "to"
@@ -109,6 +101,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "misfire_qualified_interval_streak/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_tooth_9_interval_pending_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

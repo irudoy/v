@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sepia-mongrel/ram"
+to = "fuel_inhibit_low_speed_rpm_exposure/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -66,7 +66,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "sepia-mongrel/ram"
+to = "fuel_inhibit_low_speed_rpm_exposure/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

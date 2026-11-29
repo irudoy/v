@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hopeful-hedgehog/ram"
+to = "ignition_retard_request_magnitude/ram"
 type = "writer"
 end = "to"
 relies = "structure"

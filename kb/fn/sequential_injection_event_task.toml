@@ -164,22 +164,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "bizarre-axolotl/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "curvy-hyena/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "flawless-silkworm/ram"
 type = "writer"
 end = "to"
@@ -196,7 +180,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "injection_fallback_history_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "injection_last_accepted_slot/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_previous_event_lead/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_queue_history_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -213,14 +221,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "lime-caracara/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "quantum-tiger/ram"
 type = "writer"
 end = "to"
 relies = "structure"

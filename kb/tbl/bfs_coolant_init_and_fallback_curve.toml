@@ -91,18 +91,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "startup_initializer/fn"
+to = "bfs_window_and_coolant_lookup_update/fn"
 type = "reader"
 end = "owner"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "ultramarine-taipan/fn"
+to = "startup_initializer/fn"
 type = "reader"
 end = "owner"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -413,16 +413,16 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
+to = "bfs_window_and_coolant_lookup_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "startup_initializer/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
-
-[[link]]
-type = "reader"
-to = "ultramarine-taipan/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"

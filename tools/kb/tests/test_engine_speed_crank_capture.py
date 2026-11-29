@@ -111,4 +111,4 @@ def test_capture_equations_and_selectors_keep_the_word_history():
     readers = [link for link in register.links if link.type == 'reader']
     assert any(link.to.key == 'crank_tooth_ici0a_capture_and_dispatch_isr/fn' for link in readers)
     # The separate longword capture root remains available to the tooth-nine path.
-    assert model.meaning_of(SymbolKey('7mfk', 'reg', 0xfffff434)).key == 'abstract-pudu/reg'
+    assert model.meaning_of(SymbolKey('7mfk', 'reg', 0xfffff434)).key == 'atu2_icr0a/reg'

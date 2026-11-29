@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nippy-wolf/ram"
+to = "paper-mouflon/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "paper-mouflon/ram"
+to = "work_support_lid_3_maf_correction_value/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -140,14 +140,14 @@ instruction; this access takes the position of the JK08A access."""
 
 [[link]]
 type = "input"
-to = "nippy-wolf/ram"
+to = "paper-mouflon/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "paper-mouflon/ram"
+to = "work_support_lid_3_maf_correction_value/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

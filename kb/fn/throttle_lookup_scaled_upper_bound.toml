@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chestnut-gazelle/tbl"
+to = "throttle_validation_upper_bound_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -171,7 +171,7 @@ value = 17
 
 [[link]]
 type = "depends"
-to = "chestnut-gazelle/tbl"
+to = "throttle_validation_upper_bound_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

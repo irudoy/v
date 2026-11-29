@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lively-anteater/ram"
+to = "an1_adjusted_transfer_code_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "olive-yak/ram"
+to = "lively-anteater/ram"
 type = "writer"
 end = "to"
 relies = "structure"

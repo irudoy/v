@@ -75,15 +75,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amber-urchin/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "outstanding-badger/ram"
 type = "reader"
 end = "to"
@@ -93,7 +84,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "spicy-smilodon/ram"
+to = "transmission_signed_request_lower_bound/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "transmission_signed_request_upper_bound/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

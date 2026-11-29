@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-stork/ram"
+to = "throttle_opening_monitor_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -120,7 +120,7 @@ key = "Main RPM fuel-cut state"
 
 [[link]]
 type = "input"
-to = "artichoke-stork/ram"
+to = "throttle_opening_monitor_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

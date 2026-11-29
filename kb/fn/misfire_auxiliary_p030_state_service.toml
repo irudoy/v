@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "piquant-magpie/ram"
+to = "misfire_secondary_revolution_track_inhibit/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vermilion-tuna/ram"
+to = "misfire_shared_revolution_track_inhibit/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

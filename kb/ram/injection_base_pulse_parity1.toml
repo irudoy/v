@@ -26,7 +26,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "axiomatic-squirrel/ram"
+to = "injection_offset_correction_parity1_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -190,7 +190,7 @@ key = "Bounded bank base-pulse builder"
 
 [[link]]
 type = "input"
-to = "axiomatic-squirrel/ram"
+to = "injection_offset_correction_parity1_word/ram"
 via = ["bank_base_pulse_builder/fn"]
 layouts = ["7mfk"]
 relies = "structure"

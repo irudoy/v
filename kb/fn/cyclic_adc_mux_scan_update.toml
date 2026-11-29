@@ -52,7 +52,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "blue-condor/reg"
+to = "sh7058_addr0/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dancing-porpoise/reg"
+to = "sh7058_addr1/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -70,10 +70,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tunneling-pig/reg"
+to = "sh7058_pfdr/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "an1_phase_sample_words/ram"
+type = "writer"
+end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -88,14 +96,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "coolant_adc_mux_sample/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "smoky-puffin/ram"
 type = "writer"
 end = "to"
 relies = "structure"

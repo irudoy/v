@@ -60,15 +60,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amigurumi-hare/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "gigantic-cockle/ram"
 type = "reader"
 end = "to"
@@ -87,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "resolute-carp/ram"
+to = "primary_request_opening_area_times_2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -99,6 +90,15 @@ role = "indexed_by"
 to = "throttle_area_to_angle_primary_search_axis/axis"
 type = "depends"
 end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_opening_coordinate_monitor/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"

@@ -6,7 +6,7 @@ basis = "exact-code+homologous-diagnostic"
 observes = [
     "overjoyed-chameleon/ram",
     "eager-boobook/ram",
-    "daffodil-ape/ram",
+    "manifold_pressure_pid_source_word/ram",
 ]
 note = """
 Service 0x22 exposes two MAP-labelled bytes and one atmospheric-pressure \

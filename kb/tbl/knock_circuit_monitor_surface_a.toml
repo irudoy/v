@@ -210,7 +210,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mega-sheep/ram"
+to = "knock_sensor_circuit_monitor_metric_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -218,7 +218,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nebulous-porpoise/ram"
+to = "knock_sensor_circuit_p0327_accumulator/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

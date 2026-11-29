@@ -138,7 +138,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "aquatic-jackrabbit/ram"
+to = "raw_request_channel_0_crossfade/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -146,7 +146,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "impressive-condor/ram"
+to = "raw_request_channel_0_crossfade_weight_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -154,7 +154,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jasper-taipan/ram"
+to = "raw_request_channel_0_final_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -162,7 +162,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "phenomenal-aardwolf/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -170,7 +170,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "victorious-jaguar/ram"
+to = "raw_request_channel_0_trim_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"

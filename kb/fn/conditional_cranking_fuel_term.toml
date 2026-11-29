@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "prompt-hummingbird/axis"
+to = "cranking_fuel_bounded_addend_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -243,16 +243,16 @@ value = 80
 
 [[link]]
 type = "depends"
+to = "cranking_fuel_bounded_addend_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "fuel_multiplier_publisher/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "prompt-hummingbird/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"

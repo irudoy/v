@@ -161,7 +161,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mega-sheep/ram"
+to = "knock_sensor_circuit_monitor_metric_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

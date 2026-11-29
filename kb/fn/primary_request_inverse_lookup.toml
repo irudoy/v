@@ -48,6 +48,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "app_signed_request_candidate/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "primary_torque_request_rpm_axis/axis"
 type = "depends"
 end = "owner"
@@ -65,17 +74,8 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "vigorous-binturong/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "accelerated-whippet/ram"
+to = "app_direct_request_inverse_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sepia-cheetah/ram"
+to = "arbitrated_request_inverse_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

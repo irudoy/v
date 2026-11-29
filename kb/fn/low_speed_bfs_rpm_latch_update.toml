@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beneficial-gecko/ram"
+to = "enigmatic-bullfinch/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enigmatic-bullfinch/ram"
+to = "fuel_inhibit_low_speed_bfs_rpm_delay/ram"
 type = "writer"
 end = "to"
 relies = "structure"

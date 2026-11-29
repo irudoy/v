@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fresh-mackerel/ram"
+to = "throttle_position_sensor_1_runtime_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

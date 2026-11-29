@@ -116,7 +116,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "friendly-hawk/ram"
+to = "engine_oil_temperature_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -125,7 +125,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fuzzy-mouse/ram"
+to = "friendly-hawk/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -143,7 +143,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sassy-oyster/ram"
+to = "start_latched_coolant_raw_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

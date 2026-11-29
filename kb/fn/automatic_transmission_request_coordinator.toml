@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "can_tcm_torque_b_decoded_snapshot/ram"
+to = "can_tcm_current_gear_index_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -145,7 +145,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "charming-rottweiler/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "can_tcm_torque_b_decoded_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -163,34 +172,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jasper-taipan/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "prehistoric-horse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "private-sloth/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "private-squid/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -207,10 +189,20 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "aboriginal-dinosaur/ram"
-type = "writer"
+role = "indexed_by"
+to = "raw_request_channel_0_scaled_word/ram"
+type = "reader"
 end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_3p125_snapshot_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -240,22 +232,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "humongous-bumblebee/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "manipulative-coati/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "observant-terrier/ram"
 type = "writer"
 end = "to"
@@ -273,6 +249,30 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "shrewd-manul/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "tcm_gear_indexed_request_bound_term_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "transmission_signed_request_candidate/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "transmission_transition_hold_timer/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "unbiased-panda/ram"
+to = "catalyst_monitor_metric_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -52,18 +52,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "maf_range_performance_bank_2_monitor/fn"
-type = "writer"
+to = "maf_b2_p010b_event_context_byte/ram"
+type = "depends"
 end = "owner"
+link_role = "writes"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "solid-gaur/ram"
-type = "depends"
+to = "maf_range_performance_bank_2_monitor/fn"
+type = "writer"
 end = "owner"
-link_role = "writes"
 relies = "structure"
 supports = "identity"
 
@@ -100,7 +100,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "solid-gaur/ram"
+to = "maf_b2_p010b_event_context_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

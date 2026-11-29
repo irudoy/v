@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "knock_count/ram"
+to = "ignition_high_detonation_hysteresis_input_q8/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "magnificent-crab/ram"
+to = "knock_count/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -132,6 +132,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "knock_state_accumulator_q8/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "knock_surface_state/ram"
 type = "writer"
 end = "to"
@@ -141,14 +149,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "knock_timing_state/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "thick-dalmatian/ram"
 type = "writer"
 end = "to"
 relies = "structure"

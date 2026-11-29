@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-squid/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "small-oarfish/ram"
+to = "rpm_limiter_auxiliary_signed_request/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -232,7 +232,7 @@ reader 0007584e. Canonical physical-conversion confidence is retained."""
 
 [[link]]
 type = "index"
-to = "private-squid/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

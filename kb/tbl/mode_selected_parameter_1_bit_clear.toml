@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rough-panther/ram"
+to = "can_tcm_reduction_request_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -157,7 +157,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "friendly-magpie/fn/7mfk"
+to = "ignition_transition_state_coordinator/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

@@ -205,7 +205,7 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "scarlet-macaque/axis"
+to = "request_gated_curve_and_surface_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 

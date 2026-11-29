@@ -350,7 +350,7 @@ operand"""
 
 [[link]]
 type = "axis"
-to = "laughing-caterpillar/axis"
+to = "knock_slice_threshold_rpm_axis/axis"
 via = ["knock_slice_threshold_lookup/fn"]
 layouts = ["7mfk"]
 relies = "structure"

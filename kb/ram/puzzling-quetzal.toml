@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "neon-seagull/ram"
+to = "misfire_retained_calculated_load_bytes/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "rampant-lobster/ram"
+to = "misfire_retained_coolant_bytes/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "realistic-capybara/ram"
+to = "misfire_retained_rpm_div_12p5_words/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -141,21 +141,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "neon-seagull/ram"
+to = "misfire_retained_calculated_load_bytes/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "rampant-lobster/ram"
+to = "misfire_retained_coolant_bytes/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "realistic-capybara/ram"
+to = "misfire_retained_rpm_div_12p5_words/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

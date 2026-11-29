@@ -36,7 +36,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "platinum-mole/ram/7mfk"
+to = "rear_o2_path_a_high_condition_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -69,7 +69,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "platinum-mole/ram/7mfk"
+to = "rear_o2_path_a_high_condition_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -102,7 +102,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "berserk-heron/ram/7mfk"
+to = "rear_o2_low_condition_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -135,7 +135,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "berserk-heron/ram/7mfk"
+to = "rear_o2_low_condition_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -168,13 +168,13 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "peculiar-mayfly/ram/7mfk"
+to = "rear_o2_slow_response_first_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "polar-guillemot/ram/7mfk"
+to = "rear_o2_slow_response_second_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -207,13 +207,13 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "peculiar-mayfly/ram/7mfk"
+to = "rear_o2_slow_response_first_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "polar-guillemot/ram/7mfk"
+to = "rear_o2_slow_response_second_metric_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -271,7 +271,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "berserk-heron/ram"
+to = "rear_o2_low_condition_metric_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -280,7 +280,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "peculiar-mayfly/ram"
+to = "rear_o2_path_a_high_condition_metric_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -289,7 +289,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "platinum-mole/ram"
+to = "rear_o2_slow_response_first_metric_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -298,7 +298,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "polar-guillemot/ram"
+to = "rear_o2_slow_response_second_metric_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

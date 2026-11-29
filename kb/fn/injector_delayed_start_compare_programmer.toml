@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amphibian-panda/ram"
+to = "apc_compare_shared_offset_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "antique-hawk/ram"
+to = "engine_event_modulo_3_phase_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ultraviolet-teal/ram"
+to = "engine_event_task_pending_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

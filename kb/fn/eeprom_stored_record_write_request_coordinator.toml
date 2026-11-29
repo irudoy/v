@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nippy-wolf/ram"
+to = "work_support_lid_3_maf_correction_value/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "terrestrial-degu/ram"
+to = "work_support_pending_idle_adjustment/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -124,6 +124,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "idle_adjustment_shared_flags_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "outgoing-tuna/ram"
 type = "selector"
 end = "owner"
@@ -132,23 +140,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "quaint-magpie/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "thankful-jaybird/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "tricky-marmoset/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "work_support_session_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "khaki-bat/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -180,14 +180,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nebulous-eagle/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "peridot-mule/ram"
 type = "writer"
 end = "to"
@@ -196,23 +188,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quaint-magpie/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "thankful-jaybird/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "tricky-marmoset/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_session_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_stored_idle_adjustment/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_stored_timing_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -509,6 +509,13 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "idle_adjustment_shared_flags_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "outgoing-tuna/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -516,21 +523,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "quaint-magpie/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "thankful-jaybird/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "tricky-marmoset/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "work_support_session_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

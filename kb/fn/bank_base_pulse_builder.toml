@@ -51,6 +51,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "injection_offset_correction_parity0_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "injection_opening_addend_and_override/ram"
 type = "reader"
 end = "to"
@@ -70,15 +79,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "ltft_b1/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "provocative-cat/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

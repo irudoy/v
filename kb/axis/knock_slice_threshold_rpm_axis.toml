@@ -1,0 +1,156 @@
+[[symbol]]
+layout = "1me3b"
+address = "00016c46"
+former = ["fiery-urchin/axis/1me3b-00016c46"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0007278c"
+to = "jk78c:000165a4"
+note = """
+Target function 0007275c runs the program of JK78C 00063888 \
+(knock_slice_threshold_lookup): the same knock slice threshold lookup over \
+one engine-speed axis. It is the engine-speed axis of knock_slice_threshold. \
+MOV.L 0007278c loads this axis, which reaches the call at 00072794 (helper \
+0002af88) in r5, as MOV.L jk78c:000638ac loads 000165a4, which reaches the \
+call at jk78c:000638b8 (helper 00028320) in r5. Its 32 stock bytes equal \
+JK78C."""
+
+[[symbol]]
+layout = "1nd"
+address = "00016bc2"
+former = ["congenial-squid/axis/1nd-00016bc2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0006e884"
+to = "jk78c:000165a4"
+note = """
+Target function 0006e854 runs the program of JK78C 00063888 \
+(knock_slice_threshold_lookup): the same knock slice threshold lookup over \
+one engine-speed axis. It is the engine-speed axis of knock_slice_threshold. \
+MOV.L 0006e884 loads this axis, which reaches the call at 0006e88c (helper \
+0002893c) in r5, as MOV.L jk78c:000638ac loads 000165a4, which reaches the \
+call at jk78c:000638b8 (helper 00028320) in r5. Its 32 stock bytes equal \
+JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00015340"
+level = "code"
+former = ["laughing-caterpillar/axis/7mfk-00015340"]
+storage = "uint16"
+points = 16
+note = """
+The 7mfk lookup reads sixteen unsigned word knots. JK08A stock raw knots are \
+32..512 in steps of 32; chain steps 4-6 use this stock axis. Artificial axes \
+in the executable contract exercise irregular intervals without asserting \
+live calibration values. Coordinate x is the unsigned word ffff11f4; below \
+the first knot and at or above the last knot the fraction is zero."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004a02c"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0004a020"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
+key = "test_knock_threshold_chain_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
+key = "test_knock_threshold_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.knock-detection.md"
+key = "Executable lookup contract"
+
+[[symbol]]
+layout = "jk00c"
+address = "00017842"
+former = ["emerald-wapiti/axis/jk00c-00017842"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:0004b070"
+to = "7mfk:0004a02c"
+count = 1
+value = 0
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00017862"
+former = ["malachite-copperhead/axis/jk00d-00017862"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:0004b074"
+to = "7mfk:0004a02c"
+count = 1
+value = 0
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "000165a4"
+former = ["clever-aardwolf/axis/jk78c-000165a4"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:0006389c"
+to = "7mfk:0004a010"
+count = 1
+value = 26
+
+[[link]]
+type = "reader"
+to = "explicit_word_axis_interp_search_core/fn"
+via = ["knock_slice_threshold_lookup/fn", "explicit_1d_word_16_lookup/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Within the accessor call path through 000264f8, 00026984 reads zero-extended \
+word knots. It searches downward from byte offset 30; exact knots, \
+below-first and at-or-above-last coordinates return zero fraction. The \
+interior divider 00026c78 computes a Q0.16 unsigned fraction."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00026986"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
+key = "test_knock_threshold_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_threshold_chain.py"""
+key = "test_knock_threshold_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.knock-detection.md"
+key = "Executable lookup contract"

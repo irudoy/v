@@ -39,7 +39,7 @@ fine = 4
 coarse = 20
 static_axis = [0, 800, 1600, 2400, 3200, 4000, 4800, 5600]
 static_axis_name = "Engine Speed [RPM]"
-static_axis_operand = "daffodil-gibbon/ram"
+static_axis_operand = "rpm_div_25_snapshot_byte/ram"
 
 [[ledger]]
 registry = "findings"
@@ -59,7 +59,7 @@ scale = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -410,7 +410,7 @@ at = "jk78c:000733a2"
 
 [[link]]
 type = "index"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 via = ["injection_end_angle_and_mode_state_update/fn"]
 layouts = ["7mfk"]
 relies = "structure"

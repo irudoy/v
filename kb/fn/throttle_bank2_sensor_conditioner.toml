@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amorphous-mammoth/ram"
+to = "throttle_b2_secondary_adc_sample/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "attractive-magpie/ram"
+to = "throttle_pair_first_adc_correction_offset/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glistening-spoonbill/ram"
+to = "throttle_pair_first_adc_sample/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "grinning-prawn/ram"
+to = "throttle_pair_second_adc_correction_offset/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "super-bloodhound/ram"
+to = "throttle_pair_first_adc_complement_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -275,7 +275,7 @@ note = "Bit 3 set enables the state-code selection of 000797cc"
 
 [[link]]
 type = "base"
-to = "red-sidewinder/ram"
+to = "inflow_opening_area_word/ram"
 offset = 0xc
 via = ["knock_function/fn"]
 layouts = ["7mfk"]
@@ -352,6 +352,40 @@ supports = "identity"
 
 [[link]]
 type = "input"
+to = "knock_state_accumulator_q8/ram"
+via = ["knock_function/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The alternative entry sign-extends S from ffff1258 at 000499bc through \
+loaded base ffff124c plus 12. It forms Y=min(S+step,max(S-step,V)), then \
+applies the N floor and zero cap. The source RAM is preserved; its preceding \
+integration or producer is not executed by this selection envelope."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000499bc"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
+key = "test_knock_state_selection_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.ignition-state.md"
+key = "Bounded knock state selection"
+
+[[link]]
+type = "input"
 to = "knock_state_negative_bound/ram"
 via = ["knock_function/fn"]
 layouts = ["7mfk"]
@@ -425,40 +459,6 @@ to = "masked-inchworm/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
-
-[[link]]
-type = "input"
-to = "thick-dalmatian/ram"
-via = ["knock_function/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-The alternative entry sign-extends S from ffff1258 at 000499bc through \
-loaded base ffff124c plus 12. It forms Y=min(S+step,max(S-step,V)), then \
-applies the N floor and zero cap. The source RAM is preserved; its preceding \
-integration or producer is not executed by this selection envelope."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:000499bc"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
-key = "test_knock_state_selection_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_state_selection_chain.py"""
-key = "test_knock_state_selection_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.ignition-state.md"
-key = "Bounded knock state selection"
 
 [[link]]
 type = "lookup"

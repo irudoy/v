@@ -124,7 +124,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "greedy-capuchin/ram"
+to = "p0128_balance_surface_product_longword/ram"
 type = "lookup"
 end = "to"
 relies = "level"

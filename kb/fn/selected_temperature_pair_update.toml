@@ -85,15 +85,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amiable-mule/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "coolant_index/ram"
 type = "reader"
 end = "to"
@@ -112,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meaty-orca/ram"
+to = "naughty-elk/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -121,7 +112,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "naughty-elk/ram"
+to = "start_latched_coolant_index_previous/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_latched_coolant_raw_previous/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -162,23 +162,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "myrtle-coot/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "quantum-fennec/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "satisfied-bulldog/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "start_latched_coolant_index_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "start_latched_coolant_raw_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

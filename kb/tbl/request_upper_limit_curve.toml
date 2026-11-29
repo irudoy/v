@@ -31,7 +31,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "red-mantis/fn"
+to = "request_gate_and_upper_limit_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -223,7 +223,7 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "reader"
-to = "red-mantis/fn"
+to = "request_gate_and_upper_limit_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jasper-taipan/ram"
+to = "meteoric-mouse/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meteoric-mouse/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "invaluable-uakari/ram"
+to = "raw_request_signed_endpoint_blend/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sly-zebra/ram"
+to = "raw_request_signed_endpoint_pair/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -343,14 +343,14 @@ note = "The census interpolation call passes this axis in the y slot."
 
 [[link]]
 type = "index"
-to = "jasper-taipan/ram"
+to = "meteoric-mouse/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "index"
-to = "meteoric-mouse/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-sloth/ram"
+to = "engine_speed_rpm_div_3p125_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "stalwart-snail/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

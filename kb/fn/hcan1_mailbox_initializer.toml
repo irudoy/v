@@ -46,7 +46,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "writes"
-to = "micro-labradoodle/reg"
+to = "hcan1_mbimr1/reg"
 type = "writer"
 end = "to"
 relies = "structure"

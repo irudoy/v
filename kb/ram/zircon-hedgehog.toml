@@ -20,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cryptic-kudu/ram"
+to = "crank_irregularity_base_qualifier_byte/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -46,7 +46,7 @@ at = "7mfk:00083130"
 
 [[link]]
 type = "input"
-to = "cryptic-kudu/ram"
+to = "crank_irregularity_base_qualifier_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

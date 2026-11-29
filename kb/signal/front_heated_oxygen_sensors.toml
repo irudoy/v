@@ -3,7 +3,7 @@ domain = "fuel"
 priority = "research"
 coverage = "absent"
 basis = "exact-code+homologous-diagnostic"
-observes = ["copper-wombat/ram", "attentive-tarantula/ram"]
+observes = ["did_1118_response_byte/ram", "did_1119_response_byte/ram"]
 note = """
 Exact DID bindings identify these as Heated Oxygen Sensor 1 bank 1 and bank \
 2 bytes. The engine has front A/F sensors, and no traced code writes the \

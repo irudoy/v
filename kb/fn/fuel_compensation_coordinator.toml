@@ -145,15 +145,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "quantum-fennec/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "rainbow-oarfish/tbl"
 type = "depends"
 end = "owner"
@@ -175,6 +166,15 @@ role = "indexed_by"
 to = "sexy-walrus/tbl"
 type = "depends"
 end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "start_latched_coolant_index_byte/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"

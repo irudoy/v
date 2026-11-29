@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nimble-barracuda/ram"
+to = "ignition_map_subtraction_threshold_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -62,7 +62,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "nimble-barracuda/ram"
+to = "ignition_map_subtraction_threshold_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

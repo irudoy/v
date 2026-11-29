@@ -52,18 +52,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "maf_range_performance_bank_1_monitor/fn"
-type = "writer"
+to = "maf_b1_p0101_event_context_byte/ram"
+type = "depends"
 end = "owner"
+link_role = "writes"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "muscular-turaco/ram"
-type = "depends"
+to = "maf_range_performance_bank_1_monitor/fn"
+type = "writer"
 end = "owner"
-link_role = "writes"
 relies = "structure"
 supports = "identity"
 
@@ -100,7 +100,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "muscular-turaco/ram"
+to = "maf_b1_p0101_event_context_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

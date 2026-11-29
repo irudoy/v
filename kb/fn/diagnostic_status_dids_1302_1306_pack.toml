@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "organic-cow/ram"
+to = "did_1302_first_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

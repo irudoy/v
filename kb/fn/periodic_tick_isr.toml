@@ -52,14 +52,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "artichoke-quail/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "dfco_entry_stage1_countdown/ram"
 type = "writer"
 end = "to"
@@ -84,6 +76,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cam_position_judgement_timers/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cvtc_learning_settle_countdown/ram"
 type = "writer"
 end = "to"
@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "illustrious-narwhal/ram"
+to = "kind-stallion/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -108,7 +108,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "kind-stallion/ram"
+to = "periodic_scheduler_pending_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -124,7 +124,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silent-elephant/ram"
+to = "scheduler_live_tick_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

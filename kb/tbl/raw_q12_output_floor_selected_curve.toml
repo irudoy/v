@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dashing-galago/ram"
+to = "raw_q12_selected_count_word/ram"
 type = "lookup"
 end = "to"
 relies = "level"

@@ -317,7 +317,7 @@ byte 3 bits 7..4 of record 7 at ffff3ab5 + \
 
 [[step]]
 from = "feedback_payload_base/ram"
-to = "unyielding-bullfinch/reg"
+to = "hcan1_txpr1/reg"
 effect = "transmits"
 sign = "none"
 via = ["hcan1_type3_tx_dispatch/fn", "hcan1_type3_mailbox_submitter/fn"]
@@ -467,7 +467,7 @@ ffff2770.\",\"sign\":\"none\",\"to\":\"notorious-malamute/ram\",\"via\":[\"psych
 
 [[step]]
 from = "can_tcm_torque_b_decoded_snapshot/ram"
-to = "manipulative-coati/ram"
+to = "transmission_signed_request_candidate/ram"
 effect = "limits"
 sign = "positive"
 via = ["automatic_transmission_request_coordinator/fn"]
@@ -487,7 +487,7 @@ ffff2770).\",\"sign\":\"positive\",\"to\":\"manipulative-coati/ram\",\"via\":[\"
 
 [[step]]
 from = "accomplished-cockle/ram"
-to = "spicy-smilodon/ram"
+to = "transmission_signed_request_upper_bound/ram"
 effect = "gates"
 sign = "none"
 via = ["transmission_request_bound_publisher/fn"]
@@ -506,8 +506,8 @@ ffff3480 under ROM8[0x89C5].bit0; otherwise \
 ffff3488.\",\"sign\":\"none\",\"to\":\"spicy-smilodon/ram\",\"via\":[\"transmission_request_bound_publisher/fn\"]}"""
 
 [[step]]
-from = "manipulative-coati/ram"
-to = "spicy-smilodon/ram"
+from = "transmission_signed_request_candidate/ram"
+to = "transmission_signed_request_upper_bound/ram"
 effect = "selects"
 sign = "positive"
 via = ["transmission_request_bound_publisher/fn"]
@@ -526,7 +526,7 @@ bound ffff3484 is min(ffff34c8, \
 ffff4162).\",\"sign\":\"positive\",\"to\":\"spicy-smilodon/ram\",\"via\":[\"transmission_request_bound_publisher/fn\"]}"""
 
 [[step]]
-from = "spicy-smilodon/ram"
+from = "transmission_signed_request_upper_bound/ram"
 to = "throttle_request_bounded/ram"
 effect = "limits"
 sign = "positive"

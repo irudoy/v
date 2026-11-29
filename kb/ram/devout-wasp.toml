@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "red-mantis/fn"
+to = "request_gate_and_upper_limit_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -157,7 +157,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "red-mantis/fn"
+to = "request_gate_and_upper_limit_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

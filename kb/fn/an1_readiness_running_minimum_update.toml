@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shapeless-raven/ram"
+to = "an1_running_min_lane_0/ram"
 type = "writer"
 end = "to"
 relies = "structure"

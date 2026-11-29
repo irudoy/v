@@ -1,0 +1,47 @@
+[[symbol]]
+layout = "1me3b"
+address = "000132c8"
+level = "code"
+former = ["paper-antelope/axis/1me3b-000132c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b7eda"
+
+[[symbol]]
+layout = "1nd"
+address = "0001359c"
+level = "code"
+former = ["charcoal-pudu/axis/1nd-0001359c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b0952"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011a45"
+level = "code"
+former = ["loose-wapiti/axis/7mfk-00011a45"]
+note = """
+The interpolation census gives these breakpoints as the Y axis of \
+[[request_state_mixing_weight_q8/tbl]]. The physical input quantity and its \
+scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a26e"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001321a"
+level = "code"
+former = ["woodoo-quoll/axis/jk78c-0001321a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00099fda"

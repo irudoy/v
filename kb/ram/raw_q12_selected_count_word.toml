@@ -1,0 +1,124 @@
+summary = """
+Published uint16 lower-bounded state from 0006205c. With A = min(ffff33a8 >> \
+12, 65535) and normalized floor Q from map 0x1459a or 0x145ca, the enabled \
+gate writes max(A, Q); the disabled gate writes A."""
+note = [
+    """
+The output consumer, physical quantity, and subsystem identity are \
+unresolved.""",
+]
+level = "code"
+unit = "raw"
+
+[[ledger]]
+registry = "vars"
+order = 270
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4]
+
+[[ledger.dependency]]
+role = "from_map"
+to = "raw_q12_output_floor_default_curve/tbl"
+type = "lookup"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "raw_q12_output_floor_normalization_gain/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "raw_q12_output_floor_selected_curve/tbl"
+type = "lookup"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "raw_q12_ramp_and_output_pair_update/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff33a4"
+former = ["dashing-galago/ram/7mfk-ffff33a4"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006284e"
+value = {named = ["0001459a", "000145ca", "0001495a", "0006205c", "ffff33a4"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062856"
+value = {named = ["0001459a", "000145ca", "0001495a", "0006205c", "ffff33a4"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062860"
+value = {named = ["0001459a", "000145ca", "0001495a", "0006205c", "ffff33a4"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062872"
+value = {named = ["0001459a", "000145ca", "0001495a", "0006205c", "ffff33a4"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00062890"
+value = {named = ["0001459a", "000145ca", "0001495a", "0006205c", "ffff33a4"], span = 1}
+key = "reference"
+
+[[link]]
+type = "input"
+to = "raw_q12_output_floor_normalization_gain/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "raw_q12_output_floor_default_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "level"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "raw_q12_output_floor_selected_curve/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "level"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "raw_q12_ramp_and_output_pair_update/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "level"
+reverse_supports = "identity"

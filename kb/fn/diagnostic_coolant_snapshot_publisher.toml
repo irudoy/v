@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "solid-guppy/ram"
+to = "coolant_pid_and_misfire_sample_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"

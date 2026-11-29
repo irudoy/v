@@ -35,13 +35,13 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "ochre-marmot/ram/7mfk"
+to = "rear_o2_high_path_b_first_countdown_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "intelligent-shrew/ram/7mfk"
+to = "rear_o2_high_path_b_second_countdown_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -74,13 +74,13 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "ochre-marmot/ram/7mfk"
+to = "rear_o2_high_path_b_first_countdown_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "intelligent-shrew/ram/7mfk"
+to = "rear_o2_high_path_b_second_countdown_bytes/ram/7mfk"
 relies = "level"
 note = "indexed_by"
 
@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "intelligent-shrew/ram"
+to = "rear_o2_high_path_b_first_countdown_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ochre-marmot/ram"
+to = "rear_o2_high_path_b_second_countdown_bytes/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intelligent-shrew/ram"
+to = "rear_o2_high_path_b_first_countdown_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -144,7 +144,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ochre-marmot/ram"
+to = "rear_o2_high_path_b_second_countdown_bytes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

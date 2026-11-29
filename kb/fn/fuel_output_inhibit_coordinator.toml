@@ -312,23 +312,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "dfco_stage_1_entry_delay/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "dfco_stage_2_entry_delay/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "fuel_inhibit_mask/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "vague-snail/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "versatile-whale/ram"
 type = "writer"
 end = "to"
 relies = "structure"

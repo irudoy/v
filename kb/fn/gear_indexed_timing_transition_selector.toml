@@ -145,7 +145,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amigurumi-hare/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -172,10 +172,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "throttle_opening_coordinate_monitor/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "can_tcm_target_gear_index_snapshot/ram"
+type = "selector"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
@@ -213,14 +221,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "private-squid/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "real-buffalo/ram"
 type = "selector"
 end = "owner"
@@ -229,7 +229,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rough-panther/ram"
+to = "can_tcm_reduction_request_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -674,6 +674,13 @@ role = "consumer"
 
 [[link]]
 type = "selector"
+to = "can_tcm_target_gear_index_snapshot/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "friendly-hawk/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -696,13 +703,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "orange-goose/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "private-squid/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

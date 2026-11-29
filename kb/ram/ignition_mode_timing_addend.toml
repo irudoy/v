@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -126,7 +126,7 @@ at = "7mfk:0004b0d0"
 
 [[link]]
 type = "input"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "succinct-pudu/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "exhaust_cvtc_target/ram"
+to = "exhaust_cam_edge_count_status_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "imperial-beagle/ram"
+to = "exhaust_cvtc_target/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -230,14 +230,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "exhaust_cvtc_target/ram"
+to = "exhaust_cam_edge_count_status_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "imperial-beagle/ram"
+to = "exhaust_cvtc_target/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

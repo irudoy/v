@@ -26,7 +26,7 @@ scale = [1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "burrowing-bison/ram"
+to = "trustful_request_forward_column_coordinate/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -182,7 +182,7 @@ note = "unique structural axis pair preserves interpolation-call order"
 
 [[link]]
 type = "index"
-to = "burrowing-bison/ram"
+to = "trustful_request_forward_column_coordinate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "scale"

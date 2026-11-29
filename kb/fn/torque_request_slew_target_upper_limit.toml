@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "furry-chupacabra/axis"
+to = "request_slew_upper_bound_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -254,7 +254,7 @@ value = 43
 
 [[link]]
 type = "depends"
-to = "furry-chupacabra/axis"
+to = "request_slew_upper_bound_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "married-dodo/ram"
+to = "evap_fuel_level_coordinate_live_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wonderful-uakari/ram"
+to = "fuel_level_monitor_filtered_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

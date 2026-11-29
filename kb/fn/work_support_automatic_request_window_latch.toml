@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "thankful-jaybird/ram"
+to = "work_support_session_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

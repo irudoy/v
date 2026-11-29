@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "secret-porcupine/ram"
+to = "app_second_doubled_sample_offset/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nifty-earthworm/ram"
+to = "app_an17_offset_corrected_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -86,6 +86,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "fuel_upper_bound_blend_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "ignition_cam_deviation_correction_builder/fn"
 type = "reader"
 end = "owner"
@@ -127,14 +135,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "transient_fuel_term_coordinator/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "true-fennec/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -576,6 +576,13 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "ignition_cam_deviation_correction_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -654,13 +661,6 @@ role = "indexed_by"
 [[link]]
 type = "reader"
 to = "transient_fuel_term_coordinator/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "true-fennec/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

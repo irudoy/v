@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eccentric-salmon/ram"
+to = "critical_dtc_fuel_inhibit_qualification_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cinnamon-mandrill/ram"
+to = "throttle_mean_area_opening_coordinate_div4/ram"
 type = "writer"
 end = "to"
 relies = "structure"

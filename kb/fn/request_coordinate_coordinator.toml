@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accelerated-whippet/ram"
+to = "app_direct_request_inverse_coordinate/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sepia-cheetah/ram"
+to = "arbitrated_request_inverse_coordinate/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -109,7 +109,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "papaya-swallow/ram"
+to = "arbitrated_request_opening_area_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

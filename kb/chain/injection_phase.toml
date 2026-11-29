@@ -16,7 +16,7 @@ order = 6
 
 [[step]]
 from = "rpm_mul_5p12_word/ram"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 effect = "converts"
 sign = "positive"
 via = [
@@ -31,7 +31,7 @@ specs = [
 ]
 
 [[step]]
-from = "daffodil-gibbon/ram"
+from = "rpm_div_25_snapshot_byte/ram"
 to = "injection_end_angle_base_implicit_u8/tbl"
 effect = "indexes"
 sign = "none"
@@ -46,7 +46,7 @@ specs = [
 ]
 
 [[step]]
-from = "daffodil-gibbon/ram"
+from = "rpm_div_25_snapshot_byte/ram"
 to = "injection_end_angle_conditional_implicit_u8/tbl"
 effect = "indexes"
 sign = "none"
@@ -280,7 +280,7 @@ specs = [
 
 [[step]]
 from = "nippy-caribou/ram"
-to = "amphibian-panda/ram"
+to = "apc_compare_shared_offset_word/ram"
 effect = "converts"
 sign = "none"
 via = [
@@ -302,7 +302,7 @@ specs = [
 
 [[step]]
 from = "crank_interval_10_degree/ram"
-to = "amphibian-panda/ram"
+to = "apc_compare_shared_offset_word/ram"
 effect = "scales"
 sign = "none"
 via = ["injector_delayed_start_compare_programmer/fn", "split_u8_by_ten/fn"]
@@ -313,8 +313,8 @@ specs = [
 ]
 
 [[step]]
-from = "amphibian-panda/ram"
-to = "imported-panther/reg"
+from = "apc_compare_shared_offset_word/ram"
+to = "atu2_dstr/reg"
 effect = "schedules"
 sign = "none"
 via = [
@@ -332,7 +332,7 @@ specs = [
 
 [[step]]
 from = "injection_start_pending_channel_mask/ram"
-to = "imported-panther/reg"
+to = "atu2_dstr/reg"
 effect = "drives"
 sign = "none"
 via = ["injector_event_isr/fn", "injector_oneshot_mask_scheduler/fn"]
@@ -344,7 +344,7 @@ specs = [
 
 [[step]]
 from = "injection_start_pending_channel_mask/ram"
-to = "glossy-tarantula/reg"
+to = "atu2_dcnt8a/reg"
 effect = "selects"
 sign = "none"
 via = ["injector_event_isr/fn", "injector_oneshot_mask_scheduler/fn"]

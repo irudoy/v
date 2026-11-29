@@ -35,7 +35,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "marigold-marmot/ram"
+to = "work_support_automatic_step_input_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nebulous-eagle/ram"
+to = "work_support_requested_timing_adjustment/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nickel-fulmar/ram"
+to = "work_support_stored_timing_adjustment/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

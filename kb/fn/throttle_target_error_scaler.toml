@@ -26,15 +26,6 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "quirky-gopher/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "throttle_feedback_first_candidate_words/ram"
 type = "reader"
 end = "to"
@@ -43,8 +34,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_target_reference_magnitudes/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "esoteric-carp/ram"
+to = "throttle_regulator_target_directions/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "robust-swallow/ram"
+to = "throttle_scaled_target_reference_magnitudes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

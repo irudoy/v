@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "purple-chihuahua/ram"
+to = "ignition_compositor_combined_retard/ram"
 type = "writer"
 end = "to"
 relies = "structure"

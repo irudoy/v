@@ -10,7 +10,7 @@ at = "7mfk:0003e2da"
 
 [[link]]
 type = "lookup"
-to = "turquoise-mushroom/tbl"
+to = "rpm_drop_class_publish_inhibit_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

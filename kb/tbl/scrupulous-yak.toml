@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -290,7 +290,7 @@ at = "jk78c:0005e94a"
 
 [[link]]
 type = "index"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

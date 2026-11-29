@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "married-jaguarundi/ram"
+to = "raw_request_channel_0_override_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -110,7 +110,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "married-jaguarundi/ram"
+to = "raw_request_channel_0_override_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

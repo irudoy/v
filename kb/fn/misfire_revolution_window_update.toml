@@ -44,7 +44,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "piquant-magpie/ram"
+to = "misfire_secondary_revolution_track_inhibit/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "misfire_shared_revolution_track_inhibit/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -61,17 +70,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "vermilion-tuna/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "clever-dragon/ram"
+to = "misfire_long_window_revolutions/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "keen-oxpecker/ram"
+to = "misfire_primary_short_window_revolutions/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "opalescent-buzzard/ram"
+to = "misfire_revolution_window_complete_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "raspberry-waxbill/ram"
+to = "misfire_secondary_short_window_revolutions/ram"
 type = "writer"
 end = "to"
 relies = "structure"

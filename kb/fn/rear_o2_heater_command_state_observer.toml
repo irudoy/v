@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "delicate-peccary/ram"
+to = "rear_o2_heater_command_state_bits/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -4,7 +4,7 @@ The primary compare scheduler splits the APC command into complete pitches \
 and a fractional pitch. The current tooth selects the countdown correction, \
 and the crank handler writes GR11A on deferred compare expiry."""
 quantity = "ATU-II GR11A primary compare"
-output = "loyal-snail/reg"
+output = "atu2_gr11a/reg"
 specs = [
     "defs/analysis/runtime/SH7059.actuation.md",
     "defs/analysis/diagnostics/SH7059.intake-cvtc.md",
@@ -64,14 +64,14 @@ via = ["stock_ignition_consumer/fn"]
 
 [[step]]
 from = "sh7059_primary_apc_tooth_countdown/ram"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "gates"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]
 
 [[step]]
 from = "sh7059_primary_apc_pitch_remainder/ram"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "schedules"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_and_dispatch_isr/fn"]

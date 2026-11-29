@@ -13,7 +13,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "writes"
-to = "intrepid-shellfish/ram"
+to = "intake_cvtc_phase_reference_channel_0/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -21,7 +21,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "invisible-monkey/ram"
+to = "intake_cvtc_phase_reference_channel_1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

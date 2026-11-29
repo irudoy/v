@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-sloth/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -344,7 +344,7 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "private-sloth/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

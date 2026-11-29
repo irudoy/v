@@ -6,7 +6,7 @@ It assigns a dwell timeout to GR5A or GR5B. The corresponding timeout \
 interrupt can force the pending spark through GR11A and the low POPCR \
 action."""
 quantity = "Secondary APC timing"
-output = "steadfast-yak/reg"
+output = "atu2_gr11b/reg"
 specs = ["defs/analysis/ignition/SH7058.ignition-compare.md"]
 home = "jk78c"
 layouts = ["jk78c"]
@@ -119,91 +119,91 @@ sign = "none"
 
 [[step]]
 from = "jk78c_ignition_secondary_count_slot0/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "gates"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "jk78c_ignition_secondary_fraction_slot0/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "jk78c_ignition_secondary_count_slot1/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "gates"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "jk78c_ignition_secondary_fraction_slot1/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "event_timing_reference_capture_word/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
 from = "crank_interval_10_degree/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "feeds"
 sign = "none"
 via = ["crank_tooth_ici0a_capture_isr_jk78c/fn"]
 
 [[step]]
-from = "alluring-galago/reg"
+from = "atu2_tcnt11/reg"
 to = "apc_reset_compare_scheduler/fn"
 effect = "feeds"
 sign = "none"
 
 [[step]]
 from = "apc_reset_compare_scheduler/fn"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_isr_jk78c/fn"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "apc_reset_compare_scheduler/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_isr_jk78c/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
 [[step]]
-from = "steadfast-yak/reg"
+from = "atu2_gr11b/reg"
 to = "apc_gr11b_dwell_start_isr/fn"
 effect = "feeds"
 sign = "none"
 
 [[step]]
 from = "apc_gr11b_dwell_start_isr/fn"
-to = "diligent-manatee/reg"
+to = "atu2_tsr11/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "apc_gr11b_dwell_start_isr/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
@@ -215,7 +215,7 @@ sign = "none"
 
 [[step]]
 from = "apc_gr11b_dwell_start_isr/fn"
-to = "pink-mustang/ram"
+to = "apc_gr11b_puls_reset_mask/ram"
 effect = "stores"
 sign = "none"
 
@@ -238,22 +238,22 @@ effect = "selects"
 sign = "none"
 
 [[step]]
-from = "organic-coati/ram"
-to = "pink-mustang/ram"
+from = "apc_gr11b_dwell_cylinder/ram"
+to = "apc_gr11b_puls_reset_mask/ram"
 effect = "selects"
 sign = "none"
 via = ["apc_gr11b_dwell_start_isr/fn"]
 
 [[step]]
-from = "pink-mustang/ram"
-to = "spry-uakari/reg"
+from = "apc_gr11b_puls_reset_mask/ram"
+to = "apc_popcr/reg"
 effect = "feeds"
 sign = "none"
 via = ["apc_gr11b_dwell_start_isr/fn"]
 
 [[step]]
 from = "apc_dwell_sequence_guard/ram"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "gates"
 sign = "none"
 via = ["apc_gr11b_dwell_start_isr/fn"]
@@ -353,13 +353,13 @@ sign = "none"
 
 [[step]]
 from = "apc_dwell_timeout_a/fn"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "apc_dwell_timeout_a/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
@@ -458,13 +458,13 @@ sign = "none"
 
 [[step]]
 from = "apc_dwell_timeout_b/fn"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "apc_dwell_timeout_b/fn"
-to = "spry-uakari/reg"
+to = "apc_popcr/reg"
 effect = "masks"
 sign = "none"
 
@@ -503,7 +503,7 @@ via = ["apc_gr11b_dwell_start_isr/fn"]
 
 [[step]]
 from = "apc_gr11b_rearm_delay/ram"
-to = "steadfast-yak/reg"
+to = "atu2_gr11b/reg"
 effect = "feeds"
 sign = "none"
 via = ["apc_gr11b_dwell_start_isr/fn"]

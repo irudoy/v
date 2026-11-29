@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

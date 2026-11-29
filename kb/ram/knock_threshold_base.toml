@@ -273,7 +273,7 @@ key = "Executable lookup contract"
 
 [[link]]
 type = "input"
-to = "laughing-caterpillar/axis"
+to = "knock_slice_threshold_rpm_axis/axis"
 via = ["knock_slice_threshold_lookup/fn"]
 layouts = ["7mfk"]
 relies = "structure"

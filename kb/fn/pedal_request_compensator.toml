@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-cassowary/ram"
+to = "app_normalized_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eager-pelican/axis"
+to = "pedal_request_compensation_gain_x_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "flat-caracal/axis"
+to = "pedal_request_compensation_gain_y_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enchanted-tamarin/ram"
+to = "app_compensated_request_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "maize-firefly/ram"
+to = "app_direct_q15_fraction/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "secret-lizard/ram"
+to = "app_request_preclamp_coefficient/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -332,7 +332,7 @@ value = 157
 
 [[link]]
 type = "depends"
-to = "eager-pelican/axis"
+to = "pedal_request_compensation_gain_x_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -340,7 +340,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "flat-caracal/axis"
+to = "pedal_request_compensation_gain_y_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

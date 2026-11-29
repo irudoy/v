@@ -16,7 +16,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "writes"
-to = "analytic-sidewinder/ram"
+to = "exhaust_cam_p1080_p1086_judged_mask/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rigorous-numbat/ram"
+to = "exhaust_cvtc_neutral_phase_gap_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

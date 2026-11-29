@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "nano-ape/tbl"
+to = "diagnostic_path_2_bank_gain_q7/tbl"
 type = "index"
 end = "to"
 relies = "structure"
@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -112,7 +112,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "daffodil-gibbon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

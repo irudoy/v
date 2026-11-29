@@ -55,18 +55,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rare-snail/axis"
-type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+type = "index"
 end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
-type = "index"
+to = "rare-snail/axis"
+type = "depends"
 end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -314,7 +314,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "smoky-puffin/ram"
+to = "an1_phase_sample_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elated-bullfrog/ram"
+to = "an1_unfiltered_temperature_code_pair/ram"
 type = "writer"
 end = "to"
 relies = "structure"

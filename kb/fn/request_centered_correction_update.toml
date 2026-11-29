@@ -1,0 +1,176 @@
+summary = """
+Accessor for 0x15276: interpolated uint16 M is converted as M-32768 and \
+written to ffff1792."""
+note = [
+    """
+The map has code-level x-32768 scaling. The physical quantity of ffff1792 is \
+unresolved.""",
+]
+level = "code"
+role = "accessor"
+block = "torque_request/block"
+
+[[ledger]]
+registry = "funcs"
+order = 236
+fields = ["role", "semantics", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7]
+
+[[ledger.dependency]]
+role = "from_map"
+to = "request_centered_correction_curve/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "request_centered_correction_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007654c"
+former = ["spiritual-alligator/fn/7mfk-0007654c"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000765b8"
+value = {named = ["00015276", "00015286", "000264cc", "00026740", "0007654c"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000765c2"
+value = {named = ["00015276", "00015286", "000264cc", "00026740", "0007654c"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000765c6"
+value = {named = ["00015276", "00015286", "000264cc", "00026740", "0007654c"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000765ca"
+value = {named = ["00015276", "00015286", "000264cc", "00026740", "0007654c"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000765ce"
+value = {named = ["00015276", "00015286", "000264cc", "00026740", "0007654c"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000765d0"
+value = {named = ["00015276", "00015286", "000264cc", "00026740", "0007654c"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_word_8_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk00c"
+address = "00078f10"
+level = "code"
+former = ["colorful-griffin/fn/jk00c-00078f10"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00078f10"
+to = "7mfk:0007654c"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00078f10"
+to = "7mfk:0007654c"
+count = 1
+value = 164
+
+[[symbol]]
+layout = "jk00d"
+address = "00078f10"
+level = "code"
+former = ["brawny-swine/fn/jk00d-00078f10"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00078f10"
+to = "7mfk:0007654c"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00078f10"
+to = "7mfk:0007654c"
+count = 1
+value = 164
+
+[[symbol]]
+layout = "jk78c"
+address = "00095c90"
+level = "code"
+former = ["vehement-sambar/fn/jk78c-00095c90"]
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:00095c90"
+to = "7mfk:0007654c"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00095d18"
+to = "7mfk:000765d4"
+count = 1
+value = 96
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00095e0e"
+to = "7mfk:000766ca"
+count = 1
+value = 60
+
+[[link]]
+type = "depends"
+to = "request_centered_correction_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"

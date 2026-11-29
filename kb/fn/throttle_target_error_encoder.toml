@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "keen-chihuahua/ram"
+to = "throttle_target_reference_directions/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quirky-gopher/ram"
+to = "throttle_target_reference_magnitudes/ram"
 type = "writer"
 end = "to"
 relies = "structure"

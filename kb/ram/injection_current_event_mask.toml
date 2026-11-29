@@ -1,0 +1,90 @@
+summary = """
+Current injector-event mask copied from pending byte ffff2228 by \
+handler0002be40 at0002beca. The bounded handler accepts every mask byte and \
+uses all its bits for history removal and optional history restoration; \
+one-shot output selection is restricted to bits0..5. DFCO state \
+machine000503e0 also reads this byte as a rotation seed. Upstream one-hot \
+production and physical channel assignment retain independent evidence."""
+note = [
+    """
+Channel order is code-proven; physical cylinder order remains unresolved.""",
+]
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 573
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "dfco_state_machine/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injector_event_isr/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1936"
+former = ["thundering-newt/ram/7mfk-ffff1936"]
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002beca"
+value = {named = ["0002be40", "000503e0", "ffff1936"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00050630"
+value = {named = ["0002be40", "000503e0", "ffff1936"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_cut_consumer_chain.py"""
+key = "test_fuel_cut_consumer_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel-cut-consumer.md"
+key = "Fuel-cut consumer and event history"
+
+[[link]]
+type = "reader"
+to = "dfco_state_machine/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "injector_event_isr/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

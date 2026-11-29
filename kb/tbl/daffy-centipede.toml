@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rousing-jackal/ram"
+to = "coolant_index_previous_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -206,7 +206,7 @@ supports = "identity"
 
 [[link]]
 type = "index"
-to = "rousing-jackal/ram"
+to = "coolant_index_previous_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

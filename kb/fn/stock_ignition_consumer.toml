@@ -73,6 +73,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "apc_gr11a_puls_set_mask/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "apc_set_phase_remainder/ram"
 type = "reader"
 end = "to"
@@ -108,15 +117,6 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "invaluable-weasel/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "selector"
 to = "apc_mode/ram"
 type = "selector"
@@ -126,7 +126,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amphibian-panda/ram"
+to = "apc_compare_shared_offset_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -134,7 +134,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "diligent-manatee/reg"
+to = "apc_popcr/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -150,7 +150,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spry-uakari/reg"
+to = "atu2_tsr11/reg"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "umber-bandicoot/ram"
+to = "evap_leak_corrected_depression_coordinate/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -100,7 +100,7 @@ relies = "level"
 
 [[link]]
 type = "input"
-to = "umber-bandicoot/ram"
+to = "evap_leak_corrected_depression_coordinate/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

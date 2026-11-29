@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mottled-horse/ram"
+to = "idle_gate_curve_third_retained_output/ram"
 type = "writer"
 end = "to"
 relies = "structure"

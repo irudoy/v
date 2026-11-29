@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "khaki-tanuki/ram"
+to = "app_request_preclamp_coefficient/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "secret-lizard/ram"
+to = "khaki-tanuki/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -437,49 +437,7 @@ FUN_000753D4 role."""
 
 [[link]]
 type = "axis"
-to = "eager-pelican/axis"
-slot = "y"
-layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "7mfk:000754c6"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:000949e2"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:000a77e4"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1me3b:000addf8"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk00c:00077c66"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk00d:00077c66"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link]]
-type = "axis"
-to = "flat-caracal/axis"
+to = "pedal_request_compensation_gain_x_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 
@@ -518,6 +476,48 @@ kind = "l0"
 supports = "identity"
 at = "jk00d:00077c70"
 note = "The census interpolation call passes this axis in the x slot."
+
+[[link]]
+type = "axis"
+to = "pedal_request_compensation_gain_y_axis/axis"
+slot = "y"
+layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000754c6"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000949e2"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a77e4"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000addf8"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00077c66"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00077c66"
+note = "The census interpolation call passes this axis in the y slot."
 
 [[link]]
 type = "reader"

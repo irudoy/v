@@ -1,0 +1,64 @@
+summary = """
+Output of inhibit curve 0x12CBE, a duplicate of 0x1263A in an inhibit role, \
+together with adjacent ffff444c/ffff444d; read by 00085a70."""
+level = "code"
+
+[[ledger]]
+registry = "vars"
+order = 327
+fields = ["semantics", "confidence"]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_detection_core/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "misfire_bfs_event_context_threshold/tbl"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_monitor_coordinator/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff444a"
+former = ["elite-fennec/ram/7mfk-ffff444a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00083af8"
+
+[[link]]
+type = "input"
+to = "misfire_bfs_event_context_threshold/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "misfire_detection_core/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "misfire_monitor_coordinator/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

@@ -38,7 +38,7 @@ scale = [3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "resilient-mongoose/axis"
+to = "request_centered_correction_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -198,7 +198,7 @@ physical-conversion confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "resilient-mongoose/axis"
+to = "request_centered_correction_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 
@@ -240,7 +240,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "depends"
-to = "resilient-mongoose/axis"
+to = "request_centered_correction_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -248,7 +248,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "spiritual-alligator/fn"
+to = "request_centered_correction_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

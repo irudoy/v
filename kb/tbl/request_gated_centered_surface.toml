@@ -46,15 +46,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glorious-grasshopper/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "glossy-auk/ram"
 type = "index"
 end = "owner"
@@ -63,15 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "private-sloth/ram"
-type = "index"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "umber-coyote/axis"
+to = "request_gated_centered_surface_x_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -79,8 +62,25 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "request_gated_centered_surface_y_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_3p125_snapshot_word/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "prompt-turaco/ram"
+to = "raw_request_alternate_centered_correction/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wandering-horse/ram"
+to = "raw_request_selected_signed_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -341,49 +341,7 @@ confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "glorious-grasshopper/axis"
-slot = "y"
-layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "7mfk:0007b440"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:0009b16c"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:000b1f26"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1me3b:000b9938"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk00c:0007e320"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk00d:0007e320"
-note = "The census interpolation call passes this axis in the y slot."
-
-[[link]]
-type = "axis"
-to = "umber-coyote/axis"
+to = "request_gated_centered_surface_x_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 
@@ -424,8 +382,50 @@ at = "jk00d:0007e31c"
 note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
+type = "axis"
+to = "request_gated_centered_surface_y_axis/axis"
+slot = "y"
+layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b440"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0009b16c"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b1f26"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b9938"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:0007e320"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:0007e320"
+note = "The census interpolation call passes this axis in the y slot."
+
+[[link]]
 type = "depends"
-to = "glorious-grasshopper/axis"
+to = "request_gated_centered_surface_x_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -433,7 +433,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "umber-coyote/axis"
+to = "request_gated_centered_surface_y_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -448,7 +448,7 @@ supports = "identity"
 
 [[link]]
 type = "index"
-to = "private-sloth/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

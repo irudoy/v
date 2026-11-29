@@ -1,0 +1,152 @@
+summary = """
+Base of a six-element signed 16-bit subtractive correction array. \
+FUN_00052de8 accumulates a bounded correction into the selected element, \
+FUN_000571c0 can clear selected elements, and FUN_0004eba2 subtracts the \
+element when ROM8[00008d92] bit 3 is set."""
+note = [
+    """
+Stock value ROM8[00008d92]=0x7a enables the subtraction. The physical \
+decomposition of the correction remains unresolved.""",
+]
+level = "code"
+unit = "raw_s16"
+
+[[ledger]]
+registry = "vars"
+order = 362
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "injector_channel_pulse_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_channel_correction_maintainer/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_channel_subtractive_accumulator/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1466"
+former = ["apricot-raven/ram/7mfk-ffff1466"]
+width = 16
+signed = true
+note = [
+    """
+The exact bounded channel consumer reads each admitted correction through \
+MOV.W with signed extension; width16 and signed storage apply on7mfk. The \
+producer physical decomposition remains unresolved.""",
+]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008d92"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004ec48"
+value = {named = ["00008d92", "0004eba2", "00052de8", "000571c0", "ffff1466"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004ec4e"
+value = {named = ["00008d92", "0004eba2", "00052de8", "000571c0", "ffff1466"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0004ec58"
+value = {named = ["00008d92", "0004eba2", "00052de8", "000571c0", "ffff1466"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00052e70"
+value = {named = ["00008d92", "0004eba2", "00052de8", "000571c0", "ffff1466"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00052ea0"
+value = {named = ["00008d92", "0004eba2", "00052de8", "000571c0", "ffff1466"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0005720e"
+value = {named = ["00008d92", "0004eba2", "00052de8", "000571c0", "ffff1466"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_channel_pulse_chain.py"""
+key = "test_channel_pulse_chain_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_channel_pulse_chain.py"""
+key = "test_channel_pulse_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Bounded channel pulse calculation and word snapshot"
+
+[[link]]
+type = "reader"
+to = "injector_channel_pulse_builder/fn"
+via = ["injector_channel_pulse_builder/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+note = """
+Only uninhibited i in 0..5 with ROM8[8d92].bit3 set reads signed16 at \
+base+2*i and subtracts it. A clear bit omits the read."""
+
+[[link]]
+type = "writer"
+to = "fuel_channel_correction_maintainer/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_channel_subtractive_accumulator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

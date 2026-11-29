@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "intrepid-shellfish/ram"
+to = "intake_cvtc_phase_reference_channel_1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -196,7 +196,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "intrepid-shellfish/ram"
+to = "intake_cvtc_phase_reference_channel_1/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

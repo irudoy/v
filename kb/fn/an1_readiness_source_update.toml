@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "elated-bullfrog/ram"
+to = "an1_running_min_lane_0/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shapeless-raven/ram"
+to = "an1_unfiltered_temperature_code_pair/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cheerful-barnacle/ram"
+to = "an1_running_min_staging_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dandelion-unicorn/ram"
+to = "iat_mode01_pid_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

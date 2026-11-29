@@ -34,7 +34,7 @@ min(sat_u16(base + correction), \
 ffff133e).\",\"sign\":\"positive\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
 
 [[step]]
-from = "hasty-eel/ram"
+from = "coolant_index_scheduler_snapshot/ram"
 to = "idle_opening_area_base/ram"
 effect = "indexes"
 sign = "none"
@@ -191,7 +191,7 @@ ffff16b1, is saturated at 255 into \
 ffff1765.\",\"sign\":\"positive\",\"to\":\"eminent-rottweiler/ram\",\"via\":[\"burrowing-peccary/fn\"]}"""
 
 [[step]]
-from = "hasty-eel/ram"
+from = "coolant_index_scheduler_snapshot/ram"
 to = "eminent-rottweiler/ram"
 effect = "indexes"
 sign = "none"

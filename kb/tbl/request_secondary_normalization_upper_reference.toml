@@ -179,7 +179,7 @@ confidence is retained."""
 
 [[link]]
 type = "axis"
-to = "sandy-chicken/axis"
+to = "request_secondary_normalization_reference_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 

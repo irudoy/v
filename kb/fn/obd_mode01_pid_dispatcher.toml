@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "daffodil-ape/ram"
+to = "coolant_pid_and_misfire_sample_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -145,16 +145,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "dandelion-unicorn/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "dangerous-hedgehog/ram"
+to = "iat_mode01_pid_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -190,7 +181,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "rpm_div_12p5_source_word/ram"
+to = "manifold_pressure_pid_source_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -199,7 +190,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "solid-guppy/ram"
+to = "obd_mil_on_distance_accumulator/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "rpm_div_12p5_source_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -728,7 +728,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "daffodil-ape/ram"
+to = "coolant_pid_and_misfire_sample_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -736,15 +736,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "dandelion-unicorn/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "dangerous-hedgehog/ram"
+to = "iat_mode01_pid_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -776,7 +768,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "rpm_div_12p5_source_word/ram"
+to = "manifold_pressure_pid_source_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -784,7 +776,15 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "solid-guppy/ram"
+to = "obd_mil_on_distance_accumulator/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "rpm_div_12p5_source_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

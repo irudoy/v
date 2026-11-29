@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glossy-tody/ram"
+to = "rpm_request_limiter_output/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_request_limiter_output/ram"
+to = "torque_request_secondary_limit_candidate/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -91,14 +91,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "glossy-tody/ram"
+to = "rpm_request_limiter_output/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "rpm_request_limiter_output/ram"
+to = "torque_request_secondary_limit_candidate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

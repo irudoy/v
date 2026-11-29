@@ -3,7 +3,7 @@ summary = """
 The fifth event pointer selects the command task, which publishes APC and \
 passes the unsigned byte to the GR11A scheduler."""
 quantity = "APC compare timing"
-output = "loyal-snail/reg"
+output = "atu2_gr11a/reg"
 specs = ["defs/analysis/runtime/SH7059.actuation.md"]
 home = "1nd"
 layouts = ["1nd"]
@@ -41,12 +41,12 @@ sign = "none"
 
 [[step]]
 from = "stock_ignition_consumer/fn"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "stores"
 sign = "none"
 
 [[step]]
 from = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
-to = "loyal-snail/reg"
+to = "atu2_gr11a/reg"
 effect = "stores"
 sign = "none"

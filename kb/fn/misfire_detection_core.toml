@@ -80,13 +80,13 @@ note = "trace"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "classy-hummingbird/ram/7mfk"
+to = "crank_irregularity_first_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "gray-goat/ram/7mfk"
+to = "crank_irregularity_second_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -142,13 +142,13 @@ note = "trace"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "classy-hummingbird/ram/7mfk"
+to = "crank_irregularity_first_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "gray-goat/ram/7mfk"
+to = "crank_irregularity_second_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -204,13 +204,13 @@ note = "trace"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "classy-hummingbird/ram/7mfk"
+to = "crank_irregularity_first_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "gray-goat/ram/7mfk"
+to = "crank_irregularity_second_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -266,13 +266,13 @@ note = "trace"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "classy-hummingbird/ram/7mfk"
+to = "crank_irregularity_first_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "gray-goat/ram/7mfk"
+to = "crank_irregularity_second_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -328,13 +328,13 @@ note = "trace"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "classy-hummingbird/ram/7mfk"
+to = "crank_irregularity_first_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "gray-goat/ram/7mfk"
+to = "crank_irregularity_second_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -390,13 +390,13 @@ note = "trace"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "classy-hummingbird/ram/7mfk"
+to = "crank_irregularity_first_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "gray-goat/ram/7mfk"
+to = "crank_irregularity_second_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -452,13 +452,13 @@ note = "trace"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "classy-hummingbird/ram/7mfk"
+to = "crank_irregularity_first_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "gray-goat/ram/7mfk"
+to = "crank_irregularity_second_weight_sum/ram/7mfk"
 relies = "level"
 note = "writes"
 
@@ -540,7 +540,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cryptic-kudu/ram"
+to = "crank_irregularity_base_qualifier_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -549,7 +549,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "heavenly-shrew/ram"
+to = "crank_irregularity_bfs_weight_class/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "crank_irregularity_selected_qualifier_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -575,17 +584,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "obedient-dingo/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "selector"
-to = "alluring-skunk/ram"
+to = "crank_irregularity_classifier_enable_flags/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -609,7 +609,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amazing-pegasus/ram"
+to = "crank_irregularity_first_weight_sum/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -617,7 +617,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "classy-hummingbird/ram"
+to = "crank_irregularity_second_threshold_group/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_irregularity_second_weight_sum/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -633,7 +641,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gray-goat/ram"
+to = "misfire_speed_irregularity_threshold_bytes/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -642,14 +650,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "misfire_total_and_cylinder_event_counts/ram"
-type = "writer"
-end = "to"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "mottled-bison/ram"
 type = "writer"
 end = "to"
 relies = "level"
@@ -960,7 +960,7 @@ value = "02ace60d32628b07b7080009"
 
 [[link]]
 type = "selector"
-to = "alluring-skunk/ram"
+to = "crank_irregularity_classifier_enable_flags/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

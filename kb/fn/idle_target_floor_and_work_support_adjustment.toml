@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "khaki-bat/ram"
+to = "work_support_automatic_step_input_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "marigold-marmot/ram"
+to = "work_support_pending_idle_adjustment/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "terrestrial-degu/ram"
+to = "work_support_stored_idle_adjustment/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "quaint-magpie/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -446,7 +446,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "quaint-magpie/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

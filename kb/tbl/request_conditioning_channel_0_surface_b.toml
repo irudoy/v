@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jasper-taipan/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "conscious-caracal/ram"
+to = "request_conditioning_channel_0_publication/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "military-jaguar/ram"
+to = "request_conditioning_channel_0_q16_blend/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -251,7 +251,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "jasper-taipan/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

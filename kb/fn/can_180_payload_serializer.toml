@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hungry-sawfish/ram"
+to = "idealistic-chicken/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "idealistic-chicken/ram"
+to = "rpm_div_3p125_live_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

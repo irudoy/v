@@ -1,0 +1,152 @@
+summary = """
+Previous Base Fuel Schedule sample. Scheduler 00020dfe copies ffff1024 here \
+immediately before refreshing ffff1024 from ffff1026. In the \
+ROM8[00008d92].bit3-clear branch of 00051a98, current minus previous is \
+compared with ROM8[000087fd]<<3."""
+note = [
+    """
+Stock JK08A has ROM8[00008d92].bit3 set, so the positive Base Fuel Schedule \
+delta comparison and its ffff1220 writer do not execute. The raw/2048 ms \
+conversion remains a hardware-validation target.""",
+    """
+Independent 7mfk scheduler-slice execution binds the exact old-current word \
+store at 00020f0c before the current-word refresh at 00020f14. The 16-bit \
+snapshot preserves the high bit and the newest source word. Physical \
+conversion, stock delta-comparison mode, and hardware validation remain \
+unchanged.""",
+]
+level = "code"
+unit = "ms*2048"
+
+[[ledger]]
+registry = "vars"
+order = 43
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "injection_channel_duration_builder/fn"
+type = "reader"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "bfs_scheduler_snapshot_word/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "coherent_snapshot/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1028"
+former = ["micro-chicken/ram/7mfk-ffff1028"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00020f04"
+value = {named = ["00020dfe", "00051a98", "ffff1024", "ffff1028"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00020f06"
+value = {named = ["00020dfe", "00051a98", "ffff1024", "ffff1028"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00020f08"
+value = {named = ["00020dfe", "00051a98", "ffff1024", "ffff1028"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00020f0c"
+value = {named = ["00020dfe", "00051a98", "ffff1024", "ffff1028"], span = 1}
+key = "reference"
+
+[[link]]
+type = "copy"
+to = "bfs_scheduler_snapshot_word/ram"
+via = ["coherent_snapshot/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+On 7mfk, the scheduler slice copies ffff1024 to ffff1028. The source is the \
+old current word before the following refresh from ffff1026. The complete \
+slice, selected dispatcher path, natural copier return, and both delay slots \
+execute unchanged; the SP+0 continuation lies outside tested instructions. \
+This proof establishes no complete scheduler or hardware atomicity claim."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00020f0c"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_load_snapshot.py"
+key = """
+test_load_snapshot_history_length_dispatch_delay_load_and_all_seven_word_stores_match_stock"""
+
+[[link]]
+type = "input"
+to = "bfs_scheduler_snapshot_word/ram"
+via = ["coherent_snapshot/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+On 7mfk, the scheduler slice copies ffff1024 to ffff1028. The source is the \
+old current word before the following refresh from ffff1026. The complete \
+slice, selected dispatcher path, natural copier return, and both delay slots \
+execute unchanged; the SP+0 continuation lies outside tested instructions. \
+This proof establishes no complete scheduler or hardware atomicity claim."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00020f0c"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_load_snapshot.py"
+key = """
+test_load_snapshot_history_length_dispatch_delay_load_and_all_seven_word_stores_match_stock"""
+
+[[link]]
+type = "reader"
+to = "injection_channel_duration_builder/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+reverse_relies = "level"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "coherent_snapshot/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

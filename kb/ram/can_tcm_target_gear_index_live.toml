@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "private-squid/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -127,7 +127,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "private-squid/ram"
+to = "can_tcm_target_gear_index_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

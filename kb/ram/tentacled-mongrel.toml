@@ -14,7 +14,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "spiritual-rattlesnake/fn"
+to = "alpha_n_flow_coordinate_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -22,7 +22,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cerulean-antelope/ram"
+to = "engine_speed_calibrated_product_word/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -90,14 +90,14 @@ relies = "contract"
 
 [[link]]
 type = "input"
-to = "cerulean-antelope/ram"
+to = "engine_speed_calibrated_product_word/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "spiritual-rattlesnake/fn"
+to = "alpha_n_flow_coordinate_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

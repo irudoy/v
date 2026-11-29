@@ -110,7 +110,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "optimistic-quail/ram"
+to = "injector_alternate_base_input_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

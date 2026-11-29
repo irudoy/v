@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "exhaust_cvtc_learned_reference_words/ram"
+to = "exhaust_cam_edge_phase_snapshot_b1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garnet-millipede/ram"
+to = "exhaust_cvtc_learned_reference_words/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "analytic-sidewinder/ram"
+to = "exhaust_cvtc_neutral_phase_gap_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"

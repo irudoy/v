@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "onyx-axolotl/ram"
+to = "raw_request_normalized_lower_operand_0/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "origami-curassow/ram"
+to = "raw_request_normalized_lower_operand_1/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "real-orca/ram"
+to = "raw_request_normalized_upper_operand/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

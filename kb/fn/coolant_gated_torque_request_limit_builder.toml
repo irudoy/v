@@ -97,6 +97,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "coolant_raw_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "primary_torque_request_flow_column_axis/axis"
 type = "depends"
 end = "owner"
@@ -116,15 +125,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "primary_torque_request_rpm_row/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "raspberry-dragon/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

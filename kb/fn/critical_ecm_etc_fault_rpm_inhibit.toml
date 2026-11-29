@@ -635,7 +635,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-gibbon/ram"
+to = "critical_dtc_fuel_inhibit_qualification_count/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -644,7 +644,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eccentric-salmon/ram"
+to = "rpm_div_25_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

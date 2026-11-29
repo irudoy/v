@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "quaint-magpie/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shrewd-whippet/ram"
+to = "work_support_session_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "thankful-jaybird/ram"
+to = "work_support_start_afterrun_countdown/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quaint-magpie/ram"
+to = "idle_adjustment_shared_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

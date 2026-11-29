@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rough-panther/ram"
+to = "can_tcm_reduction_request_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mauve-guillemot/ram"
+to = "exhaust_cvtc_magnet_driver_status_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "heretic-aardwark/ram"
+to = "exhaust_cvtc_magnet_circuit_fault_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magenta-nightingale/ram"
+to = "exhaust_cvtc_magnet_circuit_judged_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spiffy-pronghorn/ram"
+to = "exhaust_cvtc_magnet_status_1_streaks/ram"
 type = "writer"
 end = "to"
 relies = "structure"

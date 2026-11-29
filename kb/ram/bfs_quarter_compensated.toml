@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "ultramarine-taipan/fn"
+to = "bfs_window_and_coolant_lookup_update/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -155,7 +155,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "ultramarine-taipan/fn"
+to = "bfs_window_and_coolant_lookup_update/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

@@ -30,7 +30,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "blue-condor/reg"
+to = "sh7058_addr0/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dancing-porpoise/reg"
+to = "sh7058_pfdr/reg"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "writes"
-to = "amiable-mule/ram"
+to = "coolant_index_previous_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meaty-orca/ram"
+to = "start_latched_coolant_index_previous/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rousing-jackal/ram"
+to = "start_latched_coolant_raw_previous/ram"
 type = "writer"
 end = "to"
 relies = "structure"

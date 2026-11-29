@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ambitious-galago/ram"
+to = "start_latched_coolant_index_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -324,7 +324,7 @@ role = "from_map"
 
 [[link]]
 type = "index"
-to = "ambitious-galago/ram"
+to = "start_latched_coolant_index_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

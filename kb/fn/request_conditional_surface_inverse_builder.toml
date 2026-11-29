@@ -92,43 +92,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chocolate-dalmatian/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "cyber-rhino/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "glittering-jackal/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "phenomenal-aardwolf/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "primitive-cassowary/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "raw_request_channel_0_final_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -154,6 +127,33 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "signed_surface_inverse_blend_weight/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "signed_surface_paired_inverse_target/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "signed_surface_primary_only_inverse_target/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "selector"
 to = "intelligent-eel/ram"
 type = "selector"
@@ -163,7 +163,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "auspicious-earthworm/ram"
+to = "signed_surface_alternate_inverse_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -171,7 +171,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "certain-urchin/ram"
+to = "signed_surface_blended_inverse_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -179,7 +179,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "excellent-barnacle/ram"
+to = "signed_surface_channel_0_output_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -187,7 +187,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "unselfish-tamarin/ram"
+to = "signed_surface_primary_inverse_coordinate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

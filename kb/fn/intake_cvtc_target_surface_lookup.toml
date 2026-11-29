@@ -53,6 +53,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "intake_cvtc_cold_target_bfs_axis/axis"
 type = "depends"
 end = "owner"
@@ -108,15 +117,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "normalized_load/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tough-earwig/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

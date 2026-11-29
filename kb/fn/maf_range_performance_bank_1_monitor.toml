@@ -122,6 +122,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "feathered-boobook/ram"
 type = "reader"
 end = "to"
@@ -131,7 +140,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "injection_gain_model_base_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -139,11 +148,10 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "wondrous-bumblebee/ram"
-type = "reader"
+role = "writes"
+to = "maf_b1_p0101_event_context_byte/ram"
+type = "writer"
 end = "to"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -174,14 +182,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "maf_range_weighted_threshold_b1/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "muscular-turaco/ram"
 type = "writer"
 end = "to"
 relies = "structure"

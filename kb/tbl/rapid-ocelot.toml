@@ -187,7 +187,7 @@ relies = "contract"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "ultramarine-taipan/fn/7mfk"
+to = "bfs_window_and_coolant_lookup_update/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
@@ -205,7 +205,7 @@ at = "jk78c:0003e1dc"
 
 [[link]]
 type = "reader"
-to = "ultramarine-taipan/fn"
+to = "bfs_window_and_coolant_lookup_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

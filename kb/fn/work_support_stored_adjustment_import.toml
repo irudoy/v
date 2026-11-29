@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "khaki-bat/ram"
+to = "work_support_lid_3_maf_correction_value/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nebulous-eagle/ram"
+to = "work_support_stored_idle_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nippy-wolf/ram"
+to = "work_support_stored_timing_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"

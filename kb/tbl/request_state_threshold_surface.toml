@@ -280,7 +280,7 @@ context."""
 
 [[link]]
 type = "axis"
-to = "delectable-echidna/axis"
+to = "request_state_threshold_surface_x_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "jk00c", "jk00d"]
 
@@ -316,7 +316,7 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "axis"
-to = "gifted-millipede/axis"
+to = "request_state_threshold_surface_y_axis/axis"
 slot = "y"
 layouts = ["7mfk", "jk78c", "1nd", "jk00c", "jk00d"]
 

@@ -27,23 +27,31 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "writes"
+to = "atu2_dcnt8a/reg"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "atu2_dstr/reg"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "atu2_tcr8/reg"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "dainty-marmoset/reg"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "glossy-tarantula/reg"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "imported-panther/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -68,14 +76,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "portable-okapi/reg"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "sparkling-rat/reg"
 type = "writer"
 end = "to"
 relies = "structure"

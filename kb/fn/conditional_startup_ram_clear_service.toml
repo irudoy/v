@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amiable-mule/ram"
+to = "an1_filter_initialized_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "chocolate-earwig/ram"
+to = "an1_running_min_lane_0/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meaty-orca/ram"
+to = "coolant_index_previous_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rousing-jackal/ram"
+to = "start_latched_coolant_index_previous/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shapeless-raven/ram"
+to = "start_latched_coolant_raw_previous/ram"
 type = "writer"
 end = "to"
 relies = "structure"

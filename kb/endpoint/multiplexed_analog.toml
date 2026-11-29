@@ -6,7 +6,7 @@ summary = """
 AN0 samples each external-multiplexer code that PFDR selects, including \
 coolant on code 000, fuel temperature on code 111, and the battery-voltage \
 sample."""
-registers = ["blue-condor/reg", "tunneling-pig/reg", "dancing-porpoise/reg"]
+registers = ["sh7058_addr0/reg", "sh7058_addr1/reg", "sh7058_pfdr/reg"]
 functions = [
     "cyclic_adc_mux_scan_update/fn",
     "adc_channel_read_with_mux_select/fn",

@@ -6,10 +6,10 @@ summary = """
 BFR7C and BFR7D carry exhaust-VTC duty words 0xFFFF1AAE and 0xFFFF1AAC into \
 the channel-7 PWM."""
 registers = [
-    "glossy-squid/reg",
-    "fanatic-kingfisher/reg",
-    "complex-hummingbird/reg",
-    "cryptic-potoo/reg",
+    "atu2_bfr7c/reg",
+    "atu2_bfr7d/reg",
+    "atu2_cylr7c/reg",
+    "atu2_cylr7d/reg",
 ]
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
 order = 14

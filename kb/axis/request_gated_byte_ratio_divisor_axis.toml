@@ -1,0 +1,74 @@
+[[symbol]]
+layout = "1me3b"
+address = "0001b198"
+level = "code"
+former = ["elegant-basilisk/axis/1me3b-0001b198"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b9950"
+
+[[symbol]]
+layout = "1nd"
+address = "0001b0be"
+level = "code"
+former = ["slick-squirrel/axis/1nd-0001b0be"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b1f3e"
+
+[[symbol]]
+layout = "7mfk"
+address = "00018886"
+former = ["lilac-wildebeest/axis/7mfk-00018886"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b462"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001b814"
+former = ["meaty-puffin/axis/jk00c-0001b814"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:0007e342"
+to = "7mfk:0007b462"
+count = 1
+value = 1
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "0001b836"
+former = ["precise-moose/axis/jk00d-0001b836"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:0007e342"
+to = "7mfk:0007b462"
+count = 1
+value = 1
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jk78c"
+address = "0001aa6a"
+level = "code"
+former = ["quartz-chamois/axis/jk78c-0001aa6a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0009b184"

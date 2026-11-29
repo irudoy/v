@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amphibian-panda/ram"
+to = "apc_compare_shared_offset_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "loyal-snail/reg"
+to = "apc_gr11b_dwell_cylinder/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "organic-coati/ram"
+to = "apc_popcr/reg"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spry-uakari/reg"
+to = "atu2_gr11a/reg"
 type = "writer"
 end = "to"
 relies = "structure"

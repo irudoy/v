@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ginger-raven/ram"
+to = "can_tcm_gear_phase_index_snapshot/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -99,7 +99,7 @@ key = "body"
 
 [[link]]
 type = "depends"
-to = "ginger-raven/ram"
+to = "can_tcm_gear_phase_index_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

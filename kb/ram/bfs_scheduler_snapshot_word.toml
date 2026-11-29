@@ -316,6 +316,14 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
 to = "injection_channel_duration_builder/fn"
 layouts = ["7mfk"]
 reverse_relies = "level"
@@ -406,23 +414,15 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "sensor_state_coefficient_and_correction_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
 to = "stock_inert_bfs_hysteresis_inhibit/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "true-fennec/fn"
-layouts = ["7mfk"]
-reverse_relies = "structure"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "urban-marmot/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

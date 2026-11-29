@@ -1,0 +1,113 @@
+summary = """
+Periodic transition-state coordinator. Its fixed tail calls nonlinear \
+controller 00063f30 on both final branches."""
+note = [
+    """
+This function is periodic table index 66, after map selection at index 64 \
+and knock coordination at index 65 and before timing compositor 0004d888 at \
+index 71.""",
+]
+level = "code"
+role = "dispatch"
+block = "ignition_timing/block"
+
+[[ledger]]
+registry = "funcs"
+order = 514
+fields = ["role", "semantics", "confidence"]
+notes = [0]
+identity = [0, 1]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "nonlinear_transition_controller/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065434"
+former = ["friendly-magpie/fn/7mfk-00065434"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00065530"
+value = {named = ["00063f30", "00065434"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00065550"
+value = {named = ["00063f30", "00065434"], span = 1}
+key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "000676f4"
+level = "code"
+former = ["granite-dragon/fn/jk00c-000676f4"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000677a0"
+to = "7mfk:000654e0"
+count = 1
+value = 63
+
+[[symbol]]
+layout = "jk00d"
+address = "000676f4"
+level = "code"
+former = ["ambrosial-lemming/fn/jk00d-000676f4"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000677a0"
+to = "7mfk:000654e0"
+count = 1
+value = 63
+
+[[symbol]]
+layout = "jk78c"
+address = "000835dc"
+level = "code"
+former = ["refined-mule/fn/jk78c-000835dc"]
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00083684"
+to = "7mfk:000654e0"
+count = 1
+value = 48
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000836a0"
+to = "7mfk:00065502"
+count = 1
+value = 46
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00083618"
+to = "7mfk:00065472"
+count = 1
+value = 20
+
+[[link]]
+type = "depends"
+to = "nonlinear_transition_controller/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"

@@ -137,7 +137,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grumpy-squirrel/ram"
+to = "raw_request_channel_1_crossfade/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -145,7 +145,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neon-chinchilla/ram"
+to = "raw_request_channel_1_crossfade_weight_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -153,7 +153,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "opal-fennec/ram"
+to = "raw_request_channel_1_final_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -161,7 +161,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pastel-tody/ram"
+to = "raw_request_channel_1_scaled_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -169,7 +169,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "snobbish-bird/ram"
+to = "raw_request_channel_1_trim_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"

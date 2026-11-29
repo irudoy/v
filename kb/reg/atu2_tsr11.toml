@@ -1,0 +1,132 @@
+summary = """
+TSR11, the APC channel-11 status register. Command schedulers clear the \
+applicable compare flag after programming GR11A or GR11B."""
+note = [
+    """
+Register identity and flag behavior come from the SH7058 hardware manual.""",
+]
+level = "code"
+unit = "bitfield"
+
+[[ledger]]
+registry = "vars"
+order = 613
+fields = ["semantics", "units", "confidence"]
+notes = [0]
+identity = [0, 1, 2, 3, 4]
+
+[[ledger.dependency]]
+role = "writes"
+to = "apc_reset_compare_scheduler/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "stock_ignition_consumer/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff5ca"
+former = ["diligent-manatee/reg/7mfk-fffff5ca"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002aa7e"
+value = {named = ["0002a892", "0002acba", "fffff5ca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002aa86"
+value = {named = ["0002a892", "0002acba", "fffff5ca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002aeba"
+value = {named = ["0002a892", "0002acba", "fffff5ca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0002aec0"
+value = {named = ["0002a892", "0002acba", "fffff5ca"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "sh7058-hw-apc11"
+
+[[symbol]]
+layout = "jk78c"
+address = "fffff5ca"
+level = "code"
+former = ["graceful-ringtail/reg/jk78c-fffff5ca"]
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002de22"
+value = "9e3f963f85e5d23e2f01903c81e58468c8808f02426aa1f6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002dea4"
+value = "f5c085140101ff00"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002e1d4"
+value = "e5fd85e59685600d205981e5"
+
+[[link]]
+type = "writer"
+to = "apc_gr11b_dwell_start_isr/fn"
+layouts = ["jk78c"]
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002de2e"
+
+[[link.evidence]]
+kind = "l0"
+at = "jk78c:0002e1de"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002de22"
+value = "9e3f963f85e5d23e2f01903c81e58468c8808f02426aa1f6"
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002dea4"
+value = "f5c085140101ff00"
+
+[[link]]
+type = "writer"
+to = "apc_reset_compare_scheduler/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "stock_ignition_consumer/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"

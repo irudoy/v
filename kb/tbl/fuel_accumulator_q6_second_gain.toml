@@ -421,7 +421,7 @@ existing qualification."""
 
 [[link]]
 type = "axis"
-to = "crimson-weasel/axis"
+to = "fuel_accumulator_q6_second_gain_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

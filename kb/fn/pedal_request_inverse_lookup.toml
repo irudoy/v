@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "maize-firefly/ram"
+to = "app_compensated_request_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vigorous-binturong/ram"
+to = "app_signed_request_candidate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

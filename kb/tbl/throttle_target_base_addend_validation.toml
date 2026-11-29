@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "visionary-centipede/axis"
+to = "throttle_target_base_addend_validation_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -170,7 +170,7 @@ The two lookup roles preserve JK08A FUN_00072378."""
 
 [[link]]
 type = "axis"
-to = "visionary-centipede/axis"
+to = "throttle_target_base_addend_validation_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b", "jk00c", "jk00d"]
 
@@ -212,19 +212,19 @@ note = "The census interpolation call passes this axis in the x slot."
 
 [[link]]
 type = "depends"
+to = "throttle_target_base_addend_validation_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "throttle_target_base_validation/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
-
-[[link]]
-type = "depends"
-to = "visionary-centipede/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "reader"

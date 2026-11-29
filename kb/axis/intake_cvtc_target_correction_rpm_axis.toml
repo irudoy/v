@@ -20,7 +20,7 @@ scale = [1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "level"
@@ -106,7 +106,7 @@ engine-speed axis operand at the intake-correction interpolation callsite"""
 
 [[link]]
 type = "index"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "scale"

@@ -1,0 +1,47 @@
+[[symbol]]
+layout = "1me3b"
+address = "000133fc"
+level = "code"
+former = ["mellow-skylark/axis/1me3b-000133fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000824a4"
+
+[[symbol]]
+layout = "1nd"
+address = "000136b8"
+level = "code"
+former = ["strict-salamander/axis/1nd-000136b8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007d9a0"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011b5f"
+level = "code"
+former = ["crimson-weasel/axis/7mfk-00011b5f"]
+note = """
+The interpolation census gives these breakpoints as the X axis of \
+[[fuel_accumulator_q6_second_gain/tbl]]. The physical input quantity and its \
+scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00054f46"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001331e"
+level = "code"
+former = ["original-malamute/axis/jk78c-0001331e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000713fa"

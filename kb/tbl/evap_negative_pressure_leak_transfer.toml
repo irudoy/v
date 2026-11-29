@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "large-spoonbill/ram"
+to = "evap_leak_baseline_depression_coordinate/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "umber-bandicoot/ram"
+to = "evap_leak_corrected_depression_coordinate/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -213,7 +213,7 @@ by a calibration bit. MOV.L 000d6e9c loads this datum for eminent-lynx, as \
 
 [[link]]
 type = "index"
-to = "large-spoonbill/ram"
+to = "evap_leak_baseline_depression_coordinate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -222,7 +222,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "index"
-to = "umber-bandicoot/ram"
+to = "evap_leak_corrected_depression_coordinate/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

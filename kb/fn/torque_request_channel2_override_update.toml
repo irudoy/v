@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ingenious-honeybee/ram"
+to = "raw_request_channel_1_override_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

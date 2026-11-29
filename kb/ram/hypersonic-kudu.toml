@@ -10,7 +10,7 @@ fields = ["semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ at = "7mfk:0004b2d2"
 
 [[link]]
 type = "input"
-to = "hasty-eel/ram"
+to = "coolant_index_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

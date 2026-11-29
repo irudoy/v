@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jasper-taipan/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -227,7 +227,7 @@ of JK08A FUN_00074E4E."""
 
 [[link]]
 type = "index"
-to = "jasper-taipan/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -21,7 +21,7 @@ scale = [1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -207,7 +207,7 @@ byte ffff11e6"""
 
 [[link]]
 type = "index"
-to = "tough-earwig/ram"
+to = "engine_speed_rpm_div_50_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "scale"

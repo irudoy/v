@@ -54,7 +54,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "graceful-stoat/ram"
+to = "diag_dynamic_lid_source_count/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "illustrious-oriole/ram"
+to = "diag_dynamic_lid_source_pointer_array/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "neat-capybara/ram"
+to = "diag_active_dynamic_lid/ram"
 type = "selector"
 end = "owner"
 relies = "level"
@@ -428,7 +428,7 @@ value = 65
 
 [[link]]
 type = "selector"
-to = "neat-capybara/ram"
+to = "diag_active_dynamic_lid/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

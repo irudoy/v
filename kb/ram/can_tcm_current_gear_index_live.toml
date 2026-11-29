@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "charming-rottweiler/ram"
+to = "can_tcm_current_gear_index_snapshot/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -120,7 +120,7 @@ key = "body"
 
 [[link]]
 type = "depends"
-to = "charming-rottweiler/ram"
+to = "can_tcm_current_gear_index_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -112,7 +112,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "exhaust_cvtc_learned_rest_edge_b2/ram"
+to = "exhaust_cam_edge_phase_snapshot_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fat-dogfish/ram"
+to = "exhaust_cvtc_learned_rest_edge_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "imperial-beagle/ram"
+to = "exhaust_cam_edge_count_status_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -327,14 +327,14 @@ EC-735"""
 
 [[link]]
 type = "input"
-to = "exhaust_cvtc_learned_rest_edge_b2/ram"
+to = "exhaust_cam_edge_phase_snapshot_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "fat-dogfish/ram"
+to = "exhaust_cvtc_learned_rest_edge_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -392,7 +392,7 @@ key = "sid22-v1:jk08a-pointer-read"
 
 [[link]]
 type = "selector"
-to = "imperial-beagle/ram"
+to = "exhaust_cam_edge_count_status_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

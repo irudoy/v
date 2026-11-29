@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "polar-mastiff/ram"
+to = "throttle_scaled_channel_target_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

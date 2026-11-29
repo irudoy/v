@@ -47,6 +47,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "maf_auxiliary_addend_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "maf_common_signed_correction/ram"
 type = "reader"
 end = "to"
@@ -66,15 +75,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "maf_contribution_b2/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "wondrous-sparrow/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -6,10 +6,10 @@ summary = """
 BFR7A and BFR7B carry intake-VTC duty cells 0xFFFF23B5 and 0xFFFF23B4 into \
 the channel-7 PWM; CYLR7A and CYLR7B set the period."""
 registers = [
-    "outrageous-pug/reg",
-    "stalwart-ape/reg",
-    "visionary-saluki/reg",
-    "lime-tuna/reg",
+    "atu2_bfr7a/reg",
+    "atu2_bfr7b/reg",
+    "atu2_cylr7a/reg",
+    "atu2_cylr7b/reg",
 ]
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
 order = 13

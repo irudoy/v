@@ -79,7 +79,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "red-sidewinder/ram"
+to = "inflow_opening_area_word/ram"
+type = "input"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "qh0_selected_throttle_opening_area/ram"
 type = "input"
 end = "owner"
 relies = "level"
@@ -94,16 +102,8 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "upbeat-stallion/ram"
-type = "input"
-end = "owner"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "spiritual-rattlesnake/fn"
+to = "alpha_n_flow_coordinate_update/fn"
 type = "writer"
 end = "owner"
 relies = "level"
@@ -319,7 +319,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "red-sidewinder/ram"
+to = "inflow_opening_area_word/ram"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "qh0_selected_throttle_opening_area/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
@@ -327,13 +334,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "tentacled-mongrel/ram"
-layouts = ["7mfk"]
-relies = "level"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "upbeat-stallion/ram"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
@@ -388,7 +388,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "spiritual-rattlesnake/fn"
+to = "alpha_n_flow_coordinate_update/fn"
 layouts = ["7mfk", "jk00c", "jk00d", "jk78c"]
 relies = "level"
 supports = "identity"

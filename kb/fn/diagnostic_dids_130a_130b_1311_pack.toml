@@ -55,15 +55,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "delicate-peccary/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "monumental-ibex/ram"
 type = "reader"
 end = "to"
@@ -72,8 +63,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "rear_o2_heater_command_state_bits/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "nano-axolotl/ram"
+to = "did_1311_runtime_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pretty-caracal/ram"
+to = "rear_oxygen_heater_did_130b_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "slim-mouse/ram"
+to = "throttle_relay_did_130a_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

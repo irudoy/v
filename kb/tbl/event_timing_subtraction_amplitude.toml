@@ -124,6 +124,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "atu2_gr11a/reg"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "atu2_gr11b/reg"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "final_timing/ram"
 type = "lookup"
 end = "to"
@@ -132,31 +148,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "ignition_conditional_correction_lookup_word/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "ignition_event_corrected_timing/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "loyal-snail/reg"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nifty-clam/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "steadfast-yak/reg"
 type = "lookup"
 end = "to"
 relies = "structure"

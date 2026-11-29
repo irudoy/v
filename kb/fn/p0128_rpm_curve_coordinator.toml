@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm/ram"
+to = "p0128_model_temperature_live/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -95,18 +95,10 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruddy-anaconda/ram"
+to = "rpm/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
-relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "curvy-mandrill/ram"
-type = "writer"
-end = "to"
 relies = "level"
 supports = "identity"
 
@@ -120,7 +112,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "peach-anteater/ram"
+to = "p0128_speed_term_normalization_word/ram"
+type = "writer"
+end = "to"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "p0128_state_term_normalization_word/ram"
 type = "writer"
 end = "to"
 relies = "level"
