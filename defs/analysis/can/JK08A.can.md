@@ -343,15 +343,38 @@ The stock option bytes `ROM8[0x8B08] = 0x01` and `ROM8[0x89C5] = 0x19` enable
 both terms. The stock floor table gives 300 for code 4 and 500 for codes 6, 8,
 9, and 11, for 30, 20, 20, 30, and 20 passes; every other code has no floor.
 The target term caps `0xFFFF32EC` at the throttle-limit scalar
-`ROM16[0x942C]`. `FUN_0006425A` copies the latched byte 4 `0xFFFF273A` to
-`0xFFFF3373` under `ROM8[0x8B3F].bit4`, set in stock `0x18`; the path from
-`0xFFFF3373` to the timing command is not traced.
+`ROM16[0x942C]`. `FUN_000C4ACE` stores `0x177` byte 4 at `0xFFFF283E`. The
+scheduler copies it to `0xFFFF273A`, and `FUN_0006425A` copies the latch to
+`0xFFFF3373` while `ROM8[0x8B3F].bit4` is set (stock `0x18`). Within periodic
+task `FUN_00065434`, `FUN_00064CB2` maintains the unsigned effective reduction
+state at `0xFFFF1866`. The direct assignments use `u8[0xFFFF3373] << 8` when
+the runtime gates admit the path and `ROM8[0x8B3F].bit4` and
+`ROM8[0x8710].bit6` are set; other branches retain, bound, recompute, decrease,
+or clear the state.
+
+`FUN_00065020` publishes the maximum of `0xFFFF1866` and auxiliary reduction
+`0xFFFF186E` to `0xFFFF1870`. `FUN_00065270` derives a ratio in the raw torque
+domain and limits it by `0xFFFF186C` before publishing `0xFFFF186A`.
+`FUN_00063F30` consumes that ratio and the timing difference through the
+`0x11D24` / `0x1199E` reciprocal pair to construct the Q8 transition state
+`0xFFFF23C2` on its normal path.
+
+With `ROM8[0x8710].bit5` set and `0xFFFF24C5.bit5` or `0xFFFF24CB.bit2` set,
+`FUN_0004D99C` subtracts the unsigned high byte of `0xFFFF23C2` from signed
+`0xFFFF22FA` before the signed minimum for `0xFFFF11D6`. The scheduler-latched
+path also copies `0xFFFF23C2` to `0xFFFF2336`, which `FUN_00062E10` reads at
+`0x00062E1C` when constructing signed correction byte `0xFFFF11F9`. The event
+builders publish `0xFFFF12D6` and final timing `0xFFFF11D4` under the stock
+gates and bounds. The normal command path writes `110 - s8[0xFFFF11D4]` to
+`0xFFFF2022`. The shared throttle request uses the separate status and word-B
+path above.
 
 The road audit `tools/logs/tcm_shift_audit.py`, recorded under
 `transmission_interface.vehicle_2026_09_22` in
-`../../../patches/hardware-results.toml`, checks the instruction bytes of this path
-in the image that ran and replays two Map 3 captures with 49 shift events
-through gears 1..5 in D and in M1..M5:
+`../../../patches/hardware-results.toml`, checks the exact image's TCM ingress
+and shared-request instruction windows and replays two Map 3 captures with 49
+shift events through gears 1..5 in D and in M1..M5; the burst-to-torque
+divergence figures measure timing relationships in those captures:
 
 - The byte 4 counter advances by one modulo 16 in all 34,187 consecutive TCM
   group pairs, and bit 4 stays clear.
