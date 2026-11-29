@@ -72,7 +72,11 @@ toggleable Patches layer for the selected ROM and profile.
 
 `tools/romviz/patch_layer.py` derives the Architecture Patches layer from the
 tracked patch layouts, address profiles, published editor definitions, and
-stock `graph_atlas` bindings. Each patch object exports a stable ID shared with
+stock `graph_atlas` bindings. `patch_layer.discover_patch_specs()` automatically
+discovers every matching `patches/*-layout.toml` (for the ROM or its exact-code
+family canonical ROM) and any matching `patches/rom-address-profiles.toml`
+profile, so newly added patches appear on both Address map and Architecture
+without editing per-ROM manifests. Each patch object exports a stable ID shared with
 its Address map object(s), type (`patch-hook`, `patch-code`,
 `patch-flash-data`, `patch-ram-data`, `patch-map-copy`, `patch-axis`,
 `patch-parameter`, `patch-did`), owning patch, applicable ROMs and profiles,

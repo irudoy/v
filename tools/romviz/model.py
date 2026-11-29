@@ -1921,9 +1921,9 @@ def _address_profile_objects(spec, rom_size):
     return objects
 
 
-def _patch_objects(manifest, rom_size, warnings):
+def _patch_objects(manifest, rom_size, warnings, family=None):
     objects = []
-    for source_spec in manifest.get("patch", []):
+    for source_spec in patch_layer.discover_patch_specs(manifest, family, ROOT, _display_path):
         spec = dict(source_spec)
         spec["target_rom"] = manifest["rom"]
         if spec["kind"] == "layout":
@@ -2058,7 +2058,7 @@ def build_rom_model(manifest_path, architecture_cache=None):
     else:
         warnings.append("A checksum layout is not registered for this ROM.")
     family = _family(manifest["rom"])
-    objects.extend(_patch_objects(manifest, rom_size, warnings))
+    objects.extend(_patch_objects(manifest, rom_size, warnings, family))
     if architecture:
         _bind_objects(objects, architecture, knowledge)
     else:

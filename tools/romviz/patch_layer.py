@@ -41,6 +41,12 @@ PROFILE_LABELS = {
     "candidate": "Candidate",
     "available": "Available",
 }
+PATCH_LABELS = {
+    "map-switching": "Map switching",
+    "rolling-launch": "Rolling Launch",
+    "can-telemetry": "CAN telemetry",
+    "rotational-idle": "Rotational Idle",
+}
 STOCK_KIND_PRIORITY = {
     "function": 0,
     "map": 1,
@@ -197,6 +203,82 @@ def _published_xml_entries(manifest, root):
     return display, entries
 
 
+def discover_patch_specs(manifest, family, root, display_path):
+    """Combine manifest-declared patches with auto-discovered tracked patch sources.
+
+    Any tracked ``patches/*-layout.toml`` matching the ROM (or its exact-code
+    family canonical ROM) and any matching ``patches/rom-address-profiles.toml``
+    entry is included automatically so new patches appear in the atlas without
+    editing per-ROM manifests.
+    """
+    specs = [dict(item) for item in manifest.get("patch", ())]
+    rom = manifest["rom"]
+    declared_paths = set()
+    declared_ids = set()
+    has_address_profile = False
+    for item in specs:
+        if "id" in item:
+            declared_ids.add(item["id"])
+        if item.get("kind") == "address-profile":
+            has_address_profile = True
+        if "path" in item:
+            raw_path = Path(item["path"])
+            resolved = raw_path.resolve() if raw_path.is_absolute() else (root / raw_path).resolve()
+            declared_paths.add(resolved)
+
+    same_address = bool(family and family.get("fields", {}).get("same_address_inheritance"))
+    canonical = family["fields"].get("canonical") if same_address else None
+    members = set(family["fields"].get("members", ())) if same_address else set()
+
+    patches_dir = Path(root) / "patches"
+    if patches_dir.is_dir():
+        for layout_path in sorted(patches_dir.glob("*-layout.toml")):
+            resolved = layout_path.resolve()
+            if resolved in declared_paths:
+                continue
+            try:
+                with layout_path.open("rb") as handle:
+                    raw = tomllib.load(handle)
+            except (OSError, tomllib.TOMLDecodeError):
+                continue
+            source_rom = raw.get("rom")
+            if not isinstance(source_rom, str) or not source_rom:
+                continue
+            matches_rom = source_rom == rom or (
+                same_address and source_rom == canonical and rom in members
+            )
+            if not matches_rom:
+                continue
+            patch_id = layout_path.stem.removesuffix("-layout")
+            if patch_id in declared_ids:
+                continue
+            specs.append({
+                "id": patch_id,
+                "label": PATCH_LABELS.get(patch_id, _humanize(patch_id)),
+                "kind": "layout",
+                "status": "composed" if rom in runtime_targets.SUPPORTED_ROMS else "candidate",
+                "source_rom": source_rom,
+                "path": display_path(layout_path),
+            })
+            declared_ids.add(patch_id)
+            declared_paths.add(resolved)
+
+    if not has_address_profile:
+        default_registry = rom_address_profiles.DEFAULT_REGISTRY
+        if default_registry.is_file():
+            profiles_by_rom = rom_address_profiles.load_registry(default_registry)
+            if rom in profiles_by_rom:
+                specs.append({
+                    "id": "runtime-address-profile",
+                    "label": "Unified production runtime profile",
+                    "kind": "address-profile",
+                    "status": "composed" if rom in runtime_targets.SUPPORTED_ROMS else "candidate",
+                    "path": display_path(default_registry),
+                })
+
+    return specs
+
+
 def build_patch_layer(
     *,
     manifest,
@@ -209,7 +291,7 @@ def build_patch_layer(
     display_path,
 ):
     """Build the Architecture patch layer and link Address map objects by ID."""
-    specs = [dict(item) for item in manifest.get("patch", ())]
+    specs = discover_patch_specs(manifest, family, root, display_path)
     stock_profile = {
         "id": "stock",
         "label": PROFILE_LABELS["stock"],
@@ -549,6 +631,7 @@ def build_patch_layer(
                     ram_ranges_by_patch[patch_id].append((ram_start, ram_end, ram_id))
 
             ram_table = raw.get("ram", {})
+            added_ram = False
             for key, start_field, size_field, ram_label in LAYOUT_RAM_FIELDS:
                 if start_field in ram_table and size_field in ram_table:
                     ram_start = ram_table[start_field]
@@ -569,6 +652,30 @@ def build_patch_layer(
                         space="ram",
                         source=source_name,
                         description=f"Dedicated runtime RAM allocation for {patch_label}.",
+                    )
+                    ram_by_start[ram_start] = ram_id
+                    ram_ranges_by_patch[patch_id].append((ram_start, ram_end, ram_id))
+                    added_ram = True
+            if not added_ram and "active_start" in ram_table and "active_end" in ram_table:
+                ram_start = ram_table["active_start"]
+                ram_end = ram_table["active_end"]
+                if ram_end > ram_start:
+                    ram_id = f"patch:{patch_id}:patch-ram-data:active"
+                    add_node(
+                        node_id=ram_id,
+                        kind="patch-ram-data",
+                        marker="injected",
+                        patch_id=patch_id,
+                        patch_label=patch_label,
+                        status=status,
+                        roms=roms,
+                        label=f"{patch_label}: Active RAM",
+                        full_label=f"{patch_label}: Active RAM",
+                        start=ram_start,
+                        end=ram_end,
+                        space="ram",
+                        source=source_name,
+                        description=f"Dedicated active runtime RAM allocation for {patch_label}.",
                     )
                     ram_by_start[ram_start] = ram_id
                     ram_ranges_by_patch[patch_id].append((ram_start, ram_end, ram_id))

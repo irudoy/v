@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from tools.romviz import model
+from tools.romviz import patch_layer
 
 
 @pytest.fixture(scope="module")
@@ -25,7 +26,34 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(architecture_ca
         "map-switching",
         "rolling-launch",
         "can-telemetry",
+        "rotational-idle",
     }
+
+    # Auto-discovered Rotational Idle layout is linked end-to-end without manual manifest entries.
+    ri_engine_id = "patch:rotational-idle:patch-code:engine"
+    assert ri_engine_id in by_node
+    assert by_node[ri_engine_id]["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
+    assert by_obj[ri_engine_id]["patchNodeId"] == ri_engine_id
+    ri_hook_id = "patch:rotational-idle:patch-hook:displaced_periodic_task"
+    assert any(
+        edge["from"] == ri_hook_id
+        and edge["to"] == "patch:rotational-idle:patch-code:periodic_wrapper"
+        and edge["role"] == "redirects"
+        for edge in layer["edges"]
+    )
+    assert any(
+        edge["from"] == ri_hook_id
+        and edge["to"] == "patch:rolling-launch:patch-code:periodic_wrapper"
+        and edge["role"] == "displaces"
+        for edge in layer["edges"]
+    )
+    ri_did_id = "patch:rotational-idle:patch-diagnostic-pointer:did-1233"
+    assert any(
+        edge["from"] == ri_did_id
+        and edge["to"] == "patch:rotational-idle:patch-ram-data:active"
+        and edge["role"] == "reads-ram"
+        for edge in layer["edges"]
+    )
 
     # 1. Displaced periodic task -> hook point
     hook_id = "patch:rolling-launch:patch-hook:displaced_periodic_task"
@@ -118,11 +146,16 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(architecture_ca
 
 
 @pytest.mark.slow
-def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, architecture_cache):
+def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, monkeypatch, architecture_cache):
     source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
     stripped = source.split("[[patch]]", 1)[0].rstrip() + "\n\n[metadata]\n" + source.split("[metadata]\n", 1)[1]
     manifest = tmp_path / "1EK7A.toml"
     manifest.write_text(stripped, encoding="utf-8")
+    monkeypatch.setattr(
+        patch_layer,
+        "discover_patch_specs",
+        lambda m, *_args, **_kwargs: [dict(item) for item in m.get("patch", ())],
+    )
 
     rom = model.build_rom_model(manifest, architecture_cache)
     layer = rom["patchLayer"]
@@ -136,6 +169,22 @@ def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, architec
     assert layer["nodes"] == []
     assert layer["edges"] == []
     assert all(item.get("patchNodeId") is None for item in rom["objects"])
+
+
+@pytest.mark.slow
+def test_omitted_manifest_patch_is_auto_discovered(tmp_path, architecture_cache):
+    source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
+    stripped = source.split("[[patch]]", 1)[0].rstrip() + "\n\n[metadata]\n" + source.split("[metadata]\n", 1)[1]
+    manifest = tmp_path / "1EK7A.toml"
+    manifest.write_text(stripped, encoding="utf-8")
+
+    rom = model.build_rom_model(manifest, architecture_cache)
+    layer = rom["patchLayer"]
+    assert layer["defaultProfile"] == "composed"
+    assert {patch["id"] for patch in layer["patches"]} == {
+        "map-switching",
+        "can-telemetry",
+    }
 
 
 @pytest.mark.slow
