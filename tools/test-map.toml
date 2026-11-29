@@ -316,6 +316,16 @@ paths = ["tools/rom_triage.py"]
 pytest = ["tools/tests"]
 
 [[subsystem]]
+name = "consult dat"
+paths = ["tools/consult_dat.py"]
+pytest = ["tools/tests"]
+
+[[subsystem]]
+name = "consult kb"
+paths = ["tools/consult_kb.py"]
+pytest = ["tools/tests"]
+
+[[subsystem]]
 name = "rom sources"
 paths = ["tools/rom_sources.py"]
 pytest = [
