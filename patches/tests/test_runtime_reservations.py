@@ -79,7 +79,7 @@ def test_same_owner_active_and_future_spans_cannot_overlap(ledger):
 def test_ram_reserve_must_stay_inside_proven_free_space(ledger):
     rows = tuple(
         replace(item, span=replace(item.span, end=0xFFFF7001))
-        if item.span.end == 0xFFFF6200 else item
+        if item.span.end == 0xFFFF6280 else item
         for item in ledger.future_ram
     )
     with pytest.raises(ValueError, match="RAM lies outside the free range"):
@@ -122,11 +122,11 @@ def test_ready_layout_still_checks_the_complete_composition(ledger, monkeypatch,
         data[ledger.future_rom[0].span.start] = 0
     calls = []
 
-    def composition():
+    def composition(*_args, **_kwargs):
         calls.append(True)
         return SimpleNamespace(data=data)
 
-    monkeypatch.setattr(reservations.can_telemetry_compose, "compose", composition)
+    monkeypatch.setattr(reservations.rotational_idle_compose, "compose", composition)
     if erased:
         reservations.validate_ledger(ledger)
     else:

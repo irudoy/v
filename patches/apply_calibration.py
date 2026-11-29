@@ -41,6 +41,7 @@ from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import rolling_launch
 from patches import rom_checksums
+from patches import rotational_idle
 from patches import runtime_targets
 
 
@@ -85,6 +86,9 @@ def _records(target, data):
     if target.map_layout.eeprom_persistence is not None:
         ee = target.map_layout.eeprom_persistence.config
         records["map_switching_eeprom"] = bytes(data[ee.start : ee.end])
+    if target.rotational_idle_layout is not None:
+        ri = target.rotational_idle_layout.configuration
+        records["rotational_idle"] = bytes(data[ri.start : ri.end])
     return records
 
 
@@ -113,6 +117,11 @@ def _require_fresh_build(source, target, rom, source_name):
             if "map_switching_eeprom" in records
             else map_switching_eeprom.EepromPersistenceConfig()
         )
+        rotational_idle_cfg = (
+            rotational_idle.Calibration.from_bytes(records["rotational_idle"])
+            if "rotational_idle" in records
+            else rotational_idle.Calibration()
+        )
     except (TypeError, ValueError) as error:
         raise ApplicationError(
             f"{source_name}: is not a fresh build of the {rom} stock image: "
@@ -123,6 +132,7 @@ def _require_fresh_build(source, target, rom, source_name):
         or not telemetry.is_valid()
         or not map_switching_cfg.is_valid()
         or not map_switching_ee_cfg.is_valid()
+        or not rotational_idle_cfg.is_valid()
     ):
         raise ApplicationError(
             f"{source_name}: is not a fresh build of the {rom} stock image: "
@@ -137,6 +147,7 @@ def _require_fresh_build(source, target, rom, source_name):
         sha256=None,
         map_switching=map_switching_cfg,
         map_switching_eeprom=map_switching_ee_cfg,
+        rotational_idle=rotational_idle_cfg,
     )
     try:
         fresh = build_rom.build_image(

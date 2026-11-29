@@ -31,6 +31,9 @@ from patches import map_switching_layout
 from patches import rolling_launch_assembly
 from patches import rolling_launch_compose
 from patches import rolling_launch_layout
+from patches import rotational_idle_assembly
+from patches import rotational_idle_compose
+from patches import rotational_idle_layout
 from patches import runtime_targets
 
 TELEMETRY_UPDATE_COMMAND = "tools/sh-elf-run/generate-targets.sh --telemetry --update"
@@ -47,6 +50,95 @@ def _assemble(layout, parsed_by_unit, build_dir, *, canonical=False):
             source_text=None if canonical else source_texts[unit.key],
         )
     return result
+
+
+def build_rotational_idle():
+    """Reconstruct the canonical Rotational Idle manifest with GNU sh-elf-as."""
+    layout = rotational_idle_layout.load_layout()
+    rotational_idle_layout.validate_structure(layout)
+    parsed = rotational_idle_assembly.validate_assembly_sources(layout)
+    with tempfile.TemporaryDirectory(prefix="vq-ri-payloads-") as directory:
+        blobs = _assemble(layout, parsed, Path(directory), canonical=True)
+    rotational_idle_compose.compose(layout=layout, blobs=blobs)
+    return rotational_idle_assembly.render_payloads(layout, blobs)
+
+
+def update_rotational_idle(layout, layout_text, assemble=None):
+    """Derive Rotational Idle SHA/count locks from assembled units."""
+    assemble = assemble or _assemble
+    rotational_idle_layout.validate_structure(layout)
+    unlocked = replace(
+        layout,
+        assembly_units=tuple(
+            replace(u, expected_sha256="0" * 64, instruction_count=0, data_bytes=0)
+            for u in layout.assembly_units
+        ),
+    )
+    parsed = rotational_idle_assembly.validate_assembly_sources(unlocked)
+    with tempfile.TemporaryDirectory(prefix="vq-ri-payloads-") as directory:
+        blobs = assemble(unlocked, parsed, Path(directory), canonical=True)
+    units = []
+    counts_by_key = {}
+    for unit in layout.assembly_units:
+        ic = sum(1 for item in parsed[unit.key].statements if item.kind == "instruction")
+        db = sum(item.size for item in parsed[unit.key].statements if item.kind != "instruction")
+        counts_by_key[unit.key] = (ic, db)
+        units.append(replace(
+            unit,
+            expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest(),
+            instruction_count=ic,
+            data_bytes=db,
+        ))
+    updated = replace(
+        layout,
+        assembly_units=tuple(units),
+        expected_composition_sha256="0" * 64,
+    )
+    composition = rotational_idle_compose.compose(layout=updated, blobs=blobs)
+    updated = replace(updated, expected_composition_sha256=composition.sha256)
+    rotational_idle_compose.compose(layout=updated, blobs=blobs)
+    blocks = layout_text.split("[[assembly_unit]]")
+    changed = []
+    for index, block in enumerate(blocks[1:], 1):
+        key = re.match(r'\s*key = "([^"]+)"', block).group(1)
+        old_sha = layout.assembly_unit_by_key[key].expected_sha256
+        new_sha = updated.assembly_unit_by_key[key].expected_sha256
+        ic, db = counts_by_key[key]
+        block = re.sub(
+            r'expected_sha256 = "[0-9a-f]{64}"',
+            f'expected_sha256 = "{new_sha}"',
+            block,
+            count=1,
+        )
+        block = re.sub(
+            r'instruction_count = \d+',
+            f'instruction_count = {ic}',
+            block,
+            count=1,
+        )
+        block = re.sub(
+            r'data_bytes = \d+',
+            f'data_bytes = {db}',
+            block,
+            count=1,
+        )
+        blocks[index] = block
+        if old_sha != new_sha:
+            changed.append((f"{key}.sha256", old_sha, new_sha))
+    rendered = "[[assembly_unit]]".join(blocks)
+    rendered = re.sub(
+        r'expected_composition_sha256 = "[0-9a-f]{64}"',
+        f'expected_composition_sha256 = "{composition.sha256}"',
+        rendered,
+        count=1,
+    )
+    if layout.expected_composition_sha256 != composition.sha256:
+        changed.append((
+            "expected_composition_sha256",
+            layout.expected_composition_sha256,
+            composition.sha256,
+        ))
+    return rendered, rotational_idle_assembly.render_payloads(updated, blobs), changed
 
 
 def build_rolling():
@@ -300,26 +392,35 @@ def main(argv=None):
         help="reconstruct canonical JK08A Rolling Launch instead of relocated targets",
     )
     parser.add_argument(
+        "--rotational-idle", action="store_true",
+        help="reconstruct canonical JK08A Rotational Idle instead of relocated targets",
+    )
+    parser.add_argument(
         "--update", action="store_true",
         help=(
-            "with --telemetry or --rolling, derive the layout locks from the assembled units "
+            "with --telemetry, --rolling, or --rotational-idle, derive the layout locks from the assembled units "
             "and rewrite them with the manifest"
         ),
     )
     args = parser.parse_args(argv)
-    if args.rolling and args.telemetry:
-        parser.error("--rolling and --telemetry are mutually exclusive")
-    if args.update and (not (args.telemetry or args.rolling) or args.check):
-        parser.error("--update requires --telemetry or --rolling and excludes --check")
+    selected_families = sum(bool(flag) for flag in (args.rolling, args.telemetry, args.rotational_idle))
+    if selected_families > 1:
+        parser.error("--rolling, --telemetry, and --rotational-idle are mutually exclusive")
+    if args.update and (selected_families == 0 or args.check):
+        parser.error("--update requires --telemetry, --rolling, or --rotational-idle and excludes --check")
     output = args.output or (
         rolling_launch_assembly.DEFAULT_PAYLOADS if args.rolling
         else can_telemetry_assembly.DEFAULT_PAYLOADS if args.telemetry
+        else rotational_idle_assembly.DEFAULT_PAYLOADS if args.rotational_idle
         else runtime_targets.DEFAULT_PAYLOADS
     )
     if args.update:
-        layout_module = rolling_launch_layout if args.rolling else can_telemetry_layout
-        update = update_rolling if args.rolling else update_telemetry
-        family = "rolling" if args.rolling else "telemetry"
+        if args.rolling:
+            layout_module, update, family = rolling_launch_layout, update_rolling, "rolling"
+        elif args.telemetry:
+            layout_module, update, family = can_telemetry_layout, update_telemetry, "telemetry"
+        else:
+            layout_module, update, family = rotational_idle_layout, update_rotational_idle, "rotational_idle"
         layout_path = layout_module.DEFAULT_MANIFEST
         try:
             layout_text, content, changed = update(
@@ -339,6 +440,9 @@ def main(argv=None):
     if args.rolling:
         content = build_rolling()
         scope = "family=rolling"
+    elif args.rotational_idle:
+        content = build_rotational_idle()
+        scope = "family=rotational_idle"
     elif args.telemetry:
         try:
             content = build_telemetry()

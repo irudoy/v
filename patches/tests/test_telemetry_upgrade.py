@@ -15,7 +15,14 @@ def previous_image():
     base = build_rom.builtin_profile("JK08A")
     profile = replace(base, calibration=replace(base.calibration, min_speed=0),
                       telemetry=can_telemetry.Configuration(True, 0x6E0, "tuning", 3))
-    data = bytearray(build_rom.build_image(target.stock_image.data, profile=profile).data)
+    data = bytearray(
+        runtime_endpoints.strip_rotational_idle_endpoint(
+            build_rom.build_image(target.stock_image.data, profile=profile).data,
+            target.rotational_idle_layout,
+            "current",
+            target.checksum_layout,
+        )
+    )
     endpoint = can_telemetry_history.endpoint("schema2-profile7")
     for unit in endpoint.units:
         data[unit.start:unit.end] = unit.payload

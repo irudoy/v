@@ -53,6 +53,31 @@ COMMON_TABLES.update({
         "RPM Trim", "Integral Gain", "Speed-Hold Trim", "Timing Floor",
     )
 })
+COMMON_TABLES.update({
+    "Rotational Idle Mode": "Rotational Idle / Activation",
+    "Rotational Idle Enable by Map": "Rotational Idle / Map Enable",
+    "Rotational Idle Options": "Rotational Idle / Activation",
+    "Rotational Idle Toggle Hold Time": "Rotational Idle / Activation",
+    "Rotational Idle Rearm Delay": "Rotational Idle / Activation",
+    "Rotational Idle Minimum Engine Speed": "Rotational Idle / Activation",
+    "Rotational Idle Maximum Engine Speed": "Rotational Idle / Activation",
+    "Rotational Idle MIL Flash Duration": "Rotational Idle / Activation",
+    "Rotational Idle Air Ramp-In Rate": "Rotational Idle / Controller",
+    "Rotational Idle Air Ramp-Out Rate": "Rotational Idle / Controller",
+    "Rotational Idle Air Addition Cap": "Rotational Idle / Controller",
+    "Rotational Idle PI Proportional Gain": "Rotational Idle / Controller",
+    "Rotational Idle PI Integral Gain": "Rotational Idle / Controller",
+    "Rotational Idle Cut Fraction Rate Limit": "Rotational Idle / Controller",
+    "Rotational Idle Cooldown Time": "Rotational Idle / Controller",
+})
+COMMON_TABLES.update({
+    f"Rotational Idle Map {slot} {label}": f"Rotational Idle / Map {slot}"
+    for slot in range(1, 6)
+    for label in (
+        "Target RPM", "Air Addition", "Fixed Ignition Timing",
+        "Maximum Cut Fraction",
+    )
+})
 
 DEFAULT_VISIBLE_TABLES = {
     "Accelerator Pedal High-State Hysteresis":
@@ -610,6 +635,7 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
             table
             for table in rom.findall("./table")
             if table.get("type") == "BitwiseSwitch"
+            and (table.get("name") or "").startswith("Rolling Launch")
         ]
         self.assertEqual(len(switches), 1)
         switch = switches[0]
@@ -628,6 +654,40 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
         self.assertNotIn(
             "Rolling Launch Enable Mask (Raw)",
             {table.get("name") for table in rom.findall("./table")},
+        )
+
+    def test_tracked_xml_has_rotational_idle_controls(self):
+        rom = ET.parse(ROOT / "defs" / "JK08A.xml").getroot().find("./rom")
+        by_name = {
+            table.get("name"): table for table in rom.findall("./table")
+        }
+        expected = {
+            "Rotational Idle Mode": "0xD8005",
+            "Rotational Idle Enable by Map": "0xD8006",
+            "Rotational Idle Options": "0xD8007",
+            "Rotational Idle Toggle Hold Time": "0xD8008",
+            "Rotational Idle Rearm Delay": "0xD800A",
+            "Rotational Idle Minimum Engine Speed": "0xD800C",
+            "Rotational Idle Maximum Engine Speed": "0xD800E",
+            "Rotational Idle Air Addition Cap": "0xD801E",
+            "Rotational Idle Map 1 Target RPM": "0xD8024",
+            "Rotational Idle Map 1 Fixed Ignition Timing": "0xD8028",
+            "Rotational Idle Map 5 Maximum Cut Fraction": "0xD8049",
+        }
+        for name, address in expected.items():
+            with self.subTest(name=name):
+                self.assertEqual(by_name[name].get("storageaddress"), address)
+        enable_switch = by_name["Rotational Idle Enable by Map"]
+        self.assertEqual(enable_switch.get("type"), "BitwiseSwitch")
+        self.assertEqual(
+            [
+                (bit.get("name"), bit.get("position"))
+                for bit in enable_switch.findall("./bit")
+            ],
+            [
+                (f"Map {slot} - Rotational Idle Enable", str(slot - 1))
+                for slot in range(1, 6)
+            ],
         )
 
     def test_tracked_xml_has_rolling_launch_activation_controls(self):

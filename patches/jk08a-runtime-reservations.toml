@@ -41,6 +41,12 @@ start = 0xFFFF5E00
 end = 0xFFFF5F90
 purpose = "Queue state, two snapshot banks, event data, active slack, and the dynamic page configuration."
 
+[[active_ram]]
+owner = "rotational_idle"
+start = 0xFFFF6200
+end = 0xFFFF6240
+purpose = "Rotational Idle FSM state, PI controller state, 6-cylinder fuel-cut rotator, and diagnostics."
+
 [[future_rom]]
 owner = "can_telemetry"
 start = 0x000D5000
@@ -65,6 +71,12 @@ start = 0x000D7A00
 end = 0x000D8000
 purpose = "Map Switching EEPROM persistence and selector expansion."
 
+[[future_rom]]
+owner = "rotational_idle"
+start = 0x000D8D00
+end = 0x000D9000
+purpose = "Rotational Idle executable and configuration expansion."
+
 [[future_ram]]
 owner = "can_telemetry"
 start = 0xFFFF5F90
@@ -88,3 +100,9 @@ owner = "rolling_launch"
 start = 0xFFFF6160
 end = 0xFFFF6200
 purpose = "Rolling Launch state or controller expansion."
+
+[[future_ram]]
+owner = "rotational_idle"
+start = 0xFFFF6240
+end = 0xFFFF6280
+purpose = "Rotational Idle state or diagnostic expansion."

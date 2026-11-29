@@ -1,0 +1,249 @@
+# Authoritative storage, hook, and diagnostic contract for exact JK08A
+# Rotational Idle (`RICF` v1).
+#
+# Layers on top of the complete SHA-locked CAN telemetry composition without
+# altering any existing Map Switching, Rolling Launch, or CAN telemetry bytes.
+
+schema_version = 1
+rom = "JK08A"
+byte_order = "big"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+base_composition_sha256 = "ea4ca7c9a5c5c0ba9268ea702a87091350af61dd1e965075c52990efee875b2b"
+expected_composition_sha256 = "01bdfcdb3171686c26f56005df7f9d3a876103f0e45cffff741778085bab1bd5"
+free_rom_start = 0x000D8000
+free_rom_end = 0x000E1C2A
+owned_rom_start = 0x000D8000
+owned_rom_end = 0x000D9000
+reserved_rom_start = 0x000D8D00
+reserved_rom_end = 0x000D9000
+configuration_address = 0x000D8000
+configuration_size = 80
+default_configuration = "524943460101000300320064002800f0000400060020000800080096001e01f4a55a0000006000b464b30000006000b464b30000006000b464b30000006000b464b30000006000b464b30000a55a0000"
+
+[ram]
+proven_free_start = 0xFFFF5D00
+proven_free_end = 0xFFFF7000
+active_start = 0xFFFF6200
+active_end = 0xFFFF6240
+future_start = 0xFFFF6240
+future_end = 0xFFFF6280
+
+[[code_region]]
+key = "startup_wrapper"
+start = 0x000D8100
+end = 0x000D8130
+entry = 0x000D8100
+
+[[code_region]]
+key = "periodic_wrapper"
+start = 0x000D8130
+end = 0x000D8158
+entry = 0x000D8130
+
+[[code_region]]
+key = "idle_air_wrapper"
+start = 0x000D8158
+end = 0x000D8198
+entry = 0x000D8158
+
+[[code_region]]
+key = "stft_wrapper"
+start = 0x000D8198
+end = 0x000D81E8
+entry = 0x000D8198
+
+[[code_region]]
+key = "ltft_wrapper"
+start = 0x000D81E8
+end = 0x000D8208
+entry = 0x000D81E8
+
+[[code_region]]
+key = "iavl_wrapper"
+start = 0x000D8208
+end = 0x000D8240
+entry = 0x000D8208
+
+[[code_region]]
+key = "ignition_adapter"
+start = 0x000D8240
+end = 0x000D8298
+entry = 0x000D8240
+
+[[code_region]]
+key = "feedback_arbiter"
+start = 0x000D8298
+end = 0x000D8340
+entry = 0x000D8298
+
+[[code_region]]
+key = "injector_hook"
+start = 0x000D8340
+end = 0x000D84E0
+entry = 0x000D8340
+
+[[code_region]]
+key = "engine"
+start = 0x000D84E0
+end = 0x000D8D00
+entry = 0x000D84E0
+
+[[assembly_unit]]
+key = "wrappers"
+source = "rotational-idle-wrappers.s"
+start = 0x000D8100
+end = 0x000D8240
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "0fcc34bca42ed233e4a5cf495d02c01186c21c1c76dfcc095444da211d1737cc"
+instruction_count = 103
+data_bytes = 64
+code_regions = ["startup_wrapper", "periodic_wrapper", "idle_air_wrapper", "stft_wrapper", "ltft_wrapper", "iavl_wrapper"]
+
+[[assembly_unit]]
+key = "ignition_feedback"
+source = "rotational-idle-ignition-feedback.s"
+start = 0x000D8240
+end = 0x000D8340
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "d7e2551fdf3db08e6ea22307dc6abc4a3bfe989f7de4b67efabdb247020c0095"
+instruction_count = 96
+data_bytes = 52
+code_regions = ["ignition_adapter", "feedback_arbiter"]
+
+[[assembly_unit]]
+key = "injector_cut"
+source = "rotational-idle-injector-cut.s"
+start = 0x000D8340
+end = 0x000D84E0
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "9db276a89afd8de79ebe7315b61ab87723b8dacd585512ddce0c88a25c3cd0af"
+instruction_count = 158
+data_bytes = 32
+code_regions = ["injector_hook"]
+
+[[assembly_unit]]
+key = "engine"
+source = "rotational-idle-engine.s"
+start = 0x000D84E0
+end = 0x000D8D00
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "25961f6e5fe4d170df047eccacb0e54a29f08c42cf032cd50f9ceae0607358cf"
+instruction_count = 911
+data_bytes = 96
+code_regions = ["engine"]
+
+[[hook]]
+key = "startup_state_clear"
+address = 0x00027D28
+width = 4
+stock = 0x000D42F0
+replacement = 0x000D8100
+purpose = "Clear Rotational Idle RAM so the mode always boots OFF, then continue the CAN telemetry, Rolling Launch, and Map Switching startup chain."
+
+[[hook]]
+key = "displaced_periodic_task"
+address = 0x00021970
+width = 4
+stock = 0x000D3860
+replacement = 0x000D8130
+purpose = "Run stock and Rolling Launch periodic tasks first, then advance Rotational Idle once per 10.24 ms scheduler tick."
+
+[[hook]]
+key = "idle_air_opening_area"
+address = 0x00041F24
+width = 4
+stock = 0x00047732
+replacement = 0x000D8158
+purpose = "Add ramped idle air offset to 0xFFFF122A right before opening_area_upper_builder derives 0xFFFF133E for primary and trustful ETC paths."
+
+[[hook]]
+key = "stft_publisher"
+address = 0x00021A48
+width = 4
+stock = 0x0005C910
+replacement = 0x000D8198
+purpose = "Temporarily assert neutral 100% Service 0x30 closed-loop override around stock stft_diagnostic_word_publisher while Rotational Idle suppresses trims."
+
+[[hook]]
+key = "ltft_learning_permit"
+address = 0x00057E64
+width = 4
+stock = 0x00058740
+replacement = 0x000D81E8
+purpose = "Return 0 from ltft_learning_permit_producer while Rotational Idle suppresses trims."
+
+[[hook]]
+key = "iavl_task"
+address = 0x00021A98
+width = 4
+stock = 0x00054134
+replacement = 0x000D8208
+purpose = "Preserve IAVL words 0xFFFF5708..0xFFFF570B across the stock task while Rotational Idle suppresses trims."
+
+[[hook]]
+key = "primary_ignition_command"
+address = 0x0004E198
+width = 4
+stock = 0x000D3EA0
+replacement = 0x000D8240
+purpose = "Apply fixed absolute idle ignition timing while Rotational Idle is actively actuating, else chain to the Rolling Launch ignition adapter."
+
+[[hook]]
+key = "feedback_arbitration"
+address = 0x000C3FA4
+width = 4
+stock = 0x000D41E0
+replacement = 0x000D8298
+purpose = "Run Map Switching and Rolling Launch dashboard feedback first, then publish Rotational Idle MIL flash and 0x551 state 6 / state 5."
+
+[[hook]]
+key = "injector_event_callee"
+address = 0x0002C0C0
+width = 4
+stock = 0x00054D3E
+replacement = 0x000D8340
+purpose = "Run stock 0x00054D3E inside injector_event_isr, then execute the 6-cylinder rotated fuel-cut decision on pending mask 0xFFFF2228."
+
+[[diagnostic]]
+did = 0x1233
+pointer_address = 0x00022968
+stock = 0xFFFFFFFF
+target = 0xFFFF6200
+width = 2
+name = "ri_phase_abort"
+
+[[diagnostic]]
+did = 0x1242
+pointer_address = 0x000229A4
+stock = 0xFFFFFFFF
+target = 0xFFFF6202
+width = 2
+name = "ri_flags_slot"
+
+[[diagnostic]]
+did = 0x124D
+pointer_address = 0x000229D0
+stock = 0xFFFFFFFF
+target = 0xFFFF6204
+width = 2
+name = "ri_cut_q"
+
+[[diagnostic]]
+did = 0x124E
+pointer_address = 0x000229D4
+stock = 0xFFFFFFFF
+target = 0xFFFF620A
+width = 2
+name = "ri_air_cmd"
+
+[[diagnostic]]
+did = 0x124F
+pointer_address = 0x000229D8
+stock = 0xFFFFFFFF
+target = 0xFFFF6228
+width = 2
+name = "ri_total_cuts"

@@ -720,7 +720,7 @@ def validate_reservations(layout, path=DEFAULT_RESERVATIONS):
     """
     with Path(path).open("rb") as source:
         raw = tomllib.load(source)
-    owners = {"map_switching", "rolling_launch", "can_telemetry"}
+    owners = {"map_switching", "rolling_launch", "can_telemetry", "rotational_idle"}
     if (raw["schema_version"] != 1 or raw["rom"] != layout.rom
             or (raw["ram_proven_free_start"], raw["ram_proven_free_end"])
             != (layout.ram.proven_free.start, layout.ram.proven_free.end)):

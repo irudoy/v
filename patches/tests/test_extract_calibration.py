@@ -237,7 +237,9 @@ def test_corrupt_rolling_record_is_a_partial_state_on_every_exact_rom(rom):
 def test_schema_1_record_is_reported_and_only_calibration_is_written(tmp_path, capsys):
     current = target("JK08A")
     lower = runtime_endpoints.strip_telemetry_endpoint(
-        built("JK08A"), current.telemetry_layout, "current"
+        endpoint_images.without_rotational_idle_layer(current, built("JK08A")),
+        current.telemetry_layout,
+        "current",
     )
     below = endpoint_images.without_rolling_layer(current, lower)
     addresses = runtime_endpoints.EXACT_ENDPOINT_ADDRESSES

@@ -517,10 +517,10 @@ class CanTelemetryContractTest(unittest.TestCase):
             jk08a_runtime_reservations.OWNERS,
         )
         self.assertEqual(
-            sum(item.span.size for item in ledger.future_rom), 5808
+            sum(item.span.size for item in ledger.future_rom), 6576
         )
         self.assertEqual(
-            sum(item.span.size for item in ledger.future_ram), 496
+            sum(item.span.size for item in ledger.future_ram), 560
         )
 
 

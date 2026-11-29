@@ -3,7 +3,7 @@
      (canonical facts), defs/registries/JK08A.dtc.csv (DTC), defs/JK08A.overrides.toml
      (presentation), defs/rom-identities.toml (target identity), patches/map-switching-
      layout.toml (common map-switching slots), patches/rolling-launch-layout.toml (Rolling
-     Launch controls).
+     Launch controls), patches/rotational-idle-layout.toml (Rotational Idle controls).
      Edits to this file do not survive the next run.
      Edit the canonical sources in kb and the target identity in defs/rom-identities.toml.
 
@@ -819,6 +819,25 @@
       <bit name="Map 3 - Rolling Launch Enable" position="2"/>
       <bit name="Map 4 - Rolling Launch Enable" position="3"/>
       <bit name="Map 5 - Rolling Launch Enable" position="4"/>
+    </table>
+
+    <table type="BitwiseSwitch" name="Rotational Idle Enable by Map"
+           category="Rotational Idle//Map Enable" storageaddress="0xD8006" storagetype="uint8"
+           endian="big" userlevel="5">
+      <description>Exact JK03B. Each checkbox independently enables Rotational Idle for one map slot and preserves the other bits. Bits 5 through 7 must remain clear; the runtime rejects the configuration otherwise.</description>
+      <bit name="Map 1 - Rotational Idle Enable" position="0"/>
+      <bit name="Map 2 - Rotational Idle Enable" position="1"/>
+      <bit name="Map 3 - Rotational Idle Enable" position="2"/>
+      <bit name="Map 4 - Rotational Idle Enable" position="3"/>
+      <bit name="Map 5 - Rotational Idle Enable" position="4"/>
+    </table>
+
+    <table type="BitwiseSwitch" name="Rotational Idle Options"
+           category="Rotational Idle//Activation" storageaddress="0xD8007" storagetype="uint8"
+           endian="big" userlevel="5">
+      <description>Exact JK03B. Bit 0 enables the MIL confirmation flash on toggle ON/OFF. Bit 1 requires the P/N position switch (0xFFFF4217.bit1 == 0) to be active. Bits 2 through 7 must remain clear.</description>
+      <bit name="Rotational Idle - MIL Flash on Toggle" position="0"/>
+      <bit name="Rotational Idle - Require P/N Switch" position="1"/>
     </table>
 
     <!-- 0x08FDC  2 uint16  map [code]
@@ -4514,6 +4533,488 @@
                coarseincrement="5"/>
       <table type="Static X Axis" name="Configuration" sizex="1">
         <data>Timing Floor</data>
+      </table>
+    </table>
+
+    <!-- 0xD8005  1 uint8  map [code]
+         scaling x enum [code]
+         0 disables Rotational Idle. 1 (Observe) evaluates all safety gates, button toggle, PI
+         cut fraction, and virtual air command into telemetry RAM without actuating fuel cut,
+         idle air, fixed ignition, trim freeze, or misfire suppression. 2 (Active) enables full
+         actuation.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Mode" category="Rotational Idle//Activation"
+           storagetype="uint8" storageaddress="0xD8005" sizex="1" endian="big">
+      <scaling units="enum" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="1"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Mode (0=Off, 1=Observe, 2=Active)</data>
+      </table>
+    </table>
+
+    <!-- 0xD8008  1 uint16  map [code]
+         scaling x*10.24 ms [code]
+         Held with ASCD MAIN off and Map Switching menu closed. Valid range: 10..500 scheduler
+         ticks (~102 ms to ~5.12 s).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Toggle Hold Time"
+           category="Rotational Idle//Activation" storagetype="uint16" storageaddress="0xD8008"
+           sizex="1" endian="big">
+      <scaling units="ms" expression="x*10.24" to_byte="x/10.24" format="0.00"
+               fineincrement="10.24" coarseincrement="102.4"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Toggle hold time</data>
+      </table>
+    </table>
+
+    <!-- 0xD800A  1 uint16  map [code]
+         scaling x*10.24 ms [code]
+         Valid range: 10..1000 scheduler ticks (~102 ms to ~10.24 s).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Rearm Delay" category="Rotational Idle//Activation"
+           storagetype="uint16" storageaddress="0xD800A" sizex="1" endian="big">
+      <scaling units="ms" expression="x*10.24" to_byte="x/10.24" format="0.00"
+               fineincrement="10.24" coarseincrement="102.4"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Rearm delay</data>
+      </table>
+    </table>
+
+    <!-- 0xD800C  1 uint16  map [code]
+         scaling x*12.5 RPM [code]
+         Compared against native RPM/12.5 word at 0xFFFF11BC. Valid range: 24..160 counts
+         (300..2000 RPM).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Minimum Engine Speed"
+           category="Rotational Idle//Activation" storagetype="uint16" storageaddress="0xD800C"
+           sizex="1" endian="big">
+      <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5"
+               coarseincrement="100"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Minimum engine speed</data>
+      </table>
+    </table>
+
+    <!-- 0xD800E  1 uint16  map [code]
+         scaling x*12.5 RPM [code]
+         Compared against native RPM/12.5 word at 0xFFFF11BC. Must exceed min_rpm_native and
+         stay at or below 400 counts (5000 RPM).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Maximum Engine Speed"
+           category="Rotational Idle//Activation" storagetype="uint16" storageaddress="0xD800E"
+           sizex="1" endian="big">
+      <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5"
+               coarseincrement="100"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Maximum engine speed</data>
+      </table>
+    </table>
+
+    <!-- 0xD801C  1 uint16  map [code]
+         scaling x*10.24 ms [code]
+         Valid range: 0..200 scheduler ticks (0 disables flash even when the MIL flag is
+         enabled).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle MIL Flash Duration"
+           category="Rotational Idle//Activation" storagetype="uint16" storageaddress="0xD801C"
+           sizex="1" endian="big">
+      <scaling units="ms" expression="x*10.24" to_byte="x/10.24" format="0.00"
+               fineincrement="10.24" coarseincrement="102.4"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>MIL flash duration</data>
+      </table>
+    </table>
+
+    <!-- 0xD8010  1 uint16  map [code]
+         scaling x raw [code]
+         Added to 0xFFFF122A after stock idle air calculation. Valid range: 1..100 raw counts
+         per tick.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Air Ramp-In Rate"
+           category="Rotational Idle//Controller" storagetype="uint16" storageaddress="0xD8010"
+           sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="5"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Air ramp-in rate</data>
+      </table>
+    </table>
+
+    <!-- 0xD8012  1 uint16  map [code]
+         scaling x raw [code]
+         Used during RAMP_OUT and downward live slot transitions. Valid range: 1..100 raw counts
+         per tick.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Air Ramp-Out Rate"
+           category="Rotational Idle//Controller" storagetype="uint16" storageaddress="0xD8012"
+           sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="5"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Air ramp-out rate</data>
+      </table>
+    </table>
+
+    <!-- 0xD801E  1 uint16  map [code]
+         scaling x raw [code]
+         Valid range: 1..567 counts, aligned with the stock trustful ETC idle-airflow safety
+         ceiling (567 counts at 0x1465A/0x18C96).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Air Addition Cap"
+           category="Rotational Idle//Controller" storagetype="uint16" storageaddress="0xD801E"
+           sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="20"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Air addition cap</data>
+      </table>
+    </table>
+
+    <!-- 0xD8014  1 uint16  map [code]
+         scaling x raw [code]
+         Proportional cut term is (error_counts * kp_q8) >> 4 in 1/256 cut fraction units. Valid
+         range: 0..1024.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle PI Proportional Gain"
+           category="Rotational Idle//Controller" storagetype="uint16" storageaddress="0xD8014"
+           sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="8"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>PI proportional gain</data>
+      </table>
+    </table>
+
+    <!-- 0xD8016  1 uint16  map [code]
+         scaling x raw [code]
+         Accumulator adds (error_counts * ki_q8) each 10.24 ms pass and contributes (i_acc >> 8)
+         to cut fraction with anti-windup clamping. Valid range: 0..1024.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle PI Integral Gain"
+           category="Rotational Idle//Controller" storagetype="uint16" storageaddress="0xD8016"
+           sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="4"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>PI integral gain</data>
+      </table>
+    </table>
+
+    <!-- 0xD8018  1 uint16  map [code]
+         scaling x*100/256 % [code]
+         Stored as 1/256 fraction counts (1..255).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Cut Fraction Rate Limit"
+           category="Rotational Idle//Controller" storagetype="uint16" storageaddress="0xD8018"
+           sizex="1" endian="big">
+      <scaling units="%" expression="x*100/256" to_byte="x*256/100" format="0.0"
+               fineincrement="0.390625" coarseincrement="3.90625"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Cut fraction rate limit</data>
+      </table>
+    </table>
+
+    <!-- 0xD801A  1 uint16  map [code]
+         scaling x*10.24 ms [code]
+         Allows exhaust O2 sensors to flush unburned air before closed-loop STFT/LTFT/IAVL
+         resume. Valid range: 20..1000 ticks.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Cooldown Time" category="Rotational Idle//Controller"
+           storagetype="uint16" storageaddress="0xD801A" sizex="1" endian="big">
+      <scaling units="ms" expression="x*10.24" to_byte="x/10.24" format="0.00"
+               fineincrement="10.24" coarseincrement="102.4"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Cooldown time</data>
+      </table>
+    </table>
+
+    <!-- 0xD8024  1 uint16  map [code]
+         scaling x*12.5 RPM [code]
+         Target idle engine speed for this map slot. Must lie between min_rpm_native and
+         max_rpm_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 1 Target RPM" category="Rotational Idle//Map 1"
+           storagetype="uint16" storageaddress="0xD8024" sizex="1" endian="big">
+      <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5"
+               coarseincrement="50"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 1 target rpm</data>
+      </table>
+    </table>
+
+    <!-- 0xD8026  1 uint16  map [code]
+         scaling x raw [code]
+         Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below
+         air_cap_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 1 Air Addition" category="Rotational Idle//Map 1"
+           storagetype="uint16" storageaddress="0xD8026" sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="20"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 1 air addition</data>
+      </table>
+    </table>
+
+    <!-- 0xD8028  1 uint8  map [code]
+         scaling 110-x deg BTDC [code]
+         Absolute fixed ignition timing used while Rotational Idle is active on this map slot.
+         Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 1 Fixed Ignition Timing"
+           category="Rotational Idle//Map 1" storagetype="uint8" storageaddress="0xD8028"
+           sizex="1" endian="big">
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
+               coarseincrement="5"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 1 fixed ignition timing</data>
+      </table>
+    </table>
+
+    <!-- 0xD8029  1 uint8  map [code]
+         scaling x*100/256 % [code]
+         Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts
+         (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 1 Maximum Cut Fraction"
+           category="Rotational Idle//Map 1" storagetype="uint8" storageaddress="0xD8029"
+           sizex="1" endian="big">
+      <scaling units="%" expression="x*100/256" to_byte="x*256/100" format="0.0"
+               fineincrement="0.390625" coarseincrement="3.90625"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 1 maximum cut fraction</data>
+      </table>
+    </table>
+
+    <!-- 0xD802C  1 uint16  map [code]
+         scaling x*12.5 RPM [code]
+         Target idle engine speed for this map slot. Must lie between min_rpm_native and
+         max_rpm_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 2 Target RPM" category="Rotational Idle//Map 2"
+           storagetype="uint16" storageaddress="0xD802C" sizex="1" endian="big">
+      <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5"
+               coarseincrement="50"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 2 target rpm</data>
+      </table>
+    </table>
+
+    <!-- 0xD802E  1 uint16  map [code]
+         scaling x raw [code]
+         Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below
+         air_cap_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 2 Air Addition" category="Rotational Idle//Map 2"
+           storagetype="uint16" storageaddress="0xD802E" sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="20"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 2 air addition</data>
+      </table>
+    </table>
+
+    <!-- 0xD8030  1 uint8  map [code]
+         scaling 110-x deg BTDC [code]
+         Absolute fixed ignition timing used while Rotational Idle is active on this map slot.
+         Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 2 Fixed Ignition Timing"
+           category="Rotational Idle//Map 2" storagetype="uint8" storageaddress="0xD8030"
+           sizex="1" endian="big">
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
+               coarseincrement="5"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 2 fixed ignition timing</data>
+      </table>
+    </table>
+
+    <!-- 0xD8031  1 uint8  map [code]
+         scaling x*100/256 % [code]
+         Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts
+         (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 2 Maximum Cut Fraction"
+           category="Rotational Idle//Map 2" storagetype="uint8" storageaddress="0xD8031"
+           sizex="1" endian="big">
+      <scaling units="%" expression="x*100/256" to_byte="x*256/100" format="0.0"
+               fineincrement="0.390625" coarseincrement="3.90625"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 2 maximum cut fraction</data>
+      </table>
+    </table>
+
+    <!-- 0xD8034  1 uint16  map [code]
+         scaling x*12.5 RPM [code]
+         Target idle engine speed for this map slot. Must lie between min_rpm_native and
+         max_rpm_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 3 Target RPM" category="Rotational Idle//Map 3"
+           storagetype="uint16" storageaddress="0xD8034" sizex="1" endian="big">
+      <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5"
+               coarseincrement="50"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 3 target rpm</data>
+      </table>
+    </table>
+
+    <!-- 0xD8036  1 uint16  map [code]
+         scaling x raw [code]
+         Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below
+         air_cap_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 3 Air Addition" category="Rotational Idle//Map 3"
+           storagetype="uint16" storageaddress="0xD8036" sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="20"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 3 air addition</data>
+      </table>
+    </table>
+
+    <!-- 0xD8038  1 uint8  map [code]
+         scaling 110-x deg BTDC [code]
+         Absolute fixed ignition timing used while Rotational Idle is active on this map slot.
+         Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 3 Fixed Ignition Timing"
+           category="Rotational Idle//Map 3" storagetype="uint8" storageaddress="0xD8038"
+           sizex="1" endian="big">
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
+               coarseincrement="5"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 3 fixed ignition timing</data>
+      </table>
+    </table>
+
+    <!-- 0xD8039  1 uint8  map [code]
+         scaling x*100/256 % [code]
+         Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts
+         (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 3 Maximum Cut Fraction"
+           category="Rotational Idle//Map 3" storagetype="uint8" storageaddress="0xD8039"
+           sizex="1" endian="big">
+      <scaling units="%" expression="x*100/256" to_byte="x*256/100" format="0.0"
+               fineincrement="0.390625" coarseincrement="3.90625"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 3 maximum cut fraction</data>
+      </table>
+    </table>
+
+    <!-- 0xD803C  1 uint16  map [code]
+         scaling x*12.5 RPM [code]
+         Target idle engine speed for this map slot. Must lie between min_rpm_native and
+         max_rpm_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 4 Target RPM" category="Rotational Idle//Map 4"
+           storagetype="uint16" storageaddress="0xD803C" sizex="1" endian="big">
+      <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5"
+               coarseincrement="50"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 4 target rpm</data>
+      </table>
+    </table>
+
+    <!-- 0xD803E  1 uint16  map [code]
+         scaling x raw [code]
+         Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below
+         air_cap_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 4 Air Addition" category="Rotational Idle//Map 4"
+           storagetype="uint16" storageaddress="0xD803E" sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="20"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 4 air addition</data>
+      </table>
+    </table>
+
+    <!-- 0xD8040  1 uint8  map [code]
+         scaling 110-x deg BTDC [code]
+         Absolute fixed ignition timing used while Rotational Idle is active on this map slot.
+         Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 4 Fixed Ignition Timing"
+           category="Rotational Idle//Map 4" storagetype="uint8" storageaddress="0xD8040"
+           sizex="1" endian="big">
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
+               coarseincrement="5"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 4 fixed ignition timing</data>
+      </table>
+    </table>
+
+    <!-- 0xD8041  1 uint8  map [code]
+         scaling x*100/256 % [code]
+         Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts
+         (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 4 Maximum Cut Fraction"
+           category="Rotational Idle//Map 4" storagetype="uint8" storageaddress="0xD8041"
+           sizex="1" endian="big">
+      <scaling units="%" expression="x*100/256" to_byte="x*256/100" format="0.0"
+               fineincrement="0.390625" coarseincrement="3.90625"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 4 maximum cut fraction</data>
+      </table>
+    </table>
+
+    <!-- 0xD8044  1 uint16  map [code]
+         scaling x*12.5 RPM [code]
+         Target idle engine speed for this map slot. Must lie between min_rpm_native and
+         max_rpm_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 5 Target RPM" category="Rotational Idle//Map 5"
+           storagetype="uint16" storageaddress="0xD8044" sizex="1" endian="big">
+      <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0" fineincrement="12.5"
+               coarseincrement="50"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 5 target rpm</data>
+      </table>
+    </table>
+
+    <!-- 0xD8046  1 uint16  map [code]
+         scaling x raw [code]
+         Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below
+         air_cap_native.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 5 Air Addition" category="Rotational Idle//Map 5"
+           storagetype="uint16" storageaddress="0xD8046" sizex="1" endian="big">
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="20"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 5 air addition</data>
+      </table>
+    </table>
+
+    <!-- 0xD8048  1 uint8  map [code]
+         scaling 110-x deg BTDC [code]
+         Absolute fixed ignition timing used while Rotational Idle is active on this map slot.
+         Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 5 Fixed Ignition Timing"
+           category="Rotational Idle//Map 5" storagetype="uint8" storageaddress="0xD8048"
+           sizex="1" endian="big">
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
+               coarseincrement="5"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 5 fixed ignition timing</data>
+      </table>
+    </table>
+
+    <!-- 0xD8049  1 uint8  map [code]
+         scaling x*100/256 % [code]
+         Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts
+         (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rotational Idle Map 5 Maximum Cut Fraction"
+           category="Rotational Idle//Map 5" storagetype="uint8" storageaddress="0xD8049"
+           sizex="1" endian="big">
+      <scaling units="%" expression="x*100/256" to_byte="x*256/100" format="0.0"
+               fineincrement="0.390625" coarseincrement="3.90625"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Map 5 maximum cut fraction</data>
       </table>
     </table>
   </rom>

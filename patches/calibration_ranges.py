@@ -25,6 +25,7 @@ from patches import map_switching_compose
 from patches import map_switching_layout
 from patches import rolling_launch_compose
 from patches import rom_checksums
+from patches import rotational_idle_compose
 from patches import runtime_targets
 
 
@@ -75,6 +76,10 @@ def write_offsets(target):
     ranges += can_telemetry_compose.composition_write_ranges(
         target.telemetry_layout
     )
+    if target.rotational_idle_layout is not None:
+        ranges += rotational_idle_compose.composition_write_ranges(
+            target.rotational_idle_layout
+        )
     return _offsets((item.start, item.size) for item in ranges)
 
 
@@ -111,6 +116,15 @@ def stock_pinned_offsets(target):
         (telemetry.mailbox_record_address, 4),
     ]
     spans += [(item.address, item.width) for item in telemetry.hooks]
+    ri = target.rotational_idle_layout
+    if ri is not None:
+        spans += [(item.span.start, item.span.size) for item in ri.assembly_units]
+        spans += [
+            (ri.configuration.start, ri.configuration.size),
+            (ri.reserved_rom.start, ri.reserved_rom.size),
+        ]
+        spans += [(item.address, item.width) for item in ri.hooks]
+        spans += [(item.pointer_address, 4) for item in ri.diagnostics]
     return _offsets(spans)
 
 

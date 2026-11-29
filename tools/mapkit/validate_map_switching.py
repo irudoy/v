@@ -43,6 +43,8 @@ def validate():
         raise ValueError("common JK08A definition disables map switching")
     if projection.rolling_launch is None:
         raise ValueError("common JK08A definition disables Rolling Launch controls")
+    if projection.rotational_idle is None:
+        raise ValueError("common JK08A definition disables Rotational Idle controls")
 
     default_emit = emit_def.presentation_default_emit(
         projection.overrides
@@ -236,10 +238,14 @@ def validate():
         raise ValueError("RomRaider pedal-switch address differs")
     if "Rolling Launch Require Accelerator Pedal" not in xdf:
         raise ValueError("TunerPro projection lacks the pedal switch")
-    if romraider_model.count('type="BitwiseSwitch"') != 1:
-        raise ValueError("RomRaider projection lacks one bitwise switch")
-    if romraider_model.count("<bit ") != 5:
-        raise ValueError("RomRaider bitwise switch does not contain five bits")
+    if romraider_model.count('type="BitwiseSwitch"') != 3:
+        raise ValueError(
+            "RomRaider projection lacks the expected three bitwise switches"
+        )
+    if romraider_model.count("<bit ") != 12:
+        raise ValueError(
+            "RomRaider bitwise switches do not contain twelve bits"
+        )
     for slot in range(1, 6):
         if f"Map {slot} - Rolling Launch Enable" not in romraider_model:
             raise ValueError(
@@ -249,6 +255,26 @@ def validate():
             raise ValueError(
                 f"TunerPro projection lacks Map {slot} Rolling Launch enable"
             )
+        if f"Map {slot} - Rotational Idle Enable" not in romraider_model:
+            raise ValueError(
+                f"RomRaider bitwise switch lacks Map {slot} Rotational Idle enable"
+            )
+        if f"Map {slot} - Rotational Idle Enable" not in xdf:
+            raise ValueError(
+                f"TunerPro projection lacks Map {slot} Rotational Idle enable"
+            )
+    ri = projection.rotational_idle
+    if ri.table_count != 33 or ri.bitwise_switch_count != 2 or ri.enable_bit_count != 5:
+        raise ValueError("Rotational Idle projection counts differ")
+    for name in (
+        "Rotational Idle Mode",
+        "Rotational Idle Map 1 Target RPM",
+        "Rotational Idle Map 5 Maximum Cut Fraction",
+    ):
+        if name not in romraider_model:
+            raise ValueError(f"RomRaider projection lacks {name}")
+        if name not in xdf:
+            raise ValueError(f"TunerPro projection lacks {name}")
 
     xml_path = ROOT / "defs" / f"{layout.rom}.xml"
     xdf_path = ROOT / "defs" / f"{layout.rom}.xdf"
@@ -304,6 +330,10 @@ def validate():
             projection.rolling_launch.bitwise_switch_count
         ),
         "rolling_launch_enable_bits": projection.rolling_launch.enable_bit_count,
+        "rotational_idle_tables": projection.rotational_idle.table_count,
+        "rotational_idle_bitwise_switches": (
+            projection.rotational_idle.bitwise_switch_count
+        ),
         "xdf_tables": xdf_stats["calibration_tables"],
         "xdf_masked_views": xdf_stats["masked_views"],
         "xdf_bitwise_flags": xdf_stats["bitwise_flags"],

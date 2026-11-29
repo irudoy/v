@@ -14,7 +14,7 @@ digests match both the projected layout and independently assembled sources.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 import argparse
 import hashlib
@@ -41,6 +41,8 @@ from patches import rolling_launch_compose
 from patches import rolling_launch_layout
 from patches import rom_address_profiles
 from patches import rom_checksums
+from patches import rotational_idle_assembly
+from patches import rotational_idle_layout
 from patches import runtime_bindings
 from patches import can_telemetry_compose
 from tools import rom_homology
@@ -182,6 +184,8 @@ class RuntimeTarget:
     map_payloads: dict[str, bytes]
     rolling_payloads: dict[str, bytes]
     telemetry_payloads: dict[str, bytes]
+    rotational_idle_layout: rotational_idle_layout.Layout | None = None
+    rotational_idle_payloads: dict[str, bytes] = field(default_factory=dict)
 
 
 def _sha256(data):
@@ -1993,6 +1997,7 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
         map_layout = map_switching_layout.load_layout()
         rolling_layout = rolling_launch_layout.load_layout()
         telemetry_layout = can_telemetry_layout.load_layout()
+        ri_layout = rotational_idle_layout.load_layout()
         stock = images[rom]
         return RuntimeTarget(
             rom=rom,
@@ -2008,6 +2013,10 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
             ),
             telemetry_payloads=can_telemetry_assembly.load_payloads(
                 telemetry_layout
+            ),
+            rotational_idle_layout=ri_layout,
+            rotational_idle_payloads=rotational_idle_assembly.load_payloads(
+                ri_layout
             ),
         )
     if rom in RELOCATED_ROMS:

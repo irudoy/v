@@ -43,6 +43,7 @@ from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import rolling_launch
 from patches import rom_checksums
+from patches import rotational_idle
 from patches import runtime_endpoints
 from patches import runtime_targets
 
@@ -65,6 +66,7 @@ class Extraction:
     map_switching_eeprom: (
         map_switching_eeprom.EepromPersistenceConfig | None
     ) = None
+    rotational_idle: rotational_idle.Calibration | None = None
 
     @property
     def has_profile(self):
@@ -169,7 +171,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         )
 
     if all(source[offset] == stock[offset] for offset in ranges.write_offsets):
-        map_state = rolling_state = telemetry_state = ABSENT
+        map_state = rolling_state = telemetry_state = ri_state = ABSENT
         reference = stock
     else:
         try:
@@ -181,6 +183,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         map_state = "current"
         rolling_state = classification.rolling
         telemetry_state = classification.telemetry
+        ri_state = classification.rotational_idle
         reference = fresh_build_reference(target)
 
     settings = []
@@ -245,6 +248,15 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
                 raise ExtractionError(
                     f"{source_name}: map_switching EEPROM record does not round trip"
                 )
+    rotational_idle_cfg = None
+    if ri_state != ABSENT and target.rotational_idle_layout is not None:
+        ri_span = target.rotational_idle_layout.configuration
+        ri_record = bytes(source[ri_span.start : ri_span.end])
+        rotational_idle_cfg = rotational_idle.Calibration.from_bytes(ri_record)
+        if not rotational_idle_cfg.is_valid() or rotational_idle_cfg.to_bytes() != ri_record:
+            raise ExtractionError(
+                f"{source_name}: Rotational Idle record does not round trip"
+            )
     calibration = calibration_file.CalibrationFile(
         rom=selected,
         stock_sha256=sha256(stock),
@@ -264,6 +276,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         unexpressed=unexpressed,
         map_switching=map_switching_cfg,
         map_switching_eeprom=map_switching_ee_cfg,
+        rotational_idle=rotational_idle_cfg,
     )
 
 
@@ -276,6 +289,7 @@ def profile_bytes(extraction, name):
         extraction.telemetry,
         extraction.map_switching,
         extraction.map_switching_eeprom,
+        extraction.rotational_idle,
     )
     profile = build_rom.parse_profile(text.encode("utf-8"), name)
     telemetry = extraction.telemetry or can_telemetry.default_configuration()
@@ -287,11 +301,13 @@ def profile_bytes(extraction, name):
         extraction.map_switching_eeprom
         or map_switching_eeprom.EepromPersistenceConfig()
     )
+    expected_ri = extraction.rotational_idle or rotational_idle.Calibration()
     if (
         profile.calibration != extraction.rolling
         or profile.telemetry != telemetry
         or profile.map_switching != expected_ms
         or profile.map_switching_eeprom != expected_ee
+        or profile.rotational_idle != expected_ri
     ):
         raise ExtractionError("extracted profile does not round trip")
     return text.encode("utf-8")

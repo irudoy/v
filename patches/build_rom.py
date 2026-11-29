@@ -38,6 +38,7 @@ if str(ROOT) not in sys.path:
 from patches import apply_map_switching
 from patches import apply_rolling_launch
 from patches import apply_can_telemetry
+from patches import apply_rotational_idle
 from patches import can_telemetry
 from patches import can_telemetry_compose
 from patches import can_telemetry_layout
@@ -50,6 +51,9 @@ from patches import map_switching_layout
 from patches import rolling_launch
 from patches import rolling_launch_compose
 from patches import rom_checksums
+from patches import rotational_idle
+from patches import rotational_idle_compose
+from patches import rotational_idle_layout
 from patches import runtime_targets
 from tools import rom_homology
 
@@ -66,7 +70,9 @@ OBSERVE_PROFILE_NAME = "observe"
 PROFILE_REQUIRED_ROOT_KEYS = frozenset(
     ("schema_version", "rom", "name", "rolling_launch")
 )
-PROFILE_OPTIONAL_ROOT_KEYS = frozenset(("can_telemetry", "map_switching"))
+PROFILE_OPTIONAL_ROOT_KEYS = frozenset(
+    ("can_telemetry", "map_switching", "rotational_idle")
+)
 MAP_SWITCHING_INTEGER_KEYS = (
     "cancel_hold_ticks",
     "age_limit_ticks",
@@ -142,6 +148,39 @@ MODE_NAMES = {
 TELEMETRY_PROFILE_KEYS = frozenset(
     ("enabled", "can_id", "profile", "tick_divisor")
 )
+ROTATIONAL_IDLE_MODE_NAMES = {
+    "off": rotational_idle.Mode.OFF,
+    "observe": rotational_idle.Mode.OBSERVE,
+    "active": rotational_idle.Mode.ACTIVE,
+}
+ROTATIONAL_IDLE_INTEGER_KEYS = (
+    "hold_ticks",
+    "rearm_ticks",
+    "min_rpm_native",
+    "max_rpm_native",
+    "air_ramp_in_step",
+    "air_ramp_out_step",
+    "kp_q8",
+    "ki_q8",
+    "q_rate_limit",
+    "cooldown_ticks",
+    "mil_flash_ticks",
+    "air_cap_native",
+)
+ROTATIONAL_IDLE_SLOT_KEYS = (
+    "target_rpm_native",
+    "air_add_native",
+    "fixed_ign_cmd",
+    "q_max",
+)
+ROTATIONAL_IDLE_PROFILE_KEYS = frozenset((
+    "mode",
+    "enabled_maps",
+    "mil_flash_enabled",
+    "require_pn",
+    *ROTATIONAL_IDLE_INTEGER_KEYS,
+    *ROTATIONAL_IDLE_SLOT_KEYS,
+))
 
 
 class BuildError(ValueError):
@@ -172,6 +211,8 @@ class Profile:
     )
     map_switching_explicit: bool = False
     map_switching_eeprom_explicit: bool = False
+    rotational_idle: rotational_idle.Calibration = rotational_idle.Calibration()
+    rotational_idle_explicit: bool = False
 
 
 @dataclass(frozen=True)
@@ -205,6 +246,11 @@ class BuildResult:
     retained_checksum_calculations: tuple[tuple[str, int], ...] = ()
     map_switching_configuration: bytes = b""
     map_switching_eeprom_configuration: bytes = b""
+    telemetry_stage_sha256: str = ""
+    rotational_idle_configuration: bytes = b""
+    rotational_idle_instruction_count: int = 0
+    rotational_idle_code_entry_count: int = 0
+    rotational_idle_diagnostic_count: int = 0
 
 
 def sha256(data):
@@ -659,6 +705,99 @@ def parse_profile(raw_bytes, path):
             raise BuildError(
                 f"{path}: map_switching EEPROM persistence configuration round trip differs"
             )
+    ri_values = raw.get("rotational_idle")
+    ri_explicit = False
+    if ri_values is None:
+        ri_cfg = rotational_idle.Calibration()
+    else:
+        if not isinstance(ri_values, dict):
+            raise BuildError(f"{path} [rotational_idle]: expected a TOML table")
+        extra_ri = sorted(set(ri_values) - ROTATIONAL_IDLE_PROFILE_KEYS)
+        if extra_ri:
+            raise BuildError(
+                f"{path} [rotational_idle]: unsupported fields {extra_ri}"
+            )
+        ri_explicit = True
+        default_ri = rotational_idle.Calibration()
+        ri_mode_name = ri_values.get("mode", "observe")
+        if not isinstance(ri_mode_name, str) or ri_mode_name not in ROTATIONAL_IDLE_MODE_NAMES:
+            raise BuildError(
+                f"{path}: unsupported Rotational Idle mode {ri_mode_name!r}; "
+                f"expected one of {tuple(ROTATIONAL_IDLE_MODE_NAMES)}"
+            )
+        ri_enabled_maps = ri_values.get("enabled_maps", [])
+        if not isinstance(ri_enabled_maps, list) or any(
+            type(item) is not int for item in ri_enabled_maps
+        ):
+            raise BuildError(
+                f"{path}: rotational_idle.enabled_maps must be an integer array"
+            )
+        if len(ri_enabled_maps) != len(set(ri_enabled_maps)):
+            raise BuildError(
+                f"{path}: rotational_idle.enabled_maps contains duplicates"
+            )
+        if any(
+            item < 1 or item > rotational_idle.SLOT_COUNT
+            for item in ri_enabled_maps
+        ):
+            raise BuildError(
+                f"{path}: rotational_idle.enabled_maps values must be in 1..5"
+            )
+        ri_enable_mask = sum(1 << (item - 1) for item in ri_enabled_maps)
+        mil_en = ri_values.get("mil_flash_enabled", True)
+        req_pn = ri_values.get("require_pn", True)
+        if type(mil_en) is not bool:
+            raise BuildError(
+                f"{path}: rotational_idle.mil_flash_enabled must be a boolean"
+            )
+        if type(req_pn) is not bool:
+            raise BuildError(
+                f"{path}: rotational_idle.require_pn must be a boolean"
+            )
+        ri_flags = (
+            (rotational_idle.FLAG_MIL_ENABLED if mil_en else 0)
+            | (rotational_idle.FLAG_REQUIRE_PN if req_pn else 0)
+        )
+        default_slot = rotational_idle.SlotConfig()
+        ri_slot_values = {}
+        for key in ROTATIONAL_IDLE_SLOT_KEYS:
+            if key in ri_values:
+                ri_slot_values[key] = _slot_values(
+                    ri_values, key, f"{path} [rotational_idle]"
+                )
+            else:
+                ri_slot_values[key] = (getattr(default_slot, key),) * rotational_idle.SLOT_COUNT
+        ri_slots = tuple(
+            rotational_idle.SlotConfig(
+                **{key: ri_slot_values[key][index] for key in ROTATIONAL_IDLE_SLOT_KEYS}
+            )
+            for index in range(rotational_idle.SLOT_COUNT)
+        )
+        ri_int_kwargs = {
+            key: _require_integer(
+                ri_values.get(key, getattr(default_ri, key)),
+                f"rotational_idle.{key}",
+            )
+            for key in ROTATIONAL_IDLE_INTEGER_KEYS
+        }
+        ri_cfg = rotational_idle.Calibration(
+            mode=ROTATIONAL_IDLE_MODE_NAMES[ri_mode_name],
+            enabled_maps=ri_enable_mask,
+            flags=ri_flags,
+            slots=ri_slots,
+            **ri_int_kwargs,
+        )
+        if not ri_cfg.is_valid():
+            raise BuildError(f"{path}: Rotational Idle configuration is invalid")
+        try:
+            encoded_ri = ri_cfg.to_bytes()
+            decoded_ri = rotational_idle.Calibration.from_bytes(encoded_ri)
+        except ValueError as error:
+            raise BuildError(f"{path}: {error}") from error
+        if decoded_ri != ri_cfg:
+            raise BuildError(
+                f"{path}: Rotational Idle configuration round trip differs"
+            )
     return Profile(
         name=name.strip(),
         rom=rom,
@@ -670,6 +809,8 @@ def parse_profile(raw_bytes, path):
         map_switching_eeprom=map_switching_ee_cfg,
         map_switching_explicit=map_switching_explicit,
         map_switching_eeprom_explicit=map_switching_eeprom_explicit,
+        rotational_idle=ri_cfg,
+        rotational_idle_explicit=ri_explicit,
     )
 
 
@@ -680,6 +821,7 @@ def profile_text(
     telemetry=None,
     map_switching=None,
     map_switching_eeprom_cfg=None,
+    rotational_idle_cfg=None,
 ):
     """Return a strict local TOML profile; ``telemetry=None`` omits the
     optional CAN telemetry table."""
@@ -761,6 +903,31 @@ def profile_text(
                 f"eeprom_wip_timeout_ticks = {ee_eff.wip_timeout_ticks}",
                 f"eeprom_max_retries = {ee_eff.max_retries_per_slot}",
             ]
+    default_ri = rotational_idle.Calibration()
+    if rotational_idle_cfg is not None and rotational_idle_cfg != default_ri:
+        ri_mode_names = {mode: key for key, mode in ROTATIONAL_IDLE_MODE_NAMES.items()}
+        ri_enabled = [
+            slot for slot in range(1, rotational_idle.SLOT_COUNT + 1)
+            if rotational_idle_cfg.enabled_maps & (1 << (slot - 1))
+        ]
+        mil_en = bool(rotational_idle_cfg.flags & rotational_idle.FLAG_MIL_ENABLED)
+        req_pn = bool(rotational_idle_cfg.flags & rotational_idle.FLAG_REQUIRE_PN)
+        lines += [
+            "",
+            "[rotational_idle]",
+            f"mode = {json.dumps(ri_mode_names[rotational_idle.Mode(rotational_idle_cfg.mode)])}",
+            f"enabled_maps = {json.dumps(ri_enabled)}",
+            f"mil_flash_enabled = {str(mil_en).lower()}",
+            f"require_pn = {str(req_pn).lower()}",
+        ]
+        lines += [
+            f"{key} = {getattr(rotational_idle_cfg, key)}"
+            for key in ROTATIONAL_IDLE_INTEGER_KEYS
+        ]
+        for key in ROTATIONAL_IDLE_SLOT_KEYS:
+            items = [getattr(slot, key) for slot in rotational_idle_cfg.slots]
+            value = items[0] if len(set(items)) == 1 else json.dumps(items)
+            lines.append(f"{key} = {value}")
     return "\n".join(lines) + "\n"
 
 
@@ -770,7 +937,9 @@ def _range_offsets(ranges):
     ))
 
 
-def _component_ranges(map_layout, launch_layout, telemetry_layout=None):
+def _component_ranges(
+    map_layout, launch_layout, telemetry_layout=None, ri_layout=None
+):
     telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
     return (
         map_switching_compose.composition_write_ranges(map_layout)
@@ -780,16 +949,21 @@ def _component_ranges(map_layout, launch_layout, telemetry_layout=None):
             else rolling_launch_compose.composition_write_ranges(launch_layout)
         )
         + can_telemetry_compose.composition_write_ranges(telemetry_layout)
+        + (
+            ()
+            if ri_layout is None
+            else rotational_idle_compose.composition_write_ranges(ri_layout)
+        )
     )
 
 
 def _component_offsets(
     map_layout, launch_layout, telemetry_layout=None,
-    checksum_layout=None,
+    checksum_layout=None, ri_layout=None,
 ):
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     result = _range_offsets(
-        _component_ranges(map_layout, launch_layout, telemetry_layout)
+        _component_ranges(map_layout, launch_layout, telemetry_layout, ri_layout)
     )
     overlap = result & set(
         rom_checksums.checksum_byte_offsets(checksum_layout)
@@ -977,6 +1151,19 @@ def build_image(
             f"{selected_rom}: EEPROM persistence settings are not "
             "supported on this ROM"
         )
+    if (
+        not isinstance(profile.rotational_idle, rotational_idle.Calibration)
+        or not profile.rotational_idle.is_valid()
+    ):
+        raise BuildError("profile Rotational Idle configuration is invalid")
+    if (
+        target.rotational_idle_layout is None
+        and profile.rotational_idle != rotational_idle.Calibration()
+    ):
+        raise BuildError(
+            f"{selected_rom}: Rotational Idle settings are not "
+            "supported on this ROM"
+        )
     cruise_free_bytes = (
         profile.map_switching.to_bytes()
         if map_layout.cruise_free is not None
@@ -989,13 +1176,19 @@ def build_image(
     )
     launch_layout = target.rolling_layout
     telemetry_layout = target.telemetry_layout
+    ri_layout = target.rotational_idle_layout
     map_payloads = target.map_payloads
     launch_payloads = target.rolling_payloads
     telemetry_payloads = target.telemetry_payloads
+    ri_payloads = target.rotational_idle_payloads
     checksum_layout = target.checksum_layout
     try:
         component_offsets = _component_offsets(
-            map_layout, launch_layout, telemetry_layout, checksum_layout
+            map_layout,
+            launch_layout,
+            telemetry_layout,
+            checksum_layout,
+            ri_layout=ri_layout,
         )
         map_result = apply_map_switching.patch_image(
             source,
@@ -1042,8 +1235,25 @@ def build_image(
             checksum_layout=checksum_layout,
             require_rolling_endpoint=launch_layout is not None,
         )
+        telemetry_stage = telemetry_result.data
+        ri_result = None
+        if ri_layout is not None:
+            ri_result = apply_rotational_idle.patch_image(
+                telemetry_stage,
+                calibration=profile.rotational_idle,
+                ri_layout=ri_layout,
+                ri_payloads=ri_payloads,
+                telemetry_layout=telemetry_layout,
+                telemetry_payloads=telemetry_payloads,
+                source_name=f"{source_name} complete CAN telemetry stage",
+                expected_source_sha256=sha256(telemetry_stage),
+                checksum_layout=checksum_layout,
+            )
+            final_data = ri_result.data
+        else:
+            final_data = telemetry_stage
         output_verification = rom_checksums.require_valid(
-            telemetry_result.data,
+            final_data,
             checksum_layout,
             f"complete {selected_rom} output",
         )
@@ -1055,17 +1265,18 @@ def build_image(
         apply_map_switching.PatchError,
         apply_rolling_launch.PatchError,
         apply_can_telemetry.PatchError,
+        apply_rotational_idle.PatchError,
     ) as error:
         if isinstance(error, BuildError):
             raise
         raise BuildError(str(error)) from error
 
     changed, permitted, checksum_changed = _validate_preservation(
-        source, telemetry_result.data, component_offsets, checksum_layout
+        source, final_data, component_offsets, checksum_layout
     )
 
     return BuildResult(
-        data=telemetry_result.data,
+        data=final_data,
         rom=selected_rom,
         series=context.key,
         detection=detection,
@@ -1078,8 +1289,8 @@ def build_image(
         source_sha256=sha256(source),
         map_stage_sha256=sha256(map_stage),
         rolling_stage_sha256=sha256(rolling_stage),
-        output_sha256=sha256(telemetry_result.data),
-        output_md5=md5(telemetry_result.data),
+        output_sha256=sha256(final_data),
+        output_md5=md5(final_data),
         source_checksums=source_verification.stored,
         output_checksums=output_verification.stored,
         retained_checksum_calculations=tuple(
@@ -1106,6 +1317,19 @@ def build_image(
         ),
         map_switching_configuration=cruise_free_bytes or b"",
         map_switching_eeprom_configuration=eeprom_bytes or b"",
+        telemetry_stage_sha256=sha256(telemetry_stage),
+        rotational_idle_configuration=(
+            b"" if ri_result is None else ri_result.configuration
+        ),
+        rotational_idle_instruction_count=(
+            0 if ri_result is None else ri_result.instruction_count
+        ),
+        rotational_idle_code_entry_count=(
+            0 if ri_result is None else ri_result.code_entry_count
+        ),
+        rotational_idle_diagnostic_count=(
+            0 if ri_result is None else ri_result.diagnostic_count
+        ),
     )
 
 
@@ -1174,10 +1398,20 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
             )
             else extraction.map_switching_eeprom or default_ee
         )
+        default_ri = rotational_idle.Calibration()
+        ri_cfg = (
+            profile.rotational_idle
+            if explicit
+            and (
+                profile.rotational_idle_explicit
+                or profile.rotational_idle != default_ri
+            )
+            else extraction.rotational_idle or default_ri
+        )
         profile = Profile(name=name, rom=scope, calibration=calibration,
                           telemetry=extraction.telemetry or can_telemetry.default_configuration(),
                           source=origin, sha256=digest, map_switching=ms_cfg,
-                          map_switching_eeprom=ee_cfg)
+                          map_switching_eeprom=ee_cfg, rotational_idle=ri_cfg)
         fresh = build_image(target.stock_image.data, rom=selected, profile=profile,
                             source_name=f"{selected} stock")
         application = apply_calibration.apply(
@@ -1194,7 +1428,7 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
         changed, permitted, checksum_changed = _validate_preservation(
             source, application.data,
             _component_offsets(target.map_layout, target.rolling_layout, target.telemetry_layout,
-                               target.checksum_layout)
+                               target.checksum_layout, ri_layout=target.rotational_idle_layout)
             | runtime_endpoints.historical_write_offsets(selected),
             target.checksum_layout)
         checksums = rom_checksums.require_valid(source, target.checksum_layout, source_name)
@@ -1232,7 +1466,7 @@ def _checksum_dict(values):
 
 
 def _runtime_configuration_data(
-    launch_data, telemetry_data, mailbox_record, efficiency=b""
+    launch_data, telemetry_data, mailbox_record, efficiency=b"", ri_data=b""
 ):
     launch = None
     if launch_data:
@@ -1252,7 +1486,17 @@ def _runtime_configuration_data(
             "mailbox_record_hex": mailbox_record.hex(),
             "settings": asdict(can_telemetry.Configuration.from_bytes(telemetry_data)),
         }
-    return {"rolling_launch": launch, "can_telemetry": telemetry}
+    result = {"rolling_launch": launch, "can_telemetry": telemetry}
+    if ri_data:
+        ri_cal = rotational_idle.Calibration.from_bytes(ri_data)
+        ri_settings = asdict(ri_cal) if ri_cal.is_valid() else None
+        if ri_settings is not None:
+            ri_settings["mode"] = rotational_idle.Mode(ri_cal.mode).name
+        result["rotational_idle"] = {
+            "configuration_hex": ri_data.hex(),
+            "settings": ri_settings,
+        }
+    return result
 
 
 def manifest_data(result, input_path, output_path):
@@ -1294,7 +1538,14 @@ def manifest_data(result, input_path, output_path):
         "stages": {
             "map_switching_sha256": result.map_stage_sha256,
             "rolling_launch_sha256": result.rolling_stage_sha256,
-            "can_telemetry_sha256": result.output_sha256,
+            "can_telemetry_sha256": (
+                result.telemetry_stage_sha256 or result.output_sha256
+            ),
+            **(
+                {"rotational_idle_sha256": result.output_sha256}
+                if result.rotational_idle_instruction_count > 0
+                else {}
+            ),
         },
         "output": {
             "path": str(Path(output_path).resolve()),
@@ -1307,6 +1558,7 @@ def manifest_data(result, input_path, output_path):
                 result.telemetry_configuration,
                 result.telemetry_mailbox_record,
                 result.rolling_efficiency,
+                result.rotational_idle_configuration,
             ),
         },
         "audit": {
@@ -1323,11 +1575,29 @@ def manifest_data(result, input_path, output_path):
                 result.telemetry_code_entry_count
             ),
             "diagnostic_count": result.diagnostic_count,
+            **(
+                {
+                    "rotational_idle_instruction_count": (
+                        result.rotational_idle_instruction_count
+                    ),
+                    "rotational_idle_code_entry_count": (
+                        result.rotational_idle_code_entry_count
+                    ),
+                    "rotational_idle_diagnostic_count": (
+                        result.rotational_idle_diagnostic_count
+                    ),
+                }
+                if result.rotational_idle_instruction_count > 0
+                else {}
+            ),
         },
     }
     if result.calibration_transfer is not None:
         document["calibration_transfer"] = result.calibration_transfer
-        document["stages"]["can_telemetry_sha256"] = result.calibration_transfer["fresh_build_sha256"]
+        if result.rotational_idle_instruction_count > 0:
+            document["stages"]["rotational_idle_sha256"] = result.calibration_transfer["fresh_build_sha256"]
+        else:
+            document["stages"]["can_telemetry_sha256"] = result.calibration_transfer["fresh_build_sha256"]
         document["stages"]["calibration_sha256"] = result.output_sha256
     if result.retained_checksum_calculations:
         document["audit"]["retained_checksums"] = {

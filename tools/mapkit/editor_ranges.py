@@ -20,6 +20,8 @@ def writable_ranges(rom):
     records = []
     if target.rolling_layout is not None:
         records.append(target.rolling_layout.configuration)
+    if target.rotational_idle_layout is not None:
+        records.append(target.rotational_idle_layout.configuration)
     return tuple((item.start, item.end) for item in (
         *calibration_ranges.load(rom).ranges, *records
     ))

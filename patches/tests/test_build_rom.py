@@ -18,6 +18,7 @@ from patches import can_telemetry
 from patches import rom_checksums
 from patches import rolling_launch
 from patches import rolling_launch_layout
+from patches import rotational_idle_layout
 from patches import runtime_targets
 from tools import rom_homology
 
@@ -285,8 +286,9 @@ class BuildRomTest(unittest.TestCase):
 
     def test_exact_family_builds_preserve_each_target_identity_and_calibration(self):
         launch_layout = rolling_launch_layout.load_layout()
+        ri_layout = rotational_idle_layout.load_layout()
         component_offsets = build_rom._component_offsets(
-            self.map_layout, launch_layout
+            self.map_layout, launch_layout, ri_layout=ri_layout
         )
         permitted = component_offsets | set(checksums.checksum_byte_offsets())
         output_hashes = set()
@@ -501,8 +503,9 @@ class BuildRomTest(unittest.TestCase):
         self.assertTrue(checksums.verify(result.data).valid)
         map_layout = map_switching_layout.load_layout()
         launch_layout = rolling_launch_layout.load_layout()
+        ri_layout = rotational_idle_layout.load_layout()
         permitted = build_rom._component_offsets(
-            map_layout, launch_layout
+            map_layout, launch_layout, ri_layout=ri_layout
         ) | set(checksums.checksum_byte_offsets())
         changed = {
             offset

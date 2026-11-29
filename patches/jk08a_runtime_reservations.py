@@ -21,12 +21,19 @@ from patches import map_switching_compose
 from patches import map_switching_layout
 from patches import rolling_launch_compose
 from patches import rolling_launch_layout
+from patches import rotational_idle_compose
+from patches import rotational_idle_layout
 
 
 DEFAULT_MANIFEST = Path(__file__).with_name(
     "jk08a-runtime-reservations.toml"
 )
-OWNERS = frozenset(("map_switching", "rolling_launch", "can_telemetry"))
+OWNERS = frozenset((
+    "map_switching",
+    "rolling_launch",
+    "can_telemetry",
+    "rotational_idle",
+))
 
 
 @dataclass(frozen=True)
@@ -125,11 +132,12 @@ def _require_disjoint(items, context):
             )
 
 
-def _rom_write_ranges(map_layout, launch_layout, telemetry_layout):
+def _rom_write_ranges(map_layout, launch_layout, telemetry_layout, ri_layout):
     return tuple(chain(
         map_switching_compose.composition_write_ranges(map_layout),
         rolling_launch_compose.composition_write_ranges(launch_layout),
         can_telemetry_compose.composition_write_ranges(telemetry_layout),
+        rotational_idle_compose.composition_write_ranges(ri_layout),
     ))
 
 
@@ -147,10 +155,12 @@ def validate_ledger(ledger):
     map_layout = map_switching_layout.load_layout()
     launch_layout = rolling_launch_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
+    ri_layout = rotational_idle_layout.load_layout()
     expected_active = {
         "map_switching": map_layout.ram.active_spans,
         "rolling_launch": launch_layout.ram.active_spans,
         "can_telemetry": (telemetry_layout.ram.active,),
+        "rotational_idle": (ri_layout.ram.active,),
     }
     for owner, spans in expected_active.items():
         expected = sorted((span.start, span.end) for span in spans)
@@ -171,12 +181,18 @@ def validate_ledger(ledger):
         telemetry_layout.reserved_rom.end,
     )]:
         raise ValueError("CAN telemetry ROM reserve differs from its layout")
+    if _owner_spans(ledger.future_rom, "rotational_idle") != [(
+        ri_layout.reserved_rom.start,
+        ri_layout.reserved_rom.end,
+    )]:
+        raise ValueError("Rotational Idle ROM reserve differs from its layout")
     free_by_owner = {
         "map_switching": map_layout.free_rom,
         "rolling_launch": launch_layout.free_rom,
         "can_telemetry": telemetry_layout.free_rom,
+        "rotational_idle": ri_layout.free_rom,
     }
-    writes = _rom_write_ranges(map_layout, launch_layout, telemetry_layout)
+    writes = _rom_write_ranges(map_layout, launch_layout, telemetry_layout, ri_layout)
     checksum_offsets = set(checksums.checksum_byte_offsets())
     for item in ledger.future_rom:
         if not free_by_owner[item.owner].contains(item.span):
@@ -193,7 +209,9 @@ def validate_ledger(ledger):
     # Its ownership, bounds, write sets, and checksum exclusions remain checked.
     if not launch_layout.payloads_ready:
         return
-    composition = can_telemetry_compose.compose().data
+    composition = rotational_idle_compose.compose(
+        base=can_telemetry_compose.compose().data
+    ).data
     for item in ledger.future_rom:
         actual = composition[item.span.start : item.span.end]
         if actual != bytes([0xFF]) * item.span.size:

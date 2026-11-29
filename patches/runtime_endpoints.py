@@ -27,6 +27,7 @@ from patches import map_switching_eeprom
 from patches import map_switching_layout
 from patches import rolling_launch
 from patches import rom_checksums
+from patches import rotational_idle
 from patches import runtime_targets
 
 
@@ -1456,6 +1457,91 @@ class Classification:
 
     telemetry: str
     rolling: str
+    rotational_idle: str = "absent"
+
+
+def require_coherent_rotational_idle_endpoint(
+    source, layout, payloads, context
+):
+    """Classify the optional Rotational Idle layer as 'absent' or 'current'."""
+    erased_units = all(_erased(source, unit.span) for unit in layout.assembly_units)
+    current_units = all(
+        source[unit.span.start : unit.span.end] == payloads[unit.key]
+        for unit in layout.assembly_units
+    )
+    configuration = source[layout.configuration.start : layout.configuration.end]
+    configuration_erased = _erased(source, layout.configuration)
+    reserve_erased = _erased(source, layout.reserved_rom)
+    hook_values = {
+        hook.key: read_integer(source, hook.address, hook.width, layout.byte_order)
+        for hook in layout.hooks
+    }
+    hooks_none_replacement = all(
+        hook_values[hook.key] != hook.replacement for hook in layout.hooks
+    )
+    hooks_current = all(
+        hook_values[hook.key] == hook.replacement for hook in layout.hooks
+    )
+    did_values = {
+        diag.did: read_integer(source, diag.pointer_address, 4, layout.byte_order)
+        for diag in layout.diagnostics
+    }
+    dids_stock = all(
+        did_values[diag.did] == diag.stock for diag in layout.diagnostics
+    )
+    dids_current = all(
+        did_values[diag.did] == diag.target for diag in layout.diagnostics
+    )
+    if all((
+        erased_units,
+        configuration_erased,
+        reserve_erased,
+        hooks_none_replacement,
+        dids_stock,
+    )):
+        return "absent"
+
+    try:
+        model = rotational_idle.Calibration.from_bytes(configuration)
+        configuration_current = model.is_valid() and model.to_bytes() == configuration
+    except (TypeError, ValueError):
+        configuration_current = False
+    if all((
+        current_units,
+        configuration_current,
+        reserve_erased,
+        hooks_current,
+        dids_current,
+    )):
+        return "current"
+
+    raise EndpointError(f"{context}: partial or unknown Rotational Idle state")
+
+
+def strip_rotational_idle_endpoint(
+    source, layout, state, checksum_layout=None
+):
+    """Restore the exact lower-layer bytes below the Rotational Idle layer."""
+    if state == "absent":
+        return bytes(source)
+    if state != "current":
+        raise EndpointError(f"unsupported Rotational Idle endpoint {state!r}")
+    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    data = bytearray(source)
+    for unit in layout.assembly_units:
+        data[unit.span.start : unit.span.end] = bytes([0xFF]) * unit.span.size
+    data[layout.configuration.start : layout.configuration.end] = (
+        bytes([0xFF]) * layout.configuration.size
+    )
+    for hook in layout.hooks:
+        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
+            hook.width, layout.byte_order
+        )
+    for diag in layout.diagnostics:
+        data[diag.pointer_address : diag.pointer_address + 4] = diag.stock.to_bytes(
+            4, layout.byte_order
+        )
+    return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 
 def historical_endpoints(rom):
@@ -1567,8 +1653,21 @@ def _require_stock_outside_history(
 def classify_runtime(source, target, context):
     """Classify the complete runtime of an image that differs from its stock
     image inside the builder write sets."""
+    if target.rotational_idle_layout is not None:
+        ri_state = require_coherent_rotational_idle_endpoint(
+            source,
+            target.rotational_idle_layout,
+            target.rotational_idle_payloads,
+            context,
+        )
+        below_ri = strip_rotational_idle_endpoint(
+            source, target.rotational_idle_layout, ri_state, target.checksum_layout
+        )
+    else:
+        ri_state = "absent"
+        below_ri = source
     telemetry_state = require_coherent_telemetry_endpoint(
-        source,
+        below_ri,
         target.telemetry_layout,
         target.telemetry_payloads,
         context,
@@ -1576,7 +1675,7 @@ def classify_runtime(source, target, context):
         rom=target.rom,
     )
     lower_source = strip_telemetry_endpoint(
-        source, target.telemetry_layout, telemetry_state, target.checksum_layout
+        below_ri, target.telemetry_layout, telemetry_state, target.checksum_layout
     )
     rolling_state = require_complete_map_endpoint(
         lower_source,
@@ -1599,8 +1698,20 @@ def classify_runtime(source, target, context):
             f"{context}: CAN telemetry is not layered "
             "over the current lower runtime endpoint"
         )
+    if ri_state != "absent" and (
+        telemetry_state != "current"
+        or rolling_state not in TELEMETRY_LOWER_ROLLING_STATES
+    ):
+        raise EndpointError(
+            f"{context}: Rotational Idle is not layered "
+            "over the current CAN telemetry endpoint"
+        )
     if target.rolling_layout is None:
         # The map endpoint is the complete lower runtime of a target
         # without a Rolling Launch layer.
         rolling_state = "absent"
-    return Classification(telemetry=telemetry_state, rolling=rolling_state)
+    return Classification(
+        telemetry=telemetry_state,
+        rolling=rolling_state,
+        rotational_idle=ri_state,
+    )

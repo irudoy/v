@@ -1294,6 +1294,17 @@ def verify(verbose=False, rom=None):
             raise VerificationError(
                 f"CAN telemetry executable gate failed: {error}"
             ) from error
+        try:
+            import verify_rotational_idle
+
+            with stage('rotational_idle'):
+                rotational_idle_result = verify_rotational_idle.verify(
+                    verbose=verbose, check_toolchain=False
+                )
+        except Exception as error:
+            raise VerificationError(
+                f"Rotational Idle executable gate failed: {error}"
+            ) from error
     if relocated_roms:
         try:
             import verify_runtime_targets
@@ -1324,6 +1335,8 @@ def verify(verbose=False, rom=None):
             ("rolling_launch_cases", rolling_result['dynamic_cases']),
             ("can_telemetry_instructions", telemetry_result['audit'].instructions),
             ("can_telemetry_cases", telemetry_result['dynamic_cases']),
+            ("rotational_idle_instructions", rotational_idle_result['instruction_count']),
+            ("rotational_idle_covered", rotational_idle_result['covered_instructions']),
         ]
     if relocated_roms:
         fields += [

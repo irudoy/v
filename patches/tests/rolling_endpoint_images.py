@@ -98,10 +98,23 @@ def telemetry_hooks(target, data):
     }
 
 
+def without_rotational_idle_layer(target, data):
+    """Return ``data`` with any active Rotational Idle layer stripped."""
+    if target.rotational_idle_layout is None:
+        return bytes(data)
+    cfg = target.rotational_idle_layout.configuration
+    if data[cfg.start : cfg.end] == bytes([0xFF]) * cfg.size:
+        return bytes(data)
+    return runtime_endpoints.strip_rotational_idle_endpoint(
+        data, target.rotational_idle_layout, "current", target.checksum_layout
+    )
+
+
 def without_rolling_layer(target, data):
     """Return ``data`` with the bytes below the current Rolling Launch layer:
     erased claimed ROM and records, and the stock hook words and DID slots.
     A hook word that the CAN telemetry layer holds keeps its value."""
+    data = without_rotational_idle_layer(target, data)
     layout = target.rolling_layout
     owned = telemetry_hooks(target, data)
     source = bytearray(data)
@@ -128,6 +141,7 @@ def with_endpoint(target, data, endpoint, configuration, payloads=()):
     place of the current Rolling Launch layer. Each non-erased unit payload
     comes from ``payloads`` or the fixtures by its SHA-256. A hook word that
     the CAN telemetry layer holds keeps its value."""
+    data = without_rotational_idle_layer(target, data)
     endpoint = _endpoint(endpoint)
     byte_order = endpoint.addresses.byte_order
     owned = telemetry_hooks(target, data)

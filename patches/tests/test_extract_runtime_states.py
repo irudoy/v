@@ -303,8 +303,10 @@ def state(extraction):
 
 
 def without_telemetry(rom, data):
+    t = target(rom)
+    data = endpoint_images.without_rotational_idle_layer(t, data)
     return runtime_endpoints.strip_telemetry_endpoint(
-        data, target(rom).telemetry_layout, "current", target(rom).checksum_layout
+        data, t.telemetry_layout, "current", t.checksum_layout
     )
 
 
@@ -979,7 +981,9 @@ def test_ceiling_latch_runtime_without_the_spark_cut_is_refused():
 
 def _rolling_cases():
     layout = target("JK08A").rolling_layout
-    base = built("JK08A")
+    base = endpoint_images.without_rotational_idle_layer(
+        target("JK08A"), built("JK08A")
+    )
     unknown_payload = bytearray(base)
     unknown_payload[0xD3900] ^= 0x01
     partial_hook = bytearray(base)

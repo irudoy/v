@@ -44,6 +44,29 @@ COMMON_TABLES.update({
         "RPM Trim", "Integral Gain", "Speed-Hold Trim", "Timing Floor",
     )
 })
+COMMON_TABLES.update({
+    "Rotational Idle Mode": "Rotational Idle / Activation",
+    "Rotational Idle Toggle Hold Time": "Rotational Idle / Activation",
+    "Rotational Idle Rearm Delay": "Rotational Idle / Activation",
+    "Rotational Idle Minimum Engine Speed": "Rotational Idle / Activation",
+    "Rotational Idle Maximum Engine Speed": "Rotational Idle / Activation",
+    "Rotational Idle MIL Flash Duration": "Rotational Idle / Activation",
+    "Rotational Idle Air Ramp-In Rate": "Rotational Idle / Controller",
+    "Rotational Idle Air Ramp-Out Rate": "Rotational Idle / Controller",
+    "Rotational Idle Air Addition Cap": "Rotational Idle / Controller",
+    "Rotational Idle PI Proportional Gain": "Rotational Idle / Controller",
+    "Rotational Idle PI Integral Gain": "Rotational Idle / Controller",
+    "Rotational Idle Cut Fraction Rate Limit": "Rotational Idle / Controller",
+    "Rotational Idle Cooldown Time": "Rotational Idle / Controller",
+})
+COMMON_TABLES.update({
+    f"Rotational Idle Map {slot} {label}": f"Rotational Idle / Map {slot}"
+    for slot in range(1, 6)
+    for label in (
+        "Target RPM", "Air Addition", "Fixed Ignition Timing",
+        "Maximum Cut Fraction",
+    )
+})
 
 DEFAULT_VISIBLE_TABLES = {
     "Accelerator Pedal High-State Hysteresis":
@@ -310,9 +333,20 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
                 self.assertEqual(self.item_category(tables[title]), category)
 
         expected_flags = {
-            f"Map {slot} - Rolling Launch Enable":
-                "Rolling Launch / Map Enable"
-            for slot in range(1, 6)
+            **{
+                f"Map {slot} - Rolling Launch Enable":
+                    "Rolling Launch / Map Enable"
+                for slot in range(1, 6)
+            },
+            **{
+                f"Map {slot} - Rotational Idle Enable":
+                    "Rotational Idle / Map Enable"
+                for slot in range(1, 6)
+            },
+            "Rotational Idle - MIL Flash on Toggle":
+                "Rotational Idle / Activation",
+            "Rotational Idle - Require P/N Switch":
+                "Rotational Idle / Activation",
         }
         self.assertEqual(set(flags), set(expected_flags))
         for title, category in expected_flags.items():
@@ -386,8 +420,8 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
         tables = self.root.findall("./XDFTABLE")
         flags = self.root.findall("./XDFFLAG")
         self.assertEqual(len(patches), 60)
-        self.assertEqual(len(tables), 149)
-        self.assertEqual(len(flags), 5)
+        self.assertEqual(len(tables), 182)
+        self.assertEqual(len(flags), 12)
         self.assertEqual(self.root.findall("./XDFCHECKSUM"), [])
 
         individual = [

@@ -54,9 +54,16 @@ def pipeline(driver, monkeypatch, tmp_path):
         events.append(name)
         if name == 'verify_runtime_targets':
             return [dict(dynamic_cases=31)]
+        if name == 'verify_rotational_idle':
+            return dict(instruction_count=1268, covered_instructions=1252)
         return dict(audit=SimpleNamespace(instructions=17), dynamic_cases=19)
 
-    for name in ('verify_rolling_launch', 'verify_can_telemetry', 'verify_runtime_targets'):
+    for name in (
+        'verify_rolling_launch',
+        'verify_can_telemetry',
+        'verify_rotational_idle',
+        'verify_runtime_targets',
+    ):
         monkeypatch.setitem(sys.modules, name, SimpleNamespace(verify=lambda name=name, **kw: invoke(name, **kw)))
     return driver, events
 
@@ -72,10 +79,15 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         ('pipeline', 'simulator_irq'),
         ('pipeline', 'reconstruction_fixture'),
         ('pipeline', 'map_switching'), ('pipeline', 'delay_slot_probe'),
-        ('pipeline', 'rolling_launch'), ('pipeline', 'rolling_ignition'), ('pipeline', 'can_telemetry'),
+        ('pipeline', 'rolling_launch'), ('pipeline', 'rolling_ignition'),
+        ('pipeline', 'can_telemetry'), ('pipeline', 'rotational_idle'),
         ('pipeline', 'relocated_runtime_targets'),
     ]
-    assert events == ['fuel_cut_binding', 'throttle_scalar_binding', 'throttle_cluster_binding', 'verify_rolling_launch', 'verify_rolling_ignition', 'verify_can_telemetry', 'verify_runtime_targets']
+    assert events == [
+        'fuel_cut_binding', 'throttle_scalar_binding', 'throttle_cluster_binding',
+        'verify_rolling_launch', 'verify_rolling_ignition', 'verify_can_telemetry',
+        'verify_rotational_idle', 'verify_runtime_targets',
+    ]
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=full ' in report and 'stock_code_' not in report
 
 
@@ -89,7 +101,7 @@ def test_exact_rom_scope_runs_the_native_stages_only(pipeline, capsys):
     assert driver.main(['--rom', 'JK03B']) == 0
     report = capsys.readouterr().out
     assert _stages(report) == ['toolchain', 'simulator_memory', 'simulator_irq', 'reconstruction_fixture', 'map_switching',
-                               'delay_slot_probe', 'rolling_launch', 'rolling_ignition', 'can_telemetry']
+                               'delay_slot_probe', 'rolling_launch', 'rolling_ignition', 'can_telemetry', 'rotational_idle']
     assert 'verify_runtime_targets' not in events
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=rom:JK03B ' in report
     assert 'runtime_targets=' not in report
