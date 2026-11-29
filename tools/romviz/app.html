@@ -70,8 +70,13 @@
         </details>
       </div>
     </header>
-    <section id="warnings" class="warnings" hidden aria-labelledby="warnings-title">
-      <svg class="od-icon" aria-hidden="true" focusable="false"><use href="#i-alert"/></svg><h2 id="warnings-title">Source warnings</h2><ul id="warning-list"></ul>
+    <section id="warnings" class="warnings" role="status" aria-live="polite" hidden aria-labelledby="warnings-title">
+      <svg class="od-icon warnings-icon" aria-hidden="true" focusable="false"><use href="#i-alert"/></svg>
+      <div class="warnings-body">
+        <h2 id="warnings-title">Source warnings</h2>
+        <ul id="warning-list"></ul>
+      </div>
+      <button id="warnings-dismiss" class="warnings-dismiss" type="button" aria-label="Dismiss source warnings" title="Dismiss">&times;</button>
     </section>
     <p id="boot-error" role="status" hidden></p>
 

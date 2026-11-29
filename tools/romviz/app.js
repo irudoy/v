@@ -65,6 +65,7 @@
     closeDetails: document.getElementById("close-details"),
     warnings: document.getElementById("warnings"),
     warningList: document.getElementById("warning-list"),
+    warningsDismiss: document.getElementById("warnings-dismiss"),
     tooltip: document.getElementById("tooltip"),
     viewAddress: document.getElementById("view-address"),
     viewArchitecture: document.getElementById("view-architecture"),
@@ -403,6 +404,9 @@
     } else {
       groups.push(["Family", [["Homology family", "none declared"]]]);
     }
+    if (rom.warnings?.length) {
+      groups.push(["Source warnings", rom.warnings.map((warning, idx) => [`Warning ${idx + 1}`, warning])]);
+    }
     elements.romInfoContent.replaceChildren(...groups
       .map(([title, entries]) => [title, entries.filter(([, value]) => value !== "")])
       .filter(([, entries]) => entries.length)
@@ -428,15 +432,45 @@
     }
   }
 
+  let warningsTimer = null;
+
+  function dismissWarnings() {
+    clearTimeout(warningsTimer);
+    warningsTimer = null;
+    elements.warnings.hidden = true;
+  }
+
+  function scheduleWarningsDismiss() {
+    clearTimeout(warningsTimer);
+    if (elements.warnings.hidden) return;
+    warningsTimer = window.setTimeout(() => {
+      elements.warnings.hidden = true;
+      warningsTimer = null;
+    }, 6000);
+  }
+
   function renderWarnings() {
+    clearTimeout(warningsTimer);
+    warningsTimer = null;
     elements.warningList.replaceChildren();
-    elements.warnings.hidden = state.rom.warnings.length === 0;
+    if (!state.rom.warnings.length) {
+      elements.warnings.hidden = true;
+      return;
+    }
     for (const warning of state.rom.warnings) {
       const item = document.createElement("li");
       item.textContent = warning;
       elements.warningList.append(item);
     }
+    elements.warnings.hidden = false;
+    scheduleWarningsDismiss();
   }
+
+  elements.warningsDismiss?.addEventListener("click", dismissWarnings);
+  elements.warnings?.addEventListener("pointerenter", () => clearTimeout(warningsTimer));
+  elements.warnings?.addEventListener("pointerleave", scheduleWarningsDismiss);
+  elements.warnings?.addEventListener("focusin", () => clearTimeout(warningsTimer));
+  elements.warnings?.addEventListener("focusout", scheduleWarningsDismiss);
 
   function objectVisible(item) {
     if (!state.visibleLayers.has(item.layer)) {
