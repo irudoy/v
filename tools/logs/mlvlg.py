@@ -308,6 +308,48 @@ def encode_payload_block(
     )
 
 
+def encode_marker_block(
+    message: str, counter: int, elapsed_seconds: float
+) -> bytes:
+    """Encode one MLVLG v2 type-1 marker block (4-byte header + 50-byte ASCII message).
+
+    Marker blocks have no trailing CRC byte. Text is sanitized to printable
+    ASCII, truncated to 49 bytes so at least one NUL terminator remains, and
+    NUL-padded to ``MLG_MARKER_MESSAGE_SIZE`` (50 bytes).
+    """
+
+    if not math.isfinite(elapsed_seconds) or elapsed_seconds < 0:
+        raise MlvlgError(
+            f"elapsed time must be finite and nonnegative: {elapsed_seconds!r}"
+        )
+    cleaned = _ascii_text(str(message)).replace("\r", " ").replace("\n", " ")
+    encoded = cleaned.encode("ascii")[: MLG_MARKER_MESSAGE_SIZE - 1]
+    padded = encoded + bytes(MLG_MARKER_MESSAGE_SIZE - len(encoded))
+    timestamp = round(elapsed_seconds * TIMESTAMP_TICKS_PER_SECOND) & 0xFFFF
+    return (
+        b"\x01"
+        + bytes((counter % BLOCK_COUNTER_MODULUS,))
+        + struct.pack(">H", timestamp)
+        + padded
+    )
+
+
+def decode_marker_block(block: bytes) -> tuple[int, int, str]:
+    """Decode a 54-byte MLVLG v2 marker block into ``(counter, timestamp_ticks, message)``."""
+
+    expected_size = 4 + MLG_MARKER_MESSAGE_SIZE
+    if len(block) != expected_size:
+        raise MlvlgError(
+            f"MLVLG marker block must be {expected_size} bytes, got {len(block)}"
+        )
+    if block[0] != 1:
+        raise MlvlgError(f"expected MLVLG marker block type 1, got {block[0]}")
+    counter = block[1]
+    timestamp_ticks = struct.unpack_from(">H", block, 2)[0]
+    message = decode_text(block[4:])
+    return counter, timestamp_ticks, message
+
+
 class StreamWriter:
     """Write a fixed-schema MLVLG stream without owning the destination."""
 
@@ -348,6 +390,22 @@ class StreamWriter:
         self._counter = (self._counter + 1) % BLOCK_COUNTER_MODULUS
         self._last_elapsed = elapsed_seconds
         self.data_records += 1
+
+    def write_marker(self, message: str, elapsed_seconds: float) -> None:
+        if (
+            self._last_elapsed is not None
+            and elapsed_seconds < self._last_elapsed
+        ):
+            raise MlvlgError(
+                f"elapsed time decreased from {self._last_elapsed} "
+                f"to {elapsed_seconds}"
+            )
+        self.destination.write(
+            encode_marker_block(message, self._counter, elapsed_seconds)
+        )
+        self._counter = (self._counter + 1) % BLOCK_COUNTER_MODULUS
+        self._last_elapsed = elapsed_seconds
+        self.marker_records += 1
 
     def flush(self) -> None:
         self.destination.flush()

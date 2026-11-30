@@ -259,5 +259,49 @@ class DataBlockLayoutTest(unittest.TestCase):
         self.assertEqual(data, b"\x12\x34" + struct.pack(">f", 1.0))
 
 
+class MarkerBlockLayoutTest(unittest.TestCase):
+    def test_marker_block_encodes_and_decodes_cleanly(self):
+        block = mlvlg.encode_marker_block("WOT pull 30° -> redline\n", 17, 0.25)
+        self.assertEqual(len(block), 54)
+        self.assertEqual(block[0], 0x01)
+        self.assertEqual(block[1], 17)
+        self.assertEqual(struct.unpack(">H", block[2:4])[0], 25_000)
+        self.assertEqual(block[-1], 0)
+        counter, ticks, message = mlvlg.decode_marker_block(block)
+        self.assertEqual(counter, 17)
+        self.assertEqual(ticks, 25_000)
+        self.assertEqual(message, "WOT pull 30deg -> redline ")
+
+    def test_long_marker_message_truncates_with_nul_terminator(self):
+        block = mlvlg.encode_marker_block("X" * 80, 0, 0.0)
+        self.assertEqual(len(block), 54)
+        self.assertEqual(block[-1], 0)
+        _, _, message = mlvlg.decode_marker_block(block)
+        self.assertEqual(len(message), 49)
+
+    def test_stream_writer_interleaves_markers_and_preserves_counter(self):
+        stream = io.BytesIO()
+        writer = mlvlg.StreamWriter(
+            stream,
+            (mlvlg.FieldSpec("Probe", field_type=mlvlg.MLG_U16),),
+            123,
+        )
+        writer.write((10,), 0.0)
+        writer.write_marker("Marker 1", 0.05)
+        writer.write((20,), 0.10)
+        writer.write_marker("Marker 2", 0.15)
+        self.assertEqual(writer.data_records, 2)
+        self.assertEqual(writer.marker_records, 2)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "markers.mlg"
+            path.write_bytes(stream.getvalue())
+            summary = mlvlg.validate_mlg(path)
+            self.assertEqual(summary.data_records, 2)
+            self.assertEqual(summary.marker_records, 2)
+            prefix = mlvlg.scan_mlg_prefix(path)
+            self.assertIsNone(prefix.tail_error)
+            self.assertEqual(prefix.validation, summary)
+
+
 if __name__ == "__main__":
     unittest.main()
