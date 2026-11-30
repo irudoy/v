@@ -208,7 +208,7 @@ def test_same_complete_native_model_retains_non_owned_terminal_failure(native_mo
     original = symbol.evidence
     try:
         symbol.evidence = [deepcopy(MISSING)]
-        issues = filtered(native_model, {symbol.key.key})
+        issues = checks.homology(native_model, subjects={symbol.key.key})
         assert len(issues) == 1 and 'defines no function' in issues[0].message
     finally:
         symbol.evidence = original
@@ -225,9 +225,9 @@ def test_same_complete_native_model_retains_external_donor_failure(native_model)
         for meaning, _ in links:
             meaning.links = []
         owner.evidence, donor.evidence = [deepcopy(EDGE)], [deepcopy(ANCHOR)]
-        assert filtered(native_model, {OWNER.key}) == []
+        assert checks.homology(native_model, subjects={OWNER.key}) == []
         donor.evidence = []
-        issues = filtered(native_model, {OWNER.key})
+        issues = checks.homology(native_model, subjects={OWNER.key})
         assert len(issues) == 1 and 'neither an anchor nor homologous' in issues[0].message
     finally:
         owner.evidence, donor.evidence, owner.props = before

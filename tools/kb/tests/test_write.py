@@ -56,7 +56,19 @@ ISOLATED_CASES = {
 @pytest.fixture(scope='module')
 def preserved_full_models(reuse_kb_source_parses):
     held = {}
-    yield held
+    base_issues = {}
+    original = write._base_issues
+
+    def cached_base_issues(model):
+        key = id(model)
+        if key in held:
+            if key not in base_issues:
+                base_issues[key] = original(model)
+            return base_issues[key]
+        return original(model)
+
+    with mock.patch.object(write, '_base_issues', side_effect=cached_base_issues):
+        yield held
     for cls, model, before, document in held.values():
         assert convert.dump(model) == before
         assert getattr(cls, 'held', None) == document
@@ -91,11 +103,11 @@ def isolated_feature_model(reuse_kb_source_parses, isolated_model):
 @pytest.fixture
 def source_order(request, monkeypatch, preserved_full_models):
     instance = request.instance
-    if instance is None or type(instance).__name__ not in {key[0] for key in ISOLATED_CASES}:
+    if instance is None:
         return
     cls = type(instance)
-    if cls not in preserved_full_models:
-        preserved_full_models[cls] = (
+    if hasattr(cls, 'base') and id(cls.base) not in preserved_full_models:
+        preserved_full_models[id(cls.base)] = (
             cls, cls.base, convert.dump(cls.base), copy.deepcopy(getattr(cls, 'held', None)))
     if (cls.__name__, request.node.name) not in ISOLATED_CASES:
         return

@@ -73,7 +73,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py') }}
+          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py') }}
           restore-keys: kb-match-
       - id: graph-key
         name: Fingerprint the graph inputs
@@ -142,7 +142,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/match
-          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py') }}
+          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py') }}
       - name: Collect the Memgraph log
         if: failure()
         run: sudo chown -R "$(id -u):$(id -g)" tools/memgraph/data/log || true
@@ -162,15 +162,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - shard: kb
-            paths: tools/kb/tests
+          - shard: kb-core
+            paths: tools/kb/tests --ignore=tools/kb/tests/test_write.py --ignore=tools/kb/tests/test_architecture_write.py
             run_js: false
+            need_match_cache: true
+          - shard: kb-write
+            paths: tools/kb/tests/test_write.py tools/kb/tests/test_architecture_write.py
+            run_js: false
+            need_match_cache: true
           - shard: patches
             paths: patches/tests
             run_js: false
+            need_match_cache: false
           - shard: tools
             paths: tools/tests tools/mapkit/tests tools/maps/tests tools/memgraph/tests tools/diagnostics/tests tools/logs/tests tools/can_dashboard/tests tools/romviz/tests
             run_js: true
+            need_match_cache: false
     steps:
       # Tests that inspect git history or submodules need full history and submodules.
       - uses: actions/checkout@v7
@@ -189,11 +196,11 @@ jobs:
       - name: Install the locked environment
         run: uv sync --frozen
       - name: Restore KB match index
-        if: matrix.shard == 'kb'
+        if: matrix.need_match_cache
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py') }}
+          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py') }}
           restore-keys: kb-match-
       - name: Offline Python tests
         env:

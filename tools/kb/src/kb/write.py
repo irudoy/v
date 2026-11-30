@@ -2380,12 +2380,13 @@ def _selection(model, key, registry, order, item):
 def _issues(model):
     """Current model checks and retained review issues without proof plugins."""
     found = {}
-    for check in checks.CHECKS.values():
-        for issue in check(model):
-            found.setdefault((issue.check, issue.subject, issue.message), issue)
-    for section, issues in checks.audit(model, ("disagreements", "chain-notes")).items():
-        for issue in issues:
-            found.setdefault((section, issue.subject, issue.message), issue)
+    with match.verification_cache(model):
+        for check in checks.CHECKS.values():
+            for issue in check(model):
+                found.setdefault((issue.check, issue.subject, issue.message), issue)
+        for section, issues in checks.audit(model, ("disagreements", "chain-notes")).items():
+            for issue in issues:
+                found.setdefault((section, issue.subject, issue.message), issue)
     return found
 
 

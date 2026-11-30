@@ -325,7 +325,7 @@ class InterpolationIdentityTest(unittest.TestCase):
         subjects = {f"{home.meaning.name}/fn" for home in self.homes}
         subjects.update(symbol.key.key for symbol in self.symbols
                         if symbol.layout != "7mfk")
-        missing = {issue.subject for issue in levels.check(broken)
+        missing = {issue.subject for issue in levels.check(broken, subjects=subjects)
                    if "identity level code lacks grounding" in issue.message}
         self.assertTrue(subjects <= missing)
 
@@ -374,9 +374,10 @@ class MailboxIdentityTest(unittest.TestCase):
             symbol = broken.symbols[key]
             symbol.evidence[:] = [item for item in symbol.evidence
                                   if item.get("supports") != "identity"]
-        missing = {issue.subject for issue in levels.check(broken)
+        subjects = {key.key for key in keys}
+        missing = {issue.subject for issue in levels.check(broken, subjects=subjects)
                    if "identity level code lacks grounding" in issue.message}
-        self.assertTrue({key.key for key in keys} <= missing)
+        self.assertTrue(subjects <= missing)
 
 
 class AuditTest(unittest.TestCase):

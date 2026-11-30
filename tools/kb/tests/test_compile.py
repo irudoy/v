@@ -281,7 +281,32 @@ class RamStructureEvidenceTest(unittest.TestCase):
                                  copy.deepcopy(m.symbols[key].meaning.props),
                                  copy.deepcopy(m.symbols[key].props)) for key in keys}
         unchanged = snapshot()
-        before = set(levels.check(m))
+        target_keys = keys | {
+            SymbolKey("7mfk", "ram", 0xFFFF1B1A),
+            SymbolKey("7mfk", "ram", 0xFFFF196C),
+        }
+        all_claims = levels._Collector(m).collect()
+        reverse_claims = defaultdict(list)
+        seed_claims = []
+        for claim in all_claims:
+            if claim.symbol is not None and claim.symbol.key in target_keys:
+                seed_claims.append(claim)
+            for dep in claim.deps:
+                if dep.claim is not None:
+                    reverse_claims[id(dep.claim)].append(claim)
+                if dep.symbol is not None and dep.symbol.key in target_keys:
+                    seed_claims.append(claim)
+        seen_claims = {id(claim): claim for claim in seed_claims}
+        stack = list(seen_claims.values())
+        while stack:
+            current = stack.pop()
+            for owner in reverse_claims.get(id(current), ()):
+                if id(owner) not in seen_claims:
+                    seen_claims[id(owner)] = owner
+                    stack.append(owner)
+        subjects = {claim.subject for claim in seen_claims.values()}
+        subjects.update({"ltft_b1/ram", "ltft_b2/ram"})
+        before = set(levels.check(m, subjects=subjects))
         state = m.symbols[SymbolKey("7mfk", "ram", 0xFFFF1AA8)]
         word = m.symbols[SymbolKey("7mfk", "ram", 0xFFFF1B1A)]
         word_base = {"kind": "indirect", "supports": "identity", "mode": "base",
@@ -299,7 +324,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
         # boundary through the unchanged input link of the state longword.
         word_position = word.evidence.index(word_base)
         word_removed = word.evidence.pop(word_position)
-        without_word_base = set(levels.check(m))
+        without_word_base = set(levels.check(m, subjects=subjects))
         [next_barrier] = [issue for issue in without_word_base - before
                           if issue.subject == state.meaning.key]
         self.assertIn("the structure of 7mfk-ffff1b1a/ram,", next_barrier.message)
@@ -308,13 +333,13 @@ class RamStructureEvidenceTest(unittest.TestCase):
         self.assertFalse([issue for issue in without_word_base
                           if "the structure of 7mfk-ffff196c/ram," in issue.message])
         word.evidence.insert(word_position, word_removed)
-        self.assertEqual(set(levels.check(m)), before)
+        self.assertEqual(set(levels.check(m, subjects=subjects)), before)
         # Removing the state placement restores the earlier input boundary
         # while the input word and ratio placement stay grounded.
         base = self.expected_items(0xFFFF1AA8)[0]
         position = state.evidence.index(base)
         removed = state.evidence.pop(position)
-        without_state_base = set(levels.check(m))
+        without_state_base = set(levels.check(m, subjects=subjects))
         [first_barrier] = [issue for issue in without_state_base - before
                            if "the structure of 7mfk-ffff1aa8/ram," in issue.message]
         self.assertIn("(input link)", first_barrier.message)
@@ -328,7 +353,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
             self.assert_pair(key.address, symbol.evidence)
             symbol.evidence.remove(self.expected_items(key.address)[0])
             self.assertFalse(levels.held(m, symbol, pointed))
-        after = set(levels.check(m))
+        after = set(levels.check(m, subjects=subjects))
         counts = Counter()
         for issue in after - before:
             found = re.search(r"the structure of 7mfk-([0-9a-f]{8})/ram,", issue.message)

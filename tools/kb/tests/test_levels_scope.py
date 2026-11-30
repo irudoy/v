@@ -198,16 +198,16 @@ def test_native_selected_positive_negative_and_restored_results_match(native_mod
     meaning = symbol.meaning
     subjects = {meaning.key}
     originals = {key: symbol.evidence for key, symbol in meaning.symbols.items()}
-    before = filtered(native_model, subjects)
+    before = levels.check(native_model, subjects=subjects)
     assert not any('scale' in issue.message for issue in before)
     try:
         for symbol in meaning.symbols.values():
             symbol.evidence = [item for item in symbol.evidence
                                if item.get('supports') != 'scale']
-        broken = filtered(native_model, subjects)
+        broken = levels.check(native_model, subjects=subjects)
         assert broken != before and any('scale level candidate lacks evidence' in issue.message
                                         for issue in broken)
     finally:
         for key, symbol in meaning.symbols.items():
             symbol.evidence = originals[key]
-    assert filtered(native_model, subjects) == before
+    assert levels.check(native_model, subjects=subjects) == before
