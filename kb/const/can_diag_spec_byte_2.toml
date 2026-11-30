@@ -1,0 +1,27 @@
+[[symbol]]
+layout = "7mfk"
+address = "00022bad"
+level = "code"
+former = ["infrared-dodo/const/7mfk-00022bad"]
+summary = """
+Fixed ROM constant 0x46 ('F') published by SID 0x22 DID 0x1602 \
+(_DATA_62_1602_1), second header/spec byte of CAN DIAG SUPPORT MNTR."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022bb8"
+value = "00022bad"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1602."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022bad"
+value = "46"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1602 CAN DIAG SUPPORT MNTR header byte 2."

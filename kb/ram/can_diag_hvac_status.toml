@@ -1,0 +1,25 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff565a"
+level = "code"
+former = ["humongous-toucan/ram/7mfk-ffff565a"]
+width = 8
+signed = false
+unit = "raw"
+scale = "x"
+summary = """
+CAN DIAG SUPPORT MNTR status byte for DID 0x160C (HVAC): 0x00 OK, 0x01..0x3F \
+past fault counter, 0x80 current NG fault, 0xFF UNKWN."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022be0"
+value = "ffff565a"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x160C."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_516 active DID 0x160C HVAC."

@@ -1,0 +1,25 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff5658"
+level = "code"
+former = ["meaty-malkoha/ram/7mfk-ffff5658"]
+width = 8
+signed = false
+unit = "raw"
+scale = "x"
+summary = """
+CAN DIAG SUPPORT MNTR status byte for DID 0x1616 (EPS): 0x00 OK, 0x01..0x3F \
+past fault counter, 0x80 current NG fault, 0xFF UNKWN."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022c08"
+value = "ffff5658"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1616."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_516 active DID 0x1616 EPS."

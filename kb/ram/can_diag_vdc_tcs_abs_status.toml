@@ -1,0 +1,25 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff565f"
+level = "code"
+former = ["aboriginal-goose/ram/7mfk-ffff565f"]
+width = 8
+signed = false
+unit = "raw"
+scale = "x"
+summary = """
+CAN DIAG SUPPORT MNTR status byte for DID 0x1606 (VDC/TCS/ABS): 0x00 OK, \
+0x01..0x3F past fault counter, 0x80 current NG fault, 0xFF UNKWN."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022bc8"
+value = "ffff565f"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1606."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_516 active DID 0x1606 VDC/TCS/ABS."

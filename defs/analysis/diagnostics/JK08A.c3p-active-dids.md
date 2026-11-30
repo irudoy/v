@@ -97,11 +97,58 @@ All 17 active Freeze Frame Data (FFD) slots read contiguous 1-byte snapshots in
 | `0x141C` | `ffff56dc` | `_FFD_identification_code_higher_order_byte` | `x` | `raw` |
 | `0x141D` | `ffff56dd` | `_FFD_identification_code_lower_order_byte` | `x` | `raw` |
 
-## Unresolved Active DIDs Left Outside This Batch
+## Active Dual-Bank AN1 Multiplexed ADC Voltage DIDs (`0x1159`, `0x115A`)
 
-- `0x1159` (`ffff2826`) and `0x115A` (`ffff2827`): active in the `0x1140`
-  bitmask, not present in `EV_147`/`EV_762`/`EV_516` (other EV variants assign
-  conflicting diesel/alternator/battery-temperature meanings).
-- `0x1601`..`0x162B` (`00022bac`..`00022baf` and `ffff5655`..`ffff565f`): raw
-  hex monitor/configuration bytes (`_DATA_62_16xx_1` in `EV_147`) without
-  named engineering signals except `0x162B` (`AWD/4WD` in `EV_516`).
+Both `0x1159` and `0x115A` are enabled in the `0x1140` support bitmask on
+`JK08A`, absent from `EV_147`/`EV_762`/`EV_516` (other EV variants assign
+unrelated diesel/alternator/battery-temperature meanings). In `JK08A` L0 code,
+both bytes are published solely for diagnostics by `0x0003c80c`:
+
+- `cyclic_adc_mux_scan_update` (`0x000280d8`) scans external 3-bit MUX phases
+  `0..7` on `ADDR0` (`AN0`, `0xfffff800`) and `ADDR1` (`AN1`, `0xfffff802`):
+  - Phase 6 stores `AN0 >> 6` into `0xffff1d76` (copied by `0x0003c67c` and
+    scaled with `>> 1` by `0x0003c6b4(0)` to `HO2S2 (B1)` `0xffff118c`,
+    DID `0x111A`, `x / 100 V`) and stores `AN1 >> 6` into `0xffff1d72`.
+  - Phase 7 stores `AN0 >> 6` into `0xffff1d78` (gated by
+    `(*0x00008b2a & 4) == 0` -> `HO2S2 (B2)` `0xffff118d`, DID `0x111B`) and
+    stores `AN1 >> 6` into `0xffff1d74`.
+- `0x0003c80c` applies the exact same Q1.15 trim guard (`0x00067188`) and
+  scaler (`0x000671d8`) used by `0x0003c6b4` to `0xffff1d72` (Bank 1) and,
+  under the same `(*0x00008b2a & 4) == 0` Bank-2 gate, to `0xffff1d74`
+  (Bank 2), shifting right by 2 (`>> 2`, clamping at `0xFF`). Because `>> 1`
+  through `0x000671d8` yields `0.01 V/count` (`x / 100 V`), `>> 2` yields
+  `0.02 V/count` (`x / 50 V`, `0..5.10 V`).
+
+| DID | Slot (`7mfk`) | RAM (`7mfk`) | Width | Writer (`7mfk`) | ADC source (`7mfk`) | Formula | Unit |
+|---|---|---|---|---|---|---|---|
+| `0x1159` | `00022810` | `ffff2826` | 1 | `0003c80c` | `ffff1d72` (`ADDR1` mux phase 6) | `x / 50` | `V` |
+| `0x115A` | `00022814` | `ffff2827` | 1 | `0003c80c` | `ffff1d74` (`ADDR1` mux phase 7, gated by `ROM8[0x8b2a] & 4 == 0`) | `x / 50` | `V` |
+
+## Active CAN Communication Diagnostic Support Monitor DIDs (`0x1601`..`0x162B`)
+
+All 15 active `0x16xx` data DIDs implement Nissan's `CAN DIAG SUPPORT MNTR`
+table (named in `EV_516` `MM_KWPECCS_16_xx_0` and exported as hex bytes
+`_DATA_62_16xx_1` in `EV_147`). Each runtime byte encodes per-node CAN
+communication status (`0x00` = OK, `0x01..0x3F` = past fault counter via
+`x & 0x3F`, `0x80` = current NG fault, `0xFF` = UNKWN). Four active slots
+point to fixed program-ROM constants (`0x00022bac`..`0x00022baf`), where
+`0x00022baf` (`0xFF`) is the shared `UNKWN` sentinel referenced by `0x1603`
+(`BUSOFF DIAG`) and 47 unsupported `0x16xx` slots.
+
+| DID | Slot (`7mfk`) | Source (`7mfk`) | Kind | ROM byte | C3P `EV_516` / `EV_147` name | Meaning |
+|---|---|---|---|---|---|---|
+| `0x1601` | `00022bb4` | `00022bae` | `const` | `0x52` (`'R'`) | `_DATA_62_1601_1` | CAN diag spec byte 1 |
+| `0x1602` | `00022bb8` | `00022bad` | `const` | `0x46` (`'F'`) | `_DATA_62_1602_1` | CAN diag spec byte 2 |
+| `0x1603` | `00022bbc` | `00022baf` | `const` | `0xFF` | `BUSOFF DIAG` (`MM_KWPECCS_16_03_0`) | Shared `0xFF` UNKWN sentinel |
+| `0x1604` | `00022bc0` | `ffff565d` | `ram` | - | `TRANSMIT DIAG` (`MM_KWPECCS_16_04_0`) | CAN transmit diagnostic counter/status |
+| `0x1605` | `00022bc4` | `00022bac` | `const` | `0x00` | `_DATA_62_1605_1` | CAN diag reserved zero constant |
+| `0x1606` | `00022bc8` | `ffff565f` | `ram` | - | `VDC/TCS/ABS` (`MM_KWPECCS_16_06_0`) | CAN RX diag status from VDC/TCS/ABS |
+| `0x1607` | `00022bcc` | `ffff565c` | `ram` | - | `METER/M&A` (`MM_KWPECCS_16_07_0`) | CAN RX diag status from Meter / M&A |
+| `0x1608` | `00022bd0` | `ffff5657` | `ram` | - | `BCM/SEC` (`MM_KWPECCS_16_08_0`) | CAN RX diag status from BCM / SEC |
+| `0x160B` | `00022bdc` | `ffff5655` | `ram` | - | `ICC/ADAS` (`MM_KWPECCS_16_0B_0`) | CAN RX diag status from ICC / ADAS |
+| `0x160C` | `00022be0` | `ffff565a` | `ram` | - | `HVAC` (`MM_KWPECCS_16_0C_0`) | CAN RX diag status from HVAC |
+| `0x160D` | `00022be4` | `ffff5656` | `ram` | - | `TCM` (`MM_KWPECCS_16_0D_0`) | CAN RX diag status from TCM |
+| `0x1616` | `00022c08` | `ffff5658` | `ram` | - | `EPS` (`MM_KWPECCS_16_16_0`) | CAN RX diag status from EPS |
+| `0x1618` | `00022c10` | `ffff565e` | `ram` | - | `IPDM E/R` (`MM_KWPECCS_16_18_0`) | CAN RX diag status from IPDM E/R |
+| `0x1623` | `00022c3c` | `ffff565b` | `ram` | - | `e4WD` (`MM_KWPECCS_16_23_0`) | CAN RX diag status from e4WD |
+| `0x162B` | `00022c5c` | `ffff5659` | `ram` | - | `AWD/4WD` (`MM_KWPECCS_16_2B_0`) | CAN RX diag status from AWD/4WD |

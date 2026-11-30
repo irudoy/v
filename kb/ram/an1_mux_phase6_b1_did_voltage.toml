@@ -1,0 +1,40 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff2826"
+level = "code"
+former = ["cooperative-narwhal/ram/7mfk-ffff2826"]
+width = 8
+signed = false
+unit = "V"
+scale = "x/50"
+scale_level = "code"
+summary = """
+Diagnostic voltage byte for DID 0x1159: AN1 (ADDR1) external mux phase 6 \
+sample ffff1d72 scaled by Q1.15 trim helper 000671d8 and shifted right by 2 \
+in 0003c80c (0.02 V/count, 0..5.10 V), paired with HO2S2 B1 mux phase 6."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c844"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022810"
+value = "ffff2826"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1159."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = """
+JK08A L0 analysis of 0003c80c and cyclic_adc_mux_scan_update phase 6 AN1."""
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = """
+Same Q1.15 scaler 000671d8 as HO2S2 (>>1 = x/100 V) shifted >>2 -> x/50 V."""

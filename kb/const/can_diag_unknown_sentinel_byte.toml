@@ -1,0 +1,27 @@
+[[symbol]]
+layout = "7mfk"
+address = "00022baf"
+level = "code"
+former = ["merry-ammonite/const/7mfk-00022baf"]
+summary = """
+Shared ROM constant 0xFF (UNKWN sentinel) published by SID 0x22 DID 0x1603 \
+(BUSOFF DIAG) and unsupported 0x16xx CAN DIAG SUPPORT MNTR slots."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022bbc"
+value = "00022baf"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1603."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022baf"
+value = "ff"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_516 active DID 0x1603 BUSOFF DIAG shared 0xFF UNKWN sentinel."

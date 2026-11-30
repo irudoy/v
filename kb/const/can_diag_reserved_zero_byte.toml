@@ -1,0 +1,27 @@
+[[symbol]]
+layout = "7mfk"
+address = "00022bac"
+level = "code"
+former = ["burrowing-quetzal/const/7mfk-00022bac"]
+summary = """
+Fixed ROM constant 0x00 published by SID 0x22 DID 0x1605 (_DATA_62_1605_1) \
+in CAN DIAG SUPPORT MNTR."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022bc4"
+value = "00022bac"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1605."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022bac"
+value = "00"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1605 fixed 0x00 constant."
