@@ -8,15 +8,10 @@ from tools.romviz import model
 from tools.romviz import patch_layer
 
 
-@pytest.fixture(scope="module")
-def architecture_cache():
-    return {}
-
-
 @pytest.mark.slow
 @pytest.mark.graph
-def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(architecture_cache):
-    rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
+def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, architecture_cache):
+    rom = rom_models["JK08A"]
     layer = rom["patchLayer"]
     by_node = {node["id"]: node for node in layer["nodes"]}
     by_obj = {item["id"]: item for item in rom["objects"]}
@@ -194,9 +189,9 @@ def test_omitted_manifest_patch_is_auto_discovered(tmp_path, architecture_cache)
 @pytest.mark.graph
 @pytest.mark.parametrize(("rom_id", "expected_families"), (("1EK7A", 18), ("JK78C", 14)))
 def test_address_profile_rom_builds_full_projected_patch_layer(
-    rom_id, expected_families, architecture_cache
+    rom_id, expected_families, rom_models
 ):
-    rom = model.build_rom_model(model.resolve_manifest(rom_id), architecture_cache)
+    rom = rom_models[rom_id]
     layer = rom["patchLayer"]
     by_node = {node["id"]: node for node in layer["nodes"]}
     by_obj = {item["id"]: item for item in rom["objects"]}

@@ -48,16 +48,6 @@ ROM_BINDINGS = {
 SHARED_VIEWS = {'JK08A', 'JK00A+JK03A+JK03B', 'JK00C', 'JK00D', 'JK78C', 'JL20A', '1ND0A+1ND3B', 'JU66B', '1ME3B', '1EK7A'}
 
 
-@pytest.fixture(scope="module")
-def tracked():
-    return architecture.load()
-
-
-@pytest.fixture(scope="module")
-def atlas():
-    return model.build_atlas(["all"])
-
-
 def _source_text():
     return SOURCE.read_text(encoding="utf-8")
 

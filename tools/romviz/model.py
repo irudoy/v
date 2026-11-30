@@ -2126,9 +2126,9 @@ def build_rom_model(manifest_path, architecture_cache=None):
     }
 
 
-def build_atlas(manifests):
+def build_atlas(manifests, architecture_cache=None):
     values = expand_manifest_values(manifests)
-    cache = {}
+    cache = {} if architecture_cache is None else architecture_cache
     roms = [build_rom_model(resolve_manifest(value), cache) for value in values]
     ids = [rom["id"] for rom in roms]
     if len(set(ids)) != len(ids):

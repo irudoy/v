@@ -15,6 +15,7 @@ has one faulthandler watchdog, which the pytest faulthandler plugin arms when
 import faulthandler
 import os
 import sys
+import unittest
 
 import pytest
 
@@ -51,6 +52,28 @@ def pytest_unconfigure(config):
     if STDERR in config.stash:
         os.close(config.stash[STDERR])
         del config.stash[STDERR]
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(items):
+    """Keep graph tests serialized and avoid splitting class setUpClass across xdist workers."""
+    graph_group = pytest.mark.xdist_group("graph")
+    base_setup = unittest.TestCase.setUpClass.__func__
+    for item in items:
+        if item.get_closest_marker("xdist_group") is not None:
+            continue
+        if item.get_closest_marker("graph") is not None:
+            item.add_marker(graph_group)
+            continue
+        cls = getattr(item, "cls", None)
+        if (
+            cls is not None
+            and issubclass(cls, unittest.TestCase)
+            and getattr(cls.setUpClass, "__func__", None) is not base_setup
+        ):
+            item.add_marker(
+                pytest.mark.xdist_group(f"class:{cls.__module__}.{cls.__qualname__}")
+            )
 
 
 @pytest.hookimpl(wrapper=True)

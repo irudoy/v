@@ -1,10 +1,27 @@
-"""Shared pytest hooks for ROM atlas and architecture tests."""
+"""Session fixtures for ROM atlas and architecture tests."""
 
 import pytest
 
+from tools.romviz import architecture
+from tools.romviz import model
 
-def pytest_collection_modifyitems(items):
-    group = pytest.mark.xdist_group("graph")
-    for item in items:
-        if item.get_closest_marker("graph") is not None:
-            item.add_marker(group)
+
+@pytest.fixture(scope="session")
+def tracked():
+    return architecture.load()
+
+
+@pytest.fixture(scope="session")
+def architecture_cache():
+    """Share one graph snapshot and architecture cache across read-only romviz tests."""
+    return {}
+
+
+@pytest.fixture(scope="session")
+def atlas(architecture_cache):
+    return model.build_atlas(["all"], architecture_cache=architecture_cache)
+
+
+@pytest.fixture(scope="session")
+def rom_models(atlas):
+    return {rom["id"]: rom for rom in atlas["roms"]}
