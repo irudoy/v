@@ -15,11 +15,13 @@ has one faulthandler watchdog, which the pytest faulthandler plugin arms when
 import faulthandler
 import os
 import sys
+import time
 import unittest
 
 import pytest
 
 TIMEOUT = pytest.StashKey[float]()
+BUDGET = pytest.StashKey[float]()
 STDERR = pytest.StashKey[int]()
 
 
@@ -30,18 +32,28 @@ def pytest_addoption(parser):
         "stack and ends the run with status 1; 0 disables the limit",
         default="0",
     )
+    parser.addini(
+        "fast_test_budget",
+        "seconds allowed for the call phase of a test without the slow or graph "
+        "marker before failing cleanly; 0 disables the budget",
+        default="0",
+    )
 
 
 def pytest_configure(config):
     timeout = float(config.getini("fast_test_timeout") or 0)
     if timeout < 0:
         raise pytest.UsageError("fast_test_timeout must not be negative")
+    budget = float(config.getini("fast_test_budget") or 0)
+    if budget < 0:
+        raise pytest.UsageError("fast_test_budget must not be negative")
     if timeout and float(config.getini("faulthandler_timeout") or 0):
         raise pytest.UsageError(
             "fast_test_timeout and faulthandler_timeout both arm the one "
             "faulthandler watchdog of the process; set one of them to 0"
         )
     config.stash[TIMEOUT] = timeout
+    config.stash[BUDGET] = budget
     if timeout:
         # Output capture replaces descriptor 2 during a test, and the watchdog
         # ends the process without restoring it, so it writes to a copy.
@@ -74,6 +86,27 @@ def pytest_collection_modifyitems(items):
             item.add_marker(
                 pytest.mark.xdist_group(f"class:{cls.__module__}.{cls.__qualname__}")
             )
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    budget = item.config.stash.get(BUDGET, 0)
+    if (
+        not budget
+        or item.get_closest_marker("slow") is not None
+        or item.get_closest_marker("graph") is not None
+    ):
+        return (yield)
+    started = time.monotonic()
+    result = yield
+    elapsed = time.monotonic() - started
+    if elapsed > budget:
+        pytest.fail(
+            f"fast test exceeded fast_test_budget ({elapsed:.2f}s > {budget:.2f}s); "
+            "reuse session fixtures, narrow scope, or mark @pytest.mark.slow",
+            pytrace=False,
+        )
+    return result
 
 
 @pytest.hookimpl(wrapper=True)

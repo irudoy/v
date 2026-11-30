@@ -333,6 +333,7 @@ class MapFeedbackVehicle20260922Test(unittest.TestCase):
         self.assertEqual(session["dtc_read_after_session"], ["U1000", "U1001"])
         self.assertIn("not dated to the session", session["dtc_read_boundary"])
 
+    @pytest.mark.hardware_record
     @pytest.mark.slow
     @unittest.skipUnless(LOGS_2026_09_22.is_dir(), "road captures are local and untracked")
     def test_trace_reproduces_the_record(self):
@@ -619,6 +620,7 @@ class AscdMainVehicleTest(unittest.TestCase):
                          [token.strip() for token in stable["evidence"].split(";")])
         self.assertEqual(stable["confidence"], "code")
 
+    @pytest.mark.hardware_record
     @unittest.skipUnless(LOGS_2026_09_21.is_dir(), "road captures are local and untracked")
     def test_trace_reproduces_the_record(self):
         result = self.result

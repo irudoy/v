@@ -41,7 +41,8 @@ testpaths = [
 python_files = ["test_*.py"]
 addopts = ["--import-mode=importlib", "-p", "tools.pytest_timeout_guard"]
 pythonpath = ["."]
-fast_test_timeout = 600
+fast_test_timeout = 120
+fast_test_budget = 60
 markers = [
     "slow: integration checks included by full test entry points",
     "graph: tests that require a running synced Memgraph instance",

@@ -108,6 +108,23 @@ in local results and Git.
   counts in handwritten prose. Each generated section
   has one generator and one consistency check; code and tests do not parse
   prose to recover machine facts.
+- Test hygiene:
+  - Assert structural invariants, contracts, and exact affected entries; do not
+    hardcode repository-wide counts (total maps, functions, symbols, or defs)
+    or assert prose wording in Markdown documents outside projection/generator
+    tests.
+  - Do not duplicate `make check` or `kb check` gates inside pytest suites, and
+    do not add unreferenced byte-flip mutation matrices in `tools/kb/tests/`.
+  - In `tools/kb/tests/`, pass `subjects=...` to `levels.check` and
+    `checks.homology` whenever testing against the real repository KB model,
+    and reuse the session-scoped read-only fixtures in `conftest.py` instead of
+    rebuilding the full model per test.
+  - Mark tests that need a synced Memgraph instance with `@pytest.mark.graph`,
+    tests that audit captured road logs or historical hardware records with
+    `@pytest.mark.hardware_record`, and integration tests that exceed the
+    `fast_test_budget` in `pyproject.toml` with `@pytest.mark.slow`.
+  - Prefer targeted edge-case inputs over redundant Cartesian `parametrize`
+    matrices when testing the same code path.
 - `defs/registries/JK08A.architecture.toml` places every reviewed function in one block and
   binds every calculation step to a ledger relation or to a named specification.
   A review that adds a function, a map, or a calculation extends it in the same

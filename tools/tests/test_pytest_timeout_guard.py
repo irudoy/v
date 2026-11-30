@@ -36,9 +36,31 @@ def test_slow_check_has_no_limit():
 '''
 
 
+OVER_BUDGET = '''
+import time
+
+import pytest
+
+
+def test_exceeds_fast_budget():
+    time.sleep(0.35)
+
+
+@pytest.mark.slow
+def test_slow_is_exempt_from_fast_budget():
+    time.sleep(0.35)
+
+
+@pytest.mark.graph
+def test_graph_is_exempt_from_fast_budget():
+    time.sleep(0.35)
+'''
+
+
 def run(tmp_path, source, *options):
     (tmp_path / "pytest.ini").write_text(
-        "[pytest]\nmarkers =\n    slow: integration checks\n", encoding="utf-8"
+        "[pytest]\nmarkers =\n    slow: integration checks\n    graph: Memgraph tests\n",
+        encoding="utf-8",
     )
     (tmp_path / "test_probe.py").write_text(source, encoding="utf-8")
     env = dict(os.environ, PYTHONPATH=str(ROOT))
@@ -75,3 +97,11 @@ def test_the_limit_refuses_the_faulthandler_timeout(tmp_path):
     )
     assert result.returncode == 4
     assert "both arm the one faulthandler watchdog" in result.stderr
+
+
+def test_fast_test_budget_fails_only_unmarked_slow_calls(tmp_path):
+    result, _elapsed = run(tmp_path, OVER_BUDGET, "-o", "fast_test_budget=0.2")
+    assert result.returncode == 1
+    assert "1 failed, 2 passed" in result.stdout
+    assert "exceeded fast_test_budget" in result.stdout
+    assert "test_exceeds_fast_budget" in result.stdout
