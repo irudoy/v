@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
 
 from patches import apply_map_switching
 from patches import build_rom
+from patches import byte_diff
 from patches import calibration_file
 from patches import extract_calibration
 from patches import preflash
@@ -98,9 +99,7 @@ def _require_rebuild(data, rom, target):
         )
     rebuilt, runtime = preflash._rebuild(target.stock_image.data, target, extraction)
     if rebuilt != data:
-        offset = next(
-            index for index, pair in enumerate(zip(data, rebuilt)) if pair[0] != pair[1]
-        )
+        offset = byte_diff.first_diff_offset(data, rebuilt)
         raise CopyError(f"image differs from its rebuild at {offset:#x}")
     return runtime
 
@@ -131,9 +130,7 @@ def copy_image(source, source_map, maps=None):
             for offset in range(*slot_range(family, index))
         }
         checksum = set(rom_checksums.checksum_byte_offsets(target.checksum_layout))
-        changed = {
-            index for index, pair in enumerate(zip(source, data)) if pair[0] != pair[1]
-        }
+        changed = byte_diff.diff_offsets(source, data)
         outside = changed - allowed - checksum
         if outside:
             raise CopyError(

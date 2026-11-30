@@ -35,6 +35,7 @@ if str(ROOT) not in sys.path:
 
 from patches import apply_map_switching
 from patches import build_rom
+from patches import byte_diff
 from patches import calibration_file
 from patches import calibration_ranges
 from patches import can_telemetry
@@ -161,8 +162,8 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
     )
     outside = [
         offset
-        for offset, (actual, expected) in enumerate(zip(source, stock))
-        if actual != expected and offset not in permitted
+        for offset in byte_diff.diff_offsets_sorted(source, stock)
+        if offset not in permitted
     ]
     if outside:
         raise ExtractionError(

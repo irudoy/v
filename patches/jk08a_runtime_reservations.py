@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import chain
 from pathlib import Path
 import sys
@@ -84,6 +85,20 @@ def _reservations(rows, kind):
 
 def load_ledger(path=DEFAULT_MANIFEST):
     path = Path(path)
+    deps = (
+        path,
+        map_switching_layout.DEFAULT_MANIFEST,
+        rolling_launch_layout.DEFAULT_MANIFEST,
+        can_telemetry_layout.DEFAULT_MANIFEST,
+        rotational_idle_layout.DEFAULT_MANIFEST,
+        can_telemetry_layout.can_telemetry_profile.DEFAULT_SOURCE,
+    )
+    key = tuple((p.resolve(), p.stat().st_mtime_ns, p.stat().st_size) for p in deps)
+    return _load_ledger_cached(path.resolve(), key)
+
+
+@lru_cache(maxsize=None)
+def _load_ledger_cached(path, _deps_key):
     with path.open("rb") as source:
         raw = tomllib.load(source)
     _require_exact_keys(

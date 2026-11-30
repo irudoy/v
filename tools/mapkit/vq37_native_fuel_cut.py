@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 from pathlib import Path
 import re
@@ -123,6 +124,17 @@ def _bsr_target(data, site, context):
 
 def load_registry(path=DEFAULT_REGISTRY):
     path = Path(path)
+    try:
+        st = path.stat()
+    except OSError as error:
+        raise NativeFuelCutError(
+            f"native fuel-cut registry cannot be read: {path}"
+        ) from error
+    return dict(_load_registry_cached(path.resolve(), st.st_mtime_ns, st.st_size))
+
+
+@lru_cache(maxsize=None)
+def _load_registry_cached(path, _mtime_ns, _size):
     try:
         with path.open("rb") as source:
             document = tomllib.load(source)

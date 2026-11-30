@@ -33,6 +33,7 @@ if str(ROOT) not in sys.path:
 
 from patches import apply_map_switching
 from patches import build_rom
+from patches import byte_diff
 from patches import calibration_file
 from patches import calibration_ranges
 from patches import can_telemetry
@@ -160,10 +161,7 @@ def _require_fresh_build(source, target, rom, source_name):
             f"{error}"
         ) from error
     if fresh != source:
-        differences = [
-            offset for offset, (actual, expected) in enumerate(zip(source, fresh))
-            if actual != expected
-        ]
+        differences = byte_diff.diff_offsets_sorted(source, fresh)
         checksum_offsets = rom_checksums.checksum_byte_offsets(target.checksum_layout)
         # Checksum fields only follow the edit that made the difference.
         first = next(
@@ -257,10 +255,7 @@ def apply(source, calibration, *, replace_settings=False, source_name="<memory>"
 
     ranges = calibration_ranges.load(rom)
     permitted = ranges.offsets() | ranges.checksum_offsets | efficiency_offsets
-    changed = {
-        offset for offset, (before, after) in enumerate(zip(source, data))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(source, data)
     outside = changed - permitted
     if outside:
         raise ApplicationError(

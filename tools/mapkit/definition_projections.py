@@ -13,6 +13,7 @@ import argparse
 import copy
 import csv
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 from pathlib import Path
 import re
@@ -135,6 +136,18 @@ class AppliedAddressProjection:
 
 
 def _read_addresses(path):
+    path = Path(path)
+    try:
+        st = path.stat()
+    except OSError as error:
+        raise DefinitionProjectionError(
+            f"definition correspondence cannot be read: {path}"
+        ) from error
+    return _read_addresses_cached(path.resolve(), st.st_mtime_ns, st.st_size)
+
+
+@lru_cache(maxsize=None)
+def _read_addresses_cached(path, _mtime_ns, _size):
     try:
         with path.open(newline="", encoding="utf-8") as source:
             reader = csv.DictReader(source)
@@ -305,8 +318,8 @@ def _parse_projection(target, row, path):
     )
 
 
-def load_registry(path=DEFAULT_REGISTRY):
-    path = Path(path)
+@lru_cache(maxsize=None)
+def _load_registry_document(path, _mtime_ns, _size):
     try:
         with path.open("rb") as source:
             document = tomllib.load(source)
@@ -323,6 +336,19 @@ def load_registry(path=DEFAULT_REGISTRY):
     rows = document["projection"]
     if not isinstance(rows, dict) or not rows:
         raise DefinitionProjectionError(f"{path}: no projections")
+    return rows
+
+
+def load_registry(path=DEFAULT_REGISTRY):
+    path = Path(path)
+    try:
+        st = path.stat()
+    except OSError as error:
+        raise DefinitionProjectionError(
+            f"definition projection registry cannot be loaded: {path}: {error}"
+        ) from error
+    resolved = path.resolve()
+    rows = _load_registry_document(resolved, st.st_mtime_ns, st.st_size)
     return {
         target: _parse_projection(target, row, path)
         for target, row in rows.items()

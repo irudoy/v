@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 from pathlib import Path
 import sys
@@ -104,6 +105,12 @@ def _require_sha256(value, context):
 
 def load_layout(path=DEFAULT_MANIFEST) -> Layout:
     path = Path(path)
+    st = path.stat()
+    return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
+
+
+@lru_cache(maxsize=None)
+def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
     with path.open("rb") as source:
         raw = tomllib.load(source)
     _require_keys(

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from patches import byte_diff
 from patches import map_switching_layout as layout_model
 from patches import map_switching_assembly as assembly_model
 from patches import map_switching_cruise_free as cruise_free_model
@@ -207,11 +208,7 @@ def _validate_write_set(stock, composed, ranges):
     permitted = set(
         chain.from_iterable(range(region.start, region.end) for region in ranges)
     )
-    changed = {
-        offset
-        for offset, (before, after) in enumerate(zip(stock, composed))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(stock, composed)
     outside = changed - permitted
     if outside:
         first = min(outside)

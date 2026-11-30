@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import apply_map_switching as map_runtime
+from patches import byte_diff
 from patches import jk08a_checksums as canonical_checksums
 from patches import map_switching_layout as map_layout_model
 from patches import map_switching_compose as map_composer
@@ -220,11 +221,7 @@ def _validate_final_preservation(
     permitted, checksum_offsets = _final_write_offsets(
         layout, checksum_layout
     )
-    changed = {
-        offset
-        for offset, (before, after) in enumerate(zip(source, patched))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
     if outside:
         raise PatchError(
@@ -325,11 +322,11 @@ def patch_image(
     checksum_offsets = set(
         rom_checksums.checksum_byte_offsets(checksum_layout)
     )
-    for offset, (before, after) in enumerate(zip(composed, patched)):
-        if before != after and offset not in checksum_offsets:
-            raise PatchError(
-                f"checksum recalculation changed payload byte at {offset:#x}"
-            )
+    outside_checksum = byte_diff.diff_offsets(composed, patched) - checksum_offsets
+    if outside_checksum:
+        raise PatchError(
+            f"checksum recalculation changed payload byte at {min(outside_checksum):#x}"
+        )
     if patched[
         rolling_layout.configuration.start : rolling_layout.configuration.end
     ] != configuration:

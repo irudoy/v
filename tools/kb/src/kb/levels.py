@@ -61,6 +61,7 @@ class Dependency:
     held: bool = False
     lacks: str | None = None
     grounding: bool = True
+    symbol: object = None
 
 
 @dataclass
@@ -301,8 +302,9 @@ class _Collector:
         found, lacks = self.target(relies, meaning, symbol)
         claim.deps.append(Dependency(
             relies, via, to, found,
-            relies == "structure" and held(self.model, symbol, self.pointed), lacks,
-            grounding=grounding))
+            False, lacks,
+            grounding=grounding,
+            symbol=symbol if relies == "structure" else None))
 
     def trace(self, claim, item):
         """The dependency of a `trace` item, whose `to` names a symbol."""
@@ -442,7 +444,8 @@ def analyze(model, *, subjects=None):
     model. Selection limits claim evaluation, keeping original dependency
     order, causes and external homology grounding. Failures remain complete.
     """
-    claims = _Collector(model).collect()
+    collector = _Collector(model)
+    claims = collector.collect()
     records = hardware(model.root)
     failed, failures = set(), []
     for path, subject, item in _all_items(model):
@@ -452,6 +455,14 @@ def analyze(model, *, subjects=None):
             failures.append(Issue("levels", path, subject, failure))
     if subjects is not None:
         claims = _claim_scope(claims, frozenset(subjects))
+    held_cache = {}
+    for claim in claims:
+        for dep in claim.deps:
+            if dep.relies == "structure" and dep.symbol is not None:
+                key = dep.symbol.key
+                if key not in held_cache:
+                    held_cache[key] = held(model, dep.symbol, collector.pointed)
+                dep.held = held_cache[key]
     effective = {id(claim): vocab.LEVEL_RANK[claim.declared] for claim in claims}
     # The dependency of the last decrease of each claim. A claim decreases
     # only to the level that the claim of its cause holds already, so the

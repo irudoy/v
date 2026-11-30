@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from patches import byte_diff
 from patches import can_telemetry_compose
 from patches import map_switching_layout as common
 from patches import rotational_idle
@@ -150,14 +151,13 @@ def compose(
     allowed = bytearray(len(base_bytes))
     for span in writes:
         allowed[span.start : span.end] = b"\x01" * span.size
-    changed = 0
-    for idx, (old_b, new_b) in enumerate(zip(base_bytes, out)):
-        if old_b != new_b:
-            if not allowed[idx]:
-                raise ValueError(
-                    f"unexpected write outside closed write set at {idx:#010x}"
-                )
-            changed += 1
+    changed_offsets = byte_diff.diff_offsets_sorted(base_bytes, out)
+    for idx in changed_offsets:
+        if not allowed[idx]:
+            raise ValueError(
+                f"unexpected write outside closed write set at {idx:#010x}"
+            )
+    changed = len(changed_offsets)
 
     # Verify reserved future ROM remains erased.
     if out[layout.reserved_rom.start : layout.reserved_rom.end] != bytes([0xFF]) * layout.reserved_rom.size:

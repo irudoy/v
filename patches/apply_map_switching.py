@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from patches import byte_diff
 from patches import jk08a_checksums as canonical_checksums
 from patches import rom_checksums
 from patches import map_switching_compose as composer
@@ -160,11 +161,7 @@ def _validate_preservation(
     layout, source, patched, checksum_layout
 ):
     permitted = _final_write_offsets(layout, checksum_layout)
-    changed = {
-        offset
-        for offset, (before, after) in enumerate(zip(source, patched))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
     if outside:
         raise PatchError(

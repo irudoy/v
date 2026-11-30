@@ -268,8 +268,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
             self.assertIsNotNone(failure)
             self.assertFalse(levels.held(m, symbol))
             failures[key.key] = failure
-        issues = [issue for issue in checks.CHECKS["homology"](m)
-                  if issue.subject in failures]
+        issues = checks.homology(m, subjects=set(failures))
         self.assertEqual(Counter(issue.subject for issue in issues),
                          Counter({subject: 1 for subject in failures}))
         for issue in issues:
@@ -356,6 +355,12 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
     TEST = {"kind": "test", "supports": "identity",
             "path": "git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_ici0a_ratio_path.py",
             "key": "test_ici0a_ratio_cell_path"}
+    BARRIER_SUBJECTS = frozenset({
+        "engine_event_inhibit_and_control_flags_byte/ram",
+        "crank_tooth_ici0a_capture_and_dispatch_isr/fn",
+        "apc_gr11b_puls_reset_mask/ram",
+        "apc_popcr/reg",
+    })
 
     def test_actual_ratio_has_reviewed_base_test_and_handler_access_roles(self):
         m = model()
@@ -372,7 +377,8 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
         self.assertTrue(any(e.get("kind") == "trace" and e.get("to") == SymbolKey("7mfk", "fn", 0x21BBC)
                             for e in symbol.evidence))
         self.assertTrue(levels.held(m, symbol))
-        self.assertFalse([i for i in levels.check(m)
+        subjects = self.BARRIER_SUBJECTS | {symbol.meaning.key}
+        self.assertFalse([i for i in levels.check(m, subjects=subjects)
                           if "the structure of 7mfk-ffff196c/ram," in i.message])
 
     @pytest.mark.slow
@@ -384,7 +390,8 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
         evidence = copy.deepcopy(symbol.evidence)
         referenced = {layout: sites.referenced(layout, m.root) for layout in m.layouts}
         props = copy.deepcopy(symbol.props), copy.deepcopy(symbol.meaning.props)
-        before = set(levels.check(m))
+        subjects = self.BARRIER_SUBJECTS | {symbol.meaning.key}
+        before = set(levels.check(m, subjects=subjects))
         self.assertIn(self.BASE, symbol.evidence)
         self.assertIn(self.TEST, symbol.evidence)
         # Accepted direct accesses and reviewed base evidence are independent
@@ -400,7 +407,7 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
                 self.assertTrue(levels.held(m, symbol))
                 symbol.evidence = [e for e in symbol.evidence if e != self.BASE]
                 self.assertFalse(levels.held(m, symbol))
-                after = set(levels.check(m))
+                after = set(levels.check(m, subjects=subjects))
                 barriers = [i for i in after - before
                             if "the structure of 7mfk-ffff196c/ram," in i.message]
                 self.assertEqual(len(barriers), 4)
@@ -410,12 +417,12 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
                 self.assertTrue(all("link" in i.message for i in barriers))
                 symbol.evidence = evidence
                 self.assertTrue(levels.held(m, symbol))
-                self.assertFalse([i for i in levels.check(m)
+                self.assertFalse([i for i in levels.check(m, subjects=subjects)
                                   if "the structure of 7mfk-ffff196c/ram," in i.message])
         finally:
             symbol.evidence = evidence
         self.assertEqual((symbol.props, symbol.meaning.props), props)
-        self.assertEqual(set(levels.check(m)), before)
+        self.assertEqual(set(levels.check(m, subjects=subjects)), before)
         self.assertEqual(model().symbols[key].evidence, evidence)
 
 

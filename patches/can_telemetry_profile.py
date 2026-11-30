@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field as dataclass_field
+from functools import lru_cache
 import json
 from pathlib import Path
 import sys
@@ -369,6 +370,17 @@ def _dynamic_page(raw, fields, fixed_page_count, context):
 
 def load_manifest(path=DEFAULT_SOURCE):
     path = Path(path)
+    st = path.stat()
+    res_path = Path(RESERVATIONS)
+    res_st = res_path.stat()
+    return _load_manifest_cached(
+        path.resolve(), st.st_mtime_ns, st.st_size,
+        res_path.resolve(), res_st.st_mtime_ns, res_st.st_size,
+    )
+
+
+@lru_cache(maxsize=None)
+def _load_manifest_cached(path, _mtime_ns, _size, _res_path, _res_mtime_ns, _res_size):
     with path.open("rb") as source:
         raw = tomllib.load(source)
     root_keys = {

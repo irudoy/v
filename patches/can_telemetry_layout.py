@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 from pathlib import Path
 import sys
@@ -158,6 +159,16 @@ def _unique(items, key, context):
 
 def load_layout(path=DEFAULT_MANIFEST):
     path = Path(path)
+    st = path.stat()
+    profile_st = can_telemetry_profile.DEFAULT_SOURCE.stat()
+    return _load_layout_cached(
+        path.resolve(), st.st_mtime_ns, st.st_size,
+        profile_st.st_mtime_ns, profile_st.st_size,
+    )
+
+
+@lru_cache(maxsize=None)
+def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size):
     with path.open("rb") as source:
         raw = tomllib.load(source)
     _require_keys(

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from patches import byte_diff
 from patches import can_telemetry
 from patches import can_telemetry_assembly
 from patches import can_telemetry_layout
@@ -159,11 +160,7 @@ def _build_expected(layout, base, blobs, configuration, mailbox_record):
 
 def _validate_write_set(base, composed, ranges):
     permitted = set(chain.from_iterable(range(item.start, item.end) for item in ranges))
-    changed = {
-        index
-        for index, (before, after) in enumerate(zip(base, composed))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(base, composed)
     outside = changed - permitted
     if outside:
         raise ValueError(f"telemetry composition changes undeclared byte at {min(outside):#x}")
@@ -203,9 +200,7 @@ def _validate_composed(layout, base, composed, blobs, configuration, mailbox_rec
         raise ValueError("telemetry composition length differs from its base")
     expected = _build_expected(layout, base, blobs, configuration, mailbox_record)
     if composed != expected:
-        first = next(
-            index for index, pair in enumerate(zip(composed, expected)) if pair[0] != pair[1]
-        )
+        first = byte_diff.first_diff_offset(composed, expected)
         raise ValueError(f"telemetry composition differs at {first:#x}")
     for hook in layout.hooks:
         actual = int.from_bytes(composed[hook.address : hook.address + hook.width], layout.byte_order)

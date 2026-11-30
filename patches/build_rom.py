@@ -39,6 +39,7 @@ from patches import apply_map_switching
 from patches import apply_rolling_launch
 from patches import apply_can_telemetry
 from patches import apply_rotational_idle
+from patches import byte_diff
 from patches import can_telemetry
 from patches import can_telemetry_compose
 from patches import can_telemetry_layout
@@ -1059,11 +1060,7 @@ def _validate_preservation(
         rom_checksums.checksum_byte_offsets(checksum_layout)
     )
     permitted = component_offsets | checksum_offsets
-    changed = {
-        offset
-        for offset, (before, after) in enumerate(zip(source, output))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(source, output)
     outside = changed - permitted
     if outside:
         raise BuildError(

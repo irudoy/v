@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import apply_map_switching
+from patches import byte_diff
 from patches import map_switching_compose
 from patches import map_switching_layout
 from patches import rolling_launch
@@ -169,11 +170,7 @@ def _validate_write_set(base, composed, ranges):
     permitted = set(chain.from_iterable(
         range(item.start, item.end) for item in ranges
     ))
-    changed = {
-        offset
-        for offset, (before, after) in enumerate(zip(base, composed))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(base, composed)
     outside = changed - permitted
     if outside:
         raise ValueError(
@@ -224,11 +221,7 @@ def _validate_composed(layout, base, composed, blobs, configuration, efficiency)
         raise ValueError("composed image length differs from its base")
     expected = _build_expected(layout, base, blobs, configuration, efficiency)
     if composed != expected:
-        first = next(
-            offset
-            for offset, (actual, wanted) in enumerate(zip(composed, expected))
-            if actual != wanted
-        )
+        first = byte_diff.first_diff_offset(composed, expected)
         raise ValueError(
             f"composed byte at {first:#x} is {composed[first]:#04x}, "
             f"expected {expected[first]:#04x}"

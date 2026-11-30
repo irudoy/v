@@ -16,6 +16,7 @@
 # value <= the current input. An array that violates this rule cannot act as its
 # axis regardless of its assigned name.
 import csv
+from functools import lru_cache
 import hashlib
 import os
 
@@ -138,6 +139,25 @@ def monotone(values):
     return all(a <= b for a, b in zip(values, values[1:]))
 
 
+@lru_cache(maxsize=None)
+def _load_registry_cached(resolved, mtime_ns, size):
+    with open(resolved, newline="") as f:
+        rows = list(csv.DictReader(f))
+    seen = {}
+    base = os.path.dirname(resolved)
+    result = []
+    for r in rows:
+        r["path"] = os.path.join(base, r["path"])
+        if not r["sha256"]:
+            raise ValueError(f"{resolved}: {r['path']} has no sha256; dumps are identified by it")
+        if r["rom"]:
+            if r["rom"] in seen:
+                raise ValueError(f"{resolved}: label {r['rom']} is assigned to two images")
+            seen[r["rom"]] = r
+        result.append(tuple(r.items()))
+    return tuple(result)
+
+
 def registry(path=REGISTRY):
     """Read the image registry: one dump per row and its optional graph ROM label.
 
@@ -148,18 +168,20 @@ def registry(path=REGISTRY):
     """
     if not os.path.exists(path):
         raise ValueError(f"image registry not found: {path}")
-    with open(path, newline="") as f:
-        rows = list(csv.DictReader(f))
-    seen = {}
-    for r in rows:
-        r["path"] = os.path.join(os.path.dirname(path), r["path"])
-        if not r["sha256"]:
-            raise ValueError(f"{path}: {r['path']} has no sha256; dumps are identified by it")
-        if r["rom"]:
-            if r["rom"] in seen:
-                raise ValueError(f"{path}: label {r['rom']} is assigned to two images")
-            seen[r["rom"]] = r
-    return rows
+    resolved = os.path.abspath(path)
+    st = os.stat(resolved)
+    return [dict(items) for items in _load_registry_cached(resolved, st.st_mtime_ns, st.st_size)]
+
+
+@lru_cache(maxsize=None)
+def _read_verified_image(resolved, mtime_ns, size, expected_sha256):
+    with open(resolved, "rb") as f:
+        data = f.read()
+    got = hashlib.sha256(data).hexdigest()
+    if got != expected_sha256:
+        raise ValueError(f"{resolved}: sha256 is {got}, registry declares "
+                         f"{expected_sha256}; this is a different dump")
+    return data
 
 
 def load(rom, path=REGISTRY):
@@ -175,10 +197,7 @@ def load(rom, path=REGISTRY):
         raise ValueError(f"{path}: no image with label {rom} in registry")
     if not os.path.exists(row["path"]):
         raise ValueError(f"{row['path']}: file not found although registry declares image {rom}")
-    with open(row["path"], "rb") as f:
-        data = f.read()
-    got = hashlib.sha256(data).hexdigest()
-    if got != row["sha256"]:
-        raise ValueError(f"{row['path']}: sha256 is {got}, registry declares "
-                         f"{row['sha256']}; this is a different dump")
+    resolved = os.path.abspath(row["path"])
+    st = os.stat(resolved)
+    data = _read_verified_image(resolved, st.st_mtime_ns, st.st_size, row["sha256"])
     return Image(rom, row["path"], data)

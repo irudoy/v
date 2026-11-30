@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import apply_map_switching as map_runtime
+from patches import byte_diff
 from patches import can_telemetry
 from patches import can_telemetry_assembly
 from patches import can_telemetry_compose
@@ -205,15 +206,13 @@ def patch_image(
     permitted, checksum_offsets = _final_write_offsets(
         telemetry_layout, checksum_layout
     )
-    changed = {
-        index for index, pair in enumerate(zip(source, patched)) if pair[0] != pair[1]
-    }
+    changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
     if outside:
         raise PatchError(f"telemetry output changes undeclared byte at {min(outside):#x}")
-    for index, pair in enumerate(zip(composed, patched)):
-        if pair[0] != pair[1] and index not in checksum_offsets:
-            raise PatchError(f"checksum recalculation changes telemetry byte at {index:#x}")
+    outside_checksum = byte_diff.diff_offsets(composed, patched) - checksum_offsets
+    if outside_checksum:
+        raise PatchError(f"checksum recalculation changes telemetry byte at {min(outside_checksum):#x}")
     if patched[telemetry_layout.configuration.start : telemetry_layout.configuration.end] != configuration_bytes:
         raise PatchError("final telemetry configuration differs")
     start = telemetry_layout.mailbox_record_address

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from patches import byte_diff
 from patches import can_telemetry
 from patches import can_telemetry_assembly
 from patches import can_telemetry_layout
@@ -164,21 +165,17 @@ def patch_image(
         raise PatchError(str(error)) from error
 
     permitted, checksum_offsets = _final_write_offsets(ri_layout, checksum_layout)
-    changed = {
-        index
-        for index, (before, after) in enumerate(zip(source, patched))
-        if before != after
-    }
+    changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
     if outside:
         raise PatchError(
             f"Rotational Idle output changes undeclared byte at {min(outside):#x}"
         )
-    for index, (before, after) in enumerate(zip(composed.data, patched)):
-        if before != after and index not in checksum_offsets:
-            raise PatchError(
-                f"checksum recalculation changes Rotational Idle byte at {index:#x}"
-            )
+    outside_checksum = byte_diff.diff_offsets(composed.data, patched) - checksum_offsets
+    if outside_checksum:
+        raise PatchError(
+            f"checksum recalculation changes Rotational Idle byte at {min(outside_checksum):#x}"
+        )
     if (
         patched[ri_layout.configuration.start : ri_layout.configuration.end]
         != composed.configuration

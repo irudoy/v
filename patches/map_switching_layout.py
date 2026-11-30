@@ -11,6 +11,7 @@ a ROM image.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 from pathlib import Path
 import sys
@@ -407,6 +408,12 @@ def _unique(items, key, context):
 def load_layout(path=DEFAULT_MANIFEST):
     """Load a manifest without reading or modifying a ROM image."""
     path = Path(path)
+    st = path.stat()
+    return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
+
+
+@lru_cache(maxsize=None)
+def _load_layout_cached(path, _mtime_ns, _size):
     with path.open("rb") as source:
         raw = tomllib.load(source)
     _require_keys(

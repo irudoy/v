@@ -37,6 +37,7 @@ if str(ROOT) not in sys.path:
 
 from patches import apply_calibration
 from patches import build_rom
+from patches import byte_diff
 from patches import extract_calibration
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
@@ -192,9 +193,7 @@ def check_image(data, rom):
     require_trim_efficiency(data, target, extraction)
     rebuilt, runtime = _rebuild(target.stock_image.data, target, extraction)
     if rebuilt != data:
-        offset = next(
-            index for index, pair in enumerate(zip(data, rebuilt)) if pair[0] != pair[1]
-        )
+        offset = byte_diff.first_diff_offset(data, rebuilt)
         raise PreflashError(f"image differs from its rebuild at {offset:#x}")
     return ImageReport(
         rom=rom,

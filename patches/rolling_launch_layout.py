@@ -10,6 +10,7 @@ a ROM image.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
 from pathlib import Path
 import sys
@@ -198,6 +199,16 @@ def _sha256_text(value, context):
 def load_layout(path=DEFAULT_MANIFEST):
     """Load and structurally validate a Rolling Launch manifest."""
     path = Path(path)
+    st = path.stat()
+    res_st = DEFAULT_RESERVATIONS.stat()
+    return _load_layout_cached(
+        path.resolve(), st.st_mtime_ns, st.st_size,
+        res_st.st_mtime_ns, res_st.st_size,
+    )
+
+
+@lru_cache(maxsize=None)
+def _load_layout_cached(path, _mtime_ns, _size, _res_mtime_ns, _res_size):
     with path.open("rb") as source:
         raw = tomllib.load(source)
     _require_keys(
