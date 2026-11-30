@@ -303,16 +303,16 @@ class PlanTest(unittest.TestCase):
         with mock.patch.object(adapters, "ADAPTERS", order):
             base = compile.build(repo.ROOT)
             meaning = next(meaning for meaning in base.meanings
-                           if meaning.key == "knock_branch_state/ram")
+                           if meaning.key == "knock_direct_difference_inhibit_shared_flags/ram")
             self.assertEqual(meaning.statuses["1me3b"].state, "absent")
             with self.assertRaises(KbError) as caught:
-                write.plan([bind("knock_branch_state/ram", "1me3b:fffec000", evidence=[
+                write.plan([bind("knock_direct_difference_inhibit_shared_flags/ram", "1me3b:fffec000", evidence=[
                     {"kind": "registry", "path": "patches/rom-address-profiles.toml"}])],
                     base, write.model_resolver(base))
         self.assertEqual(caught.exception.code, 3, str(caught.exception))
         message = str(caught.exception)
         self.assertIn("symbols: patches/1me3b-runtime-correspondence.csv: "
-                      "knock_branch_state/ram: "
+                      "knock_direct_difference_inhibit_shared_flags/ram: "
                       "status absent on 1me3b, where the meaning has 1me3b-fffec000/ram", message)
 
     def test_operations_refuse_what_the_model_contradicts(self):

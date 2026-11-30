@@ -39,13 +39,13 @@ IMPACT_CLAIMS = (
 # ROM: architecture mode, relocated tables and axes, unsupported tables and axes.
 ROM_BINDINGS = {
     'JK08A': '7mfk', 'JK00A': '7mfk', 'JK03A': '7mfk', 'JK03B': '7mfk',
-    'JK00C': 'jk00c', 'JK00D': 'jk00d', 'JK78C': 'jk78c',
+    'JK00C': 'jk00c', 'JK00D': 'jk00d', 'JK78C': 'jk78c', 'JL20A': 'jl20a',
     '1ND0A': '1nd', '1ND3B': '1nd', 'JU66B': '1nd', '1ME3B': '1me3b', '1EK7A': '1ek7a',
 }
 # Images of one layout share a view while every image-restricted symbol treats
 # them alike; the exact-mode byte table keeps JK08A apart, and the mailbox-26
 # ICC record keeps JU66B apart from 1ND0A+1ND3B.
-SHARED_VIEWS = {'JK08A', 'JK00A+JK03A+JK03B', 'JK00C', 'JK00D', 'JK78C', '1ND0A+1ND3B', 'JU66B', '1ME3B', '1EK7A'}
+SHARED_VIEWS = {'JK08A', 'JK00A+JK03A+JK03B', 'JK00C', 'JK00D', 'JK78C', 'JL20A', '1ND0A+1ND3B', 'JU66B', '1ME3B', '1EK7A'}
 
 
 @pytest.fixture(scope="module")
@@ -324,7 +324,14 @@ def test_catalog_scope_and_map_only_blocks_on_registered_roms(atlas):
             assert all(f'{chain_id.removesuffix("-1me3b")}-1nd' not in ids
                        for chain_id in ids if chain_id.endswith('-1me3b'))
 
-    for rom, block_id in [('JK78C', 'vvel'), ('1EK7A', 'limiters')]:
+    # JK78C vvel now has bound functions and renders as a graph block, while
+    # 1EK7A limiters and JL20A fuel-closed-loop remain map-only inventory blocks.
+    jk78c_vvel = next(block for block in atlas['architectures']['JK78C']['blocks'] if block['id'] == 'vvel')
+    assert 'inventory' not in jk78c_vvel
+    assert any(atlas['architectures']['JK78C']['nodes'][i]['kind'] == 'function' for i in jk78c_vvel['members'])
+    assert any(atlas['architectures']['JK78C']['nodes'][i]['kind'] == 'map' for i in jk78c_vvel['members'])
+
+    for rom, block_id in [('1EK7A', 'limiters'), ('JL20A', 'fuel-closed-loop')]:
         view = atlas['architectures'][rom]
         block = next(block for block in view['blocks'] if block['id'] == block_id)
         assert any(view['nodes'][index]['kind'] == 'map' for index in block['inventory'])

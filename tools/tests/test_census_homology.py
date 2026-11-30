@@ -208,20 +208,20 @@ def test_1me3b_census_ledger_matches_the_stock_images(ledger):
     summary = census_homology.validate_ledger(ledger, "1ND0A", "1ME3B")
 
     assert summary["map"] == {
-        "total": 778,
-        "homolog": 612,
+        "total": 788,
+        "homolog": 621,
         "ambiguous": 3,
-        "unpaired": 163,
-        "aligned-reference": 505,
-        "unique-exact-content": 85,
+        "unpaired": 164,
+        "aligned-reference": 515,
+        "unique-exact-content": 84,
         "published-registry": 22,
-        "bytes_equal": 577,
+        "bytes_equal": 586,
     }
     assert summary["axis"] == {
-        "total": 433,
+        "total": 432,
         "homolog": 366,
         "ambiguous": 2,
-        "unpaired": 65,
+        "unpaired": 64,
         "aligned-reference": 310,
         "unique-exact-content": 40,
         "published-registry": 16,
