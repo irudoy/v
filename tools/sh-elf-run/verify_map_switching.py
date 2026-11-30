@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 import traceback
+import types
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1295,6 +1296,73 @@ def _stage_rotational_idle(verbose):
     }, buffer.getvalue()
 
 
+def _can_parallelize_native_stages():
+    if (os.cpu_count() or 1) <= 1:
+        return False
+    if (
+        getattr(verify_rolling_ignition, "__module__", None) != __name__
+        or getattr(verify_rolling_ignition, "__name__", "") != "verify_rolling_ignition"
+    ):
+        return False
+    for name in ("verify_rolling_launch", "verify_can_telemetry", "verify_rotational_idle"):
+        module = sys.modules.get(name)
+        if module is not None and not isinstance(module, types.ModuleType):
+            return False
+    return True
+
+
+def _run_native_stages_sequential(verbose):
+    try:
+        import verify_rolling_launch
+
+        with stage('rolling_launch'):
+            rolling_result = verify_rolling_launch.verify(
+                verbose=verbose, check_toolchain=False
+            )
+    except Exception as error:
+        raise VerificationError(
+            f"Rolling Launch executable gate failed: {error}"
+        ) from error
+    with stage('rolling_ignition'):
+        print(verify_rolling_ignition())
+    try:
+        import verify_can_telemetry
+
+        with stage('can_telemetry'):
+            telemetry_result = verify_can_telemetry.verify(
+                verbose=verbose, check_toolchain=False
+            )
+    except Exception as error:
+        raise VerificationError(
+            f"CAN telemetry executable gate failed: {error}"
+        ) from error
+    try:
+        import verify_rotational_idle
+
+        with stage('rotational_idle'):
+            rotational_idle_result = verify_rotational_idle.verify(
+                verbose=verbose, check_toolchain=False
+            )
+    except Exception as error:
+        raise VerificationError(
+            f"Rotational Idle executable gate failed: {error}"
+        ) from error
+    return (
+        {
+            "instructions": rolling_result['audit'].instructions,
+            "dynamic_cases": rolling_result['dynamic_cases'],
+        },
+        {
+            "instructions": telemetry_result['audit'].instructions,
+            "dynamic_cases": telemetry_result['dynamic_cases'],
+        },
+        {
+            "instruction_count": rotational_idle_result['instruction_count'],
+            "covered_instructions": rotational_idle_result['covered_instructions'],
+        },
+    )
+
+
 def verify(verbose=False, rom=None):
     """Execute the patch stages of every supported ROM, or of ``rom`` only.
 
@@ -1346,8 +1414,8 @@ def verify(verbose=False, rom=None):
 
     if native:
         print(dynamic_marker, flush=True)
-        workers = min(4, max(1, os.cpu_count() or 1))
-        if workers > 1:
+        if _can_parallelize_native_stages():
+            workers = min(4, max(1, os.cpu_count() or 1))
             with ProcessPoolExecutor(max_workers=workers) as pool:
                 rolling_future = pool.submit(_stage_rolling_launch, verbose)
                 ignition_future = pool.submit(_stage_rolling_ignition)
@@ -1362,15 +1430,11 @@ def verify(verbose=False, rom=None):
                     sys.stdout.write(output)
             sys.stdout.flush()
         else:
-            rolling_result, rolling_out = _stage_rolling_launch(verbose)
-            sys.stdout.write(rolling_out)
-            _, ignition_out = _stage_rolling_ignition()
-            sys.stdout.write(ignition_out)
-            telemetry_result, telemetry_out = _stage_can_telemetry(verbose)
-            sys.stdout.write(telemetry_out)
-            rotational_idle_result, rotational_out = _stage_rotational_idle(verbose)
-            sys.stdout.write(rotational_out)
-            sys.stdout.flush()
+            (
+                rolling_result,
+                telemetry_result,
+                rotational_idle_result,
+            ) = _run_native_stages_sequential(verbose)
     if relocated_roms:
         try:
             import verify_runtime_targets

@@ -4,6 +4,7 @@ SHELL := /bin/sh
 UV ?= uv
 PYTHON ?= $(UV) run python
 PYTEST ?= $(UV) run pytest
+PYTEST_JOBS ?= 4
 NODE ?= node
 NPM ?= npm
 
@@ -110,10 +111,10 @@ check:
 	$(PYTHON) tools/run_checks.py --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
 
 test-python:
-	$(PYTEST) -q -n auto --dist loadgroup -m "not hardware_record"
+	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not hardware_record"
 
 test-python-fast:
-	$(PYTEST) -q -n auto --dist loadgroup -m "not slow and not hardware_record"
+	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not slow and not hardware_record"
 
 test-hardware-records:
 	$(PYTEST) -q -m "hardware_record"
