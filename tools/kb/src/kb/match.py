@@ -541,9 +541,31 @@ def passive(item):
             or item.get("kind") == "test" and item.get("supports") not in vocab.SUPPORTS)
 
 
-def verify(model, symbol, item):
-    """None when the evidence item holds on L0 and the images, else what
-    fails. Kinds that L0 and the images do not decide hold here."""
+def _freeze_value(value):
+    if isinstance(value, dict):
+        return tuple(sorted((k, _freeze_value(v)) for k, v in value.items()))
+    if isinstance(value, list):
+        return tuple(_freeze_value(v) for v in value)
+    return value
+
+
+@contextmanager
+def verification_cache(model):
+    """Reuse read-only evidence verifications and grounding across checks of one model."""
+    stash = getattr(model, "stash", None)
+    if not isinstance(stash, dict) or "_verify_cache" in stash:
+        yield
+        return
+    stash["_verify_cache"] = {}
+    stash["_grounding_cache"] = {}
+    try:
+        yield
+    finally:
+        stash.pop("_verify_cache", None)
+        stash.pop("_grounding_cache", None)
+
+
+def _verify_uncached(model, symbol, item):
     try:
         if archived(item):
             return None
@@ -558,6 +580,30 @@ def verify(model, symbol, item):
     if absent:
         return f"lacks {', '.join(absent)}"
     return check(found)
+
+
+def verify(model, symbol, item):
+    """None when the evidence item holds on L0 and the images, else what
+    fails. Kinds that L0 and the images do not decide hold here."""
+    stash = getattr(model, "stash", None)
+    cache = stash.get("_verify_cache") if isinstance(stash, dict) else None
+    if cache is None:
+        return _verify_uncached(model, symbol, item)
+    cache_key = (symbol.key, _freeze_value(item))
+    cached = cache.get(cache_key)
+    if cached is not None:
+        result, read_paths = cached
+        READ.update(read_paths)
+        return result
+    previous = set(READ)
+    READ.clear()
+    try:
+        result = _verify_uncached(model, symbol, item)
+        added = frozenset(READ)
+    finally:
+        READ.update(previous)
+    cache[cache_key] = (result, added)
+    return result
 
 
 def verify_status(model, layout, item):
@@ -1450,6 +1496,45 @@ def _anchor(model, symbol, failures):
     return best
 
 
+def _grounding_node(model, key):
+    stash = getattr(model, "stash", None)
+    cache = stash.get("_grounding_cache") if isinstance(stash, dict) else None
+    if cache is not None and key in cache:
+        anchor_rank, node_edges, node_failures, read_paths = cache[key]
+        READ.update(read_paths)
+        return anchor_rank, node_edges, node_failures
+    symbol = model.symbols[key]
+    previous = set(READ) if cache is not None else None
+    if cache is not None:
+        READ.clear()
+    try:
+        node_failures = []
+        anchor_rank = _anchor(model, symbol, node_failures)
+        node_edges = []
+        for item in symbol.evidence:
+            if item.get("supports") != "homology":
+                continue
+            if item.get("kind") not in HOMOLOGY_KINDS:
+                node_failures.append((item, f"{item.get('kind')} evidence supports no homology"))
+                continue
+            failure = verify(model, symbol, item)
+            if failure is not None:
+                node_failures.append((item, failure))
+                continue
+            other = context(model, symbol, item).other
+            if other is not None and other.key != key:
+                node_edges.append((other.key, rank(item, symbol, model)))
+        if cache is not None:
+            added = frozenset(READ)
+    finally:
+        if cache is not None:
+            READ.update(previous)
+    entry = (anchor_rank, tuple(node_edges), tuple(node_failures))
+    if cache is not None:
+        cache[key] = (*entry, added)
+    return entry
+
+
 def grounded(model, keys):
     """{symbol key: (rank, failures)} for the symbols of `keys` and every
     symbol their homology evidence reaches: the highest level rank that
@@ -1464,22 +1549,13 @@ def grounded(model, keys):
         if key in seen or key not in model.symbols:
             continue
         seen.add(key)
-        symbol = model.symbols[key]
-        anchors[key] = _anchor(model, symbol, failures[key])
-        for item in symbol.evidence:
-            if item.get("supports") != "homology":
-                continue
-            if item.get("kind") not in HOMOLOGY_KINDS:
-                failures[key].append((item, f"{item.get('kind')} evidence supports no homology"))
-                continue
-            failure = verify(model, symbol, item)
-            if failure is not None:
-                failures[key].append((item, failure))
-                continue
-            other = context(model, symbol, item).other
-            if other is not None and other.key != key:
-                edges[key].append((other.key, rank(item, symbol, model)))
-                pending.append(other.key)
+        anchor_rank, node_edges, node_failures = _grounding_node(model, key)
+        anchors[key] = anchor_rank
+        if node_failures:
+            failures[key].extend(node_failures)
+        for target_key, bound in node_edges:
+            edges[key].append((target_key, bound))
+            pending.append(target_key)
     level = dict(anchors)
     changed = True
     while changed:

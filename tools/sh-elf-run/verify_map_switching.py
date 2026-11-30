@@ -15,7 +15,10 @@ relocated ROM.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stdout
 import hashlib
+import io
 import os
 from pathlib import Path
 import re
@@ -218,18 +221,23 @@ def assemble_unit(unit, parsed, build_dir, source_text=None):
             object_path,
         ]
     )
-    run_command([OBJCOPY, "-O", "binary", elf_path, binary_path])
-    raw = binary_path.read_bytes()
+    run_command(
+        [OBJCOPY, "-O", "binary", "--only-section=.text", elf_path, binary_path]
+    )
+    raw_size = binary_path.stat().st_size
+    with binary_path.open("rb") as stream:
+        stream.seek(unit.span.start)
+        span_bytes = stream.read(unit.span.size)
     blob = bytearray([unit.fill] * unit.span.size)
     for statement in parsed.statements:
         source_end = statement.address + statement.size
-        if source_end > len(raw):
+        if source_end > raw_size:
             raise VerificationError(
                 f"{unit.key}: GNU binary ends before {source_end:#x}"
             )
         destination = statement.address - unit.span.start
-        blob[destination : destination + statement.size] = raw[
-            statement.address : source_end
+        blob[destination : destination + statement.size] = span_bytes[
+            destination : destination + statement.size
         ]
     return bytes(blob)
 
@@ -1219,6 +1227,74 @@ def verify_rolling_ignition():
         raise VerificationError(f"Rolling Launch ignition gate failed: {error}") from error
 
 
+def _stage_rolling_launch(verbose):
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        try:
+            import verify_rolling_launch
+
+            with stage('rolling_launch'):
+                result = verify_rolling_launch.verify(
+                    verbose=verbose, check_toolchain=False
+                )
+        except Exception as error:
+            raise VerificationError(
+                f"Rolling Launch executable gate failed: {error}"
+            ) from error
+    return {
+        "instructions": result['audit'].instructions,
+        "dynamic_cases": result['dynamic_cases'],
+    }, buffer.getvalue()
+
+
+def _stage_rolling_ignition():
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        with stage('rolling_ignition'):
+            print(verify_rolling_ignition())
+    return None, buffer.getvalue()
+
+
+def _stage_can_telemetry(verbose):
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        try:
+            import verify_can_telemetry
+
+            with stage('can_telemetry'):
+                result = verify_can_telemetry.verify(
+                    verbose=verbose, check_toolchain=False
+                )
+        except Exception as error:
+            raise VerificationError(
+                f"CAN telemetry executable gate failed: {error}"
+            ) from error
+    return {
+        "instructions": result['audit'].instructions,
+        "dynamic_cases": result['dynamic_cases'],
+    }, buffer.getvalue()
+
+
+def _stage_rotational_idle(verbose):
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        try:
+            import verify_rotational_idle
+
+            with stage('rotational_idle'):
+                result = verify_rotational_idle.verify(
+                    verbose=verbose, check_toolchain=False
+                )
+        except Exception as error:
+            raise VerificationError(
+                f"Rotational Idle executable gate failed: {error}"
+            ) from error
+    return {
+        "instruction_count": result['instruction_count'],
+        "covered_instructions": result['covered_instructions'],
+    }, buffer.getvalue()
+
+
 def verify(verbose=False, rom=None):
     """Execute the patch stages of every supported ROM, or of ``rom`` only.
 
@@ -1269,42 +1345,32 @@ def verify(verbose=False, rom=None):
             incident_signal = verify_delay_slot_incident(build_dir)
 
     if native:
-        print(dynamic_marker)
-        try:
-            import verify_rolling_launch
-
-            with stage('rolling_launch'):
-                rolling_result = verify_rolling_launch.verify(
-                    verbose=verbose, check_toolchain=False
-                )
-        except Exception as error:
-            raise VerificationError(
-                f"Rolling Launch executable gate failed: {error}"
-            ) from error
-        with stage('rolling_ignition'):
-            print(verify_rolling_ignition())
-        try:
-            import verify_can_telemetry
-
-            with stage('can_telemetry'):
-                telemetry_result = verify_can_telemetry.verify(
-                    verbose=verbose, check_toolchain=False
-                )
-        except Exception as error:
-            raise VerificationError(
-                f"CAN telemetry executable gate failed: {error}"
-            ) from error
-        try:
-            import verify_rotational_idle
-
-            with stage('rotational_idle'):
-                rotational_idle_result = verify_rotational_idle.verify(
-                    verbose=verbose, check_toolchain=False
-                )
-        except Exception as error:
-            raise VerificationError(
-                f"Rotational Idle executable gate failed: {error}"
-            ) from error
+        print(dynamic_marker, flush=True)
+        workers = min(4, max(1, os.cpu_count() or 1))
+        if workers > 1:
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                rolling_future = pool.submit(_stage_rolling_launch, verbose)
+                ignition_future = pool.submit(_stage_rolling_ignition)
+                telemetry_future = pool.submit(_stage_can_telemetry, verbose)
+                rotational_future = pool.submit(_stage_rotational_idle, verbose)
+                rolling_result, rolling_out = rolling_future.result()
+                _, ignition_out = ignition_future.result()
+                telemetry_result, telemetry_out = telemetry_future.result()
+                rotational_idle_result, rotational_out = rotational_future.result()
+            for output in (rolling_out, ignition_out, telemetry_out, rotational_out):
+                if output:
+                    sys.stdout.write(output)
+            sys.stdout.flush()
+        else:
+            rolling_result, rolling_out = _stage_rolling_launch(verbose)
+            sys.stdout.write(rolling_out)
+            _, ignition_out = _stage_rolling_ignition()
+            sys.stdout.write(ignition_out)
+            telemetry_result, telemetry_out = _stage_can_telemetry(verbose)
+            sys.stdout.write(telemetry_out)
+            rotational_idle_result, rotational_out = _stage_rotational_idle(verbose)
+            sys.stdout.write(rotational_out)
+            sys.stdout.flush()
     if relocated_roms:
         try:
             import verify_runtime_targets
@@ -1331,9 +1397,9 @@ def verify(verbose=False, rom=None):
             ("direct_branches", audit.direct_branches),
             ("indirect_transfers", audit.indirect_transfers),
             ("composition_sha256", composition.sha256),
-            ("rolling_launch_instructions", rolling_result['audit'].instructions),
+            ("rolling_launch_instructions", rolling_result['instructions']),
             ("rolling_launch_cases", rolling_result['dynamic_cases']),
-            ("can_telemetry_instructions", telemetry_result['audit'].instructions),
+            ("can_telemetry_instructions", telemetry_result['instructions']),
             ("can_telemetry_cases", telemetry_result['dynamic_cases']),
             ("rotational_idle_instructions", rotational_idle_result['instruction_count']),
             ("rotational_idle_covered", rotational_idle_result['covered_instructions']),

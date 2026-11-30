@@ -1,7 +1,7 @@
 """The `kb` command line: `uv run kb <command>`."""
 
 import argparse
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from functools import wraps
 import csv
 import io
@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tomllib
 
-from kb import (answer, catalog, checks, compile, family, fingerprint, graph, guard, instance, l0, lock, passes, project, publication,
+from kb import (answer, catalog, checks, compile, family, fingerprint, graph, guard, instance, l0, lock, match, passes, project, publication,
                 read, reader, refs, repo, sites, spec, store, suggest, vocab, write)
 from kb.answer import fit
 from kb.repo import KbError
@@ -153,17 +153,20 @@ def _checked_sources(args, root=repo.ROOT):
     selected = args.only or list(CHECKS)
     record = passes.Passes(root)
     failed = 0
-    for name in selected:
-        failures = record.run(name, CHECKS[name], args.changed)
-        if failures is None:
-            print(f"check {name}: PASS, its inputs are those of its last pass")
-            continue
-        for failure in failures:
-            print(f"{name}: {failure}")
-        for note in NOTES[name](root) if name in NOTES else ():
-            print(f"{name}: note: {note}")
-        print(f"check {name}: {'FAIL ' + str(len(failures)) if failures else 'PASS'}")
-        failed += len(failures)
+    with ExitStack() as stack:
+        if any(name in checks.CHECKS for name in selected):
+            stack.enter_context(match.verification_cache(compile.cached(root)))
+        for name in selected:
+            failures = record.run(name, CHECKS[name], args.changed)
+            if failures is None:
+                print(f"check {name}: PASS, its inputs are those of its last pass")
+                continue
+            for failure in failures:
+                print(f"{name}: {failure}")
+            for note in NOTES[name](root) if name in NOTES else ():
+                print(f"{name}: note: {note}")
+            print(f"check {name}: {'FAIL ' + str(len(failures)) if failures else 'PASS'}")
+            failed += len(failures)
     record.save()
     return 1 if failed else 0
 

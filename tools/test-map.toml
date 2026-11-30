@@ -250,6 +250,7 @@ name = "repository checks"
 paths = [
     "tools/changed_tests.py",
     "tools/check_projection_contract.py",
+    "tools/run_checks.py",
     "tools/single_source.py",
     "tools/test-map.toml",
     "tools/tests/**",

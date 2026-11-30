@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import os
 from pathlib import Path
@@ -144,6 +145,7 @@ def _assemble_stage(
     tracked,
     build_dir,
     verbose,
+    lines=None,
 ):
     """Assemble rendered target sources and require tracked byte identity."""
     expected_keys = {unit.key for unit in layout.assembly_units}
@@ -175,10 +177,14 @@ def _assemble_stage(
                 f"{unit.expected_sha256}"
             )
         if verbose:
-            print(
+            line = (
                 f"GNU_ASSEMBLY runtime_target={layout.rom} stage={label} "
                 f"unit={unit.key} bytes={len(blob)} sha256={digest}"
             )
+            if lines is None:
+                print(line)
+            else:
+                lines.append(line)
         assembled[unit.key] = blob
     return assembled
 
@@ -1332,7 +1338,7 @@ def _run_harnesses(
     return tuple(markers)
 
 
-def verify_target(rom, locks, verbose=False):
+def verify_target(rom, locks, verbose=False, *, emit=True):
     target = runtime_targets.load_runtime_target(rom)
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
@@ -1340,17 +1346,18 @@ def verify_target(rom, locks, verbose=False):
     can_parsed = can_telemetry_assembly.validate_assembly_sources(
         target.telemetry_layout
     )
+    lines = []
     with tempfile.TemporaryDirectory(
         prefix=f"vq-sh-elf-{rom.lower()}-"
     ) as directory:
         build_dir = Path(directory)
         map_blobs = _assemble_stage(
             "map", target.map_layout, map_parsed,
-            target.map_payloads, build_dir, verbose,
+            target.map_payloads, build_dir, verbose, lines=lines,
         )
         can_blobs = _assemble_stage(
             "telemetry", target.telemetry_layout, can_parsed,
-            target.telemetry_payloads, build_dir, verbose,
+            target.telemetry_payloads, build_dir, verbose, lines=lines,
         )
         map_audit = map_switching_assembly.validate_instruction_semantics(
             target.map_layout, map_parsed, map_blobs
@@ -1389,13 +1396,12 @@ def verify_target(rom, locks, verbose=False):
             markers = (*markers, verify_sh7059_ram_test.verify(
                 target, map_fixture, composition.data, build_dir
             ))
-    for marker in markers:
-        print(marker)
+    lines.extend(markers)
     instructions = map_audit.instructions + can_audit.instructions
     dynamic_cases = sum(
         _marker_cases(marker) for marker in markers
     )
-    print(
+    lines.append(
         f"VQ_SH_ELF_RUNTIME_TARGET status=PASS rom={rom} "
         f"family={target.family} instructions={instructions} "
         f"dynamic_cases={dynamic_cases} "
@@ -1404,19 +1410,40 @@ def verify_target(rom, locks, verbose=False):
         f"differentiated_bytes={differentiated} stock_stubs={stubs} "
         f"composition_sha256={composition.sha256}"
     )
+    if emit:
+        for line in lines:
+            print(line)
     return {
         "rom": rom,
         "instructions": instructions,
         "dynamic_cases": dynamic_cases,
+        "lines": tuple(lines),
     }
+
+
+def _verify_target_worker(rom, lock, verbose):
+    return verify_target(rom, lock, verbose=verbose, emit=False)
 
 
 def verify(verbose=False, roms=runtime_targets.RELOCATED_ROMS):
     locks = runtime_targets.load_payload_locks()
-    results = [
-        verify_target(rom, locks[rom], verbose=verbose)
-        for rom in roms
-    ]
+    roms = tuple(roms)
+    if len(roms) > 1 and verify_target.__module__ == __name__:
+        workers = min(len(roms), max(1, os.cpu_count() or 1))
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futures = [
+                pool.submit(_verify_target_worker, rom, locks[rom], verbose)
+                for rom in roms
+            ]
+            results = [future.result() for future in futures]
+        for item in results:
+            for line in item["lines"]:
+                print(line)
+    else:
+        results = [
+            verify_target(rom, locks[rom], verbose=verbose)
+            for rom in roms
+        ]
     print(
         "VQ_SH_ELF_RUNTIME_TARGETS status=PASS "
         f"targets={len(results)} "

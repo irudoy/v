@@ -107,39 +107,7 @@ setup:
 	$(UV) run kb sync
 
 check:
-	$(PYTHON) tools/check_projection_contract.py
-	$(PYTHON) tools/version_index.py --check
-	$(PYTHON) tools/can_dashboard/package_locks.py --check
-	$(PYTHON) tools/vendor/build_catalog.py --check
-	$(PYTHON) tools/diagnostics/extract_rom_dtc.py --check
-	$(PYTHON) tools/diagnostics/import_370z_logger.py --check
-	$(PYTHON) tools/diagnostics/import_ecudocs.py --check
-	$(PYTHON) tools/single_source.py --check
-	$(PYTHON) patches/rom_address_profiles.py --check
-	$(PYTHON) patches/runtime_targets.py --check
-	$(PYTHON) tools/mapkit/dtc_projection.py --check
-	$(PYTHON) tools/mapkit/definition_projections.py --check
-	$(PYTHON) tools/mapkit/presentation_audit.py --check
-	$(PYTHON) tools/census_homology.py --check
-	$(PYTHON) tools/census_homology.py --source 1ME3B --target 1EK7A --check
-	$(PYTHON) tools/rom_homology.py --check
-	$(UV) run kb check
-	$(UV) run kb bench --check
-	$(PYTHON) tools/mapkit/emit_def.py all --check
-	$(PYTHON) tools/maps/build_tracker.py all --check
-	$(PYTHON) patches/can_telemetry_profile.py --check
-	$(PYTHON) tools/can_dashboard/feed_table.py --check
-	tools/sh-elf-run/generate-targets.sh --rolling --check
-	tools/sh-elf-run/generate-targets.sh --telemetry --check
-	tools/sh-elf-run/generate-targets.sh --rotational-idle --check
-	tools/sh-elf-run/generate-targets.sh --check
-	$(PYTHON) tools/mapkit/validate_map_switching.py
-	$(PYTHON) tools/romviz/architecture.py check
-	$(PYTHON) tools/romviz/build.py all --output "$(ROMVIZ_OUTPUT)"
-	$(NODE) --check tools/romviz/loader.js
-	$(NODE) --check tools/romviz/shell.js
-	$(NODE) --check tools/romviz/architecture.js
-	$(NODE) --check tools/romviz/app.js
+	$(PYTHON) tools/run_checks.py --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
 
 test-python:
 	$(PYTEST) -q -n auto --dist loadgroup -m "not hardware_record"

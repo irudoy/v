@@ -68,6 +68,13 @@ jobs:
           image: ${{ env.GATE_IMAGE }}
       - name: Install the locked environment
         run: uv sync --frozen
+      - id: match-cache
+        name: Restore KB match index
+        uses: actions/cache/restore@v6
+        with:
+          path: .kb/cache/match
+          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py') }}
+          restore-keys: kb-match-
       - id: graph-key
         name: Fingerprint the graph inputs
         run: |
@@ -102,7 +109,7 @@ jobs:
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         env:
           PYTEST_ADDOPTS: -rs
-        run: uv run pytest -q -n auto --dist loadgroup -m "graph and not hardware_record"
+        run: uv run pytest -q -m "graph and not hardware_record"
       - name: Upload ROM atlas
         if: github.ref == 'refs/heads/master'
         continue-on-error: true
@@ -130,6 +137,12 @@ jobs:
         with:
           path: tools/memgraph/data/lib
           key: ${{ steps.graph-key.outputs.key }}
+      - name: Cache KB match index
+        if: always() && steps.sync.outcome == 'success' && steps.match-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .kb/cache/match
+          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py') }}
       - name: Collect the Memgraph log
         if: failure()
         run: sudo chown -R "$(id -u):$(id -g)" tools/memgraph/data/log || true
@@ -175,6 +188,13 @@ jobs:
           node-version: "24"
       - name: Install the locked environment
         run: uv sync --frozen
+      - name: Restore KB match index
+        if: matrix.shard == 'kb'
+        uses: actions/cache/restore@v6
+        with:
+          path: .kb/cache/match
+          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py') }}
+          restore-keys: kb-match-
       - name: Offline Python tests
         env:
           PYTEST_ADDOPTS: -rs

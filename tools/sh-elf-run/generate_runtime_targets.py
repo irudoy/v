@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import hashlib
 import os
@@ -375,6 +376,44 @@ def render(locks):
     return "\n".join(lines) + "\n"
 
 
+def _is_native_fn(func):
+    return callable(func) and getattr(func, "__module__", None) == __name__ and getattr(func, "__name__", "") != "<lambda>"
+
+
+def _worker_count(task_count, jobs=None):
+    if jobs is not None:
+        return max(1, min(task_count, jobs))
+    return max(1, min(task_count, os.cpu_count() or 1))
+
+
+def _run_all_builders(roms, *, jobs=None):
+    workers = _worker_count(len(roms) + 3, jobs)
+    if (
+        workers > 1
+        and all(
+            _is_native_fn(fn)
+            for fn in (build_rolling, build_telemetry, build_rotational_idle, build_locks)
+        )
+    ):
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            rolling_f = pool.submit(build_rolling)
+            telemetry_f = pool.submit(build_telemetry)
+            rotational_f = pool.submit(build_rotational_idle)
+            lock_fs = [pool.submit(build_locks, rom) for rom in roms]
+            return (
+                rolling_f.result(),
+                telemetry_f.result(),
+                rotational_f.result(),
+                render([future.result() for future in lock_fs]),
+            )
+    return (
+        build_rolling(),
+        build_telemetry(),
+        build_rotational_idle(),
+        render([build_locks(rom) for rom in roms]),
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -396,6 +435,14 @@ def main(argv=None):
         help="reconstruct canonical JK08A Rotational Idle instead of relocated targets",
     )
     parser.add_argument(
+        "--all", action="store_true",
+        help="reconstruct and check or write every payload family in one container run",
+    )
+    parser.add_argument(
+        "--jobs", type=int, default=None,
+        help="maximum worker processes for multi-target builds",
+    )
+    parser.add_argument(
         "--update", action="store_true",
         help=(
             "with --telemetry, --rolling, or --rotational-idle, derive the layout locks from the assembled units "
@@ -404,10 +451,39 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     selected_families = sum(bool(flag) for flag in (args.rolling, args.telemetry, args.rotational_idle))
+    if args.all and (selected_families > 0 or args.update or args.output):
+        parser.error("--all excludes --rolling, --telemetry, --rotational-idle, --update, and --output")
     if selected_families > 1:
         parser.error("--rolling, --telemetry, and --rotational-idle are mutually exclusive")
     if args.update and (selected_families == 0 or args.check):
         parser.error("--update requires --telemetry, --rolling, or --rotational-idle and excludes --check")
+    if args.all:
+        roms = runtime_targets.RELOCATED_ROMS
+        try:
+            rolling_content, telemetry_content, rotational_content, relocated_content = _run_all_builders(
+                roms, jobs=args.jobs
+            )
+        except can_telemetry_locks.LockError as error:
+            parser.error(str(error))
+        results = (
+            ("family=rolling", rolling_launch_assembly.DEFAULT_PAYLOADS, rolling_content),
+            ("family=telemetry", can_telemetry_assembly.DEFAULT_PAYLOADS, telemetry_content),
+            ("family=rotational_idle", rotational_idle_assembly.DEFAULT_PAYLOADS, rotational_content),
+            (f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content),
+        )
+        for scope, path, content in results:
+            encoded = content.encode("utf-8")
+            if args.check:
+                try:
+                    current = path.read_bytes()
+                except OSError as error:
+                    parser.error(str(error))
+                if current != encoded:
+                    parser.error(f"generated payloads differ: {path}")
+            else:
+                path.write_bytes(encoded)
+            print(f"status=PASS output={path} {scope}")
+        return 0
     output = args.output or (
         rolling_launch_assembly.DEFAULT_PAYLOADS if args.rolling
         else can_telemetry_assembly.DEFAULT_PAYLOADS if args.telemetry
@@ -450,10 +526,15 @@ def main(argv=None):
             parser.error(str(error))
         scope = "family=telemetry"
     else:
-        content = render([
-            build_locks(rom) for rom in runtime_targets.RELOCATED_ROMS
-        ])
-        scope = f"targets={len(runtime_targets.RELOCATED_ROMS)}"
+        roms = runtime_targets.RELOCATED_ROMS
+        workers = _worker_count(len(roms), args.jobs)
+        if workers > 1 and _is_native_fn(build_locks):
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                locks = list(pool.map(build_locks, roms))
+        else:
+            locks = [build_locks(rom) for rom in roms]
+        content = render(locks)
+        scope = f"targets={len(roms)}"
     encoded = content.encode("utf-8")
     if args.check:
         try:
