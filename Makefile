@@ -19,6 +19,7 @@ CAN_DASHBOARD_OUTPUT ?= tmp/$(CAN_DASHBOARD_SLUG)-v$(CAN_DASHBOARD_VERSION)-wind
 CAN_DASHBOARD_MACOS_OUTPUT ?= tmp/$(CAN_DASHBOARD_SLUG)-v$(CAN_DASHBOARD_VERSION)-macos-arm64.zip
 CAN_DASHBOARD_MACOS_APP_OUTPUT ?= tmp/$(CAN_DASHBOARD_NAME).app
 CAN_DASHBOARD_MACOS_BUILD_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-macos-build-env
+CAN_DASHBOARD_QT_TEST_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-qt-test-env
 INPUT ?=
 OUTPUT ?=
 PROFILE ?=
@@ -34,6 +35,7 @@ CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)"
 
 .PHONY: help setup check test-python test-js test verify-firmware verify-npkern verify vendor-catalog
 .PHONY: test-python-fast test-full test-changed test-hardware-records
+.PHONY: dashboard-qt-test-env test-dashboard-qt
 .PHONY: romviz dashboard-package dashboard-package-macos defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash
 
 help:
@@ -128,6 +130,13 @@ test-full: test-python test-js
 
 test-changed:
 	$(PYTHON) tools/changed_tests.py --pytest "$(PYTEST)" --npm "$(NPM)" --make "$(MAKE)"
+
+dashboard-qt-test-env:
+	@test -x "$(CAN_DASHBOARD_QT_TEST_ENV)/bin/python" || $(UV) venv --python 3.11 "$(CAN_DASHBOARD_QT_TEST_ENV)"
+	$(UV) pip install --python "$(CAN_DASHBOARD_QT_TEST_ENV)/bin/python" -r tools/can_dashboard/requirements-qt.txt pytest
+
+test-dashboard-qt: dashboard-qt-test-env
+	QT_QPA_PLATFORM=offscreen "$(CAN_DASHBOARD_QT_TEST_ENV)/bin/python" -m pytest -q tools/can_dashboard/qt_tests
 
 verify-firmware:
 	tools/sh-elf-run/run.sh --verbose
