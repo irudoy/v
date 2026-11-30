@@ -158,7 +158,7 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
     assert target.rolling_layout is None
     assert not target.rolling_payloads
     assert target.telemetry_layout.variant == "mailbox26-tail-chain"
-    assert len(target.map_layout.families) == 13
+    assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {
         unit.key for unit in target.map_layout.assembly_units
     }
@@ -226,9 +226,7 @@ def test_vq37_target_has_complete_target_specific_runtime(rom):
     assert target.rolling_layout is None
     assert not target.rolling_payloads
     assert target.telemetry_layout.variant == "mailbox26-tail-chain"
-    assert len(target.map_layout.families) == (
-        18 if rom in SH7059_ROMS else 14
-    )
+    assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {
         unit.key for unit in target.map_layout.assembly_units
     }

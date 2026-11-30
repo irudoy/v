@@ -7,6 +7,8 @@ import unittest
 
 import pytest
 
+pytestmark = pytest.mark.hardware_record
+
 from tools.can_dashboard import model
 from tools.logs import cvtc_intake_state_audit as state_audit
 from tools.logs import cvtc_target_audit, mlg_relation_audit

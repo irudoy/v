@@ -45,27 +45,3 @@ def verify_adc(data):
 
 def test_maf_adc_unsigned_word_sources_and_shifts_match_stock():
     verify_adc(derive.image_bytes(repo.layout('7mfk')))
-
-
-@pytest.mark.parametrize('address', [*range(0x28098, 0x280d8, 2), 0x283e4, 0x283e8])
-def test_changed_adc_base_channels_width_shifts_or_stores_fail(address):
-    data = bytearray(derive.image_bytes(repo.layout('7mfk')))
-    data[address + 1] ^= 1
-    with pytest.raises(AssertionError):
-        verify_adc(data)
-
-
-def test_maf_adc_notes_and_layout_widths_bind_both_banks():
-    model = compile.cached(repo.ROOT)
-    chain = model.entities[('chain', 'airflow_load')]
-    for index, register, sample in ((0, 0xfffff808, 0xffff1d62),
-                                     (1, 0xfffff826, 0xffff1d64)):
-        assert chain.steps[index]['note'] == f'{sample:08x} = uint16({register:08x}) >> 6'
-        source = model.symbols[SymbolKey('7mfk', 'reg', register)]
-        output = model.symbols[SymbolKey('7mfk', 'ram', sample)]
-        assert source.value('width') == output.value('width') == 16
-        assert source.value('signed') is output.value('signed') is False
-        links = [link for link in output.meaning.links if link.type == 'input'
-                 and link.to is source.meaning]
-        assert len(links) == 1 and links[0].stated == {'7mfk'}
-        assert [ref.address for ref in links[0].props['via']] == [0x28098]

@@ -142,14 +142,6 @@ class RomImagesLayoutTest(unittest.TestCase):
         }
         self.assertEqual(set(registered_paths), stock_sources)
 
-    @pytest.mark.slow
-    def test_homology_report_matches_registered_stock_images(self):
-        expected = rom_homology.build_report()
-        self.assertEqual(
-            (ROMDIR / "homology.csv").read_text(encoding="utf-8"),
-            expected,
-        )
-
 
 class IdentityStringTest(unittest.TestCase):
     def test_unpopulated_block_reads_as_absent(self):

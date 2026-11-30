@@ -159,7 +159,7 @@ def main(argv=None):
     status = 0
     if selection.pytest:
         status = subprocess.call(
-            [*shlex.split(args.pytest), "-q", "-m", "not slow", *selection.pytest], cwd=ROOT
+            [*shlex.split(args.pytest), "-q", "-m", "not slow and not hardware_record", *selection.pytest], cwd=ROOT
         )
     if selection.js:
         status = subprocess.call(

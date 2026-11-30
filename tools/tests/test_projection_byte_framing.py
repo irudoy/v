@@ -37,17 +37,25 @@ def projection(request, tmp_path, monkeypatch):
         check = lambda: census.main(['--check', '--output', str(path)])
     elif request.param == 'profile':
         manifest = object()
-        monkeypatch.setattr(profile, 'load_manifest', lambda source: manifest)
+        monkeypatch.setattr(profile, 'load_manifest', lambda source=None: manifest)
         monkeypatch.setattr(profile, 'render_tables', lambda actual: content)
         monkeypatch.setattr(profile, 'render_schema', lambda actual, catalog: 'schema fixture\n')
         monkeypatch.setattr(profile, 'render_identity', lambda actual: 'identity fixture\n')
-        schema, identity = tmp_path / 'schema.json', tmp_path / 'identity.h'
+        monkeypatch.setattr(profile.can_telemetry_configurations, 'render_frames', lambda catalog: 'frames fixture\n')
+        schema, identity, frames = (
+            tmp_path / 'schema.json',
+            tmp_path / 'identity.h',
+            tmp_path / 'frames.json',
+        )
         schema.write_bytes(b'schema fixture\n')
         identity.write_bytes(b'identity fixture\n')
+        frames.write_bytes(b'frames fixture\n')
 
         def check():
             try:
-                profile.generate(tables=path, schema=schema, identity=identity, check=True)
+                profile.generate(
+                    tables=path, schema=schema, identity=identity, frames=frames, check=True
+                )
             except ValueError:
                 return 1
             return 0

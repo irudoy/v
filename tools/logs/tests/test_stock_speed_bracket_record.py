@@ -4,6 +4,8 @@ import unittest
 
 import pytest
 
+pytestmark = pytest.mark.hardware_record
+
 from tools.logs import rolling_launch_audit as audit
 
 

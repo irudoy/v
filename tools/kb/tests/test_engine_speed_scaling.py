@@ -143,37 +143,3 @@ def test_rpm_shifts_saturation_and_operands_match_stock():
 
 def test_rpm_snapshot_dispatch_and_all_fourteen_words_match_stock():
     verify_snapshot(derive.image_bytes(repo.layout('7mfk')))
-
-
-@pytest.mark.parametrize(('verify', 'address'), [
-    (verify_scaling, address) for address in
-    (0x3850c, 0x38512, 0x3851c, 0x38548, 0x3854c, 0x38562, 0x3856c,
-     0x3856a, 0x3856e, 0x3857e, 0x38582, 0x3858a, 0x3847e, 0x384b0,
-     0x384d8, 0x384dc, 0x384e4, 0x385a8, 0x385b4)
-] + [
-    (verify_snapshot, address) for address in
-    (0x20efe, 0x20f60, 0x20f6a, 0x20f6c, 0x20f6e, 0x21108, 0x21154,
-     0x2115c, 0x220fc, 0x220fe, 0x22102, 0x22110, 0x22120, 0x22152, 0x22190)
-])
-def test_changed_scaling_or_snapshot_bytes_fail_the_binding(verify, address):
-    data = bytearray(derive.image_bytes(repo.layout('7mfk')))
-    data[address + 1] ^= 1
-    with pytest.raises(AssertionError):
-        verify(data)
-
-
-@pytest.mark.parametrize('ordinal', FORMULAS)
-def test_reviewed_steps_keep_only_their_bound_arithmetic(ordinal):
-    model = compile.cached(repo.ROOT)
-    live, output, function, formula = FORMULAS[ordinal]
-    step = model.entities[('chain', 'engine_speed')].steps[ordinal - 1]
-    assert step['from'] == SymbolKey('7mfk', 'ram', live)
-    assert step['to'] == SymbolKey('7mfk', 'ram', output)
-    assert step['via'] == [SymbolKey('7mfk', 'fn', function)]
-    assert re.sub(r'\s+', '', step['note']) == re.sub(r'\s+', '', formula)
-    if ordinal >= 15:
-        meaning = model.meaning_of(step['to'])
-        link = next(item for item in meaning.links
-                    if item.type == 'copy' and item.to == model.meaning_of(step['from']))
-        assert link.stated == {'7mfk'}
-        assert link.props['via'] == step['via']

@@ -4,7 +4,11 @@ import statistics
 import tomllib
 import unittest
 
+import pytest
+
 from tools.logs import torque_scale_audit as audit
+
+pytestmark = pytest.mark.hardware_record
 
 
 ROOT = Path(__file__).resolve().parents[3]

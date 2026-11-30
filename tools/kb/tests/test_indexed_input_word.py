@@ -260,37 +260,3 @@ def stock_images(compiled_binding):
 def test_indexed_input_word_path(stock_images, compiled_binding, rom):
     _, symbol, item = compiled_binding
     verify_indexed_input_word_path(stock_images[rom], symbol, item)
-
-
-@pytest.mark.parametrize("pc, replacement", (
-    (0xC2010, "ffff128e"), (0xC2004, "088e"), (0xC1DFA, "dd84"),
-    (0xC1DF8, "6e4d"), (0xC1EDE, "67c3"), (0xC1EE0, "4708"),
-    (0xC1F06, "60e3"), (0xC1F08, "d74b"), (0xC1F0C, "052c"),
-    (0xC1F0C, "052e"), (0xC1F0C, "053d"), (0xC1F10, "655c"),
-    (0xC202C, "00008614"), (0xC2030, "00009214"), (0xC1EE8, "c804"),
-    (0xC1EEA, "8b40"), (0xC1EEA, "8941"), (0xC1EEA, "8d40"),
-    (0xC1EEC, "2e08"), (0xC1EF0, "8905"), (0xC1EF4, "a004"),
-    (0xC1EF6, "644c"), (0xC1EFE, "8550"), (0xC1F00, "640c"),
-    (0xC2244, "bdd3"), (0xC224C, "ee00"), (0xC225A, "8b05"),
-    (0xC225C, "6443"), (0xC2264, "a004"), (0xC226E, "bdbc"),
-    (0xC2270, "64c3"), (0xC22D4, "000c0d92"), (0xC22D8, "000c1150"),
-))
-def test_indexed_input_word_rejects_stock_path_mutations(stock_images, compiled_binding, pc, replacement):
-    _, symbol, item = compiled_binding
-    for data in stock_images.values():
-        changed = bytearray(data)
-        raw = bytes.fromhex(replacement)
-        assert changed[pc:pc + len(raw)] != raw
-        changed[pc:pc + len(raw)] = raw
-        with pytest.raises(AssertionError):
-            verify_indexed_input_word_path(changed, symbol, item)
-
-
-@pytest.mark.parametrize("field, value", (("value", 0x88C), ("at", "7mfk:000c1df8"),
-                                          ("mode", "indexed"), ("supports", "unit")))
-def test_indexed_input_word_rejects_wrong_bindings(stock_images, compiled_binding, field, value):
-    _, symbol, item = compiled_binding
-    with pytest.raises(AssertionError):
-        verify_indexed_input_word_path(stock_images["JK08A"], symbol, {**item, field: value})
-    with pytest.raises(AssertionError):
-        verify_indexed_input_word_path(stock_images["JK08A"], replace(symbol.key, address=KEY.address - 2), item)

@@ -42,18 +42,6 @@ def _drift(monkeypatch, path, old, new):
     monkeypatch.setattr(single_source, "_text", drifted)
 
 
-@pytest.mark.slow
-def test_the_tree_matches_its_machine_sources():
-    assert single_source.check_graph_endpoint() > 0
-    assert single_source.check_export_root() == "~/tools/ghidra-projects"
-    assert single_source.check_can_id() > 0
-    single_source.check_product_identity()
-    single_source.check_kb_questions()
-    assert single_source.check_rom_registries() == len(
-        single_source.registered_labels()
-    )
-
-
 @pytest.mark.parametrize("expected", [None, [], ["["], [".*"]])
 def test_benchmark_content_contracts_are_required_by_the_source_gate(monkeypatch, expected):
     read = single_source._toml

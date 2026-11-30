@@ -32,7 +32,7 @@ PROFILE_OPTION = $(if $(strip $(PROFILE)),--profile "$(PROFILE)",)
 CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)",)
 
 .PHONY: help setup check test-python test-js test verify-firmware verify-npkern verify vendor-catalog
-.PHONY: test-python-fast test-full test-changed
+.PHONY: test-python-fast test-full test-changed test-hardware-records
 .PHONY: romviz dashboard-package dashboard-package-macos defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash
 
 help:
@@ -50,6 +50,7 @@ help:
 		'  test-js           Run the pin-tracer test contract.' \
 		'  test              Run fast Python tests and the JavaScript contract.' \
 		'  test-full         Run the complete Python and JavaScript contracts.' \
+		'  test-hardware-records  Run road-log and hardware-record audit tests.' \
 		'  test-changed      Run the fast tests that tools/test-map.toml selects for the paths' \
 		'                    changed against origin/master; an unmapped path runs make test.' \
 		'  verify-firmware   Run the repository-contained GNU SH-2E executable gate.' \
@@ -141,10 +142,13 @@ check:
 	$(NODE) --check tools/romviz/app.js
 
 test-python:
-	$(PYTEST) -q
+	$(PYTEST) -q -m "not hardware_record"
 
 test-python-fast:
-	$(PYTEST) -q -m "not slow"
+	$(PYTEST) -q -m "not slow and not hardware_record"
+
+test-hardware-records:
+	$(PYTEST) -q -m "hardware_record"
 
 test-js:
 	$(NPM) --prefix tools/pin-tracer test

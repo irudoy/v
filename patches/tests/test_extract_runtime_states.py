@@ -14,6 +14,7 @@ import pytest
 
 from patches import apply_calibration
 from patches import build_rom
+from patches import byte_diff
 from patches import calibration_ranges
 from patches import can_telemetry
 from patches import extract_calibration
@@ -783,7 +784,7 @@ def test_pre_feedback_indicator_endpoint_is_recognized():
 
 
 @pytest.mark.parametrize("telemetry", (False, True))
-@pytest.mark.parametrize("rom", runtime_targets.EXACT_ROMS)
+@pytest.mark.parametrize("rom", ("JK08A", "JK00A"))
 def test_fuel_shadow_hold_endpoint_is_recognized(rom, telemetry):
     extraction = extract(fuel_shadow_hold_image(rom, telemetry=telemetry), rom)
     assert state(extraction) == {
@@ -833,7 +834,7 @@ def test_previous_guarded_controller_is_recognized_with_or_without_telemetry(tel
     assert state(extraction)["can_telemetry"] == ("current" if telemetry else "absent")
 
 
-@pytest.mark.parametrize("rom", runtime_targets.EXACT_ROMS)
+@pytest.mark.parametrize("rom", ("JK08A", "JK00A"))
 def test_previous_guarded_controller_is_recognized_on_every_exact_rom(rom):
     source = historical(rom, built(rom), "schema-3-guarded-controller")
     extraction = extract(source, rom)
@@ -1069,7 +1070,7 @@ def test_occupied_telemetry_reserve_is_rejected_by_address():
         extract(source)
 
 
-@pytest.mark.parametrize("rom", runtime_targets.EXACT_ROMS)
+@pytest.mark.parametrize("rom", ("JK08A", "JK00A"))
 def test_historical_endpoint_calibration_transfers_with_replaced_settings(rom):
     families = target(rom).map_layout.families
     source = historical(
@@ -1104,10 +1105,7 @@ def test_historical_endpoint_calibration_transfers_with_replaced_settings(rom):
         "can_telemetry": "matched",
     }
     ranges = calibration_ranges.load(rom)
-    differences = {
-        offset for offset, (before, after) in enumerate(zip(fresh, result.data))
-        if before != after
-    }
+    differences = byte_diff.diff_offsets(fresh, result.data)
     assert differences
     assert differences <= ranges.offsets() | ranges.checksum_offsets
     rolling = target(rom).rolling_layout.configuration

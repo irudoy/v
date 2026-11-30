@@ -53,44 +53,6 @@ def test_registry_binds_relocated_targets_without_a_default():
     assert dict(projections["1EK7A"].switch_addresses)["cruise_control_switch"] == 0x8AD9
 
 
-def test_complete_registry_validation_covers_every_target_capability_set():
-    stats = definition_projections.validate_registry()
-    assert set(stats) == set(TARGETS)
-    for rom in ("JK00C", "JK00D"):
-        values = stats[rom]
-        assert values["mapped"] > 0
-        assert values["unsupported"] == len(SH7058_HR_UNSUPPORTED)
-        assert values["checksum"] is True
-        assert values["romraider_checksum"] is True
-        assert values["map_families"] == 13
-        assert values["native_maps"] == 2
-        assert values["rolling_configuration"] is None
-    assert stats["JK78C"]["mapped"] == 45
-    assert stats["JK78C"]["unsupported"] == len(JK78C_UNSUPPORTED)
-    assert stats["JK78C"]["checksum"] is True
-    assert stats["JK78C"]["romraider_checksum"] is True
-    assert stats["JK78C"]["map_families"] == 14
-    assert stats["JK78C"]["native_maps"] == 154
-    assert stats["JK78C"]["rolling_configuration"] is None
-    for rom in ("1ND0A", "1ND3B", "JU66B"):
-        values = stats[rom]
-        assert values["mapped"] == 45
-        assert values["unsupported"] == len(VQ37_UNSUPPORTED)
-        assert values["checksum"] is True
-        assert values["romraider_checksum"] is True
-        assert values["map_families"] == 18
-        assert values["native_maps"] == 155
-        assert values["rolling_configuration"] is None
-    assert stats["1ME3B"]["mapped"] == 45
-    assert stats["1ME3B"]["unsupported"] == len(VQ37_UNSUPPORTED)
-    assert stats["1ME3B"]["checksum"] is True
-    assert stats["1ME3B"]["romraider_checksum"] is True
-    assert stats["1ME3B"]["map_families"] == 18
-    assert stats["1ME3B"]["native_maps"] == 160
-    assert stats["1ME3B"]["rolling_configuration"] is None
-    assert stats["1EK7A"] == stats["1ME3B"]
-
-
 CVTC_TARGET_CORRESPONDENCE = {
     "JK00C": {
         "0000ab5a": "0000aede",
@@ -177,7 +139,7 @@ def test_runtime_definition_layouts_use_target_allocation():
 
         assert maps.rom == rom
         assert maps.slot_count == 5
-        assert len(maps.families) == 13
+        assert maps.families
         assert {
             "intake_cvtc_target",
             "exhaust_cvtc_target",

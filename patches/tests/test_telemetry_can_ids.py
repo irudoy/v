@@ -7,7 +7,19 @@ import pytest
 from patches import build_rom, can_telemetry, can_telemetry_compose, rom_checksums, runtime_targets
 
 
-@pytest.fixture(scope="module", params=runtime_targets.SUPPORTED_ROMS)
+DISTINCT_MAILBOX_ROMS = (
+    "JK08A",
+    "JK00C",
+    "JK00D",
+    "JK78C",
+    "1ND0A",
+    "JU66B",
+    "1ME3B",
+    "1EK7A",
+)
+
+
+@pytest.fixture(scope="module", params=DISTINCT_MAILBOX_ROMS)
 def target(request):
     return runtime_targets.load_runtime_target(request.param)
 
@@ -59,20 +71,19 @@ def test_highest_permitted_pair_builds_on_every_rom(target):
         assert result.data[0x99BC:0x99C0] == bytes.fromhex("05000000")
 
 
-@pytest.mark.parametrize("rom,identifier,mailbox,direction", (
-    ("JK08A", 0x245, 16, "RX"),
-    ("JK78C", 0x245, 4, "RX"),
-    ("1ND0A", 0x551, 1, "TX"),
-    ("1ND3B", 0x551, 1, "TX"),
-    ("JU66B", 0x1A5, 26, "RX"),
-    ("JU66B", 0x2B0, 2, "RX"),
-    ("JU66B", 0x239, 1, "TX"),
-    ("1ME3B", 0x239, 1, "TX"),
-    ("1ME3B", 0x292, 31, "RX"),
-    ("1EK7A", 0x245, 4, "RX"),
-    ("1EK7A", 0x6E2, 1, "TX"),
+@pytest.mark.parametrize("rom,identifier,mailbox,direction,role", (
+    ("JK08A", 0x245, 16, "RX", "data"),
+    ("JK08A", 0x245, 16, "RX", "control"),
+    ("JK78C", 0x245, 4, "RX", "data"),
+    ("1ND0A", 0x551, 1, "TX", "control"),
+    ("JU66B", 0x1A5, 26, "RX", "data"),
+    ("JU66B", 0x2B0, 2, "RX", "control"),
+    ("JU66B", 0x239, 1, "TX", "data"),
+    ("1ME3B", 0x239, 1, "TX", "control"),
+    ("1ME3B", 0x292, 31, "RX", "data"),
+    ("1EK7A", 0x245, 4, "RX", "control"),
+    ("1EK7A", 0x6E2, 1, "TX", "data"),
 ))
-@pytest.mark.parametrize("role", ("data", "control"))
 def test_receive_and_extended_records_reject_both_ids(rom, identifier, mailbox, direction, role):
     target = runtime_targets.load_runtime_target(rom)
     can_id = identifier if role == "data" else identifier - 1

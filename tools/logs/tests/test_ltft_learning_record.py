@@ -4,6 +4,8 @@ import unittest
 
 import pytest
 
+pytestmark = pytest.mark.hardware_record
+
 from tools.logs import ltft_publication_audit as audit
 from tools.mapkit import rom as romkit
 

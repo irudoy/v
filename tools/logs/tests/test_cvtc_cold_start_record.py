@@ -4,6 +4,8 @@ import unittest
 
 import pytest
 
+pytestmark = pytest.mark.hardware_record
+
 from tools.logs import cvtc_intake_state_audit as state_audit
 from tools.logs import cvtc_target_audit
 

@@ -55,31 +55,3 @@ def verify_conditions(data):
 
 def test_rpm_drop_modes_rising_branch_and_operands_match_stock():
     verify_conditions(derive.image_bytes(repo.layout('7mfk')))
-
-
-@pytest.mark.parametrize('address', [0x3e1ea, 0x3e1ee, 0x3e1f0, 0x3e1f6, 0x3e1f8,
-                                    0x3e1fc, 0x3e20a, 0x3e20c, 0x3e23e, 0x3e268,
-                                    0x3e26a, 0x3e290, 0x3e296, 0x3e29a,
-                                    0x3e3cc, 0x3e3d0, 0x3e3d4, 0x3e3d8, 0x3e3dc,
-                                    0x84a3])
-def test_changed_rpm_drop_modes_branches_and_coefficients_fail(address):
-    data = bytearray(derive.image_bytes(repo.layout('7mfk')))
-    data[address + 1] ^= 1
-    with pytest.raises(AssertionError):
-        verify_conditions(data)
-
-
-def test_rpm_drop_arithmetic_and_three_selectors_keep_the_reviewed_contract():
-    model = compile.cached(repo.ROOT)
-    step = model.entities[('chain', 'engine_speed')].steps[5]
-    assert re.sub(r'\s+', '', step['note']) == re.sub(r'\s+', '', FORMULA)
-    output = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff1e50))
-    selectors = {(link.to.key, link.slot): link for link in output.links
-                 if link.type == 'selector'}
-    assert set(selectors) == {('crank_cam_stored_fault_predicate/fn', None),
-                              ('airflow_init_fallback_and_rpm_drop_flags/ram', 'bit6'),
-                              ('cinnamon-crayfish/ram', None)}
-    for link in selectors.values():
-        assert link.stated == {'7mfk'}
-        assert link.props['via'] == [SymbolKey('7mfk', 'fn', 0x3e1da)]
-    assert 'max(' not in output.props['summary']

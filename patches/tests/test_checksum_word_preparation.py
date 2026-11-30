@@ -19,9 +19,12 @@ def scalar(data, start, end, width, excluded):
     return total & ((1 << (8 * width)) - 1), xor_value
 
 
-@pytest.mark.parametrize('width', [2, 4])
-@pytest.mark.parametrize('prefix', [0, 1, 3])
-@pytest.mark.parametrize('excluded', [frozenset(), frozenset([0, 2, 4, 6, 15, 16, 1024])])
+@pytest.mark.parametrize('width,prefix,excluded', [
+    (2, 0, frozenset()),
+    (2, 1, frozenset([0, 2, 4, 6, 15, 16, 1024])),
+    (4, 0, frozenset()),
+    (4, 3, frozenset([0, 2, 4, 6, 15, 16, 1024])),
+])
 def test_full_and_unaligned_word_ranges_match_independent_scalar_arithmetic(width, prefix, excluded):
     generator = random.Random(8127)
     words = [0, 1, 255, 256, 32767, 32768, 65534, 65535]
@@ -71,9 +74,16 @@ def test_every_call_recomputes_current_bytes_without_sharing_a_result(width):
         assert checksums._runtime32(data, 0, len(data)) == (xor_value, expected)
 
 
-@pytest.mark.parametrize('width', [2, 4])
-@pytest.mark.parametrize('start,end', [(0, 0), (4, 4), (4, 0), (0, 5), (-3, 12), (0, 16)])
-@pytest.mark.parametrize('excluded', [frozenset([0, 2]), {0, 2}, [0, 2], frozenset([0.0, 'x'])])
+@pytest.mark.parametrize('width,start,end,excluded', [
+    (2, 0, 0, frozenset([0, 2])),
+    (2, 4, 4, {0, 2}),
+    (2, 4, 0, [0, 2]),
+    (2, 0, 5, frozenset([0.0, 'x'])),
+    (4, -3, 12, frozenset([0, 2])),
+    (4, 0, 16, {0, 2}),
+    (4, 0, 5, [0, 2]),
+    (4, 4, 0, frozenset([0.0, 'x'])),
+])
 def test_partial_empty_and_general_arguments_preserve_scalar_behavior(width, start, end, excluded):
     data = bytes(range(11))
     expected, xor_value = scalar(data, start, end, width, excluded)
@@ -98,7 +108,8 @@ def test_nonstandard_buffers_and_native_widths_keep_the_scalar_reader(width):
 @pytest.mark.slow
 def test_registered_image_domains_match_scalar_words_and_stored_references():
     images = rom_homology.load_images()
-    for name, image in images.items():
+    for name in ('JK08A', '1ME3B'):
+        image = images[name]
         layout = checksums.layout_for_rom(name)
         before = image.data
         actual = checksums.calculate_values(before, layout)

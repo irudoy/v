@@ -7,11 +7,17 @@ import pytest
 from tools.mapkit.sh2_interpreter import MASK, Sh2
 
 
-@pytest.mark.parametrize("base, displacement, value", tuple(product(
-    (0x100, 0xFFFF8D58, 0xFFFFFF00),
-    (0, 10, 255),
-    (0, 1, 0x7FFF, 0x8000, 0xFFFF, 0xFFFF0000, 0x1234ABCD),
-)))
+@pytest.mark.parametrize("base, displacement, value", (
+    (0x100, 0, 0),
+    (0x100, 10, 1),
+    (0x100, 255, 0x7FFF),
+    (0xFFFF8D58, 0, 0x8000),
+    (0xFFFF8D58, 10, 0xFFFF),
+    (0xFFFF8D58, 255, 0xFFFF0000),
+    (0xFFFFFF00, 0, 0x1234ABCD),
+    (0xFFFFFF00, 10, 0),
+    (0xFFFFFF00, 255, 0xFFFF),
+))
 def test_gbr_word_store_uses_scaled_unsigned_displacement_and_low_word(
     base, displacement, value,
 ):

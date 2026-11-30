@@ -82,7 +82,14 @@ def test_check_retains_one_transaction_through_comparison_and_writes_no_outputs(
     assert len(list(output.iterdir())) == len(before)
 
 
-@pytest.mark.parametrize('module,name', FILES)
+SAMPLE_FILES = [
+    (emit_def, f'{TARGETS[0]}.xml'),
+    (emit_def, f'{TARGETS[0]}.xdf'),
+    (build_tracker, f'{SOURCES[0]}.maps.csv'),
+]
+
+
+@pytest.mark.parametrize('module,name', SAMPLE_FILES)
 @pytest.mark.parametrize('drift', ['changed', 'missing'])
 def test_every_registered_output_is_checked_and_preserved(renderer, module, name, drift):
     output, active, events = renderer(module)

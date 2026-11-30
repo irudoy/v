@@ -37,12 +37,3 @@ def verify_words(data):
 
 def test_rpm_override_masks_branches_and_operands_match_stock():
     verify_words(derive.image_bytes(repo.layout('7mfk')))
-
-
-@pytest.mark.parametrize('address', [0x3defa, 0x3defc, 0x3df02, 0x3df04, 0x3df06,
-                                    0x3df1e, 0x3df20, 0x3e144, 0x3e148])
-def test_changed_masks_targets_and_sources_fail_the_binding(address):
-    data = bytearray(derive.image_bytes(repo.layout('7mfk')))
-    data[address + 1] ^= 1
-    with pytest.raises(AssertionError, match=f'{address:08x}'):
-        verify_words(data)

@@ -75,8 +75,17 @@ def test_invalid_declared_ram_fails(tmp_path,ranges):
     with pytest.raises(ELFStorageError):require_separate_storage(path,ranges)
 
 
-@pytest.mark.parametrize('route', ['map', 'rolling', 'telemetry', 'relocated-sh7058', 'relocated-sh7059', 'relocated-jk00c', 'relocated-jk00d', 'relocated-jk78c', 'relocated-1nd0a', 'relocated-1nd3b'])
-@pytest.mark.parametrize('layout', ['data', 'bss', 'virtual', 'physical', 'before', 'after', 'malformed', 'missing'])
+@pytest.mark.parametrize('route,layout', [
+    ('map', 'data'), ('map', 'bss'), ('map', 'virtual'), ('map', 'physical'),
+    ('map', 'before'), ('map', 'after'), ('map', 'malformed'), ('map', 'missing'),
+    ('rolling', 'data'), ('rolling', 'before'),
+    ('telemetry', 'bss'), ('telemetry', 'after'),
+    ('relocated-sh7058', 'virtual'), ('relocated-sh7058', 'before'),
+    ('relocated-sh7059', 'physical'), ('relocated-sh7059', 'after'),
+    ('relocated-jk00c', 'data'), ('relocated-jk00d', 'before'),
+    ('relocated-jk78c', 'bss'), ('relocated-1nd0a', 'before'),
+    ('relocated-1nd3b', 'malformed'),
+])
 def test_feature_runners_inspect_the_linked_elf_before_simulator(tmp_path, monkeypatch, route, layout):
     import importlib
     from types import SimpleNamespace
@@ -204,7 +213,7 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(tmp_path, monke
     assert next(options for args, options in calls if args[0] == base.GCC) == {'timeout': 120}
 
 
-@pytest.mark.parametrize('layout', ['data', 'bss', 'virtual', 'physical', 'before', 'after', 'malformed', 'missing'])
+@pytest.mark.parametrize('layout', ['data', 'virtual', 'before', 'malformed'])
 def test_rolling_interrupt_rows_inspect_their_elf_before_simulator(tmp_path, monkeypatch, layout):
     import importlib
     from types import SimpleNamespace

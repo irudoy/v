@@ -41,4 +41,7 @@ python_files = ["test_*.py"]
 addopts = ["--import-mode=importlib", "-p", "tools.pytest_timeout_guard"]
 pythonpath = ["."]
 fast_test_timeout = 600
-markers = ["slow: integration checks included by full test entry points"]
+markers = [
+    "slow: integration checks included by full test entry points",
+    "hardware_record: historical road-log and hardware-record audits run via make test-hardware-records",
+]

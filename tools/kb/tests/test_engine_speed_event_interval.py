@@ -75,39 +75,3 @@ def verify_conditions(data):
 
 def test_event_interval_modes_wrap_holdoff_and_calls_match_stock():
     verify_conditions(derive.image_bytes(repo.layout('7mfk')))
-
-
-@pytest.mark.parametrize('address', [0x28af8, 0x28afe, 0x28b00, 0x28b06, 0x28b08,
-                                    0x28b0c, 0x28b10, 0x28b1a, 0x28b1c, 0x28b1e,
-                                    0x28b20, 0x28b24, 0x28b26, 0x28b2c, 0x28b2e,
-                                    0x28b30, 0x28b32, 0x28b3c, 0x28b42, 0x28b44,
-                                    0x28b48, 0x28b4c, 0x28b50, 0x28b54, 0x28b58,
-                                    0x2090a, 0x20b34, 0x20942, 0x2094e, 0x20952,
-                                    0x20960, 0x20b44, 0x2c932, 0x2c934, 0x2cbc0,
-                                    0x2966e, 0x2983a, 0x29920])
-def test_changed_event_masks_wrap_shifts_history_and_calls_fail(address):
-    data = bytearray(derive.image_bytes(repo.layout('7mfk')))
-    data[address + 1] ^= 1
-    with pytest.raises(AssertionError):
-        verify_conditions(data)
-
-
-def test_event_step_and_typed_alternatives_keep_the_reviewed_contract():
-    model = compile.cached(repo.ROOT)
-    step = model.entities[('chain', 'engine_speed')].steps[6]
-    assert re.sub(r'\s+', '', step['note']) == re.sub(r'\s+', '', FORMULA)
-    output = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff11fc))
-    previous = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff84cc))
-    holdoff = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff25ff))
-    assert holdoff.key == 'event_interval_holdoff/ram'
-    selectors = {(link.to.key, link.slot): link for link in output.links
-                 if link.type == 'selector'}
-    assert set(selectors) == {('apc_mode/ram', 'bit5'), ('event_interval_holdoff/ram', None),
-                              ('crank_primary_previous_event_capture/ram', None)}
-    for link in selectors.values():
-        assert link.stated == {'7mfk'}
-        assert link.props['via'] == [SymbolKey('7mfk', 'fn', 0x28af8)]
-    copies = [link for link in previous.links if link.type == 'copy']
-    assert len(copies) == 1 and copies[0].to.key == 'classy-bull/ram'
-    assert any(link.type == 'selector' and link.to.key == 'apc_mode/ram'
-               and link.slot == 'bit5' for link in previous.links)

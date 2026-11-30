@@ -212,7 +212,7 @@ def test_selected_directories_are_printed_before_they_run(monkeypatch, capsys):
     monkeypatch.setattr(changed_tests.subprocess, "call", calls)
     assert changed_tests.main(["--pytest", "uv run pytest"]) == 0
     (pytest_command, printed), (npm_command, _) = calls.runs
-    assert pytest_command == ["uv", "run", "pytest", "-q", "-m", "not slow", "tools/tests"]
+    assert pytest_command == ["uv", "run", "pytest", "-q", "-m", "not slow and not hardware_record", "tools/tests"]
     assert npm_command == ["npm", "--prefix", "tools/pin-tracer", "test"]
     assert "test-changed: pytest tools/tests\n" in printed
     assert "test-changed: pin-tracer contract\n" in printed

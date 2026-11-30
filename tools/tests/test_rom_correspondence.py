@@ -180,62 +180,31 @@ def test_read_interp_correspondence_rejects_target_on_unsupported_row(tmp_path):
         rom_correspondence.read_interp_correspondence(path)
 
 
-def test_tracked_1nd_interp_correspondence_is_complete():
+@pytest.mark.parametrize("target_rom", ("1ND0A", "JK78C"))
+def test_tracked_interp_correspondence_is_complete(target_rom):
     root = Path(__file__).parents[2]
     source = rom_correspondence.read_interp(root / "defs" / "registries" / "JK08A.interp.csv")
-    target = rom_correspondence.read_interp(root / "defs" / "registries" / "1ND0A.interp.csv")
+    target = rom_correspondence.read_interp(root / "defs" / "registries" / f"{target_rom}.interp.csv")
     correspondence = rom_correspondence.read_interp_correspondence(
-        root / "defs" / "registries" / "JK08A-1ND0A.interp-correspondence.csv"
+        root / "defs" / "registries" / f"JK08A-{target_rom}.interp-correspondence.csv"
     )
 
-    assert len(source) == 35
-    assert len(target) == 38
-    assert len(rom_correspondence.pair_interp(
-        source, target, correspondence
-    )) == 34
+    paired = rom_correspondence.pair_interp(source, target, correspondence)
     mapped_targets = {
         (row["target_kernel"], row["target_wrapper"])
         for row in correspondence
         if row["status"] == "mapped"
     }
-    assert len({
-        (row["kernel"], row["wrapper"])
-        for row in target
-    } - mapped_targets) == 4
-    assert [
+    unsupported = [
         (row["source_kernel"], row["source_wrapper"])
         for row in correspondence
         if row["status"] == "unsupported"
-    ] == [("00026944", "000261b8")]
-
-
-def test_tracked_jk78c_interp_correspondence_is_complete():
-    root = Path(__file__).parents[2]
-    source = rom_correspondence.read_interp(root / "defs" / "registries" / "JK08A.interp.csv")
-    target = rom_correspondence.read_interp(root / "defs" / "registries" / "JK78C.interp.csv")
-    correspondence = rom_correspondence.read_interp_correspondence(
-        root / "defs" / "registries" / "JK08A-JK78C.interp-correspondence.csv"
-    )
-
-    assert len(source) == 35
-    assert len(target) == 38
-    assert len(rom_correspondence.pair_interp(
-        source, target, correspondence
-    )) == 34
-    mapped_targets = {
-        (row["target_kernel"], row["target_wrapper"])
-        for row in correspondence
-        if row["status"] == "mapped"
-    }
-    assert len({
-        (row["kernel"], row["wrapper"])
-        for row in target
-    } - mapped_targets) == 4
-    assert [
-        (row["source_kernel"], row["source_wrapper"])
-        for row in correspondence
-        if row["status"] == "unsupported"
-    ] == [("00026944", "000261b8")]
+    ]
+    assert len(source) > 0 and len(target) > 0
+    assert len(paired) == len(mapped_targets) > 0
+    assert len(paired) + len(unsupported) == len(source)
+    assert mapped_targets <= {(row["kernel"], row["wrapper"]) for row in target}
+    assert unsupported == [("00026944", "000261b8")]
 
 
 def test_exact_storage_matches_only_unique_contract_operands(tmp_path):

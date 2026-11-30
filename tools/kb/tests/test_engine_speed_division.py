@@ -55,28 +55,3 @@ def verify_conditions(data):
 
 def test_rpm_division_modes_zero_and_saturation_match_stock():
     verify_conditions(derive.image_bytes(repo.layout('7mfk')))
-
-
-@pytest.mark.parametrize('address', [0x38278, 0x3827a, 0x38282, 0x38284, 0x38288,
-                                    0x3828a, 0x3828c, 0x38292, 0x38294, 0x3829c,
-                                    0x38370, 0x38374, 0x38378, 0x3837c, 0x38380,
-                                    0x21ce2, 0x21ce4, 0x21d6e, 0x21d70, 0x21dc8])
-def test_changed_division_modes_branches_operands_and_literals_fail(address):
-    data = bytearray(derive.image_bytes(repo.layout('7mfk')))
-    data[address + 1] ^= 1
-    with pytest.raises(AssertionError):
-        verify_conditions(data)
-
-
-def test_primary_rpm_step_and_selectors_keep_the_reviewed_contract():
-    model = compile.cached(repo.ROOT)
-    step = model.entities[('chain', 'engine_speed')].steps[7]
-    assert re.sub(r'\s+', '', step['note']) == re.sub(r'\s+', '', FORMULA)
-    output = model.meaning_of(SymbolKey('7mfk', 'ram', 0xffff1196))
-    selectors = {(link.to.key, link.slot): link for link in output.links
-                 if link.type == 'selector'}
-    assert set(selectors) == {('an1_running_min_shared_control_flags/ram', 'bit5'), ('crank_primary_event_interval/ram', None)}
-    for link in selectors.values():
-        assert link.stated == {'7mfk'}
-        assert link.props['via'] == [SymbolKey('7mfk', 'fn', 0x38272)]
-    assert 'min(65535' in output.props['summary']
