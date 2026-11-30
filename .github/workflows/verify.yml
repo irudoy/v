@@ -164,18 +164,22 @@ jobs:
         include:
           - shard: kb-core
             paths: tools/kb/tests --ignore=tools/kb/tests/test_write.py --ignore=tools/kb/tests/test_architecture_write.py
+            workers: "auto"
             run_js: false
             need_match_cache: true
           - shard: kb-write
             paths: tools/kb/tests/test_write.py tools/kb/tests/test_architecture_write.py
+            workers: "2"
             run_js: false
             need_match_cache: true
           - shard: patches
             paths: patches/tests
+            workers: "auto"
             run_js: false
             need_match_cache: false
           - shard: tools
             paths: tools/tests tools/mapkit/tests tools/maps/tests tools/memgraph/tests tools/diagnostics/tests tools/logs/tests tools/can_dashboard/tests tools/romviz/tests
+            workers: "auto"
             run_js: true
             need_match_cache: false
     steps:
@@ -205,7 +209,7 @@ jobs:
       - name: Offline Python tests
         env:
           PYTEST_ADDOPTS: -rs
-        run: uv run pytest -q -n auto --dist loadgroup -m "not graph and not hardware_record" ${{ matrix.paths }}
+        run: uv run pytest -q -n ${{ matrix.workers }} --dist loadgroup -m "not graph and not hardware_record" ${{ matrix.paths }}
       - name: make test-js
         if: matrix.run_js
         run: make test-js
