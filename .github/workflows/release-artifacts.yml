@@ -95,6 +95,47 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  smoke-dashboard-windows:
+    name: Smoke-test Windows dashboard
+    needs: [package-defs, package-dashboard-windows]
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dashboard-windows
+          path: tmp/dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: "x64"
+      - name: Ensure py -3.11 resolves the x64 Python 3.11 installation
+        run: |
+          if ! py -3.11 -c "import struct, sys; raise SystemExit(0 if struct.calcsize('P') * 8 == 64 else 1)" >/dev/null 2>&1; then
+            py_exe=$(cygpath -w "$(which python)")
+            py_dir=$(cygpath -w "$(dirname "$(which python)")")
+            pyw_exe="${py_dir}\\pythonw.exe"
+            MSYS_NO_PATHCONV=1 reg.exe add "HKCU\\Software\\Python\\PythonCore\\3.11\\InstallPath" /ve /t REG_SZ /d "$py_dir\\" /f
+            MSYS_NO_PATHCONV=1 reg.exe add "HKCU\\Software\\Python\\PythonCore\\3.11\\InstallPath" /v ExecutablePath /t REG_SZ /d "$py_exe" /f
+            MSYS_NO_PATHCONV=1 reg.exe add "HKCU\\Software\\Python\\PythonCore\\3.11\\InstallPath" /v WindowedExecutablePath /t REG_SZ /d "$pyw_exe" /f
+          fi
+          py -3.11 --version
+      - name: Extract ZIP, run install.cmd --noninteractive, and smoke-test QPA backends
+        run: |
+          pkg=$(ls tmp/dist/vq-can-telemetry-v*-windows.zip)
+          unzip -q "$pkg" -d tmp/extracted
+          dir=$(find tmp/extracted -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          cd "$dir"
+          MSYS_NO_PATHCONV=1 cmd.exe /c "install.cmd --noninteractive"
+          QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m tools.can_dashboard.app \
+            --smoke-test --expect-qpa offscreen
+          .venv/Scripts/python.exe -m tools.can_dashboard.app \
+            --smoke-test --expect-qpa windows
+          .venv/Scripts/python.exe -m tools.can_dashboard.windows_launcher \
+            --smoke-test --expect-qpa windows
+
   package-dashboard-macos:
     name: Package macOS arm64 dashboard
     needs: package-defs
@@ -128,9 +169,9 @@ jobs:
             --prepare-environment tmp/macos-build
           package=$(tmp/macos-build/bin/python -c \
             'from tools.can_dashboard import PRODUCT_SLUG, __version__; print(f"{PRODUCT_SLUG}-v{__version__}-macos-arm64.zip")')
-          # The GUI smoke test opens a Tk window. The bundled driver check still runs.
+          # Runs codesign, arm64 lipo, Qt plugin allowlist, Mach-O closure, PCAN driver check, and offscreen QPA smoke test.
           tmp/macos-build/bin/python tools/can_dashboard/package_macos.py \
-            --output "tmp/$package" --skip-smoke-test
+            --output "tmp/$package"
       - uses: actions/upload-artifact@v7
         with:
           name: dashboard-macos-arm64
@@ -140,7 +181,7 @@ jobs:
 
   publish-release:
     name: Publish the verified build
-    needs: [package-defs, package-dashboard-windows, package-dashboard-macos]
+    needs: [package-defs, package-dashboard-windows, smoke-dashboard-windows, package-dashboard-macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

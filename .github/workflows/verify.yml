@@ -213,3 +213,36 @@ jobs:
       - name: make test-js
         if: matrix.run_js
         run: make test-js
+
+  dashboard-qt:
+    name: Dashboard Qt offscreen tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install headless Qt system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libdbus-1-3 libegl1 libfontconfig1 libgl1 libglib2.0-0t64 libxkbcommon0
+      - name: Create locked Qt test environment
+        run: |
+          uv venv --no-config --python 3.11 tmp/qt-test-env
+          uv pip install --no-config --python tmp/qt-test-env/bin/python \
+            --require-hashes --no-deps --only-binary :all: \
+            -r tools/can_dashboard/requirements-qt-test-linux.lock
+          uv pip install --no-config --python tmp/qt-test-env/bin/python pytest
+      - name: Run offscreen Qt tests and smoke check
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          tmp/qt-test-env/bin/python -m pytest -q tools/can_dashboard/qt_tests
+          tmp/qt-test-env/bin/python -m tools.can_dashboard.app \
+            --smoke-test --expect-qpa offscreen

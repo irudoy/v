@@ -50,9 +50,9 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `census_homology.py` | Pair the accessor census of two ROMs at table level from L0 and validate the tracked ledger |
 | `maps/build_tracker.py` | Emit the reviewable map ledger projection |
 | `diagnostics/*.py` | Source-preserving diagnostic import and read-only query layer |
-| `can_dashboard/app.py` | Tkinter live view for strict custom telemetry and stock CAN context |
-| `can_dashboard/widgets.py` | Responsive flow, grid, scroll, copyable status, and tool button widgets |
-| `can_dashboard/icons.py` | Vector button icons drawn on a Tk canvas at the caption size |
+| `can_dashboard/app.py` | PySide6 workbench entry point for strict custom telemetry, replay, and stock CAN context |
+| `can_dashboard/qt_ui/` | Pure QPainter telemetry widgets, grid canvas, docks, replay transport, and configuration dialogs |
+| `can_dashboard/windows_launcher.py` | Windows `pythonw.exe` startup supervisor writing `startup.log` and showing Win32 error dialogs |
 | `can_dashboard/package_windows.py` | Reproducible portable Windows source-package generator |
 | `can_dashboard/package_locks.py` | Hash-locked dependency sets of the dashboard packages, resolved per platform from their requirement files |
 | `can_dashboard/package_macos.py` | Native arm64 macOS application and ZIP generator |
@@ -88,9 +88,10 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| CAN dashboard | 11.3.0 | `can_dashboard/__init__.py` |
+| CAN dashboard | 12.0.0 | `can_dashboard/__init__.py` |
+| `PySide6-Essentials`, `shiboken6` | 6.11.3 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |
-| `python-can` | 4.6.1 | The three `can_dashboard/requirements-*.txt` pins |
+| `python-can` | 4.6.1 | `can_dashboard/requirements-{windows,macos,macos-build}.txt` |
 | `tzdata` | 2026.3 | `can_dashboard/requirements-windows.txt` |
 | `setuptools` | 84.2.1 | `can_dashboard/requirements-windows.txt` and `requirements-macos-build.txt`; builds the `uptime` source distribution |
 | `pip` | 26.2.2 | `can_dashboard/requirements-windows.txt`; installs the Windows lock |

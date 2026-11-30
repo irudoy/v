@@ -163,10 +163,19 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
     jobs = workflow["jobs"]
     publish = jobs["publish-release"]
     assert publish["permissions"] == {"contents": "write"}
+    assert "smoke-dashboard-windows" in publish["needs"]
+    win_smoke = jobs["smoke-dashboard-windows"]
+    assert win_smoke["runs-on"] == "windows-2025"
+    assert "package-dashboard-windows" in win_smoke["needs"]
+    macos_runs = "\n".join(
+        step["run"] for step in jobs["package-dashboard-macos"]["steps"] if "run" in step
+    )
+    assert "--skip-smoke-test" not in macos_runs
     archives = {
-        next(step["with"]["name"] for step in jobs[job]["steps"]
-             if step.get("uses", "").startswith("actions/upload-artifact@"))
+        step["with"]["name"]
         for job in publish["needs"]
+        for step in jobs[job]["steps"]
+        if step.get("uses", "").startswith("actions/upload-artifact@")
     }
     downloads = {
         step["with"]["name"] for step in publish["steps"]
@@ -177,6 +186,21 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
         for step in job["steps"]:
             if "run" in step:
                 subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
+
+
+def test_verify_workflow_has_unconditional_dashboard_qt_job():
+    verify_path = ROOT / ".github/workflows/verify.yml"
+    verify = yaml.load(verify_path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    qt_job = verify["jobs"]["dashboard-qt"]
+    assert qt_job["runs-on"] == "ubuntu-24.04"
+    assert "if" not in qt_job
+    runs = "\n".join(step["run"] for step in qt_job["steps"] if "run" in step)
+    assert "requirements-qt-test-linux.lock" in runs
+    assert "tools/can_dashboard/qt_tests" in runs
+    assert "--smoke-test --expect-qpa offscreen" in runs
+    for step in qt_job["steps"]:
+        if "run" in step:
+            subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
 
 
 @pytest.mark.parametrize(

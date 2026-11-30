@@ -76,12 +76,17 @@ def check_dashboard_locks():
 
     python = python_version()
     problems = []
+    requirements_by_path = {}
     for target in locks.TARGETS:
+        req_text = _text(target.requirements)
+        requirements_by_path[target.requirements] = req_text
         problems.extend(
-            locks.check_lock(
-                target, _text(target.requirements), _text(target.lock), python
-            )
+            locks.check_lock(target, req_text, _text(target.lock), python)
         )
+    qt_text = requirements_by_path.get(locks.QT_REQUIREMENTS) or _text(
+        locks.QT_REQUIREMENTS
+    )
+    problems.extend(locks.check_qt_parity(requirements_by_path, qt_text))
     if problems:
         raise VersionError("; ".join(problems))
 
