@@ -173,6 +173,7 @@ defs-generate:
 	@test -n "$(strip $(DEFS_ROM))" || { printf '%s\n' 'DEFS_ROM is required' >&2; exit 2; }
 	$(PYTHON) tools/mapkit/dtc_projection.py --write
 	$(PYTHON) tools/mapkit/emit_def.py "$(DEFS_ROM)"
+	$(PYTHON) tools/mapkit/build_rom_defs.py
 	$(PYTHON) tools/maps/build_tracker.py all
 	$(PYTHON) tools/mapkit/validate_map_switching.py
 

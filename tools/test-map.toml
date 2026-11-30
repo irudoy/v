@@ -69,7 +69,11 @@ pytest = ["tools/logs/tests"]
 
 [[subsystem]]
 name = "can_dashboard"
-paths = ["tools/can_dashboard/*.py", "tools/can_dashboard/qt_ui/**/*.py"]
+paths = [
+    "tools/can_dashboard/*.py",
+    "tools/can_dashboard/rom/*.py",
+    "tools/can_dashboard/qt_ui/**/*.py",
+]
 pytest = [
     "patches/tests",
     "tools/can_dashboard/tests",

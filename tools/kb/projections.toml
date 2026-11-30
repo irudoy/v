@@ -725,6 +725,24 @@ consumers = [
 read = "open"
 
 [[projection]]
+path = "defs/vq-rom-defs.json"
+generator = "uv run python tools/mapkit/build_rom_defs.py"
+check = ["uv","run","python","tools/mapkit/build_rom_defs.py","--check"]
+inputs = [
+    "defs/*.xml",
+    "defs/rom-identities.toml",
+    "patches/checksum-layouts.toml",
+    "patches/can-telemetry-schema.json",
+    "tools/can_dashboard/live_feed.py",
+    "tools/mapkit/build_rom_defs.py",
+]
+consumers = [
+    "tools/can_dashboard/rom/defs.py",
+    "tools/ci/package_defs.py",
+]
+read = "open"
+
+[[projection]]
 path = "tools/can_dashboard/README.md#feed-channels"
 generator = "uv run python tools/can_dashboard/feed_table.py"
 check = ["uv","run","python","tools/can_dashboard/feed_table.py","--check"]

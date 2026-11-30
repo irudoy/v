@@ -31,6 +31,12 @@ def build_package(output, *, force=False, root=ROOT):
 
     identities = tomllib.loads(read_blob("defs/rom-identities.toml").decode("utf-8"))
     members = {"defs/README.md": read_blob("defs/README.md")}
+    rom_defs_path = "defs/vq-rom-defs.json"
+    if (root / rom_defs_path).exists():
+        try:
+            members[rom_defs_path] = read_blob(rom_defs_path)
+        except subprocess.CalledProcessError:
+            pass
     for rom in identities["rom"]:
         for extension in ("xml", "xdf"):
             path = f"defs/{rom}.{extension}"
