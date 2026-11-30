@@ -312,6 +312,26 @@ def test_only_the_changed_rom_cohort_reloads(cohorts, dependency):
     assert (c.graph.facts[('A', 'Func')], c.graph.records['rom:A']) == retained
 
 
+def test_unrelated_rom_row_in_catalog_does_not_reload_other_roms(cohorts):
+    c = cohorts
+    catalog_header = 'path,rom,stage,sha256,note\n'
+    row_a = '23710-A/A.bin,A,active,aaa,A\n'
+    row_b = '23710-B/B.bin,B,active,bbb,B\n'
+    write(c.root / 'rom-images/roms.csv', catalog_header + row_a + row_b)
+    c.load()
+    c.calls.clear()
+    # Adding a third ROM row leaves both A and B current.
+    write(c.root / 'rom-images/roms.csv',
+          catalog_header + row_a + row_b + '23710-C/C.bin,C,parked,ccc,C\n')
+    c.load()
+    assert c.calls == []
+    # Changing B's row reloads only B.
+    write(c.root / 'rom-images/roms.csv',
+          catalog_header + row_a + '23710-B/B.bin,B,active,bbb2,B\n')
+    c.load()
+    assert c.calls == [('B', name) for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')]
+
+
 def test_shared_image_and_producer_changes_reload_all_affected_roms(cohorts):
     c = cohorts
     c.load()

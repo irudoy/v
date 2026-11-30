@@ -39,7 +39,7 @@ EXTERNAL = (
 )
 FRAMEWORK = (
     'tools/kb/src/kb/compatibility.py', 'tools/kb/src/kb/compatibility_state.py',
-    'tools/memgraph/docker-compose.yml', 'pyproject.toml', 'uv.lock',
+    'tools/memgraph/docker-compose.yml',
 )
 CORPUS_CODE = ('tools/memgraph/ingest_diagnostics.py', 'tools/diagnostics/catalog.py')
 EXTERNAL_CODE = ('tools/memgraph/load_vendor.py', 'tools/memgraph/load_a2l.py')
@@ -187,12 +187,33 @@ def external_inputs(root):
                         EXTERNAL_CODE)
 
 
+def _rom_catalog_slice(source, needed, destination):
+    """Write only the catalog rows for `needed` ROMs so unrelated rows do not invalidate a cohort."""
+    try:
+        text = source.read_text(encoding='utf-8')
+    except OSError:
+        return source
+    reader = csv.reader(io.StringIO(text))
+    header = next(reader, None)
+    if not header or 'rom' not in header:
+        return source
+    rom_index = header.index('rom')
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator='\n')
+    writer.writerow(header)
+    for row in reader:
+        if len(row) > rom_index and row[rom_index] in needed:
+            writer.writerow(row)
+    destination.write_text(output.getvalue(), encoding='utf-8')
+    return destination
+
+
 def rom_inputs(root, builders, rom, layout, source, declared, paths, names_path,
-               census, registry, corpus_digest, original_paths):
+               census, registry, corpus_digest, original_paths, catalog_path=None):
     """Bind physical L0/images and logical, current-model catalog views."""
     files = producer_files(root, ROM_CODE)
-    files.extend((name, root / name) for name in
-                 ('defs/rom-inheritance.toml', repo.CATALOG.as_posix()))
+    files.append(('defs/rom-inheritance.toml', root / 'defs/rom-inheritance.toml'))
+    files.append((repo.CATALOG.as_posix(), catalog_path or (root / repo.CATALOG)))
     outdir = root / repo.L0 / layout.id
     files.extend((f'l0:{layout.id}/{name}', outdir / name)
                  for name in ('funcs.csv', 'calls.csv', 'xrefs.csv'))
@@ -290,7 +311,11 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                   build_corpus,
                   kind='corpus', invalidates=completed.roms())
     corpus_digest = corpus.digest()
-    with views(model, root) as projected:
+    cache = root / repo.STATE / 'cache'
+    cache.mkdir(parents=True, exist_ok=True)
+    with views(model, root) as projected, tempfile.TemporaryDirectory(
+        prefix='graph-catalog-', dir=cache
+    ) as catalog_dir:
         sources = builders['sources']
         wanted = {f'rom:{rom}' for layout in model.layouts.values()
                   if repo.has_l0(layout) for rom in layout.images}
@@ -332,8 +357,14 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                                if not paths[label].exists()]
                     if missing:
                         raise repo.KbError(f'{rom}: reviewed catalog lacks {missing}', code=3)
+                catalog_slice = _rom_catalog_slice(
+                    root / repo.CATALOG,
+                    {rom, source.source},
+                    Path(catalog_dir) / f'{rom}.roms.csv',
+                )
                 inputs = rom_inputs(root, builders, rom, layout, source, declared, paths,
-                                    names_path, census, registry, corpus_digest, original_paths)
+                                    names_path, census, registry, corpus_digest, original_paths,
+                                    catalog_path=catalog_slice)
 
                 def build_rom(captured):
                     arguments = json.loads(captured.arguments)

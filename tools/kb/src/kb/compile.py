@@ -22,7 +22,7 @@ PACKAGE = "tools/kb/src/kb"
 # path in the package. They do not change the graph, so they are no compiler
 # inputs.
 NOT_COMPILER = frozenset({"answer.py", "checks.py", "cli.py", "convert.py", "guard.py",
-                          "instance.py", "lock.py", "mcp.py", "passes.py", "project.py",
+                          "instance.py", "levels.py", "lock.py", "mcp.py", "passes.py", "project.py",
                           "read.py", "refs.py", "spec.py", "write.py", "legacy_reservation.py",
                           "architecture_projection.py", "ledger_projection.py", "history.py", "suggest.py",
                           "arithmetic.py", "research.py", "reader.py", "family.py", "publication.py",
