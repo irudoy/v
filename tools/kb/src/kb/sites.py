@@ -136,8 +136,11 @@ def references(layout_id, root=repo.ROOT, effective=False):
     an instruction outside such slots or a census operand of a call. The
     effective view leaves such a reference to that site.
     """
+    layout = repo.layout(layout_id, root)
+    if not repo.has_l0(layout):
+        return collections.defaultdict(set)
     base = root / repo.L0 / layout_id
-    data = derive.image_bytes(repo.layout(layout_id, root), root)
+    data = derive.image_bytes(layout, root)
     owned = owners(layout_id, root) if effective else {}
     found = collections.defaultdict(set)
     pools = {}
@@ -201,6 +204,8 @@ def referenced(layout_id, root=repo.ROOT):
 @lru_cache(maxsize=None)
 def bodies(layout_id, root=repo.ROOT):
     """{function entry: sorted instruction addresses of its body}."""
+    if not repo.has_l0(repo.layout(layout_id, root)):
+        return {}
     return derive.bodies(layout_id, root)
 
 

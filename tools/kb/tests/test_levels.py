@@ -339,7 +339,9 @@ class MailboxIdentityTest(unittest.TestCase):
         cls.symbols = cls.model.symbols[SymbolKey("7mfk", "reg", cls.address)].meaning.symbols
 
     def test_each_layout_cites_the_joint_manual_for_register_identity(self):
-        self.assertEqual(set(self.symbols), set(self.model.layouts))
+        l0_layouts = {layout_id for layout_id, layout in self.model.layouts.items()
+                      if repo.has_l0(layout)}
+        self.assertEqual(set(self.symbols), l0_layouts)
         for layout, symbol in self.symbols.items():
             with self.subTest(layout=layout):
                 self.assertEqual(symbol.address, self.address)

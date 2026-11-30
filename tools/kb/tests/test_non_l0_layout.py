@@ -7,7 +7,7 @@ import struct
 
 import pytest
 
-from kb import checks, compile as kb_compile, fingerprint, graph, match, repo
+from kb import checks, compile as kb_compile, fingerprint, graph, match, repo, sites
 from kb.model import Meaning, Symbol, SymbolKey
 from tools import rom_homology
 
@@ -212,10 +212,13 @@ def test_non_l0_layout_metadata_and_gates(tmp_path):
     assert layouts["donor"].has_l0 is True
     assert layouts["lite"].has_l0 is False
 
-    # compile.functions skips non-L0 without needing l0/lite/funcs.csv
+    # compile.functions and sites skip non-L0 without needing l0/lite/
     funcs = kb_compile.functions(layouts, root)
     assert 0x2000 in funcs["donor"]
     assert funcs["lite"] == frozenset()
+    assert dict(sites.references("lite", root)) == {}
+    assert sites.referenced("lite", root) == frozenset()
+    assert sites.bodies("lite", root) == {}
 
     # rom_homology.anchor_labels excludes non-L0 families
     _, families, _ = rom_homology.load_homology(root / "rom-images" / "homology.toml")
