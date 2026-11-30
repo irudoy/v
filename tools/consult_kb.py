@@ -45,7 +45,7 @@ _C3P_ENC_INV = bytes(C3P_ENC_TABLE.index(i) for i in range(64))
 _CID_RE = re.compile(
     rb"TR_ReadDataIdentifiersTable_(\d+)\|STR_ReadDataIdentifiersTable_\1\|([A-Za-z0-9_]+)"
 )
-_ATWS_RE = re.compile(rb"(?<![A-Za-z0-9_])TCS_(AT|WS)_([A-Za-z0-9_]+)(?!\.dll)")
+_ATWS_RE = re.compile(rb"(?<![A-Za-z0-9_])(?:TCS|CSI)_(AT|WS)_([A-Za-z0-9_]+)(?!\.dll)")
 _DTC_RE = re.compile(
     rb"DTC_[A-Za-z0-9_]+\x00.{0,24}?([PBCU][0-9A-F]{4})\x00.{0,12}?(\d{1,7})\x00.{0,12}?([A-Za-z0-9_.\-/\"'() ]{3,80})",
     re.S,
@@ -454,25 +454,38 @@ def parse_ext_obj(
             )
         )
 
-    # 3. Parse Active Test / Work Support entries (TCS_AT_* / TCS_WS_*)
+    # 3. Parse Active Test / Work Support entries (TCS_AT_*, TCS_WS_*, CSI_AT_*, CSI_WS_*)
     atws_rows: list[tuple] = []
     seen_atws = set()
     for m in _ATWS_RE.finditer(data):
         kind = m.group(1).decode("ascii")
         tmpl = m.group(0).decode("ascii")
         off = m.start()
-        win_before = data[max(0, off - 64) : off]
+        win_before = data[max(0, off - 260) : off]
         win_after = data[off : min(len(data), off + 512)]
-        # Nearest numeric text ID right before TCS_AT_/TCS_WS_
-        tids = re.findall(rb"\x00(\d{3,7})\x00", win_before)
-        tid = int(tids[-1].decode("ascii")) if tids else None
-        dm = re.search(rb"[A-Za-z0-9_]+\.dll", win_after)
+        # Operation headers carry a 'Complex' marker right next to the template name;
+        # skip inner GUIOPTION references that repeat the template name without a header.
+        if b"Complex" not in win_before[-64:] and b"Complex" not in win_after[:64]:
+            continue
+        # Display name block: 0x000000DF <u32 obj_id> <u32 len> <ASCII text_id>
+        tid: int | None = None
+        df_pos = win_before.rfind(b"\xdf\x00\x00\x00")
+        if df_pos != -1 and df_pos + 12 <= len(win_before):
+            ln_tid = struct.unpack_from("<I", win_before, df_pos + 8)[0]
+            if 1 <= ln_tid <= 10 and df_pos + 12 + ln_tid <= len(win_before):
+                raw_tid = win_before[df_pos + 12 : df_pos + 12 + ln_tid]
+                if raw_tid.isdigit():
+                    tid = int(raw_tid.decode("ascii"))
+        if tid is None:
+            tids = re.findall(rb"\x00(\d{3,7})\x00", win_before[-64:])
+            tid = int(tids[-1].decode("ascii")) if tids else None
+        dm = re.search(rb"[A-Za-z0-9_]+\.dll", win_after[:160])
         dll_name = dm.group(0).decode("ascii") if dm else ""
         um = _UNIT_CODE_RE.search(win_after)
         ucode = um.group(1).decode("ascii") if um else ""
         fm = re.search(rb"(?:\(?X[*/+\-][^ \x00]{1,40}|\(2\*X[^ \x00]{1,40})", win_after)
         expr = fm.group(0).decode("ascii", errors="replace") if fm else ""
-        k = (kind, tmpl, tid, dll_name)
+        k = (kind, tid, dll_name) if tid is not None else (kind, tmpl, None, dll_name)
         if k in seen_atws:
             continue
         seen_atws.add(k)

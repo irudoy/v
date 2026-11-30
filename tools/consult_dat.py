@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
-"""Parse, verify, decrypt, and convert Nissan CONSULT-III Plus Hitachi .dat files.
+"""Parse, verify, decrypt, and convert Nissan CONSULT-III Plus .dat files.
 
-Hitachi SH-2E CAN ECM reprogramming files (.dat) carry an encrypted copy of the
-application flash region (typically 0x008200..end for 1 MiB SH7058 and 1.5 MiB
-SH7059, or 0x010400..end for 2 MiB images) wrapped in framed SID 0x34 0x82
-records. The bootloader below the application start address is never sent in
-the reprogramming file.
+Supported container formats:
+- ecm_can: Hitachi SH-2E CAN ECM reprogramming files (SH7058/SH7059/2 MiB).
+  0xA1 0x15 header, 0x8B 0x15 part records, framed 0x80 0x15 FC 88 34 82
+  128-byte blocks encrypted with the two-round 16-bit Feistel cipher, CRC-16/X.25
+  + sum8 per frame, and a 4-byte CRC-16/XMODEM file trailer.
+- tcm_rnds_m32r: Hitachi/Jatco 7AT TCM reprogramming files (RNDS_SC003, Renesas
+  M32186). 0xA1 0x19 header, framed 0x80 0x19 FC 88 34 82/81 128-byte Feistel
+  blocks, CRC-16/X.25 + sum8 per frame, no file trailer.
+- tcm_ik2_mpc555: Bosch 5AT RE5R05A TCM reprogramming files (AT_IK2_SC005,
+  Motorola MPC555). Three 0x86 0x18 0x00 header records, one 0x28 0x34 0x80
+  metadata frame carrying the 16-bit application byte sum, and 0x28 0x34 0x82
+  32-byte plaintext blocks with CRC-16/XMODEM over addr+len+payload + sum8.
+- tcm_ik2_m32r: Hitachi/Jatco 5AT RE5R05A IRR TCM reprogramming files
+  (AT_IK2_IRR_SC010, Renesas M32186). One 0x86 0x18 0x00 header record, 256
+  0x28 0x34 0x80 RAM flasher stub frames (0x806000..0x807FFF), and 0x28 0x34
+  0x81 32-byte Feistel-encrypted flash blocks with CRC-16/XMODEM + sum8.
 
-Each 32-bit big-endian word inside a 0x80 data frame is encrypted with the
-two-round 16-bit Feistel cipher implemented in the stock SH7058/SH7059
-bootloader (e.g. 0x44b8..0x45aa in JK08A, 0x42b0..0x4398 in 1EK7A).
-
-Integrity layers verified by this module:
-- 8-bit additive checksum on 0xA1 header and 0x8B part-number records
-- CRC-16/X.25 (poly 0x8408 reflected, init 0xFFFF, xorout 0xFFFF, LE) on every
-  0x80 data frame starting at the 0x34 service byte
-- 8-bit additive checksum on every 0x80 data frame
-- CRC-16/XMODEM (poly 0x1021, init 0x0000, BE) in the 4-byte file trailer
-- Final ROM checksum verification through patches.rom_checksums (for registered
-  ROMs) and tools.rom_triage.audit_checksums (for arbitrary SH7058/SH7059 images)
+The bootloader below the application start address is never sent in the
+reprogramming file. Final SH7058/SH7059 ECM checksums are verified through
+patches.rom_checksums and tools.rom_triage.audit_checksums.
 """
 
 from __future__ import annotations
@@ -47,7 +49,17 @@ PART_TAG = 0x8B
 PART_LEN = 15
 FRAME_TAG = 0x80
 FRAME_PREFIX = b"\x15\xfc\x88\x34\x82"
+TCM_RNDS_PREFIX = b"\x19\xfc\x88\x34"
+IK2_HEADER_TAG = 0x86
+IK2_HEADER_LEN = 10
+IK2_FRAME_TAG = 0x28
+IK2_FRAME_LEN = 42
 TRAILER_LEN = 4
+
+FORMAT_ECM_CAN = "ecm_can"
+FORMAT_TCM_RNDS_M32R = "tcm_rnds_m32r"
+FORMAT_TCM_IK2_MPC555 = "tcm_ik2_mpc555"
+FORMAT_TCM_IK2_M32R = "tcm_ik2_m32r"
 
 SH7058_SIZE = 0x100000
 SH7059_SIZE = 0x180000
@@ -159,8 +171,12 @@ class DatContainer:
     frames: tuple[DatFrame, ...]
     start_address: int
     end_address: int
-    trailer_crc16: int
+    trailer_crc16: int | None
     file_size: int
+    container_format: str = FORMAT_ECM_CAN
+    encrypted: bool = True
+    stub_frames: tuple[DatFrame, ...] = ()
+    expected_sum16: int | None = None
 
 
 @dataclass(frozen=True)
@@ -180,7 +196,7 @@ class RomChecksumReport:
 class DecryptedImage:
     software_id: str
     part_numbers: tuple[str, ...]
-    key: int
+    key: int | None
     start_address: int
     image_size: int
     calibration_id: str
@@ -188,11 +204,186 @@ class DecryptedImage:
     has_bootloader: bool
     image: bytes
     checksum_report: RomChecksumReport
+    container_format: str = FORMAT_ECM_CAN
+
+
+def _parse_tcm_rnds_dat(data: bytes, *, verify_integrity: bool = True) -> DatContainer:
+    """Parse a Hitachi/Jatco 7AT TCM RNDS_SC003 .dat file (0xA1 0x19 + 0x80 0x19 frames)."""
+    size = len(data)
+    if size < HEADER_LEN + 13:
+        raise ConsultDatError(f"input too small ({size} bytes) to be a 7AT RNDS .dat container")
+
+    hdr = data[:HEADER_LEN]
+    if verify_integrity and (sum(hdr[:-1]) & 0xFF) != hdr[-1]:
+        raise ConsultDatError(
+            f"0xA1 header sum8 mismatch at 0x0: stored {hdr[-1]:#04x}, "
+            f"calculated {sum(hdr[:-1]) & 0xFF:#04x}"
+        )
+    software_id = hdr[3:8].split(b"\x00", 1)[0].decode("ascii", errors="replace").strip()
+
+    pos = HEADER_LEN
+    frames: list[DatFrame] = []
+    while pos < size:
+        if pos + 10 > size or data[pos] != FRAME_TAG or data[pos + 1 : pos + 5] != TCM_RNDS_PREFIX:
+            raise ConsultDatError(
+                f"unsupported 7AT RNDS frame prefix at {pos:#x}: {data[pos : pos + 10].hex()}"
+            )
+        bank = data[pos + 5]
+        if bank not in (0x81, 0x82):
+            raise ConsultDatError(f"unexpected 7AT RNDS bank {bank:#04x} at {pos:#x}")
+        addr = (data[pos + 6] << 16) | (data[pos + 7] << 8) | data[pos + 8]
+        blen = data[pos + 9]
+        rec_len = 10 + blen + 3
+        if blen == 0 or blen % 4 != 0 or pos + rec_len > size:
+            raise ConsultDatError(f"invalid 7AT RNDS frame length {blen} at {pos:#x}")
+        rec = memoryview(data)[pos : pos + rec_len]
+        stored_crc = rec[-3] | (rec[-2] << 8)
+        stored_sum = rec[-1]
+        if verify_integrity:
+            calc_crc = crc16_x25(rec[4:-3])
+            if stored_crc != calc_crc:
+                raise ConsultDatError(
+                    f"frame CRC-16/X.25 mismatch at {pos:#x} (addr {addr:#08x}): "
+                    f"stored {stored_crc:#06x}, calculated {calc_crc:#06x}"
+                )
+            calc_sum = sum(rec[:-1]) & 0xFF
+            if stored_sum != calc_sum:
+                raise ConsultDatError(
+                    f"frame sum8 mismatch at {pos:#x} (addr {addr:#08x}): "
+                    f"stored {stored_sum:#04x}, calculated {calc_sum:#04x}"
+                )
+        frames.append(
+            DatFrame(
+                address=addr,
+                payload=bytes(rec[10 : 10 + blen]),
+                crc16=stored_crc,
+                sum8=stored_sum,
+            )
+        )
+        pos += rec_len
+
+    if not frames:
+        raise ConsultDatError("7AT RNDS container has no data frames")
+
+    return DatContainer(
+        software_id=software_id,
+        header_raw=hdr,
+        part_numbers=(software_id,) if software_id else (),
+        frames=tuple(frames),
+        start_address=min(f.address for f in frames),
+        end_address=max(f.address + len(f.payload) for f in frames),
+        trailer_crc16=None,
+        file_size=size,
+        container_format=FORMAT_TCM_RNDS_M32R,
+        encrypted=True,
+    )
+
+
+def _parse_tcm_ik2_dat(data: bytes, *, verify_integrity: bool = True) -> DatContainer:
+    """Parse a 5AT RE5R05A AT_IK2 .dat file (Bosch MPC555 SC005 or Renesas M32186 IRR_SC010)."""
+    size = len(data)
+    pos = 0
+    headers: list[bytes] = []
+    while pos + IK2_HEADER_LEN <= size and data[pos] == IK2_HEADER_TAG and data[pos + 1] == 0x18:
+        rec = data[pos : pos + IK2_HEADER_LEN]
+        if verify_integrity and (sum(rec[:-1]) & 0xFF) != rec[-1]:
+            raise ConsultDatError(
+                f"0x86 header sum8 mismatch at {pos:#x}: stored {rec[-1]:#04x}, "
+                f"calculated {sum(rec[:-1]) & 0xFF:#04x}"
+            )
+        headers.append(rec)
+        pos += IK2_HEADER_LEN
+
+    if not headers:
+        raise ConsultDatError("AT_IK2 container missing 0x86 0x18 header record")
+
+    software_id = ""
+    for hdr in headers:
+        txt = hdr[3:9].decode("ascii", errors="ignore").strip()
+        if txt and txt.isalnum():
+            software_id = txt
+            break
+
+    frames: list[DatFrame] = []
+    stub_frames: list[DatFrame] = []
+    expected_sum16: int | None = None
+    seen_banks: set[int] = set()
+
+    while pos < size:
+        if pos + IK2_FRAME_LEN > size or data[pos] != IK2_FRAME_TAG or data[pos + 1] != 0x34:
+            raise ConsultDatError(
+                f"unexpected AT_IK2 frame header at {pos:#x}: {data[pos : pos + 8].hex()}"
+            )
+        rec = memoryview(data)[pos : pos + IK2_FRAME_LEN]
+        bank = rec[2]
+        addr = (rec[3] << 16) | (rec[4] << 8) | rec[5]
+        blen = rec[6]
+        if blen != 0x20:
+            raise ConsultDatError(f"unsupported AT_IK2 block length {blen:#x} at {pos:#x}")
+        stored_crc = (rec[-3] << 8) | rec[-2]
+        stored_sum = rec[-1]
+        if verify_integrity:
+            calc_sum = sum(rec[:-1]) & 0xFF
+            if stored_sum != calc_sum:
+                raise ConsultDatError(
+                    f"AT_IK2 frame sum8 mismatch at {pos:#x} (addr {addr:#08x}): "
+                    f"stored {stored_sum:#04x}, calculated {calc_sum:#04x}"
+                )
+        payload = bytes(rec[7 : 7 + blen])
+        is_meta0 = bank == 0x80 and addr == 0x000000
+        if is_meta0:
+            expected_sum16 = struct.unpack(">H", payload[:2])[0]
+        else:
+            if verify_integrity:
+                calc_crc = crc16_xmodem(rec[3:-3])
+                if stored_crc != calc_crc:
+                    raise ConsultDatError(
+                        f"AT_IK2 frame CRC-16/XMODEM mismatch at {pos:#x} (addr {addr:#08x}): "
+                        f"stored {stored_crc:#06x}, calculated {calc_crc:#06x}"
+                    )
+            df = DatFrame(address=addr, payload=payload, crc16=stored_crc, sum8=stored_sum)
+            if bank == 0x80:
+                stub_frames.append(df)
+            else:
+                seen_banks.add(bank)
+                frames.append(df)
+        pos += IK2_FRAME_LEN
+
+    if not frames:
+        raise ConsultDatError("AT_IK2 container has no flash data frames")
+
+    if 0x82 in seen_banks and expected_sum16 is not None:
+        fmt = FORMAT_TCM_IK2_MPC555
+        encrypted = False
+    elif 0x81 in seen_banks:
+        fmt = FORMAT_TCM_IK2_M32R
+        encrypted = True
+    else:
+        raise ConsultDatError(f"unrecognized AT_IK2 bank set: {[hex(b) for b in sorted(seen_banks)]}")
+
+    return DatContainer(
+        software_id=software_id,
+        header_raw=b"".join(headers),
+        part_numbers=(software_id,) if software_id else (),
+        frames=tuple(frames),
+        start_address=min(f.address for f in frames),
+        end_address=max(f.address + len(f.payload) for f in frames),
+        trailer_crc16=None,
+        file_size=size,
+        container_format=fmt,
+        encrypted=encrypted,
+        stub_frames=tuple(stub_frames),
+        expected_sum16=expected_sum16,
+    )
 
 
 def parse_dat(data: bytes, *, verify_integrity: bool = True) -> DatContainer:
-    """Parse a Hitachi CAN ECM .dat container and optionally verify all checksums."""
+    """Parse a CONSULT-III Plus ECM or TCM .dat container and verify all checksums."""
     size = len(data)
+    if size >= IK2_HEADER_LEN + IK2_FRAME_LEN and data[0] == IK2_HEADER_TAG and data[1] == 0x18:
+        return _parse_tcm_ik2_dat(data, verify_integrity=verify_integrity)
+    if size >= HEADER_LEN + 13 and data[0] == HEADER_TAG and data[1] == 0x19:
+        return _parse_tcm_rnds_dat(data, verify_integrity=verify_integrity)
     if size < HEADER_LEN + TRAILER_LEN:
         raise ConsultDatError(f"input too small ({size} bytes) to be a Hitachi .dat container")
 
@@ -372,9 +563,59 @@ def find_candidate_keys_for_erased_word(enc_ffff: int) -> list[int]:
     return [(k_hi << 16) | k_lo for k_hi in cands_hi for k_lo in cands_lo]
 
 
+def _recover_m32r_key(container: DatContainer, candidates: list[int]) -> int:
+    """Disambiguate Feistel key candidates for Renesas M32R (M32186) 5AT/7AT TCM images."""
+    first_frame = min(container.frames, key=lambda f: f.address)
+    first_payload = first_frame.payload
+    scored: list[tuple[int, int]] = []
+    for key in candidates:
+        dec0 = decrypt_bytes(first_payload[:32], key)
+        ws = struct.unpack(">8I", dec0)
+        score = 0
+        if first_frame.address == 0x000000:
+            if (ws[0] >> 16) == 0xFF00 and (ws[4] >> 16) == 0xFF00:
+                score += 60
+            score += sum(15 for w in ws if w == 0x00000000)
+        else:
+            score += sum(10 for w in ws if 0x00010000 <= w <= 0x0002FFFF and (w & 3) == 0)
+            if ws[0] == ws[3] == ws[4] == ws[5] and ws[0] != 0:
+                score += 50
+        scored.append((score, key))
+    scored.sort(reverse=True)
+    top_score = scored[0][0]
+    top_keys = [k for s, k in scored if s == top_score]
+    if len(top_keys) == 1 and top_score > 0:
+        return top_keys[0]
+
+    # Tie-break (typically 2 keys sharing k_lo and differing in k_hi) using clean M32R markers.
+    sw_bytes = container.software_id.encode("ascii", errors="ignore")
+    tie_scores: list[tuple[int, int]] = []
+    for key in top_keys:
+        hits = 0
+        for frame in container.frames:
+            dec = decrypt_bytes(frame.payload, key)
+            if b"M32186" in dec:
+                hits += 200
+            if sw_bytes and len(sw_bytes) >= 5 and sw_bytes in dec:
+                hits += 100
+            if b"0123456789" in dec or b"ABCDEFGH" in dec:
+                hits += 40
+            hits += dec.count(b"\x00\x00\x00\x00")
+        tie_scores.append((hits, key))
+    tie_scores.sort(reverse=True)
+    if len(tie_scores) >= 2 and tie_scores[0][0] == tie_scores[1][0]:
+        raise ConsultDatError(
+            f"ambiguous M32R key recovery across {len(top_keys)} candidates; pass --key explicitly"
+        )
+    return tie_scores[0][1]
+
+
 def recover_key(container: DatContainer) -> int:
-    """Automatically recover the 32-bit Feistel key for a Hitachi CAN ECM .dat file."""
-    tail_frames = container.frames[-32:]
+    """Automatically recover the 32-bit Feistel key for an encrypted CONSULT .dat file."""
+    if not container.encrypted:
+        raise ConsultDatError(f"container format {container.container_format} is plaintext (not encrypted)")
+    ordered = sorted(container.frames, key=lambda f: f.address)
+    tail_frames = ordered[-32:]
     word_counts: Counter[int] = Counter()
     for frame in tail_frames:
         nwords = len(frame.payload) // 4
@@ -394,7 +635,10 @@ def recover_key(container: DatContainer) -> int:
     if len(candidates) == 1:
         return candidates[0]
 
-    first_frame = min(container.frames, key=lambda f: f.address)
+    if container.container_format in (FORMAT_TCM_IK2_M32R, FORMAT_TCM_RNDS_M32R):
+        return _recover_m32r_key(container, candidates)
+
+    first_frame = ordered[0]
     first_payload = first_frame.payload
     pn_bytes = [pn.encode("ascii", errors="ignore") for pn in container.part_numbers if pn]
 
@@ -424,7 +668,18 @@ def recover_key(container: DatContainer) -> int:
     return best_key
 
 
-def _extract_cal_identity(image: bytes, start_address: int) -> tuple[str, str | None]:
+def _extract_cal_identity(
+    image: bytes, start_address: int, container_format: str = FORMAT_ECM_CAN
+) -> tuple[str, str | None]:
+    if container_format == FORMAT_TCM_IK2_MPC555:
+        cal = image[0x6FFEC:0x6FFF4].decode("ascii", errors="ignore").strip() if len(image) >= 0x6FFF4 else ""
+        return cal, None
+    if container_format in (FORMAT_TCM_IK2_M32R, FORMAT_TCM_RNDS_M32R):
+        if b"M32186" in image:
+            idx = image.index(b"M32186")
+            cal = image[idx : idx + 20].split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
+            return cal, None
+        return "M32R", None
     raw = image[start_address + 4 : start_address + 15]
     cal = raw.split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
     suffix: str | None = None
@@ -511,8 +766,12 @@ def decrypt_container(
     bootloader: bytes | None = None,
     rom: str | None = None,
 ) -> DecryptedImage:
-    """Decrypt all frames into a full-sized flash image and audit ROM checksums."""
-    resolved_key = recover_key(container) if key is None else key
+    """Decrypt (or unpack plaintext) frames into a full-sized flash image and audit checksums."""
+    if container.encrypted:
+        resolved_key: int | None = recover_key(container) if key is None else key
+    else:
+        resolved_key = None
+
     image_size = container.end_address
     buf = bytearray(b"\xff" * image_size)
 
@@ -523,7 +782,11 @@ def decrypt_container(
                 f"bootloader source has {len(bootloader)} bytes, need at least "
                 f"{container.start_address:#x}"
             )
-        if len(bootloader) in SUPPORTED_FLASH_SIZES and len(bootloader) != image_size:
+        if (
+            container.container_format == FORMAT_ECM_CAN
+            and len(bootloader) in SUPPORTED_FLASH_SIZES
+            and len(bootloader) != image_size
+        ):
             raise ConsultDatError(
                 f"bootloader donor size ({len(bootloader):#x}) does not match .dat "
                 f"target flash size ({image_size:#x})"
@@ -531,18 +794,47 @@ def decrypt_container(
         buf[: container.start_address] = bootloader[: container.start_address]
 
     for frame in container.frames:
-        dec = decrypt_bytes(frame.payload, resolved_key)
+        dec = decrypt_bytes(frame.payload, resolved_key) if resolved_key is not None else frame.payload
         buf[frame.address : frame.address + len(dec)] = dec
 
     image = bytes(buf)
-    cal_id, part_suffix = _extract_cal_identity(image, container.start_address)
-    target_rom = rom or part_suffix
-    report = verify_rom_checksums(
-        image,
-        software_id=container.software_id,
-        rom=target_rom,
-        has_bootloader=has_bootloader,
+    cal_id, part_suffix = _extract_cal_identity(
+        image, container.start_address, container.container_format
     )
+    if container.container_format == FORMAT_TCM_IK2_MPC555:
+        calc_sum16 = sum(image[container.start_address : container.end_address]) & 0xFFFF
+        sum_ok = container.expected_sum16 is None or calc_sum16 == container.expected_sum16
+        report = RomChecksumReport(
+            mode="tcm_mpc555_sum16",
+            valid=sum_ok,
+            registered_rom=None,
+            mismatches=() if sum_ok else ("tcm_app_sum16",),
+            skipped=(),
+            runtime_a_variant=None,
+            runtime_a_xor_field=None,
+            runtime_a_sum_field=None,
+            runtime_b_end=None,
+        )
+    elif container.container_format in (FORMAT_TCM_IK2_M32R, FORMAT_TCM_RNDS_M32R):
+        report = RomChecksumReport(
+            mode="tcm_m32r_unregistered",
+            valid=True,
+            registered_rom=None,
+            mismatches=(),
+            skipped=("tcm_m32r_checksum_unregistered",),
+            runtime_a_variant=None,
+            runtime_a_xor_field=None,
+            runtime_a_sum_field=None,
+            runtime_b_end=None,
+        )
+    else:
+        target_rom = rom or part_suffix
+        report = verify_rom_checksums(
+            image,
+            software_id=container.software_id,
+            rom=target_rom,
+            has_bootloader=has_bootloader,
+        )
 
     return DecryptedImage(
         software_id=container.software_id,
@@ -555,6 +847,7 @@ def decrypt_container(
         has_bootloader=has_bootloader,
         image=image,
         checksum_report=report,
+        container_format=container.container_format,
     )
 
 
@@ -582,16 +875,20 @@ def _format_summary(path: Path, container: DatContainer, dec: DecryptedImage) ->
     chk = dec.checksum_report
     return {
         "input": str(path),
+        "container_format": container.container_format,
         "file_size": container.file_size,
         "software_id": dec.software_id,
         "part_numbers": list(dec.part_numbers),
         "calibration_id": dec.calibration_id,
         "part_suffix": dec.part_suffix,
-        "key": f"{dec.key:#010x}",
+        "key": f"{dec.key:#010x}" if dec.key is not None else None,
         "start_address": f"{dec.start_address:#x}",
         "image_size": f"{dec.image_size:#x}",
         "frame_count": len(container.frames),
-        "trailer_crc16": f"{container.trailer_crc16:#06x}",
+        "stub_frame_count": len(container.stub_frames),
+        "trailer_crc16": (
+            f"{container.trailer_crc16:#06x}" if container.trailer_crc16 is not None else None
+        ),
         "has_bootloader": dec.has_bootloader,
         "output_sha256": hashlib.sha256(dec.image).hexdigest(),
         "rom_checksums": {
@@ -616,13 +913,16 @@ def _print_summary(summary: dict[str, object]) -> None:
     chk = summary["rom_checksums"]
     assert isinstance(chk, dict)
     print(f"Input:          {summary['input']} ({summary['file_size']} bytes)")
+    print(f"Format:         {summary['container_format']}")
     print(f"Software ID:    {summary['software_id']}")
     print(f"Part numbers:   {', '.join(summary['part_numbers'])}")
     print(f"Calibration ID: {summary['calibration_id']} (suffix={summary['part_suffix']})")
-    print(f"Feistel key:    {summary['key']}")
+    print(f"Feistel key:    {summary['key'] or 'none (plaintext)'}")
+    stub_note = f", stub_frames={summary['stub_frame_count']}" if summary.get("stub_frame_count") else ""
     print(
         f"Flash layout:   start={summary['start_address']}, size={summary['image_size']}, "
-        f"frames={summary['frame_count']}, bootloader={'attached' if summary['has_bootloader'] else 'none (0xFF)'}"
+        f"frames={summary['frame_count']}{stub_note}, "
+        f"bootloader={'attached' if summary['has_bootloader'] else 'none (0xFF)'}"
     )
     print(
         f"ROM checksums:  valid={chk['valid']} (mode={chk['mode']}, "
@@ -639,7 +939,7 @@ def _print_summary(summary: dict[str, object]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Inspect and convert Nissan CONSULT-III Plus Hitachi CAN ECM .dat files to raw .bin images."
+        description="Inspect and convert Nissan CONSULT-III Plus ECM and TCM .dat files to raw .bin images."
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 

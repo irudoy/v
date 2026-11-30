@@ -92,8 +92,11 @@ def _make_synthetic_ext_obj(ev_id: int, family_id: int, proto: str) -> bytes:
         unit_code=b"U016",
         support=b"((MAS_CID_1101_1108&0x02)== 0x02)?1:0",
     )
-    # Active Test entry
-    buf.extend(b"\x002142\x00TCS_AT_14_141_01\x00ADV_TCS_AT_TEST.dll\x00")
+    # Active Test entry with real 0x000000DF display header + Complex marker
+    buf.extend(b"\xdf\x00\x00\x00" + struct.pack("<II", 9, 4) + b"2142")
+    buf.extend(b"\x00" * 40 + b"Complex\x00TCS_AT_14_141_01\x00ADV_TCS_AT_TEST.dll\x00")
+    # Inner GUIOPTION repetition (>64B away from 'Complex') must be skipped
+    buf.extend(b"\x00" * 100 + b"GUIOPTION\x00TCS_AT_14_141_01\x00OUTPUT\x00")
     return bytes(buf)
 
 

@@ -165,3 +165,123 @@ def test_cli_inspect_and_convert(tmp_path: Path, capsys: pytest.CaptureFixture[s
     )
     assert rc2 == 0
     assert out_bin.read_bytes() == stock
+
+
+def _make_ik2_header(payload6: bytes) -> bytes:
+    rec = bytearray(b"\x86\x18\x00" + payload6.ljust(6, b"\x00")[:6])
+    rec.append(sum(rec) & 0xFF)
+    return bytes(rec)
+
+
+def _make_ik2_frame(bank: int, addr: int, payload: bytes, *, meta0: bool = False) -> bytes:
+    assert len(payload) == 0x20
+    rec = bytearray(
+        bytes([0x28, 0x34, bank, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, addr & 0xFF, 0x20])
+        + payload
+    )
+    crc = 0xAA1E if meta0 else consult_dat.crc16_xmodem(memoryview(rec)[3:])
+    rec.extend(struct.pack(">H", crc))
+    rec.append(sum(rec) & 0xFF)
+    return bytes(rec)
+
+
+def test_tcm_ik2_mpc555_plaintext_and_sum16(tmp_path: Path) -> None:
+    app = bytearray(b"\xff" * 0x100)
+    app[0:8] = b"CBBB0202"
+    app[0x80:0x88] = b"DAC14933"
+    sum16 = sum(app) & 0xFFFF
+    meta_pl = struct.pack(">H", sum16) + b"\x00" * 30
+
+    dat = bytearray()
+    dat.extend(_make_ik2_header(b"\xff" * 6))
+    dat.extend(_make_ik2_header(b" 74398"))
+    dat.extend(_make_ik2_header(b"\x00" * 6))
+    dat.extend(_make_ik2_frame(0x80, 0x000000, meta_pl, meta0=True))
+    for off in range(0, len(app), 0x20):
+        dat.extend(_make_ik2_frame(0x82, 0x010000 + off, bytes(app[off : off + 0x20])))
+
+    p = tmp_path / "mpc555.dat"
+    p.write_bytes(bytes(dat))
+    container, dec = consult_dat.convert_dat_file(p)
+    assert container.container_format == consult_dat.FORMAT_TCM_IK2_MPC555
+    assert container.software_id == "74398"
+    assert dec.key is None
+    assert dec.checksum_report.mode == "tcm_mpc555_sum16"
+    assert dec.checksum_report.valid
+    assert dec.image[0x010000 : 0x010100] == bytes(app)
+
+
+def test_tcm_ik2_m32r_encrypted_roundtrip(tmp_path: Path) -> None:
+    key = 0x12345678
+    # 0x010000..0x0100FF: valid M32R vector table + "M32186" marker + erased 0xFF tail
+    app = bytearray(b"\xff" * 0x100)
+    app[0:32] = struct.pack(
+        ">8I",
+        0x00010100,
+        0x00011B28,
+        0x00011BEC,
+        0x00010100,
+        0x00010100,
+        0x00010100,
+        0x00010A04,
+        0x00010100,
+    )
+    app[0x20:0x30] = b"M32186          "
+
+    dat = bytearray()
+    dat.extend(_make_ik2_header(b" 75963"))
+    dat.extend(_make_ik2_frame(0x80, 0x806000, consult_dat.encrypt_bytes(b"\x00" * 0x20, key)))
+    for off in range(0, len(app), 0x20):
+        enc = consult_dat.encrypt_bytes(bytes(app[off : off + 0x20]), key)
+        dat.extend(_make_ik2_frame(0x81, 0x010000 + off, enc))
+
+    p = tmp_path / "m32r_ik2.dat"
+    p.write_bytes(bytes(dat))
+    container, dec = consult_dat.convert_dat_file(p)
+    assert container.container_format == consult_dat.FORMAT_TCM_IK2_M32R
+    assert len(container.stub_frames) == 1
+    assert dec.key == key
+    assert dec.calibration_id == "M32186"
+    assert dec.image[0x010000 : 0x010100] == bytes(app)
+
+
+def test_tcm_rnds_7at_m32r_roundtrip(tmp_path: Path) -> None:
+    key = 0x102FE734
+    app = bytearray(b"\xff" * 0x180)
+    app[0:32] = struct.pack(
+        ">8I",
+        0x00010100,
+        0x000119D0,
+        0x00011A94,
+        0x00010100,
+        0x00010100,
+        0x00010100,
+        0x00010A94,
+        0x00010100,
+    )
+    app[0x80:0x94] = b"M32186          B134"
+
+    hdr = bytearray(b"\xa1\x19\x00X187B" + b"\x00" * 28)
+    hdr.append(sum(hdr) & 0xFF)
+    dat = bytearray(hdr)
+    for idx, (bank, addr) in enumerate([(0x82, 0x010000), (0x82, 0x010080), (0x81, 0x010100)]):
+        chunk = bytes(app[idx * 0x80 : (idx + 1) * 0x80])
+        enc = consult_dat.encrypt_bytes(chunk, key)
+        rec = bytearray(
+            b"\x80\x19\xfc\x88\x34"
+            + bytes([bank, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, addr & 0xFF, 0x80])
+            + enc
+        )
+        crc = consult_dat.crc16_x25(memoryview(rec)[4:])
+        rec.extend(struct.pack("<H", crc))
+        rec.append(sum(rec) & 0xFF)
+        dat.extend(rec)
+
+    p = tmp_path / "rnds_7at.dat"
+    p.write_bytes(bytes(dat))
+    container, dec = consult_dat.convert_dat_file(p)
+    assert container.container_format == consult_dat.FORMAT_TCM_RNDS_M32R
+    assert container.software_id == "X187B"
+    assert dec.key == key
+    assert dec.calibration_id == "M32186          B134"
+    assert dec.image[0x010000 : 0x010180] == bytes(app)
