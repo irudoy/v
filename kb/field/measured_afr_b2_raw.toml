@@ -14,5 +14,5 @@ panel = "Air and fuel"
 order = 70
 description = """
 ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA \
-plus 2D correction surface and A/F adjustment, at candidate scale raw * \
-0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open."""
+plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = \
+14.70 AFR)."""

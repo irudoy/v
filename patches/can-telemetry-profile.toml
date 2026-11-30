@@ -1687,7 +1687,7 @@ width = 2
 source = 0xFFFF29E2
 kind = "ecu_ram"
 signed = false
-scale = "candidate raw * 0.002 AFR"
+scale = "raw * 0.002 AFR"
 
 [context.field.dashboard]
 label = "Measured AFR B1"
@@ -1697,8 +1697,8 @@ panel = "Air and fuel"
 order = 60
 description = """
 ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA \
-plus 2D correction surface and A/F adjustment, at candidate scale raw * \
-0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open."""
+plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = \
+14.70 AFR)."""
 
 [[context.field]]
 name = "measured_afr_b2_raw"
@@ -1706,7 +1706,7 @@ width = 2
 source = 0xFFFF29E4
 kind = "ecu_ram"
 signed = false
-scale = "candidate raw * 0.002 AFR"
+scale = "raw * 0.002 AFR"
 
 [context.field.dashboard]
 label = "Measured AFR B2"
@@ -1716,8 +1716,8 @@ panel = "Air and fuel"
 order = 70
 description = """
 ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA \
-plus 2D correction surface and A/F adjustment, at candidate scale raw * \
-0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open."""
+plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = \
+14.70 AFR)."""
 
 [[context.field]]
 name = "af_adjustment_b1_raw"
@@ -1725,7 +1725,7 @@ width = 2
 source = 0xFFFF45A0
 kind = "ecu_ram"
 signed = true
-scale = "candidate raw * 0.002 AFR"
+scale = "raw * 0.002 AFR"
 
 [context.field.dashboard]
 label = "A/F adjustment B1"
@@ -1787,7 +1787,7 @@ width = 2
 source = 0xFFFF45A2
 kind = "ecu_ram"
 signed = true
-scale = "candidate raw * 0.002 AFR"
+scale = "raw * 0.002 AFR"
 
 [context.field.dashboard]
 label = "A/F adjustment B2"

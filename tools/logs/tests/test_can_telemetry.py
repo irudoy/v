@@ -877,8 +877,10 @@ class HistoricalSchemaTest(unittest.TestCase):
                         if field.get("conversion") is not None:
                             self.assertIn(field["name"], decoder.calibrations)
                         continue
-                    for key in ("width", "signed", "conversion", "candidate"):
+                    for key in ("width", "signed", "conversion"):
                         self.assertEqual(field.get(key), other.get(key))
+                    if not field.get("candidate"):
+                        self.assertFalse(other.get("candidate"))
                     for key in ("values", "bits"):
                         self.assertLessEqual(
                             {json.dumps(item, sort_keys=True) for item in field.get(key, ())},
@@ -1038,8 +1040,8 @@ class HostContractTest(unittest.TestCase):
         for name, unit in {
             "stft_b1_raw": "%",
             "af_state_factor_raw": "",
-            "af_adjustment_b1_raw": "AFR*",
-            "measured_afr_b1_raw": "AFR*",
+            "af_adjustment_b1_raw": "AFR",
+            "measured_afr_b1_raw": "AFR",
             "engine_torque_state_raw": "cnt",
             "coolant_raw": "degC",
             "knock_margin_min_ch1_raw": "cnt",
@@ -1049,6 +1051,8 @@ class HostContractTest(unittest.TestCase):
                 self.assertEqual(
                     can_telemetry.display_unit(field_of(document, name)), unit
                 )
+        candidate_field = {**field_of(document, "measured_afr_b1_raw"), "candidate": True}
+        self.assertEqual(can_telemetry.display_unit(candidate_field), "AFR*")
 
     def test_a_field_without_a_presentation_loads(self):
         document = schema_document()

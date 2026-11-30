@@ -835,13 +835,13 @@
         {
           "fields": [
             {
-              "candidate": true,
+              "candidate": false,
               "conversion": {
                 "factor": 0.002,
                 "offset": 0.0
               },
               "dashboard": {
-                "description": "ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA plus 2D correction surface and A/F adjustment, at candidate scale raw * 0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open.",
+                "description": "ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = 14.70 AFR).",
                 "digits": 2,
                 "group": "Fuel",
                 "label": "Measured AFR B1",
@@ -849,19 +849,19 @@
                 "panel": "Air and fuel"
               },
               "name": "measured_afr_b1_raw",
-              "scale": "candidate raw * 0.002 AFR",
+              "scale": "raw * 0.002 AFR",
               "signed": false,
               "unit": "AFR",
               "width": 2
             },
             {
-              "candidate": true,
+              "candidate": false,
               "conversion": {
                 "factor": 0.002,
                 "offset": 0.0
               },
               "dashboard": {
-                "description": "ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA plus 2D correction surface and A/F adjustment, at candidate scale raw * 0.002 AFR (7350 = 14.70 AFR). Independent wideband validation remains open.",
+                "description": "ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = 14.70 AFR).",
                 "digits": 2,
                 "group": "Fuel",
                 "label": "Measured AFR B2",
@@ -869,13 +869,13 @@
                 "panel": "Air and fuel"
               },
               "name": "measured_afr_b2_raw",
-              "scale": "candidate raw * 0.002 AFR",
+              "scale": "raw * 0.002 AFR",
               "signed": false,
               "unit": "AFR",
               "width": 2
             },
             {
-              "candidate": true,
+              "candidate": false,
               "conversion": {
                 "factor": 0.002,
                 "offset": 0.0
@@ -890,7 +890,7 @@
                 "panel_label": "A/F ADJ B1"
               },
               "name": "af_adjustment_b1_raw",
-              "scale": "candidate raw * 0.002 AFR",
+              "scale": "raw * 0.002 AFR",
               "signed": true,
               "unit": "AFR",
               "width": 2
@@ -943,7 +943,7 @@
               "width": 2
             },
             {
-              "candidate": true,
+              "candidate": false,
               "conversion": {
                 "factor": 0.002,
                 "offset": 0.0
@@ -958,7 +958,7 @@
                 "panel_label": "A/F ADJ B2"
               },
               "name": "af_adjustment_b2_raw",
-              "scale": "candidate raw * 0.002 AFR",
+              "scale": "raw * 0.002 AFR",
               "signed": true,
               "unit": "AFR",
               "width": 2

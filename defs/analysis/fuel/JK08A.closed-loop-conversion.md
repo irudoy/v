@@ -60,10 +60,10 @@ The surface results are retained as unsigned words at `ffff8544+14-2*b`.
 Their positive output influence and the signed-state influence refer to these
 declared software values. The stock optional offset is zero.
 
-## Engineering scale (candidate)
+## Engineering scale
 
 The conversion chain operates in a shared `0.002 AFR` (`raw / 500`) count
-domain:
+domain (`scale_level = "code"`):
 
 - Common conversion curve `000148fa` holds 16 unsigned words from `5000`
   (`10.000 AFR`) to `30000` (`60.000 AFR`) over the 16-word coordinate axis
@@ -73,12 +73,13 @@ domain:
   (`14.774 AFR`).
 - Signed adjustment words `ffff45a0` and `ffff45a2` (DIDs `0x1249` and
   `0x124A`, `A/F ADJ-B1`/`B2`) enter `Y + A + O + P - 32768` with unity count
-  weight and carry the Nissan diagnostic conversion `raw * 0.002`
-  (`-500..+500` counts = `-1.000..+1.000 AFR`).
+  weight and carry the authoritative Nissan CONSULT-III Plus diagnostic
+  conversion `raw * 0.002` (`-500..+500` counts = `-1.000..+1.000 AFR`).
 - Downstream closed-loop feedback compares `ffff29e2`/`ffff29e4` against
   nominal targets `ffff28b8`/`ffff28ba`, which initialize to `7350` (`0x1cb6`,
   `7350 * 0.002 = 14.700 AFR`), with hysteresis bounds `ROM16[000092ee]` and
   `ROM16[000092f0]` equal to `150` (`0.300 AFR`).
 
-Physical validation against an independent wideband sensor in vehicle
-operation remains open (`scale_level = "candidate"`).
+Together, the exact addition arithmetic in `0003edb4`, the stoichiometric
+nominal `7350`, the factory sensor curve, and the CONSULT-III Plus DID
+`0x1249`/`0x124A` conversion close the `0.002 AFR` scale at `code` level.

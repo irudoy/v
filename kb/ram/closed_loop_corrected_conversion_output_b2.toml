@@ -28,7 +28,7 @@ width = 16
 signed = false
 unit = "AFR"
 scale = "x*0.002"
-scale_level = "candidate"
+scale_level = "code"
 
 [[ledger]]
 registry = "vars"

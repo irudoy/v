@@ -30,7 +30,7 @@ block = "fuel_closed_loop/block"
 width = 16
 unit = "AFR"
 scale = "x*0.002"
-scale_level = "candidate"
+scale_level = "code"
 
 [[diagnostic]]
 id = "air-fuel-adjustment-bank-2-did-124a"
@@ -260,6 +260,16 @@ key = "test_registered_adjustment_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.closed-loop-adjustment.md"
 key = "Bounded integration"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
+key = "Engineering scale"
+note = """
+FUN 0003edb4 adds this signed word with unity weight to the common AFR curve \
+(7387 = 14.774 AFR) and feedback nominal 7350 (14.700 AFR), matching C3P \
+EV_147 raw*0.002 AFR."""
 
 [[symbol]]
 layout = "jk00c"
