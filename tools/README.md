@@ -62,8 +62,8 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `romviz/architecture.py` | Firmware architecture gate, model export, and block, impact, path, and chain queries |
 | `rom_homology.py` | Validate declared ROM families and regenerate pairwise homology measurements |
 | `rom_triage.py` | Triage candidate stock ROMs: identity, checksum audit, `O(N*K)` anchor homology, interpolation-kernel relocation, and DTC probing |
-| `consult_dat.py` | Parse, verify, decrypt, and convert Nissan CONSULT-III Plus Hitachi CAN ECM `.dat` reprogramming files into raw PCMFlash-compatible `.bin` images |
-| `consult_kb.py` | Build and query a local SQLite + FTS5 research knowledge base from extracted CONSULT-III Plus diagnostic assets and reprogramming catalogs |
+| `consult_dat.py` | Parse, verify, decrypt, and convert Nissan CONSULT-III Plus `.dat` reprogramming files (Hitachi CAN ECM, Bosch MPC555 5AT TCM, and Renesas M32186 5AT/7AT TCM) into raw `.bin` images |
+| `consult_kb.py` | Build and query a local SQLite + FTS5 factory diagnostic knowledge base (`~/tools/consult-kb/c3p_v202.sqlite`) from extracted CONSULT-III Plus assets and reprogramming catalogs |
 | `version_index.py` | Validate execution-image bindings and dashboard locks, and provide version readers used by packagers |
 | `single_source.py` | Check executable constants and ROM registry bindings against their machine owners |
 | `changed_tests.py` | Run the fast tests that `test-map.toml` selects for the changed paths, or `make test` for an unmapped path |
@@ -81,6 +81,7 @@ This table describes the local deployment and tool locations.
 |---|---|---|
 | Ghidra | Release pinned in `ghidra/headless-analyze.sh`, with JDK 21 or newer | `GHIDRA_HOME` and `GHIDRA_JAVA_HOME` select installations on Linux and macOS; unset paths use Homebrew |
 | Ghidra project | Local project | `~/tools/ghidra-projects/vq-hr` |
+| CONSULT-III Plus local KB | Machine-local SQLite + FTS5 index | `~/tools/consult-kb/c3p_v202.sqlite` (`CONSULT_KB_PATH` overrides default) |
 | Memgraph MAGE | 3.11.0 | `memgraph/docker-compose.yml` |
 | Memgraph Lab | 3.11.0 | `memgraph/docker-compose.yml` |
 | Memgraph MCP connection | Configured locally | `../.mcp.json`; ignored machine-local connection settings |
@@ -135,6 +136,46 @@ local project and caches its output in the machine-local export directory; a
 request for functions that are not cached yet completes in seconds. The
 project-scoped `mcp-memgraph` server is read-only and is suitable for headless
 queries after tracked loaders build the graph.
+
+## CONSULT-III Plus local diagnostic KB (`consult_kb.py`)
+
+`tools/consult_kb.py` queries the machine-local SQLite + FTS5 database built
+from official Nissan CONSULT-III Plus diagnostic packages and `ReproProgramming`
+catalogs (default path `~/tools/consult-kb/c3p_v202.sqlite`, overridable via
+`--db` or `CONSULT_KB_PATH`). The database stays outside Git; the builder and
+CLI live in Git.
+
+### When to use it
+
+- Treat CONSULT-III Plus as the authoritative factory diagnostic reference
+  (ground truth) for Nissan/Infiniti SID `0x22` DID/CID names, scaling formulas,
+  engineering units, bitfields, DTC texts, Active Tests, Work Supports, and
+  factory `.dat` upgrade chains.
+- Query `consult_kb.py` whenever identifying or verifying SID `0x22` parameters,
+  scaling/units of RAM/ROM diagnostic sources, DTC descriptions, Active Tests /
+  Work Supports, or factory ROM/TCM reprogramming candidates.
+- Always pair C3P DID lookup with the target ROM's own support bitmasks and
+  `l0` accessors before attributing a DID to a specific layout: C3P stores all
+  Nissan/Infiniti variants (gasoline, diesel, hybrid, non-VQ) side by side, and
+  the same DID number can carry different meanings across ECU variants.
+
+### Query semantics
+
+All query subcommands accept `--limit <N>`, `--json`, and `--db <path>`.
+Full-text subcommands (`monitor`, `dtc` by words, `atws`, `repro`) quote each
+whitespace-separated token and combine them with SQLite FTS5 `AND` matching.
+For hyphenated part numbers in `repro`, search the suffix or chassis tokens
+separately (for example `"VQ25HR V36"` or `"JK03D"`).
+
+| Command | Semantics | Key filters / notes |
+|---|---|---|
+| `did <0xHHHH\|dec>` | Exact lookup of SID `0x22` DID/CID definitions, formulas, units, and support masks | Use `--family 1` (`ENGINE`) and VQ HR gasoline variants (`--ev 147` `PR_DiagOnCANSpecA`, `--ev 762` `PR_DiagOnCANSpecB`, `--ev 516` `PR_DDL2`) to avoid diesel/hybrid DID collisions |
+| `monitor <words>` | FTS5 search over Data Monitor names (EN/RU), signal names, `param_id`, units, formulas, and support expressions | Supports `--family` and `--ev`; common families: `1`=ENGINE, `9`=TRANSMISSION, `2`=ABS/VDC, `4`=BCM, `3`=METER/M&A |
+| `dtc <Pxxxx\|words>` | Exact lookup when given a `P/B/C/U` + 4-hex code; FTS5 search over EN/RU names and short tags otherwise | Supports `--family`; results are ordered by variant frequency (`ev_count`) |
+| `atws <words>` | FTS5 search over Active Tests (`AT`) and Work Supports (`WS`) by EN/RU display name, template (`TCS_*`/`CSI_*`), DLL name, or formula | Filter with `--family <id>` and `--kind AT\|WS` |
+| `repro <words>` | FTS5 search over `BLNK_*` and `REPR_*` reprogramming catalogs (`source_pn`, `target_pn`, `dat_file`, `script_ini`, `description`) | Reports whether the `.dat` file exists and its size (`dat_exists`, `dat_size`) |
+| `vehicle <query>` | Substring (`LIKE`) search on chassis `type_name` or `diag_code` (`V36`, `CV36`, `Z34`, `VI_418`) | Case-insensitive |
+| `stats` | Table row counts and schema version of the local SQLite database | Read-only health check |
 
 ## Data boundaries
 

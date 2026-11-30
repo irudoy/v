@@ -181,6 +181,16 @@ in local results and Git.
 - Generated XML, XDF, ledgers, and diagnostic projections are outputs; edit
   their declared sources and regenerate them.
 - Keep text declarative and current. Git and the vault journal retain history.
+- When resolving or verifying SID `0x22` DIDs, scaling formulas, engineering
+  units, bitfields, DTC texts, Active Tests / Work Supports, or factory `.dat`
+  reprogramming chains, query the local CONSULT-III Plus diagnostic KB with
+  `uv run python tools/consult_kb.py` (`did`, `monitor`, `dtc`, `atws`,
+  `repro`, `vehicle`). CONSULT-III Plus is the authoritative factory diagnostic
+  reference (ground truth for Nissan/Infiniti diagnostic definitions); filter
+  VQ HR engine queries by `--family 1` and gasoline variants (`--ev 147`,
+  `--ev 762`, `--ev 516`) to avoid diesel/hybrid DID collisions, and pair DID
+  matches with the target ROM's support bitmasks and `l0` accessors. Full query
+  semantics live in `tools/README.md`.
 
 <!-- kb:begin -->
 
