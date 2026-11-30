@@ -1,0 +1,24 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c54"
+level = "code"
+former = ["heretic-oryx/ram/7mfk-ffff2c54"]
+width = 8
+signed = false
+unit = "bitfield"
+summary = """
+Active DID 0x1308 actuator status byte (JK08A ROM mask 0x00011a37 = 0x08: \
+bit3 FUEL PUMP RLY)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022a20"
+value = "ffff2c54"
+note = "JK08A SID 0x22 status byte pointer for active DID 0x1308."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 bitfield definitions for active DID 0x1308."

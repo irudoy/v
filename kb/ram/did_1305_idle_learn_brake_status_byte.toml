@@ -1,0 +1,24 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff3345"
+level = "code"
+former = ["impossible-potoo/ram/7mfk-ffff3345"]
+width = 8
+signed = false
+unit = "bitfield"
+summary = """
+Active DID 0x1305 status byte (JK08A ROM mask 0x00011e44 = 0x44: bit6 IDL \
+A/V LEARN, bit2 BRAKE SW)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022a08"
+value = "ffff3345"
+note = "JK08A SID 0x22 status byte pointer for active DID 0x1305."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 bitfield definitions for active DID 0x1305."

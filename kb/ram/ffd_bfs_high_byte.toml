@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56e7"
+level = "code"
+former = ["vigilant-bloodhound/ram/7mfk-ffff56e7"]
+width = 8
+signed = false
+unit = "ms"
+scale = "x*0.125"
+scale_level = "code"
+summary = """
+Freeze Frame Data base fuel schedule high byte (C3P EV_762 DID 0x1410 B/FUEL \
+SCHDL, 0.125 * x ms)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ac8"
+value = "ffff56e7"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x1410."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x1410 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x1410 formula x*0.125 (ms)."

@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f1b"
+level = "code"
+former = ["capable-skua/ram/7mfk-ffff1f1b"]
+width = 8
+signed = false
+unit = "degC"
+scale = "(x-90)/3"
+scale_level = "code"
+summary = """
+A/C evaporator temperature sensor reading (C3P EV_147 DID 0x1179 AC EVA \
+TEMP, (x - 90) / 3 degC)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022890"
+value = "ffff1f1b"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1179."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1179 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1179 formula (x-90)/3 (degC)."

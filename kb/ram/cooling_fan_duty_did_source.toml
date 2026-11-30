@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff2366"
+level = "code"
+former = ["shiny-caracara/ram/7mfk-ffff2366"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x"
+scale_level = "code"
+summary = """
+Cooling fan duty command published on CAN 0x1F9 and DID 0x1178 (C3P EV_147 \
+FAN DUTY / MFDTY)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0002288c"
+value = "ffff2366"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1178."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1178 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1178 formula x (percent)."

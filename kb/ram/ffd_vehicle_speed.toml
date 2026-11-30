@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56ea"
+level = "code"
+former = ["spicy-frog/ram/7mfk-ffff56ea"]
+width = 8
+signed = false
+unit = "km/h"
+scale = "x"
+scale_level = "code"
+summary = """
+Freeze Frame Data vehicle speed snapshot (C3P EV_762 DID 0x140D VEHICL \
+SPEED, km/h)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022abc"
+value = "ffff56ea"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x140D."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140D identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140D formula x (km/h)."

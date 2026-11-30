@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56e8"
+level = "code"
+former = ["perfect-iguana/ram/7mfk-ffff56e8"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x*0.35"
+scale_level = "code"
+summary = """
+Freeze Frame Data absolute throttle position snapshot (C3P EV_762 DID 0x140F \
+ABSOL TH-P/S, 0.35 * x %)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ac4"
+value = "ffff56e8"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x140F."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140F identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140F formula x*0.35 (percent)."

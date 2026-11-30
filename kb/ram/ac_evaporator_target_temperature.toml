@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff1fa6"
+level = "code"
+former = ["weightless-tench/ram/7mfk-ffff1fa6"]
+width = 8
+signed = false
+unit = "degC"
+scale = "(x-90)/3"
+scale_level = "code"
+summary = """
+A/C evaporator target temperature (C3P EV_147 DID 0x117A AC EVA TARGET, (x - \
+90) / 3 degC)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022894"
+value = "ffff1fa6"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x117A."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x117A identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x117A formula (x-90)/3 (degC)."

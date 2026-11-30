@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56e4"
+level = "code"
+former = ["refreshing-bull/ram/7mfk-ffff56e4"]
+width = 16
+signed = false
+unit = "rpm"
+scale = "x*64"
+scale_level = "code"
+summary = """
+Freeze Frame Data engine speed high byte (C3P EV_762 DID 0x140B ENGINE \
+SPEED, 64 * hi + 0.25 * lo rpm)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ab4"
+value = "ffff56e4"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x140B."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140B identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140B formula x*64 (rpm)."

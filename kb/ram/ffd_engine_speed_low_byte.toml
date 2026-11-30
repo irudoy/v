@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56e5"
+level = "code"
+former = ["beautiful-parrot/ram/7mfk-ffff56e5"]
+width = 8
+signed = false
+unit = "rpm"
+scale = "x*0.25"
+scale_level = "code"
+summary = """
+Freeze Frame Data engine speed low byte (C3P EV_762 DID 0x140C ENGINE SPEED, \
+0.25 * lo rpm)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ab8"
+value = "ffff56e5"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x140C."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140C identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140C formula x*0.25 (rpm)."

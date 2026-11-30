@@ -6,9 +6,14 @@ note = [
     """
 The homologous P32M profile names DID 0x112e CRRCT IDL RPM at 12.5 rpm per \
 count.""",
+    """
+CONSULT-III Plus EV_147 defines DID 0x112E (CRRCT IDL RPM) as 12.5 * x \
+rpm.""",
 ]
 level = "code"
-unit = "count"
+unit = "rpm"
+scale = "x*12.5"
+scale_level = "code"
 
 [[diagnostic]]
 id = "idle-speed-adjustment-did-112e"
@@ -136,6 +141,12 @@ supports = "identity"
 at = "7mfk:00022764"
 value = {named = ["00020dfe", "0003235c", "ffff5690", "ffff56f6"], span = 1}
 key = "pointer"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "CONSULT-III Plus EV_147 DID 0x112E CRRCT IDL RPM = 12.5 * x rpm."
 
 [[link]]
 type = "input"

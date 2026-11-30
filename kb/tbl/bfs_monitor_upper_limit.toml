@@ -1,0 +1,31 @@
+[[symbol]]
+layout = "7mfk"
+address = "0000954a"
+level = "code"
+former = ["astute-rhino/tbl/7mfk-0000954a"]
+storage = "uint16"
+unit = "ms"
+scale = "x/2048"
+scale_level = "code"
+summary = """
+Base fuel schedule monitor upper limit MM_TPRVU (C3P EV_147 DID 0x121C, x / \
+2048 ms; JK08A = 2.787 ms)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0002290c"
+value = "0000954a"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x121C."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x121C identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x121C formula x/2048 (ms)."

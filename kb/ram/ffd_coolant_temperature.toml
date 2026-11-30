@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56e9"
+level = "code"
+former = ["astute-mustang/ram/7mfk-ffff56e9"]
+width = 8
+signed = false
+unit = "degC"
+scale = "x-40"
+scale_level = "code"
+summary = """
+Freeze Frame Data engine coolant temperature snapshot (C3P EV_762 DID 0x1406 \
+COOLANT TEMP, x - 40 degC)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022aa0"
+value = "ffff56e9"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x1406."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x1406 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x1406 formula x-40 (degC)."

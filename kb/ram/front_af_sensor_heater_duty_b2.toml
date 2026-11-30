@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff3a2b"
+level = "code"
+former = ["nano-cormorant/ram/7mfk-ffff3a2b"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x*0.4"
+scale_level = "code"
+summary = """
+Bank 2 upstream A/F sensor heater duty cycle (C3P EV_147 DID 0x114F A/F S1 \
+HTR(B2), 0.4 * x %)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227e8"
+value = "ffff3a2b"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x114F."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x114F identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x114F formula x*0.4 (percent)."

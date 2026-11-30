@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff2332"
+level = "code"
+former = ["mindful-beagle/ram/7mfk-ffff2332"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x*0.5"
+scale_level = "code"
+summary = """
+Alternator regulator duty command published on CAN 0x1F9 and DID 0x117B (C3P \
+EV_147 ALT DUTY, 0.5 * x %)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022898"
+value = "ffff2332"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x117B."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x117B identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x117B formula x*0.5 (percent)."

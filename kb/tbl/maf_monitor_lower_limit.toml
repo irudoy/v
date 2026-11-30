@@ -1,0 +1,31 @@
+[[symbol]]
+layout = "7mfk"
+address = "0000958e"
+level = "code"
+former = ["enigmatic-jaybird/tbl/7mfk-0000958e"]
+storage = "uint16"
+unit = "V"
+scale = "x/200"
+scale_level = "code"
+summary = """
+MAF sensor idle monitor lower voltage limit MM_USRVL (C3P EV_147 DID 0x1221, \
+x / 200 V; JK08A = 0.845 V)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022920"
+value = "0000958e"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1221."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1221 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1221 formula x/200 (V)."

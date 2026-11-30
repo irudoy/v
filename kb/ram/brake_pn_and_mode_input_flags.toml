@@ -126,7 +126,7 @@ note = "writes"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "impossible-potoo/ram/7mfk"
+to = "did_1305_idle_learn_brake_status_byte/ram/7mfk"
 relies = "structure"
 note = "writes"
 
@@ -232,18 +232,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "discrete_switch_input_state_builder/fn"
-type = "writer"
+to = "did_1305_idle_learn_brake_status_byte/ram"
+type = "depends"
 end = "owner"
+link_role = "writes"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "impossible-potoo/ram"
-type = "depends"
+to = "discrete_switch_input_state_builder/fn"
+type = "writer"
 end = "owner"
-link_role = "writes"
 relies = "structure"
 supports = "identity"
 
@@ -506,7 +506,7 @@ note = "Active-high brake switch status byte for cruise-free selector on jk78c"
 
 [[link]]
 type = "depends"
-to = "impossible-potoo/ram"
+to = "did_1305_idle_learn_brake_status_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff235a"
+level = "code"
+former = ["judicious-caracal/ram/7mfk-ffff235a"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x/2"
+scale_level = "code"
+summary = """
+EVAP canister purge volume control solenoid valve duty (C3P EV_147 DID \
+0x1110 PURG VOL C/V, x / 2 %)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000226ec"
+value = "ffff235a"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1110."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1110 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1110 formula x/2 (percent)."

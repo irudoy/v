@@ -1,0 +1,31 @@
+[[symbol]]
+layout = "7mfk"
+address = "00009548"
+level = "code"
+former = ["horned-eagle/tbl/7mfk-00009548"]
+storage = "uint16"
+unit = "ms"
+scale = "x/2048"
+scale_level = "code"
+summary = """
+Base fuel schedule monitor lower limit MM_TPRVL (C3P EV_147 DID 0x121B, x / \
+2048 ms; JK08A = 1.907 ms)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022908"
+value = "00009548"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x121B."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x121B identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x121B formula x/2048 (ms)."

@@ -1,0 +1,23 @@
+[[symbol]]
+layout = "7mfk"
+address = "00011a36"
+level = "code"
+former = ["proud-sunfish/tbl/7mfk-00011a36"]
+storage = "uint8"
+unit = "bitfield"
+summary = """
+ROM support bitmask paired with active status DID 0x1307 (stock JK08A = \
+0x42)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00011a36"
+value = "42"
+note = "Stock JK08A ROM support mask byte for DID 0x1307."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "Active bitmask table for DID 0x1307."

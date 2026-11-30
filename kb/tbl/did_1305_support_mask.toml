@@ -1,0 +1,23 @@
+[[symbol]]
+layout = "7mfk"
+address = "00011e44"
+level = "code"
+former = ["satisfied-kingfisher/tbl/7mfk-00011e44"]
+storage = "uint8"
+unit = "bitfield"
+summary = """
+ROM support bitmask paired with active status DID 0x1305 (stock JK08A = \
+0x44)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00011e44"
+value = "44"
+note = "Stock JK08A ROM support mask byte for DID 0x1305."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "Active bitmask table for DID 0x1305."

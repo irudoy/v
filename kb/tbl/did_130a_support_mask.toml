@@ -1,0 +1,23 @@
+[[symbol]]
+layout = "7mfk"
+address = "00011a39"
+level = "code"
+former = ["premium-chimpanzee/tbl/7mfk-00011a39"]
+storage = "uint8"
+unit = "bitfield"
+summary = """
+ROM support bitmask paired with active status DID 0x130A (stock JK08A = \
+0x10)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00011a39"
+value = "10"
+note = "Stock JK08A ROM support mask byte for DID 0x130A."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "Active bitmask table for DID 0x130A."

@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff3a2a"
+level = "code"
+former = ["peculiar-rooster/ram/7mfk-ffff3a2a"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x*0.4"
+scale_level = "code"
+summary = """
+Bank 1 upstream A/F sensor heater duty cycle (C3P EV_147 DID 0x114E A/F S1 \
+HTR(B1), 0.4 * x %)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227e4"
+value = "ffff3a2a"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x114E."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x114E identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x114E formula x*0.4 (percent)."

@@ -1,0 +1,22 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56dd"
+level = "code"
+former = ["precise-squid/ram/7mfk-ffff56dd"]
+width = 8
+signed = false
+unit = "raw"
+summary = "Freeze Frame Data identification code low byte (C3P EV_762 DID 0x141D)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022afc"
+value = "ffff56dd"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x141D."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x141D identity."

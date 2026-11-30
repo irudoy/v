@@ -6,11 +6,13 @@ and 0000e28e when ffff4255.bit7 is clear, or as one input to the maximum \
 selector when the bit is set."""
 note = [
     """
-The operational coordinate role is exact. Its physical quantity and \
-engineering unit remain unresolved.""",
+The operational coordinate role is exact. CONSULT-III Plus EV_147 defines \
+DID 0x121A (7mfk:ffff1152) as VEHICLE SPEED at x / 10 km/h.""",
 ]
 level = "code"
-unit = "raw coordinate"
+unit = "km/h"
+scale = "x/10"
+scale_level = "code"
 
 [[ledger]]
 registry = "vars"
@@ -101,6 +103,12 @@ supports = "identity"
 at = "7mfk:00076b24"
 value = {named = ["0000de8e", "0000e28e", "000763e2", "0007654c", "00076770", "00076ad0", "ffff1114", "ffff1152", "ffff4255"], span = 1}
 key = "reference"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "CONSULT-III Plus EV_147 DID 0x121A VEHICLE SPEED = x / 10 km/h."
 
 [[link]]
 type = "base"

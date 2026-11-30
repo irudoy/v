@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56e1"
+level = "code"
+former = ["omniscient-hyena/ram/7mfk-ffff56e1"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x*100/128"
+scale_level = "code"
+summary = """
+Freeze Frame Data Bank 2 long-term fuel trim snapshot (C3P EV_762 DID 0x1408 \
+L-FUEL TRM-B2, x * 100 / 128 %)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022aa8"
+value = "ffff56e1"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x1408."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x1408 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x1408 formula x*100/128 (percent)."

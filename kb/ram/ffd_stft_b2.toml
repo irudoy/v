@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff56d9"
+level = "code"
+former = ["garrulous-toucanet/ram/7mfk-ffff56d9"]
+width = 8
+signed = false
+unit = "percent"
+scale = "x*100/128"
+scale_level = "code"
+summary = """
+Freeze Frame Data Bank 2 short-term fuel trim snapshot (C3P EV_762 DID \
+0x140A S-FUEL TRM-B2, x * 100 / 128 %)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ab0"
+value = "ffff56d9"
+note = "JK08A SID 0x22 pointer-table slot for active FFD DID 0x140A."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140A identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_762 active FFD DID 0x140A formula x*100/128 (percent)."

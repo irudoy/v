@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff118c"
+level = "code"
+former = ["enlightened-yak/ram/7mfk-ffff118c"]
+width = 8
+signed = false
+unit = "V"
+scale = "x/100"
+scale_level = "code"
+summary = """
+Bank 1 downstream heated oxygen sensor voltage (C3P EV_147 DID 0x111A HO2S2 \
+(B1), x / 100 V)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022714"
+value = "ffff118c"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x111A."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x111A identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x111A formula x/100 (V)."

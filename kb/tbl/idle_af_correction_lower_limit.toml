@@ -1,0 +1,31 @@
+[[symbol]]
+layout = "7mfk"
+address = "00008ad1"
+level = "code"
+former = ["skilled-flounder/tbl/7mfk-00008ad1"]
+storage = "uint8"
+unit = "percent"
+scale = "x"
+scale_level = "code"
+summary = """
+Idle air-fuel ratio correction lower monitor limit MALPRVL (C3P EV_147 DID \
+0x1147, stock JK08A = 88%)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227c8"
+value = "00008ad1"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1147."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1147 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1147 formula x (percent)."

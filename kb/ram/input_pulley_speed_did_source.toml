@@ -1,0 +1,32 @@
+[[symbol]]
+layout = "7mfk"
+address = "ffff1156"
+level = "code"
+former = ["delicate-shark/ram/7mfk-ffff1156"]
+width = 16
+signed = false
+unit = "rpm"
+scale = "x"
+scale_level = "code"
+summary = """
+Transmission input / pulley speed word published on DID 0x1219 (C3P EV_147 \
+I/P PULLY SPD, rpm)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022900"
+value = "ffff1156"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1219."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1219 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1219 formula x (rpm)."

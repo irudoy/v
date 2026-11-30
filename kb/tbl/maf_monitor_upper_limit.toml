@@ -1,0 +1,31 @@
+[[symbol]]
+layout = "7mfk"
+address = "00009590"
+level = "code"
+former = ["provocative-saluki/tbl/7mfk-00009590"]
+storage = "uint16"
+unit = "V"
+scale = "x/200"
+scale_level = "code"
+summary = """
+MAF sensor idle monitor upper voltage limit MM_USRVU (C3P EV_147 DID 0x1222, \
+x / 200 V; JK08A = 0.995 V)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022924"
+value = "00009590"
+note = "JK08A SID 0x22 pointer-table slot for active DID 0x1222."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1222 identity."
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/diagnostics/JK08A.c3p-active-dids.md"
+note = "C3P EV_147 active DID 0x1222 formula x/200 (V)."
