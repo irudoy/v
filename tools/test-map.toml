@@ -219,7 +219,7 @@ js = true
 [[subsystem]]
 name = "romviz"
 paths = ["tools/romviz/*.py"]
-pytest = ["tools/kb/tests", "tools/romviz/tests"]
+pytest = ["tools/kb/tests", "tools/romviz/tests", "tools/tests"]
 
 [[subsystem]]
 name = "romviz tests"
