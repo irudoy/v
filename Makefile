@@ -142,10 +142,10 @@ check:
 	$(NODE) --check tools/romviz/app.js
 
 test-python:
-	$(PYTEST) -q -m "not hardware_record"
+	$(PYTEST) -q -n auto --dist loadgroup -m "not hardware_record"
 
 test-python-fast:
-	$(PYTEST) -q -m "not slow and not hardware_record"
+	$(PYTEST) -q -n auto --dist loadgroup -m "not slow and not hardware_record"
 
 test-hardware-records:
 	$(PYTEST) -q -m "hardware_record"

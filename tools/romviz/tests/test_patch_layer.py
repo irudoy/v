@@ -14,6 +14,7 @@ def architecture_cache():
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
     layer = rom["patchLayer"]
@@ -146,6 +147,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(architecture_ca
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, monkeypatch, architecture_cache):
     source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
     stripped = source.split("[[patch]]", 1)[0].rstrip() + "\n\n[metadata]\n" + source.split("[metadata]\n", 1)[1]
@@ -172,6 +174,7 @@ def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, monkeypa
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_omitted_manifest_patch_is_auto_discovered(tmp_path, architecture_cache):
     source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
     stripped = source.split("[[patch]]", 1)[0].rstrip() + "\n\n[metadata]\n" + source.split("[metadata]\n", 1)[1]
@@ -188,6 +191,7 @@ def test_omitted_manifest_patch_is_auto_discovered(tmp_path, architecture_cache)
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 @pytest.mark.parametrize(("rom_id", "expected_families"), (("1EK7A", 18), ("JK78C", 14)))
 def test_address_profile_rom_builds_full_projected_patch_layer(
     rom_id, expected_families, architecture_cache

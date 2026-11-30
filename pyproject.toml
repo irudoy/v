@@ -11,6 +11,7 @@ dependencies = ["kb"]
 dev = [
     "neo4j>=5.28,<7",
     "pytest>=9,<10",
+    "pytest-xdist>=3.6,<4",
     "pyyaml>=6,<7",
 ]
 
@@ -43,5 +44,6 @@ pythonpath = ["."]
 fast_test_timeout = 600
 markers = [
     "slow: integration checks included by full test entry points",
+    "graph: tests that require a running synced Memgraph instance",
     "hardware_record: historical road-log and hardware-record audits run via make test-hardware-records",
 ]

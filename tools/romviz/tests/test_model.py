@@ -152,6 +152,7 @@ def test_published_definition_conflicts_with_a_definition_source(tmp_path):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_all_models_build_with_exact_registered_identities():
     atlas = model.build_atlas(["all"])
     by_id = {rom["id"]: rom for rom in atlas["roms"]}
@@ -196,6 +197,7 @@ KB_ANCHORS = (
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 @pytest.mark.parametrize(("rom_id", "function", "function_name", "table", "table_name"),
                          KB_ANCHORS)
 def test_ledgerless_models_carry_kb_functions_and_hidden_tables(
@@ -225,6 +227,7 @@ def test_ledgerless_models_carry_kb_functions_and_hidden_tables(
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_1me3b_model_carries_definition_structure_and_checksum_layers(architecture_cache):
     """The Branch D image publishes its projection beside its own structure."""
     rom = model.build_rom_model(model.resolve_manifest("1ME3B"), architecture_cache)
@@ -327,6 +330,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(architectu
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 @pytest.mark.parametrize("rom_id", REGISTERED_ROMS)
 def test_every_registered_rom_carries_its_dtc_registry(rom_id, architecture_cache):
     """The DTC layer precedes analysis, so no target leaves it undeclared."""
@@ -348,6 +352,7 @@ def test_every_registered_rom_carries_its_dtc_registry(rom_id, architecture_cach
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_jk78c_model_includes_target_runtime_and_checksum_evidence(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK78C"), architecture_cache)
     by_id = {item["id"]: item for item in rom["objects"]}
@@ -395,6 +400,7 @@ def test_jk78c_model_includes_target_runtime_and_checksum_evidence(architecture_
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_jk08a_publication_names_the_editor_tables_of_its_definition(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
 
@@ -404,6 +410,7 @@ def test_jk08a_publication_names_the_editor_tables_of_its_definition(architectur
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_jk08a_model_covers_reviewed_sources_and_composed_patches(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
 
@@ -429,6 +436,7 @@ def test_jk08a_model_covers_reviewed_sources_and_composed_patches(architecture_c
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_jk08a_object_ids_and_ranges_are_valid(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
     ids = [item["id"] for item in rom["objects"]]
@@ -439,6 +447,7 @@ def test_jk08a_object_ids_and_ranges_are_valid(architecture_cache):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 @pytest.mark.parametrize("rom_id", ("1ND0A", "1ND3B"))
 def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest(rom_id), architecture_cache)
@@ -521,6 +530,7 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_exact_family_materializes_only_explicit_target_tokens(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK00A"), architecture_cache)
     switch = next(
@@ -535,6 +545,7 @@ def test_exact_family_materializes_only_explicit_target_tokens(architecture_cach
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 @pytest.mark.parametrize(
     ("rom_id", "intake_address", "exhaust_address"),
     (("JK00C", 0x0B7BE, 0x0B6BE), ("JK00D", 0x0B7CE, 0x0B6CE)),
@@ -573,6 +584,7 @@ def test_relocated_definitions_use_target_map_addresses(
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_map_and_axis_extents_are_derived_from_geometry(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
     by_id = {item["id"]: item for item in rom["objects"]}
@@ -589,6 +601,7 @@ def test_map_and_axis_extents_are_derived_from_geometry(architecture_cache):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_generated_bundle_uses_lazy_script_chunks(tmp_path):
     output = tmp_path / "rom-atlas"
     written, atlas = build.write_atlas(["JK08A"], output)
@@ -629,6 +642,7 @@ def test_generated_bundle_uses_lazy_script_chunks(tmp_path):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_telemetry_layout_is_labeled_composed(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
     telemetry = [item for item in rom["objects"] if item["patch"] == "can-telemetry"]
@@ -637,6 +651,7 @@ def test_telemetry_layout_is_labeled_composed(architecture_cache):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_custom_map_copies_remain_visible_as_patch_allocations_and_maps(architecture_cache):
     rom = model.build_rom_model(model.resolve_manifest("JK08A"), architecture_cache)
     custom_maps = [item for item in rom["objects"] if item["kind"] == "custom-map"]

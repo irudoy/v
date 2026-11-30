@@ -252,6 +252,7 @@ def test_the_output_carries_no_impact_of_its_own(tracked):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_atlas_ships_the_gated_architecture(atlas, tracked):
     assert set(atlas['architectures']) == SHARED_VIEWS
     home = atlas['architectures']['JK08A']
@@ -273,6 +274,7 @@ def test_atlas_ships_the_gated_architecture(atlas, tracked):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_every_rom_binds_the_architecture(atlas):
     bindings = {rom["id"]: rom["architecture"] for rom in atlas["roms"]}
     assert set(bindings) == set(ROM_BINDINGS)
@@ -295,6 +297,7 @@ def test_every_rom_binds_the_architecture(atlas):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_catalog_scope_and_map_only_blocks_on_registered_roms(atlas):
     for view in atlas['architectures'].values():
         ids = {chain['id'] for chain in view['chainAvailability']}
@@ -326,6 +329,7 @@ def test_browser_script_syntax(script):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_coverage_agrees_with_the_bound_nodes_of_each_view(atlas):
     coverage = atlas['coverage']
     assert coverage['layouts'] == sorted(set(ROM_BINDINGS.values()))
@@ -349,6 +353,7 @@ def test_coverage_agrees_with_the_bound_nodes_of_each_view(atlas):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_chain_steps_carry_their_unresolved_semantic_review(atlas):
     steps = [step for chain in atlas['architectures']['JK08A']['chains'] for step in chain['steps']]
     research = [step['research'] for step in steps if 'research' in step]
@@ -356,6 +361,7 @@ def test_chain_steps_carry_their_unresolved_semantic_review(atlas):
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_same_layout_images_keep_exact_mode_byte_applicability(atlas):
     sources = {rom['id']: rom['architecture']['source'] for rom in atlas['roms']}
     for rom in ('JK08A', 'JK00A', 'JK03A', 'JK03B'):
@@ -389,6 +395,7 @@ def test_manifest_architecture_table_is_validated():
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_a_manifest_cannot_borrow_another_layout(tmp_path):
     manifest = model.ROOT / "tools" / "romviz" / "roms" / "JK00A.toml"
     text = manifest.read_text(encoding="utf-8")

@@ -7,6 +7,7 @@ from tools.romviz import graph_atlas
 
 
 @pytest.mark.slow
+@pytest.mark.graph
 def test_current_snapshot_retains_every_renderable_source_call():
     knowledge = graph_atlas.snapshot()
     keys = knowledge.symbol_keys
