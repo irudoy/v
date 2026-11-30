@@ -262,6 +262,20 @@ FUN_0009265E selects this 32-word returned-coordinate curve over 1B1AA on \
 the lower inverse branch at 00092696. FUN_00093C40 independently uses that \
 pair before 1950C at 00093C7E, preserving JK08A 18FD6/18E86."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018fd6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a998"
+to = "7mfk:0007adec"
+value = {call = "0007a99e", pool = "0007aa14", reader = "0007a860", words = 185, wrapper = "00026710"}
+note = """
+JL20A reader 0007a860 loads 00018fd6 from pool 0007aa14 at 0007a998 (185 \
+masked words matching 7mfk:0007adec), calling 00026710 at 0007a99e"""
+
 [[link]]
 type = "depends"
 to = "ebony-polecat/axis"

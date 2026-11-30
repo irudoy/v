@@ -459,6 +459,20 @@ Literal operands, lookup geometry and the local result use are reviewed \
 independently; physical quantity and units retain their existing \
 qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000121ae"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000516a2"
+to = "7mfk:00051736"
+value = {call = "000516a4", pool = "000518f0", reader = "0005166c", words = 168, wrapper = "0002636c"}
+note = """
+JL20A reader 0005166c loads 000121ae from pool 000518f0 at 000516a2 (168 \
+masked words matching 7mfk:00051736), calling 0002636c at 000516a4"""
+
 [[link]]
 type = "reader"
 to = "fuel_throttle_release_correction_builder/fn"

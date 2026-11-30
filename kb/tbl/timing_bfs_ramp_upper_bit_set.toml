@@ -375,6 +375,20 @@ to = "7mfk:0004bc94"
 count = 1
 value = 67
 
+[[symbol]]
+layout = "jl20a"
+address = "00012472"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004bc9c"
+to = "7mfk:0004bcb0"
+value = {call = "0004bc9e", pool = "0004bef8", reader = "0004bbda", words = 172, wrapper = "00026384"}
+note = """
+JL20A reader 0004bbda loads 00012472 from pool 0004bef8 at 0004bc9c (172 \
+masked words matching 7mfk:0004bcb0), calling 00026384 at 0004bc9e"""
+
 [[link]]
 type = "reader"
 to = "ignition_bfs_ramp_builder/fn"

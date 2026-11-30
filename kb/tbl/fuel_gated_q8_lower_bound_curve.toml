@@ -211,6 +211,20 @@ threshold. The paired canonical reader 00055648 supplies the comparison with \
 are reviewed independently; physical quantity and units retain their \
 existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000123b2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000555fc"
+to = "7mfk:000556b0"
+value = {call = "00055602", pool = "000557c0", reader = "00055594", words = 82, wrapper = "00026384"}
+note = """
+JL20A reader 00055594 loads 000123b2 from pool 000557c0 at 000555fc (82 \
+masked words matching 7mfk:000556b0), calling 00026384 at 00055602"""
+
 [[link]]
 type = "reader"
 to = "fuel_gated_q8_correction_lookup/fn"

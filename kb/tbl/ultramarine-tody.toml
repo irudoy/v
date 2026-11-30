@@ -273,6 +273,21 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000f38e"
+name = "blue-parrot"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000c0c08"
+to = "7mfk:000c105c"
+value = {call = "000c0c1e", pool = "000c0d7c", reader = "000c093c", words = 313, wrapper = "0002626c"}
+note = """
+JL20A reader 000c093c loads 0000f38e from pool 000c0d7c at 000c0c08 (313 \
+masked words matching 7mfk:000c105c), calling 0002626c at 000c0c1e"""
+
 [[link]]
 type = "depends"
 to = "amusing-boobook/axis"

@@ -104,6 +104,21 @@ at = "jk00d:000c369e"
 note = """
 engine-speed axis operand at the intake-correction interpolation callsite"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012f9a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bd61e"
+to = "7mfk:000bda72"
+value = {call = "000bd6de", offset = 240, pool = "000bd66c", reader = "000bd610", words = 129, wrapper = "00026080"}
+note = """
+JL20A reader 000bd610 loads base 00012eaa (+0xf0 = 00012f9a) from pool \
+000bd66c at 000bd61e (129 masked words matching 7mfk:000bda72), calling \
+00026080 at 000bd6de"""
+
 [[link]]
 type = "index"
 to = "engine_speed_rpm_div_50_snapshot/ram"

@@ -250,6 +250,20 @@ to = "7mfk:0004ed78"
 value = "00013e86"
 note = "near-exact homologous accessor preserves the operand and six exact bytes"
 
+[[symbol]]
+layout = "jl20a"
+address = "000129c0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004ebcc"
+to = "7mfk:0004ec60"
+value = {call = "0004ebd8", pool = "0004ece4", reader = "0004eb0e", words = 76, wrapper = "000224f8"}
+note = """
+JL20A reader 0004eb0e loads 000129c0 from pool 0004ece4 at 0004ebcc (76 \
+masked words matching 7mfk:0004ec60), calling 000224f8 at 0004ebd8"""
+
 [[link]]
 type = "reader"
 to = "injector_channel_pulse_builder/fn"

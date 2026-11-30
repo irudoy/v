@@ -196,6 +196,20 @@ count = 1
 value = 1
 note = "unique structural axis pair preserves mapped neighbors"
 
+[[symbol]]
+layout = "jl20a"
+address = "00014aba"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00065846"
+to = "7mfk:00065c9a"
+value = {call = "0006584a", pool = "00065958", reader = "000657d2", words = 89, wrapper = "000264c8"}
+note = """
+JL20A reader 000657d2 loads 00014aba from pool 00065958 at 00065846 (89 \
+masked words matching 7mfk:00065c9a), calling 000264c8 at 0006584a"""
+
 [[link]]
 type = "index"
 to = "rpm/ram"

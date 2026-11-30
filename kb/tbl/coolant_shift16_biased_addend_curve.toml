@@ -272,6 +272,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012e7a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000be382"
+to = "7mfk:000be7d6"
+value = {call = "000be38a", pool = "000be57c", reader = "000be168", words = 72, wrapper = "0002636c"}
+note = """
+JL20A reader 000be168 loads 00012e7a from pool 000be57c at 000be382 (72 \
+masked words matching 7mfk:000be7d6), calling 0002636c at 000be38a"""
+
 [[link]]
 type = "index"
 to = "coolant_index_scheduler_snapshot/ram"

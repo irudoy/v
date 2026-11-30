@@ -473,6 +473,20 @@ coordinate 4*u; the upper branch is 1625A at u - 0x3C00. The high byte is \
 written to FFFF115C. The shared reader pair is JK08A FUN_0003B498; no \
 physical conversion is asserted."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015042"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00081a4e"
+to = "7mfk:00081ea2"
+value = {call = "00081a62", pool = "00081c1c", reader = "00081920", words = 275, wrapper = "000263f0"}
+note = """
+JL20A reader 00081920 loads 00015042 from pool 00081c1c at 00081a4e (275 \
+masked words matching 7mfk:00081ea2), calling 000263f0 at 00081a62"""
+
 [[link]]
 type = "reader"
 to = "alpha_n_flow_coordinate_update/fn"

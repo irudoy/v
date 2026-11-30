@@ -240,6 +240,20 @@ Literal operands, lookup geometry and the local result use are reviewed \
 independently; physical quantity and units retain their existing \
 qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000121c6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00051898"
+to = "7mfk:0005192c"
+value = {pool = "0005191c", reader = "000517c8", words = 145}
+note = """
+JL20A reader 000517c8 loads 000121c6 from pool 0005191c at 00051898 (145 \
+masked words matching 7mfk:0005192c)"""
+
 [[link]]
 type = "reader"
 to = "fuel_throttle_release_correction_builder/fn"

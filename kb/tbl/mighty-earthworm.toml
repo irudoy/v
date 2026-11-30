@@ -169,6 +169,21 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0003f41c"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012d82"
+name = "mottled-pheasant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003acb6"
+to = "7mfk:0003acba"
+value = {call = "0003acbc", pool = "0003ae34", reader = "0003aa0e", words = 365, wrapper = "00026470"}
+note = """
+JL20A reader 0003aa0e loads 00012d82 from pool 0003ae34 at 0003acb6 (365 \
+masked words matching 7mfk:0003acba), calling 00026470 at 0003acbc"""
+
 [[link]]
 type = "reader"
 to = "maf_bank_correction_factor_builder/fn"

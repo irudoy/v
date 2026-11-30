@@ -230,6 +230,20 @@ to = "7mfk:0004bafc"
 count = 1
 value = 55
 
+[[symbol]]
+layout = "jl20a"
+address = "000126a0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004bac4"
+to = "7mfk:0004bad8"
+value = {call = "0004baca", pool = "0004bc60", reader = "0004ba34", words = 145, wrapper = "0002636c"}
+note = """
+JL20A reader 0004ba34 loads 000126a0 from pool 0004bc60 at 0004bac4 (145 \
+masked words matching 7mfk:0004bad8), calling 0002636c at 0004baca"""
+
 [[link]]
 type = "reader"
 to = "ignition_retard_subtraction_term_builder/fn"

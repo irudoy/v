@@ -254,6 +254,20 @@ at = "jk78c:0002fcf8"
 to = "7mfk:00011d4c"
 note = "both target compensation accessors share the reviewed 16-point Y axis"
 
+[[symbol]]
+layout = "jl20a"
+address = "00011d4c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0002cc94"
+to = "7mfk:0002cc98"
+value = {call = "0002cc98", pool = "0002cf14", reader = "0002c644", words = 367, wrapper = "000261ec"}
+note = """
+JL20A reader 0002c644 loads 00011d4c from pool 0002cf14 at 0002cc94 (367 \
+masked words matching 7mfk:0002cc98), calling 000261ec at 0002cc98"""
+
 [[link]]
 type = "index"
 to = "alpha_n_flow/ram"

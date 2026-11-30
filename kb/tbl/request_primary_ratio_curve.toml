@@ -279,6 +279,20 @@ is request_primary_ratio_curve. The reviewed operand and arithmetic role \
 correspond to 00015770 of canonical reader 00075174. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015770"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00074da2"
+to = "7mfk:000751f6"
+value = {call = "00074da8", pool = "00074dd4", reader = "00074d20", words = 77, wrapper = "000263f0"}
+note = """
+JL20A reader 00074d20 loads 00015770 from pool 00074dd4 at 00074da2 (77 \
+masked words matching 7mfk:000751f6), calling 000263f0 at 00074da8"""
+
 [[link]]
 type = "reader"
 to = "ascd_operating_and_display_state_update/fn"

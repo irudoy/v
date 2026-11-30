@@ -83,6 +83,26 @@ evidence = "Census defs/registries/1ME3B-1EK7A.census-correspondence.csv SHA-256
 
 [family.sh7059_1ek7a.layouts]
 1ek7a = "1EK7A"
+
+[family.sh7058_7mfkatn841]
+kind = "distinct-code"
+members = ["JL20A"]
+canonical = "JL20A"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["7MFKATN841"]
+same_address_inheritance = false
+l0 = false
+layouts = { jl20a = "JL20A" }
+evidence = "Lightweight non-L0 definitions layout (87.0 percent symmetric 64-byte code-window similarity against JK08A; identical runtime_a 0x96d4/0x96dc and runtime_b end 0x2259c checksum domains; all 294 definitions tables and axes bound directly against the stock binary via bin-reader evidence)."
+
+[[relationship]]
+left_family = "sh7058_7mfkavn86"
+right_family = "sh7058_7mfkatn841"
+kind = "same-generation-near-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ HR images with 87.0 percent symmetric 64-byte code-window similarity, identical checksum layout (runtime_a 0x96d4/0x96dc, runtime_b end 0x2259c), and all 14 JK08A interpolation kernels relocated by +76 to +112 bytes; code shifts prevent direct address inheritance, while definitions tables and axes bind directly against the stock binary."
+
 [[relationship]]
 left_family = "sh7058_7mfkavn86"
 right_family = "sh7058_8mfk"

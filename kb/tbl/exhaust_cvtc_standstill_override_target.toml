@@ -252,6 +252,20 @@ follows the target exhaust accessor 000c5a80; byte 0 is read at 000c5eae \
 through the pool slot 000c6054 as the source conditioner 000bfe88 reads byte \
 0 at 000c01a4 through 000c0290"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00008e36"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bfd4a"
+to = "7mfk:000c019e"
+value = {pool = "000bfe3c", reader = "000bfa34", words = 1609}
+note = """
+JL20A reader 000bfa34 loads 00008e36 from pool 000bfe3c at 000bfd4a (1609 \
+masked words matching 7mfk:000c019e)"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

@@ -212,6 +212,20 @@ to = "7mfk:000a547c"
 count = 1
 value = 34
 
+[[symbol]]
+layout = "jl20a"
+address = "00012a62"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000a5056"
+to = "7mfk:000a54aa"
+value = {call = "000a505a", pool = "000a50d4", reader = "000a4fe8", words = 66, wrapper = "0002636c"}
+note = """
+JL20A reader 000a4fe8 loads 00012a62 from pool 000a50d4 at 000a5056 (66 \
+masked words matching 7mfk:000a54aa), calling 0002636c at 000a505a"""
+
 [[link]]
 type = "depends"
 to = "knock_monitor_accumulator_limit/tbl"

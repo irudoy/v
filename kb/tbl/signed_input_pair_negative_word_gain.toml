@@ -395,6 +395,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "000153a0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000602c2"
+to = "7mfk:00060376"
+value = {call = "000602ca", pool = "00060384", reader = "0006023e", words = 148, wrapper = "000264c8"}
+note = """
+JL20A reader 0006023e loads 000153a0 from pool 00060384 at 000602c2 (148 \
+masked words matching 7mfk:00060376), calling 000264c8 at 000602ca"""
+
 [[link]]
 type = "depends"
 to = "signed_pair_negative_branch_biased_axis/axis"

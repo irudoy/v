@@ -39,3 +39,18 @@ value = 1
 note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
+
+[[symbol]]
+layout = "jl20a"
+address = "00018e86"
+name = "resourceful-muskox"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a99a"
+to = "7mfk:0007adee"
+value = {call = "0007a99e", pool = "0007aa18", reader = "0007a860", words = 185, wrapper = "00026710"}
+note = """
+JL20A reader 0007a860 loads 00018e86 from pool 0007aa18 at 0007a99a (185 \
+masked words matching 7mfk:0007adee), calling 00026710 at 0007a99e"""

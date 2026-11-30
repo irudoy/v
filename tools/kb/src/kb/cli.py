@@ -28,7 +28,7 @@ def _model_check(name, table=checks.CHECKS):
 
 
 # Supported checks, in execution order.
-CHECKS = {"l0": l0.check_all, "sites": sites.check,
+CHECKS = {"l0": checks.check_l0, "sites": sites.check,
           **{name: _model_check(name) for name in checks.CHECKS},
           "projections": project.check, "guard": guard.check}
 # Reports of a check that do not fail it.
@@ -75,6 +75,8 @@ def parse_location(text, layout_option=None, root=repo.ROOT):
 
 def containing_function(layout, address, root=repo.ROOT):
     """The L0 function entry at or containing an instruction address."""
+    if not repo.has_l0(layout):
+        raise KbError(f"layout {layout.id!r} has no L0 export", code=5)
     wanted = f"{address:08x}"
     with (root / repo.L0 / layout.id / "funcs.csv").open(newline="", encoding="utf-8") as source:
         if any(row["addr"] == wanted for row in csv.DictReader(source)):

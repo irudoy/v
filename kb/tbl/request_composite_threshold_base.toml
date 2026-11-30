@@ -211,6 +211,20 @@ FUN_00092A80 preserves the implicit lookup and rounded-product threshold of \
 JK08A FUN_000730FC. The other five-table pipeline at 00092734 has a \
 different role."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015062"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00072cfe"
+to = "7mfk:00073152"
+value = {call = "00072d02", pool = "00072ee4", reader = "00072ca8", words = 289, wrapper = "000263f0"}
+note = """
+JL20A reader 00072ca8 loads 00015062 from pool 00072ee4 at 00072cfe (289 \
+masked words matching 7mfk:00073152), calling 000263f0 at 00072d02"""
+
 [[link]]
 type = "reader"
 to = "request_coordinate_coordinator/fn"

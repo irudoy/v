@@ -223,6 +223,20 @@ JK78C 000ca44c and 000ca55c correspond to 7mfk 000a643c (invaluable-rat) and \
 MOV.L 000ca5b4 loads this datum for dramatic-okapi, as 7mfk MOV.L 000a6578 \
 loads 000151d2."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000151d2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000a6124"
+to = "7mfk:000a6578"
+value = {call = "000a612e", pool = "000a623c", reader = "000a60c2", words = 90, wrapper = "000263f0"}
+note = """
+JL20A reader 000a60c2 loads 000151d2 from pool 000a623c at 000a6124 (90 \
+masked words matching 7mfk:000a6578), calling 000263f0 at 000a612e"""
+
 [[link]]
 type = "reader"
 to = "p0125_coolant_monitor_accumulator/fn"

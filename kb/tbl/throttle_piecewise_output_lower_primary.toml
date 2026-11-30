@@ -237,6 +237,20 @@ returned-coordinate curve 16904 at 000949B6, before the FACE request \
 surface. It is the lower-output member of the reciprocal 16744/16904 pair, \
 corresponding to JK08A 15500/15690."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015500"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00072e4e"
+to = "7mfk:000732a2"
+value = {call = "00072e54", pool = "00072f24", reader = "00072ca8", words = 289, wrapper = "00026520"}
+note = """
+JL20A reader 00072ca8 loads 00015500 from pool 00072f24 at 00072e4e (289 \
+masked words matching 7mfk:000732a2), calling 00026520 at 00072e54"""
+
 [[link]]
 type = "depends"
 to = "gifted-turtle/axis"

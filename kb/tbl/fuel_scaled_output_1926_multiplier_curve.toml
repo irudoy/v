@@ -325,6 +325,20 @@ Literal operands, lookup geometry and the local result use are reviewed \
 independently; physical quantity and units retain their existing \
 qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012d32"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00056684"
+to = "7mfk:00056738"
+value = {call = "00056686", pool = "00056904", reader = "00056660", words = 337, wrapper = "00026384"}
+note = """
+JL20A reader 00056660 loads 00012d32 from pool 00056904 at 00056684 (337 \
+masked words matching 7mfk:00056738), calling 00026384 at 00056686"""
+
 [[link]]
 type = "reader"
 to = "fuel_scaled_five_curve_outputs_update/fn"

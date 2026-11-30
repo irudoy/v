@@ -258,6 +258,20 @@ note = """
 mutual-best accessor preserves geometry axes and lookup role on the default \
 arm of the target state selector"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000a29a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0002cc90"
+to = "7mfk:0002cc94"
+value = {call = "0002cc98", pool = "0002cf0c", reader = "0002c644", words = 367, wrapper = "000261ec"}
+note = """
+JL20A reader 0002c644 loads 0000a29a from pool 0002cf0c at 0002cc90 (367 \
+masked words matching 7mfk:0002cc94), calling 000261ec at 0002cc98"""
+
 [[link]]
 type = "axis"
 to = "fuel_compensation_main_column_axis/axis"

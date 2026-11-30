@@ -195,6 +195,20 @@ uint16 operand at 0008012e and 000627a6. The interpolation geometry and the \
 surrounding raw operation agree; the source stock cell values and \
 engineering conversions are not assertions about the JK78C image."""
 
+[[symbol]]
+layout = "jl20a"
+address = "0001495a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000623b0"
+to = "7mfk:000627a6"
+value = {anchor = "00062206", donor_anchor = "00062624", pool = "000624f0", reader = "00061c60", words = 40}
+note = """
+JL20A reader 00061c60 (anchored 00062206 <-> 7mfk:00062624, 40 masked words) \
+loads 0001495a from pool 000624f0 at 000623b0"""
+
 [[link]]
 type = "axis"
 to = "raw_q12_output_floor_gain_axis/axis"

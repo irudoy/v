@@ -326,6 +326,20 @@ The paired reader FUN_00092A80 preserves the 15062/15082 lookup order, the \
 implicit eight-point coefficient and the rounded product divided by 65536 of \
 JK08A FUN_000730FC."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015082"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00072d58"
+to = "7mfk:000731ac"
+value = {call = "00072d5e", pool = "00072ef8", reader = "00072ca8", words = 289, wrapper = "000263d4"}
+note = """
+JL20A reader 00072ca8 loads 00015082 from pool 00072ef8 at 00072d58 (289 \
+masked words matching 7mfk:000731ac), calling 000263d4 at 00072d5e"""
+
 [[link]]
 type = "depends"
 to = "request_composite_threshold_base/tbl"

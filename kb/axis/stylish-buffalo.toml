@@ -39,3 +39,18 @@ value = 0
 note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
+
+[[symbol]]
+layout = "jl20a"
+address = "00013026"
+name = "industrious-tuna"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bdf1c"
+to = "7mfk:000be370"
+value = {call = "000bdf46", pool = "000be044", reader = "000bded6", words = 194, wrapper = "0002613c"}
+note = """
+JL20A reader 000bded6 loads 00013026 from pool 000be044 at 000bdf1c (194 \
+masked words matching 7mfk:000be370), calling 0002613c at 000bdf46"""

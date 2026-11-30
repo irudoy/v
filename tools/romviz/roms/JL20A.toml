@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "JL20A"
+label = "23710-JL20A"
+annotation_source = "jl20a non-L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/JL20A.dtc.csv"
+definition_xml = "defs/JL20A.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "jl20a"

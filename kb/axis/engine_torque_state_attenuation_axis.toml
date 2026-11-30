@@ -72,3 +72,17 @@ former = ["brainy-mongoose/axis/jk78c-0001322a"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00083bea"
+
+[[symbol]]
+layout = "jl20a"
+address = "00011a55"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000655ee"
+to = "7mfk:00065a42"
+value = {call = "000655f2", pool = "000656ac", reader = "0006555a", words = 114, wrapper = "00026470"}
+note = """
+JL20A reader 0006555a loads 00011a55 from pool 000656ac at 000655ee (114 \
+masked words matching 7mfk:00065a42), calling 00026470 at 000655f2"""

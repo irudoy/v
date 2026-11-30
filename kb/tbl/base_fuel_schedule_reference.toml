@@ -335,6 +335,20 @@ to = "7mfk:00065ad0"
 value = "000091ee"
 note = "normalized homologous consumers preserve the primary limiter scalar role"
 
+[[symbol]]
+layout = "jl20a"
+address = "00009534"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000821c8"
+to = "7mfk:0008261c"
+value = {pool = "00082464", reader = "000821b0", words = 264}
+note = """
+JL20A reader 000821b0 loads 00009534 from pool 00082464 at 000821c8 (264 \
+masked words matching 7mfk:0008261c)"""
+
 [[link]]
 type = "reader"
 to = "base_fuel_schedule_producer/fn"

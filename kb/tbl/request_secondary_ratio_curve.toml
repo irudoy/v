@@ -288,6 +288,20 @@ is request_secondary_ratio_curve. The reviewed operand and arithmetic role \
 correspond to 00019190 of canonical reader 000743c4. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00019190"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00073fe8"
+to = "7mfk:0007443c"
+value = {call = "00073fee", pool = "0007401c", reader = "00073f70", words = 72, wrapper = "0002669c"}
+note = """
+JL20A reader 00073f70 loads 00019190 from pool 0007401c at 00073fe8 (72 \
+masked words matching 7mfk:0007443c), calling 0002669c at 00073fee"""
+
 [[link]]
 type = "reader"
 to = "persimmon-binturong/fn"

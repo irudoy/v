@@ -139,6 +139,21 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012e8a"
+name = "dexterous-crane"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000be370"
+to = "7mfk:000be7c4"
+value = {call = "000be378", pool = "000be570", reader = "000be168", words = 72, wrapper = "00026470"}
+note = """
+JL20A reader 000be168 loads 00012e8a from pool 000be570 at 000be370 (72 \
+masked words matching 7mfk:000be7c4), calling 00026470 at 000be378"""
+
 [[link]]
 type = "depends"
 to = "translucent-aardwolf/axis"

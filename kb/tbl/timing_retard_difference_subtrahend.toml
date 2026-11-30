@@ -247,6 +247,20 @@ note = """
 First operand of the complete matched 4bbac/655c8 byte-lookup pair; its \
 result is the saturated-difference subtrahend."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00011e8e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004bba2"
+to = "7mfk:0004bbb6"
+value = {call = "0004bba8", pool = "0004bc68", reader = "0004bb98", words = 33, wrapper = "00026384"}
+note = """
+JL20A reader 0004bb98 loads 00011e8e from pool 0004bc68 at 0004bba2 (33 \
+masked words matching 7mfk:0004bbb6), calling 00026384 at 0004bba8"""
+
 [[link]]
 type = "reader"
 to = "timing_retard_difference_producer/fn"

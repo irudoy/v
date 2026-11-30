@@ -19,6 +19,7 @@ REGISTERED_ROMS = (
     "JK03B",
     "JK08A",
     "JK78C",
+    "JL20A",
     "JU66B",
 )
 

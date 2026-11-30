@@ -299,7 +299,7 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
         "layouts",
         "evidence",
     }
-    optional = {"calibration_region", "exact_ranges"}
+    optional = {"calibration_region", "exact_ranges", "l0"}
     layout_ids = set()
     for key, row in families.items():
         context = f"{path} [family.{key}]"
@@ -312,6 +312,8 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
                 f"{context}: fields differ; missing={sorted(missing)}; "
                 f"extra={sorted(unknown)}"
             )
+        if "l0" in row and type(row["l0"]) is not bool:
+            raise HomologyError(f"{context}: l0 must be a boolean")
         if row["kind"] not in allowed_kinds:
             raise HomologyError(f"{context}: unsupported kind {row['kind']!r}")
         members = row["members"]
@@ -598,12 +600,13 @@ def validate_parked(images: dict[str, Image], path: Path = IMAGE_REGISTRY):
 
 
 def anchor_labels(families: dict) -> tuple[str, ...]:
-    """Return the sorted layout-owning anchor ROM labels declared in homology.toml."""
+    """Return the sorted L0-backed layout-owning anchor ROM labels declared in homology.toml."""
     return tuple(
         sorted(
             {
                 image
                 for row in families.values()
+                if row.get("l0", True)
                 for image in row["layouts"].values()
             }
         )

@@ -200,6 +200,11 @@ def layout_of(rom, root=ROOT):
     )
 
 
+def has_l0(rom, root=ROOT):
+    """Return whether the layout of a ROM carries a tracked L0 export."""
+    return kb_repo.layout(layout_of(rom, root), root).has_l0
+
+
 def l0_dir(rom, root=ROOT):
     """Return the tracked L0 directory of a ROM's layout."""
     return root / L0_ROOT / layout_of(rom, root)
@@ -207,6 +212,8 @@ def l0_dir(rom, root=ROOT):
 
 def verify_l0(rom, root=ROOT):
     """Hold the L0 of a ROM's layout to its manifest, the pins, and the catalog."""
+    if not has_l0(rom, root):
+        return
     failures = kb_l0.check_all(root, only={layout_of(rom, root)})
     if failures:
         raise SourceModelError(

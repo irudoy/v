@@ -246,6 +246,20 @@ to = "7mfk:0004bbba"
 count = 1
 value = 66
 
+[[symbol]]
+layout = "jl20a"
+address = "00012462"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004bc10"
+to = "7mfk:0004bc24"
+value = {call = "0004bc12", pool = "0004bc78", reader = "0004bbda", words = 50, wrapper = "00026384"}
+note = """
+JL20A reader 0004bbda loads 00012462 from pool 0004bc78 at 0004bc10 (50 \
+masked words matching 7mfk:0004bc24), calling 00026384 at 0004bc12"""
+
 [[link]]
 type = "index"
 to = "rpm_div_25_snapshot_byte/ram"

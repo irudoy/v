@@ -228,6 +228,20 @@ at = "jk78c:000e645a"
 value = 8
 mode = "base"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012f06"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bda26"
+to = "7mfk:000bde7a"
+value = {call = "000bda2e", pool = "000bdb78", reader = "000bd812", words = 194, wrapper = "0002636c"}
+note = """
+JL20A reader 000bd812 loads 00012f06 from pool 000bdb78 at 000bda26 (194 \
+masked words matching 7mfk:000bde7a), calling 0002636c at 000bda2e"""
+
 [[status]]
 layout = "1me3b"
 state = "unresolved"

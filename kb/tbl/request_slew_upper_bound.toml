@@ -207,6 +207,21 @@ is request_slew_upper_bound. The reviewed operand and arithmetic role \
 correspond to 00013528 of canonical reader 00076250. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00013528"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00075e2c"
+to = "7mfk:00076280"
+value = {call = "00075e36", offset = 16, pool = "0007600c", reader = "00075dfc", words = 149, wrapper = "000264c8"}
+note = """
+JL20A reader 00075dfc loads base 00013518 (+0x10 = 00013528) from pool \
+0007600c at 00075e2c (149 masked words matching 7mfk:00076280), calling \
+000264c8 at 00075e36"""
+
 [[link]]
 type = "axis"
 to = "request_slew_upper_bound_axis/axis"

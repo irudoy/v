@@ -278,6 +278,20 @@ target-native surface and maximum selection. The paired canonical reader \
 lookup geometry and the local result use are reviewed independently; \
 physical quantity and units retain their existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012176"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00052842"
+to = "7mfk:000528d6"
+value = {call = "00052846", pool = "000528f0", reader = "0005282a", words = 28, wrapper = "0002636c"}
+note = """
+JL20A reader 0005282a loads 00012176 from pool 000528f0 at 00052842 (28 \
+masked words matching 7mfk:000528d6), calling 0002636c at 00052846"""
+
 [[link]]
 type = "reader"
 to = "transient_fuel_additive/fn"

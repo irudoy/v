@@ -72,3 +72,17 @@ former = ["holistic-hawk/axis/jk78c-00015d82"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009acc0"
+
+[[symbol]]
+layout = "jl20a"
+address = "00014baa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007ab3c"
+to = "7mfk:0007af90"
+value = {call = "0007ab44", pool = "0007ac38", reader = "0007ab24", words = 110, wrapper = "000264f4"}
+note = """
+JL20A reader 0007ab24 loads 00014baa from pool 0007ac38 at 0007ab3c (110 \
+masked words matching 7mfk:0007af90), calling 000264f4 at 0007ab44"""

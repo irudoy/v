@@ -234,6 +234,20 @@ selected or locally RPM-interpolated FACE row at 00092D70 and 00092E0E. \
 FUN_000948F0 also passes it as the FACE coordinate axis at 000949C8, \
 preserving the JK08A 14114 inverse/forward pair."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014114"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000755c2"
+to = "7mfk:00075a16"
+value = {call = "000755c6", pool = "00075760", reader = "000753fa", words = 438, wrapper = "000262dc"}
+note = """
+JL20A reader 000753fa loads 00014114 from pool 00075760 at 000755c2 (438 \
+masked words matching 7mfk:00075a16), calling 000262dc at 000755c6"""
+
 [[link]]
 type = "depends"
 to = "throttle_request_conversion_primary/tbl"

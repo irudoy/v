@@ -246,6 +246,20 @@ coordinate u - 0x3C00, and extracts the result's high byte. The lower branch \
 is 1627A at coordinate 4*u. This is a shared throttle/airflow dependency; no \
 physical input or output conversion is asserted."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015022"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00081a58"
+to = "7mfk:00081eac"
+value = {call = "00081a62", pool = "00081c24", reader = "00081920", words = 275, wrapper = "000263f0"}
+note = """
+JL20A reader 00081920 loads 00015022 from pool 00081c24 at 00081a58 (275 \
+masked words matching 7mfk:00081eac), calling 000263f0 at 00081a62"""
+
 [[link]]
 type = "reader"
 to = "unsigned_divide/fn"

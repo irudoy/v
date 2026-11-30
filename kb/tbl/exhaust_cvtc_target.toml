@@ -294,6 +294,20 @@ note = """
 warm exhaust-cam target in the stock exhaust CVTC descriptor block at \
 0x000C5B88 beside the cold exhaust target and the exhaust correction table"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000b33a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bf9b6"
+to = "7mfk:000bfe0a"
+value = {call = "000bf9ce", pool = "000bfbc8", reader = "000bf96c", words = 96, wrapper = "000261b4"}
+note = """
+JL20A reader 000bf96c loads 0000b33a from pool 000bfbc8 at 000bf9b6 (96 \
+masked words matching 7mfk:000bfe0a), calling 000261b4 at 000bf9ce"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

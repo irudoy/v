@@ -72,3 +72,17 @@ former = ["tunneling-stoat/axis/jk78c-00014e9c"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00071a32"
+
+[[symbol]]
+layout = "jl20a"
+address = "00013b28"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000554c6"
+to = "7mfk:00055572"
+value = {call = "000554ca", pool = "0005554c", reader = "0005544c", words = 43, wrapper = "000264c8"}
+note = """
+JL20A reader 0005544c loads 00013b28 from pool 0005554c at 000554c6 (43 \
+masked words matching 7mfk:00055572), calling 000264c8 at 000554ca"""

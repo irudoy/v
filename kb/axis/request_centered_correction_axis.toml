@@ -72,3 +72,17 @@ former = ["magnetic-bird/axis/jk78c-000164d4"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000fc8fe"
+
+[[symbol]]
+layout = "jl20a"
+address = "00015286"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000cf9be"
+to = "7mfk:000cfe12"
+value = {call = "000cf9c2", pool = "000cfa8c", reader = "000cebcc", words = 369, wrapper = "000264c8"}
+note = """
+JL20A reader 000cebcc loads 00015286 from pool 000cfa8c at 000cf9be (369 \
+masked words matching 7mfk:000cfe12), calling 000264c8 at 000cf9c2"""

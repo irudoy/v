@@ -430,6 +430,21 @@ is request_blend_step_b_q16. The reviewed operand and arithmetic role \
 correspond to 000153b8 of canonical reader 00074c82. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000153b8"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00074886"
+to = "7mfk:00074cda"
+value = {call = "000748a0", offset = 8, pool = "00074914", reader = "0007482e", words = 77, wrapper = "000263b8"}
+note = """
+JL20A reader 0007482e loads base 000153b0 (+0x8 = 000153b8) from pool \
+00074914 at 00074886 (77 masked words matching 7mfk:00074cda), calling \
+000263b8 at 000748a0"""
+
 [[link]]
 type = "reader"
 to = "authentic-eagle/fn"

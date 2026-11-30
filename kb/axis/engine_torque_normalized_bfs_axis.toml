@@ -207,6 +207,20 @@ to = "7mfk:00065ac8"
 value = "00024674"
 note = "unique structural axis pair preserves normalized geometry"
 
+[[symbol]]
+layout = "jl20a"
+address = "00023788"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000654da"
+to = "7mfk:0006592e"
+value = {call = "000654e4", pool = "00065674", reader = "000654d4", words = 63, wrapper = "00022558"}
+note = """
+JL20A reader 000654d4 loads 00023788 from pool 00065674 at 000654da (63 \
+masked words matching 7mfk:0006592e), calling 00022558 at 000654e4"""
+
 [[link]]
 type = "index"
 to = "engine_torque_map_column_coordinate/ram"

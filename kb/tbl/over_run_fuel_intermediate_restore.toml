@@ -335,6 +335,20 @@ at = "jk78c:0006c13c"
 to = "7mfk:0001298c"
 note = "unique accessor and coordinator preserve lookup role and order"
 
+[[symbol]]
+layout = "jl20a"
+address = "0001298c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00050012"
+to = "7mfk:000500a6"
+value = {call = "00050018", pool = "000501c0", reader = "0004ff84", words = 275, wrapper = "00026384"}
+note = """
+JL20A reader 0004ff84 loads 0001298c from pool 000501c0 at 00050012 (275 \
+masked words matching 7mfk:000500a6), calling 00026384 at 00050018"""
+
 [[link]]
 type = "index"
 to = "coolant_index_scheduler_snapshot/ram"

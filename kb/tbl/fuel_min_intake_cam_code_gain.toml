@@ -440,6 +440,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012ede"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00055168"
+to = "7mfk:000551fc"
+value = {call = "0005516e", pool = "000552d0", reader = "00055004", words = 103, wrapper = "0002649c"}
+note = """
+JL20A reader 00055004 loads 00012ede from pool 000552d0 at 00055168 (103 \
+masked words matching 7mfk:000551fc), calling 0002649c at 0005516e"""
+
 [[link]]
 type = "depends"
 to = "fuel_min_intake_cam_code_gain_axis/axis"

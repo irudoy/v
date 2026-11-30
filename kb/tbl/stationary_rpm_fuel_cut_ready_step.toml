@@ -250,6 +250,20 @@ to = "7mfk:0004f478"
 value = "00013a70"
 note = "unique state-machine accessor preserves the lookup role and geometry"
 
+[[symbol]]
+layout = "jl20a"
+address = "000124d2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004f300"
+to = "7mfk:0004f394"
+value = {call = "0004f304", pool = "0004f3e4", reader = "0004f290", words = 150, wrapper = "00026384"}
+note = """
+JL20A reader 0004f290 loads 000124d2 from pool 0004f3e4 at 0004f300 (150 \
+masked words matching 7mfk:0004f394), calling 00026384 at 0004f304"""
+
 [[link]]
 type = "index"
 to = "fuel_cut_stationary_readiness_countdown/ram"

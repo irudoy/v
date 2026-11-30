@@ -354,6 +354,21 @@ The paired canonical reader 000526a0 supplies the comparison with \
 are reviewed independently; physical quantity and units retain their \
 existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012432"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00052644"
+to = "7mfk:000526d8"
+value = {call = "0005264a", offset = 8, pool = "000526f8", reader = "0005260c", words = 86, wrapper = "0002636c"}
+note = """
+JL20A reader 0005260c loads base 0001242a (+0x8 = 00012432) from pool \
+000526f8 at 00052644 (86 masked words matching 7mfk:000526d8), calling \
+0002636c at 0005264a"""
+
 [[link]]
 type = "depends"
 to = "fuel_composite_centered_shaping_curve/tbl"

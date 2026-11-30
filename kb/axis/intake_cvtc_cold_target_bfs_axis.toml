@@ -118,6 +118,20 @@ supports = "identity"
 at = "jk00d:000c3652"
 note = "load axis operand at the cold intake-target interpolation callsite"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012eaa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bd61e"
+to = "7mfk:000bda72"
+value = {pool = "000bd66c", reader = "000bd610", words = 129}
+note = """
+JL20A reader 000bd610 loads 00012eaa from pool 000bd66c at 000bd61e (129 \
+masked words matching 7mfk:000bda72)"""
+
 [[link]]
 type = "depends"
 to = "base_fuel_schedule_producer/fn"

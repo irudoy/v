@@ -402,6 +402,21 @@ to = "7mfk:0004ba00"
 count = 1
 value = 27
 
+[[symbol]]
+layout = "jl20a"
+address = "00011e5e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004b9c8"
+to = "7mfk:0004b9dc"
+value = {call = "0004b9ee", offset = 8, pool = "0004bc38", reader = "0004b9a0", words = 74, wrapper = "00026384"}
+note = """
+JL20A reader 0004b9a0 loads base 00011e56 (+0x8 = 00011e5e) from pool \
+0004bc38 at 0004b9c8 (74 masked words matching 7mfk:0004b9dc), calling \
+00026384 at 0004b9ee"""
+
 [[link]]
 type = "depends"
 to = "dfco_lookup/fn"

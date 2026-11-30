@@ -548,6 +548,20 @@ coordinator 00069ab8, which stock ROM8[0x8965] = 0xba (bit 5 set) leaves \
 unexecuted; it holds the same bytes as 000095ca and 000097ca, and the \
 executed surfaces 0000a10a and 0000a20a are target-native tables"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00009a1a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000495d4"
+to = "7mfk:000495e8"
+value = {call = "000495e6", pool = "000496a0", reader = "000493d4", words = 365, wrapper = "0002622c"}
+note = """
+JL20A reader 000493d4 loads 00009a1a from pool 000496a0 at 000495d4 (365 \
+masked words matching 7mfk:000495e8), calling 0002622c at 000495e6"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

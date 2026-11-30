@@ -121,6 +121,20 @@ to = "7mfk:0004a010"
 count = 1
 value = 26
 
+[[symbol]]
+layout = "jl20a"
+address = "00015340"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004a00c"
+to = "7mfk:0004a020"
+value = {call = "0004a018", pool = "0004a1f8", reader = "00049fe8", words = 39, wrapper = "000264f4"}
+note = """
+JL20A reader 00049fe8 loads 00015340 from pool 0004a1f8 at 0004a00c (39 \
+masked words matching 7mfk:0004a020), calling 000264f4 at 0004a018"""
+
 [[link]]
 type = "reader"
 to = "explicit_word_axis_interp_search_core/fn"

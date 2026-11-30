@@ -247,6 +247,20 @@ sites, and they have the same instruction count and the same explicit 1D-16 \
 byte lookup. MOV.L 000e18f0 loads this datum for fortunate-adder, as 7mfk \
 MOV.L 000b9980 loads 000129d2."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000129d2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000b952c"
+to = "7mfk:000b9980"
+value = {call = "000b9538", pool = "000b9550", reader = "000b9528", words = 16, wrapper = "0002649c"}
+note = """
+JL20A reader 000b9528 loads 000129d2 from pool 000b9550 at 000b952c (16 \
+masked words matching 7mfk:000b9980), calling 0002649c at 000b9538"""
+
 [[link]]
 type = "depends"
 to = "obd_calculated_load_secondary_divisor_axis/axis"

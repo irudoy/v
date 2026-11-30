@@ -413,6 +413,20 @@ FFFF1067 << 8, then adds the 1B02A lookup, saturates and caps the sum. The \
 code role corresponds to JK08A 18C96; its catalog opening-area conversion \
 remains candidate."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018c96"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00071f30"
+to = "7mfk:00072384"
+value = {call = "00071f3c", pool = "00071fa0", reader = "00071f24", words = 52, wrapper = "0002669c"}
+note = """
+JL20A reader 00071f24 loads 00018c96 from pool 00071fa0 at 00071f30 (52 \
+masked words matching 7mfk:00072384), calling 0002669c at 00071f3c"""
+
 [[link]]
 type = "depends"
 to = "throttle_target_base_addend_validation/tbl"

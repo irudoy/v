@@ -82,3 +82,18 @@ identical to JK08A 0x00011BC3."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0003f41e"
+
+[[symbol]]
+layout = "jl20a"
+address = "00011bc3"
+name = "airborne-seriema"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003acb8"
+to = "7mfk:0003acbc"
+value = {call = "0003acbc", pool = "0003ae38", reader = "0003aa0e", words = 365, wrapper = "00026470"}
+note = """
+JL20A reader 0003aa0e loads 00011bc3 from pool 0003ae38 at 0003acb8 (365 \
+masked words matching 7mfk:0003acbc), calling 00026470 at 0003acbc"""

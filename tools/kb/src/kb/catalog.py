@@ -80,7 +80,8 @@ def documents(inventory, layouts):
 def plan(model, root=repo.ROOT, *, layout=None):
     """Prepare catalog features, or enroll a proposed layout in existing features."""
     change = write.Change(model, None, root)
-    for slug, expected in documents(rows(root), model.layouts).items():
+    l0_layouts = {name: info for name, info in model.layouts.items() if repo.has_l0(info)}
+    for slug, expected in documents(rows(root), l0_layouts).items():
         path, document = change.designed('feature', slug)
         if document:
             if document.get('catalog') != expected['catalog']:
@@ -112,8 +113,9 @@ def check(model, inventory=None):
             refuse('catalog requirements_state must be unresolved or bound')
         if state == 'bound' and not feature.refs.get('requires'):
             refuse('bound catalog requirements need explicit ECU references')
-        if {layout for (owner, layout) in model.targets if owner == slug} != set(model.layouts):
-            refuse('catalog feature needs an explicit target on every project layout')
+        l0_layouts = {name for name, info in model.layouts.items() if repo.has_l0(info)}
+        if {layout for (owner, layout) in model.targets if owner == slug} != l0_layouts:
+            refuse('catalog feature needs an explicit target on every L0 project layout')
         if not isinstance(markers, list) or any(not isinstance(marker, dict) for marker in markers):
             refuse('catalog must be an array of source selectors')
             continue

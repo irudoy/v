@@ -213,6 +213,20 @@ The paired canonical reader 00055098 supplies the comparison with \
 are reviewed independently; physical quantity and units retain their \
 existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014a2a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00055108"
+to = "7mfk:0005519c"
+value = {call = "00055114", pool = "000552b0", reader = "00055004", words = 103, wrapper = "000263d4"}
+note = """
+JL20A reader 00055004 loads 00014a2a from pool 000552b0 at 00055108 (103 \
+masked words matching 7mfk:0005519c), calling 000263d4 at 00055114"""
+
 [[link]]
 type = "reader"
 to = "fuel_centered_cam_factor_and_accumulator_update/fn"

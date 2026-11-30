@@ -110,3 +110,17 @@ loaded at 0x5E890."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0005e890"
+
+[[symbol]]
+layout = "jl20a"
+address = "00012778"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004568c"
+to = "7mfk:000456a0"
+value = {pool = "00045720", reader = "00045688", words = 74}
+note = """
+JL20A reader 00045688 loads 00012778 from pool 00045720 at 0004568c (74 \
+masked words matching 7mfk:000456a0)"""

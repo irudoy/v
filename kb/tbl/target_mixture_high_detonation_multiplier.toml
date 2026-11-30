@@ -261,6 +261,20 @@ instruction and, while bit 6 of ffff23c6 selects the high-detonation \
 surface, passes this multiplier with RPM/50 snapshot ffff119d to the \
 homologous wrapper 0002829c"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012552"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00055914"
+to = "7mfk:000559c8"
+value = {call = "0005591c", pool = "00055a5c", reader = "00055896", words = 212, wrapper = "00026470"}
+note = """
+JL20A reader 00055896 loads 00012552 from pool 00055a5c at 00055914 (212 \
+masked words matching 7mfk:000559c8), calling 00026470 at 0005591c"""
+
 [[link]]
 type = "depends"
 to = "target_mixture_main/tbl"

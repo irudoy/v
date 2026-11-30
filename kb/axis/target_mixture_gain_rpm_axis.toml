@@ -205,6 +205,20 @@ ffff119d at the homologous multiplier lookup; scheduler 00020f1a copies it \
 from ffff11d1, which 0003b87e stores as min(255, ffff11d4 >> 5) like source \
 byte ffff11e6"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00011cd8"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00055918"
+to = "7mfk:000559cc"
+value = {call = "0005591c", pool = "00055a60", reader = "00055896", words = 212, wrapper = "00026470"}
+note = """
+JL20A reader 00055896 loads 00011cd8 from pool 00055a60 at 00055918 (212 \
+masked words matching 7mfk:000559cc), calling 00026470 at 0005591c"""
+
 [[link]]
 type = "index"
 to = "engine_speed_rpm_div_50_snapshot/ram"

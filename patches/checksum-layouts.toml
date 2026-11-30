@@ -280,3 +280,39 @@ sum_field = 0x009870
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00986C, 0x009870, 0x020000]
+
+[layout.sh7058_7mfkatn841]
+roms = ["JL20A"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "JL20A retains the SH7058 four-domain checksum layout of 7MFKAVN86: literal pools at 0x21640/0x21648 and 0xcd8e4/0xcd8e8 bind Runtime A fields 0x96d4/0x96dc, pools at 0x217bc/0x217c0 bind Runtime B fields 0x20408/0x20404, and pool 0x2264c binds the final Runtime B word at 0x2259a. All six stock references reproduce independently."
+
+[[layout.sh7058_7mfkatn841.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_7mfkatn841.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_7mfkatn841.runtime32]]
+key = "runtime_a"
+xor_field = 0x0096D4
+sum_field = 0x0096DC
+start = 0x008204
+end = 0x100000
+exclusions = [0x0096D4, 0x0096DC, 0x020000]
+
+[[layout.sh7058_7mfkatn841.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x02259C
+exclusions = []

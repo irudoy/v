@@ -292,7 +292,8 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
     corpus_digest = corpus.digest()
     with views(model, root) as projected:
         sources = builders['sources']
-        wanted = {f'rom:{rom}' for layout in model.layouts.values() for rom in layout.images}
+        wanted = {f'rom:{rom}' for layout in model.layouts.values()
+                  if repo.has_l0(layout) for rom in layout.images}
         retired = existing_roms(graph) - {key.removeprefix('rom:') for key in wanted}
         for key in completed.roms():
             if key not in wanted:
@@ -302,6 +303,8 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
         for rom in sorted(retired):
             clear_rom(graph, rom)
         for layout in model.layouts.values():
+            if not repo.has_l0(layout):
+                continue
             for rom in layout.images:
                 advance(f"{rom} inputs")
                 outdir = root / repo.L0 / layout.id

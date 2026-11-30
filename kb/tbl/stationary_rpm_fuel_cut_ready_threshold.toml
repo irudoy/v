@@ -259,6 +259,20 @@ at = "jk78c:0006b036"
 to = "7mfk:0000911c"
 note = "aligned readiness state machine preserves the threshold role"
 
+[[symbol]]
+layout = "jl20a"
+address = "0000911c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004f340"
+to = "7mfk:0004f3d4"
+value = {pool = "0004f3f0", reader = "0004f290", words = 150}
+note = """
+JL20A reader 0004f290 loads 0000911c from pool 0004f3f0 at 0004f340 (150 \
+masked words matching 7mfk:0004f3d4)"""
+
 [[link]]
 type = "index"
 to = "fuel_cut_stationary_readiness_accumulator/ram"

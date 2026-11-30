@@ -556,20 +556,27 @@ def _function_objects(manifest, rom_size, warnings, annotations=None, layout="")
             "Reviewed function annotations are not declared for this ROM."
         )
 
-    try:
-        graph_path = rom_sources.l0_dir(manifest["rom"]) / "funcs.csv"
-        names = rom_sources.function_names(manifest["rom"])
-    except ValueError as error:
-        raise ModelError(str(error)) from error
     structural = {}
-    for row in _read_csv(graph_path):
-        start = _parse_address(row["addr"], f"{graph_path}:{row['_line']}")
-        if start >= rom_size or row.get("is_external") == "true":
-            continue
-        size = int(row["size"])
-        if size <= 0:
-            continue
-        structural[start] = row
+    names = {}
+    graph_path = None
+    if rom_sources.has_l0(manifest["rom"]):
+        try:
+            graph_path = rom_sources.l0_dir(manifest["rom"]) / "funcs.csv"
+            names = rom_sources.function_names(manifest["rom"])
+        except ValueError as error:
+            raise ModelError(str(error)) from error
+        for row in _read_csv(graph_path):
+            start = _parse_address(row["addr"], f"{graph_path}:{row['_line']}")
+            if start >= rom_size or row.get("is_external") == "true":
+                continue
+            size = int(row["size"])
+            if size <= 0:
+                continue
+            structural[start] = row
+    else:
+        warnings.append(
+            "Lightweight non-L0 layout: disassembled function structure is omitted."
+        )
 
     objects = []
     for start in sorted(set(structural) | set(reviewed)):

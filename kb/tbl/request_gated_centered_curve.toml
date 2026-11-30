@@ -203,6 +203,20 @@ requested-torque surface. The reviewed operand and arithmetic role \
 correspond to 00014ea2 of canonical reader 0007ab18. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014ea2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a6de"
+to = "7mfk:0007ab32"
+value = {call = "0007a6e6", pool = "0007a834", reader = "0007a6c4", words = 131, wrapper = "000264f4"}
+note = """
+JL20A reader 0007a6c4 loads 00014ea2 from pool 0007a834 at 0007a6de (131 \
+masked words matching 7mfk:0007ab32), calling 000264f4 at 0007a6e6"""
+
 [[link]]
 type = "axis"
 to = "request_gated_curve_and_surface_axis/axis"

@@ -72,3 +72,17 @@ former = ["fuzzy-clam/axis/jk78c-00014800"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000959bc"
+
+[[symbol]]
+layout = "jl20a"
+address = "00013518"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00075e2c"
+to = "7mfk:00076280"
+value = {call = "00075e36", pool = "0007600c", reader = "00075dfc", words = 149, wrapper = "000264c8"}
+note = """
+JL20A reader 00075dfc loads 00013518 from pool 0007600c at 00075e2c (149 \
+masked words matching 7mfk:00076280), calling 000264c8 at 00075e36"""

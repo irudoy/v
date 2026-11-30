@@ -371,6 +371,20 @@ comparison with 7mfk:00014ed2. Literal operands, lookup geometry and the \
 local result use are reviewed independently; physical quantity and units \
 retain their existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014ed2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00052512"
+to = "7mfk:000525a6"
+value = {call = "00052516", pool = "000526c8", reader = "000524e2", words = 49, wrapper = "000263d4"}
+note = """
+JL20A reader 000524e2 loads 00014ed2 from pool 000526c8 at 00052512 (49 \
+masked words matching 7mfk:000525a6), calling 000263d4 at 00052516"""
+
 [[link]]
 type = "depends"
 to = "fuel_word_curve_product_multiplier/tbl"

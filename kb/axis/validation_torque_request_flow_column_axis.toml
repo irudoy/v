@@ -180,6 +180,20 @@ count = 1
 value = 2
 note = "unique structural axis pair preserves interpolation-call order"
 
+[[symbol]]
+layout = "jl20a"
+address = "00018ac6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00073374"
+to = "7mfk:000737c8"
+value = {call = "0007337a", pool = "00073464", reader = "000731d4", words = 228, wrapper = "000266e4"}
+note = """
+JL20A reader 000731d4 loads 00018ac6 from pool 00073464 at 00073374 (228 \
+masked words matching 7mfk:000737c8), calling 000266e4 at 0007337a"""
+
 [[link]]
 type = "index"
 to = "trustful_request_forward_column_coordinate/ram"

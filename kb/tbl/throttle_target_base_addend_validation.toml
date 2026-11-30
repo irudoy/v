@@ -168,6 +168,20 @@ FUN_0009175C reads this 16-word additive curve over 15A82 at 00091784, adds \
 it to the 1B04A lookup, saturates the sum to uint16 and caps it by FFFF1332. \
 The two lookup roles preserve JK08A FUN_00072378."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018c76"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00071f4c"
+to = "7mfk:000723a0"
+value = {call = "00071f52", pool = "00071fac", reader = "00071f24", words = 52, wrapper = "000266e4"}
+note = """
+JL20A reader 00071f24 loads 00018c76 from pool 00071fac at 00071f4c (52 \
+masked words matching 7mfk:000723a0), calling 000266e4 at 00071f52"""
+
 [[link]]
 type = "axis"
 to = "throttle_target_base_addend_validation_axis/axis"

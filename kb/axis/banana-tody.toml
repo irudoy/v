@@ -39,3 +39,18 @@ Target function 00075bce corresponds to JK08A 00073432 at the calls 00075c70 \
 and 7mfk:000734d4. MOV.L 00075c6a loads 000104a2 into r5, as MOV.L \
 7mfk:000734ce loads 0000e98e. The delay slot of each call adds the row \
 offset in r14 to r5."""
+
+[[symbol]]
+layout = "jl20a"
+address = "0000e98e"
+name = "tactful-ringtail"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000755bc"
+to = "7mfk:00075a10"
+value = {call = "000755c6", pool = "00075758", reader = "000753fa", words = 438, wrapper = "000262dc"}
+note = """
+JL20A reader 000753fa loads 0000e98e from pool 00075758 at 000755bc (438 \
+masked words matching 7mfk:00075a10), calling 000262dc at 000755c6"""

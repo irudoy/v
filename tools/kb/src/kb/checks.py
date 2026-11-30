@@ -308,7 +308,8 @@ def symbols(model):
             issues.append(Issue("symbols", path, key.key,
                                 f"the address lies outside the {SPACE[key.kind]} space of "
                                 f"{model.layouts[key.layout].mcu}"))
-        if key.kind == "fn" and key.address not in model.functions[key.layout]:
+        if (key.kind == "fn" and repo.has_l0(model.layouts.get(key.layout))
+                and key.address not in model.functions[key.layout]):
             issues.append(Issue("symbols", path, key.key,
                                 f"no function entry of l0/{key.layout}/funcs.csv"))
     return issues
@@ -1038,6 +1039,51 @@ def catalog_check(model):
 def code_check(model):
     from kb import reconciliation
     return reconciliation.check(model)
+
+
+def check_l0(root=repo.ROOT, only=None):
+    """The `l0` check over every L0-backed layout, forbidding `l0/<layout>/` on non-L0 layouts."""
+    from kb import ghidra_preparation as preparation, l0
+
+    known = repo.layouts(root)
+    l0_known = {layout_id for layout_id, info in known.items() if repo.has_l0(info)}
+    selected = sorted(l0_known if only is None else (set(only) & l0_known))
+    failures = list(l0.check_all(root, only=selected)) if selected else []
+    base = root / repo.L0
+    for layout_id, info in sorted(known.items()):
+        if repo.has_l0(info) or (only is not None and layout_id not in only):
+            continue
+        if (base / layout_id).exists():
+            failures.append(l0.Failure(
+                f"{repo.L0}/{layout_id}", "layout",
+                "the layout declares l0 = false and must not carry a tracked l0 directory",
+                f"remove {repo.L0}/{layout_id} or set l0 = true",
+            ))
+    if only is None and base.is_dir():
+        for path in sorted(base.iterdir()):
+            if path.name not in known:
+                failures.append(l0.Failure(
+                    f"{repo.L0}/{path.name}", "layout",
+                    "the directory is not a layout of rom-images/homology.toml",
+                    "remove it or declare the layout",
+                ))
+    if only is None and (root / l0.MERGES).is_dir():
+        for path in sorted((root / l0.MERGES).glob("*.csv")):
+            if path.stem not in l0_known:
+                failures.append(l0.Failure(
+                    (l0.MERGES / path.name).as_posix(), "layout",
+                    "the registry is not of an L0-backed layout of rom-images/homology.toml",
+                    "remove it or declare the layout with l0 = true",
+                ))
+    if only is None:
+        for path in sorted((root / preparation.SEEDS).glob("*.toml")):
+            if path.stem not in l0_known:
+                failures.append(l0.Failure(
+                    path.relative_to(root).as_posix(), "layout",
+                    "the preparation registry names an unknown or non-L0 layout",
+                    "declare its layout with l0 = true or remove the registry",
+                ))
+    return failures
 
 
 def census_check(model):

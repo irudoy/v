@@ -176,6 +176,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012312"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000887d8"
+to = "7mfk:00088c2c"
+value = {call = "000887de", pool = "000888c4", reader = "00088766", words = 147, wrapper = "0002649c"}
+note = """
+JL20A reader 00088766 loads 00012312 from pool 000888c4 at 000887d8 (147 \
+masked words matching 7mfk:00088c2c), calling 0002649c at 000887de"""
+
 [[link]]
 type = "reader"
 to = "closed_loop_after_start_enable_timer/fn"

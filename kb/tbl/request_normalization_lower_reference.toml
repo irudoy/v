@@ -280,6 +280,20 @@ divisor, with zero-range fallback and output cap. The reviewed operand and \
 arithmetic role correspond to 000154e0 of canonical reader 0007af78. \
 Canonical physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000154e0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007ab38"
+to = "7mfk:0007af8c"
+value = {call = "0007ab44", pool = "0007ac34", reader = "0007ab24", words = 110, wrapper = "000264f4"}
+note = """
+JL20A reader 0007ab24 loads 000154e0 from pool 0007ac34 at 0007ab38 (110 \
+masked words matching 7mfk:0007af8c), calling 000264f4 at 0007ab44"""
+
 [[link]]
 type = "axis"
 to = "request_normalization_reference_axis/axis"

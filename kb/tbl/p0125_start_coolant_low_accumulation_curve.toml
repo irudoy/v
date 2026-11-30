@@ -328,6 +328,20 @@ uint8[ffff1066] is below ROM8[00008630]. 7mfk 000a643c keeps 00012fc6 from \
 000a6476 when uint8[ffff106e] is below ROM8[00008730] and loads 00012fb6 at \
 000a647c otherwise, as JK78C keeps 00014350."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012fc6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000a6022"
+to = "7mfk:000a6476"
+value = {call = "000a602c", pool = "000a6218", reader = "000a5fe8", words = 43, wrapper = "0002636c"}
+note = """
+JL20A reader 000a5fe8 loads 00012fc6 from pool 000a6218 at 000a6022 (43 \
+masked words matching 7mfk:000a6476), calling 0002636c at 000a602c"""
+
 [[link]]
 type = "depends"
 to = "p0125_start_coolant_low_accumulation_curve/tbl"

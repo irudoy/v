@@ -260,6 +260,20 @@ is request_surface_multiplier_q12. The reviewed operand and arithmetic role \
 correspond to 0000d68e of canonical reader 0007ab18. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000d68e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a742"
+to = "7mfk:0007ab96"
+value = {call = "0007a74e", pool = "0007a848", reader = "0007a6c4", words = 131, wrapper = "0002626c"}
+note = """
+JL20A reader 0007a6c4 loads 0000d68e from pool 0007a848 at 0007a742 (131 \
+masked words matching 7mfk:0007ab96), calling 0002626c at 0007a74e"""
+
 [[link]]
 type = "axis"
 to = "request_surface_multiplier_q12_x_axis/axis"

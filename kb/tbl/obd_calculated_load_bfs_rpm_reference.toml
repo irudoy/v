@@ -281,6 +281,20 @@ left by 8, gate the result by the same bit 4 test and optional second step, \
 and store the byte clamped to 0xff at offset 0x24 or 0x1a. MOV.L 000a2696 \
 loads this datum for dramatic-okapi, as 7mfk MOV.L 000808ca loads 0001491a."""
 
+[[symbol]]
+layout = "jl20a"
+address = "0001491a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00080476"
+to = "7mfk:000808ca"
+value = {call = "00080480", pool = "00080654", reader = "000803e8", words = 65, wrapper = "000263f0"}
+note = """
+JL20A reader 000803e8 loads 0001491a from pool 00080654 at 00080476 (65 \
+masked words matching 7mfk:000808ca), calling 000263f0 at 00080480"""
+
 [[link]]
 type = "index"
 to = "bfs_scheduler_snapshot_word/ram"

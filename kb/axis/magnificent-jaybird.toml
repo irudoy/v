@@ -82,3 +82,18 @@ identical to JK08A 0x00011BBB."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0003f4ba"
+
+[[symbol]]
+layout = "jl20a"
+address = "00011bbb"
+name = "invaluable-booby"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003ad54"
+to = "7mfk:0003ad58"
+value = {pool = "0003ae44", reader = "0003aa0e", words = 365}
+note = """
+JL20A reader 0003aa0e loads 00011bbb from pool 0003ae44 at 0003ad54 (365 \
+masked words matching 7mfk:0003ad58)"""

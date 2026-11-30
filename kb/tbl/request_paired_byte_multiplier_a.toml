@@ -353,6 +353,20 @@ product, with a minimum product of 16384 before publication. The reviewed \
 operand and arithmetic role correspond to 00012a22 of canonical reader \
 00071650. Canonical physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012a22"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00071266"
+to = "7mfk:000716ba"
+value = {call = "0007126c", pool = "00071410", reader = "000711fc", words = 118, wrapper = "0002636c"}
+note = """
+JL20A reader 000711fc loads 00012a22 from pool 00071410 at 00071266 (118 \
+masked words matching 7mfk:000716ba), calling 0002636c at 0007126c"""
+
 [[link]]
 type = "index"
 to = "shared_curve_index_and_fuel_gain_input_word/ram"

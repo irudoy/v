@@ -72,3 +72,17 @@ former = ["devious-bear/axis/jk78c-0001540c"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009a8c0"
+
+[[symbol]]
+layout = "jl20a"
+address = "00013fb4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a73a"
+to = "7mfk:0007ab8e"
+value = {call = "0007a74e", pool = "0007a844", reader = "0007a6c4", words = 131, wrapper = "0002626c"}
+note = """
+JL20A reader 0007a6c4 loads 00013fb4 from pool 0007a844 at 0007a73a (131 \
+masked words matching 7mfk:0007ab8e), calling 0002626c at 0007a74e"""

@@ -277,6 +277,20 @@ FUN_00093044 selects this 32-word output curve over 1B2CA for the upper \
 coordinate branch at 00093098, multiplies the lookup result by 16 and writes \
 the combined uint32 output to FFFF1C7C. This preserves JK08A 18E46/18F96."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018e46"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007366c"
+to = "7mfk:00073ac0"
+value = {call = "00073670", pool = "000736d8", reader = "000735f0", words = 92, wrapper = "00026710"}
+note = """
+JL20A reader 000735f0 loads 00018e46 from pool 000736d8 at 0007366c (92 \
+masked words matching 7mfk:00073ac0), calling 00026710 at 00073670"""
+
 [[link]]
 type = "depends"
 to = "arboreal-cormorant/axis"

@@ -200,6 +200,21 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014c9a"
+name = "encouraging-fossa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0005fdde"
+to = "7mfk:0005fe92"
+value = {call = "0005fdec", pool = "0005fef8", reader = "0005fcfc", words = 245, wrapper = "000264c8"}
+note = """
+JL20A reader 0005fcfc loads 00014c9a from pool 0005fef8 at 0005fdde (245 \
+masked words matching 7mfk:0005fe92), calling 000264c8 at 0005fdec"""
+
 [[link]]
 type = "reader"
 to = "bounded_signed_input_pair_scaler/fn"

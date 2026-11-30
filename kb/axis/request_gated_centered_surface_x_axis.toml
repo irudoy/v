@@ -72,3 +72,17 @@ former = ["chocolate-groundhog/axis/jk78c-0001aa2a"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009b168"
+
+[[symbol]]
+layout = "jl20a"
+address = "00018846"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007afe8"
+to = "7mfk:0007b43c"
+value = {call = "0007aff0", pool = "0007b0b4", reader = "0007afa0", words = 117, wrapper = "00026624"}
+note = """
+JL20A reader 0007afa0 loads 00018846 from pool 0007b0b4 at 0007afe8 (117 \
+masked words matching 7mfk:0007b43c), calling 00026624 at 0007aff0"""

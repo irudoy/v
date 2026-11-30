@@ -291,6 +291,20 @@ at = "jk78c:0006bb52"
 to = "7mfk:000126e4"
 note = "homologous coordinator preserves lookup order and exact map bytes"
 
+[[symbol]]
+layout = "jl20a"
+address = "000126e4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004fb6e"
+to = "7mfk:0004fc02"
+value = {call = "0004fb74", pool = "0004fd38", reader = "0004fb4e", words = 248, wrapper = "00026384"}
+note = """
+JL20A reader 0004fb4e loads 000126e4 from pool 0004fd38 at 0004fb6e (248 \
+masked words matching 7mfk:0004fc02), calling 00026384 at 0004fb74"""
+
 [[link]]
 type = "index"
 to = "coolant_index_scheduler_snapshot/ram"

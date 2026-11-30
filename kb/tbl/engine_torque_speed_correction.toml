@@ -269,6 +269,20 @@ to = "7mfk:00065aa4"
 value = "00015e12"
 note = "unique structural pair preserves mapped neighbors"
 
+[[symbol]]
+layout = "jl20a"
+address = "00014c1a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0006545a"
+to = "7mfk:000658ae"
+value = {call = "00065464", pool = "00065650", reader = "00065450", words = 66, wrapper = "000264c8"}
+note = """
+JL20A reader 00065450 loads 00014c1a from pool 00065650 at 0006545a (66 \
+masked words matching 7mfk:000658ae), calling 000264c8 at 00065464"""
+
 [[link]]
 type = "depends"
 to = "engine_torque_base_and_correction_rpm_axis/axis"

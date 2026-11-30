@@ -140,3 +140,17 @@ passes 0x11B47. Stock bytes are identical to JK08A 0x11B47."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000442ca"
+
+[[symbol]]
+layout = "jl20a"
+address = "00011b47"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003ef9a"
+to = "7mfk:0003ef9e"
+value = {call = "0003efa2", pool = "0003f058", reader = "0003ef70", words = 85, wrapper = "0002649c"}
+note = """
+JL20A reader 0003ef70 loads 00011b47 from pool 0003f058 at 0003ef9a (85 \
+masked words matching 7mfk:0003ef9e), calling 0002649c at 0003efa2"""

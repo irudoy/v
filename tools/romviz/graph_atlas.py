@@ -291,7 +291,7 @@ def snapshot(root=repo.ROOT):
 
 
 ANNOTATION_KINDS = frozenset({'fn', 'tbl', 'axis'})
-NON_VVEL_LAYOUTS = frozenset({'7mfk', 'jk00c', 'jk00d'})
+NON_VVEL_LAYOUTS = frozenset({'7mfk', 'jk00c', 'jk00d', 'jl20a'})
 NODE_KINDS = {'fn': 'function', 'ram': 'signal', 'reg': 'register', 'tbl': 'map',
               'axis': 'axis', 'const': 'rom', 'hook': 'rom', 'did': 'rom', 'dtc': 'rom'}
 PREFIXES = {'fn': 'function', 'ram': 'signal', 'reg': 'register', 'tbl': 'map', 'axis': 'axis'}

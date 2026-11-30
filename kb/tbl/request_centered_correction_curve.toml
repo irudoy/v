@@ -196,6 +196,20 @@ is request_centered_correction_curve. The reviewed operand and arithmetic \
 role correspond to 00015276 of canonical reader 0007654c. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015276"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000cf9bc"
+to = "7mfk:000cfe10"
+value = {call = "000cf9c2", pool = "000cfa88", reader = "000cebcc", words = 369, wrapper = "000264c8"}
+note = """
+JL20A reader 000cebcc loads 00015276 from pool 000cfa88 at 000cf9bc (369 \
+masked words matching 7mfk:000cfe10), calling 000264c8 at 000cf9c2"""
+
 [[link]]
 type = "axis"
 to = "request_centered_correction_axis/axis"

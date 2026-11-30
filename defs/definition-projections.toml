@@ -187,6 +187,28 @@ evidence = "Reviewed structural function correspondence, interpolation-call orde
 [projection.JK78C.switch]
 developer_immobilizer = 0x0000861C
 
+[projection.JL20A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "a460b12084c76ca0f152ff22ddac07bccf6789ea7a31b7355033bd3b3aabbb9c"
+addresses = "registries/JK08A-JL20A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions projection from JK08A (7MFKAVN86) onto JL20A
+(7MFKATN841, VQ35HR 5AT, 87.0% 64-byte code-window similarity). Every table and
+axis address is verified directly against the stock binary via bin-reader
+evidence; four-domain SH7058 checksums match 7MFKAVN86 (runtime_a
+0x96d4/0x96dc, runtime_b end 0x2259c). Stock definitions only (no map
+switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary SH-2E bin-reader bindings against 7mfk L0 readers (294/294 definitions tables and axes verified, 0 unresolved), verified SH7058 four-domain checksum layout, and 48/48 exact projected DTC records."
+
+[projection.JL20A.switch]
+developer_immobilizer = 0x00008725
+
 [projection.JU66B]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"

@@ -321,6 +321,20 @@ supports = "identity"
 at = "jk00d:00050c22"
 note = "target literals and reviewed homologous consumer topology"
 
+[[symbol]]
+layout = "jl20a"
+address = "0000934e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004f21c"
+to = "7mfk:0004f2b0"
+value = {pool = "0004f3d4", reader = "0004f1ee", words = 81}
+note = """
+JL20A reader 0004f1ee loads 0000934e from pool 0004f3d4 at 0004f21c (81 \
+masked words matching 7mfk:0004f2b0)"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

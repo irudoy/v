@@ -284,6 +284,20 @@ to = "7mfk:0003b9a8"
 value = "00008f80"
 note = "normalized homologous consumers preserve the K-value operand role"
 
+[[symbol]]
+layout = "jl20a"
+address = "00009284"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0005e642"
+to = "7mfk:0005e6f6"
+value = {pool = "0005e748", reader = "0005e1c4", words = 721}
+note = """
+JL20A reader 0005e1c4 loads 00009284 from pool 0005e748 at 0005e642 (721 \
+masked words matching 7mfk:0005e6f6)"""
+
 [[link]]
 type = "reader"
 to = "base_fuel_schedule_producer/fn"

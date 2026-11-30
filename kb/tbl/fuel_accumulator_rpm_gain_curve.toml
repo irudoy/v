@@ -219,6 +219,20 @@ product. The paired canonical reader 00055098 supplies the comparison with \
 are reviewed independently; physical quantity and units retain their \
 existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012c56"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0005513a"
+to = "7mfk:000551ce"
+value = {call = "0005516e", pool = "000552c0", reader = "00055004", words = 103, wrapper = "0002649c"}
+note = """
+JL20A reader 00055004 loads 00012c56 from pool 000552c0 at 0005513a (103 \
+masked words matching 7mfk:000551ce), calling 0002649c at 0005516e"""
+
 [[link]]
 type = "index"
 to = "rpm_div_12p5_scheduler_snapshot_byte/ram"

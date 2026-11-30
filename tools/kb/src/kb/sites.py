@@ -367,6 +367,8 @@ def inputs(root=repo.ROOT):
     found = {repo.HOMOLOGY.as_posix(), repo.CATALOG.as_posix()}
     images = repo.images(root)
     for layout in repo.layouts(root).values():
+        if not repo.has_l0(layout):
+            continue
         found.add(f"defs/registries/{layout.image}.funcs.csv")
         found.add(images[layout.image].path.relative_to(root).as_posix())
         found.update(path.relative_to(root).as_posix()
@@ -383,6 +385,8 @@ def check(root=repo.ROOT):
     subject_column, prose = LEDGERS["funcs"]
     failures = []
     for layout in repo.layouts(root).values():
+        if not repo.has_l0(layout):
+            continue
         path = root / "defs" / "registries" / f"{layout.image}.funcs.csv"
         if not path.exists():
             continue

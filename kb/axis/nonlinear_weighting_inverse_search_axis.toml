@@ -112,3 +112,17 @@ at = "jk78c:00083d86"
 to = "7mfk:00065bc2"
 count = 1
 value = 90
+
+[[symbol]]
+layout = "jl20a"
+address = "00011d24"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000651a8"
+to = "7mfk:000655fc"
+value = {call = "000651b0", pool = "000653e4", reader = "00065160", words = 167, wrapper = "0002649c"}
+note = """
+JL20A reader 00065160 loads 00011d24 from pool 000653e4 at 000651a8 (167 \
+masked words matching 7mfk:000655fc), calling 0002649c at 000651b0"""

@@ -378,6 +378,20 @@ Literal operands, lookup geometry and the local result use are reviewed \
 independently; physical quantity and units retain their existing \
 qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000121fe"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000517ec"
+to = "7mfk:00051880"
+value = {call = "000517ee", pool = "00051914", reader = "000517c8", words = 145, wrapper = "0002636c"}
+note = """
+JL20A reader 000517c8 loads 000121fe from pool 00051914 at 000517ec (145 \
+masked words matching 7mfk:00051880), calling 0002636c at 000517ee"""
+
 [[link]]
 type = "depends"
 to = "fuel_centered_q13_gain_input_curve/tbl"

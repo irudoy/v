@@ -243,6 +243,20 @@ and 000a773a (frisky-swine): each loads one implicit 8-point byte curve \
 through idle_ignition_lookup at the aligned point. MOV.L 000cb840 loads this \
 datum for idle_ignition_lookup, as 7mfk MOV.L 000a7256 loads 00023dd4."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00023dd0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000a6e02"
+to = "7mfk:000a7256"
+value = {call = "000a6e06", pool = "000a6e94", reader = "000a6d4c", words = 74, wrapper = "0002636c"}
+note = """
+JL20A reader 000a6d4c loads 00023dd0 from pool 000a6e94 at 000a6e02 (74 \
+masked words matching 7mfk:000a7256), calling 0002636c at 000a6e06"""
+
 [[link]]
 type = "depends"
 to = "app_pair_mismatch_tolerance_curve/tbl"

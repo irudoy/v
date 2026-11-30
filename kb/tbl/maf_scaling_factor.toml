@@ -296,6 +296,20 @@ to = "7mfk:0003b9ac"
 value = "00008896"
 note = "normalized homologous consumers reference the target MAF factor scalar"
 
+[[symbol]]
+layout = "jl20a"
+address = "00008a27"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003b81c"
+to = "7mfk:0003b820"
+value = {pool = "0003b9a8", reader = "0003b758", words = 309}
+note = """
+JL20A reader 0003b758 loads 00008a27 from pool 0003b9a8 at 0003b81c (309 \
+masked words matching 7mfk:0003b820)"""
+
 [[link]]
 type = "reader"
 to = "base_fuel_schedule_producer/fn"

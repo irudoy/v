@@ -72,3 +72,17 @@ former = ["blue-ladybug/axis/jk78c-00015a82"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:00091780"
+
+[[symbol]]
+layout = "jl20a"
+address = "000146da"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00071f4e"
+to = "7mfk:000723a2"
+value = {call = "00071f52", pool = "00071fb0", reader = "00071f24", words = 52, wrapper = "000266e4"}
+note = """
+JL20A reader 00071f24 loads 000146da from pool 00071fb0 at 00071f4e (52 \
+masked words matching 7mfk:000723a2), calling 000266e4 at 00071f52"""

@@ -12,7 +12,7 @@ from tools.mapkit import vq37_native_tables
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-TARGETS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
+TARGETS = ("JK00C", "JK00D", "JK78C", "JL20A", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
 SH7058_HR_UNSUPPORTED = frozenset({"00012302", "0001230a"})
 VQ37_UNSUPPORTED = frozenset({
     "00008e36",
@@ -213,9 +213,14 @@ def test_runtime_definition_layouts_use_target_allocation():
     for rom in TARGETS:
         projection = definition_projections.projection_for_rom(rom)
         assert projection.rolling_launch is False
+        expected = (
+            "Rolling Launch runtime is unavailable"
+            if projection.map_switching
+            else "unsupported runtime target"
+        )
         with pytest.raises(
             definition_projections.DefinitionProjectionError,
-            match="Rolling Launch runtime is unavailable",
+            match=expected,
         ):
             definition_projections.rolling_launch_definition_layout(projection)
 

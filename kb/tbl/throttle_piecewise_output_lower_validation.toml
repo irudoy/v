@@ -212,6 +212,20 @@ FUN_00093044 selects this 32-word output curve over 1B30A for the lower \
 coordinate branch at 0009308C. It writes the unshifted result to FFFF1C7C, \
 preserving the JK08A 18E86/18FD6 reciprocal pair."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018e86"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a99a"
+to = "7mfk:0007adee"
+value = {call = "0007a99e", pool = "0007aa18", reader = "0007a860", words = 185, wrapper = "00026710"}
+note = """
+JL20A reader 0007a860 loads 00018e86 from pool 0007aa18 at 0007a99a (185 \
+masked words matching 7mfk:0007adee), calling 00026710 at 0007a99e"""
+
 [[link]]
 type = "depends"
 to = "throttle_piecewise_output_upper_validation/tbl"

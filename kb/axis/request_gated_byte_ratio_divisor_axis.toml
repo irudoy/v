@@ -72,3 +72,17 @@ former = ["quartz-chamois/axis/jk78c-0001aa6a"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009b184"
+
+[[symbol]]
+layout = "jl20a"
+address = "00018886"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007b004"
+to = "7mfk:0007b458"
+value = {call = "0007b00e", pool = "0007b0c8", reader = "0007afa0", words = 117, wrapper = "000266b8"}
+note = """
+JL20A reader 0007afa0 loads 00018886 from pool 0007b0c8 at 0007b004 (117 \
+masked words matching 7mfk:0007b458), calling 000266b8 at 0007b00e"""

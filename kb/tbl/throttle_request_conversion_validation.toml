@@ -235,6 +235,20 @@ count = 1
 value = 3
 note = "unique structural pair preserves interpolation-call order"
 
+[[symbol]]
+layout = "jl20a"
+address = "000175c8"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00073256"
+to = "7mfk:000736aa"
+value = {pool = "00073458", reader = "000731d4", words = 228}
+note = """
+JL20A reader 000731d4 loads 000175c8 from pool 00073458 at 00073256 (228 \
+masked words matching 7mfk:000736aa)"""
+
 [[link]]
 type = "depends"
 to = "validation_torque_request_flow_column_axis/axis"

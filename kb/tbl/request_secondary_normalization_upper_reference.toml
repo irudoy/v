@@ -177,6 +177,20 @@ centered reference. The reviewed operand and arithmetic role correspond to \
 00018de6 of canonical reader 0007b0a0. Canonical physical-conversion \
 confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018de6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007ac96"
+to = "7mfk:0007b0ea"
+value = {call = "0007aca0", pool = "0007ae5c", reader = "0007ac4c", words = 246, wrapper = "000266e4"}
+note = """
+JL20A reader 0007ac4c loads 00018de6 from pool 0007ae5c at 0007ac96 (246 \
+masked words matching 7mfk:0007b0ea), calling 000266e4 at 0007aca0"""
+
 [[link]]
 type = "axis"
 to = "request_secondary_normalization_reference_axis/axis"

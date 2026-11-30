@@ -256,6 +256,20 @@ normalization range above the separately looked-up lower reference. The \
 reviewed operand and arithmetic role correspond to 000154c0 of canonical \
 reader 0007af78. Canonical physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000154c0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007ab50"
+to = "7mfk:0007afa4"
+value = {call = "0007ab56", pool = "0007ac40", reader = "0007ab24", words = 110, wrapper = "000264f4"}
+note = """
+JL20A reader 0007ab24 loads 000154c0 from pool 0007ac40 at 0007ab50 (110 \
+masked words matching 7mfk:0007afa4), calling 000264f4 at 0007ab56"""
+
 [[link]]
 type = "axis"
 to = "request_normalization_reference_axis/axis"

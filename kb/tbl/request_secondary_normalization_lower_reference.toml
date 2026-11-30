@@ -212,6 +212,20 @@ range. The reviewed operand and arithmetic role correspond to 00018e06 of \
 canonical reader 0007b0a0. Canonical physical-conversion confidence is \
 retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018e06"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007ac84"
+to = "7mfk:0007b0d8"
+value = {call = "0007ac90", pool = "0007ae50", reader = "0007ac4c", words = 246, wrapper = "000266e4"}
+note = """
+JL20A reader 0007ac4c loads 00018e06 from pool 0007ae50 at 0007ac84 (246 \
+masked words matching 7mfk:0007b0d8), calling 000266e4 at 0007ac90"""
+
 [[link]]
 type = "axis"
 to = "request_secondary_normalization_reference_axis/axis"

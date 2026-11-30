@@ -295,6 +295,20 @@ Literal operands, lookup geometry and the local result use are reviewed \
 independently; physical quantity and units retain their existing \
 qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000121ce"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0005177a"
+to = "7mfk:0005180e"
+value = {call = "0005177c", pool = "00051908", reader = "0005166c", words = 168, wrapper = "0002636c"}
+note = """
+JL20A reader 0005166c loads 000121ce from pool 00051908 at 0005177a (168 \
+masked words matching 7mfk:0005180e), calling 0002636c at 0005177c"""
+
 [[link]]
 type = "index"
 to = "rpm_div_25_snapshot_byte/ram"

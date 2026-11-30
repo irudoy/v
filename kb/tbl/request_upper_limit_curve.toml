@@ -221,6 +221,20 @@ is request_upper_limit_curve. The reviewed operand and arithmetic role \
 correspond to 00015750 of canonical reader 00071448. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015750"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00071086"
+to = "7mfk:000714da"
+value = {call = "00071092", pool = "000711dc", reader = "00070ff4", words = 96, wrapper = "000263d4"}
+note = """
+JL20A reader 00070ff4 loads 00015750 from pool 000711dc at 00071086 (96 \
+masked words matching 7mfk:000714da), calling 000263d4 at 00071092"""
+
 [[link]]
 type = "reader"
 to = "request_gate_and_upper_limit_update/fn"

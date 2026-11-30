@@ -203,6 +203,21 @@ branch at 00094442..00094444. The common call 0009444A limits a descending \
 FFFF17D4 update with the selected decrement, preserving the second JK08A \
 FUN_00074E4E branch."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014314"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00074ab0"
+to = "7mfk:00074f04"
+value = {call = "00074ae2", offset = 16, pool = "00074b6c", reader = "000749fa", words = 188, wrapper = "000263d4"}
+note = """
+JL20A reader 000749fa loads base 00014304 (+0x10 = 00014314) from pool \
+00074b6c at 00074ab0 (188 masked words matching 7mfk:00074f04), calling \
+000263d4 at 00074ae2"""
+
 [[link]]
 type = "reader"
 to = "throttle_descending_state_map_limiter/fn"

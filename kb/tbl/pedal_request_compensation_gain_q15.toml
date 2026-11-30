@@ -435,6 +435,20 @@ It takes the maximum with FFFF18CC, caps the gain at 40960 and applies the \
 nonnegative request difference with division by 32768, preserving the JK08A \
 FUN_000753D4 role."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00010b0e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00075076"
+to = "7mfk:000754ca"
+value = {call = "00075084", pool = "00075278", reader = "00074f80", words = 182, wrapper = "0002626c"}
+note = """
+JL20A reader 00074f80 loads 00010b0e from pool 00075278 at 00075076 (182 \
+masked words matching 7mfk:000754ca), calling 0002626c at 00075084"""
+
 [[link]]
 type = "axis"
 to = "pedal_request_compensation_gain_x_axis/axis"

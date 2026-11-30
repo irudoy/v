@@ -176,6 +176,20 @@ note = """
 target ignition accessor preserves the RPM-axis operand and 16-point \
 geometry"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00011ece"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000495dc"
+to = "7mfk:000495f0"
+value = {call = "000495e6", pool = "000496a4", reader = "000493d4", words = 365, wrapper = "0002622c"}
+note = """
+JL20A reader 000493d4 loads 00011ece from pool 000496a4 at 000495dc (365 \
+masked words matching 7mfk:000495f0), calling 0002622c at 000495e6"""
+
 [[link]]
 type = "index"
 to = "rpm/ram"

@@ -424,6 +424,20 @@ note = """
 intake-cam correction table in the stock intake CVTC descriptor block at \
 0x000C3870"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000ab5a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bd6d4"
+to = "7mfk:000bdb28"
+value = {call = "000bd6de", pool = "000bd8c8", reader = "000bd610", words = 129, wrapper = "00026080"}
+note = """
+JL20A reader 000bd610 loads 0000ab5a from pool 000bd8c8 at 000bd6d4 (129 \
+masked words matching 7mfk:000bdb28), calling 00026080 at 000bd6de"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

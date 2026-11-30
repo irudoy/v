@@ -401,6 +401,20 @@ inverse-coordinate scale. The target reader establishes the raw upper-branch \
 lookup and coordinate bound; the JK78C normalized-multiplier consumption \
 remains unresolved."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000156d0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00072e5e"
+to = "7mfk:000732b2"
+value = {call = "00072e62", pool = "00072f30", reader = "00072ca8", words = 289, wrapper = "00026520"}
+note = """
+JL20A reader 00072ca8 loads 000156d0 from pool 00072f30 at 00072e5e (289 \
+masked words matching 7mfk:000732b2), calling 00026520 at 00072e62"""
+
 [[link]]
 type = "depends"
 to = "aloof-porcupine/axis"

@@ -297,6 +297,20 @@ to = "7mfk:0004bc94"
 count = 1
 value = 67
 
+[[symbol]]
+layout = "jl20a"
+address = "0001244a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004bc84"
+to = "7mfk:0004bc98"
+value = {call = "0004bc8c", pool = "0004beec", reader = "0004bbda", words = 172, wrapper = "00026384"}
+note = """
+JL20A reader 0004bbda loads 0001244a from pool 0004beec at 0004bc84 (172 \
+masked words matching 7mfk:0004bc98), calling 00026384 at 0004bc8c"""
+
 [[link]]
 type = "depends"
 to = "ignition_normalized_bfs_axis/axis"

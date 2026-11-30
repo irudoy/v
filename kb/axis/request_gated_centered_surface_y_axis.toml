@@ -72,3 +72,17 @@ former = ["manipulative-sheep/axis/jk78c-0001aa4a"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009b16c"
+
+[[symbol]]
+layout = "jl20a"
+address = "00018866"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007afec"
+to = "7mfk:0007b440"
+value = {call = "0007aff0", pool = "0007b0b8", reader = "0007afa0", words = 117, wrapper = "00026624"}
+note = """
+JL20A reader 0007afa0 loads 00018866 from pool 0007b0b8 at 0007afec (117 \
+masked words matching 7mfk:0007b440), calling 00026624 at 0007aff0"""

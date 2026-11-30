@@ -437,6 +437,20 @@ instruction and passes this literal with RPM word ffff11ac and \
 normalized-load snapshot ffff1032 to the homologous explicit-axis wrapper \
 00027f58"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000a9aa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000558f8"
+to = "7mfk:000559ac"
+value = {call = "00055902", pool = "00055a4c", reader = "00055896", words = 212, wrapper = "00026174"}
+note = """
+JL20A reader 00055896 loads 0000a9aa from pool 00055a4c at 000558f8 (212 \
+masked words matching 7mfk:000559ac), calling 00026174 at 00055902"""
+
 [[link]]
 type = "depends"
 to = "explicit_byte_axis_interp_search_core/fn"

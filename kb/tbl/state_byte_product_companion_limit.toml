@@ -218,6 +218,21 @@ to = "7mfk:0004c0c2"
 count = 1
 value = 61
 
+[[symbol]]
+layout = "jl20a"
+address = "00014bfa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004c0b0"
+to = "7mfk:0004c0c4"
+value = {call = "0004c0d6", offset = 16, pool = "0004c1b8", reader = "0004c01a", words = 132, wrapper = "000263f0"}
+note = """
+JL20A reader 0004c01a loads base 00014bea (+0x10 = 00014bfa) from pool \
+0004c1b8 at 0004c0b0 (132 masked words matching 7mfk:0004c0c4), calling \
+000263f0 at 0004c0d6"""
+
 [[link]]
 type = "index"
 to = "rare-sawfly/ram"

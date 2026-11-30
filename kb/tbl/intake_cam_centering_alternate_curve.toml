@@ -171,6 +171,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012e3a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000be95e"
+to = "7mfk:000bedb2"
+value = {call = "000be96a", pool = "000bea64", reader = "000be7fe", words = 282, wrapper = "00026470"}
+note = """
+JL20A reader 000be7fe loads 00012e3a from pool 000bea64 at 000be95e (282 \
+masked words matching 7mfk:000bedb2), calling 00026470 at 000be96a"""
+
 [[link]]
 type = "reader"
 to = "intake_cam_centered_state_initializer/fn"

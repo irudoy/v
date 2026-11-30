@@ -260,6 +260,20 @@ FUN_0009248A uses this 32-word array as the search axis of coordinate curve \
 16944 on the upper inverse branch at 0009253A. Its input is divided by 16 \
 before interpolation, preserving the reciprocal role of JK08A 15540/156D0."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015540"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00072e5c"
+to = "7mfk:000732b0"
+value = {call = "00072e62", pool = "00072f2c", reader = "00072ca8", words = 289, wrapper = "00026520"}
+note = """
+JL20A reader 00072ca8 loads 00015540 from pool 00072f2c at 00072e5c (289 \
+masked words matching 7mfk:000732b0), calling 00026520 at 00072e62"""
+
 [[link]]
 type = "depends"
 to = "happy-anteater/axis"

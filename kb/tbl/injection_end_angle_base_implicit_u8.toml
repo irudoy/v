@@ -278,6 +278,20 @@ kind = "arithmetic"
 supports = "scale"
 value = "6/1.49998=4.00005"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012302"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00056d7c"
+to = "7mfk:00056e30"
+value = {call = "00056d82", pool = "00056ec8", reader = "00056b1c", words = 44, wrapper = "0002636c"}
+note = """
+JL20A reader 00056b1c loads 00012302 from pool 00056ec8 at 00056d7c (44 \
+masked words matching 7mfk:00056e30), calling 0002636c at 00056d82"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

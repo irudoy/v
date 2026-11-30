@@ -347,6 +347,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "000123f2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000c0a5c"
+to = "7mfk:000c0eb0"
+value = {pool = "000c0aa4", reader = "000c093c", words = 167}
+note = """
+JL20A reader 000c093c loads 000123f2 from pool 000c0aa4 at 000c0a5c (167 \
+masked words matching 7mfk:000c0eb0)"""
+
 [[link]]
 type = "depends"
 to = "garrulous-nautilus/axis"

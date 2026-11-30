@@ -258,6 +258,20 @@ The paired canonical reader 00051700 supplies the comparison with \
 are reviewed independently; physical quantity and units retain their \
 existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000121f6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00051698"
+to = "7mfk:0005172c"
+value = {call = "0005169a", pool = "000518ec", reader = "0005166c", words = 168, wrapper = "0002636c"}
+note = """
+JL20A reader 0005166c loads 000121f6 from pool 000518ec at 00051698 (168 \
+masked words matching 7mfk:0005172c), calling 0002636c at 0005169a"""
+
 [[link]]
 type = "index"
 to = "coolant_index_scheduler_snapshot/ram"

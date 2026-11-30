@@ -325,6 +325,20 @@ note = """
 literal-pool homology on correlated selector branch of \
 intake_cvtc_indexed_difference_correction/fn"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000a09a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bdefe"
+to = "7mfk:000be352"
+value = {pool = "000be034", reader = "000bded6", words = 194}
+note = """
+JL20A reader 000bded6 loads 0000a09a from pool 000be034 at 000bdefe (194 \
+masked words matching 7mfk:000be352)"""
+
 [[link]]
 type = "depends"
 to = "intake_cvtc_indexed_difference_correction/fn"

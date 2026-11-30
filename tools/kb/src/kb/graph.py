@@ -130,9 +130,14 @@ def structure_rows(model, root=repo.ROOT):
         nodes["Family"].append({"key": family, "kind": row["kind"], "mcu": row["mcu"],
                                 "producer": "claim", "src": homology})
     for layout in model.layouts.values():
-        manifest = root / repo.L0 / layout.id / "manifest.toml"
+        has_l0 = repo.has_l0(layout)
+        if has_l0:
+            manifest = root / repo.L0 / layout.id / "manifest.toml"
+            l0_hash = repo.sha256_file(manifest)
+        else:
+            l0_hash = ""
         nodes["Layout"].append({"key": layout.id, "family": layout.family,
-                                "l0": repo.sha256_file(manifest), "producer": "claim",
+                                "l0": l0_hash, "has_l0": has_l0, "producer": "claim",
                                 "src": homology})
         links.append(("Layout", layout.id, "Family", layout.family))
         for image in layout.images:
@@ -356,6 +361,8 @@ def _named_keys(model, refs):
 def at_rows(model):
     rows = {"Function": [], "Location": []}
     for key in model.symbols:
+        if not repo.has_l0(model.layouts.get(key.layout)):
+            continue
         symbol = model.symbols[key]
         if symbol.meaning is None or not symbol.meaning.name:
             continue
@@ -457,6 +464,12 @@ def _load(graph, model, fp, root, full, log, progress=None):
     catalog = repo.images(root)
     changed = False
     for layout in model.layouts.values():
+        if not repo.has_l0(layout):
+            if loaded.get(layout.id) is not None:
+                graph.run("MATCH (l:Kb:Layout {key: $key}) SET l.loaded = null", key=layout.id)
+                graph.drain(f"MATCH (n:Kb) WHERE (n:Function OR n:Location) AND n.layout = '{layout.id}'")
+                changed = True
+            continue
         images = {catalog[image].path.relative_to(root).as_posix() for image in layout.images
                   if image in catalog}
         digest = l0_part(fp, layout.id, images, model.spaces[layout.mcu])

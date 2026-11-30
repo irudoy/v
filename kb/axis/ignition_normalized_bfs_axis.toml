@@ -226,6 +226,20 @@ note = """
 target ignition accessor preserves the load-axis operand and 16-point \
 geometry"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00011ebe"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000495de"
+to = "7mfk:000495f2"
+value = {call = "000495e6", pool = "000496a8", reader = "000493d4", words = 365, wrapper = "0002622c"}
+note = """
+JL20A reader 000493d4 loads 00011ebe from pool 000496a8 at 000495de (365 \
+masked words matching 7mfk:000495f2), calling 0002622c at 000495e6"""
+
 [[link]]
 type = "depends"
 to = "base_fuel_schedule_producer/fn"

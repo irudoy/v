@@ -266,6 +266,20 @@ Stock ROM8[00008383].bit1 is clear. The reviewed operand and arithmetic role \
 correspond to 00018dd6 of canonical reader 0007b3f4. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018dd6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007affe"
+to = "7mfk:0007b452"
+value = {call = "0007b00e", pool = "0007b0c4", reader = "0007afa0", words = 117, wrapper = "000266b8"}
+note = """
+JL20A reader 0007afa0 loads 00018dd6 from pool 0007b0c4 at 0007affe (117 \
+masked words matching 7mfk:0007b452), calling 000266b8 at 0007b00e"""
+
 [[link]]
 type = "axis"
 to = "request_gated_byte_ratio_divisor_axis/axis"

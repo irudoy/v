@@ -159,6 +159,20 @@ instructions, so JK78C 000c078c and 000c180c correspond to 0009cdd8 \
 loads. MOV.L 000c0f1c loads this datum for jasmine-lizard, as 7mfk MOV.L \
 0009d568 loads 00015172."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015172"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0009d114"
+to = "7mfk:0009d568"
+value = {call = "0009d11c", pool = "0009d2d4", reader = "0009c984", words = 295, wrapper = "000264c8"}
+note = """
+JL20A reader 0009c984 loads 00015172 from pool 0009d2d4 at 0009d114 (295 \
+masked words matching 7mfk:0009d568), calling 000264c8 at 0009d11c"""
+
 [[link]]
 type = "reader"
 to = "funny-toucan/fn"

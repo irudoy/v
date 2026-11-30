@@ -87,3 +87,18 @@ value = 3
 note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
+
+[[symbol]]
+layout = "jl20a"
+address = "00015d70"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0005fde4"
+to = "7mfk:0005fe98"
+value = {call = "0005fe2e", offset = 16, pool = "0005fefc", reader = "0005fcfc", words = 245, wrapper = "000264c8"}
+note = """
+JL20A reader 0005fcfc loads base 00015d60 (+0x10 = 00015d70) from pool \
+0005fefc at 0005fde4 (245 masked words matching 7mfk:0005fe98), calling \
+000264c8 at 0005fe2e"""

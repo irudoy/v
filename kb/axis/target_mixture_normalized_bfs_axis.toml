@@ -213,6 +213,20 @@ of map 0000a3ca; its input ffff1032 is the copy of ffff1042 that scheduler \
 min(255, BFS ffff102e * 128 / ROM16[0x91ee]), the Q7 normalized load that \
 the source forms from ffff1026 and ROM16[0x9534]"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00011ac7"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000558fe"
+to = "7mfk:000559b2"
+value = {call = "00055902", pool = "00055a54", reader = "00055896", words = 212, wrapper = "00026174"}
+note = """
+JL20A reader 00055896 loads 00011ac7 from pool 00055a54 at 000558fe (212 \
+masked words matching 7mfk:000559b2), calling 00026174 at 00055902"""
+
 [[link]]
 type = "depends"
 to = "base_fuel_schedule_producer/fn"

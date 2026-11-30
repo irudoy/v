@@ -586,6 +586,20 @@ to = "7mfk:0003ab60"
 value = "0001561c"
 note = "unique structural pair preserves interpolation-call order"
 
+[[symbol]]
+layout = "jl20a"
+address = "00014274"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003a920"
+to = "7mfk:0003a924"
+value = {call = "0003a92c", pool = "0003ab5c", reader = "0003a900", words = 63, wrapper = "0002640c"}
+note = """
+JL20A reader 0003a900 loads 00014274 from pool 0003ab5c at 0003a920 (63 \
+masked words matching 7mfk:0003a924), calling 0002640c at 0003a92c"""
+
 [[link]]
 type = "index"
 to = "maf_transfer_input_b1/ram"

@@ -147,6 +147,20 @@ and a ROM threshold holds, and otherwise look up this curve at that byte \
 shifted left by 2 and clamped to 0..255. MOV.L 000c95c6 loads this datum for \
 idle_ignition_lookup, as 7mfk MOV.L 000a55a4 loads 000123e2."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000123e2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000a5150"
+to = "7mfk:000a55a4"
+value = {call = "000a5154", pool = "000a5334", reader = "000a510c", words = 46, wrapper = "0002636c"}
+note = """
+JL20A reader 000a510c loads 000123e2 from pool 000a5334 at 000a5150 (46 \
+masked words matching 7mfk:000a55a4), calling 0002636c at 000a5154"""
+
 [[link]]
 type = "reader"
 to = "cherubic-narwhal/fn"

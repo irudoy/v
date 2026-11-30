@@ -272,6 +272,20 @@ JK78C 0002f1a0 corresponds to 7mfk 0002c254, which loads the curve into r14 \
 at the same point. MOV.L 000c6d18 loads this datum for idle_ignition_lookup, \
 as 7mfk MOV.L 000a2efe loads 00011fb6."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00011fb6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0002c28c"
+to = "7mfk:0002c290"
+value = {call = "0002c28e", pool = "0002c49c", reader = "0002c250", words = 271, wrapper = "00053fe0"}
+note = """
+JL20A reader 0002c250 loads 00011fb6 from pool 0002c49c at 0002c28c (271 \
+masked words matching 7mfk:0002c290), calling 00053fe0 at 0002c28e"""
+
 [[link]]
 type = "index"
 to = "rpm_div_12p5_scheduler_snapshot_byte/ram"

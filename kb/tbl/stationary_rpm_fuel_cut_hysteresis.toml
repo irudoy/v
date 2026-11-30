@@ -409,6 +409,20 @@ note = """
 aligned activation and release threshold loads preserve the state-machine \
 role and stock values"""
 
+[[symbol]]
+layout = "jl20a"
+address = "000085d9"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004f374"
+to = "7mfk:0004f408"
+value = {pool = "0004f3fc", reader = "0004f290", words = 150}
+note = """
+JL20A reader 0004f290 loads 000085d9 from pool 0004f3fc at 0004f374 (150 \
+masked words matching 7mfk:0004f408)"""
+
 [[link]]
 type = "index"
 to = "engine_speed_rpm_div_50_snapshot/ram"

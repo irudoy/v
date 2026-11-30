@@ -2492,7 +2492,9 @@ def _planned(ops, root, log, census=True):
             owned.update({f'{name}/{kind}': {item['layout'] for item in document.get('symbol', ())}
                           for kind, name, document, _ in retirement.records(base)})
             layouts = set().union(*(owned[str(op['ref']).strip()] for op in ops))
-        failures = l0.check_all(root, only=sorted(layouts))
+        base_layouts = getattr(base, 'layouts', {})
+        l0_layouts = sorted(layout for layout in layouts if repo.has_l0(base_layouts.get(layout)))
+        failures = l0.check_all(root, only=l0_layouts) if l0_layouts else []
         if failures:
             raise KbError('source-only write requires valid L0:\n'
                           + '\n'.join(map(str, failures)), code=3)

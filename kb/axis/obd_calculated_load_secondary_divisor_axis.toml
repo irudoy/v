@@ -76,3 +76,17 @@ diagnostic dispatchers 0009c284 and 0007bfc4 call them at their lowest call \
 sites, and they have the same instruction count and the same explicit 1D-16 \
 byte lookup. MOV.L 000e18f4 loads this datum for fortunate-adder, as 7mfk \
 MOV.L 000b9984 loads 00011b7b."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00011b7b"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000b9530"
+to = "7mfk:000b9984"
+value = {call = "000b9538", pool = "000b9554", reader = "000b9528", words = 16, wrapper = "0002649c"}
+note = """
+JL20A reader 000b9528 loads 00011b7b from pool 000b9554 at 000b9530 (16 \
+masked words matching 7mfk:000b9984), calling 0002649c at 000b9538"""

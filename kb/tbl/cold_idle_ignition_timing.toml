@@ -470,6 +470,20 @@ at = "jk78c:00064782"
 to = "7mfk:00012196"
 note = "homologous fallback branch preserves the default table role"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012196"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004b09e"
+to = "7mfk:0004b0b2"
+value = {call = "0004b0a4", pool = "0004b220", reader = "0004afc8", words = 293, wrapper = "0002636c"}
+note = """
+JL20A reader 0004afc8 loads 00012196 from pool 0004b220 at 0004b09e (293 \
+masked words matching 7mfk:0004b0b2), calling 0002636c at 0004b0a4"""
+
 [[link]]
 type = "index"
 to = "rpm_div_12p5_scheduler_snapshot_byte/ram"

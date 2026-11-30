@@ -41,6 +41,7 @@ SUPPORTS = ("identity", "homology", "scale", "contract", "role")
 # Evidence kinds with the keys they require and the level they ground (7.6).
 EVIDENCE_KINDS = {
     "l0": (("at",), "code"),
+    "bin-reader": (("at", "to", "value"), "code"),
     "literal-pool": (("at", "to", "value"), "code"),
     "masked-match": (("at", "to", "count", "value"), "code"),
     "function-match": (("at", "to", "count", "value"), "code"),

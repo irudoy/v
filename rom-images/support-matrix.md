@@ -37,6 +37,7 @@ required meanings without a symbol there, each by the state of its status.
 | `jk00c` | JK00C | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | supported; mailbox 26; 1 field unavailable (1 unsupported) | supported; 2 meanings without a symbol (2 absent) |
 | `jk00d` | JK00D | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | supported; mailbox 26; 1 field unavailable (1 unsupported) | supported; 2 meanings without a symbol (2 absent) |
 | `jk78c` | JK78C | supported; ROM `0x1CB08..0x20000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 14 switched families, 4 unsupported | planned | supported; mailbox 26; 3 fields unavailable (3 absent) | supported; 13 meanings without a symbol (13 absent) |
+| `jl20a` | JL20A | no target | no target | no target | no target | supported |
 
 | Feature | Summary | Specifications |
 | --- | --- | --- |

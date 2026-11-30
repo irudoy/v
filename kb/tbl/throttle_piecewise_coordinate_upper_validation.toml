@@ -340,6 +340,20 @@ the upper inverse branch, shifts the input right by four and clips the \
 resulting coordinate at 00092696..000926B8. This preserves the JK08A \
 18F96/18E46 role."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00018f96"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007366a"
+to = "7mfk:00073abe"
+value = {call = "00073670", pool = "000736d4", reader = "000735f0", words = 92, wrapper = "00026710"}
+note = """
+JL20A reader 000735f0 loads 00018f96 from pool 000736d4 at 0007366a (92 \
+masked words matching 7mfk:00073abe), calling 00026710 at 00073670"""
+
 [[link]]
 type = "depends"
 to = "annoying-chimpanzee/axis"

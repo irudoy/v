@@ -1103,6 +1103,20 @@ value = "0000911e"
 note = """
 two homologous consumers preserve the limiter scalar role and stock value"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000942c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007766c"
+to = "7mfk:00077ac0"
+value = {pool = "00077758", reader = "0007743e", words = 646}
+note = """
+JL20A reader 0007743e loads 0000942c from pool 00077758 at 0007766c (646 \
+masked words matching 7mfk:00077ac0)"""
+
 [[link]]
 type = "index"
 to = "rpm_div_3p125_snapshot_word/ram"

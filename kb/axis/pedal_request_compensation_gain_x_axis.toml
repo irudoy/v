@@ -72,3 +72,18 @@ former = ["valiant-sponge/axis/jk78c-00015d22"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000949ec"
+
+[[symbol]]
+layout = "jl20a"
+address = "00014aea"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00075072"
+to = "7mfk:000754c6"
+value = {call = "00075084", offset = 16, pool = "00075274", reader = "00074f80", words = 182, wrapper = "0002626c"}
+note = """
+JL20A reader 00074f80 loads base 00014ada (+0x10 = 00014aea) from pool \
+00075274 at 00075072 (182 masked words matching 7mfk:000754c6), calling \
+0002626c at 00075084"""

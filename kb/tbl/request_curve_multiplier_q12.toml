@@ -217,6 +217,20 @@ is request_curve_multiplier_q12. The reviewed operand and arithmetic role \
 correspond to 000153f0 of canonical reader 0007ab18. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "000153f0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a756"
+to = "7mfk:0007abaa"
+value = {call = "0007a764", pool = "0007a850", reader = "0007a6c4", words = 131, wrapper = "000264f4"}
+note = """
+JL20A reader 0007a6c4 loads 000153f0 from pool 0007a850 at 0007a756 (131 \
+masked words matching 7mfk:0007abaa), calling 000264f4 at 0007a764"""
+
 [[link]]
 type = "axis"
 to = "request_curve_multiplier_q12_axis/axis"

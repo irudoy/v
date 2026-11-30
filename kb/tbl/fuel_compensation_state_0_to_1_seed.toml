@@ -217,6 +217,20 @@ comparison with 7mfk:00012ab2. Literal operands, lookup geometry and the \
 local result use are reviewed independently; physical quantity and units \
 retain their existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012ab2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003bdc0"
+to = "7mfk:0003bdc4"
+value = {call = "0003bdc4", pool = "0003be28", reader = "0003bd70", words = 61, wrapper = "0002636c"}
+note = """
+JL20A reader 0003bd70 loads 00012ab2 from pool 0003be28 at 0003bdc0 (61 \
+masked words matching 7mfk:0003bdc4), calling 0002636c at 0003bdc4"""
+
 [[link]]
 type = "reader"
 to = "fuel_compensation_coordinator/fn"

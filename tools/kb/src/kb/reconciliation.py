@@ -76,6 +76,8 @@ def differences(model):
     found = []
     for storage, function, claim in access_claims(model):
         layout = claim['layout']
+        if not repo.has_l0(model.layouts.get(layout)):
+            continue
         modes = graph.L0_VERIFIED[claim['type'].upper()]
         actual = index(layout)[0].get((function.key.location, storage.key.location), ())
         if any(site['mode'] in modes for site in actual):
@@ -88,6 +90,8 @@ def differences(model):
     for symbol in model.symbols.values():
         bits = symbol.value('width')
         if symbol.kind not in ('ram', 'reg') or type(bits) is not int:
+            continue
+        if not repo.has_l0(model.layouts.get(symbol.layout)):
             continue
         observed = sorted({(function, site['site'], site['mode'], site['width'])
             for function, site in index(symbol.layout)[1].get(symbol.key.location, ())

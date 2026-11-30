@@ -304,6 +304,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015b10"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000c0be6"
+to = "7mfk:000c103a"
+value = {call = "000c0bf0", pool = "000c0d70", reader = "000c093c", words = 313, wrapper = "000264f4"}
+note = """
+JL20A reader 000c093c loads 00015b10 from pool 000c0d70 at 000c0be6 (313 \
+masked words matching 7mfk:000c103a), calling 000264f4 at 000c0bf0"""
+
 [[link]]
 type = "depends"
 to = "exhaust_cvtc_error_addend_rpm_axis/axis"

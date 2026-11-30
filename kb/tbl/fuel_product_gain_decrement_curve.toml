@@ -330,3 +330,17 @@ update. The paired canonical reader 00055098 supplies the comparison with \
 7mfk:00012016. Literal operands, lookup geometry and the local result use \
 are reviewed independently; physical quantity and units retain their \
 existing qualification."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00012016"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00055036"
+to = "7mfk:000550ca"
+value = {call = "0005503e", pool = "000550f8", reader = "00055004", words = 71, wrapper = "00026384"}
+note = """
+JL20A reader 00055004 loads 00012016 from pool 000550f8 at 00055036 (71 \
+masked words matching 7mfk:000550ca), calling 00026384 at 0005503e"""

@@ -579,6 +579,20 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0002f47e"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012dea"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0002c51a"
+to = "7mfk:0002c51e"
+value = {call = "0002c526", pool = "0002c7d0", reader = "0002c4f4", words = 82, wrapper = "0002639c"}
+note = """
+JL20A reader 0002c4f4 loads 00012dea from pool 0002c7d0 at 0002c51a (82 \
+masked words matching 7mfk:0002c51e), calling 0002639c at 0002c526"""
+
 [[link]]
 type = "index"
 to = "an1_filtered_sample_words/ram"

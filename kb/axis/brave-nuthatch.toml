@@ -37,3 +37,18 @@ value = "00013e90"
 note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
+
+[[symbol]]
+layout = "jl20a"
+address = "00011bd3"
+name = "elite-fossa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000be962"
+to = "7mfk:000bedb6"
+value = {call = "000be96a", pool = "000bea68", reader = "000be7fe", words = 282, wrapper = "00026470"}
+note = """
+JL20A reader 000be7fe loads 00011bd3 from pool 000bea68 at 000be962 (282 \
+masked words matching 7mfk:000bedb6), calling 00026470 at 000be96a"""

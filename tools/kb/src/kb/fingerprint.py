@@ -32,8 +32,10 @@ def inputs(root=repo.ROOT):
     found = set(compile.inputs(root))
     from kb import compatibility
     found.update(compatibility.FRAMEWORK)
-    for layout in repo.layouts(root):
-        base = root / repo.L0 / layout
+    for layout_id, layout in repo.layouts(root).items():
+        if not repo.has_l0(layout):
+            continue
+        base = root / repo.L0 / layout_id
         found.update(path.relative_to(root).as_posix()
                      for path in base.iterdir() if path.is_file())
     for image in repo.images(root).values():

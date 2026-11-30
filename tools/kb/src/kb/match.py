@@ -60,9 +60,9 @@ CALL_REFERENCES = ("unconditional_call", "computed_call")
 HASHES = ("exact", "mnemonic", "shape")
 STORES = frozenset({"store", "update"})
 STORAGE_BYTES = {**sites.STORAGE_BYTES, "float32": 4}
-HOMOLOGY_KINDS = frozenset({"masked-match", "literal-pool", "function-match", "call-ordinal",
-                            "interp-contract", "did-table", "byte-identical", "l0",
-                            "manual"})
+HOMOLOGY_KINDS = frozenset({"masked-match", "literal-pool", "bin-reader", "function-match",
+                            "call-ordinal", "interp-contract", "did-table", "byte-identical",
+                            "l0", "manual"})
 # The repository files that the verifiers have read beyond the inputs of the
 # compiler, such as the Python files of `test` items.
 READ = set()
@@ -369,6 +369,8 @@ def code(layout_id, root=repo.ROOT):
 @lru_cache(maxsize=None)
 def _code(layout_id, root):
     layout = repo.layout(layout_id, root)
+    if not repo.has_l0(layout):
+        raise repo.KbError(f"layout {layout_id!r} has no L0 export", code=5)
     gram = words_setting(repo.config(root))
     key = _cache_key(layout, root, gram)
     path = root / CACHE / f"{layout_id}.pickle"
@@ -421,6 +423,10 @@ def l0_digest(layout_id, root=repo.ROOT):
 def search_digest(layout_id, root=repo.ROOT):
     """Manifest identity shared by recorded searches and graph layout nodes."""
     path = repo.L0 / layout_id / l0.MANIFEST
+    if not (root / path).is_file() and (root / repo.HOMOLOGY).is_file():
+        layout = repo.layout(layout_id, root)
+        if not repo.has_l0(layout):
+            return repo.images(root)[layout.image].sha256[:16]
     record_input(root, path.as_posix())
     return repo.sha256_file(root / path)[:16]
 
@@ -577,6 +583,8 @@ def verify_status(model, layout, item):
     if at[0] != layout:
         return f"`at` lies on {at[0]}, not on {layout}"
     if kind == "l0":
+        if not repo.has_l0(model.layouts.get(layout)):
+            return f"layout {layout} has no L0 export"
         if at[1] in sites.owners(layout, model.root):
             return None
         return f"L0 of {layout} holds no instruction at {at[1]:08x}"
@@ -646,11 +654,21 @@ def _image_reference(ctx, address, own_pool=False):
     return False
 
 
+def _requires_l0(ctx, *layouts):
+    for layout in layouts:
+        if not repo.has_l0(ctx.model.layouts.get(layout)):
+            return f"layout {layout} has no L0 export"
+    return None
+
+
 def _verify_l0(ctx):
     failure = _own(ctx)
     if failure:
         return failure
     layout, site = ctx.at
+    failure = _requires_l0(ctx, layout)
+    if failure:
+        return failure
     symbol, root = ctx.symbol, ctx.model.root
     exact = _owned_data(ctx.model, symbol)
     found = sites.references(layout, root, effective=exact).get(site, ())
@@ -671,6 +689,9 @@ def _verify_l0_context(ctx):
     unit or conversion. Its recorded classification must hold on current L0.
     """
     failure = _own(ctx)
+    if failure:
+        return failure
+    failure = _requires_l0(ctx, ctx.at[0])
     if failure:
         return failure
     footprint = ctx.item.get("value")
@@ -770,6 +791,9 @@ def _verify_function_match(ctx):
     failure = _own(ctx) or _counterpart(ctx)
     if failure:
         return failure
+    failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
+    if failure:
+        return failure
     kind = ctx.item["value"]
     if kind not in HASHES:
         return f"hash class {kind!r}; the classes are {', '.join(HASHES)}"
@@ -808,6 +832,9 @@ def _verify_byte_identical(ctx):
         return failure
     digest = ctx.item["sha256"]
     if ctx.symbol.kind == "fn":
+        failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
+        if failure:
+            return failure
         functions = []
         for layout, address in (ctx.at, ctx.to):
             signature = repo.signatures(layout, ctx.model.root).get(address)
@@ -854,6 +881,9 @@ def _verify_masked_match(ctx):
     failure = _compared(ctx)
     if failure:
         return failure
+    failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
+    if failure:
+        return failure
     words = _int(ctx.item["value"])
     if words is None or words < ctx.minimum:
         return f"{ctx.item['value']} words; a match needs {ctx.minimum}"
@@ -891,6 +921,9 @@ def _verify_literal_pool(ctx):
     failure = _compared(ctx)
     if failure:
         return failure
+    failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
+    if failure:
+        return failure
     at_code, to_code = ctx.code("at"), ctx.code("to")
     value = _int("0x" + str(ctx.item["value"]).lower().removeprefix("0x"))
     here = derive._long(at_code.data, ctx.at[1])
@@ -914,6 +947,9 @@ def _verify_literal_pool(ctx):
 
 def _verify_call_ordinal(ctx):
     failure = _compared(ctx)
+    if failure:
+        return failure
+    failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
     if failure:
         return failure
     at_code, to_code = ctx.code("at"), ctx.code("to")
@@ -993,6 +1029,9 @@ def _verify_interp_contract(ctx):
     failure = _counterpart(ctx)
     if failure:
         return failure
+    failure = _requires_l0(ctx, ctx.symbol.layout, ctx.other.layout)
+    if failure:
+        return failure
     if ctx.symbol.kind != "fn":
         return "interp-contract evidence relates two functions"
     model, symbol, other = ctx.model, ctx.symbol, ctx.other
@@ -1039,6 +1078,9 @@ def _verify_indirect(ctx):
     if offset is None:
         return "a base item states the offset of the symbol from its base as `value`"
     layout, site = ctx.at
+    failure = _requires_l0(ctx, layout)
+    if failure:
+        return failure
     base = (ctx.symbol.address - offset) & sh2.MASK
     exact = _owned_data(ctx.model, ctx.symbol)
     if (base in sites.references(layout, ctx.model.root, effective=exact).get(site, ())
@@ -1109,8 +1151,212 @@ def _verify_test(ctx):
     return None
 
 
+_BIN_READER_REQUIRED = frozenset({"reader", "pool", "words"})
+_BIN_READER_OPTIONAL = frozenset({"offset", "call", "wrapper", "anchor", "donor_anchor"})
+_BIN_READER_MAX_SPAN = 0x2000
+_BIN_READER_MAX_OFFSET = 0x1000
+_BIN_READER_CALL_BACKTRACK = 48
+
+
+def _bin_hex_addr(value, name, align=2):
+    if not isinstance(value, str) or not vocab.ADDRESS.fullmatch(value):
+        return None, f"{name} {value!r} is not an eight-digit lowercase hexadecimal address"
+    addr = int(value, 16)
+    if addr % align:
+        return None, f"{name} {value} is not {align}-byte aligned"
+    return addr, None
+
+
+def _decode_pool4(data, site):
+    """Decode a 32-bit PC-relative pool load at `site` -> (pool, literal, dest) or None."""
+    if site < 0 or site + 2 > len(data) or site % 2:
+        return None
+    insn = sh2.decode(derive._word(data, site), site)
+    if not (insn.value and insn.value[0] == "pool" and insn.value[2] == 4):
+        return None
+    pool = insn.value[1]
+    if pool < 0 or pool + 4 > len(data):
+        return None
+    return pool, derive._long(data, pool), insn.dest
+
+
+def _resolve_bin_call(data, reader, call_site):
+    """Resolve `bsr disp` or `jsr @Rn` (via pool load in [reader, call_site)) directly from `.bin`."""
+    if call_site < 0 or call_site + 2 > len(data) or call_site % 2:
+        return None
+    word = derive._word(data, call_site)
+    insn = sh2.decode(word, call_site)
+    if insn.flow == "call" and insn.target is not None:
+        return insn.target
+    if (word & 0xF0FF) == 0x400B:
+        reg = (word >> 8) & 0xF
+        floor = max(reader, call_site - 2 * _BIN_READER_CALL_BACKTRACK)
+        for pc in range(call_site - 2, floor - 2, -2):
+            prev = sh2.decode(derive._word(data, pc), pc)
+            if reg in prev.writes:
+                if prev.value and prev.value[0] == "pool" and prev.value[2] == 4:
+                    pool = prev.value[1]
+                    if 0 <= pool and pool + 4 <= len(data):
+                        return derive._long(data, pool)
+                return None
+            if prev.flow == "return":
+                return None
+    return None
+
+
+def _masked_bin_span(data_a, site_a, min_a, data_b, site_b, min_b, max_b=None):
+    """Contiguous masked SH-2E instruction run containing `(site_a, site_b)`."""
+    limit_b = len(data_b) if max_b is None else min(len(data_b), max_b)
+    if (site_a < min_a or site_a + 2 > len(data_a)
+            or site_b < min_b or site_b + 2 > limit_b):
+        return 0
+    if masked(derive._word(data_a, site_a)) != masked(derive._word(data_b, site_b)):
+        return 0
+    left = 0
+    while (site_a - 2 * (left + 1) >= min_a and site_b - 2 * (left + 1) >= min_b
+           and masked(derive._word(data_a, site_a - 2 * (left + 1)))
+           == masked(derive._word(data_b, site_b - 2 * (left + 1)))):
+        left += 1
+    right = 0
+    while (site_a + 2 * (right + 1) + 2 <= len(data_a)
+           and site_b + 2 * (right + 1) + 2 <= limit_b
+           and masked(derive._word(data_a, site_a + 2 * (right + 1)))
+           == masked(derive._word(data_b, site_b + 2 * (right + 1)))):
+        right += 1
+    return left + right + 1
+
+
+def _verify_bin_reader(ctx):
+    """Verify a compact reader/literal-pool/wrapper binding directly against stock `.bin` images."""
+    failure = _compared(ctx)
+    if failure:
+        return failure
+    spec = ctx.item.get("value")
+    if not isinstance(spec, dict):
+        return "value is not a bin-reader table"
+    missing = sorted(_BIN_READER_REQUIRED - set(spec))
+    if missing:
+        return f"bin-reader value lacks {', '.join(missing)}"
+    extra = sorted(set(spec) - _BIN_READER_REQUIRED - _BIN_READER_OPTIONAL)
+    if extra:
+        return f"bin-reader value has unknown keys {', '.join(extra)}"
+    reader, err = _bin_hex_addr(spec["reader"], "reader", align=2)
+    if err:
+        return err
+    pool, err = _bin_hex_addr(spec["pool"], "pool", align=4)
+    if err:
+        return err
+    words = spec["words"]
+    if isinstance(words, bool) or not isinstance(words, int) or words < ctx.minimum:
+        return f"words {words!r}; bin-reader needs at least {ctx.minimum}"
+    offset = spec.get("offset", 0)
+    if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset <= _BIN_READER_MAX_OFFSET:
+        return f"offset {offset!r} outside 0..{_BIN_READER_MAX_OFFSET}"
+    if ("call" in spec) != ("wrapper" in spec):
+        return "bin-reader call and wrapper must be stated together"
+    call_site = wrapper = None
+    if "call" in spec:
+        call_site, err = _bin_hex_addr(spec["call"], "call", align=2)
+        if err:
+            return err
+        wrapper, err = _bin_hex_addr(spec["wrapper"], "wrapper", align=2)
+        if err:
+            return err
+    if ("anchor" in spec) != ("donor_anchor" in spec):
+        return "bin-reader anchor and donor_anchor must be stated together"
+    at_layout, at_site = ctx.at
+    to_layout, to_site = ctx.to
+    if at_site % 2 or to_site % 2:
+        return "at and to must be 2-byte aligned instruction addresses"
+    if not reader <= at_site < reader + _BIN_READER_MAX_SPAN:
+        return f"at {at_site:08x} lies outside reader {reader:08x}..{reader + _BIN_READER_MAX_SPAN:08x}"
+    if call_site is not None and not reader <= call_site < reader + _BIN_READER_MAX_SPAN:
+        return f"call {call_site:08x} lies outside reader {reader:08x}..{reader + _BIN_READER_MAX_SPAN:08x}"
+    explicit_anchor = "anchor" in spec
+    if explicit_anchor:
+        anchor, err = _bin_hex_addr(spec["anchor"], "anchor", align=2)
+        if err:
+            return err
+        donor_anchor, err = _bin_hex_addr(spec["donor_anchor"], "donor_anchor", align=2)
+        if err:
+            return err
+        if not reader <= anchor < reader + _BIN_READER_MAX_SPAN:
+            return f"anchor {anchor:08x} lies outside reader {reader:08x}..{reader + _BIN_READER_MAX_SPAN:08x}"
+        if abs(at_site - anchor) >= _BIN_READER_MAX_OFFSET:
+            return f"anchor {anchor:08x} is too far from at {at_site:08x}"
+    else:
+        anchor, donor_anchor = at_site, to_site
+
+    target_images = _images_of(ctx, at_layout)
+    donor_images = _images_of(ctx, to_layout)
+    if not target_images:
+        return f"{at_layout} has no applicable ROM image"
+    if not donor_images:
+        return f"{to_layout} has no applicable ROM image"
+
+    target_dests = set()
+    for rom, data in target_images:
+        if reader >= len(data):
+            return f"{rom}: reader {reader:08x} lies outside image"
+        decoded = _decode_pool4(data, at_site)
+        if decoded is None:
+            return f"{rom}: {at_site:08x} is not a 32-bit PC-relative pool load"
+        found_pool, found_lit, dest = decoded
+        if found_pool != pool:
+            return f"{rom}: load at {at_site:08x} reads pool {found_pool:08x}, not {pool:08x}"
+        effective = (found_lit + offset) & sh2.MASK
+        if effective != ctx.symbol.address:
+            return (f"{rom}: pool {pool:08x} holds {found_lit:08x} (+{offset:#x} = "
+                    f"{effective:08x}), not {ctx.symbol.address:08x}")
+        target_dests.add(dest)
+        if call_site is not None:
+            if wrapper >= len(data):
+                return f"{rom}: wrapper {wrapper:08x} lies outside image"
+            target_fn = _resolve_bin_call(data, reader, call_site)
+            if target_fn != wrapper:
+                shown = f"{target_fn:08x}" if target_fn is not None else "no call target"
+                return f"{rom}: call at {call_site:08x} resolves to {shown}, not {wrapper:08x}"
+
+    donor_min, donor_max = 0, None
+    if repo.has_l0(ctx.model.layouts.get(to_layout)):
+        owned = sites.owners(to_layout, ctx.model.root)
+        to_funcs = owned.get(to_site, set())
+        if not to_funcs:
+            return f"L0 of {to_layout} holds no function instruction at {to_site:08x}"
+        if explicit_anchor:
+            common = to_funcs & owned.get(donor_anchor, set())
+            if not common:
+                return (f"donor_anchor {to_layout}:{donor_anchor:08x} does not share an L0 "
+                        f"function with {to_layout}:{to_site:08x}")
+            donor_funcs = common
+        else:
+            donor_funcs = to_funcs
+        donor_bodies = sites.bodies(to_layout, ctx.model.root)
+        donor_min = min(donor_bodies[fn][0] for fn in donor_funcs)
+        donor_max = max(donor_bodies[fn][-1] for fn in donor_funcs) + 2
+
+    for rom, donor_data in donor_images:
+        src_decoded = _decode_pool4(donor_data, to_site)
+        if src_decoded is None:
+            return f"{rom}: donor {to_site:08x} is not a 32-bit PC-relative pool load"
+        _, src_lit, src_dest = src_decoded
+        src_effective = (src_lit + offset) & sh2.MASK
+        if src_effective != ctx.other.address:
+            return (f"{rom}: donor load at {to_site:08x} resolves {src_lit:08x} (+{offset:#x} = "
+                    f"{src_effective:08x}), not {ctx.other.address:08x}")
+        if not explicit_anchor and any(dest != src_dest for dest in target_dests):
+            return f"{rom}: register mismatch between {at_layout}:{at_site:08x} and {to_layout}:{to_site:08x}"
+        for target_rom, target_data in target_images:
+            span = _masked_bin_span(target_data, anchor, reader, donor_data, donor_anchor, donor_min, donor_max)
+            if span < words:
+                return (f"{target_rom} vs {rom}: masked homology at {anchor:08x}/{donor_anchor:08x} "
+                        f"is {span} words, fewer than {words}")
+    return None
+
+
 VERIFIERS = {
     "l0": _verify_l0,
+    "bin-reader": _verify_bin_reader,
     "l0-context": _verify_l0_context,
     "rom-bytes": _verify_rom_bytes,
     "did-table": _verify_did_table,
@@ -1363,12 +1609,20 @@ def search(model, symbol, layout):
 
 # The kinds that type the homology of a symbol toward its counterpart, in the
 # order in which `typed` picks the item.
-TYPED = ("call-ordinal", "literal-pool", "masked-match", "function-match", "byte-identical")
+TYPED = ("call-ordinal", "literal-pool", "bin-reader", "masked-match", "function-match", "byte-identical")
 
 
 def touching(model, symbol):
     """Sorted instructions of the symbol's layout that touch an address of its
     storage, or its entry for a function, in a relation of the matchers."""
+    if not repo.has_l0(model.layouts.get(symbol.layout)):
+        found = set()
+        for item in symbol.evidence:
+            if item.get("kind") == "bin-reader":
+                place = location(item.get("at"))
+                if place is not None and place[0] == symbol.layout:
+                    found.add(place[1])
+        return sorted(found)
     here = code(symbol.layout, model.root)
     return sorted({site for address in range(symbol.address, symbol.address + _span(symbol))
                    for site, _ in here.sites_of(address)})
@@ -1560,8 +1814,10 @@ def writers(model):
         home = meaning.home_symbol
         if meaning.kind not in ("ram", "reg") or home is None:
             continue
+        if not repo.has_l0(model.layouts.get(home.layout)):
+            continue
         for layout, symbol in sorted(meaning.symbols.items()):
-            if layout == home.layout:
+            if layout == home.layout or not repo.has_l0(model.layouts.get(layout)):
                 continue
             for source, target in ((home, symbol), (symbol, home)):
                 left = code(source.layout, model.root)

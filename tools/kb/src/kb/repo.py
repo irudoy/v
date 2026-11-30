@@ -110,6 +110,12 @@ class Layout:
     mcu: str
     image: str
     images: tuple
+    has_l0: bool = True
+
+
+def has_l0(layout):
+    """Whether a layout carries a tracked L0 export (defaults True for test mocks)."""
+    return True if layout is None else bool(getattr(layout, "has_l0", True))
 
 
 def _row_stage(row):
@@ -164,9 +170,10 @@ def layouts(root=ROOT, overlay=None):
     document = tomllib.loads(text)
     found = {}
     for family, row in document["family"].items():
+        has_l0 = bool(row.get("l0", True))
         for layout, image in row["layouts"].items():
             members = tuple(row["members"]) if row["same_address_inheritance"] else (image,)
-            found[layout] = Layout(layout, family, row["kind"], row["mcu"], image, members)
+            found[layout] = Layout(layout, family, row["kind"], row["mcu"], image, members, has_l0=has_l0)
     return dict(sorted(found.items()))
 
 

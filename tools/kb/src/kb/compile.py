@@ -39,11 +39,14 @@ def spaces(config):
 
 
 def functions(layouts, root=repo.ROOT):
-    """{layout: function entries} from the L0 of every layout."""
+    """{layout: function entries} from the L0 of every L0-backed layout."""
     found = {}
-    for layout in layouts:
-        with (root / repo.L0 / layout / "funcs.csv").open(newline="", encoding="utf-8") as source:
-            found[layout] = frozenset(int(row["addr"], 16) for row in csv.DictReader(source))
+    for layout_id, layout in layouts.items():
+        if not repo.has_l0(layout):
+            found[layout_id] = frozenset()
+            continue
+        with (root / repo.L0 / layout_id / "funcs.csv").open(newline="", encoding="utf-8") as source:
+            found[layout_id] = frozenset(int(row["addr"], 16) for row in csv.DictReader(source))
     return found
 
 

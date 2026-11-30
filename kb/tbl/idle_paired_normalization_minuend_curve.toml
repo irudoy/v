@@ -271,6 +271,20 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0005a938"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012798"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00041618"
+to = "7mfk:0004161c"
+value = {call = "0004161e", pool = "000416e0", reader = "000413c8", words = 347, wrapper = "00026384"}
+note = """
+JL20A reader 000413c8 loads 00012798 from pool 000416e0 at 00041618 (347 \
+masked words matching 7mfk:0004161c), calling 00026384 at 0004161e"""
+
 [[link]]
 type = "reader"
 to = "idle_air_gated_blend_and_correction_update/fn"

@@ -309,6 +309,20 @@ comparison with 7mfk:00012a32. Literal operands, lookup geometry and the \
 local result use are reviewed independently; physical quantity and units \
 retain their existing qualification."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012a32"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000507f2"
+to = "7mfk:00050886"
+value = {call = "000507f6", pool = "0005087c", reader = "0005073a", words = 140, wrapper = "0002636c"}
+note = """
+JL20A reader 0005073a loads 00012a32 from pool 0005087c at 000507f2 (140 \
+masked words matching 7mfk:00050886), calling 0002636c at 000507f6"""
+
 [[link]]
 type = "depends"
 to = "fuel_composite_inhibit_rpm_set_threshold/tbl"

@@ -60,6 +60,20 @@ The 16-point uint16 axis is loaded at 00080130 for the corresponding lookup \
 of 0007f9f2 and 7mfk 0006205c. Matching table operands and wrapper geometry \
 qualify the axis role; physical input conversion remains unresolved."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00013a98"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000623b2"
+to = "7mfk:000627a8"
+value = {anchor = "00062206", donor_anchor = "00062624", pool = "000624f4", reader = "00061c60", words = 40}
+note = """
+JL20A reader 00061c60 (anchored 00062206 <-> 7mfk:00062624, 40 masked words) \
+loads 00013a98 from pool 000624f4 at 000623b2"""
+
 [[link]]
 type = "reader"
 to = "raw_q12_ramp_and_output_pair_update/fn"

@@ -97,3 +97,18 @@ former = ["quizzical-yak/axis/jk78c-000131a2"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009a1c2"
+
+[[symbol]]
+layout = "jl20a"
+address = "000119b2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a036"
+to = "7mfk:0007a48a"
+value = {call = "0007a044", offset = 4, pool = "0007a1dc", reader = "00079fea", words = 78, wrapper = "00026080"}
+note = """
+JL20A reader 00079fea loads base 000119ae (+0x4 = 000119b2) from pool \
+0007a1dc at 0007a036 (78 masked words matching 7mfk:0007a48a), calling \
+00026080 at 0007a044"""

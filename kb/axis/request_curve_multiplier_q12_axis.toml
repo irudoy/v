@@ -72,3 +72,17 @@ former = ["rough-frog/axis/jk78c-00015992"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009a8e8"
+
+[[symbol]]
+layout = "jl20a"
+address = "000145ea"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a760"
+to = "7mfk:0007abb4"
+value = {call = "0007a764", pool = "0007a858", reader = "0007a6c4", words = 131, wrapper = "000264f4"}
+note = """
+JL20A reader 0007a6c4 loads 000145ea from pool 0007a858 at 0007a760 (131 \
+masked words matching 7mfk:0007abb4), calling 000264f4 at 0007a764"""

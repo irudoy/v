@@ -229,6 +229,20 @@ count = 1
 value = 2
 note = "unique structural axis pair preserves normalized geometry"
 
+[[symbol]]
+layout = "jl20a"
+address = "00014b4a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00065536"
+to = "7mfk:0006598a"
+value = {call = "0006553a", pool = "0006568c", reader = "000654d4", words = 63, wrapper = "000262a4"}
+note = """
+JL20A reader 000654d4 loads 00014b4a from pool 0006568c at 00065536 (63 \
+masked words matching 7mfk:0006598a), calling 000262a4 at 0006553a"""
+
 [[link]]
 type = "index"
 to = "rpm_div_3p125_snapshot_word/ram"

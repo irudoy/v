@@ -267,6 +267,21 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000f40e"
+name = "lush-booby"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000c0c46"
+to = "7mfk:000c109a"
+value = {call = "000c0c5c", pool = "000c0d90", reader = "000c093c", words = 313, wrapper = "0002626c"}
+note = """
+JL20A reader 000c093c loads 0000f40e from pool 000c0d90 at 000c0c46 (313 \
+masked words matching 7mfk:000c109a), calling 0002626c at 000c0c5c"""
+
 [[link]]
 type = "depends"
 to = "amusing-boobook/axis"

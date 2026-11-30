@@ -1900,12 +1900,14 @@ def brief(graph, root=repo.ROOT):
         kinds = symbols.get(layout, {})
         text = ", ".join(f"{kinds[kind]} {kind}" for kind in sorted(kinds, key=lambda k: -kinds[k]))
         states = ", ".join(f"{count} {state}" for state, count in sorted(statuses[layout].items()))
-        lines.append(f"  {layout:<6} {info.family:<18} {functions.get(layout, 0):>5} functions  "
+        fn_col = f"{functions.get(layout, 0):>5} functions" if repo.has_l0(info) else "      non-l0   "
+        lines.append(f"  {layout:<6} {info.family:<18} {fn_col}  "
                      f"{sum(kinds.values()):>5} symbols ({text or 'none'})"
                      + (f"  statuses: {states}" if states else ""))
     answer.section("layouts", FACTS, lines)
-    data["layouts"] = {layout: {"functions": functions.get(layout, 0), "symbols": symbols[layout],
-                                "statuses": statuses[layout]} for layout in repo.layouts(root)}
+    data["layouts"] = {layout: {"has_l0": repo.has_l0(info), "functions": functions.get(layout, 0),
+                                "symbols": symbols[layout], "statuses": statuses[layout]}
+                       for layout, info in repo.layouts(root).items()}
     config = bench(root)
     owners = [{"registry": spec.plain(row[0]), "owner": spec.plain(row[2])}
               for row in spec.table(spec.OWNERSHIP, root)]

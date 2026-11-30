@@ -61,3 +61,17 @@ former = ["amiable-pelican/axis/jk78c-0001616a"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009a28e"
+
+[[symbol]]
+layout = "jl20a"
+address = "00014f82"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a226"
+to = "7mfk:0007a67a"
+value = {call = "0007a22c", pool = "0007a38c", reader = "0007a13e", words = 160, wrapper = "000264f4"}
+note = """
+JL20A reader 0007a13e loads 00014f82 from pool 0007a38c at 0007a226 (160 \
+masked words matching 7mfk:0007a67a), calling 000264f4 at 0007a22c"""

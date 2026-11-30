@@ -348,6 +348,20 @@ note = """
 exact normalized accessor shape preserves the direct-row-major table \
 operand"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0001108e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004a000"
+to = "7mfk:0004a014"
+value = {call = "0004a018", pool = "0004a1f0", reader = "00049fe8", words = 39, wrapper = "000264f4"}
+note = """
+JL20A reader 00049fe8 loads 0001108e from pool 0004a1f0 at 0004a000 (39 \
+masked words matching 7mfk:0004a014), calling 000264f4 at 0004a018"""
+
 [[link]]
 type = "axis"
 to = "knock_slice_threshold_rpm_axis/axis"

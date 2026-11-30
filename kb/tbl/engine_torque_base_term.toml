@@ -349,6 +349,20 @@ count = 1
 value = 1
 note = "unique structural pair preserves normalized geometry"
 
+[[symbol]]
+layout = "jl20a"
+address = "000154a0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00065844"
+to = "7mfk:00065c98"
+value = {call = "0006584a", pool = "00065954", reader = "000657d2", words = 89, wrapper = "000264c8"}
+note = """
+JL20A reader 000657d2 loads 000154a0 from pool 00065954 at 00065844 (89 \
+masked words matching 7mfk:00065c98), calling 000264c8 at 0006584a"""
+
 [[link]]
 type = "depends"
 to = "engine_torque_base_and_correction_rpm_axis/axis"

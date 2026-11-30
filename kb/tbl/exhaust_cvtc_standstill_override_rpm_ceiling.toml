@@ -168,6 +168,21 @@ exhaust CVTC conditioner 000c5ba0 at 000c5bfe through the pool slot 000c5df0 \
 as the source conditioner 000bfe88 reads byte 4 at 000bfee6 through \
 000c0034"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00008e3a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bfa78"
+to = "7mfk:000bfecc"
+value = {call = "000bfaa6", offset = 4, pool = "000bfbe0", reader = "000bfa34", words = 201, wrapper = "000259cc"}
+note = """
+JL20A reader 000bfa34 loads base 00008e36 (+0x4 = 00008e3a) from pool \
+000bfbe0 at 000bfa78 (201 masked words matching 7mfk:000bfecc), calling \
+000259cc at 000bfaa6"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

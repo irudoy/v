@@ -39,3 +39,18 @@ value = 0
 note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
+
+[[symbol]]
+layout = "jl20a"
+address = "00012f9e"
+name = "sassy-pronghorn"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000887da"
+to = "7mfk:00088c2e"
+value = {call = "000887de", pool = "000888c8", reader = "00088766", words = 147, wrapper = "0002649c"}
+note = """
+JL20A reader 00088766 loads 00012f9e from pool 000888c8 at 000887da (147 \
+masked words matching 7mfk:00088c2e), calling 0002649c at 000887de"""

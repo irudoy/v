@@ -390,6 +390,20 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:000442c6"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012292"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003ef96"
+to = "7mfk:0003ef9a"
+value = {call = "0003efa2", pool = "0003f054", reader = "0003ef70", words = 85, wrapper = "0002649c"}
+note = """
+JL20A reader 0003ef70 loads 00012292 from pool 0003f054 at 0003ef96 (85 \
+masked words matching 7mfk:0003ef9a), calling 0002649c at 0003efa2"""
+
 [[link]]
 type = "depends"
 to = "closed_loop_common_conversion_curve/tbl"

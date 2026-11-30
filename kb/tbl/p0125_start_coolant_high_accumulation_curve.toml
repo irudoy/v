@@ -188,6 +188,20 @@ JK78C 000ca44c and 000ca55c correspond to 7mfk 000a643c (invaluable-rat) and \
 MOV.L 000ca486 loads this datum for idle_ignition_lookup, as 7mfk MOV.L \
 000a647c loads 00012fb6."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012fb6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000a6028"
+to = "7mfk:000a647c"
+value = {call = "000a602c", pool = "000a621c", reader = "000a5fe8", words = 43, wrapper = "0002636c"}
+note = """
+JL20A reader 000a5fe8 loads 00012fb6 from pool 000a621c at 000a6028 (43 \
+masked words matching 7mfk:000a647c), calling 0002636c at 000a602c"""
+
 [[link]]
 type = "reader"
 to = "archetypal-peccary/fn"

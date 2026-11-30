@@ -208,6 +208,20 @@ note = """
 target mixture stage 00071dfa passes this RPM axis with RPM word ffff11ac at \
 the homologous lookup of map 0000a3ca"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00011cc0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000558fc"
+to = "7mfk:000559b0"
+value = {call = "00055902", pool = "00055a50", reader = "00055896", words = 212, wrapper = "00026174"}
+note = """
+JL20A reader 00055896 loads 00011cc0 from pool 00055a50 at 000558fc (212 \
+masked words matching 7mfk:000559b0), calling 00026174 at 00055902"""
+
 [[link]]
 type = "index"
 to = "rpm/ram"

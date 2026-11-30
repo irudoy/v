@@ -267,6 +267,21 @@ at = "jk78c:0005e890"
 value = 32
 mode = "base"
 
+[[symbol]]
+layout = "jl20a"
+address = "000127a8"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004568c"
+to = "7mfk:000456a0"
+value = {call = "00045706", offset = 48, pool = "00045720", reader = "00045688", words = 74, wrapper = "0002649c"}
+note = """
+JL20A reader 00045688 loads base 00012778 (+0x30 = 000127a8) from pool \
+00045720 at 0004568c (74 masked words matching 7mfk:000456a0), calling \
+0002649c at 00045706"""
+
 [[link]]
 type = "depends"
 to = "idle_selected_term_shared_explicit_axis/axis"

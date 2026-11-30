@@ -240,6 +240,20 @@ to = "7mfk:0004b9b4"
 count = 1
 value = 37
 
+[[symbol]]
+layout = "jl20a"
+address = "00011e46"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0004b9dc"
+to = "7mfk:0004b9f0"
+value = {call = "0004b9e0", pool = "0004bc44", reader = "0004b9a0", words = 74, wrapper = "00026384"}
+note = """
+JL20A reader 0004b9a0 loads 00011e46 from pool 0004bc44 at 0004b9dc (74 \
+masked words matching 7mfk:0004b9f0), calling 00026384 at 0004b9e0"""
+
 [[link]]
 type = "reader"
 to = "ignition_four_factor_correction_builder/fn"

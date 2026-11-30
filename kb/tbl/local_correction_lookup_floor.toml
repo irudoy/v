@@ -313,6 +313,20 @@ note = """
 Matched floor builder and initializer read this coolant-indexed operand and \
 use lookup<<8 as the word floor; JK08A uses 12332."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012332"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003c4dc"
+to = "7mfk:0003c4e0"
+value = {call = "0003c4e2", pool = "0003c628", reader = "0003c49c", words = 188, wrapper = "0002636c"}
+note = """
+JL20A reader 0003c49c loads 00012332 from pool 0003c628 at 0003c4dc (188 \
+masked words matching 7mfk:0003c4e0), calling 0002636c at 0003c4e2"""
+
 [[link]]
 type = "reader"
 to = "local_correction_state_seed/fn"

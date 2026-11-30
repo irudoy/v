@@ -231,6 +231,20 @@ is engine_torque_state_attenuation. The reviewed operand and arithmetic role \
 correspond to 0001245a of canonical reader 000659ae. Canonical \
 physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "0001245a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000655ec"
+to = "7mfk:00065a40"
+value = {call = "000655f2", pool = "000656a8", reader = "0006555a", words = 114, wrapper = "00026470"}
+note = """
+JL20A reader 0006555a loads 0001245a from pool 000656a8 at 000655ec (114 \
+masked words matching 7mfk:00065a40), calling 00026470 at 000655f2"""
+
 [[link]]
 type = "axis"
 to = "engine_torque_state_attenuation_axis/axis"

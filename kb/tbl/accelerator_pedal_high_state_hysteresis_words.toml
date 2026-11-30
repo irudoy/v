@@ -249,6 +249,20 @@ note = """
 aligned homologous consumer preserves the scalar operand role and stock \
 value"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00008fdc"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00047b8e"
+to = "7mfk:00047ba2"
+value = {pool = "00047d34", reader = "00047a42", words = 237}
+note = """
+JL20A reader 00047a42 loads 00008fdc from pool 00047d34 at 00047b8e (237 \
+masked words matching 7mfk:00047ba2)"""
+
 [[link]]
 type = "index"
 to = "app_normalized_scheduler_snapshot/ram"

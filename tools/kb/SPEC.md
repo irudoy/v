@@ -521,12 +521,12 @@ because both differ by layout.
   `supports = "homology"` whose `to` names a symbol of the same meaning, or
   the location on the layout of such a symbol that the evidence compares
   with `at`. The homology chain of such a symbol reaches an anchor.
-- Homology evidence is `masked-match`, `literal-pool`, `function-match`,
-  `call-ordinal`, `interp-contract`, `did-table`, or `byte-identical`
-  evidence, `l0` evidence of the symbol's own layout, or `manual` evidence
-  for a place that the MCU sets, such as a register or a slot of the vector
-  table: the symbol and its counterpart lie at one address, and the
-  counterpart cites the same key of the MCU hardware manual as identity
+- Homology evidence is `masked-match`, `literal-pool`, `bin-reader`,
+  `function-match`, `call-ordinal`, `interp-contract`, `did-table`, or
+  `byte-identical` evidence, `l0` evidence of the symbol's own layout, or
+  `manual` evidence for a place that the MCU sets, such as a register or a slot
+  of the vector table: the symbol and its counterpart lie at one address, and
+  the counterpart cites the same key of the MCU hardware manual as identity
   evidence. The same kinds apply inside a family and across families, and a
   match that is not unique grounds no more than `candidate`. `vendor`,
   `registry`, and `diagnostic` evidence never supports homology, and name,
@@ -655,6 +655,7 @@ A link is stored at one end and read in both directions.
 | Kind | Content | Required keys | Grounds up to |
 |---|---|---|---|
 | `l0` | An access, call, or reference of L0 at `at` | `at` | `code` |
+| `bin-reader` | Direct stock-`.bin` reader binding for a lightweight non-L0 layout: the 32-bit PC-relative pool load at `at` reads `value.pool` (holding `address - offset`), the donor load at `to` reads `counterpart - offset`, masked SH-2E instructions around `at`/`to` (or `value.anchor`/`value.donor_anchor` within the same reader) match for at least `value.words` (>= `[match] words`), and optional `value.call` resolves to `value.wrapper` directly in the stock binary | `at`, `to`, `value` | `code` |
 | `literal-pool` | The pool literal at `at`, which is `value` and the address of the symbol, and the literal at the location `to`, the address of the counterpart; a load of the pool at `at` aligns with a load of the pool at `to`, or has the ordinal of such a load in a homologous function | `at`, `to`, `value` | `code` |
 | `masked-match` | The `value` masked instruction words from `at` equal those from the location `to`; `value` reaches `[match] words` of `tools/kb/config.toml`, and an instruction at one offset of both runs relates the symbol and its counterpart | `at`, `to`, `count`, `value` | `code` when `count` is 1 |
 | `function-match` | Equal exact, mnemonic, or shape hash of the L0 functions at `at` and `to`; `value` names the hash class. The functions are the symbol and its counterpart, or, for a datum, have one length and an instruction pair at one ordinal that relates the symbol and its counterpart | `at`, `to`, `count`, `value` | `code` when `count` is 1 |
@@ -1009,7 +1010,12 @@ Features:
 ## 8. L0
 
 L0 is the machine extraction of one layout, stored in `l0/<layout>/` and
-exported from the Ghidra program of the layout's L0 image.
+exported from the Ghidra program of the layout's L0 image. A family in
+`rom-images/homology.toml` may declare `l0 = false` for lightweight
+`definitions`-tier layouts: such a layout carries no `l0/<layout>/` directory
+in Git, loads no `Function`/`Location` or legacy ROM disassembly nodes into
+Memgraph, and grounds relocated symbols directly against the stock `.bin` via
+`bin-reader` evidence.
 
 ### 8.1 Files
 

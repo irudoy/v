@@ -204,6 +204,21 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012e32"
+name = "ruddy-rooster"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000be948"
+to = "7mfk:000bed9c"
+value = {call = "000be96a", pool = "000bea54", reader = "000be7fe", words = 282, wrapper = "00026470"}
+note = """
+JL20A reader 000be7fe loads 00012e32 from pool 000bea54 at 000be948 (282 \
+masked words matching 7mfk:000bed9c), calling 00026470 at 000be96a"""
+
 [[link]]
 type = "depends"
 to = "inescapable-wren/axis"

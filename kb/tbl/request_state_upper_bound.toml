@@ -155,6 +155,20 @@ the state increased or decreased under request flags. The reviewed operand \
 and arithmetic role correspond to 00014fa2 of canonical reader 0007a4de. \
 Canonical physical-conversion confidence is retained."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014fa2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007a10c"
+to = "7mfk:0007a560"
+value = {call = "0007a114", pool = "0007a1fc", reader = "0007a08a", words = 90, wrapper = "000264f4"}
+note = """
+JL20A reader 0007a08a loads 00014fa2 from pool 0007a1fc at 0007a10c (90 \
+masked words matching 7mfk:0007a560), calling 000264f4 at 0007a114"""
+
 [[status]]
 layout = "1me3b"
 state = "unresolved"

@@ -178,6 +178,20 @@ to = "7mfk:00065bc2"
 count = 1
 value = 90
 
+[[symbol]]
+layout = "jl20a"
+address = "0001199e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000651aa"
+to = "7mfk:000655fe"
+value = {call = "000651b0", pool = "000653e8", reader = "00065160", words = 167, wrapper = "0002649c"}
+note = """
+JL20A reader 00065160 loads 0001199e from pool 000653e8 at 000651aa (167 \
+masked words matching 7mfk:000655fe), calling 0002649c at 000651b0"""
+
 [[link]]
 type = "depends"
 to = "nonlinear_weighting_forward_curve/tbl"

@@ -232,6 +232,20 @@ FUN_000948F0 interpolates this 32-word returned-coordinate curve over 16744 \
 at 000949B6 and passes the result into FACE. FUN_0009248A also reads the \
 same lower inverse pair at 000924F8, corresponding to JK08A 15690/15500."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00015690"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00072e3e"
+to = "7mfk:00073292"
+value = {call = "00072e54", pool = "00072f20", reader = "00072ca8", words = 289, wrapper = "00026520"}
+note = """
+JL20A reader 00072ca8 loads 00015690 from pool 00072f20 at 00072e3e (289 \
+masked words matching 7mfk:00073292), calling 00026520 at 00072e54"""
+
 [[link]]
 type = "depends"
 to = "sepia-crocodile/axis"

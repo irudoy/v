@@ -16,6 +16,7 @@ STOCKS = {
     "JK03B": ROOT / "rom-images/23710-JK03B/1JK03B-20260804-stock.bin",
     "JK08A": ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin",
     "JK78C": ROOT / "rom-images/23710-JK78C/1JK78C-20260715-stock.bin",
+    "JL20A": ROOT / "rom-images/23710-JL20A/1JL20A-20261129-stock.bin",
 }
 EXPECTED = {
     "1ND0A": rom_checksums.ChecksumValues(
@@ -94,6 +95,14 @@ EXPECTED = {
         runtime_a_sum=0x0AF99D87,
         runtime_b_sum=0x2BAC8C8C,
         runtime_b_xor=0xC83320EC,
+    ),
+    "JL20A": rom_checksums.ChecksumValues(
+        sum16_a=0xA388,
+        sum16_b=0x27F0,
+        runtime_a_xor=0xD2C238F3,
+        runtime_a_sum=0xB215B75B,
+        runtime_b_sum=0xAB837046,
+        runtime_b_xor=0x06F7C86A,
     ),
 }
 

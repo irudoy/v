@@ -225,6 +225,20 @@ selector and forms the lookup coordinate as saturated FFFF11FA << 7. The \
 result limits a descending update of FFFF17D4, preserving the first branch \
 of JK08A FUN_00074E4E."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00014304"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:00074ab0"
+to = "7mfk:00074f04"
+value = {call = "00074ae2", pool = "00074b6c", reader = "000749fa", words = 188, wrapper = "000263d4"}
+note = """
+JL20A reader 000749fa loads 00014304 from pool 00074b6c at 00074ab0 (188 \
+masked words matching 7mfk:00074f04), calling 000263d4 at 00074ae2"""
+
 [[link]]
 type = "index"
 to = "raw_request_channel_0_scaled_word/ram"

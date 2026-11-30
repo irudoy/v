@@ -273,6 +273,20 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0003f4b6"
 
+[[symbol]]
+layout = "jl20a"
+address = "00012c4a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003ad50"
+to = "7mfk:0003ad54"
+value = {pool = "0003ae40", reader = "0003aa0e", words = 365}
+note = """
+JL20A reader 0003aa0e loads 00012c4a from pool 0003ae40 at 0003ad50 (365 \
+masked words matching 7mfk:0003ad54)"""
+
 [[link]]
 type = "depends"
 to = "pearl-mouflon/ram"

@@ -288,6 +288,20 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0005e94a"
 
+[[symbol]]
+layout = "jl20a"
+address = "0001296c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0006df92"
+to = "7mfk:0006e3e6"
+value = {call = "0006df98", pool = "0006e180", reader = "0006df84", words = 53, wrapper = "0002636c"}
+note = """
+JL20A reader 0006df84 loads 0001296c from pool 0006e180 at 0006df92 (53 \
+masked words matching 7mfk:0006e3e6), calling 0002636c at 0006df98"""
+
 [[link]]
 type = "index"
 to = "coolant_index_scheduler_snapshot/ram"

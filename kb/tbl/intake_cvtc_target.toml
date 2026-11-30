@@ -439,6 +439,20 @@ note = """
 warm intake-cam target in the stock intake CVTC descriptor block at \
 0x000C3870 beside the cold intake target and the intake correction table"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0000b43a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000bd69c"
+to = "7mfk:000bdaf0"
+value = {call = "000bd6b4", pool = "000bd8bc", reader = "000bd610", words = 129, wrapper = "000261b4"}
+note = """
+JL20A reader 000bd610 loads 0000b43a from pool 000bd8bc at 000bd69c (129 \
+masked words matching 7mfk:000bdaf0), calling 000261b4 at 000bd6b4"""
+
 [[status]]
 layout = "1ek7a"
 state = "absent"

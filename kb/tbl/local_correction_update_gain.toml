@@ -279,6 +279,20 @@ Matched 3c4a0/411b0 branch reads this implicit eight-byte coefficient by \
 ffff1170/ffff115c and applies the same signed multiply and divide-by-2048 \
 update; JK08A uses 12126."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00012126"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0003c4fa"
+to = "7mfk:0003c4fe"
+value = {call = "0003c518", pool = "0003c638", reader = "0003c49c", words = 188, wrapper = "0002636c"}
+note = """
+JL20A reader 0003c49c loads 00012126 from pool 0003c638 at 0003c4fa (188 \
+masked words matching 7mfk:0003c4fe), calling 0002636c at 0003c518"""
+
 [[link]]
 type = "reader"
 to = "festive-marmot/fn"

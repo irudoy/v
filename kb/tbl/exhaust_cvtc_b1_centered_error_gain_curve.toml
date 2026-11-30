@@ -229,6 +229,20 @@ note = """
 unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
+[[symbol]]
+layout = "jl20a"
+address = "0001252a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000c097a"
+to = "7mfk:000c0dce"
+value = {call = "000c0988", pool = "000c0a7c", reader = "000c093c", words = 167, wrapper = "00026470"}
+note = """
+JL20A reader 000c093c loads 0001252a from pool 000c0a7c at 000c097a (167 \
+masked words matching 7mfk:000c0dce), calling 00026470 at 000c0988"""
+
 [[link]]
 type = "reader"
 to = "exhaust_cvtc_coefficient_and_state_update/fn"

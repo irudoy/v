@@ -72,3 +72,17 @@ former = ["screeching-raven/axis/jk78c-0001b14a"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:0009ae08"
+
+[[symbol]]
+layout = "jl20a"
+address = "00018e26"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:0007ac8c"
+to = "7mfk:0007b0e0"
+value = {call = "0007ac90", pool = "0007ae54", reader = "0007ac4c", words = 246, wrapper = "000266e4"}
+note = """
+JL20A reader 0007ac4c loads 00018e26 from pool 0007ae54 at 0007ac8c (246 \
+masked words matching 7mfk:0007b0e0), calling 000266e4 at 0007ac90"""
