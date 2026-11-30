@@ -35,15 +35,18 @@ and Infiniti `23710-` prefix.
 | 7MFKAVN86 | JK00A, JK03A, JK03B, JK08A | Nissan Skyline PV36 350GT (VQ35HR, JK00A) and V36 250GT (VQ25HR) | Editor definitions, Map Switching, CAN telemetry | Map Switching, CAN telemetry |
 | 8MFK | JK00C, JK00D | Skyline PV36 350GT (JK00C hardware-family match). JK00D donor unknown. | Editor definitions, Map Switching, CAN telemetry | None recorded |
 | JK78C | JK78C | 2008 Infiniti G37 3.7L (VQ37VHR, catalog match) | Editor definitions, Map Switching, CAN telemetry | None recorded |
-| 1ND | 1ND0A, 1ND3B | Nissan Skyline CKV36 coupe (VQ37VHR, forum attribution) | Editor definitions, Map Switching, CAN telemetry | None recorded |
+| 1ND | 1ND0A, 1ND3B, JU66B | Nissan Skyline CKV36 coupe (forum attribution) and Infiniti G37 V36 RUS (JU66B, catalog match), VQ37VHR | Editor definitions, Map Switching, CAN telemetry | None recorded |
 | 1ME3B | 1ME3B | Nissan Fuga KY51 (VQ37VHR) | Editor definitions, Map Switching, CAN telemetry | None recorded |
 | 1EK7A | 1EK7A | 2013 Nissan 370Z Z34, manual (VQ37VHR, JDM, donor-reported) | Editor definitions, Map Switching, CAN telemetry | None recorded |
+| 7MFKATN841 | JL20A | 2007-2008 Infiniti G35 V36, 5AT (VQ35HR, Export, catalog match) | Editor definitions | None recorded |
 
 The road records are for JK08A-based images running on a physical
 `23710-JK00D` ECU. Each record applies to its exact image. See the
 [hardware results](patches/hardware-results.toml) and the
 [full support matrix](rom-images/support-matrix.md) for per-ROM limitations,
-telemetry coverage, and bench evidence.
+telemetry coverage, and bench evidence. Additional stock reads are cataloged as
+`parked` in [`rom-images/roms.csv`](rom-images/roms.csv) with pairwise anchor
+homology in [`rom-images/homology.csv`](rom-images/homology.csv).
 
 ## Setup and prerequisites
 

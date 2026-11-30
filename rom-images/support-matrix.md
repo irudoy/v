@@ -11,9 +11,10 @@ engine name or similar graph structure does not permit address inheritance.
 | `7MFKAVN86` | JK00A, JK03A, JK03B, JK08A | SH7058, 1 MiB | Exact executable ranges; differences are calibration, identity, diagnostic, and checksum storage below `0x020000` | Same-address executable and semantic inheritance after exact-range validation |
 | `8MFK` | JK00C, JK00D | SH7058, 1 MiB | Near-code lineage with insertions, deletions, and relocated storage | Independent address profiles and hook validation for each image |
 | JK78C | JK78C | SH7058, 1 MiB | Distinct VQ37 code base | Independent layout, checksum model, allocation, and payload lock |
-| `1ND` | 1ND0A, 1ND3B | SH7059, 1.5 MiB | Exact executable ranges within the pair; cross-generation homolog of JK78C | One shared executable layout with independent stock identities and stage hashes |
+| `1ND` | 1ND0A, 1ND3B, JU66B | SH7059, 1.5 MiB | Exact executable ranges within the family; cross-generation homolog of JK78C | One shared executable layout with independent stock identities and stage hashes |
 | `1ME3B` | 1ME3B | SH7059, 1.5 MiB | Distinct VQ37 code base with a fused interpolation library; shares the blocks below `0x008200` and a relocated diagnostic descriptor region with `1ND` | Independent recovery for every address through reviewed `1ND0A` structural correspondence; nothing is inherited from `1ND` or JK78C |
 | `1EK7A` | 1EK7A | SH7059, 1.5 MiB | Distinct VQ37 code base from a JDM 370Z Z34 with a fused interpolation library matching `1ME3B` at a constant offset | Exact library relocation and independent address recovery through target call sites |
+| `7MFKATN841` | JL20A | SH7058, 1 MiB | Near-code lineage to `7MFKAVN86` with shifted interpolation kernels and relocated tables | Lightweight non-L0 layout (`jl20a`, `l0 = false`); every relocated table and axis verified directly against stock image bytes via `bin-reader` |
 
 <!-- features:begin -->
 
@@ -59,6 +60,7 @@ required meanings without a symbol there, each by the state of its status.
 | `1ND` | Shared reviewed address layout plus image-local values and native fuel-cut and native table registries | Planned after 7MFKAVN86 vehicle acceptance | Six fields | `UNTESTED` on bench and vehicle hardware |
 | `1ME3B` | Independent SHA-bound VQ37 projection established through `1ND0A` structural correspondence plus native fuel-cut and native table registries | Planned after 7MFKAVN86 vehicle acceptance | Six fields | `UNTESTED` on bench and vehicle hardware |
 | `1EK7A` | SHA-bound VQ37 definition with independent target addresses, native tables and fuel-cut limits, and Map Switching slots | Planned after 7MFKAVN86 vehicle acceptance | Application fields and exact stock prefix below `0x8200` | `UNTESTED` on bench and vehicle hardware |
+| `7MFKATN841` | SHA-bound JL20A projection verified directly against stock image bytes via `bin-reader` | Not targeted (definitions-only layout) | Six fields | `UNTESTED` on bench and vehicle hardware |
 
 The switched map families of `8MFK` include independent intake-cam and
 exhaust-cam target switching, and those of `1ND`, `1ME3B`, and `1EK7A` include the four
@@ -78,6 +80,7 @@ board-qualified status is read only from `../patches/hardware-results.toml`.
 | JK78C | 39 | `0x861C` | `alt` and `alt2` |
 | `1ND` | 39 | `0x8668` | `alt2` |
 | `1ME3B` | 38 | `0x8671` | `alt2` |
+| `7MFKATN841` | 48 | `0x8725` | `alt` and `alt2` |
 
 `tools/mapkit/dtc_projection.py` prints these counts per target.
 The `1EK7A` DTC projection carries the exact matching descriptors and stock
@@ -107,6 +110,7 @@ The descriptor table occupies a different span in every family:
 | JK00D | `0x1C500` | `0x1D2D4` | 295 |
 | JK78C | `0x1B7AC` | `0x1C5EC` | 304 |
 | `1ND` | `0x1BE00` | `0x1CD84` | 331 |
+| `7MFKATN841` | `0x19360` | `0x1A14C` | 297 |
 
 The `1ND` layout declares one runtime domain, so it projects to a single `alt2`
 handler. Its boot and vector SUM16 domains end at `0x8200`, below the lowest
