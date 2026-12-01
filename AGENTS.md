@@ -131,6 +131,15 @@ in local results and Git.
   commit; `tools/romviz/architecture.py suggest` ranks candidate blocks and
   `check` reports what remains unplaced. `make check` runs that gate and rebuilds
   the atlas, so the architecture view follows the ledgers on every build.
+- `VQ CAN Telemetry` (`tools/can_dashboard/`) follows Semantic Versioning with
+  its single owner in `tools/can_dashboard/__init__.py` (`__version__`) and
+  deployment table entry in `tools/README.md`. Every release-bound change to
+  `tools/can_dashboard/` (and before packaging or pushing a dashboard release
+  to `master`) bumps `__version__` and updates `tools/README.md` in the same
+  commit: `MAJOR` for incompatible UI, CLI, settings/workspace, protocol, or
+  MLG contracts; `MINOR` for backward-compatible features, widgets, or dialogs;
+  `PATCH` for bug fixes, UX polish, performance improvements, or internal
+  refactoring.
 - Commit coherent changes locally on `master` without waiting for a separate
   instruction. A commit changes one subsystem; explain any cross-subsystem
   exception in its body. Leave unrelated worktree content and other sessions'
