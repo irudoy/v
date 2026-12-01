@@ -14,6 +14,7 @@ from patches import map_switching_eeprom
 from patches import preflash
 from patches import rolling_launch
 from patches import rom_checksums
+from patches import rotational_idle
 from patches import runtime_targets
 
 
@@ -92,6 +93,52 @@ def test_non_default_map_switching_settings_qualify(rom):
     ).data
     report = preflash.check_image(data, rom)
     assert (report.rom, report.runtime, report.calibration_bytes) == (rom, "current", 0)
+
+
+def test_non_default_rotational_idle_settings_qualify():
+    profile = replace(
+        build_rom.builtin_profile("JK08A"),
+        rotational_idle=rotational_idle.Calibration(
+            mode=rotational_idle.Mode.ACTIVE,
+            enabled_maps=0b11110,
+            slots=(
+                rotational_idle.SlotConfig(),
+                rotational_idle.SlotConfig(
+                    target_rpm_native=88,
+                    air_add_native=140,
+                    fixed_ign_cmd=100,
+                    q_max=154,
+                ),
+                rotational_idle.SlotConfig(
+                    target_rpm_native=96,
+                    air_add_native=180,
+                    fixed_ign_cmd=100,
+                    q_max=179,
+                ),
+                rotational_idle.SlotConfig(
+                    target_rpm_native=88,
+                    air_add_native=220,
+                    fixed_ign_cmd=105,
+                    q_max=192,
+                ),
+                rotational_idle.SlotConfig(
+                    target_rpm_native=128,
+                    air_add_native=280,
+                    fixed_ign_cmd=98,
+                    q_max=192,
+                ),
+            ),
+        ),
+        rotational_idle_explicit=True,
+    )
+    data = build_rom.build_image(
+        target("JK08A").stock_image.data,
+        rom="JK08A",
+        profile=profile,
+        source_name="JK08A stock",
+    ).data
+    report = preflash.check_image(data, "JK08A")
+    assert (report.rom, report.runtime, report.calibration_bytes) == ("JK08A", "current", 0)
 
 
 def built_with(rom, **changes):

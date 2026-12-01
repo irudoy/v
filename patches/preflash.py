@@ -43,6 +43,7 @@ from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import rolling_launch
 from patches import rom_checksums
+from patches import rotational_idle
 from patches import runtime_targets
 
 WORKFLOW = "Verify"
@@ -57,6 +58,7 @@ TESTS = (
     "patches/tests/test_extract_calibration.py",
     "patches/tests/test_extract_runtime_states.py",
     "patches/tests/test_rom_checksums.py",
+    "patches/tests/test_rotational_idle.py",
     "patches/tests/test_runtime_endpoints.py",
     "patches/tests/test_runtime_targets.py",
     "patches/tests/test_refresh_rolling_launch.py",
@@ -107,6 +109,10 @@ def _rebuild(stock, target, extraction):
         map_switching_eeprom=(
             extraction.map_switching_eeprom
             or map_switching_eeprom.EepromPersistenceConfig()
+        ),
+        rotational_idle=(
+            extraction.rotational_idle
+            or rotational_idle.Calibration()
         ),
     )
     try:
