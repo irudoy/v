@@ -27,6 +27,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000b450"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00075708 (reader \
+000754c0, pool 000756bc, anchor 0007577a/000759ae, 19 masked words)."""
+
+[symbol.editor]
+name = "Timing Centered Code 1/3 Bank 1 Flag Set"
+category = "Ignition / State and Event Corrections"
+order = 3022
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00075540"
+to = "1me3b:00075708"
+value = {anchor = "0007577a", donor_anchor = "000759ae", pool = "000756bc", reader = "000754c0", words = 19}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00075708 (reader \
+000754c0, pool 000756bc, anchor 0007577a/000759ae, 19 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000b52c"
 level = "code"

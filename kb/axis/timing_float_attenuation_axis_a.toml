@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001501a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+00065ef4, pool 00066178, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Axis A"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00065faa"
+to = "1me3b:0006603a"
+value = {pool = "00066178", reader = "00065ef4", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+00065ef4, pool 00066178, 139 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015176"
 level = "code"

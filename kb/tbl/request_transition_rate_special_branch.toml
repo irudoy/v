@@ -31,6 +31,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000b860"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 4
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330e (reader \
+000b237e, pool 000b2938, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate - Special Branch"
+category = "Electronic Throttle Control / Requested Torque"
+order = 137
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000b2760"
+to = "1me3b:000b330e"
+value = {pool = "000b2938", reader = "000b237e", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330e (reader \
+000b237e, pool 000b2938, 146 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000b7fc"
 level = "code"

@@ -17,6 +17,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00013d2a"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007f15c (reader \
+0007ebdc, pool 0007ed48, 113 masked words)."""
+
+[symbol.editor]
+name = "Transient Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007ec68"
+to = "1me3b:0007f15c"
+value = {pool = "0007ed48", reader = "0007ebdc", words = 113}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007f15c (reader \
+0007ebdc, pool 0007ed48, 113 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013eae"
 level = "code"

@@ -33,6 +33,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00013ac2"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075d78 (reader \
+00075a78, pool 00075d4c, 197 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Alternate Limit Offset"
+category = "Ignition / State and Event Corrections"
+order = 3036
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00075ba4"
+to = "1me3b:00075d78"
+value = {pool = "00075d4c", reader = "00075a78", words = 197}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075d78 (reader \
+00075a78, pool 00075d4c, 197 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013c26"
 level = "code"

@@ -18,6 +18,33 @@ fine = 1
 coarse = 1
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001749a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff8c (reader \
+000af554, pool 000af734, 133 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000af654"
+to = "1me3b:000aff8c"
+value = {pool = "000af734", reader = "000af554", words = 133}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff8c (reader \
+000af554, pool 000af734, 133 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017b3e"
 level = "code"

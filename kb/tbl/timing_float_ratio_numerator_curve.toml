@@ -26,6 +26,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00014d86"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d90 (reader \
+00065c9a, pool 00065e64, 115 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Numerator Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3113
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00065d00"
+to = "1me3b:00065d90"
+value = {pool = "00065e64", reader = "00065c9a", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d90 (reader \
+00065c9a, pool 00065e64, 115 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014e22"
 level = "code"

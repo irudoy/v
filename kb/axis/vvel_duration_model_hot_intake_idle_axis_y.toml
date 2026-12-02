@@ -162,6 +162,19 @@ supports = "identity"
 at = "jk78c:0006667c"
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A airflow/VVEL model task reuses 00016a50 directly and carries no \
+separate model hot-intake-idle Y axis."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00074e9a"
+value = "d690d590d491d291"
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """

@@ -16,6 +16,33 @@ fine = 1
 coarse = 5
 
 [[symbol]]
+layout = "1bu4a"
+address = "000174fa"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "temp"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00063200 (reader \
+00062ed6, pool 00063244, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[symbol.editor]
+name = "Coolant Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0006316e"
+to = "1me3b:00063200"
+value = {anchor = "00062f56", donor_anchor = "00062fb2", pool = "00063244", reader = "00062ed6", words = 15}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00063200 (reader \
+00062ed6, pool 00063244, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017bae"
 level = "code"

@@ -23,6 +23,37 @@ static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
 static_axis_name = "Lookup coordinate [stored count]"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001492a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000773b8 (reader \
+000770e0, pool 00077330, 277 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Difference Correction"
+category = "Ignition / State and Event Corrections"
+order = 3033
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000771d4"
+to = "1me3b:000773b8"
+value = {pool = "00077330", reader = "000770e0", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000773b8 (reader \
+000770e0, pool 00077330, 277 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014a66"
 level = "code"

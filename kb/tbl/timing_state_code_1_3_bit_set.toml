@@ -30,6 +30,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000ad50"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074934 (reader \
+00074294, pool 0007493c, 217 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 1/3 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3040
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007473c"
+to = "1me3b:00074934"
+value = {pool = "0007493c", reader = "00074294", words = 217}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074934 (reader \
+00074294, pool 0007493c, 217 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000ae2c"
 level = "code"

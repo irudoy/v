@@ -30,6 +30,37 @@ static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
 static_axis_name = "Lookup coordinate [stored count]"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001467a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000960b0 (reader \
+00095978, pool 00095b04, 159 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Edge 2 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3011
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00095a9c"
+to = "1me3b:000960b0"
+value = {pool = "00095b04", reader = "00095978", words = 159}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000960b0 (reader \
+00095978, pool 00095b04, 159 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000147d6"
 level = "code"

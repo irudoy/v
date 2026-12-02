@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00013654"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c4 (reader \
+00078708, pool 000788f8, 181 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000787f4"
+to = "1me3b:000789c4"
+value = {pool = "000788f8", reader = "00078708", words = 181}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c4 (reader \
+00078708, pool 000788f8, 181 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013780"
 level = "code"

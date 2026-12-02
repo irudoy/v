@@ -12,7 +12,12 @@ from tools.mapkit import vq37_native_tables
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-TARGETS = ("JK00C", "JK00D", "JK78C", "JL20A", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A")
+TARGETS = (
+    "JK00C", "JK00D", "JK78C", "JL20A",
+    "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
+    "1PN5A", "1PN5B", "1PP9A",
+    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
+)
 SH7058_HR_UNSUPPORTED = frozenset({"00012302", "0001230a"})
 VQ37_UNSUPPORTED = frozenset({
     "00008e36",
@@ -48,7 +53,7 @@ def test_registry_binds_relocated_targets_without_a_default():
     assert projections["JK00C"].unsupported_maps == SH7058_HR_UNSUPPORTED
     assert projections["JK00D"].unsupported_maps == SH7058_HR_UNSUPPORTED
     assert projections["JK78C"].unsupported_maps == JK78C_UNSUPPORTED
-    for rom in ("1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A"):
+    for rom in ("1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A", "1BU4A", "1BU5A", "1WW2A", "1WW3A"):
         assert projections[rom].unsupported_maps == VQ37_UNSUPPORTED
     assert dict(projections["1EK7A"].switch_addresses)["cruise_control_switch"] == 0x8AD9
 

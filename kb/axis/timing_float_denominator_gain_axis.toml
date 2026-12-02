@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00014f3a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
+00065c9a, pool 00065e54, 115 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Denominator Gain Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00065cca"
+to = "1me3b:00065d5a"
+value = {pool = "00065e54", reader = "00065c9a", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
+00065c9a, pool 00065e54, 115 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015096"
 level = "code"

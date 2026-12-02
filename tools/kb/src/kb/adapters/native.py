@@ -597,7 +597,11 @@ def _pointer(item):
 # Target images in the order of the registry files: the table registry holds
 # the VQ37VHR images and the 8MFK images, the fuel-cut registry the VQ37VHR
 # images.
-FUEL_CUT_TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A")
+FUEL_CUT_TARGETS = (
+    "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
+    "1PN5A", "1PN5B", "1PP9A",
+    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
+)
 TARGETS = (*FUEL_CUT_TARGETS, "JK00C", "JK00D")
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
 # the curves.
@@ -872,18 +876,22 @@ def fuel_cut_document(model):
             size, digest = repo.signatures(layout, model.root)[function.address]
         else:
             matches = [item for item in function.evidence
-                       if item.get("kind") == "byte-identical"
+                       if (item.get("kind") == "byte-identical"
+                           or (item.get("kind") == "masked-match" and item.get("sha256")))
                        and _site(item, layout) == function.address]
             if len(matches) != 1:
                 raise repo.KbError(
-                    f"{subject}: non-L0 fuel-cut function needs one byte-identical donor evidence",
+                    f"{subject}: non-L0 fuel-cut function needs one byte-identical or "
+                    "hashed masked-match donor evidence",
                     code=3,
                 )
             donor_layout, donor_addr = match.location(matches[0]["to"])
-            size, digest = repo.signatures(donor_layout, model.root)[donor_addr]
+            donor_size, donor_digest = repo.signatures(donor_layout, model.root)[donor_addr]
+            size = donor_size
+            digest = donor_digest if matches[0].get("kind") == "byte-identical" else matches[0]["sha256"]
             if hashlib.sha256(data[function.address:function.address + size]).hexdigest() != digest:
                 raise repo.KbError(
-                    f"{subject}: function bytes at {function.address:08x} differ from donor digest",
+                    f"{subject}: function bytes at {function.address:08x} differ from expected digest",
                     code=3,
                 )
         masks = {item["name"]: 1 << item["bit"] for item in found["state_address"].value("bit")}

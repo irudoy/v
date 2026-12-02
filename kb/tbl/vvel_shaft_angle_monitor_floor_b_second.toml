@@ -20,6 +20,35 @@ fine = 0.05
 coarse = 0.5
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001bd1c"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066c20 (reader \
+00066b88, pool 00066bc0, 12 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle Monitor Floor - B, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 17
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00066b90"
+to = "1me3b:00066c20"
+value = {pool = "00066bc0", reader = "00066b88", words = 12}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066c20 (reader \
+00066b88, pool 00066bc0, 12 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001c406"
 level = "code"

@@ -30,6 +30,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000abd0"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074996 (reader \
+00074294, pool 0007494c, 217 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 5"
+category = "Ignition / State and Event Corrections"
+order = 3045
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007479e"
+to = "1me3b:00074996"
+value = {pool = "0007494c", reader = "00074294", words = 217}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074996 (reader \
+00074294, pool 0007494c, 217 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000acac"
 level = "code"

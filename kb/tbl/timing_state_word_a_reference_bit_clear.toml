@@ -27,6 +27,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000eec8"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00074dde (reader \
+00074b70, pool 00074e28, anchor 00074c32/00074e20, 21 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word A Reference Bit Clear"
+category = "Ignition / State and Event Corrections"
+order = 3050
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00074bf0"
+to = "1me3b:00074dde"
+value = {anchor = "00074c32", donor_anchor = "00074e20", pool = "00074e28", reader = "00074b70", words = 21}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00074dde (reader \
+00074b70, pool 00074e28, anchor 00074c32/00074e20, 21 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000f064"
 level = "code"

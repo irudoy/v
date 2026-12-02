@@ -21,6 +21,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00012bc8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cdbc (reader \
+0011b7d4, pool 0011bafc, 127 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Positive Filter Coefficient"
+category = "Variable Valve Timing / Intake CVTC"
+order = 104
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0011b7f4"
+to = "1me3b:0011cdbc"
+value = {pool = "0011bafc", reader = "0011b7d4", words = 127}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cdbc (reader \
+0011b7d4, pool 0011bafc, 127 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00012ce4"
 level = "code"

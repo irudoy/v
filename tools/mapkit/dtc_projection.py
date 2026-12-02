@@ -34,7 +34,12 @@ from tools.mapkit import rom as romkit
 
 DEFS = ROOT / "defs" / "registries"
 SOURCE_ROM = "JK08A"
-PROJECTED_ROMS = ("JK00C", "JK00D", "JK78C", "JL20A", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A")
+PROJECTED_ROMS = (
+    "JK00C", "JK00D", "JK78C", "JL20A",
+    "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
+    "1PN5A", "1PN5B", "1PP9A",
+    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
+)
 INHERITED_ROMS = ("JK00A", "JK03A", "JK03B")
 FIELDS = ("index", "dtc", "record_addr", "attribute_addr", "stock_attribute",
           "disabled_attribute", "group", "confidence", "note")

@@ -52,6 +52,24 @@ fine = 0.05
 coarse = 0.5
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000e548"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005f696 (reader \
+00062ffc, pool 00063240, anchor 0006307c/0005f594, 12 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0006315a"
+to = "1nd:0005f696"
+value = {anchor = "0006307c", donor_anchor = "0005f594", pool = "00063240", reader = "00062ffc", words = 12}
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005f696 (reader \
+00062ffc, pool 00063240, anchor 0006307c/0005f594, 12 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000e6c8"
 note = [

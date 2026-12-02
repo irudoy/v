@@ -19,6 +19,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000134c8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ce2a (reader \
+0011b7d4, pool 0011bb1c, 127 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Feedback Lower Bound"
+category = "Variable Valve Timing / Intake CVTC"
+order = 107
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0011b862"
+to = "1me3b:0011ce2a"
+value = {pool = "0011bb1c", reader = "0011b7d4", words = 127}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ce2a (reader \
+0011b7d4, pool 0011bb1c, 127 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000135e4"
 level = "code"

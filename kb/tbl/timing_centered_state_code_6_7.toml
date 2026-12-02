@@ -32,6 +32,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00009a70"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00075614 (reader \
+00075270, pool 0007568c, anchor 000752f0/00075536, 18 masked words)."""
+
+[symbol.editor]
+name = "Timing Centered State Code 6/7"
+category = "Ignition / State and Event Corrections"
+order = 3030
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00075454"
+to = "1me3b:00075614"
+value = {anchor = "000752f0", donor_anchor = "00075536", pool = "0007568c", reader = "00075270", words = 18}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00075614 (reader \
+00075270, pool 0007568c, anchor 000752f0/00075536, 18 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00009c9c"
 level = "code"

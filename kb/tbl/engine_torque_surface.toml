@@ -136,6 +136,29 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00011f48"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00098252 (reader \
+00097aba, pool 00097cd4, 121 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00097c0e"
+to = "1me3b:00098252"
+value = {pool = "00097cd4", reader = "00097aba", words = 121}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00098252 (reader \
+00097aba, pool 00097cd4, 121 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00012064"
 unit = "Centered Torque Count"

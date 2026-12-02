@@ -20,6 +20,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001495a"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077336 (reader \
+000770e0, pool 00077318, 277 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Sample Reference"
+category = "Ignition / State and Event Corrections"
+order = 3035
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00077152"
+to = "1me3b:00077336"
+value = {pool = "00077318", reader = "000770e0", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077336 (reader \
+000770e0, pool 00077318, 277 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014a86"
 level = "code"

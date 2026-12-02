@@ -12,6 +12,33 @@ fine = 0.78125
 coarse = 3.125
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001765a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "load"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00074ece (reader \
+00074c36, pool 00074e58, anchor 00074cb6/00074ea4, 17 masked words)."""
+
+[symbol.editor]
+name = "Engine Load"
+format = "0.0"
+fine = 0.78125
+coarse = 3.125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00074cde"
+to = "1me3b:00074ece"
+value = {anchor = "00074cb6", donor_anchor = "00074ea4", pool = "00074e58", reader = "00074c36", words = 17}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00074ece (reader \
+00074c36, pool 00074e58, anchor 00074cb6/00074ea4, 17 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017d4e"
 level = "code"

@@ -12,6 +12,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00017b5a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d20c (reader \
+0011bbf2, pool 0011be2c, 209 masked words)."""
+
+[symbol.editor]
+name = "Duty Controller - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0011bc44"
+to = "1me3b:0011d20c"
+value = {pool = "0011be2c", reader = "0011bbf2", words = 209}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d20c (reader \
+0011bbf2, pool 0011be2c, 209 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000181ee"
 level = "code"

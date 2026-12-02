@@ -12,6 +12,33 @@ fine = 0.5
 coarse = 5
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001782a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "load"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063588 (reader \
+00063484, pool 000635a4, 62 masked words)."""
+
+[symbol.editor]
+name = "Engine Load [%]"
+format = "0.0"
+fine = 0.5
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000634d8"
+to = "1me3b:00063588"
+value = {pool = "000635a4", reader = "00063484", words = 62}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063588 (reader \
+00063484, pool 000635a4, 62 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017f1e"
 level = "code"

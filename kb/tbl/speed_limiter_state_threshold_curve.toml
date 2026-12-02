@@ -41,6 +41,35 @@ fine = 50
 coarse = 250
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001764a"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000af554, pool 000af72c, 133 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed Limit - Throttle Request - Oil Temperature"
+category = "Limiters / Engine Speed / Driving"
+order = 202
+format = "0"
+fine = 50
+coarse = 250
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000af64c"
+to = "1me3b:000aff84"
+value = {pool = "000af72c", reader = "000af554", words = 133}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000af554, pool 000af72c, 133 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017d3e"
 level = "code"

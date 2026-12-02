@@ -6,6 +6,40 @@ role = "handler"
 block = "fuel_cut/block"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0007af7e"
+level = "code"
+note = """
+190-byte rev-limit fuel-cut predicate at 0007af7e (41-word unique masked \
+prefix match against 1nd:00076ad2, differing only in the 7 bitmask \
+immediates for armed bit 1 / active bit 2)."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1bu4a:0007af7e"
+to = "1nd:00076ad2"
+count = 1
+value = 41
+sha256 = "6ea93e6dd12696bc61e283e94de2835b4bb551c9b3ffa1e4b9f2ca42b9b15494"
+note = """
+Unique 41-word masked prefix match against 1nd:00076ad2 and exact 190-byte \
+SHA-256 across 1BU4A, 1BU5A, 1WW2A, and 1WW3A."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007a732"
+count = 1
+value = "b424"
+key = "predicate_call"
+note = """
+The BSR at 0007a732 calls the first final-mask predicate, 0007af7e. The \
+periodic coordinator starts at 0007a574 from task-list word 00022144. The \
+predicate compares the two caps and interpolated selector curves, arms bit \
+1, and sets bit 2 while fuel cut is active."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0007c890"
 

@@ -26,6 +26,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001754a"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066010, pool 000661a0, 112 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Absolute Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3111
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00066050"
+to = "1me3b:000660e0"
+value = {pool = "000661a0", reader = "00066010", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066010, pool 000661a0, 112 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017c3e"
 level = "code"

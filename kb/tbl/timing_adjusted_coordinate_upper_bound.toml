@@ -26,6 +26,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000098f0"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c8 (reader \
+00078708, pool 00078900, 181 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3018
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000787f8"
+to = "1me3b:000789c8"
+value = {pool = "00078900", reader = "00078708", words = 181}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c8 (reader \
+00078708, pool 00078900, 181 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00009b1c"
 level = "code"

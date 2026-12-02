@@ -12,6 +12,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000175ca"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0c (reader \
+00119528, pool 0011965c, 36 masked words)."""
+
+[symbol.editor]
+name = "Target Bound - Input Coordinate"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00119542"
+to = "1me3b:0011ab0c"
+value = {pool = "0011965c", reader = "00119528", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0c (reader \
+00119528, pool 0011965c, 36 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017cbe"
 level = "code"

@@ -4,6 +4,27 @@ rows = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00008b27"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0007b216 (reader \
+0007af74, pool 0007b160, anchor 0007aff8/0007b21a, 12 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007aff4"
+to = "1me3b:0007b216"
+value = {anchor = "0007aff8", donor_anchor = "0007b21a", pool = "0007b160", reader = "0007af74", words = 12}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0007b216 (reader \
+0007af74, pool 0007b160, anchor 0007aff8/0007b21a, 12 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008bbf"
 level = "code"

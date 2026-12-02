@@ -23,6 +23,36 @@ coarse = 4
 mask = "7F"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000a410"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079b58 (reader \
+00079600, pool 00079adc, 357 masked words)."""
+
+[symbol.editor]
+name = "Ignition Timing Surface - VVEL State Code 1"
+category = "Ignition Timing / State Surfaces"
+order = 104
+format = "0"
+fine = 1
+coarse = 4
+mask = "7F"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007998c"
+to = "1me3b:00079b58"
+value = {pool = "00079adc", reader = "00079600", words = 357}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079b58 (reader \
+00079600, pool 00079adc, 357 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000a4fc"
 level = "code"

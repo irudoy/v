@@ -12,6 +12,33 @@ fine = 0.1
 coarse = 1
 
 [[symbol]]
+layout = "1bu4a"
+address = "00016a50"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0006317c (reader \
+00062ed6, pool 00063228, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[symbol.editor]
+name = "Target Torque [Nm]"
+format = "0.0"
+fine = 0.1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00063112"
+to = "1me3b:0006317c"
+value = {anchor = "00062f56", donor_anchor = "00062fb2", pool = "00063228", reader = "00062ed6", words = 15}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0006317c (reader \
+00062ed6, pool 00063228, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00016f14"
 level = "code"

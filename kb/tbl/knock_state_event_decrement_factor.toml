@@ -27,6 +27,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000144ae"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072018 (reader \
+00071b9c, pool 00072028, 47 masked words)."""
+
+[symbol.editor]
+name = "Knock State Event Decrement Factor"
+category = "Ignition / State and Event Corrections"
+order = 3004
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00071e50"
+to = "1me3b:00072018"
+value = {pool = "00072028", reader = "00071b9c", words = 47}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072018 (reader \
+00071b9c, pool 00072028, 47 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001460a"
 level = "code"

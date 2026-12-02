@@ -85,6 +85,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00009160"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008de22 (reader \
+0008d820, pool 0008dab8, 325 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0008d90e"
+to = "1me3b:0008de22"
+value = {pool = "0008dab8", reader = "0008d820", words = 325}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008de22 (reader \
+0008d820, pool 0008dab8, 325 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00009294"
 former = ["delectable-crocodile/tbl/1ek7a-00009294"]

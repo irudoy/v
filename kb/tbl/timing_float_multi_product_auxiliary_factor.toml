@@ -24,6 +24,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001544a"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
+000662d6, pool 00066494, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3124
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00066360"
+to = "1me3b:000663f0"
+value = {pool = "00066494", reader = "000662d6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
+000662d6, pool 00066494, 155 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000155a6"
 level = "code"

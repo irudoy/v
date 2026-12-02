@@ -26,6 +26,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000139a5"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330a (reader \
+000b237e, pool 000b2930, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Target Gear Index Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000b275c"
+to = "1me3b:000b330a"
+value = {pool = "000b2930", reader = "000b237e", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330a (reader \
+000b237e, pool 000b2930, 146 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013b09"
 level = "code"

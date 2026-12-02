@@ -33,6 +33,24 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1bu4a"
+address = "000138ad"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b0114 (reader \
+000af554, pool 000af9a4, 258 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000af7dc"
+to = "1me3b:000b0114"
+value = {pool = "000af9a4", reader = "000af554", words = 258}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b0114 (reader \
+000af554, pool 000af9a4, 258 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013a21"
 former = ["lurking-gharial/axis/1ek7a-00013a21"]

@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000150da"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066256 (reader \
+000660f0, pool 00066414, 96 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Factor Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000661c6"
+to = "1me3b:00066256"
+value = {pool = "00066414", reader = "000660f0", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066256 (reader \
+000660f0, pool 00066414, 96 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015236"
 level = "code"

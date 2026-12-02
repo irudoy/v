@@ -457,3 +457,45 @@ sum_field = 0x009870
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00986C, 0x009870, 0x020000]
+
+[layout.sh7059_1bu4a]
+roms = ["1BU4A", "1BU5A", "1WW2A", "1WW3A"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Application verifier at 0x21af8/0x21afa reads the Runtime A XOR and SUM fields at 0x96c0 and 0x96c8 (pools 0x21cec/0x21cf0). All five domains (sum16_a, sum16_b, boot_sum16, vector_sum16, and runtime_a) reproduce identically across all four exact-code images 1BU4A, 1BU5A, 1WW2A, and 1WW3A."
+
+[[layout.sh7059_1bu4a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_1bu4a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_1bu4a.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_1bu4a.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_1bu4a.runtime32]]
+key = "runtime_a"
+xor_field = 0x0096C0
+sum_field = 0x0096C8
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x0096C0, 0x0096C8, 0x020000]

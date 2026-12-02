@@ -15,6 +15,33 @@ fine = 12.5
 coarse = 50
 
 [[symbol]]
+layout = "1bu4a"
+address = "000168b8"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008465a (reader \
+00083cb6, pool 000841f8, 58 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 12.5
+coarse = 50
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0008415c"
+to = "1me3b:0008465a"
+value = {pool = "000841f8", reader = "00083cb6", words = 58}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008465a (reader \
+00083cb6, pool 000841f8, 58 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00016c9c"
 level = "code"

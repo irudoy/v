@@ -69,6 +69,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00008fce"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b368 (reader \
+0007afda, pool 0007b180, 46 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007b0e4"
+to = "1me3b:0007b368"
+value = {pool = "0007b180", reader = "0007afda", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b368 (reader \
+0007afda, pool 0007b180, 46 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000090c2"
 former = ["wonderful-agama/tbl/1ek7a-000090c2"]

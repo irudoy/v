@@ -365,6 +365,19 @@ JL20A reader 00056b1c loads 0001230a from pool 00056d3c at 00056bf8 (275 \
 masked words matching 7mfk:00056cac), calling 0002636c at 00056bfe"""
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A injection end-angle reader uses the VQ37 explicit-axis uint8 \
+surfaces rather than the 7MFK implicit-axis uint8 pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0008415e"
+value = "d427da1fdc174a0b"
+
+[[status]]
 layout = "1ek7a"
 state = "absent"
 note = """

@@ -938,22 +938,85 @@ def _verify_masked_match(ctx):
     failure = _compared(ctx)
     if failure:
         return failure
-    failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
-    if failure:
-        return failure
     words = _int(ctx.item["value"])
     if words is None or words < ctx.minimum:
         return f"{ctx.item['value']} words; a match needs {ctx.minimum}"
-    at_code, to_code = ctx.code("at"), ctx.code("to")
-    pattern = at_code.pattern(ctx.at[1], words)
-    if pattern is None or pattern != to_code.pattern(ctx.to[1], words):
-        return f"the {words} masked words at {ctx.at[1]:08x} and {ctx.to[1]:08x} differ"
-    failure = _stated_count(ctx, len(at_code.find(pattern)) * len(to_code.find(pattern)))
+    at_l0 = repo.has_l0(ctx.model.layouts.get(ctx.at[0]))
+    if at_l0:
+        failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
+        if failure:
+            return failure
+        at_code, to_code = ctx.code("at"), ctx.code("to")
+        pattern = at_code.pattern(ctx.at[1], words)
+        if pattern is None or pattern != to_code.pattern(ctx.to[1], words):
+            return f"the {words} masked words at {ctx.at[1]:08x} and {ctx.to[1]:08x} differ"
+        failure = _stated_count(ctx, len(at_code.find(pattern)) * len(to_code.find(pattern)))
+        if failure:
+            return failure
+        if not any(_relation(ctx, ctx.at[1] + 2 * offset, ctx.to[1] + 2 * offset)
+                   for offset in range(words)):
+            return "no aligned instruction relates the symbol and its counterpart"
+        return None
+    if ctx.symbol.kind != "fn":
+        return _requires_l0(ctx, ctx.at[0], ctx.to[0])
+    failure = _requires_l0(ctx, ctx.to[0])
     if failure:
         return failure
-    if not any(_relation(ctx, ctx.at[1] + 2 * offset, ctx.to[1] + 2 * offset)
-               for offset in range(words)):
-        return "no aligned instruction relates the symbol and its counterpart"
+    if (ctx.at[1], ctx.to[1]) != (ctx.symbol.address, ctx.other.address):
+        return "the functions are not the symbol and its counterpart"
+    if ctx.at[1] % 2:
+        return "at must be a 2-byte aligned instruction address"
+    donor_sig = repo.signatures(ctx.to[0], ctx.model.root).get(ctx.to[1])
+    if donor_sig is None:
+        return f"{ctx.to[0]}:{ctx.to[1]:08x} is no function of L0"
+    donor_size = donor_sig[0]
+    if 2 * words > donor_size:
+        return f"{words} words exceed donor function size {donor_size}"
+    donor_images = _images_of(ctx, ctx.to[0])
+    if not donor_images:
+        return f"{ctx.to[0]} has no applicable ROM image for masked-match verification"
+    selected = _images_of(ctx, ctx.at[0])
+    if not selected:
+        return f"{ctx.at[0]} has no applicable ROM image for masked-match verification"
+    donor_rom, donor_data = donor_images[0]
+    if not _rom_range(donor_data, ctx.to[1], donor_size):
+        return f"the {donor_size}-byte range {ctx.to[0]}:{ctx.to[1]:08x} is outside {donor_rom}"
+    pattern = tuple(masked(derive._word(donor_data, ctx.to[1] + 2 * offset)) for offset in range(words))
+    for other_rom, other_data in donor_images[1:]:
+        if not _rom_range(other_data, ctx.to[1], donor_size):
+            return f"the {donor_size}-byte range {ctx.to[0]}:{ctx.to[1]:08x} is outside {other_rom}"
+        other_pat = tuple(masked(derive._word(other_data, ctx.to[1] + 2 * offset)) for offset in range(words))
+        if other_pat != pattern:
+            return f"{other_rom}: the {words} masked words at {ctx.to[1]:08x} disagree with {donor_rom}"
+    donor_matches = 0
+    for body in sites.bodies(ctx.to[0], ctx.model.root).values():
+        if len(body) < words:
+            continue
+        start_addr = body[0]
+        if body[-1] - start_addr == 2 * (len(body) - 1) and _rom_range(donor_data, start_addr, 2 * len(body)):
+            run = tuple(masked(derive._word(donor_data, start_addr + 2 * i)) for i in range(len(body)))
+            for i in range(len(run) - words + 1):
+                if run[i:i + words] == pattern:
+                    donor_matches += 1
+        else:
+            body_words = [masked(derive._word(donor_data, a)) for a in body]
+            for i in range(len(body) - words + 1):
+                if body[i + words - 1] - body[i] == 2 * (words - 1) and tuple(body_words[i:i + words]) == pattern:
+                    donor_matches += 1
+    failure = _stated_count(ctx, donor_matches)
+    if failure:
+        return failure
+    digest = ctx.item.get("sha256")
+    for rom, data in selected:
+        if not _rom_range(data, ctx.at[1], donor_size):
+            return f"the {donor_size}-byte range {ctx.at[0]}:{ctx.at[1]:08x} is outside {rom}"
+        found = tuple(masked(derive._word(data, ctx.at[1] + 2 * offset)) for offset in range(words))
+        if found != pattern:
+            return f"{rom}: the {words} masked words at {ctx.at[1]:08x} and {ctx.to[1]:08x} differ"
+        if digest is not None:
+            actual = hashlib.sha256(data[ctx.at[1]:ctx.at[1] + donor_size]).hexdigest()
+            if actual != digest:
+                return f"the {donor_size} bytes of {rom} at {ctx.at[1]:08x} differ from sha256"
     return None
 
 

@@ -22,6 +22,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000174da"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
+00119528, pool 00119660, 36 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Target Upper Bound"
+category = "Variable Valve Timing / Intake CVTC"
+order = 110
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00119544"
+to = "1me3b:0011ab0e"
+value = {pool = "00119660", reader = "00119528", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
+00119528, pool 00119660, 36 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017b8e"
 level = "code"

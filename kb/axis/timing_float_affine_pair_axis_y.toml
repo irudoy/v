@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00014c56"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+00064dca, pool 00064f24, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Pair Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00064e06"
+to = "1me3b:00064e9e"
+value = {pool = "00064f24", reader = "00064dca", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+00064dca, pool 00064f24, 85 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014cf2"
 level = "code"

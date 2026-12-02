@@ -20,6 +20,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000123c8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d22c (reader \
+0011bbf2, pool 0011be40, 209 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Negative Error Divisor"
+category = "Variable Valve Timing / Intake CVTC"
+order = 103
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0011bc64"
+to = "1me3b:0011d22c"
+value = {pool = "0011be40", reader = "0011bbf2", words = 209}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d22c (reader \
+0011bbf2, pool 0011be40, 209 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000124e4"
 level = "code"

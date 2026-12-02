@@ -388,3 +388,62 @@ def test_byte_identical_non_l0_function_against_l0_donor(tmp_path):
     target_bin.write_bytes(buf)
     match.reset_indexes()
     assert "differ from sha256" in match.verify(model, target_sym, item)
+
+
+def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
+    root, layouts = _build_synthetic_pair(tmp_path)
+    donor_bin = root / "rom-images" / "DONOR" / "donor.bin"
+    target_bin = root / "rom-images" / "LITE" / "lite.bin"
+    # Donor 0x2000 and target 0x2200 have 13 masked-identical instructions (26 bytes)
+    # with different literal-pool / branch displacements and an extra trailing bitmask word.
+    donor_buf = bytearray(donor_bin.read_bytes())
+    target_buf = bytearray(target_bin.read_bytes())
+    _put_u16(donor_buf, 0x201A, 0xC808)   # tst #0x08, r0
+    _put_u16(target_buf, 0x221A, 0xC804)  # tst #0x04, r0
+    donor_bin.write_bytes(donor_buf)
+    target_bin.write_bytes(target_buf)
+    fn_size = 28
+    donor_digest = hashlib.sha256(donor_buf[0x2000 : 0x2000 + fn_size]).hexdigest()
+    target_digest = hashlib.sha256(target_buf[0x2200 : 0x2200 + fn_size]).hexdigest()
+    assert donor_digest != target_digest
+    (root / "l0" / "donor" / "function_signatures.csv").write_text(
+        "addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256\n"
+        f"00002000,{fn_size},{fn_size // 2},{donor_digest},{donor_digest},{donor_digest}\n",
+        encoding="utf-8",
+    )
+    meaning = Meaning(kind="fn", name="test_masked_fn")
+    donor_sym = Symbol(key=SymbolKey("donor", "fn", 0x2000), meaning=meaning)
+    item = {
+        "kind": "masked-match",
+        "supports": "homology",
+        "at": "lite:00002200",
+        "to": "donor:00002000",
+        "count": 1,
+        "value": 12,
+        "sha256": target_digest,
+    }
+    target_sym = Symbol(key=SymbolKey("lite", "fn", 0x2200), meaning=meaning, evidence=[item])
+    meaning.symbols["donor"] = donor_sym
+    meaning.symbols["lite"] = target_sym
+    model = SimpleNamespace(
+        root=root,
+        layouts=layouts,
+        config={"match": {"words": 12}},
+        symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
+        meanings=[meaning],
+    )
+    match.reset_indexes()
+    assert match.verify(model, target_sym, item) is None
+
+    # Mutate trailing bitmask outside the 12-word prefix -> rejected by sha256
+    target_buf[0x221B] ^= 0x01
+    target_bin.write_bytes(target_buf)
+    match.reset_indexes()
+    assert "differ from sha256" in match.verify(model, target_sym, item)
+
+    # Restore trailing bitmask, mutate one instruction inside the 12-word prefix -> rejected by masked words
+    target_buf[0x221B] ^= 0x01
+    target_buf[0x220E] ^= 0x01
+    target_bin.write_bytes(target_buf)
+    match.reset_indexes()
+    assert "masked words" in match.verify(model, target_sym, item)

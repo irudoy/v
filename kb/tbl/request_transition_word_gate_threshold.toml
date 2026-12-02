@@ -29,6 +29,38 @@ static_axis = ["word gate threshold"]
 static_axis_name = "Constant"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000942a"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3fe0 (reader \
+000b3132, pool 000b34c8, 67 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Input Word Gate Threshold"
+category = "Electronic Throttle Control / Requested Torque"
+order = 131
+format = "0"
+fine = 1
+coarse = 10
+constant_content = true
+static_axis = ["word gate threshold"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000b3416"
+to = "1me3b:000b3fe0"
+value = {pool = "000b34c8", reader = "000b3132", words = 67}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3fe0 (reader \
+000b3132, pool 000b34c8, 67 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000959c"
 level = "code"

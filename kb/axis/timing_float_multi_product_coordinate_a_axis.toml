@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001509a"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006639c (reader \
+000662d6, pool 00066478, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate A Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0006630c"
+to = "1me3b:0006639c"
+value = {pool = "00066478", reader = "000662d6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006639c (reader \
+000662d6, pool 00066478, 155 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000151f6"
 level = "code"

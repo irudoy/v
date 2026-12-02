@@ -29,6 +29,37 @@ static_axis = ["hold reload"]
 static_axis_name = "Constant"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00008a30"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
+000b2334, pool 000b2964, offset 0x2, 94 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Hold Reload"
+category = "Electronic Throttle Control / Requested Torque"
+order = 132
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["hold reload"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000b2896"
+to = "1me3b:000b348e"
+value = {offset = 2, pool = "000b2964", reader = "000b2334", words = 94}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
+000b2334, pool 000b2964, offset 0x2, 94 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008abc"
 level = "code"

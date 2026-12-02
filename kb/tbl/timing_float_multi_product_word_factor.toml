@@ -24,6 +24,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000153ea"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066408 (reader \
+000662d6, pool 000664a0, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Word Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3128
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00066378"
+to = "1me3b:00066408"
+value = {pool = "000664a0", reader = "000662d6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066408 (reader \
+000662d6, pool 000664a0, 155 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015546"
 level = "code"

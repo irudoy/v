@@ -309,6 +309,26 @@ JL20A reader 000bf96c loads 0000b33a from pool 000bfbc8 at 000bf9b6 (96 \
 masked words matching 7mfk:000bfe0a), calling 000261b4 at 000bf9ce"""
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+VQ37VHR 1BU4A carries intake cam timing and solenoid DTC pairs only \
+(0001cc00/0001c510); the 7MFK exhaust CVTC subsystem does not exist on this \
+layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0001cc00"
+value = "370300000000001100000000370200000000002100000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0001c510"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
 layout = "1ek7a"
 state = "absent"
 note = """

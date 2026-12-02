@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00013718"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c98 (reader \
+00073aa2, pool 00073bf0, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00073ad0"
+to = "1me3b:00073c98"
+value = {pool = "00073bf0", reader = "00073aa2", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c98 (reader \
+00073aa2, pool 00073bf0, 80 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013844"
 level = "code"

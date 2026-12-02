@@ -10,7 +10,11 @@ from tools.mapkit import vq37_native_fuel_cut
 from tools.mapkit import vq37_native_tables
 
 
-TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A")
+TARGETS = (
+    "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
+    "1PN5A", "1PN5B", "1PP9A",
+    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
+)
 
 
 def test_registry_requires_the_complete_vq37_target_set(tmp_path):

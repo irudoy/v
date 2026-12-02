@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000144de"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
+00071b9c, pool 00072040, 46 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector State Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00071f76"
+to = "1me3b:0007213e"
+value = {pool = "00072040", reader = "00071b9c", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
+00071b9c, pool 00072040, 46 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001463a"
 level = "code"

@@ -26,6 +26,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00014766"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744b2 (reader \
+000742c6, pool 00074448, 39 masked words)."""
+
+[symbol.editor]
+name = "Timing State Centered Difference Gain"
+category = "Ignition / State and Event Corrections"
+order = 3038
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000742ec"
+to = "1me3b:000744b2"
+value = {pool = "00074448", reader = "000742c6", words = 39}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744b2 (reader \
+000742c6, pool 00074448, 39 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000148ba"
 level = "code"

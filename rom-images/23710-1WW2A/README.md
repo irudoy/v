@@ -1,7 +1,8 @@
 # 23710-1WW2A source evidence
 
-The stock flash image was imported on 2026-11-29 and registered under
-`stage=parked`. The package carries the flash binary alone: no ECU label
+The stock flash image was imported on 2026-11-29 and promoted to `stage=active`
+as an exact-code sibling of `1BU4A` in the lightweight non-L0 definitions family
+`sh7059_1bu4a` (layout `1bu4a`). The package carries the flash binary alone: no ECU label
 transcription, no Hitachi hardware number (`MECxxx`), no PCMFlash
 identification record, and no external EEPROM read.
 

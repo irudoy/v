@@ -6,6 +6,23 @@ role = "dispatch"
 block = "fuel_cut/block"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0007a574"
+level = "code"
+note = """
+Task-list word 00022144 dispatches the periodic fuel-cut coordinator at \
+0007a574."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00022144"
+value = "0007a574"
+note = """
+Task-list word 00022144 dispatches the periodic fuel-cut coordinator at \
+0007a574."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0007be28"
 

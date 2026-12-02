@@ -31,6 +31,39 @@ static_axis_y = [0, 32, 64, 96, 128, 160, 192, 224]
 static_axis_y_name = "Doubled state coordinate [stored count]"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00009d20"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078874 (reader \
+00078390, pool 000786fc, 81 masked words)."""
+
+[symbol.editor]
+name = "Event Timing Conditional Centered Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3000
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_x_name = "Event timing coordinate [stored count]"
+static_axis_y = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_y_name = "Doubled state coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000786a4"
+to = "1me3b:00078874"
+value = {pool = "000786fc", reader = "00078390", words = 81}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078874 (reader \
+00078390, pool 000786fc, 81 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00009f4c"
 level = "code"

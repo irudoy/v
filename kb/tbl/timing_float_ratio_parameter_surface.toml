@@ -26,6 +26,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000bec0"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00064e74, pool 00065204, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3102
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00064f72"
+to = "1me3b:0006500a"
+value = {pool = "00065204", reader = "00064e74", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00064e74, pool 00065204, 80 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000be5c"
 level = "code"

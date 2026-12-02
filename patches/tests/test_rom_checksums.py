@@ -251,6 +251,37 @@ class RomChecksumsTest(unittest.TestCase):
                 self.assertEqual(fixed[:0x8200], stock[:0x8200])
                 self.assertTrue(rom_checksums.require_valid(fixed, build_layout).valid)
 
+    def test_1bu4a_cluster_reproduces_all_five_checksum_domains(self):
+        cases = (
+            ("1BU4A", "rom-images/23710-1BU4A/11BU4A-20261129-stock.bin",
+             0x51E2, 0x1C34, 0x0B3C, 0x39F4, 0x1A70ED40, 0xA4C0C824),
+            ("1BU5A", "rom-images/23710-1BU5A/11BU5A-20261129-stock.bin",
+             0x670D, 0x1C34, 0x0B3C, 0x39F4, 0x51191D59, 0x326291B7),
+            ("1WW2A", "rom-images/23710-1WW2A/11WW2A-20261129-stock.bin",
+             0x2D18, 0x1C34, 0x0B3C, 0x39F4, 0x69479014, 0x1A14C794),
+            ("1WW3A", "rom-images/23710-1WW3A/11WW3A-20261129-stock.bin",
+             0x20FB, 0x1C34, 0x0B3C, 0x39F4, 0x1CA0CA71, 0x8D4C5773),
+        )
+        for rom, rel, s_a, s_b, boot, vec, rxor, rsum in cases:
+            with self.subTest(rom=rom):
+                stock = (ROOT / rel).read_bytes()
+                layout = rom_checksums.layout_for_rom(rom)
+                result = rom_checksums.verify(stock, layout)
+                self.assertTrue(result.valid)
+                self.assertEqual(result.mismatches, ())
+                self.assertEqual(result.stored.sum16_a, s_a)
+                self.assertEqual(result.stored.sum16_b, s_b)
+                self.assertEqual(result.stored.boot_sum16, boot)
+                self.assertEqual(result.stored.vector_sum16, vec)
+                self.assertEqual(result.stored.runtime_a_xor, rxor)
+                self.assertEqual(result.stored.runtime_a_sum, rsum)
+
+                edited = bytearray(stock)
+                edited[0x9000] ^= 1
+                fixed = rom_checksums.recalculate(edited, layout)
+                self.assertEqual(fixed[:0x8200], stock[:0x8200])
+                self.assertTrue(rom_checksums.verify(fixed, layout).valid)
+
     def test_each_layout_recalculates_only_its_checksum_fields(self):
         for rom, stock in self.stocks.items():
             with self.subTest(rom=rom):

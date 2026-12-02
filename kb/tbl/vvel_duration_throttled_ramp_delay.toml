@@ -23,6 +23,35 @@ fine = 1
 coarse = 5
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001488e"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063558 (reader \
+00063484, pool 0006358c, 62 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Throttled - Ramp Delay"
+category = "Variable Valve Timing / VVEL Duration"
+order = 21
+format = "0"
+fine = 100
+coarse = 1000
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000634a8"
+to = "1me3b:00063558"
+value = {pool = "0006358c", reader = "00063484", words = 62}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063558 (reader \
+00063484, pool 0006358c, 62 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000149e2"
 level = "code"

@@ -276,6 +276,24 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00015cda"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000465fc (reader \
+0004647e, pool 000465a0, 126 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00046510"
+to = "1me3b:000465fc"
+value = {pool = "000465a0", reader = "0004647e", words = 126}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000465fc (reader \
+0004647e, pool 000465a0, 126 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00016056"
 former = ["mauve-python/tbl/1ek7a-00016056"]

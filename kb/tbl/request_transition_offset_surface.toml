@@ -37,6 +37,39 @@ static_axis_y = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_y_name = "Target Gear Index"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00011848"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b309c (reader \
+000b238e, pool 000b26d4, 75 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Bound Offset"
+category = "Electronic Throttle Control / Requested Torque"
+order = 134
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_x_name = "Current Gear Index"
+static_axis_y = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_y_name = "Target Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000b24fe"
+to = "1me3b:000b309c"
+value = {pool = "000b26d4", reader = "000b238e", words = 75}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b309c (reader \
+000b238e, pool 000b26d4, 75 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00011964"
 level = "code"

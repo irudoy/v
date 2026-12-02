@@ -27,6 +27,37 @@ static_axis = ["reference floor"]
 static_axis_name = "Constant"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00009434"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000efc76, pool 000efd74, 74 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Floor"
+category = "Electronic Throttle Control / Requested Torque"
+order = 136
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["reference floor"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000efce0"
+to = "1me3b:000f16d8"
+value = {pool = "000efd74", reader = "000efc76", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000efc76, pool 000efd74, 74 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000095a6"
 level = "code"

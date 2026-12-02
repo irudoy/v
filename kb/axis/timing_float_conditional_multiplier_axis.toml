@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00015c4a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065256 (reader \
+00065140, pool 00065294, 93 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Conditional Multiplier Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000651be"
+to = "1me3b:00065256"
+value = {pool = "00065294", reader = "00065140", words = 93}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065256 (reader \
+00065140, pool 00065294, 93 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015fc6"
 level = "code"

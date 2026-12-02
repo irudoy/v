@@ -1,6 +1,25 @@
 home = "1me3b"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe9462"
+name = "pretty-alligator"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007af7e, pool 0007b130, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007afc6"
+to = "1me3b:0007b1e8"
+value = {pool = "0007b130", reader = "0007af7e", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007af7e, pool 0007b130, 41 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe946e"
 name = "juicy-peacock"
@@ -56,3 +75,9 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:0007ca04"
 value = "fffe946e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007b130"
+value = "fffe9462"

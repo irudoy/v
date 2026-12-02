@@ -30,6 +30,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001487e"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cab8 (reader \
+0011b3de, pool 0011b530, 29 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Settle Countdown Reload"
+category = "Variable Valve Timing / Intake CVTC"
+order = 108
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0011b4f0"
+to = "1me3b:0011cab8"
+value = {pool = "0011b530", reader = "0011b3de", words = 29}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cab8 (reader \
+0011b3de, pool 0011b530, 29 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000149d2"
 level = "code"

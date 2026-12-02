@@ -25,6 +25,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00011648"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
+00064dca, pool 00064f40, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Gain Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00064e2e"
+to = "1me3b:00064ec6"
+value = {pool = "00064f40", reader = "00064dca", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
+00064dca, pool 00064f40, 85 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00011764"
 level = "code"

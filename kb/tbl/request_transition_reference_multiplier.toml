@@ -35,6 +35,37 @@ static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00016eaa"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00067cbe (reader \
+00067ac0, pool 00067d94, 311 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Multiplier"
+category = "Electronic Throttle Control / Requested Torque"
+order = 135
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_name = "Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00067b86"
+to = "1me3b:00067cbe"
+value = {pool = "00067d94", reader = "00067ac0", words = 311}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00067cbe (reader \
+00067ac0, pool 00067d94, 311 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000174be"
 level = "code"

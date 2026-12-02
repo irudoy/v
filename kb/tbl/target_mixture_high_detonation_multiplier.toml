@@ -60,6 +60,24 @@ relies = "contract"
 supports = "scale"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00014022"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00082f2c (reader \
+000829be, pool 00082c28, 69 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00082a38"
+to = "1me3b:00082f2c"
+value = {pool = "00082c28", reader = "000829be", words = 69}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00082f2c (reader \
+000829be, pool 00082c28, 69 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001416e"
 

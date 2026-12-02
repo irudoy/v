@@ -11,6 +11,165 @@ specs = [
 default_emit = true
 
 [[target]]
+layout = "1bu4a"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1BU4A]
+basis = """
+Direct stock-binary bin-reader and masked-match homology bindings against \
+1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a \
+0x96c0/0x96c8), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti EX37 (J50) VQ37VHR 7AT \
+4WD RUS/EUR (sh7059_1bu4a canonical), SWID 9FZ3TJDA3, 42.4% 64-byte \
+code-window similarity against 1ME3B. Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via \
+direct stock-binary bindings against 1me3b and 1nd. RomRaider maintains the \
+application and calibration checksums. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4ed87693de71d2d140b98e1b30bb0849b87a8526f8b6e8663c2343b2bd7765fb"
+
+[target.images.1BU5A]
+basis = """
+Direct stock-binary bin-reader and masked-match homology bindings against \
+1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a \
+0x96c0/0x96c8), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti EX37 (J50) VQ37VHR 7AT \
+4WD RUS/EUR (exact-code sibling of 1BU4A), SWID 9FZ3TJDA3, 42.4% 64-byte \
+code-window similarity against 1ME3B. Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via \
+direct stock-binary bindings against 1me3b and 1nd. RomRaider maintains the \
+application and calibration checksums. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "3ac6d6022703ab66c36ba0ce967d084981b267f453bbbeaeeac0e4eb67e169fb"
+
+[target.images.1WW2A]
+basis = """
+Direct stock-binary bin-reader and masked-match homology bindings against \
+1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a \
+0x96c0/0x96c8), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti FX37 (S51) VQ37VHR 7AT \
+4WD RUS/EUR (exact-code sibling of 1BU4A), SWID 9FZ3TJDA3, 42.4% 64-byte \
+code-window similarity against 1ME3B. Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via \
+direct stock-binary bindings against 1me3b and 1nd. RomRaider maintains the \
+application and calibration checksums. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c8ca546c9bbe89d2de47a8233b9bafd73f60bf709f633fbabde896e81629463f"
+
+[target.images.1WW3A]
+basis = """
+Direct stock-binary bin-reader and masked-match homology bindings against \
+1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a \
+0x96c0/0x96c8), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti FX37 (S51) VQ37VHR 7AT \
+4WD RUS/EUR (exact-code sibling of 1BU4A), SWID 9FZ3TJDA3, 42.4% 64-byte \
+code-window similarity against 1ME3B. Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via \
+direct stock-binary bindings against 1me3b and 1nd. RomRaider maintains the \
+application and calibration checksums. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "ced3b691c4a5e9b619b0caf14c9580d1621b68d74f43f9c4bbefdd655791eed2"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
 layout = "1ek7a"
 status = "supported"
 requires = [

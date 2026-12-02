@@ -27,6 +27,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000b690"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:00082820 (reader \
+000821d0, pool 00082460, 216 masked words)."""
+
+[symbol.editor]
+name = "Fuel Four-Factor Term - Surface Multiplier"
+category = "Fuelling / Compensation"
+order = 82
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0008232c"
+to = "1me3b:00082820"
+value = {pool = "00082460", reader = "000821d0", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00082820 (reader \
+000821d0, pool 00082460, 216 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0000b76c"
 level = "code"

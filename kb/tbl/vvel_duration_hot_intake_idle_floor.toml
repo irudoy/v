@@ -127,6 +127,19 @@ value = 16
 mode = "base"
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A VVEL duration resolver at 000630a8 carries no hot-intake-idle \
+floor curve (matching the 1ND0A resolver structure)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000630a8"
+value = "d5581f66f982f89d"
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """

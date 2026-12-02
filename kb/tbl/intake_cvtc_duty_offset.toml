@@ -21,6 +21,35 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "000122c8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
+0011b9c8, pool 0011bb60, 151 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Signed Duty Offset"
+category = "Variable Valve Timing / Intake CVTC"
+order = 101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0011ba3e"
+to = "1me3b:0011d006"
+value = {pool = "0011bb60", reader = "0011b9c8", words = 151}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
+0011b9c8, pool 0011bb60, 151 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00012364"
 level = "code"

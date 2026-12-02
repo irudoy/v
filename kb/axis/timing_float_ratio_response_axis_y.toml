@@ -22,6 +22,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00015bea"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00059a28 (reader \
+0005984c, pool 00059a00, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Response Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00059920"
+to = "1me3b:00059a28"
+value = {pool = "00059a00", reader = "0005984c", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00059a28 (reader \
+0005984c, pool 00059a00, 139 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00015f86"
 level = "code"

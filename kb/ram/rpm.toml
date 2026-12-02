@@ -74,6 +74,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe819e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000ec726 (reader \
+000ea614, pool 000eae8c, 343 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000eada2"
+to = "1me3b:000ec726"
+value = {pool = "000eae8c", reader = "000ea614", words = 343}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000ec726 (reader \
+000ea614, pool 000eae8c, 343 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe81c4"
 
@@ -569,6 +587,12 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:0007ca2c"
 value = "fffe81c4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007b15c"
+value = "fffe819e"
 
 [[link]]
 type = "reader"

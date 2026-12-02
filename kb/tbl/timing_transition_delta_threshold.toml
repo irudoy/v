@@ -40,6 +40,54 @@ static_axis = [
 static_axis_name = "Lookup coordinate [stored count]"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00013cca"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1nd:000740e0 (reader 00077d50, \
+pool 00077f90, 33 masked words)."""
+
+[symbol.editor]
+name = "Timing Transition Delta Threshold"
+category = "Ignition / State and Event Corrections"
+order = 3056
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    176,
+    192,
+    208,
+    224,
+    240,
+]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00077ea0"
+to = "1nd:000740e0"
+value = {pool = "00077f90", reader = "00077d50", words = 33}
+note = """
+Direct stock-binary bin-reader match against 1nd:000740e0 (reader 00077d50, \
+pool 00077f90, 33 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013e4e"
 level = "code"

@@ -24,6 +24,37 @@ static_axis = [0, 400, 800, 1200, 1600, 2000, 2400, 2800]
 static_axis_name = "Engine Speed [RPM]"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00013d6a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+00073076, pool 0007323c, 40 masked words)."""
+
+[symbol.editor]
+name = "Timing-State Addend - Warm DFCO Transition - Alternate"
+category = "Ignition Timing / State Corrections"
+order = 158
+format = "0"
+fine = 1
+coarse = 4
+static_axis = [0, 400, 800, 1200, 1600, 2000, 2400, 2800]
+static_axis_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000731aa"
+to = "1me3b:00073372"
+value = {pool = "0007323c", reader = "00073076", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+00073076, pool 0007323c, 40 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013eee"
 level = "code"

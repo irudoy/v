@@ -540,6 +540,19 @@ JL20A reader 0004e12c loads 0000991a from pool 0004e3ec at 0004e200 (347 \
 masked words matching 7mfk:0004e294), calling 0002622c at 0004e218"""
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A ignition coordinator carries mode-selected VQ37 centered surfaces \
+(00075480) rather than the three canonical 7MFK ignition surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00075480"
+value = "d486d287420b670d"
+
+[[status]]
 layout = "1ek7a"
 state = "absent"
 note = """

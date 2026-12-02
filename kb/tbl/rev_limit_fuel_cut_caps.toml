@@ -5,6 +5,27 @@ rows = 1
 storage = "uint16"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000923a"
+level = "code"
+storage = "uint16"
+cols = 2
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1aa (reader \
+0007af7e, pool 0007b144, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007af88"
+to = "1me3b:0007b1aa"
+value = {pool = "0007b144", reader = "0007af7e", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1aa (reader \
+0007af7e, pool 0007b144, 41 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000093a6"
 level = "code"
@@ -121,3 +142,9 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:0007ca14"
 value = "000093a6"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007b144"
+value = "0000923a"

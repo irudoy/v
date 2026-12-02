@@ -20,6 +20,33 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1bu4a"
+address = "00014d16"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065cd0 (reader \
+00065c06, pool 00065e30, 74 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Low Branch Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00065c40"
+to = "1me3b:00065cd0"
+value = {pool = "00065e30", reader = "00065c06", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065cd0 (reader \
+00065c06, pool 00065e30, 74 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014db2"
 level = "code"

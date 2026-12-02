@@ -439,6 +439,19 @@ JL20A reader 000bd610 loads 0000ab5a from pool 000bd8c8 at 000bd6d4 (129 \
 masked words matching 7mfk:000bdb28), calling 00026080 at 000bd6de"""
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A intake CVTC/VVEL resolver at 000630da uses the VQ37 target-native \
+intake surfaces rather than the 7MFK intake CVTC surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000630da"
+value = "d45066d34e0bf287"
+
+[[status]]
 layout = "1ek7a"
 state = "absent"
 note = """

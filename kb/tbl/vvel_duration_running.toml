@@ -19,6 +19,35 @@ fine = 0.005
 coarse = 0.05
 
 [[symbol]]
+layout = "1bu4a"
+address = "000175ea"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0006313e (reader \
+00062ed6, pool 00063210, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Target - Running"
+category = "Variable Valve Timing / VVEL Duration"
+order = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000630c0"
+to = "1me3b:0006313e"
+value = {anchor = "00062f56", donor_anchor = "00062fb2", pool = "00063210", reader = "00062ed6", words = 15}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0006313e (reader \
+00062ed6, pool 00063210, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017cde"
 level = "code"

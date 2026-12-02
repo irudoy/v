@@ -196,6 +196,19 @@ Direct stock-binary bin-reader match against 1ek7a:00064b74 (reader \
 00064a76, pool 00064ce4, 84 masked words)."""
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A start-up duration builder uses a scalar blend target and carries \
+no start-up blend axis."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000637a4"
+value = "d224c7256521f608"
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """

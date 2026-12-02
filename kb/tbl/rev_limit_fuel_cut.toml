@@ -336,6 +336,26 @@ JL20A reader 0004f1ee loads 0000934e from pool 0004f3d4 at 0004f21c (81 \
 masked words matching 7mfk:0004f2b0)"""
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A periodic fuel-cut coordinator at 0007a574 dispatches the VQ37 \
+rev-limit predicate at 0007af7e using target-native caps and curves rather \
+than the 7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00022144"
+value = "0007a574"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007a732"
+value = "b424"
+
+[[status]]
 layout = "1ek7a"
 state = "absent"
 note = """

@@ -12,6 +12,24 @@ home = "jk78c"
 block = "fuel_cut/block"
 
 [[symbol]]
+layout = "1bu4a"
+address = "fffe80e5"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff44 (reader \
+000af554, pool 000af710, 133 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000af60c"
+to = "1me3b:000aff44"
+value = {pool = "000af710", reader = "000af554", words = 133}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff44 (reader \
+000af554, pool 000af710, 133 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "fffe8109"
 width = 8
@@ -101,3 +119,9 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:0007ca1c"
 value = "fffe8109"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007b14c"
+value = "fffe80e5"

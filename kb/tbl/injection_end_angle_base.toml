@@ -27,6 +27,35 @@ fine = 4
 coarse = 20
 
 [[symbol]]
+layout = "1bu4a"
+address = "000168a8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008465c (reader \
+00083cb6, pool 000841fc, 58 masked words)."""
+
+[symbol.editor]
+name = "End of Injection Angle - Base"
+category = "Fuelling / Injection"
+order = 23
+format = "0"
+fine = 4
+coarse = 20
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0008415e"
+to = "1me3b:0008465c"
+value = {pool = "000841fc", reader = "00083cb6", words = 58}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008465c (reader \
+00083cb6, pool 000841fc, 58 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00016c8c"
 level = "code"

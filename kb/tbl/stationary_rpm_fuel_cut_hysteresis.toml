@@ -121,6 +121,24 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00008535"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
+0007afda, pool 0007b18c, 46 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007b11e"
+to = "1me3b:0007b3a2"
+value = {pool = "0007b18c", reader = "0007afda", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
+0007afda, pool 0007b18c, 46 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008567"
 former = ["cobalt-gazelle/tbl/1ek7a-00008567"]

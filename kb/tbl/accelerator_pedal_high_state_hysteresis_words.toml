@@ -74,6 +74,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00008e8e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007011e (reader \
+0006ff3e, pool 00070118, 234 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0006ff52"
+to = "1me3b:0007011e"
+value = {pool = "00070118", reader = "0006ff3e", words = 234}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007011e (reader \
+0006ff3e, pool 00070118, 234 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008f44"
 former = ["khaki-capuchin/tbl/1ek7a-00008f44"]

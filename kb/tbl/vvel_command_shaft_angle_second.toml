@@ -24,6 +24,35 @@ fine = 1
 coarse = 64
 
 [[symbol]]
+layout = "1bu4a"
+address = "0001ba8c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005c7e2 (reader \
+0005c6cc, pool 0005c86c, 46 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 15
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0005c6da"
+to = "1me3b:0005c7e2"
+value = {pool = "0005c86c", reader = "0005c6cc", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005c7e2 (reader \
+0005c6cc, pool 0005c86c, 46 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001c176"
 level = "code"

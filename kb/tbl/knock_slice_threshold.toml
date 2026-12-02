@@ -86,6 +86,45 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00012148"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
+00072594, pool 000727d8, 38 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000725be"
+to = "1me3b:00072786"
+value = {pool = "000727d8", reader = "00072594", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
+00072594, pool 000727d8, 38 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00012264"
 scale_level = "pattern"

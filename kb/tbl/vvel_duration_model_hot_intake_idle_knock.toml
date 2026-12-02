@@ -126,6 +126,19 @@ supports = "identity"
 at = "jk78c:00066674"
 
 [[status]]
+layout = "1bu4a"
+state = "absent"
+note = """
+The 1BU4A airflow/VVEL model task at 00074e9a carries no separate \
+hot-intake-idle knock model surface (matching 1ND0A)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00074e9a"
+value = "d690d590d491d291"
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """

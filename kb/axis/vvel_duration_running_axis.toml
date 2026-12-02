@@ -16,6 +16,33 @@ fine = 3.125
 coarse = 12.5
 
 [[symbol]]
+layout = "1bu4a"
+address = "000176da"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "rpm"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0006313c (reader \
+00062ed6, pool 0006320c, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000630a8"
+to = "1me3b:0006313c"
+value = {anchor = "00062f56", donor_anchor = "00062fb2", pool = "0006320c", reader = "00062ed6", words = 15}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0006313c (reader \
+00062ed6, pool 0006320c, anchor 00062f56/00062fb2, 15 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00017dce"
 level = "code"

@@ -28,6 +28,37 @@ static_axis = ["absolute error limit"]
 static_axis_name = "Constant"
 
 [[symbol]]
+layout = "1bu4a"
+address = "0000942e"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b237e, pool 000b292c, offset 0xa, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 141
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["absolute error limit"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:000b2744"
+to = "1me3b:000b32f2"
+value = {offset = 10, pool = "000b292c", reader = "000b237e", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b237e, pool 000b292c, offset 0xa, 146 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000095a0"
 level = "code"

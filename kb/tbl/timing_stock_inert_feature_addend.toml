@@ -103,6 +103,24 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1bu4a"
+address = "00013d72"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
+00073076, pool 00073230, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:0007311c"
+to = "1me3b:000732e4"
+value = {pool = "00073230", reader = "00073076", words = 77}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
+00073076, pool 00073230, 77 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013ef6"
 

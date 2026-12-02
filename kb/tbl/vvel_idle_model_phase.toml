@@ -25,6 +25,35 @@ fine = 0.5
 coarse = 2.0
 
 [[symbol]]
+layout = "1bu4a"
+address = "00010dc8"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:000640ac (reader \
+00063fcc, pool 00064280, 194 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - Intake Phase"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bu4a:00064036"
+to = "1me3b:000640ac"
+value = {pool = "00064280", reader = "00063fcc", words = 194}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000640ac (reader \
+00063fcc, pool 00064280, 194 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00010f64"
 level = "code"

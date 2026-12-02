@@ -465,7 +465,9 @@ def test_registry_declares_every_role_on_every_target():
     registry = vq37_native_tables.load_registry()
 
     assert set(registry) == (
-        set(TARGETS) | set(EIGHT_MFK_TARGETS) | {"1EK7A", "1PN5A", "1PN5B", "1PP9A"}
+        set(TARGETS)
+        | set(EIGHT_MFK_TARGETS)
+        | {"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1BU4A", "1BU5A", "1WW2A", "1WW3A"}
     )
     for rom in TARGETS:
         target = registry[rom]
