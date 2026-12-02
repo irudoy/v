@@ -15,7 +15,8 @@ ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas
 CAN_DASHBOARD_NAME := $(shell sed -n 's/^PRODUCT_NAME = "\([^"]*\)"/\1/p' tools/can_dashboard/__init__.py)
 CAN_DASHBOARD_SLUG := $(shell sed -n 's/^PRODUCT_SLUG = "\([^"]*\)"/\1/p' tools/can_dashboard/__init__.py)
 CAN_DASHBOARD_VERSION := $(shell sed -n 's/^__version__ = "\([^"]*\)"/\1/p' tools/can_dashboard/__init__.py)
-CAN_DASHBOARD_OUTPUT ?= tmp/$(CAN_DASHBOARD_SLUG)-v$(CAN_DASHBOARD_VERSION)-windows.zip
+CAN_DASHBOARD_OUTPUT ?= tmp/$(CAN_DASHBOARD_SLUG)-v$(CAN_DASHBOARD_VERSION)-windows-x64-setup.exe
+CAN_DASHBOARD_WINDOWS_BUILD_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-windows-build-env
 CAN_DASHBOARD_MACOS_OUTPUT ?= tmp/$(CAN_DASHBOARD_SLUG)-v$(CAN_DASHBOARD_VERSION)-macos-arm64.zip
 CAN_DASHBOARD_MACOS_APP_OUTPUT ?= tmp/$(CAN_DASHBOARD_NAME).app
 CAN_DASHBOARD_MACOS_BUILD_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-macos-build-env
@@ -61,7 +62,7 @@ help:
 		'  verify            Qualify firmware evidence, then run check and test-full.' \
 		'  vendor-catalog    Rebuild the machine-readable vendor catalog.' \
 		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
-		'  dashboard-package Build the portable Windows PCAN dashboard ZIP.' \
+		'  dashboard-package Build the native Windows x64 PCAN dashboard installer.' \
 		'  dashboard-package-macos Build the native macOS PCAN dashboard app and ZIP.' \
 		'  defs-generate     Regenerate XML, XDF, and the map ledger from Memgraph.' \
 		'  runtime-targets-generate Rebuild GNU SH-2E payload locks for relocated ROMs.' \
@@ -80,7 +81,8 @@ help:
 		'  DEFS_ROM          Definition target or all (default: all).' \
 		'  ROMS              ROM models or all for romviz (default: all).' \
 		'  ROMVIZ_OUTPUT     ROM atlas output path.' \
-		'  CAN_DASHBOARD_OUTPUT  Windows dashboard ZIP path.' \
+		'  CAN_DASHBOARD_OUTPUT  Windows x64 installer EXE path.' \
+		'  CAN_DASHBOARD_WINDOWS_BUILD_ENV  Windows build environment created from the Windows lock.' \
 		'  CAN_DASHBOARD_MACOS_OUTPUT  macOS arm64 app ZIP path.' \
 		'  CAN_DASHBOARD_MACOS_APP_OUTPUT  Unarchived macOS app path.' \
 		'  CAN_DASHBOARD_MACOS_BUILD_ENV  macOS build environment created from the build lock.' \
@@ -158,7 +160,10 @@ romviz:
 
 dashboard-package:
 	@test -n "$(strip $(CAN_DASHBOARD_OUTPUT))" || { printf '%s\n' 'CAN_DASHBOARD_OUTPUT is required' >&2; exit 2; }
-	$(PYTHON) tools/can_dashboard/package_windows.py --force --output "$(CAN_DASHBOARD_OUTPUT)"
+	@test -n "$(strip $(CAN_DASHBOARD_WINDOWS_BUILD_ENV))" || { printf '%s\n' 'CAN_DASHBOARD_WINDOWS_BUILD_ENV is required' >&2; exit 2; }
+	$(PYTHON) tools/can_dashboard/package_windows.py --prepare-environment "$(CAN_DASHBOARD_WINDOWS_BUILD_ENV)"
+	"$(CAN_DASHBOARD_WINDOWS_BUILD_ENV)/Scripts/python.exe" tools/can_dashboard/package_windows.py --force \
+		--output "$(CAN_DASHBOARD_OUTPUT)"
 
 dashboard-package-macos:
 	@test -n "$(strip $(CAN_DASHBOARD_MACOS_OUTPUT))" || { printf '%s\n' 'CAN_DASHBOARD_MACOS_OUTPUT is required' >&2; exit 2; }

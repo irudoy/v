@@ -56,7 +56,7 @@ def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
     dashboard = f"{PRODUCT_SLUG}-{version}"
     filenames = {
         "Editor definitions": f"vq-defs-{commit[:8]}.zip",
-        f"Windows Dashboard {version}": f"{dashboard}-windows.zip",
+        f"Windows x64 Dashboard Installer {version}": f"{dashboard}-windows-x64-setup.exe",
         f"macOS arm64 Dashboard {version}": f"{dashboard}-macos-arm64.zip",
     }
     artifact_rows = []

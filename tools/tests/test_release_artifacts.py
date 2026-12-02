@@ -74,7 +74,7 @@ def package_assets(root, sha):
     dashboard = f"{PRODUCT_SLUG}-v{__version__}"
     packages = {
         f"vq-defs-{sha[:8]}.zip": b"definitions",
-        f"{dashboard}-windows.zip": b"windows",
+        f"{dashboard}-windows-x64-setup.exe": b"windows-installer",
         f"{dashboard}-macos-arm64.zip": b"macos",
     }
     for name, data in packages.items():
@@ -121,7 +121,7 @@ def test_release_notes_group_changes_after_previous_build_and_list_checksums(rep
     assert "document the table" in other and "package the build" in other
     assert "Unstructured change" in other
     assert "| Artifact | File | SHA-256 |" in artifacts
-    assert f"Windows Dashboard v{__version__}" in artifacts
+    assert f"Windows x64 Dashboard Installer v{__version__}" in artifacts
     assert f"macOS arm64 Dashboard v{__version__}" in artifacts
     for name, digest in checksums.items():
         assert f"| `{name}` | `{digest}` |" in artifacts
@@ -163,10 +163,16 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
     jobs = workflow["jobs"]
     publish = jobs["publish-release"]
     assert publish["permissions"] == {"contents": "write"}
-    assert "smoke-dashboard-windows" in publish["needs"]
-    win_smoke = jobs["smoke-dashboard-windows"]
-    assert win_smoke["runs-on"] == "windows-2025"
-    assert "package-dashboard-windows" in win_smoke["needs"]
+    assert "package-dashboard-windows" in publish["needs"]
+    assert "smoke-dashboard-windows" not in jobs
+    win_pkg = jobs["package-dashboard-windows"]
+    assert win_pkg["runs-on"] == "windows-2025"
+    win_runs = "\n".join(
+        step["run"] for step in win_pkg["steps"] if "run" in step
+    )
+    assert "--skip-smoke-test" not in win_runs
+    assert "/VERYSILENT" in win_runs
+    assert "--expect-qpa windows" in win_runs
     macos_runs = "\n".join(
         step["run"] for step in jobs["package-dashboard-macos"]["steps"] if "run" in step
     )

@@ -71,9 +71,10 @@ jobs:
           overwrite: true
 
   package-dashboard-windows:
-    name: Package Windows dashboard
+    name: Package Windows x64 dashboard installer
     needs: package-defs
-    runs-on: ubuntu-24.04
+    runs-on: windows-2025
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -86,55 +87,36 @@ jobs:
           version: "0.12.19"
           python-version: "3.11"
           enable-cache: false
-      - name: Build the portable package
-        run: make dashboard-package PYTHON='uv run --no-project python'
+      - name: Build and verify the Windows x64 installer
+        run: |
+          uv run --no-project python tools/can_dashboard/package_windows.py \
+            --prepare-environment tmp/windows-build
+          installer=$(tmp/windows-build/Scripts/python.exe -c \
+            'from tools.can_dashboard import PRODUCT_SLUG, __version__; print(f"{PRODUCT_SLUG}-v{__version__}-windows-x64-setup.exe")')
+          # Runs Qt plugin allowlist, schema data checks, offscreen + windows QPA smoke tests, and Inno Setup compilation.
+          tmp/windows-build/Scripts/python.exe tools/can_dashboard/package_windows.py \
+            --force --output "tmp/$installer"
+      - name: Install, smoke-test installed executable, and uninstall
+        run: |
+          installer=$(ls tmp/vq-can-telemetry-v*-windows-x64-setup.exe | head -n 1)
+          install_dir="${RUNNER_TEMP}/vq-dashboard-install"
+          install_win=$(cygpath -w "$install_dir")
+          MSYS_NO_PATHCONV=1 "$installer" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER "/DIR=$install_win"
+          test -f "$install_dir/VQ CAN Telemetry.exe"
+          "$install_dir/VQ CAN Telemetry.exe" --smoke-test --expect-qpa windows
+          QT_QPA_PLATFORM=offscreen "$install_dir/VQ CAN Telemetry.exe" --smoke-test --expect-qpa offscreen
+          MSYS_NO_PATHCONV=1 "$install_dir/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+          for _ in $(seq 1 20); do
+            [ ! -f "$install_dir/VQ CAN Telemetry.exe" ] && break
+            sleep 0.5
+          done
+          test ! -f "$install_dir/VQ CAN Telemetry.exe"
       - uses: actions/upload-artifact@v7
         with:
           name: dashboard-windows
-          path: tmp/vq-can-telemetry-v*-windows.zip
+          path: tmp/vq-can-telemetry-v*-windows-x64-setup.exe
           if-no-files-found: error
           overwrite: true
-
-  smoke-dashboard-windows:
-    name: Smoke-test Windows dashboard
-    needs: [package-defs, package-dashboard-windows]
-    runs-on: windows-2025
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: dashboard-windows
-          path: tmp/dist
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          architecture: "x64"
-      - name: Ensure py -3.11 resolves the x64 Python 3.11 installation
-        run: |
-          if ! py -3.11 -c "import struct, sys; raise SystemExit(0 if struct.calcsize('P') * 8 == 64 else 1)" >/dev/null 2>&1; then
-            py_exe=$(cygpath -w "$(which python)")
-            py_dir=$(cygpath -w "$(dirname "$(which python)")")
-            pyw_exe="${py_dir}\\pythonw.exe"
-            MSYS_NO_PATHCONV=1 reg.exe add "HKCU\\Software\\Python\\PythonCore\\3.11\\InstallPath" /ve /t REG_SZ /d "$py_dir\\" /f
-            MSYS_NO_PATHCONV=1 reg.exe add "HKCU\\Software\\Python\\PythonCore\\3.11\\InstallPath" /v ExecutablePath /t REG_SZ /d "$py_exe" /f
-            MSYS_NO_PATHCONV=1 reg.exe add "HKCU\\Software\\Python\\PythonCore\\3.11\\InstallPath" /v WindowedExecutablePath /t REG_SZ /d "$pyw_exe" /f
-          fi
-          py -3.11 --version
-      - name: Extract ZIP, run install.cmd --noninteractive, and smoke-test QPA backends
-        run: |
-          pkg=$(ls tmp/dist/vq-can-telemetry-v*-windows.zip)
-          unzip -q "$pkg" -d tmp/extracted
-          dir=$(find tmp/extracted -mindepth 1 -maxdepth 1 -type d | head -n 1)
-          cd "$dir"
-          MSYS_NO_PATHCONV=1 cmd.exe /c "install.cmd --noninteractive"
-          QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m tools.can_dashboard.app \
-            --smoke-test --expect-qpa offscreen
-          .venv/Scripts/python.exe -m tools.can_dashboard.app \
-            --smoke-test --expect-qpa windows
-          .venv/Scripts/python.exe -m tools.can_dashboard.windows_launcher \
-            --smoke-test --expect-qpa windows
 
   package-dashboard-macos:
     name: Package macOS arm64 dashboard
@@ -181,7 +163,7 @@ jobs:
 
   publish-release:
     name: Publish the verified build
-    needs: [package-defs, package-dashboard-windows, smoke-dashboard-windows, package-dashboard-macos]
+    needs: [package-defs, package-dashboard-windows, package-dashboard-macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -228,7 +210,7 @@ jobs:
             exit 0
           fi
 
-          assets=(tmp/release/*.zip tmp/release/SHA256SUMS.txt)
+          assets=(tmp/release/*.zip tmp/release/*.exe tmp/release/SHA256SUMS.txt)
           if [[ "$draft" != "true" ]]; then
             gh release create "$tag" --draft --target "$SOURCE_SHA" \
               --title "$tag" --notes-file tmp/release-notes.md

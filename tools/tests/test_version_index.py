@@ -34,8 +34,8 @@ def test_the_windows_installer_and_the_macos_build_read_their_pins():
     from tools.can_dashboard import package_macos, package_windows
 
     assert package_windows.PYTHON_VERSION == version_index.python_version()
-    assert f"py -{package_windows.PYTHON_VERSION} -m venv" in (
-        package_windows.INSTALL_CMD
+    assert package_windows.PYINSTALLER_VERSION == version_index.requirement_pin(
+        package_windows.BUILD_REQUIREMENTS, "pyinstaller"
     )
     assert package_macos.PYINSTALLER_VERSION == version_index.requirement_pin(
         package_macos.BUILD_REQUIREMENTS, "pyinstaller"
