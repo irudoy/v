@@ -99,33 +99,29 @@ def test_non_default_rotational_idle_settings_qualify():
     profile = replace(
         build_rom.builtin_profile("JK08A"),
         rotational_idle=rotational_idle.Calibration(
-            mode=rotational_idle.Mode.ACTIVE,
             enabled_maps=0b11110,
+            q_max=192,
             slots=(
                 rotational_idle.SlotConfig(),
                 rotational_idle.SlotConfig(
-                    target_rpm_native=88,
-                    air_add_native=140,
-                    fixed_ign_cmd=100,
-                    q_max=154,
-                ),
-                rotational_idle.SlotConfig(
-                    target_rpm_native=96,
-                    air_add_native=180,
-                    fixed_ign_cmd=100,
-                    q_max=179,
-                ),
-                rotational_idle.SlotConfig(
-                    target_rpm_native=88,
-                    air_add_native=220,
-                    fixed_ign_cmd=105,
-                    q_max=192,
-                ),
-                rotational_idle.SlotConfig(
-                    target_rpm_native=128,
-                    air_add_native=280,
+                    target_rpm_native=56,
+                    air_add_native=150,
                     fixed_ign_cmd=98,
-                    q_max=192,
+                ),
+                rotational_idle.SlotConfig(
+                    target_rpm_native=58,
+                    air_add_native=210,
+                    fixed_ign_cmd=100,
+                ),
+                rotational_idle.SlotConfig(
+                    target_rpm_native=54,
+                    air_add_native=260,
+                    fixed_ign_cmd=102,
+                ),
+                rotational_idle.SlotConfig(
+                    target_rpm_native=88,
+                    air_add_native=300,
+                    fixed_ign_cmd=96,
                 ),
             ),
         ),
