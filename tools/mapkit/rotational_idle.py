@@ -1,11 +1,11 @@
 """Definition projection for the exact-family Rotational Idle configuration.
 
-The runtime stores its head controls and five map slots in a validated RICF v1
-record (`patches/rotational_idle.py`). This module projects the editable head
-and per-map slot fields into paired RomRaider XML / TunerPro XDF editor models
-backed by the canonical executable layout. Header magic, schema version, dual
-0xA55A sentinels, and reserved bytes remain hidden. This module does not write
-definitions or ROM images.
+The runtime stores its map-enable mask, global engineering controller controls,
+and five map slots in a validated RICF v2 record (`patches/rotational_idle.py`).
+This module projects the editable fields into paired RomRaider XML / TunerPro
+XDF editor models backed by the canonical executable layout. Header magic,
+schema version, dual 0xA55A sentinels, and reserved bytes remain hidden. This
+module does not write definitions or ROM images.
 """
 
 from __future__ import annotations
@@ -17,8 +17,7 @@ from patches import rotational_idle as contract
 from patches import rotational_idle_layout
 
 
-ENABLE_MASK_OFFSET = 0x06
-FLAGS_OFFSET = 0x07
+ENABLE_MASK_OFFSET = 0x05
 
 
 @dataclass(frozen=True)
@@ -42,134 +41,38 @@ class Control:
 
 CONTROLS = (
     Control(
-        "mode", 0x05, "uint8",
-        "Rotational Idle operating mode: 0 = Off, 1 = Observe (dry run), 2 = Active",
-        "enum", "x", "x",
-        "0 disables Rotational Idle. 1 (Observe) evaluates all safety gates, "
-        "button toggle, PI cut fraction, and virtual air command into telemetry "
-        "RAM without actuating fuel cut, idle air, fixed ignition, trim freeze, "
-        "or misfire suppression. 2 (Active) enables full actuation.",
-        "Rotational Idle Mode",
-        "Rotational Idle / Activation", 910000, "Mode (0=Off, 1=Observe, 2=Active)",
-        "0", 1, 1,
-    ),
-    Control(
-        "hold_ticks", 0x08, "uint16",
-        "RESUME/ACCEL button hold duration required to toggle Rotational Idle",
-        "ms", "x*10.24", "x/10.24",
-        "Held with ASCD MAIN off and Map Switching menu closed. Valid range: "
-        "10..500 scheduler ticks (~102 ms to ~5.12 s).",
-        "Rotational Idle Toggle Hold Time",
-        "Rotational Idle / Activation", 910010, "Toggle hold time",
-        "0.00", 10.24, 102.4,
-    ),
-    Control(
-        "rearm_ticks", 0x0A, "uint16",
-        "Minimum delay after exiting Rotational Idle before re-activation is allowed",
-        "ms", "x*10.24", "x/10.24",
-        "Valid range: 10..1000 scheduler ticks (~102 ms to ~10.24 s).",
-        "Rotational Idle Rearm Delay",
-        "Rotational Idle / Activation", 910011, "Rearm delay",
-        "0.00", 10.24, 102.4,
-    ),
-    Control(
-        "min_rpm_native", 0x0C, "uint16",
-        "Minimum engine speed required to enter and maintain Rotational Idle",
-        "RPM", "x*12.5", "x/12.5",
-        "Compared against native RPM/12.5 word at 0xFFFF11BC. Valid range: "
-        "24..160 counts (300..2000 RPM).",
-        "Rotational Idle Minimum Engine Speed",
-        "Rotational Idle / Activation", 910020, "Minimum engine speed",
-        "0", 12.5, 100,
-    ),
-    Control(
-        "max_rpm_native", 0x0E, "uint16",
-        "Maximum engine speed allowed to enter and maintain Rotational Idle",
-        "RPM", "x*12.5", "x/12.5",
-        "Compared against native RPM/12.5 word at 0xFFFF11BC. Must exceed "
-        "min_rpm_native and stay at or below 400 counts (5000 RPM).",
-        "Rotational Idle Maximum Engine Speed",
-        "Rotational Idle / Activation", 910021, "Maximum engine speed",
-        "0", 12.5, 100,
-    ),
-    Control(
-        "mil_flash_ticks", 0x1C, "uint16",
-        "MIL confirmation flash duration on Rotational Idle activation and exit",
-        "ms", "x*10.24", "x/10.24",
-        "Valid range: 0..200 scheduler ticks (0 disables flash even when the "
-        "MIL flag is enabled).",
-        "Rotational Idle MIL Flash Duration",
-        "Rotational Idle / Activation", 910030, "MIL flash duration",
-        "0.00", 10.24, 102.4,
-    ),
-    Control(
-        "air_ramp_in_step", 0x10, "uint16",
-        "Maximum upward increment of added idle airflow per 10.24 ms pass",
-        "raw", "x", "x",
-        "Added to 0xFFFF122A after stock idle air calculation. Valid range: "
-        "1..100 raw counts per tick.",
-        "Rotational Idle Air Ramp-In Rate",
-        "Rotational Idle / Controller", 910100, "Air ramp-in rate",
-        "0", 1, 5,
-    ),
-    Control(
-        "air_ramp_out_step", 0x12, "uint16",
-        "Maximum downward decrement of added idle airflow per 10.24 ms pass",
-        "raw", "x", "x",
-        "Used during RAMP_OUT and downward live slot transitions. Valid range: "
-        "1..100 raw counts per tick.",
-        "Rotational Idle Air Ramp-Out Rate",
-        "Rotational Idle / Controller", 910101, "Air ramp-out rate",
-        "0", 1, 5,
-    ),
-    Control(
-        "air_cap_native", 0x1E, "uint16",
-        "Global upper cap on added idle airflow in native 0xFFFF122A counts",
-        "raw", "x", "x",
-        "Valid range: 1..567 counts, aligned with the stock trustful ETC "
-        "idle-airflow safety ceiling (567 counts at 0x1465A/0x18C96).",
-        "Rotational Idle Air Addition Cap",
-        "Rotational Idle / Controller", 910102, "Air addition cap",
-        "0", 1, 20,
-    ),
-    Control(
-        "kp_q8", 0x14, "uint16",
-        "PI controller proportional gain on native RPM error",
-        "raw", "x", "x",
-        "Proportional cut term is (error_counts * kp_q8) >> 4 in 1/256 cut "
-        "fraction units. Valid range: 0..1024.",
-        "Rotational Idle PI Proportional Gain",
-        "Rotational Idle / Controller", 910110, "PI proportional gain",
-        "0", 1, 8,
-    ),
-    Control(
-        "ki_q8", 0x16, "uint16",
-        "PI controller integral gain on native RPM error",
-        "raw", "x", "x",
-        "Accumulator adds (error_counts * ki_q8) each 10.24 ms pass and contributes "
-        "(i_acc >> 8) to cut fraction with anti-windup clamping. Valid range: 0..1024.",
-        "Rotational Idle PI Integral Gain",
-        "Rotational Idle / Controller", 910111, "PI integral gain",
-        "0", 1, 4,
-    ),
-    Control(
-        "q_rate_limit", 0x18, "uint16",
-        "Largest change of cylinder fuel-cut fraction per 10.24 ms pass",
+        "q_max", 0x06, "uint8",
+        "Engineering parameter: global upper limit on rotating cylinder fuel-cut fraction",
         "%", "x*100/256", "x*256/100",
-        "Stored as 1/256 fraction counts (1..255).",
-        "Rotational Idle Cut Fraction Rate Limit",
-        "Rotational Idle / Controller", 910112, "Cut fraction rate limit",
+        "Applies to all 5 maps. Caps how many cylinders on average the PI "
+        "controller may skip per 6-event cycle (default 75.0% = 192/256). "
+        "Valid range: 0..217 raw counts (0..84.8%), guaranteeing at least one "
+        "fired cylinder per 6-event cycle.",
+        "Rotational Idle Maximum Cut Fraction (Engineering)",
+        "Rotational Idle / Engineering", 910900, "Max cut fraction (engineering)",
         "0.0", 0.390625, 3.90625,
     ),
     Control(
-        "cooldown_ticks", 0x1A, "uint16",
-        "Trim-freeze hold duration after RAMP_OUT before returning to IDLE",
-        "ms", "x*10.24", "x/10.24",
-        "Allows exhaust O2 sensors to flush unburned air before closed-loop "
-        "STFT/LTFT/IAVL resume. Valid range: 20..1000 ticks.",
-        "Rotational Idle Cooldown Time",
-        "Rotational Idle / Controller", 910120, "Cooldown time",
-        "0.00", 10.24, 102.4,
+        "kp_q8", 0x08, "uint16",
+        "Engineering parameter: PI controller proportional gain on native RPM error",
+        "raw", "x", "x",
+        "Controls immediate fuel-cut response to RPM overshoot above target. "
+        "Proportional cut term is (error_counts * kp_q8) >> 4 in 1/256 cut "
+        "fraction units (default 32). Valid range: 0..1024.",
+        "Rotational Idle PI Proportional Gain (Engineering)",
+        "Rotational Idle / Engineering", 910910, "PI proportional gain (engineering)",
+        "0", 1, 8,
+    ),
+    Control(
+        "ki_q8", 0x0A, "uint16",
+        "Engineering parameter: PI controller integral gain on native RPM error",
+        "raw", "x", "x",
+        "Eliminates steady-state RPM offset by integrating (error_counts * ki_q8) "
+        "every 10.24 ms and adding (i_acc >> 8) to cut fraction with anti-windup "
+        "clamping (default 8). Valid range: 0..1024.",
+        "Rotational Idle PI Integral Gain (Engineering)",
+        "Rotational Idle / Engineering", 910911, "PI integral gain (engineering)",
+        "0", 1, 4,
     ),
 )
 
@@ -177,28 +80,27 @@ SLOT_FIELDS = (
     (
         "target_rpm_native", 0x00, "uint16", "Target RPM", "RPM",
         "x*12.5", "x/12.5", "0", 12.5, 50,
-        "Target idle engine speed for this map slot. Must lie between "
-        "min_rpm_native and max_rpm_native.",
+        "Target idle engine speed held by rotating cylinder fuel cuts on this "
+        "map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower "
+        "targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give "
+        "higher coolant/oil flow for stationary cooldown.",
     ),
     (
         "air_add_native", 0x02, "uint16", "Air Addition", "raw",
         "x", "x", "0", 1, 20,
-        "Target idle airflow added to 0xFFFF122A for this map slot. Must stay "
-        "at or below air_cap_native.",
+        "Extra idle throttle airflow added to 0xFFFF122A on this map slot. "
+        "Directly controls how hard the PI controller cuts cylinders to hold "
+        "Target RPM (higher air_add = deeper chop and stronger fresh-air "
+        "scavenging). Valid range: 0..500 raw counts.",
     ),
     (
         "fixed_ign_cmd", 0x04, "uint8", "Fixed Ignition Timing", "deg BTDC",
         "110-x", "110-x", "0", 1, 5,
-        "Absolute fixed ignition timing used while Rotational Idle is active "
-        "on this map slot. Native byte 75..120 corresponds to +35..-10 deg BTDC "
-        "(110 - raw).",
-    ),
-    (
-        "q_max", 0x05, "uint8", "Maximum Cut Fraction", "%",
-        "x*100/256", "x*256/100", "0.0", 0.390625, 3.90625,
-        "Upper clamp of cylinder fuel-cut fraction for this map slot. Valid "
-        "range: 1..217 counts (~0.4%..84.8%), guaranteeing at least one fired "
-        "cylinder per 6-event cycle.",
+        "Absolute fixed ignition timing applied while Rotational Idle is active "
+        "on this map slot, disabling stock idle-ignition closed-loop fighting. "
+        "Higher timing (+12..+15 deg) yields crisper torque per fired stroke; "
+        "lower timing (+6..+10 deg) softens torque and deepens exhaust tone. "
+        "Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw).",
     ),
 )
 
@@ -235,7 +137,6 @@ class DefinitionProjection:
     overrides: dict
     configuration_address: str
     enable_mask_address: str
-    flags_address: str
     control_addresses: tuple[tuple[str, str], ...]
     table_count: int
     bitwise_switch_count: int
@@ -276,8 +177,10 @@ def _enable_switch(address, rom="JK08A"):
         "userlevel": "5",
         "description": (
             f"Exact {rom}. Each checkbox independently enables Rotational Idle "
-            "for one map slot and preserves the other bits. Bits 5 through 7 "
-            "must remain clear; the runtime rejects the configuration otherwise."
+            "for one map slot (Maps 1..5). Clear all checkboxes to disable "
+            "Rotational Idle globally. Toggle on a stationary vehicle in P/N "
+            "with ASCD MAIN off by holding RESUME/ACCEL for ~0.5 s. Bits 5..7 "
+            "must remain clear."
         ),
         "bit": [
             {
@@ -285,26 +188,6 @@ def _enable_switch(address, rom="JK08A"):
                 "position": slot - 1,
             }
             for slot in range(1, contract.SLOT_COUNT + 1)
-        ],
-    }
-
-
-def _flags_switch(address, rom="JK08A"):
-    return {
-        "name": "Rotational Idle Options",
-        "category": "Rotational Idle / Activation",
-        "storageaddress": f"0x{address:X}",
-        "storagetype": "uint8",
-        "endian": "big",
-        "userlevel": "5",
-        "description": (
-            f"Exact {rom}. Bit 0 enables the MIL confirmation flash on toggle "
-            "ON/OFF. Bit 1 requires the P/N position switch (0xFFFF4217.bit1 == 0) "
-            "to be active. Bits 2 through 7 must remain clear."
-        ),
-        "bit": [
-            {"name": "Rotational Idle - MIL Flash on Toggle", "position": 0},
-            {"name": "Rotational Idle - Require P/N Switch", "position": 1},
         ],
     }
 
@@ -374,13 +257,11 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
 
     configuration_address = layout.configuration.start
     enable_mask_address = configuration_address + ENABLE_MASK_OFFSET
-    flags_address = configuration_address + FLAGS_OFFSET
     tables = _configuration_tables(configuration_address)
 
-    for address in (enable_mask_address, flags_address):
-        key = address_key(address)
-        if key in projected_maps or key in table_overrides:
-            raise ValueError(f"Rotational Idle control address {key} collides")
+    key = address_key(enable_mask_address)
+    if key in projected_maps or key in table_overrides:
+        raise ValueError(f"Rotational Idle control address {key} collides")
 
     for address, model, presentation in tables:
         key = address_key(address)
@@ -396,18 +277,15 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
         int(str(entry.get("storageaddress", "-1")), 0)
         for entry in bitwise_switches
     }
-    for addr in (enable_mask_address, flags_address):
-        if addr in existing_addrs:
-            raise ValueError(
-                f"Rotational Idle bitwise-switch address {address_key(addr)} collides"
-            )
+    if enable_mask_address in existing_addrs:
+        raise ValueError(
+            "Rotational Idle bitwise-switch address "
+            f"{address_key(enable_mask_address)} collides"
+        )
 
     projected_overrides["bitwise_switch"] = (
         deepcopy(bitwise_switches)
-        + [
-            _enable_switch(enable_mask_address, target_rom),
-            _flags_switch(flags_address, target_rom),
-        ]
+        + [_enable_switch(enable_mask_address, target_rom)]
     )
 
     projection = DefinitionProjection(
@@ -415,13 +293,12 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
         overrides=projected_overrides,
         configuration_address=address_key(configuration_address),
         enable_mask_address=address_key(enable_mask_address),
-        flags_address=address_key(flags_address),
         control_addresses=tuple(
             (control.key, address_key(configuration_address + control.offset))
             for control in ALL_CONTROLS
         ),
         table_count=len(tables),
-        bitwise_switch_count=2,
+        bitwise_switch_count=1,
         enable_bit_count=contract.SLOT_COUNT,
     )
     validate_projection(
@@ -433,18 +310,15 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
 def validate_projection(
     projection, source_maps, source_overrides, layout=None, target_rom=None
 ):
-    """Validate controls, bitwise switches, and source preservation."""
+    """Validate controls, bitwise switch, and source preservation."""
     layout = layout or load_layout()
     target_rom = target_rom or layout.rom
     configuration_address = layout.configuration.start
     enable_mask_address = configuration_address + ENABLE_MASK_OFFSET
-    flags_address = configuration_address + FLAGS_OFFSET
     if projection.configuration_address != address_key(configuration_address):
         raise ValueError("Rotational Idle configuration_address differs")
     if projection.enable_mask_address != address_key(enable_mask_address):
         raise ValueError("Rotational Idle enable_mask_address differs")
-    if projection.flags_address != address_key(flags_address):
-        raise ValueError("Rotational Idle flags_address differs")
     if projection.control_addresses != tuple(
         (control.key, address_key(configuration_address + control.offset))
         for control in ALL_CONTROLS
@@ -454,9 +328,9 @@ def validate_projection(
         raise ValueError(
             "Rotational Idle projection must contain one table per control"
         )
-    if projection.bitwise_switch_count != 2:
+    if projection.bitwise_switch_count != 1:
         raise ValueError(
-            "Rotational Idle projection must contain two bitwise switches"
+            "Rotational Idle projection must contain one bitwise switch"
         )
     if projection.enable_bit_count != contract.SLOT_COUNT:
         raise ValueError(
@@ -472,21 +346,18 @@ def validate_projection(
             raise ValueError(
                 f"Rotational Idle calibration presentation {key} differs"
             )
-    for address, expected in (
-        (enable_mask_address, _enable_switch(enable_mask_address, target_rom)),
-        (flags_address, _flags_switch(flags_address, target_rom)),
-    ):
-        actual = [
-            entry
-            for entry in _override_entries(
-                projection.overrides, "bitwise_switch"
-            )
-            if int(str(entry.get("storageaddress", "-1")), 0) == address
-        ]
-        if actual != [expected]:
-            raise ValueError(
-                f"Rotational Idle bitwise switch at {address_key(address)} differs"
-            )
+    expected = _enable_switch(enable_mask_address, target_rom)
+    actual = [
+        entry
+        for entry in _override_entries(
+            projection.overrides, "bitwise_switch"
+        )
+        if int(str(entry.get("storageaddress", "-1")), 0) == enable_mask_address
+    ]
+    if actual != [expected]:
+        raise ValueError(
+            f"Rotational Idle bitwise switch at {address_key(enable_mask_address)} differs"
+        )
     for address, model in source_maps.items():
         if projection.maps.get(address) != model:
             raise ValueError(

@@ -35,17 +35,16 @@
     <CATEGORY index="0x18" name="Rolling Launch / Map 5" />
     <CATEGORY index="0x19" name="Rolling Launch / Map Enable" />
     <CATEGORY index="0x1A" name="Rolling Launch / Speed Hold" />
-    <CATEGORY index="0x1B" name="Rotational Idle / Activation" />
-    <CATEGORY index="0x1C" name="Rotational Idle / Controller" />
-    <CATEGORY index="0x1D" name="Rotational Idle / Map 1" />
-    <CATEGORY index="0x1E" name="Rotational Idle / Map 2" />
-    <CATEGORY index="0x1F" name="Rotational Idle / Map 3" />
-    <CATEGORY index="0x20" name="Rotational Idle / Map 4" />
-    <CATEGORY index="0x21" name="Rotational Idle / Map 5" />
-    <CATEGORY index="0x22" name="Rotational Idle / Map Enable" />
-    <CATEGORY index="0x23" name="Torque Model / Engine Torque" />
-    <CATEGORY index="0x24" name="Variable Valve Timing / Exhaust Cam" />
-    <CATEGORY index="0x25" name="Variable Valve Timing / Intake Cam" />
+    <CATEGORY index="0x1B" name="Rotational Idle / Engineering" />
+    <CATEGORY index="0x1C" name="Rotational Idle / Map 1" />
+    <CATEGORY index="0x1D" name="Rotational Idle / Map 2" />
+    <CATEGORY index="0x1E" name="Rotational Idle / Map 3" />
+    <CATEGORY index="0x1F" name="Rotational Idle / Map 4" />
+    <CATEGORY index="0x20" name="Rotational Idle / Map 5" />
+    <CATEGORY index="0x21" name="Rotational Idle / Map Enable" />
+    <CATEGORY index="0x22" name="Torque Model / Engine Torque" />
+    <CATEGORY index="0x23" name="Variable Valve Timing / Exhaust Cam" />
+    <CATEGORY index="0x24" name="Variable Valve Timing / Intake Cam" />
   </XDFHEADER>
   <XDFPATCH uniqueid="0x3B07" flags="0x0">
     <title>Developer Immobilizer</title>
@@ -575,54 +574,40 @@
     <EMBEDDEDDATA mmedaddress="0xD6324" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
     <mask>0x10</mask>
   </XDFFLAG>
-  <XDFFLAG uniqueid="0x8A2C" flags="0x0">
+  <XDFFLAG uniqueid="0x3475" flags="0x0">
     <title>Map 1 - Rotational Idle Enable</title>
-    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot and preserves the other bits. Bits 5 through 7 must remain clear; the runtime rejects the configuration otherwise. This flag controls Map 1 - Rotational Idle Enable at bit 0.</description>
-    <CATEGORYMEM index="0" category="35" />
-    <EMBEDDEDDATA mmedaddress="0xD8006" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot (Maps 1..5). Clear all checkboxes to disable Rotational Idle globally. Toggle on a stationary vehicle in P/N with ASCD MAIN off by holding RESUME/ACCEL for ~0.5 s. Bits 5..7 must remain clear. This flag controls Map 1 - Rotational Idle Enable at bit 0.</description>
+    <CATEGORYMEM index="0" category="34" />
+    <EMBEDDEDDATA mmedaddress="0xD8005" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
     <mask>0x01</mask>
   </XDFFLAG>
-  <XDFFLAG uniqueid="0xBABA" flags="0x0">
+  <XDFFLAG uniqueid="0x4E3" flags="0x0">
     <title>Map 2 - Rotational Idle Enable</title>
-    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot and preserves the other bits. Bits 5 through 7 must remain clear; the runtime rejects the configuration otherwise. This flag controls Map 2 - Rotational Idle Enable at bit 1.</description>
-    <CATEGORYMEM index="0" category="35" />
-    <EMBEDDEDDATA mmedaddress="0xD8006" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot (Maps 1..5). Clear all checkboxes to disable Rotational Idle globally. Toggle on a stationary vehicle in P/N with ASCD MAIN off by holding RESUME/ACCEL for ~0.5 s. Bits 5..7 must remain clear. This flag controls Map 2 - Rotational Idle Enable at bit 1.</description>
+    <CATEGORYMEM index="0" category="34" />
+    <EMBEDDEDDATA mmedaddress="0xD8005" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
     <mask>0x02</mask>
   </XDFFLAG>
-  <XDFFLAG uniqueid="0xEB00" flags="0x0">
+  <XDFFLAG uniqueid="0x5559" flags="0x0">
     <title>Map 3 - Rotational Idle Enable</title>
-    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot and preserves the other bits. Bits 5 through 7 must remain clear; the runtime rejects the configuration otherwise. This flag controls Map 3 - Rotational Idle Enable at bit 2.</description>
-    <CATEGORYMEM index="0" category="35" />
-    <EMBEDDEDDATA mmedaddress="0xD8006" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot (Maps 1..5). Clear all checkboxes to disable Rotational Idle globally. Toggle on a stationary vehicle in P/N with ASCD MAIN off by holding RESUME/ACCEL for ~0.5 s. Bits 5..7 must remain clear. This flag controls Map 3 - Rotational Idle Enable at bit 2.</description>
+    <CATEGORYMEM index="0" category="34" />
+    <EMBEDDEDDATA mmedaddress="0xD8005" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
     <mask>0x04</mask>
   </XDFFLAG>
-  <XDFFLAG uniqueid="0xDB96" flags="0x0">
+  <XDFFLAG uniqueid="0x65CF" flags="0x0">
     <title>Map 4 - Rotational Idle Enable</title>
-    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot and preserves the other bits. Bits 5 through 7 must remain clear; the runtime rejects the configuration otherwise. This flag controls Map 4 - Rotational Idle Enable at bit 3.</description>
-    <CATEGORYMEM index="0" category="35" />
-    <EMBEDDEDDATA mmedaddress="0xD8006" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot (Maps 1..5). Clear all checkboxes to disable Rotational Idle globally. Toggle on a stationary vehicle in P/N with ASCD MAIN off by holding RESUME/ACCEL for ~0.5 s. Bits 5..7 must remain clear. This flag controls Map 4 - Rotational Idle Enable at bit 3.</description>
+    <CATEGORYMEM index="0" category="34" />
+    <EMBEDDEDDATA mmedaddress="0xD8005" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
     <mask>0x08</mask>
   </XDFFLAG>
-  <XDFFLAG uniqueid="0x4E35" flags="0x0">
+  <XDFFLAG uniqueid="0xF06C" flags="0x0">
     <title>Map 5 - Rotational Idle Enable</title>
-    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot and preserves the other bits. Bits 5 through 7 must remain clear; the runtime rejects the configuration otherwise. This flag controls Map 5 - Rotational Idle Enable at bit 4.</description>
-    <CATEGORYMEM index="0" category="35" />
-    <EMBEDDEDDATA mmedaddress="0xD8006" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+    <description>Exact JK08A. Each checkbox independently enables Rotational Idle for one map slot (Maps 1..5). Clear all checkboxes to disable Rotational Idle globally. Toggle on a stationary vehicle in P/N with ASCD MAIN off by holding RESUME/ACCEL for ~0.5 s. Bits 5..7 must remain clear. This flag controls Map 5 - Rotational Idle Enable at bit 4.</description>
+    <CATEGORYMEM index="0" category="34" />
+    <EMBEDDEDDATA mmedaddress="0xD8005" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
     <mask>0x10</mask>
-  </XDFFLAG>
-  <XDFFLAG uniqueid="0x2890" flags="0x0">
-    <title>Rotational Idle - MIL Flash on Toggle</title>
-    <description>Exact JK08A. Bit 0 enables the MIL confirmation flash on toggle ON/OFF. Bit 1 requires the P/N position switch (0xFFFF4217.bit1 == 0) to be active. Bits 2 through 7 must remain clear. This flag controls Rotational Idle - MIL Flash on Toggle at bit 0.</description>
-    <CATEGORYMEM index="0" category="28" />
-    <EMBEDDEDDATA mmedaddress="0xD8007" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <mask>0x01</mask>
-  </XDFFLAG>
-  <XDFFLAG uniqueid="0x1806" flags="0x0">
-    <title>Rotational Idle - Require P/N Switch</title>
-    <description>Exact JK08A. Bit 0 enables the MIL confirmation flash on toggle ON/OFF. Bit 1 requires the P/N position switch (0xFFFF4217.bit1 == 0) to be active. Bits 2 through 7 must remain clear. This flag controls Rotational Idle - Require P/N Switch at bit 1.</description>
-    <CATEGORYMEM index="0" category="28" />
-    <EMBEDDEDDATA mmedaddress="0xD8007" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
-    <mask>0x02</mask>
   </XDFFLAG>
   <XDFTABLE uniqueid="0x9D3C" flags="0x0">
     <title>Accelerator Pedal High-State Hysteresis</title>
@@ -670,7 +655,7 @@
   <XDFTABLE uniqueid="0x229B" flags="0x0">
     <title>Intake CVTC Target - Main</title>
     <description>Exact JK08A. Address 0xB43A; 16 rows x 16 columns; uint8; map confidence code. Warm/main intake-cam target surface. FUN 000bda64 interpolates it by RPM/50 byte ffff11ae and a load coordinate selected as uint8(ffff102c) with ffff2468.bit3 clear or 255 with that bit set (the stock 00008615 bit 0 is set), optionally applies conditional correction 0000ab5a around raw center 128, and writes ffff1c5c. FUN 000bdc66 uses it above raw coolant 131 and blends it with cold target 0000b53a between raw coolant 106 and 131 before the result enters the intake CVTC target path. The intake-cam target identity is code-proven by its placement in two-channel CVTC dispatcher 000bd170, the coolant target selector, and the consumer that compares common reference ffff2326 with both intake-cam timing channels. A 35,808-sample target-vehicle replay validates the exact warm raw lookup, normalized-BFS coordinate, byte-interpolation order, and scheduler alignment. With downstream neutralization excluded, prior-snapshot alignment is exact for 32,256 of 33,839 comparisons and within one raw for 33,122. One count is 0.5 crank degrees: channel-1A capture handlers 0002a5cc and 0002a36a form the intake edge phases ffff22cc/ffff22cd as 20*ffff13b2 + floor(20*interval/ffff22bc) minus 60 or 20 through signed divider 00021bbc, where ffff22bc is 10 crank degrees; FUN 000bd9f0 publishes the actual bytes ffff2442/ffff2443 as 128 + rest edge - edge phase, and FUN 0004d2a6 subtracts them from common target ffff2326 in the same raw units. The 2026-09-17 dashboard recordings keep both actual intake bytes within two counts of a target unchanged for 100 records in 95 to 100 percent of 13,202 to 43,264 samples per bank. The Cylinder Filling physical name and the crank-wheel origin of the absolute angle remain open. Result disposition: consumer. Static diagnostic context: ENG SPEED [code, homologous_vq35hr, via map evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="38" />
+    <CATEGORYMEM index="0" category="37" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F1E" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -754,7 +739,7 @@
   <XDFTABLE uniqueid="0xF738" flags="0x0">
     <title>Exhaust CVTC Target - Cold</title>
     <description>Exact JK08A. Address 0xB2FA; 8 rows x 8 columns; uint8; map confidence code. Cold/fallback exhaust-CVTC target surface. FUN 000bfdc0 writes its centered uint8 result to ffff1c5f; FUN 000bfe88 selects or blends it with warm/main result ffff1c5d and conditions the result into exhaust target ffff2327. The code path proves the exhaust-target subsystem and centered representation. The conversion follows from monitor 0008f168, which compares target ffff2327 in raw units with the actual bytes ffff2324/ffff2325 that FUN 000bfc2e writes in counts of 0.5 crank degrees relative to the learned rest edge. The precise cold/fallback operating-mode name remains a homologous candidate. Stock cells are all 128, so this surface requests neutral exhaust timing wherever selected. Result disposition: consumer. Static diagnostic context: CID=1166H_T_VTC_ANGL_EX [code, nissan_family_candidate, via map evidence: writes]; ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12EA2" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -796,7 +781,7 @@
   <XDFTABLE uniqueid="0x48AC" flags="0x0">
     <title>Intake CVTC Target - Cold</title>
     <description>Exact JK08A. Address 0xB53A; 8 rows x 8 columns; uint8; map confidence code. Cold intake-cam target surface. FUN 000bda64 interpolates it by RPM/50 byte ffff11ae and Q7 normalized-BFS scheduler snapshot ffff102c and writes ffff1c5e. FUN 000bdc66 uses it at raw coolant &lt;=106 and blends it with warm/main target 0000b43a between raw coolant 106 and 131 before the result enters the intake CVTC target path. Code proves the cold intake-cam target role, raw coolant selection, centered byte representation, and column coordinate at raw*100/128 percent of the fixed BFS reference. The target-vehicle capture stays above the warm threshold. The cold-start replays in JK08A.cvtc.md validate this surface through the coolant blend and by direct lookup in the cold band of the moving cold start; the stationary cold band follows idle source byte ffff1553. The output conversion (x-128)*0.5 crank degrees follows the intake edge-phase unit shared with 0000b43a: the cold target enters the same ffff2326 path that FUN 0004d2a6 compares with actual bytes ffff2442/ffff2443. The Cylinder Filling physical name remains a source-derived candidate. Result disposition: consumer. Static diagnostic context: ENG SPEED [code, homologous_vq35hr, via map evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="38" />
+    <CATEGORYMEM index="0" category="37" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12EAA" mmedelementsizebits="8" mmedcolcount="8" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -838,7 +823,7 @@
   <XDFTABLE uniqueid="0x49B0" flags="0x0">
     <title>Exhaust CVTC Target Correction - High-Detonation State</title>
     <description>Exact JK08A. Address 0xAB4A; 4 rows x 4 columns; uint8; map confidence code. Conditional subtractive correction of the warm/main exhaust-CVTC target. When ffff2466 bit 6 is set, ffff1c5d = clamp_u8(out_b33a - out_ab4a + 128); otherwise ffff1c5d = out_b33a. Raw 128 is zero correction. Code proves centered subtractive arithmetic and the exact 4x4 lookup. The correction is subtracted from the 0000b33a output in the same centered raw units before coolant selection, so it shares the exhaust-target conversion of 0.5 crank degrees per count relative to the learned rest edge, which monitor 0008f168 fixes by comparing target ffff2327 with the actual bytes ffff2324/ffff2325 of FUN 000bfc2e. The subsystem identity follows from the downstream ffff2327 binding to exhaust-target DID 0x1166 and exhaust-VTC control and DTC consumers. The homologous HR A2L uses the same 0.5 degCA per centered count for cam-timing maps. Result disposition: consumer. Static diagnostic context: ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F8E" mmedelementsizebits="8" mmedcolcount="4" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -880,7 +865,7 @@
   <XDFTABLE uniqueid="0x78F1" flags="0x0">
     <title>Intake CVTC Target Correction - High-Detonation State</title>
     <description>Exact JK08A. Address 0xAB5A; 4 rows x 4 columns; uint8; map confidence code. Conditional intake-cam target correction. When ffff2466.bit6 is set, FUN 000bda64 calculates clamp_u8(output_0000b43a - output_0000ab5a + 128); when the bit is clear, it bypasses this map. The corrected target is written to ffff1c5c and enters the intake CVTC target path. Code proves the conditional intake-cam correction path and centered raw arithmetic. The target-vehicle capture contains zero samples with ffff2466.bit6 set, so this branch has no dynamic validation. The correction is subtracted from the 0000b43a output count for count, so it carries the intake edge-phase unit of 0.5 crank degrees per count. The high-detonation meaning of the selector and the Cylinder Filling axis name remain catalog candidates. Result disposition: consumer. Static diagnostic context: ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="38" />
+    <CATEGORYMEM index="0" category="37" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F92" mmedelementsizebits="8" mmedcolcount="4" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -979,7 +964,7 @@
   <XDFTABLE uniqueid="0x4D8D" flags="0x0">
     <title>Exhaust CVTC Target - Standstill Override</title>
     <description>Exact JK08A. Address 0x8E36; 1 rows x 1 columns; uint8; map confidence code. Standstill exhaust-VTC override target. While ffff246c bit 1 is set (operational enable, engine speed between ROM8[0x8e3b] and ROM8[0x8e3a], coarse vehicle speed at or below ROM8[0x8e3c], P/N position switch ON in ffff244f bit 2) and latch ffff2478 bit 4 is clear, FUN 000bfe88 writes clamp_u8(ROM8[0x8e36]+128) to ffff137e at 000c01f4 in place of the coolant-selected map byte; the demand flag, both bank enables, and the duty controller then follow it. Once both banks have tracked the target within ROM8[0x8e16]=6 counts for 0.512 s the latch sets and the byte returns to 128 until the operational enable falls. The stroke is the actuation of the exhaust valve timing control learning, whose tail in the same function captures the integrator of error stage 000c1152 on a clean bank release. Raw 0 commands the neutral byte 128, which still replaces the map byte and can set the latch; the stroke is removed through ROM8[0x8e3b]=255. Stock value 40 is +20 degCA of exhaust retard. The byte is added to the 128 center in the same raw units as surface 0000b33a and target ffff2327, so it carries the code-proven 0.5 crank degrees per count of the actual bytes that monitor 0008f168 compares with the target. It is single-copy and not a Map Switching family, so a change applies to every map slot. The 2026-09-17 captures of a Map 3 image with neutral surfaces show the override as eight excursions to raw 168 starting as the engine passed 1800 RPM at rest.</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Selector</units>
@@ -1021,7 +1006,7 @@
   <XDFTABLE uniqueid="0xD860" flags="0x0">
     <title>Exhaust CVTC Standstill Override - RPM Floor</title>
     <description>Exact JK08A. Address 0x8E3B; 1 rows x 1 columns; uint8; map confidence code. Engine-speed floor of the standstill exhaust-VTC override. FUN 000bfe88 sets ffff24ab bit 0 at 000bfee4 when engine-speed byte ffff11ae reaches this value and clears it when the byte plus hysteresis ROM8[0x86e1]=4 falls below it. Stock value 36 is 1800 RPM with release below 1600 RPM. The flag is one input of override predicate ffff246c bit 1 and has no other consumer, so raw 255 keeps the predicate clear at every reachable engine speed and removes the override stroke, its latch ffff2478 bit 4, and the opportunity it gives the exhaust valve timing control learning. Static diagnostic context: ENG SPEED [code, homologous_vq35hr, via map evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Selector</units>
@@ -1063,7 +1048,7 @@
   <XDFTABLE uniqueid="0x89DA" flags="0x0">
     <title>Exhaust CVTC Standstill Override - RPM Ceiling</title>
     <description>Exact JK08A. Address 0x8E3A; 1 rows x 1 columns; uint8; map confidence code. Engine-speed ceiling of the standstill exhaust-VTC override. Hysteresis comparator 000259d0 sets ffff24ab bit 1 while engine-speed byte ffff11ae is at or below this value and clears it above the value plus ROM8[0x86e1]=4; FUN 000bfe88 stores the flag at 000bff14. Stock value 80 is 4000 RPM with release above 4200 RPM. The flag is one input of override predicate ffff246c bit 1. Static diagnostic context: ENG SPEED [code, homologous_vq35hr, via map evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Selector</units>
@@ -1105,7 +1090,7 @@
   <XDFTABLE uniqueid="0xE8F6" flags="0x0">
     <title>Exhaust CVTC Standstill Override - Speed Threshold</title>
     <description>Exact JK08A. Address 0x8E3C; 1 rows x 1 columns; uint8; map confidence code. Vehicle-speed threshold of the standstill exhaust-VTC override. Hysteresis comparator 000259d0 sets ffff24ac bit 7 while coarse vehicle-speed byte ffff110e is at or below this value and clears it above the value plus ROM8[0x86e8]=1; FUN 000bfe88 stores the flag at 000bff4e. Stock value 2 with release above 3 counts of coarse vehicle-speed byte ffff110e, whose km/h value per count is not established; the 2026-09-17 captures release the override between 8 and 9 km/h of the dashboard speed channel. The flag is one input of override predicate ffff246c bit 1.</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Selector</units>
@@ -4117,7 +4102,7 @@
   <XDFTABLE uniqueid="0x83D2" flags="0x0">
     <title>Engine Torque Surface</title>
     <description>Exact JK08A. Address 0x10B8E; 16 rows x 16 columns; uint16; map confidence code. Offset-binary Engine Torque surface. FUN 00065928 indexes rows by current rotational-speed coordinate ffff11b6 and columns by q=min(65535,trunc(u16[ffff1024]*40960/ROM16[00009534])), then writes signed result lookup-32768 to ffff18ca. FUN 000659ae adds ffff2408 to the signed map result, applies two calibrated multipliers, saturates to int16, and writes ffff18cc; FUN 000655b4 and FUN 00065b08 consume that state in two nonlinear channels. Stock ROM8[000087ee]=0 and flat-zero map 0001245a make both multipliers unity, so stock ffff18cc=sat_s16(ffff2408+ffff18ca). The column axis is copied from ROM 0002378c to a stack buffer before interpolation. Multiplying its runtime coordinate by 100/40960 gives the exact normalized ratio 100*BFS/ROM16[00009534]; stored points 0..0xf000 therefore represent 0..150 percent of the fixed BFS reference. The VQ35HR JK00D homolog uses the byte-identical function shape with map 00012922, row axis 00016f3c, column axis 00023884, and scaler 000095f6; its larger scaler and torque range provide independent family evidence. The Cylinder Filling physical name and x*0.1 Nm output scale match the HR A2L Engine Torque Map and require hardware validation; the normalized column scale itself is code-proven. Result disposition: consumer.</description>
-    <CATEGORYMEM index="0" category="36" />
+    <CATEGORYMEM index="0" category="35" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -4174,7 +4159,7 @@
   <XDFTABLE uniqueid="0x6284" flags="0x0">
     <title>Engine Torque Base Term vs RPM</title>
     <description>Exact JK08A. Address 0x154A0; 1 rows x 8 columns; uint16; map confidence code. RPM-indexed unsigned base term in the engine-torque calculation. FUN 00065c26 writes lookup M to ffff18c4 and calculates ffff2408=sat_u16(M-D+C), where D is proportional to current Base Fuel Schedule divided by ROM16[00009534] and C is a calibrated nonnegative correction. FUN 000659ae adds ffff2408 without rescaling to the signed centered output of Engine Torque Map 00010b8e. This continuous path establishes a common internal torque domain. In stock JK08A ROM8[000087f3]=32 makes C zero. The physical x*0.1 Nm conversion follows the Engine Torque Map catalog and requires hardware validation. Result disposition: consumer.</description>
-    <CATEGORYMEM index="0" category="36" />
+    <CATEGORYMEM index="0" category="35" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x14ABA" mmedelementsizebits="16" mmedcolcount="8" mmedmajorstridebits="16" mmedminorstridebits="0" />
       <units>RPM</units>
@@ -4216,7 +4201,7 @@
   <XDFTABLE uniqueid="0x1E2" flags="0x0">
     <title>Engine Torque Correction Coefficient vs RPM</title>
     <description>Exact JK08A. Address 0x14C1A; 1 rows x 8 columns; uint16; map confidence code. RPM-indexed unsigned coefficient for a bounded engine-torque correction. FUN 000658a4 multiplies the interpolated value by a nonnegative byte difference, divides by 256, and writes the result to ffff14e2 for the downstream torque-state arithmetic. The direct scratch copy ffff14e4 has no external reader, but the same live lookup result remains in r6 and is consumed at 00065908 before ffff14e2 is written. FUN 00065cd8 and FUN 00064a1c add or subtract ffff14e2 in the same raw domain as offset-binary Engine Torque Map 00010b8e. The continuous consumer path assigns an engine-torque correction role. The physical x*0.1 Nm conversion follows the Engine Torque Map catalog and requires hardware validation. Result disposition: consumer.</description>
-    <CATEGORYMEM index="0" category="36" />
+    <CATEGORYMEM index="0" category="35" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x14ABA" mmedelementsizebits="16" mmedcolcount="8" mmedmajorstridebits="16" mmedminorstridebits="0" />
       <units>RPM</units>
@@ -4258,7 +4243,7 @@
   <XDFTABLE uniqueid="0x341E" flags="0x0">
     <title>Map 1 - Exhaust CVTC Target - Main</title>
     <description>Exact JK08A. Address 0xB33A; 16 rows x 16 columns; uint8; map confidence code. Warm/main exhaust-CVTC target surface. FUN 000bfdc0 interpolates it by RPM/50 and Q7 normalized BFS, optionally subtracts correction 0000ab4a, and writes ffff1c5d. FUN 000bfe88 performs coolant selection and downstream conditioning into common exhaust target ffff2327. Common-definition Map 1 uses the canonical stock storage. The exact service-0x22 table publishes ffff2327 as DID 0x1166. Structured Nissan diagnostics name that DID T_VTC_ANGL_EX; exact control and DTC paths consume the same target in P1078/P1084 exhaust-timing-sensor and P0014/P0024 exhaust-VTC-control monitors. This closes the subsystem identity independently of map geometry. Code proves centered raw arithmetic and the conversion: FUN 000bfc2e writes actual bytes ffff2324/ffff2325 at 000bfdae as 128 plus the filtered edge deviation from the learned rest edge in counts of 0.5 crank degrees (channel-4 captures on the 3.2 us clock over the 120-degree event interval), and monitor 0008f168 forms the tracking gap clamp_u8(ffff2327 - ffff2324 + 128) at 0008f496 and 0008f4bc in the same raw units, so the target and this surface are (raw-128)*0.5 crank degrees relative to the learned rest edge. Target-vehicle replay of the warm path matches ffff2327 exactly in 26,344 of 35,807 prior-snapshot comparisons and in 4,838 of 5,366 active samples after 16 unchanged-input cycles; remaining differences are downstream mode, rate, and offset conditioning. The 2026-09-17 dashboard recordings of a Map 3 image keep both actual bytes within two counts of a target unchanged for 100 records in 98 percent of 83,229 and 34,026 samples per bank. The absolute crank-wheel origin of the learned rest edge remains open. Result disposition: writes. Static diagnostic context: CID=1166H_T_VTC_ANGL_EX [code, nissan_family_candidate, via map evidence: writes]; ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F0E" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -9018,7 +9003,7 @@
   <XDFTABLE uniqueid="0x5823" flags="0x0">
     <title>Map 2 - Exhaust CVTC Target - Main</title>
     <description>Exact JK08A. Address 0xD2D00; 16 rows x 16 columns; uint8; map confidence code. Warm/main exhaust-CVTC target surface. FUN 000bfdc0 interpolates it by RPM/50 and Q7 normalized BFS, optionally subtracts correction 0000ab4a, and writes ffff1c5d. FUN 000bfe88 performs coolant selection and downstream conditioning into common exhaust target ffff2327. Common-definition Map 2 storage is projected from 0xB33A. Stock firmware does not reference this allocated storage; it becomes runtime-active only with the project map-switching patch. The exact service-0x22 table publishes ffff2327 as DID 0x1166. Structured Nissan diagnostics name that DID T_VTC_ANGL_EX; exact control and DTC paths consume the same target in P1078/P1084 exhaust-timing-sensor and P0014/P0024 exhaust-VTC-control monitors. This closes the subsystem identity independently of map geometry. Code proves centered raw arithmetic and the conversion: FUN 000bfc2e writes actual bytes ffff2324/ffff2325 at 000bfdae as 128 plus the filtered edge deviation from the learned rest edge in counts of 0.5 crank degrees (channel-4 captures on the 3.2 us clock over the 120-degree event interval), and monitor 0008f168 forms the tracking gap clamp_u8(ffff2327 - ffff2324 + 128) at 0008f496 and 0008f4bc in the same raw units, so the target and this surface are (raw-128)*0.5 crank degrees relative to the learned rest edge. Target-vehicle replay of the warm path matches ffff2327 exactly in 26,344 of 35,807 prior-snapshot comparisons and in 4,838 of 5,366 active samples after 16 unchanged-input cycles; remaining differences are downstream mode, rate, and offset conditioning. The 2026-09-17 dashboard recordings of a Map 3 image keep both actual bytes within two counts of a target unchanged for 100 records in 98 percent of 83,229 and 34,026 samples per bank. The absolute crank-wheel origin of the learned rest edge remains open. Result disposition: writes. Static diagnostic context: CID=1166H_T_VTC_ANGL_EX [code, nissan_family_candidate, via map evidence: writes]; ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F0E" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -13778,7 +13763,7 @@
   <XDFTABLE uniqueid="0x3214" flags="0x0">
     <title>Map 3 - Exhaust CVTC Target - Main</title>
     <description>Exact JK08A. Address 0xD2E00; 16 rows x 16 columns; uint8; map confidence code. Warm/main exhaust-CVTC target surface. FUN 000bfdc0 interpolates it by RPM/50 and Q7 normalized BFS, optionally subtracts correction 0000ab4a, and writes ffff1c5d. FUN 000bfe88 performs coolant selection and downstream conditioning into common exhaust target ffff2327. Common-definition Map 3 storage is projected from 0xB33A. Stock firmware does not reference this allocated storage; it becomes runtime-active only with the project map-switching patch. The exact service-0x22 table publishes ffff2327 as DID 0x1166. Structured Nissan diagnostics name that DID T_VTC_ANGL_EX; exact control and DTC paths consume the same target in P1078/P1084 exhaust-timing-sensor and P0014/P0024 exhaust-VTC-control monitors. This closes the subsystem identity independently of map geometry. Code proves centered raw arithmetic and the conversion: FUN 000bfc2e writes actual bytes ffff2324/ffff2325 at 000bfdae as 128 plus the filtered edge deviation from the learned rest edge in counts of 0.5 crank degrees (channel-4 captures on the 3.2 us clock over the 120-degree event interval), and monitor 0008f168 forms the tracking gap clamp_u8(ffff2327 - ffff2324 + 128) at 0008f496 and 0008f4bc in the same raw units, so the target and this surface are (raw-128)*0.5 crank degrees relative to the learned rest edge. Target-vehicle replay of the warm path matches ffff2327 exactly in 26,344 of 35,807 prior-snapshot comparisons and in 4,838 of 5,366 active samples after 16 unchanged-input cycles; remaining differences are downstream mode, rate, and offset conditioning. The 2026-09-17 dashboard recordings of a Map 3 image keep both actual bytes within two counts of a target unchanged for 100 records in 98 percent of 83,229 and 34,026 samples per bank. The absolute crank-wheel origin of the learned rest edge remains open. Result disposition: writes. Static diagnostic context: CID=1166H_T_VTC_ANGL_EX [code, nissan_family_candidate, via map evidence: writes]; ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F0E" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -18538,7 +18523,7 @@
   <XDFTABLE uniqueid="0x8C4D" flags="0x0">
     <title>Map 4 - Exhaust CVTC Target - Main</title>
     <description>Exact JK08A. Address 0xD2F00; 16 rows x 16 columns; uint8; map confidence code. Warm/main exhaust-CVTC target surface. FUN 000bfdc0 interpolates it by RPM/50 and Q7 normalized BFS, optionally subtracts correction 0000ab4a, and writes ffff1c5d. FUN 000bfe88 performs coolant selection and downstream conditioning into common exhaust target ffff2327. Common-definition Map 4 storage is projected from 0xB33A. Stock firmware does not reference this allocated storage; it becomes runtime-active only with the project map-switching patch. The exact service-0x22 table publishes ffff2327 as DID 0x1166. Structured Nissan diagnostics name that DID T_VTC_ANGL_EX; exact control and DTC paths consume the same target in P1078/P1084 exhaust-timing-sensor and P0014/P0024 exhaust-VTC-control monitors. This closes the subsystem identity independently of map geometry. Code proves centered raw arithmetic and the conversion: FUN 000bfc2e writes actual bytes ffff2324/ffff2325 at 000bfdae as 128 plus the filtered edge deviation from the learned rest edge in counts of 0.5 crank degrees (channel-4 captures on the 3.2 us clock over the 120-degree event interval), and monitor 0008f168 forms the tracking gap clamp_u8(ffff2327 - ffff2324 + 128) at 0008f496 and 0008f4bc in the same raw units, so the target and this surface are (raw-128)*0.5 crank degrees relative to the learned rest edge. Target-vehicle replay of the warm path matches ffff2327 exactly in 26,344 of 35,807 prior-snapshot comparisons and in 4,838 of 5,366 active samples after 16 unchanged-input cycles; remaining differences are downstream mode, rate, and offset conditioning. The 2026-09-17 dashboard recordings of a Map 3 image keep both actual bytes within two counts of a target unchanged for 100 records in 98 percent of 83,229 and 34,026 samples per bank. The absolute crank-wheel origin of the learned rest edge remains open. Result disposition: writes. Static diagnostic context: CID=1166H_T_VTC_ANGL_EX [code, nissan_family_candidate, via map evidence: writes]; ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F0E" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -23298,7 +23283,7 @@
   <XDFTABLE uniqueid="0xB92A" flags="0x0">
     <title>Map 5 - Exhaust CVTC Target - Main</title>
     <description>Exact JK08A. Address 0xD3000; 16 rows x 16 columns; uint8; map confidence code. Warm/main exhaust-CVTC target surface. FUN 000bfdc0 interpolates it by RPM/50 and Q7 normalized BFS, optionally subtracts correction 0000ab4a, and writes ffff1c5d. FUN 000bfe88 performs coolant selection and downstream conditioning into common exhaust target ffff2327. Common-definition Map 5 storage is projected from 0xB33A. Stock firmware does not reference this allocated storage; it becomes runtime-active only with the project map-switching patch. The exact service-0x22 table publishes ffff2327 as DID 0x1166. Structured Nissan diagnostics name that DID T_VTC_ANGL_EX; exact control and DTC paths consume the same target in P1078/P1084 exhaust-timing-sensor and P0014/P0024 exhaust-VTC-control monitors. This closes the subsystem identity independently of map geometry. Code proves centered raw arithmetic and the conversion: FUN 000bfc2e writes actual bytes ffff2324/ffff2325 at 000bfdae as 128 plus the filtered edge deviation from the learned rest edge in counts of 0.5 crank degrees (channel-4 captures on the 3.2 us clock over the 120-degree event interval), and monitor 0008f168 forms the tracking gap clamp_u8(ffff2327 - ffff2324 + 128) at 0008f496 and 0008f4bc in the same raw units, so the target and this surface are (raw-128)*0.5 crank degrees relative to the learned rest edge. Target-vehicle replay of the warm path matches ffff2327 exactly in 26,344 of 35,807 prior-snapshot comparisons and in 4,838 of 5,366 active samples after 16 unchanged-input cycles; remaining differences are downstream mode, rate, and offset conditioning. The 2026-09-17 dashboard recordings of a Map 3 image keep both actual bytes within two counts of a target unchanged for 100 records in 98 percent of 83,229 and 34,026 samples per bank. The absolute crank-wheel origin of the learned rest edge remains open. Result disposition: writes. Static diagnostic context: CID=1166H_T_VTC_ANGL_EX [code, nissan_family_candidate, via map evidence: writes]; ENG SPEED [code, homologous_vq35hr, via axis evidence: indexed_by].</description>
-    <CATEGORYMEM index="0" category="37" />
+    <CATEGORYMEM index="0" category="36" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedaddress="0x12F0E" mmedelementsizebits="8" mmedcolcount="16" mmedmajorstridebits="8" mmedminorstridebits="0" />
       <units>Normalized BFS [%]</units>
@@ -29987,556 +29972,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xCAA4" flags="0x0">
-    <title>Rotational Idle Mode</title>
-    <description>Exact JK08A. Address 0xD8005; 1 rows x 1 columns; uint8; map confidence code. Rotational Idle operating mode: 0 = Off, 1 = Observe (dry run), 2 = Active 0 disables Rotational Idle. 1 (Observe) evaluates all safety gates, button toggle, PI cut fraction, and virtual air command into telemetry RAM without actuating fuel cut, idle air, fixed ignition, trim freeze, or misfire suppression. 2 (Active) enables full actuation.</description>
-    <CATEGORYMEM index="0" category="28" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Mode (0=Off, 1=Observe, 2=Active)" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8005" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>enum</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0xB619" flags="0x0">
-    <title>Rotational Idle Toggle Hold Time</title>
-    <description>Exact JK08A. Address 0xD8008; 1 rows x 1 columns; uint16; map confidence code. RESUME/ACCEL button hold duration required to toggle Rotational Idle Held with ASCD MAIN off and Map Switching menu closed. Valid range: 10..500 scheduler ticks (~102 ms to ~5.12 s).</description>
-    <CATEGORYMEM index="0" category="28" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Toggle hold time" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8008" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>ms</units>
-      <decimalpl>2</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*10.24">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x5F49" flags="0x0">
-    <title>Rotational Idle Rearm Delay</title>
-    <description>Exact JK08A. Address 0xD800A; 1 rows x 1 columns; uint16; map confidence code. Minimum delay after exiting Rotational Idle before re-activation is allowed Valid range: 10..1000 scheduler ticks (~102 ms to ~10.24 s).</description>
-    <CATEGORYMEM index="0" category="28" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Rearm delay" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD800A" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>ms</units>
-      <decimalpl>2</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*10.24">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x3E65" flags="0x0">
-    <title>Rotational Idle Minimum Engine Speed</title>
-    <description>Exact JK08A. Address 0xD800C; 1 rows x 1 columns; uint16; map confidence code. Minimum engine speed required to enter and maintain Rotational Idle Compared against native RPM/12.5 word at 0xFFFF11BC. Valid range: 24..160 counts (300..2000 RPM).</description>
-    <CATEGORYMEM index="0" category="28" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Minimum engine speed" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD800C" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>RPM</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*12.5">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x9B50" flags="0x0">
-    <title>Rotational Idle Maximum Engine Speed</title>
-    <description>Exact JK08A. Address 0xD800E; 1 rows x 1 columns; uint16; map confidence code. Maximum engine speed allowed to enter and maintain Rotational Idle Compared against native RPM/12.5 word at 0xFFFF11BC. Must exceed min_rpm_native and stay at or below 400 counts (5000 RPM).</description>
-    <CATEGORYMEM index="0" category="28" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Maximum engine speed" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD800E" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>RPM</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*12.5">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0xF24" flags="0x0">
-    <title>Rotational Idle MIL Flash Duration</title>
-    <description>Exact JK08A. Address 0xD801C; 1 rows x 1 columns; uint16; map confidence code. MIL confirmation flash duration on Rotational Idle activation and exit Valid range: 0..200 scheduler ticks (0 disables flash even when the MIL flag is enabled).</description>
-    <CATEGORYMEM index="0" category="28" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="MIL flash duration" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD801C" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>ms</units>
-      <decimalpl>2</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*10.24">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
   <XDFTABLE uniqueid="0xF6A" flags="0x0">
-    <title>Rotational Idle Air Ramp-In Rate</title>
-    <description>Exact JK08A. Address 0xD8010; 1 rows x 1 columns; uint16; map confidence code. Maximum upward increment of added idle airflow per 10.24 ms pass Added to 0xFFFF122A after stock idle air calculation. Valid range: 1..100 raw counts per tick.</description>
-    <CATEGORYMEM index="0" category="29" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Air ramp-in rate" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8010" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x6E46" flags="0x0">
-    <title>Rotational Idle Air Ramp-Out Rate</title>
-    <description>Exact JK08A. Address 0xD8012; 1 rows x 1 columns; uint16; map confidence code. Maximum downward decrement of added idle airflow per 10.24 ms pass Used during RAMP_OUT and downward live slot transitions. Valid range: 1..100 raw counts per tick.</description>
-    <CATEGORYMEM index="0" category="29" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Air ramp-out rate" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8012" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0xAA11" flags="0x0">
-    <title>Rotational Idle Air Addition Cap</title>
-    <description>Exact JK08A. Address 0xD801E; 1 rows x 1 columns; uint16; map confidence code. Global upper cap on added idle airflow in native 0xFFFF122A counts Valid range: 1..567 counts, aligned with the stock trustful ETC idle-airflow safety ceiling (567 counts at 0x1465A/0x18C96).</description>
-    <CATEGORYMEM index="0" category="29" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Air addition cap" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD801E" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0xCB73" flags="0x0">
-    <title>Rotational Idle PI Proportional Gain</title>
-    <description>Exact JK08A. Address 0xD8014; 1 rows x 1 columns; uint16; map confidence code. PI controller proportional gain on native RPM error Proportional cut term is (error_counts * kp_q8) &gt;&gt; 4 in 1/256 cut fraction units. Valid range: 0..1024.</description>
-    <CATEGORYMEM index="0" category="29" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="PI proportional gain" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8014" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0xAA5F" flags="0x0">
-    <title>Rotational Idle PI Integral Gain</title>
-    <description>Exact JK08A. Address 0xD8016; 1 rows x 1 columns; uint16; map confidence code. PI controller integral gain on native RPM error Accumulator adds (error_counts * ki_q8) each 10.24 ms pass and contributes (i_acc &gt;&gt; 8) to cut fraction with anti-windup clamping. Valid range: 0..1024.</description>
-    <CATEGORYMEM index="0" category="29" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="PI integral gain" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8016" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>raw</units>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x8758" flags="0x0">
-    <title>Rotational Idle Cut Fraction Rate Limit</title>
-    <description>Exact JK08A. Address 0xD8018; 1 rows x 1 columns; uint16; map confidence code. Largest change of cylinder fuel-cut fraction per 10.24 ms pass Stored as 1/256 fraction counts (1..255).</description>
-    <CATEGORYMEM index="0" category="29" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Cut fraction rate limit" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8018" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>%</units>
-      <decimalpl>1</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*100/256">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x6E08" flags="0x0">
-    <title>Rotational Idle Cooldown Time</title>
-    <description>Exact JK08A. Address 0xD801A; 1 rows x 1 columns; uint16; map confidence code. Trim-freeze hold duration after RAMP_OUT before returning to IDLE Allows exhaust O2 sensors to flush unburned air before closed-loop STFT/LTFT/IAVL resume. Valid range: 20..1000 ticks.</description>
-    <CATEGORYMEM index="0" category="29" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Cooldown time" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD801A" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>ms</units>
-      <decimalpl>2</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*10.24">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x98B0" flags="0x0">
     <title>Rotational Idle Map 1 Target RPM</title>
-    <description>Exact JK08A. Address 0xD8024; 1 rows x 1 columns; uint16; map confidence code. Map 1 Rotational Idle target rpm Target idle engine speed for this map slot. Must lie between min_rpm_native and max_rpm_native.</description>
-    <CATEGORYMEM index="0" category="30" />
+    <description>Exact JK08A. Address 0xD8010; 1 rows x 1 columns; uint16; map confidence code. Map 1 Rotational Idle target rpm Target idle engine speed held by rotating cylinder fuel cuts on this map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give higher coolant/oil flow for stationary cooldown.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30566,7 +30005,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8024" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8010" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>RPM</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30575,10 +30014,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xF99C" flags="0x0">
+  <XDFTABLE uniqueid="0x6E46" flags="0x0">
     <title>Rotational Idle Map 1 Air Addition</title>
-    <description>Exact JK08A. Address 0xD8026; 1 rows x 1 columns; uint16; map confidence code. Map 1 Rotational Idle air addition Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below air_cap_native.</description>
-    <CATEGORYMEM index="0" category="30" />
+    <description>Exact JK08A. Address 0xD8012; 1 rows x 1 columns; uint16; map confidence code. Map 1 Rotational Idle air addition Extra idle throttle airflow added to 0xFFFF122A on this map slot. Directly controls how hard the PI controller cuts cylinders to hold Target RPM (higher air_add = deeper chop and stronger fresh-air scavenging). Valid range: 0..500 raw counts.</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30608,7 +30047,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8026" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8012" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>raw</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30617,10 +30056,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xD49B" flags="0x0">
+  <XDFTABLE uniqueid="0xCB73" flags="0x0">
     <title>Rotational Idle Map 1 Fixed Ignition Timing</title>
-    <description>Exact JK08A. Address 0xD8028; 1 rows x 1 columns; uint8; map confidence code. Map 1 Rotational Idle fixed ignition timing Absolute fixed ignition timing used while Rotational Idle is active on this map slot. Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).</description>
-    <CATEGORYMEM index="0" category="30" />
+    <description>Exact JK08A. Address 0xD8014; 1 rows x 1 columns; uint8; map confidence code. Map 1 Rotational Idle fixed ignition timing Absolute fixed ignition timing applied while Rotational Idle is active on this map slot, disabling stock idle-ignition closed-loop fighting. Higher timing (+12..+15 deg) yields crisper torque per fired stroke; lower timing (+6..+10 deg) softens torque and deepens exhaust tone. Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw).</description>
+    <CATEGORYMEM index="0" category="29" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30650,7 +30089,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8028" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8014" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30659,52 +30098,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xE40D" flags="0x0">
-    <title>Rotational Idle Map 1 Maximum Cut Fraction</title>
-    <description>Exact JK08A. Address 0xD8029; 1 rows x 1 columns; uint8; map confidence code. Map 1 Rotational Idle maximum cut fraction Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.</description>
-    <CATEGORYMEM index="0" category="30" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Map 1 maximum cut fraction" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8029" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>%</units>
-      <decimalpl>1</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*100/256">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x5CE7" flags="0x0">
+  <XDFTABLE uniqueid="0xAA5F" flags="0x0">
     <title>Rotational Idle Map 2 Target RPM</title>
-    <description>Exact JK08A. Address 0xD802C; 1 rows x 1 columns; uint16; map confidence code. Map 2 Rotational Idle target rpm Target idle engine speed for this map slot. Must lie between min_rpm_native and max_rpm_native.</description>
-    <CATEGORYMEM index="0" category="31" />
+    <description>Exact JK08A. Address 0xD8016; 1 rows x 1 columns; uint16; map confidence code. Map 2 Rotational Idle target rpm Target idle engine speed held by rotating cylinder fuel cuts on this map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give higher coolant/oil flow for stationary cooldown.</description>
+    <CATEGORYMEM index="0" category="30" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30734,7 +30131,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD802C" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8016" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>RPM</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30743,10 +30140,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xF9D2" flags="0x0">
+  <XDFTABLE uniqueid="0x8758" flags="0x0">
     <title>Rotational Idle Map 2 Air Addition</title>
-    <description>Exact JK08A. Address 0xD802E; 1 rows x 1 columns; uint16; map confidence code. Map 2 Rotational Idle air addition Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below air_cap_native.</description>
-    <CATEGORYMEM index="0" category="31" />
+    <description>Exact JK08A. Address 0xD8018; 1 rows x 1 columns; uint16; map confidence code. Map 2 Rotational Idle air addition Extra idle throttle airflow added to 0xFFFF122A on this map slot. Directly controls how hard the PI controller cuts cylinders to hold Target RPM (higher air_add = deeper chop and stronger fresh-air scavenging). Valid range: 0..500 raw counts.</description>
+    <CATEGORYMEM index="0" category="30" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30776,7 +30173,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD802E" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8018" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>raw</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30785,10 +30182,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0x6DE8" flags="0x0">
+  <XDFTABLE uniqueid="0x6E08" flags="0x0">
     <title>Rotational Idle Map 2 Fixed Ignition Timing</title>
-    <description>Exact JK08A. Address 0xD8030; 1 rows x 1 columns; uint8; map confidence code. Map 2 Rotational Idle fixed ignition timing Absolute fixed ignition timing used while Rotational Idle is active on this map slot. Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).</description>
-    <CATEGORYMEM index="0" category="31" />
+    <description>Exact JK08A. Address 0xD801A; 1 rows x 1 columns; uint8; map confidence code. Map 2 Rotational Idle fixed ignition timing Absolute fixed ignition timing applied while Rotational Idle is active on this map slot, disabling stock idle-ignition closed-loop fighting. Higher timing (+12..+15 deg) yields crisper torque per fired stroke; lower timing (+6..+10 deg) softens torque and deepens exhaust tone. Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw).</description>
+    <CATEGORYMEM index="0" category="30" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30818,7 +30215,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8030" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD801A" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30827,52 +30224,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0x5D7E" flags="0x0">
-    <title>Rotational Idle Map 2 Maximum Cut Fraction</title>
-    <description>Exact JK08A. Address 0xD8031; 1 rows x 1 columns; uint8; map confidence code. Map 2 Rotational Idle maximum cut fraction Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.</description>
-    <CATEGORYMEM index="0" category="31" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Map 2 maximum cut fraction" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8031" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>%</units>
-      <decimalpl>1</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*100/256">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0xA9F1" flags="0x0">
+  <XDFTABLE uniqueid="0xF24" flags="0x0">
     <title>Rotational Idle Map 3 Target RPM</title>
-    <description>Exact JK08A. Address 0xD8034; 1 rows x 1 columns; uint16; map confidence code. Map 3 Rotational Idle target rpm Target idle engine speed for this map slot. Must lie between min_rpm_native and max_rpm_native.</description>
-    <CATEGORYMEM index="0" category="32" />
+    <description>Exact JK08A. Address 0xD801C; 1 rows x 1 columns; uint16; map confidence code. Map 3 Rotational Idle target rpm Target idle engine speed held by rotating cylinder fuel cuts on this map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give higher coolant/oil flow for stationary cooldown.</description>
+    <CATEGORYMEM index="0" category="31" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30902,7 +30257,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8034" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD801C" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>RPM</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30911,10 +30266,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xC8DD" flags="0x0">
+  <XDFTABLE uniqueid="0xAA11" flags="0x0">
     <title>Rotational Idle Map 3 Air Addition</title>
-    <description>Exact JK08A. Address 0xD8036; 1 rows x 1 columns; uint16; map confidence code. Map 3 Rotational Idle air addition Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below air_cap_native.</description>
-    <CATEGORYMEM index="0" category="32" />
+    <description>Exact JK08A. Address 0xD801E; 1 rows x 1 columns; uint16; map confidence code. Map 3 Rotational Idle air addition Extra idle throttle airflow added to 0xFFFF122A on this map slot. Directly controls how hard the PI controller cuts cylinders to hold Target RPM (higher air_add = deeper chop and stronger fresh-air scavenging). Valid range: 0..500 raw counts.</description>
+    <CATEGORYMEM index="0" category="31" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30944,7 +30299,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8036" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD801E" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>raw</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30953,10 +30308,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xE5DA" flags="0x0">
+  <XDFTABLE uniqueid="0x5CA9" flags="0x0">
     <title>Rotational Idle Map 3 Fixed Ignition Timing</title>
-    <description>Exact JK08A. Address 0xD8038; 1 rows x 1 columns; uint8; map confidence code. Map 3 Rotational Idle fixed ignition timing Absolute fixed ignition timing used while Rotational Idle is active on this map slot. Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).</description>
-    <CATEGORYMEM index="0" category="32" />
+    <description>Exact JK08A. Address 0xD8020; 1 rows x 1 columns; uint8; map confidence code. Map 3 Rotational Idle fixed ignition timing Absolute fixed ignition timing applied while Rotational Idle is active on this map slot, disabling stock idle-ignition closed-loop fighting. Higher timing (+12..+15 deg) yields crisper torque per fired stroke; lower timing (+6..+10 deg) softens torque and deepens exhaust tone. Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw).</description>
+    <CATEGORYMEM index="0" category="31" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -30986,7 +30341,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8038" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8020" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -30995,52 +30350,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xD54C" flags="0x0">
-    <title>Rotational Idle Map 3 Maximum Cut Fraction</title>
-    <description>Exact JK08A. Address 0xD8039; 1 rows x 1 columns; uint8; map confidence code. Map 3 Rotational Idle maximum cut fraction Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.</description>
-    <CATEGORYMEM index="0" category="32" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Map 3 maximum cut fraction" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8039" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>%</units>
-      <decimalpl>1</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*100/256">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x6DA6" flags="0x0">
+  <XDFTABLE uniqueid="0x3D85" flags="0x0">
     <title>Rotational Idle Map 4 Target RPM</title>
-    <description>Exact JK08A. Address 0xD803C; 1 rows x 1 columns; uint16; map confidence code. Map 4 Rotational Idle target rpm Target idle engine speed for this map slot. Must lie between min_rpm_native and max_rpm_native.</description>
-    <CATEGORYMEM index="0" category="33" />
+    <description>Exact JK08A. Address 0xD8022; 1 rows x 1 columns; uint16; map confidence code. Map 4 Rotational Idle target rpm Target idle engine speed held by rotating cylinder fuel cuts on this map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give higher coolant/oil flow for stationary cooldown.</description>
+    <CATEGORYMEM index="0" category="32" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -31070,7 +30383,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD803C" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8022" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>RPM</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -31079,10 +30392,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xC893" flags="0x0">
+  <XDFTABLE uniqueid="0x98B0" flags="0x0">
     <title>Rotational Idle Map 4 Air Addition</title>
-    <description>Exact JK08A. Address 0xD803E; 1 rows x 1 columns; uint16; map confidence code. Map 4 Rotational Idle air addition Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below air_cap_native.</description>
-    <CATEGORYMEM index="0" category="33" />
+    <description>Exact JK08A. Address 0xD8024; 1 rows x 1 columns; uint16; map confidence code. Map 4 Rotational Idle air addition Extra idle throttle airflow added to 0xFFFF122A on this map slot. Directly controls how hard the PI controller cuts cylinders to hold Target RPM (higher air_add = deeper chop and stronger fresh-air scavenging). Valid range: 0..500 raw counts.</description>
+    <CATEGORYMEM index="0" category="32" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -31112,7 +30425,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD803E" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8024" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>raw</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -31121,10 +30434,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xFB2F" flags="0x0">
+  <XDFTABLE uniqueid="0xF99C" flags="0x0">
     <title>Rotational Idle Map 4 Fixed Ignition Timing</title>
-    <description>Exact JK08A. Address 0xD8040; 1 rows x 1 columns; uint8; map confidence code. Map 4 Rotational Idle fixed ignition timing Absolute fixed ignition timing used while Rotational Idle is active on this map slot. Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).</description>
-    <CATEGORYMEM index="0" category="33" />
+    <description>Exact JK08A. Address 0xD8026; 1 rows x 1 columns; uint8; map confidence code. Map 4 Rotational Idle fixed ignition timing Absolute fixed ignition timing applied while Rotational Idle is active on this map slot, disabling stock idle-ignition closed-loop fighting. Higher timing (+12..+15 deg) yields crisper torque per fired stroke; lower timing (+6..+10 deg) softens torque and deepens exhaust tone. Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw).</description>
+    <CATEGORYMEM index="0" category="32" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -31154,7 +30467,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8040" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8026" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -31163,52 +30476,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0xCBB9" flags="0x0">
-    <title>Rotational Idle Map 4 Maximum Cut Fraction</title>
-    <description>Exact JK08A. Address 0xD8041; 1 rows x 1 columns; uint8; map confidence code. Map 4 Rotational Idle maximum cut fraction Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.</description>
-    <CATEGORYMEM index="0" category="33" />
-    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Configuration</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="Map 4 maximum cut fraction" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
-      <units>Series</units>
-      <indexcount>1</indexcount>
-      <decimalpl>0</decimalpl>
-      <outputtype>1</outputtype>
-      <datatype>0</datatype>
-      <unittype>0</unittype>
-      <DALINK index="0" />
-      <LABEL index="0" value="0" />
-      <MATH equation="X">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8041" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>%</units>
-      <decimalpl>1</decimalpl>
-      <outputtype>1</outputtype>
-      <MATH equation="X*100/256">
-        <VAR id="X" />
-      </MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-  <XDFTABLE uniqueid="0x3F36" flags="0x0">
+  <XDFTABLE uniqueid="0xD49B" flags="0x0">
     <title>Rotational Idle Map 5 Target RPM</title>
-    <description>Exact JK08A. Address 0xD8044; 1 rows x 1 columns; uint16; map confidence code. Map 5 Rotational Idle target rpm Target idle engine speed for this map slot. Must lie between min_rpm_native and max_rpm_native.</description>
-    <CATEGORYMEM index="0" category="34" />
+    <description>Exact JK08A. Address 0xD8028; 1 rows x 1 columns; uint16; map confidence code. Map 5 Rotational Idle target rpm Target idle engine speed held by rotating cylinder fuel cuts on this map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give higher coolant/oil flow for stationary cooldown.</description>
+    <CATEGORYMEM index="0" category="33" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -31238,7 +30509,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8044" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8028" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>RPM</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -31247,10 +30518,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0x5E1A" flags="0x0">
+  <XDFTABLE uniqueid="0x3DCB" flags="0x0">
     <title>Rotational Idle Map 5 Air Addition</title>
-    <description>Exact JK08A. Address 0xD8046; 1 rows x 1 columns; uint16; map confidence code. Map 5 Rotational Idle air addition Target idle airflow added to 0xFFFF122A for this map slot. Must stay at or below air_cap_native.</description>
-    <CATEGORYMEM index="0" category="34" />
+    <description>Exact JK08A. Address 0xD802A; 1 rows x 1 columns; uint16; map confidence code. Map 5 Rotational Idle air addition Extra idle throttle airflow added to 0xFFFF122A on this map slot. Directly controls how hard the PI controller cuts cylinders to hold Target RPM (higher air_add = deeper chop and stronger fresh-air scavenging). Valid range: 0..500 raw counts.</description>
+    <CATEGORYMEM index="0" category="33" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -31280,7 +30551,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8046" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD802A" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>raw</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -31289,10 +30560,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0x731D" flags="0x0">
+  <XDFTABLE uniqueid="0x5CE7" flags="0x0">
     <title>Rotational Idle Map 5 Fixed Ignition Timing</title>
-    <description>Exact JK08A. Address 0xD8048; 1 rows x 1 columns; uint8; map confidence code. Map 5 Rotational Idle fixed ignition timing Absolute fixed ignition timing used while Rotational Idle is active on this map slot. Native byte 75..120 corresponds to +35..-10 deg BTDC (110 - raw).</description>
-    <CATEGORYMEM index="0" category="34" />
+    <description>Exact JK08A. Address 0xD802C; 1 rows x 1 columns; uint8; map confidence code. Map 5 Rotational Idle fixed ignition timing Absolute fixed ignition timing applied while Rotational Idle is active on this map slot, disabling stock idle-ignition closed-loop fighting. Higher timing (+12..+15 deg) yields crisper torque per fired stroke; lower timing (+6..+10 deg) softens torque and deepens exhaust tone. Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw).</description>
+    <CATEGORYMEM index="0" category="33" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -31322,7 +30593,7 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8048" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD802C" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
@@ -31331,10 +30602,10 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
-  <XDFTABLE uniqueid="0x438B" flags="0x0">
-    <title>Rotational Idle Map 5 Maximum Cut Fraction</title>
-    <description>Exact JK08A. Address 0xD8049; 1 rows x 1 columns; uint8; map confidence code. Map 5 Rotational Idle maximum cut fraction Upper clamp of cylinder fuel-cut fraction for this map slot. Valid range: 1..217 counts (~0.4%..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.</description>
-    <CATEGORYMEM index="0" category="34" />
+  <XDFTABLE uniqueid="0x9B1E" flags="0x0">
+    <title>Rotational Idle Maximum Cut Fraction (Engineering)</title>
+    <description>Exact JK08A. Address 0xD8006; 1 rows x 1 columns; uint8; map confidence code. Engineering parameter: global upper limit on rotating cylinder fuel-cut fraction Applies to all 5 maps. Caps how many cylinders on average the PI controller may skip per 6-event cycle (default 75.0% = 192/256). Valid range: 0..217 raw counts (0..84.8%), guaranteeing at least one fired cylinder per 6-event cycle.</description>
+    <CATEGORYMEM index="0" category="28" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
       <units>Configuration</units>
@@ -31344,7 +30615,7 @@
       <datatype>0</datatype>
       <unittype>0</unittype>
       <DALINK index="0" />
-      <LABEL index="0" value="Map 5 maximum cut fraction" />
+      <LABEL index="0" value="Max cut fraction (engineering)" />
       <MATH equation="X">
         <VAR id="X" />
       </MATH>
@@ -31364,11 +30635,95 @@
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedaddress="0xD8049" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <EMBEDDEDDATA mmedaddress="0xD8006" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>%</units>
       <decimalpl>1</decimalpl>
       <outputtype>1</outputtype>
       <MATH equation="X*100/256">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+  <XDFTABLE uniqueid="0xB619" flags="0x0">
+    <title>Rotational Idle PI Proportional Gain (Engineering)</title>
+    <description>Exact JK08A. Address 0xD8008; 1 rows x 1 columns; uint16; map confidence code. Engineering parameter: PI controller proportional gain on native RPM error Controls immediate fuel-cut response to RPM overshoot above target. Proportional cut term is (error_counts * kp_q8) &gt;&gt; 4 in 1/256 cut fraction units (default 32). Valid range: 0..1024.</description>
+    <CATEGORYMEM index="0" category="28" />
+    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Configuration</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="PI proportional gain (engineering)" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Series</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedaddress="0xD8008" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+  <XDFTABLE uniqueid="0x5F49" flags="0x0">
+    <title>Rotational Idle PI Integral Gain (Engineering)</title>
+    <description>Exact JK08A. Address 0xD800A; 1 rows x 1 columns; uint16; map confidence code. Engineering parameter: PI controller integral gain on native RPM error Eliminates steady-state RPM offset by integrating (error_counts * ki_q8) every 10.24 ms and adding (i_acc &gt;&gt; 8) to cut fraction with anti-windup clamping (default 8). Valid range: 0..1024.</description>
+    <CATEGORYMEM index="0" category="28" />
+    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Configuration</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="PI integral gain (engineering)" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Series</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedaddress="0xD800A" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <MATH equation="X">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>

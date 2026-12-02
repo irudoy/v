@@ -107,40 +107,27 @@ static void clear_stub_log(void) {
     }
 }
 
-static void write_valid_config(uint8_t mode, uint8_t enabled_maps, uint8_t flags) {
+static void write_valid_config(uint8_t enabled_maps) {
     volatile uint8_t *cfg = u8p(RI_CONFIG_ADDR);
     uint32_t i;
-    /* Magic "RICF" */
+    /* Magic "RICF" v2 (48 bytes) */
     cfg[0] = 'R'; cfg[1] = 'I'; cfg[2] = 'C'; cfg[3] = 'F';
-    cfg[4] = 1U;              /* schema_version */
-    cfg[5] = mode;            /* mode */
-    cfg[6] = enabled_maps;    /* enabled_maps */
-    cfg[7] = flags;           /* flags */
-    *u16p(RI_CONFIG_ADDR + 0x08U) = 10U;   /* hold_ticks (min 10) */
-    *u16p(RI_CONFIG_ADDR + 0x0AU) = 10U;   /* rearm_ticks */
-    *u16p(RI_CONFIG_ADDR + 0x0CU) = 40U;   /* min_rpm_native = 500 RPM */
-    *u16p(RI_CONFIG_ADDR + 0x0EU) = 240U;  /* max_rpm_native = 3000 RPM */
-    *u16p(RI_CONFIG_ADDR + 0x10U) = 30U;   /* air_ramp_in_step */
-    *u16p(RI_CONFIG_ADDR + 0x12U) = 40U;   /* air_ramp_out_step */
-    *u16p(RI_CONFIG_ADDR + 0x14U) = 32U;   /* kp_q8 */
-    *u16p(RI_CONFIG_ADDR + 0x16U) = 8U;    /* ki_q8 */
-    *u16p(RI_CONFIG_ADDR + 0x18U) = 20U;   /* q_rate_limit */
-    *u16p(RI_CONFIG_ADDR + 0x1AU) = 20U;   /* cooldown_ticks */
-    *u16p(RI_CONFIG_ADDR + 0x1CU) = 10U;   /* mil_flash_ticks */
-    *u16p(RI_CONFIG_ADDR + 0x1EU) = 500U;  /* air_cap_native */
-    *u16p(RI_CONFIG_ADDR + 0x20U) = 0xA55AU;
-    *u16p(RI_CONFIG_ADDR + 0x22U) = 0U;
+    cfg[4] = 2U;              /* schema_version = 2 */
+    cfg[5] = enabled_maps;    /* enabled_maps (bits 0..4) */
+    cfg[6] = 192U;            /* global q_max (75%) */
+    cfg[7] = 0U;              /* reserved */
+    *u16p(RI_CONFIG_ADDR + 0x08U) = 32U;     /* kp_q8 */
+    *u16p(RI_CONFIG_ADDR + 0x0AU) = 8U;      /* ki_q8 */
+    *u16p(RI_CONFIG_ADDR + 0x0CU) = 0xA55AU; /* head_sentinel */
+    *u16p(RI_CONFIG_ADDR + 0x0EU) = 0U;      /* reserved_head */
     for (i = 0; i < 5U; i++) {
-        uint32_t base = RI_CONFIG_ADDR + 0x24U + i * 8U;
-        *u16p(base + 0U) = (i == 1U) ? 112U : 96U;
-        *u16p(base + 2U) = (i == 1U) ? 240U : 120U;
-        *u8p(base + 4U) = (i == 1U) ? 95U : 100U;
-        *u8p(base + 5U) = (i == 1U) ? 192U : 179U;
-        *u8p(base + 6U) = 0U;
-        *u8p(base + 7U) = 0U;
+        uint32_t base = RI_CONFIG_ADDR + 0x10U + i * 6U;
+        *u16p(base + 0U) = (i == 1U) ? 88U : 56U;   /* 1100 RPM / 700 RPM */
+        *u16p(base + 2U) = (i == 1U) ? 240U : 120U; /* air_add_native */
+        *u8p(base + 4U) = (i == 1U) ? 95U : 100U;   /* fixed_ign_cmd */
+        *u8p(base + 5U) = 0U;                       /* reserved */
     }
-    *u16p(RI_CONFIG_ADDR + 0x4CU) = 0xA55AU;
-    *u16p(RI_CONFIG_ADDR + 0x4EU) = 0U;
+    *u16p(RI_CONFIG_ADDR + 0x2EU) = 0xA55AU; /* tail_sentinel */
 }
 
 static void setup_safe_stationary_inputs(void) {
@@ -176,7 +163,7 @@ static void setup_safe_stationary_inputs(void) {
 static void hold_toggle(void) {
     uint32_t i;
     *u8p(ASCD_BTN_BYTE) = 0x10U;
-    for (i = 0; i < 10U; i++) {
+    for (i = 0; i < 50U; i++) {
         invoke_r0(RI_ENGINE);
     }
     *u8p(ASCD_BTN_BYTE) = 0x00U;
@@ -194,7 +181,7 @@ static void test_wrappers(void) {
     CHECK_EQ("startup_chain", *u32p(STUB_STARTUP_CALLS), 1U);
 
     /* 2. Periodic wrapper chains RL periodic then runs RI engine. */
-    write_valid_config(2U, 0x03U, 0x03U);
+    write_valid_config(0x03U);
     setup_safe_stationary_inputs();
     invoke_r0(RI_PERIODIC_WRAPPER);
     CHECK_EQ("periodic_chain", *u32p(STUB_PERIODIC_CALLS), 1U);
@@ -457,7 +444,7 @@ static void test_engine_fsm_gates_and_pi(void) {
     /* 1. Invalid config fails closed with CONFIG_INVALID (1), requests misfire release if owned. */
     invoke_r0(RI_STARTUP_WRAPPER);
     setup_safe_stationary_inputs();
-    write_valid_config(2U, 0x03U, 0x03U);
+    write_valid_config(0x03U);
     *u8p(RI_STATE + 0x02U) = 0x40U; /* misfire_owned */
     *u8p(RI_CONFIG_ADDR) = 'X';
     invoke_r0(RI_ENGINE);
@@ -466,18 +453,23 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("bad_cfg_status", *u8p(RI_STATE + 0x02U) & 0x80U, 0U);
     CHECK_EQ("bad_cfg_misfire_rel_req", *u8p(RI_STATE + 0x2AU), 1U);
 
-    /* Invalid slot field in second half of ri_validate_config (q_max > 217). */
-    write_valid_config(2U, 0x03U, 0x03U);
-    *u8p(RI_CONFIG_ADDR + 0x24U + 5U) = 220U;
+    /* Invalid global q_max > 217 and invalid slot target_rpm < 32 fail validation. */
+    write_valid_config(0x03U);
+    *u8p(RI_CONFIG_ADDR + 0x06U) = 220U;
     invoke_r0(RI_ENGINE);
-    CHECK_EQ("bad_slot_qmax_abort", *u8p(RI_STATE + 0x01U), 1U);
+    CHECK_EQ("bad_qmax_abort", *u8p(RI_STATE + 0x01U), 1U);
+
+    write_valid_config(0x03U);
+    *u16p(RI_CONFIG_ADDR + 0x10U) = 31U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("bad_slot_rpm_abort", *u8p(RI_STATE + 0x01U), 1U);
 
     /* 2. IDLE activation denials: MODE_OFF (2), SLOT_DISABLED (3), ASCD_MAIN_ON (4), RL_NOT_IDLE (5). */
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(0U, 0x03U, 0x03U); /* MODE_OFF */
+    write_valid_config(0x00U); /* enabled_maps == 0 -> MODE_OFF */
     setup_safe_stationary_inputs();
     *u8p(ASCD_BTN_BYTE) = 0x10U;
-    for (i = 0; i < 10U; i++) invoke_r0(RI_ENGINE);
+    for (i = 0; i < 50U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("deny_mode_off", *u8p(RI_STATE + 0x01U), 2U);
     CHECK_EQ("deny_mode_off_flash", *u8p(RI_STATE + 0x1DU), 1U);
     *u8p(ASCD_BTN_BYTE) = 0x00U;
@@ -485,15 +477,15 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("deny_mode_off_flash_cleared", *u8p(RI_STATE + 0x1DU), 0U);
 
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(2U, 0x1EU, 0x03U); /* Map 1 disabled, Maps 2..5 enabled */
-    setup_safe_stationary_inputs();       /* MS_STATE = 0 (Map 1) */
+    write_valid_config(0x1EU); /* Map 1 disabled, Maps 2..5 enabled */
+    setup_safe_stationary_inputs(); /* MS_STATE = 0 (Map 1) */
     hold_toggle();
     CHECK_EQ("deny_slot_disabled", *u8p(RI_STATE + 0x01U), 3U);
 
     /* MS_STATE = 1 (0-based Map 2) activates with enabled_maps = 0x1E, and
      * MS_STATE = 4 (0-based Map 5) selects slot 4; MS_STATE = 5 fails closed. */
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(2U, 0x1EU, 0x03U);
+    write_valid_config(0x1EU);
     setup_safe_stationary_inputs();
     *u8p(MS_STATE) = 1U; /* Map 2 */
     hold_toggle();
@@ -507,7 +499,7 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("map_oor_abort", *u8p(RI_STATE + 0x01U), 3U);
 
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(2U, 0x03U, 0x03U);
+    write_valid_config(0x03U);
     setup_safe_stationary_inputs();
     *u8p(ASCD_MAIN_BYTE) = 0x80U; /* ASCD MAIN ON (bit 7) */
     invoke_r0(RI_ENGINE);
@@ -519,7 +511,7 @@ static void test_engine_fsm_gates_and_pi(void) {
 
     /* Direct gate checks when already ACTIVE -> ASCD_MAIN_ON (4) and RL_NOT_IDLE (5). */
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(2U, 0x03U, 0x03U);
+    write_valid_config(0x03U);
     setup_safe_stationary_inputs();
     hold_toggle();
     *u8p(ASCD_MAIN_BYTE) = 0x80U;
@@ -527,40 +519,20 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("active_abort_ascd_main", *u8p(RI_STATE + 0x01U), 4U);
 
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(2U, 0x03U, 0x03U);
+    write_valid_config(0x03U);
     setup_safe_stationary_inputs();
     hold_toggle();
     *u8p(RL_STATE) = 1U;
     invoke_r0(RI_ENGINE);
     CHECK_EQ("active_abort_rl", *u8p(RI_STATE + 0x01U), 5U);
 
-    /* 3. OBSERVE mode full cycle: ACTIVE -> toggle OFF -> RAMP_OUT -> COOLDOWN -> IDLE. */
+    /* 3. Hold while rearm_timer > 0 -> denied with ABORT_REARM_ACTIVE (15). */
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(1U, 0x03U, 0x03U); /* mode = OBSERVE */
+    write_valid_config(0x03U);
     setup_safe_stationary_inputs();
-    *u16p(RPM_WORD) = 112U; /* +16 counts (+200 RPM) above 96 target */
-    hold_toggle();
-    CHECK_EQ("obs_active", *u8p(RI_STATE + 0x00U), 1U);
-    CHECK_EQ("obs_cut_off", *u8p(RI_STATE + 0x04U), 0U);
-    CHECK_EQ("obs_air_off", *u8p(RI_STATE + 0x06U), 0U);
-    CHECK_EQ("obs_trim_off", *u8p(RI_STATE + 0x07U), 0U);
-    CHECK_EQ("obs_ign_off", *u8p(RI_STATE + 0x08U), 0U);
-    CHECK_EQ("obs_misfire_untouched", *u8p(MISFIRE_LATCH_BYTE), 0U);
-    CHECK_EQ("obs_p0507_untouched", *u8p(P0507_TIMER_BYTE), 2U);
-    CHECK_EQ("obs_q_computed", *u8p(RI_STATE + 0x05U) > 0U, 1U);
-    CHECK_EQ("obs_air_computed", *u16p(RI_STATE + 0x0AU) > 0U, 1U);
-
-    hold_toggle();
-    CHECK_EQ("obs_rampout", *u8p(RI_STATE + 0x00U), 2U);
-    /* In OBSERVE, RAMP_OUT ramps virtual air_cmd to 0, enters COOLDOWN with timer=0, then IDLE. */
-    for (i = 0; i < 6U; i++) invoke_r0(RI_ENGINE);
-    CHECK_EQ("obs_returned_idle", *u8p(RI_STATE + 0x00U), 0U);
-    CHECK_EQ("obs_cooldown_trim_off", *u8p(RI_STATE + 0x07U), 0U);
-
-    /* Hold while rearm_timer > 0 -> denied with ABORT_REARM_ACTIVE (15). */
-    *u16p(RI_STATE + 0x16U) = 50U;
+    *u16p(RI_STATE + 0x16U) = 80U;
     *u8p(ASCD_BTN_BYTE) = 0x10U;
-    for (i = 0; i < 10U; i++) invoke_r0(RI_ENGINE);
+    for (i = 0; i < 50U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("rearm_denied_abort", *u8p(RI_STATE + 0x01U), 15U);
     CHECK_EQ("rearm_denied_flash", *u8p(RI_STATE + 0x1DU), 1U);
     *u8p(ASCD_BTN_BYTE) = 0x00U;
@@ -570,9 +542,9 @@ static void test_engine_fsm_gates_and_pi(void) {
      *    live slot change with air ramp-down and menu arbitration, toggle OFF -> RAMP_OUT
      *    -> COOLDOWN waiting for misfire release -> IDLE. */
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(2U, 0x03U, 0x03U); /* mode = ACTIVE, Maps 1 & 2 enabled */
+    write_valid_config(0x03U); /* Maps 1 & 2 enabled */
     /* Slot 2 has lower air_add (60) than Slot 1 (120) to exercise live air ramp-down. */
-    *u16p(RI_CONFIG_ADDR + 0x24U + 8U + 2U) = 60U;
+    *u16p(RI_CONFIG_ADDR + 0x10U + 6U + 2U) = 60U;
     setup_safe_stationary_inputs();
     *u16p(RPM_WORD) = 150U; /* large positive error -> saturates PI and triggers anti-windup */
     hold_toggle();
@@ -586,29 +558,29 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("act_p0506_reloaded", *u8p(P0506_TIMER_BYTE), *u8p(P0507_RELOAD_ROM));
     CHECK_EQ("act_mil_armed", *u16p(RI_STATE + 0x1AU) > 0U, 1U);
 
-    for (i = 0; i < 60U; i++) invoke_r0(RI_ENGINE);
+    for (i = 0; i < 40U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("act_air_target_120", *u16p(RI_STATE + 0x0AU), 120U);
-    CHECK_EQ("act_q_saturated", *u8p(RI_STATE + 0x05U), 179U);
+    CHECK_EQ("act_q_saturated", *u8p(RI_STATE + 0x05U), 192U);
 
-    /* Drop RPM below target -> negative error drives q down to 0 and triggers low-side anti-windup. */
-    *u16p(RPM_WORD) = 72U;
+    /* Drop RPM below target (32 = 400 RPM floor still allowed!) -> negative error drives q down to 0 and triggers low-side anti-windup. */
+    *u16p(RPM_WORD) = 32U;
     for (i = 0; i < 30U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("act_q_zero_after_low_rpm", *u8p(RI_STATE + 0x05U), 0U);
     CHECK_EQ("act_i_held_by_antiwindup", *u32p(RI_STATE + 0x10U) > 0U, 1U);
     /* Reset integrator near 0 with kp=0 and negative error -> clamps candidate integrator to 0 and stores 0. */
-    *u16p(RI_CONFIG_ADDR + 0x14U) = 0U;
+    *u16p(RI_CONFIG_ADDR + 0x08U) = 0U;
     *u32p(RI_STATE + 0x10U) = 4U;
-    *u16p(RPM_WORD) = 95U;
+    *u16p(RPM_WORD) = 55U;
     invoke_r0(RI_ENGINE);
     CHECK_EQ("act_i_clamped_zero", *u32p(RI_STATE + 0x10U), 0U);
-    *u16p(RI_CONFIG_ADDR + 0x14U) = 32U;
+    *u16p(RI_CONFIG_ADDR + 0x08U) = 32U;
     *u16p(RPM_WORD) = 104U;
 
     /* Open Map Switching menu on Map 2 (0-based 1) & hold RESUME/ACCEL: RI stays on slot 0. */
     *u8p(CF_RAM + 0x0AU) = 1U;
     *u8p(MS_STATE) = 1U;
     *u8p(ASCD_BTN_BYTE) = 0x10U;
-    for (i = 0; i < 15U; i++) invoke_r0(RI_ENGINE);
+    for (i = 0; i < 60U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("menu_holds_slot0", *u8p(RI_STATE + 0x03U), 0U);
     CHECK_EQ("menu_stays_active", *u8p(RI_STATE + 0x00U), 1U);
 
@@ -617,9 +589,9 @@ static void test_engine_fsm_gates_and_pi(void) {
     *u8p(CF_RAM + 0x0AU) = 0U;
     invoke_r0(RI_ENGINE);
     CHECK_EQ("live_switch_slot1", *u8p(RI_STATE + 0x03U), 1U);
-    CHECK_EQ("live_switch_rpm", *u16p(RI_STATE + 0x0CU), 112U);
+    CHECK_EQ("live_switch_rpm", *u16p(RI_STATE + 0x0CU), 88U);
     CHECK_EQ("live_switch_ign", *u8p(RI_STATE + 0x09U), 95U);
-    for (i = 0; i < 10U; i++) invoke_r0(RI_ENGINE);
+    for (i = 0; i < 12U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("live_switch_air_ramped_60", *u16p(RI_STATE + 0x0AU), 60U);
 
     /* Toggle OFF -> immediate cut=0, ign=0, RAMP_OUT -> COOLDOWN -> wait on misfire -> IDLE. */
@@ -630,12 +602,12 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("off_ign_zero", *u8p(RI_STATE + 0x08U), 0U);
     CHECK_EQ("off_misfire_req", *u8p(RI_STATE + 0x2AU), 1U);
 
-    for (i = 0; i < 10U; i++) invoke_r0(RI_ENGINE);
+    for (i = 0; i < 12U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("cd_phase", *u8p(RI_STATE + 0x00U), 3U);
     CHECK_EQ("cd_air_zero", *u16p(RI_STATE + 0x0AU), 0U);
 
-    /* Let cooldown_timer expire BEFORE ISR releases misfire -> stays in COOLDOWN with trims frozen. */
-    for (i = 0; i < 25U; i++) invoke_r0(RI_ENGINE);
+    /* Let cooldown_timer (150 ticks) expire BEFORE ISR releases misfire -> stays in COOLDOWN with trims frozen. */
+    for (i = 0; i < 155U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("cd_waits_for_misfire", *u8p(RI_STATE + 0x00U), 3U);
     CHECK_EQ("cd_holds_trim_freeze", *u8p(RI_STATE + 0x07U), 1U);
 
@@ -650,12 +622,12 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("returned_idle", *u8p(RI_STATE + 0x00U), 0U);
     CHECK_EQ("trims_restored", *u8p(RI_STATE + 0x07U), 0U);
 
-    /* 5. Gate violations: NOT_PN, BRAKE_PRESSED, PEDAL_PRESSED, NOT_STATIONARY, RPM_LOW, RPM_HIGH, ECU_FAULT. */
+    /* 5. Gate violations: NOT_PN, BRAKE_PRESSED, PEDAL_PRESSED, NOT_STATIONARY, RPM_LOW (<32), RPM_HIGH (>240), ECU_FAULT. */
     {
         uint32_t g;
         for (g = 0; g < 7U; g++) {
             invoke_r0(RI_STARTUP_WRAPPER);
-            write_valid_config(2U, 0x03U, 0x03U);
+            write_valid_config(0x03U);
             setup_safe_stationary_inputs();
             hold_toggle();
             CHECK_EQ("gate_setup_active", *u8p(RI_STATE + 0x00U), 1U);
@@ -663,15 +635,15 @@ static void test_engine_fsm_gates_and_pi(void) {
             if (g == 1U) { *u8p(BRAKE_BYTE) = 0x80U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_brake", *u8p(RI_STATE + 0x01U), 9U); }
             if (g == 2U) { *u16p(APP1_WORD) = 300U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_pedal", *u8p(RI_STATE + 0x01U), 8U); }
             if (g == 3U) { *u16p(CF_RAM + 0x02U) = 5U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_moving", *u8p(RI_STATE + 0x01U), 7U); }
-            if (g == 4U) { *u16p(RPM_WORD) = 30U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_rpm_low", *u8p(RI_STATE + 0x01U), 11U); }
-            if (g == 5U) { *u16p(RPM_WORD) = 250U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_rpm_high", *u8p(RI_STATE + 0x01U), 12U); }
+            if (g == 4U) { *u16p(RPM_WORD) = 31U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_rpm_low", *u8p(RI_STATE + 0x01U), 11U); }
+            if (g == 5U) { *u16p(RPM_WORD) = 241U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_rpm_high", *u8p(RI_STATE + 0x01U), 12U); }
             if (g == 6U) { *u8p(APC_MODE_BYTE) = 0x40U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_p0335", *u8p(RI_STATE + 0x01U), 13U); }
             CHECK_EQ("gate_forced_rampout", *u8p(RI_STATE + 0x00U), 2U);
             CHECK_EQ("gate_cut_zero", *u8p(RI_STATE + 0x04U), 0U);
         }
     }
 
-    /* 5. Corrupt phase fails closed. */
+    /* 6. Corrupt phase fails closed. */
     *u8p(RI_STATE + 0x00U) = 99U;
     invoke_r0(RI_ENGINE);
     CHECK_EQ("corrupt_phase_idle", *u8p(RI_STATE + 0x00U), 0U);

@@ -149,36 +149,18 @@ MODE_NAMES = {
 TELEMETRY_PROFILE_KEYS = frozenset(
     ("enabled", "can_id", "profile", "tick_divisor")
 )
-ROTATIONAL_IDLE_MODE_NAMES = {
-    "off": rotational_idle.Mode.OFF,
-    "observe": rotational_idle.Mode.OBSERVE,
-    "active": rotational_idle.Mode.ACTIVE,
-}
 ROTATIONAL_IDLE_INTEGER_KEYS = (
-    "hold_ticks",
-    "rearm_ticks",
-    "min_rpm_native",
-    "max_rpm_native",
-    "air_ramp_in_step",
-    "air_ramp_out_step",
+    "q_max",
     "kp_q8",
     "ki_q8",
-    "q_rate_limit",
-    "cooldown_ticks",
-    "mil_flash_ticks",
-    "air_cap_native",
 )
 ROTATIONAL_IDLE_SLOT_KEYS = (
     "target_rpm_native",
     "air_add_native",
     "fixed_ign_cmd",
-    "q_max",
 )
 ROTATIONAL_IDLE_PROFILE_KEYS = frozenset((
-    "mode",
     "enabled_maps",
-    "mil_flash_enabled",
-    "require_pn",
     *ROTATIONAL_IDLE_INTEGER_KEYS,
     *ROTATIONAL_IDLE_SLOT_KEYS,
 ))
@@ -720,12 +702,6 @@ def parse_profile(raw_bytes, path):
             )
         ri_explicit = True
         default_ri = rotational_idle.Calibration()
-        ri_mode_name = ri_values.get("mode", "observe")
-        if not isinstance(ri_mode_name, str) or ri_mode_name not in ROTATIONAL_IDLE_MODE_NAMES:
-            raise BuildError(
-                f"{path}: unsupported Rotational Idle mode {ri_mode_name!r}; "
-                f"expected one of {tuple(ROTATIONAL_IDLE_MODE_NAMES)}"
-            )
         ri_enabled_maps = ri_values.get("enabled_maps", [])
         if not isinstance(ri_enabled_maps, list) or any(
             type(item) is not int for item in ri_enabled_maps
@@ -745,20 +721,6 @@ def parse_profile(raw_bytes, path):
                 f"{path}: rotational_idle.enabled_maps values must be in 1..5"
             )
         ri_enable_mask = sum(1 << (item - 1) for item in ri_enabled_maps)
-        mil_en = ri_values.get("mil_flash_enabled", True)
-        req_pn = ri_values.get("require_pn", True)
-        if type(mil_en) is not bool:
-            raise BuildError(
-                f"{path}: rotational_idle.mil_flash_enabled must be a boolean"
-            )
-        if type(req_pn) is not bool:
-            raise BuildError(
-                f"{path}: rotational_idle.require_pn must be a boolean"
-            )
-        ri_flags = (
-            (rotational_idle.FLAG_MIL_ENABLED if mil_en else 0)
-            | (rotational_idle.FLAG_REQUIRE_PN if req_pn else 0)
-        )
         default_slot = rotational_idle.SlotConfig()
         ri_slot_values = {}
         for key in ROTATIONAL_IDLE_SLOT_KEYS:
@@ -782,9 +744,7 @@ def parse_profile(raw_bytes, path):
             for key in ROTATIONAL_IDLE_INTEGER_KEYS
         }
         ri_cfg = rotational_idle.Calibration(
-            mode=ROTATIONAL_IDLE_MODE_NAMES[ri_mode_name],
             enabled_maps=ri_enable_mask,
-            flags=ri_flags,
             slots=ri_slots,
             **ri_int_kwargs,
         )
@@ -906,20 +866,14 @@ def profile_text(
             ]
     default_ri = rotational_idle.Calibration()
     if rotational_idle_cfg is not None and rotational_idle_cfg != default_ri:
-        ri_mode_names = {mode: key for key, mode in ROTATIONAL_IDLE_MODE_NAMES.items()}
         ri_enabled = [
             slot for slot in range(1, rotational_idle.SLOT_COUNT + 1)
             if rotational_idle_cfg.enabled_maps & (1 << (slot - 1))
         ]
-        mil_en = bool(rotational_idle_cfg.flags & rotational_idle.FLAG_MIL_ENABLED)
-        req_pn = bool(rotational_idle_cfg.flags & rotational_idle.FLAG_REQUIRE_PN)
         lines += [
             "",
             "[rotational_idle]",
-            f"mode = {json.dumps(ri_mode_names[rotational_idle.Mode(rotational_idle_cfg.mode)])}",
             f"enabled_maps = {json.dumps(ri_enabled)}",
-            f"mil_flash_enabled = {str(mil_en).lower()}",
-            f"require_pn = {str(req_pn).lower()}",
         ]
         lines += [
             f"{key} = {getattr(rotational_idle_cfg, key)}"
@@ -1487,8 +1441,6 @@ def _runtime_configuration_data(
     if ri_data:
         ri_cal = rotational_idle.Calibration.from_bytes(ri_data)
         ri_settings = asdict(ri_cal) if ri_cal.is_valid() else None
-        if ri_settings is not None:
-            ri_settings["mode"] = rotational_idle.Mode(ri_cal.mode).name
         result["rotational_idle"] = {
             "configuration_hex": ri_data.hex(),
             "settings": ri_settings,

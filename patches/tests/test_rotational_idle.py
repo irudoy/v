@@ -38,21 +38,17 @@ def _base_inputs(**overrides) -> ri.TickInputs:
 
 def _active_cal(**overrides) -> ri.Calibration:
     slots = (
-        ri.SlotConfig(target_rpm_native=96, air_add_native=180, fixed_ign_cmd=100, q_max=179),
-        ri.SlotConfig(target_rpm_native=112, air_add_native=240, fixed_ign_cmd=95, q_max=192),
-        ri.SlotConfig(target_rpm_native=88, air_add_native=140, fixed_ign_cmd=105, q_max=160),
-        ri.SlotConfig(target_rpm_native=96, air_add_native=180, fixed_ign_cmd=100, q_max=179),
-        ri.SlotConfig(target_rpm_native=96, air_add_native=180, fixed_ign_cmd=100, q_max=179),
+        ri.SlotConfig(target_rpm_native=56, air_add_native=180, fixed_ign_cmd=100),
+        ri.SlotConfig(target_rpm_native=88, air_add_native=240, fixed_ign_cmd=95),
+        ri.SlotConfig(target_rpm_native=64, air_add_native=140, fixed_ign_cmd=105),
+        ri.SlotConfig(target_rpm_native=56, air_add_native=180, fixed_ign_cmd=100),
+        ri.SlotConfig(target_rpm_native=56, air_add_native=180, fixed_ign_cmd=100),
     )
     defaults = dict(
-        mode=ri.Mode.ACTIVE,
         enabled_maps=0b00011,  # Maps 1 and 2 enabled
-        hold_ticks=10,
-        rearm_ticks=15,
-        cooldown_ticks=20,
-        mil_flash_ticks=10,
-        air_ramp_in_step=30,
-        air_ramp_out_step=40,
+        q_max=192,
+        kp_q8=32,
+        ki_q8=8,
         slots=slots,
     )
     defaults.update(overrides)
@@ -80,11 +76,14 @@ class RotationalIdleConfigTests(unittest.TestCase):
         bad_tail[ri.TAIL_SENTINEL_OFFSET] ^= 0x01
         with self.assertRaises(ValueError):
             ri.Calibration.from_bytes(bytes(bad_tail))
-        self.assertFalse(replace(_active_cal(), air_cap_native=568).is_valid())
+        self.assertFalse(replace(_active_cal(), q_max=218).is_valid())
+        self.assertFalse(replace(_active_cal(), kp_q8=1025).is_valid())
         bad_slot = replace(_active_cal().slots[0], fixed_ign_cmd=121)
         self.assertFalse(replace(_active_cal(), slots=(bad_slot,) + _active_cal().slots[1:]).is_valid())
-        bad_q = replace(_active_cal().slots[0], q_max=218)
-        self.assertFalse(replace(_active_cal(), slots=(bad_q,) + _active_cal().slots[1:]).is_valid())
+        bad_air = replace(_active_cal().slots[0], air_add_native=501)
+        self.assertFalse(replace(_active_cal(), slots=(bad_air,) + _active_cal().slots[1:]).is_valid())
+        bad_rpm = replace(_active_cal().slots[0], target_rpm_native=31)
+        self.assertFalse(replace(_active_cal(), slots=(bad_rpm,) + _active_cal().slots[1:]).is_valid())
 
 
 class RotatorUniformityTests(unittest.TestCase):
@@ -128,14 +127,14 @@ class RotatorUniformityTests(unittest.TestCase):
 
 class StateMachineTests(unittest.TestCase):
     def _hold_to_toggle(self, cal, state, **inp_overrides):
-        for _ in range(cal.hold_ticks):
+        for _ in range(ri.HOLD_TICKS):
             ri.step_tick(cal, state, _base_inputs(resume_accel_held=True, **inp_overrides))
         ri.step_tick(cal, state, _base_inputs(resume_accel_held=False, **inp_overrides))
 
     def test_toggle_on_active_ramp_pi_and_toggle_off(self):
         cal = _active_cal()
         state = ri.RuntimeState()
-        self._hold_to_toggle(cal, state, rpm_native=104)
+        self._hold_to_toggle(cal, state, rpm_native=80)
         self.assertEqual(state.phase, ri.Phase.ACTIVE)
         self.assertEqual(state.ri_cut_enable, 1)
         self.assertEqual(state.ri_ign_active, 1)
@@ -143,14 +142,14 @@ class StateMachineTests(unittest.TestCase):
         self.assertEqual(state.ri_suppress_trims, 1)
         self.assertEqual(state.misfire_owned, 1)
 
-        # Let air ramp reach 180 and PI build q above 0.
-        for _ in range(15):
-            ri.step_tick(cal, state, _base_inputs(rpm_native=104))
+        # Let air ramp reach 180 (step 4 -> 45 ticks) and PI build q above 0.
+        for _ in range(50):
+            ri.step_tick(cal, state, _base_inputs(rpm_native=80))
         self.assertEqual(state.ri_air_cmd, 180)
         self.assertGreater(state.ri_q_cmd, 0)
 
         # Toggle off -> immediate cut=0, ign=0, air ramps down, then cooldown.
-        self._hold_to_toggle(cal, state, rpm_native=96)
+        self._hold_to_toggle(cal, state, rpm_native=80)
         self.assertEqual(state.phase, ri.Phase.RAMP_OUT)
         self.assertEqual(state.abort_reason, ri.AbortReason.USER_TOGGLE_OFF)
         self.assertEqual(state.ri_cut_enable, 0)
@@ -158,7 +157,7 @@ class StateMachineTests(unittest.TestCase):
         self.assertEqual(state.ri_ign_active, 0)
         self.assertEqual(state.misfire_release_req, 1)
 
-        for _ in range(10):
+        for _ in range(35):
             ri.step_tick(cal, state, _base_inputs(rpm_native=60))
         self.assertEqual(state.phase, ri.Phase.COOLDOWN)
         self.assertEqual(state.ri_air_cmd, 0)
@@ -167,23 +166,17 @@ class StateMachineTests(unittest.TestCase):
         # Simulate ISR clearing misfire ownership after 14 quiet events.
         state.misfire_owned = 0
         state.misfire_release_req = 0
-        for _ in range(cal.cooldown_ticks + 5):
+        for _ in range(ri.COOLDOWN_TICKS + 5):
             ri.step_tick(cal, state, _base_inputs(rpm_native=60))
         self.assertEqual(state.phase, ri.Phase.IDLE)
         self.assertEqual(state.ri_suppress_trims, 0)
 
-    def test_observe_mode_never_actuates(self):
-        cal = _active_cal(mode=ri.Mode.OBSERVE)
+    def test_empty_enabled_maps_denies_with_mode_off(self):
+        cal = _active_cal(enabled_maps=0)
         state = ri.RuntimeState()
-        self._hold_to_toggle(cal, state, rpm_native=110)
-        self.assertEqual(state.phase, ri.Phase.ACTIVE)
-        self.assertGreater(state.ri_q_cmd, 0)
-        self.assertGreater(state.ri_air_cmd, 0)
-        self.assertEqual(state.ri_cut_enable, 0)
-        self.assertEqual(state.ri_air_active, 0)
-        self.assertEqual(state.ri_ign_active, 0)
-        self.assertEqual(state.ri_suppress_trims, 0)
-        self.assertEqual(state.misfire_owned, 0)
+        self._hold_to_toggle(cal, state, rpm_native=80)
+        self.assertEqual(state.phase, ri.Phase.IDLE)
+        self.assertEqual(state.abort_reason, ri.AbortReason.MODE_OFF)
 
     def test_live_slot_switch_and_menu_arbitration(self):
         cal = _active_cal()
@@ -191,7 +184,7 @@ class StateMachineTests(unittest.TestCase):
         self._hold_to_toggle(cal, state, current_map_slot=0)
         self.assertEqual(state.active_slot, 0)
         # While menu is open, slot changes and RESUME/ACCEL holds do not disturb RI.
-        for _ in range(cal.hold_ticks + 5):
+        for _ in range(ri.HOLD_TICKS + 5):
             ri.step_tick(
                 cal, state,
                 _base_inputs(current_map_slot=1, menu_open=True, resume_accel_held=True),
@@ -202,7 +195,7 @@ class StateMachineTests(unittest.TestCase):
         ri.step_tick(cal, state, _base_inputs(current_map_slot=1, menu_open=False))
         self.assertEqual(state.phase, ri.Phase.ACTIVE)
         self.assertEqual(state.active_slot, 1)
-        self.assertEqual(state.target_rpm_native, 112)
+        self.assertEqual(state.target_rpm_native, 88)
         self.assertEqual(state.ri_ign_cmd, 95)
         # Menu closes on disabled Map 3 (0-based index 2) -> safe exit to RAMP_OUT.
         ri.step_tick(cal, state, _base_inputs(current_map_slot=2, menu_open=False))
@@ -235,7 +228,7 @@ class StateMachineTests(unittest.TestCase):
             (dict(pedal_pressed=True), ri.AbortReason.PEDAL_PRESSED),
             (dict(brake_pressed=True), ri.AbortReason.BRAKE_PRESSED),
             (dict(pn_ok=False), ri.AbortReason.NOT_PN),
-            (dict(rpm_native=39), ri.AbortReason.RPM_LOW),
+            (dict(rpm_native=31), ri.AbortReason.RPM_LOW),
             (dict(rpm_native=241), ri.AbortReason.RPM_HIGH),
             (dict(p0335_fault=True), ri.AbortReason.ECU_FAULT),
         )
@@ -271,14 +264,13 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
     def test_profile_parse_build_extract_and_apply_round_trip(self):
         base = build_rom.builtin_profile("JK08A")
         custom_ri = ri.Calibration(
-            mode=ri.Mode.ACTIVE,
             enabled_maps=0x03,
-            flags=ri.FLAG_MIL_ENABLED,
-            hold_ticks=40,
-            rearm_ticks=80,
+            q_max=180,
+            kp_q8=40,
+            ki_q8=10,
             slots=(
-                ri.SlotConfig(target_rpm_native=96, air_add_native=150, fixed_ign_cmd=100, q_max=166),
-                ri.SlotConfig(target_rpm_native=112, air_add_native=220, fixed_ign_cmd=95, q_max=192),
+                ri.SlotConfig(target_rpm_native=56, air_add_native=150, fixed_ign_cmd=100),
+                ri.SlotConfig(target_rpm_native=88, air_add_native=260, fixed_ign_cmd=96),
                 ri.SlotConfig(),
                 ri.SlotConfig(),
                 ri.SlotConfig(),
@@ -341,7 +333,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
     def test_relocated_rom_rejects_custom_rotational_idle_profile(self):
         jk00d = runtime_targets.load_runtime_target("JK00D")
         base = build_rom.builtin_profile("JK00D")
-        custom_ri = ri.Calibration(mode=ri.Mode.ACTIVE, enabled_maps=0x01)
+        custom_ri = ri.Calibration(enabled_maps=0x01)
         profile = build_rom.Profile(
             name="unsupported",
             rom="JK00D",

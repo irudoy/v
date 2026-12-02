@@ -287,7 +287,7 @@ def validate_structure(layout: Layout) -> None:
     if not layout.owned_rom.contains(layout.configuration):
         raise ValueError("configuration lies outside owned_rom")
     if layout.configuration.size != rotational_idle.CONFIG_SIZE:
-        raise ValueError("configuration size differs from RICF v1")
+        raise ValueError("configuration size differs from RICF v2")
     cal = rotational_idle.Calibration.from_bytes(layout.default_configuration)
     if not cal.is_valid():
         raise ValueError("default_configuration is invalid")

@@ -1,13 +1,13 @@
 // Periodic 10.24 ms Rotational Idle engine for exact JK08A.
 //
-// Implements RICF v1 configuration validation, stationary safety gates,
+// Implements RICF v2 configuration validation, stationary safety gates,
 // RESUME/ACCEL toggle with MSCF v2 menu arbitration, live slot changes,
 // PI cut-fraction control, smooth idle-air ramp, P0506/P0507 timer reload,
 // and private misfire latch (0x02) acquisition.
 //
 // Register convention inside ri_engine:
 //   r8  = 0xFFFF6200 (RuntimeState base)
-//   r9  = 0x000D8000 (RICF v1 configuration base)
+//   r9  = 0x000D8000 (RICF v2 configuration base, 48 bytes)
 //   r10 = current actual_rpm_native (u16[0xFFFF11F4])
 //   r11 = packed input flags:
 //         bit 0: pn_ok            ((u8[0xFFFF4217] & 0x02) == 0)
@@ -68,7 +68,7 @@ ri_eng_sample_inputs:
 bsr ri_sample_inputs
 nop
 
-// Validate RICF v1 configuration.
+// Validate RICF v2 configuration.
 bsr ri_validate_config
 nop
 mov r0,r14
@@ -165,8 +165,8 @@ bt ri_eng_btn_cmp
 add 0x1,r1
 mov.w r1,@(r0,r8)
 ri_eng_btn_cmp:
-mov.w @(0x8,r9),r0
-extu.w r0,r2
+// Fixed HOLD_TICKS = 50 (0x32)
+mov #0x32,r2
 cmp/hs r2,r1
 bf ri_eng_dispatch
 mov #0x1,r1
@@ -268,24 +268,15 @@ mov #0x1D,r0
 mov.b r1,@(r0,r8)
 mov #0x10,r0
 mov.l r1,@(r0,r8)
-// rearm_counter (+0x16) = rearm_ticks (+0x0A in RICF)
-mov.w @(0xA,r9),r0
-mov r0,r1
+// rearm_counter (+0x16) = REARM_TICKS (100 = 0x64)
+mov #0x64,r1
 mov #0x16,r0
 mov.w r1,@(r0,r8)
-// MIL flash if flags.bit0 set
-mov.b @(0x7,r9),r0
-tst 0x1,r0
-bt ri_idle_no_mil
-mov #0x1C,r0
-mov.w @(r0,r9),r1
+// mil_counter (+0x1A) = MIL_FLASH_TICKS (30 = 0x1E)
+mov #0x1E,r1
 mov #0x1A,r0
 mov.w r1,@(r0,r8)
-ri_idle_no_mil:
-// If mode == ACTIVE (2), acquire private misfire latch 0x02.
-mov.b @(0x5,r9),r0
-cmp/eq 0x2,r0
-bf ri_eng_finish_jump
+// Acquire private misfire latch 0x02.
 bsr ri_acquire_misfire_latch
 nop
 ri_eng_finish_jump:
@@ -331,9 +322,8 @@ mov.b r0,@(0x8,r8)
 mov #0x0,r1
 mov #0x10,r0
 mov.l r1,@(r0,r8)
-// rearm_counter (+0x16) = rearm_ticks (+0x0A in RICF)
-mov.w @(0xA,r9),r0
-mov r0,r1
+// rearm_counter (+0x16) = REARM_TICKS (100 = 0x64)
+mov #0x64,r1
 mov #0x16,r0
 mov.w r1,@(r0,r8)
 // Request misfire latch release if owned (+0x02 bit 6).
@@ -344,15 +334,11 @@ mov #0x1,r1
 mov #0x2A,r0
 mov.b r1,@(r0,r8)
 ri_active_exit_mil:
-// MIL flash only on USER_TOGGLE_OFF (14) when mil_enabled.
+// MIL flash on USER_TOGGLE_OFF (14).
 mov r4,r0
 cmp/eq 0xE,r0
 bf ri_eng_finish_jump_2
-mov.b @(0x7,r9),r0
-tst 0x1,r0
-bt ri_eng_finish_jump_2
-mov #0x1C,r0
-mov.w @(r0,r9),r1
+mov #0x1E,r1
 mov #0x1A,r0
 mov.w r1,@(r0,r8)
 ri_eng_finish_jump_2:
@@ -360,13 +346,15 @@ bra ri_eng_finish
 nop
 
 ri_active_run_control:
-// Latch active_slot = r4, load slot record pointer -> r6 = r9 + 36 + 8*slot.
+// Latch active_slot = r4, load slot record pointer -> r6 = r9 + 0x10 + 6*slot.
 mov r4,r0
 mov.b r0,@(0x3,r8)
 mov r4,r6
-shll2 r6
 shll r6
-add 0x24,r6
+mov r6,r1
+shll r6
+add r1,r6
+add 0x10,r6
 add r9,r6
 // target_rpm_native (+0x00 in slot) -> state +0x0C, keep in r4
 mov.w @r6,r0
@@ -383,11 +371,8 @@ mov.w @(0xA,r8),r0
 extu.w r0,r1
 cmp/hi r1,r2
 bf ri_air_check_down
-// Ramp up by air_ramp_in_step (+0x10 in RICF)
-mov #0x10,r0
-mov.w @(r0,r9),r3
-extu.w r3,r3
-add r3,r1
+// Ramp up by AIR_RAMP_IN_STEP (4)
+add 0x4,r1
 cmp/hi r2,r1
 bf ri_air_store_cmd
 mov r2,r1
@@ -397,11 +382,8 @@ nop
 ri_air_check_down:
 cmp/hi r2,r1
 bf ri_air_store_cmd
-// Ramp down by air_ramp_out_step (+0x12 in RICF)
-mov #0x12,r0
-mov.w @(r0,r9),r3
-extu.w r3,r3
-sub r3,r1
+// Ramp down by AIR_RAMP_OUT_STEP (6)
+add -0x6,r1
 cmp/pz r1
 bf ri_air_clamp_down
 cmp/hi r2,r1
@@ -413,14 +395,11 @@ ri_air_store_cmd:
 mov r1,r0
 mov.w r0,@(0xA,r8)
 
-// Execute PI cut-fraction step (r4 = target_rpm_native, r6 = slot ptr).
+// Execute PI cut-fraction step (r4 = target_rpm_native).
 bsr ri_pi_step
 nop
 
-// Enable actuators iff mode == ACTIVE (2).
-mov.b @(0x5,r9),r0
-cmp/eq 0x2,r0
-bf ri_active_observe
+// Enable actuators.
 mov #0x1,r0
 mov.b r0,@(0x4,r8)
 mov.b r0,@(0x8,r8)
@@ -433,15 +412,6 @@ bf ri_active_air_on
 mov #0x0,r0
 ri_active_air_on:
 mov.b r0,@(0x6,r8)
-bra ri_eng_finish
-nop
-
-ri_active_observe:
-mov #0x0,r0
-mov.b r0,@(0x4,r8)
-mov.b r0,@(0x6,r8)
-mov.b r0,@(0x7,r8)
-mov.b r0,@(0x8,r8)
 bra ri_eng_finish
 nop
 
@@ -459,23 +429,13 @@ mov.l r1,@(r0,r8)
 
 mov.w @(0xA,r8),r0
 extu.w r0,r2
-mov #0x12,r0
-mov.w @(r0,r9),r3
-extu.w r3,r3
+mov #0x6,r3
 cmp/hi r3,r2
 bf ri_ramp_out_done
 sub r3,r2
 mov r2,r0
 mov.w r0,@(0xA,r8)
-mov.b @(0x5,r9),r0
-cmp/eq 0x2,r0
-bt ri_ramp_out_act
-mov #0x0,r0
-bra ri_ramp_out_store_flags
-nop
-ri_ramp_out_act:
 mov #0x1,r0
-ri_ramp_out_store_flags:
 mov.b r0,@(0x6,r8)
 mov.b r0,@(0x7,r8)
 bra ri_eng_finish
@@ -487,24 +447,12 @@ mov.w r0,@(0xA,r8)
 mov.b r0,@(0x6,r8)
 mov #0x3,r0
 mov.b r0,@r8
-mov.b @(0x5,r9),r0
-cmp/eq 0x2,r0
-bf ri_ramp_out_cd_zero
-mov #0x1A,r0
-mov.w @(r0,r9),r2
-extu.w r2,r2
-bra ri_ramp_out_cd_store
-nop
-ri_ramp_out_cd_zero:
-mov #0x0,r2
-ri_ramp_out_cd_store:
+// cooldown_counter (+0x18) = COOLDOWN_TICKS (150 = 0x96)
+mov #-0x6A,r2
+extu.b r2,r2
 mov #0x18,r0
 mov.w r2,@(r0,r8)
-mov #0x0,r0
-tst r2,r2
-bt ri_ramp_out_trim_off
 mov #0x1,r0
-ri_ramp_out_trim_off:
 mov.b r0,@(0x7,r8)
 bra ri_eng_finish
 nop
@@ -527,15 +475,7 @@ tst r2,r2
 bt ri_cd_check_misfire
 add -0x1,r2
 mov.w r2,@(r0,r8)
-mov.b @(0x5,r9),r0
-cmp/eq 0x2,r0
-bt ri_cd_trim_one
-mov #0x0,r0
-bra ri_cd_trim_store
-nop
-ri_cd_trim_one:
 mov #0x1,r0
-ri_cd_trim_store:
 mov.b r0,@(0x7,r8)
 bra ri_eng_finish
 nop
@@ -551,11 +491,9 @@ bra ri_eng_finish
 nop
 
 ri_cd_wait_misfire:
-mov.b @(0x5,r9),r0
-cmp/eq 0x2,r0
-bt ri_cd_trim_one
-mov #0x0,r0
-bra ri_cd_trim_store
+mov #0x1,r0
+mov.b r0,@(0x7,r8)
+bra ri_eng_finish
 nop
 
 // ---------------------------------------------------------------------------
@@ -594,21 +532,11 @@ ri_eng_build_status:
 // Bit 7: CONFIG_VALID (0x80)
 mov #-0x80,r2
 extu.b r2,r2
-// Bit 0: ACTIVE_ACTUATING iff phase == 1 && mode == 2
+// Bit 0: ACTIVE_ACTUATING iff phase == 1
 mov.b @r8,r0
 cmp/eq 0x1,r0
-bf ri_st_obs
-mov.b @(0x5,r9),r0
-cmp/eq 0x2,r0
-bf ri_st_obs
-mov #0x1,r1
-or r1,r2
-ri_st_obs:
-// Bit 1: OBSERVE_ONLY iff mode == 1
-mov.b @(0x5,r9),r0
-cmp/eq 0x1,r0
 bf ri_st_pn
-mov #0x2,r1
+mov #0x1,r1
 or r1,r2
 ri_st_pn:
 mov r11,r0
@@ -838,11 +766,12 @@ ri_acq_latch:
 // Helper 3: ri_check_gates(r4 = slot_idx) -> r0 = abort_reason (0..13)
 // ===========================================================================
 ri_check_gates:
-// mode == OFF (0)
+// enabled_maps (+0x05) == 0 -> MODE_OFF (2)
 mov.b @(0x5,r9),r0
-tst r0,r0
+extu.b r0,r3
+tst r3,r3
 bt ri_gate_mode_off
-// slot_idx in 0..4 and enabled_maps bit set
+// slot_idx in 0..4 and enabled_maps bit set -> else SLOT_DISABLED (3)
 mov #0x5,r1
 cmp/hs r1,r4
 bt ri_gate_slot_dis
@@ -855,9 +784,7 @@ shll r2
 dt r1
 bf ri_gate_mask_loop
 ri_gate_mask_ready:
-mov.b @(0x6,r9),r0
-extu.b r0,r0
-tst r2,r0
+tst r2,r3
 bt ri_gate_slot_dis
 // ASCD MAIN ON (r11.bit5)
 mov r11,r0
@@ -875,23 +802,16 @@ bf ri_gate_pedal
 // BRAKE PRESSED (r11.bit3)
 tst 0x8,r0
 bf ri_gate_brake
-// NOT PN (flags.bit1 set && r11.bit0 == 0)
-mov.b @(0x7,r9),r0
-tst 0x2,r0
-bt ri_gate_rpm
-mov r11,r0
+// NOT PN (r11.bit0 == 0, always required)
 tst 0x1,r0
 bt ri_gate_not_pn
-
-ri_gate_rpm:
-// RPM < min_rpm_native (+0x0C)
-mov.w @(0xC,r9),r0
-extu.w r0,r1
+// RPM < MIN_RPM_NATIVE (32 = 0x20)
+mov #0x20,r1
 cmp/hs r1,r10
 bf ri_gate_rpm_low
-// RPM > max_rpm_native (+0x0E)
-mov.w @(0xE,r9),r0
-extu.w r0,r1
+// RPM > MAX_RPM_NATIVE (240 = 0xF0)
+mov #-0x10,r1
+extu.b r1,r1
 cmp/hi r1,r10
 bt ri_gate_rpm_high
 // P0335 fault (r11.bit8)
@@ -949,7 +869,7 @@ rts
 nop
 
 // ===========================================================================
-// Helper 4: ri_pi_step(r4 = target_rpm_native, r6 = slot_ptr)
+// Helper 4: ri_pi_step(r4 = target_rpm_native)
 // Updates rpm_error (+0x0E), integrator (+0x10), and ri_q_cmd (+0x05).
 // ===========================================================================
 ri_pi_step:
@@ -959,9 +879,9 @@ sub r4,r2
 mov r2,r0
 mov.w r0,@(0xE,r8)
 
-// p_term = (err * kp_q8) >> 4  (arithmetic right shift via 4x shar)
-mov #0x14,r0
-mov.w @(r0,r9),r3
+// p_term = (err * kp_q8) >> 4  (kp_q8 at RICF +0x08)
+mov.w @(0x8,r9),r0
+mov r0,r3
 muls.w r2,r3
 sts macl,r5
 shar r5
@@ -969,16 +889,16 @@ shar r5
 shar r5
 shar r5
 
-// cand_i = clamp(integrator + err * ki_q8, 0, q_max << 8)
-mov #0x16,r0
-mov.w @(r0,r9),r3
+// cand_i = clamp(integrator + err * ki_q8, 0, q_max << 8) (ki_q8 at RICF +0x0A)
+mov.w @(0xA,r9),r0
+mov r0,r3
 muls.w r2,r3
 sts macl,r3
 mov #0x10,r0
 mov.l @(r0,r8),r1
 add r3,r1
-// i_max = q_max << 8 (slot +0x05)
-mov.b @(0x5,r6),r0
+// i_max = q_max << 8 (global q_max at RICF +0x06)
+mov.b @(0x6,r9),r0
 extu.b r0,r7
 mov r7,r3
 shll8 r3
@@ -1024,12 +944,10 @@ mov #0x10,r0
 mov.l r1,@(r0,r8)
 
 ri_pi_rate_limit:
-// Move ri_q_cmd (+0x05) toward q_target (r4) by at most q_rate_limit (+0x18).
+// Move ri_q_cmd (+0x05) toward q_target (r4) by at most Q_RATE_LIMIT (8).
 mov.b @(0x5,r8),r0
 extu.b r0,r1
-mov #0x18,r0
-mov.w @(r0,r9),r3
-extu.w r3,r3
+mov #0x8,r3
 cmp/gt r1,r4
 bf ri_pi_rl_down
 add r3,r1
@@ -1062,189 +980,80 @@ rts
 nop
 
 // ===========================================================================
-// Helper 5: ri_validate_config -> r0 = 1 iff RICF v1 is completely valid
+// Helper 5: ri_validate_config -> r0 = 1 iff RICF v2 (48 bytes) is valid
 // ===========================================================================
 ri_validate_config:
 // Magic == "RICF" (0x52494346)
 mov.l @r9,r1
 mov.l @(ri_val_magic,pc),r2
 cmp/eq r2,r1
-bf ri_val_bad_near
-// schema_version == 1
+bf ri_val_bad
+// schema_version (+0x04) == 2
 mov.b @(0x4,r9),r0
-cmp/eq 0x1,r0
-bf ri_val_bad_near
-// mode in 0..2
+cmp/eq 0x2,r0
+bf ri_val_bad
+// enabled_maps (+0x05): (x & ~0x1F) == 0
 mov.b @(0x5,r9),r0
-extu.b r0,r1
-mov #0x2,r2
-cmp/hi r2,r1
-bt ri_val_bad_near
-// enabled_maps: (x & ~0x1F) == 0
-mov.b @(0x6,r9),r0
 tst 0xE0,r0
-bf ri_val_bad_near
-// flags: (x & ~0x03) == 0
+bf ri_val_bad
+// q_max (+0x06): 0..217
+mov.b @(0x6,r9),r0
+extu.b r0,r1
+mov.w @(ri_val_217,pc),r2
+cmp/hi r2,r1
+bt ri_val_bad
+// reserved (+0x07) == 0
 mov.b @(0x7,r9),r0
-tst 0xFC,r0
-bf ri_val_bad_near
+tst r0,r0
+bf ri_val_bad
 
-// head_sentinel (+0x20) == 0xA55A, reserved_head (+0x22) == 0
-mov #0x20,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
-mov.w @(ri_val_sentinel,pc),r2
-extu.w r2,r2
-cmp/eq r2,r1
-bf ri_val_bad_near
-mov #0x22,r0
-mov.w @(r0,r9),r1
-tst r1,r1
-bf ri_val_bad_near
-
-// tail_sentinel (+0x4C) == 0xA55A, reserved_tail (+0x4E) == 0
-mov #0x4C,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
-cmp/eq r2,r1
-bf ri_val_bad_near
-mov #0x4E,r0
-mov.w @(r0,r9),r1
-tst r1,r1
-bf ri_val_bad_near
-
-// hold_ticks (+0x08): 10..500
+// kp_q8 (+0x08): 0..1024
 mov.w @(0x8,r9),r0
 extu.w r0,r1
-mov #0xA,r2
-cmp/hs r2,r1
-bf ri_val_bad_near
-mov.w @(ri_val_500,pc),r2
-cmp/hi r2,r1
-bt ri_val_bad_near
-
-// rearm_ticks (+0x0A): 10..1000
-mov.w @(0xA,r9),r0
-extu.w r0,r1
-mov #0xA,r2
-cmp/hs r2,r1
-bf ri_val_bad_near
-mov.w @(ri_val_1000,pc),r2
-cmp/hi r2,r1
-bt ri_val_bad_near
-
-// min_rpm_native (+0x0C): 24..160 -> keep in r4
-mov.w @(0xC,r9),r0
-extu.w r0,r4
-mov #0x18,r2
-cmp/hs r2,r4
-bf ri_val_bad_near
-mov.w @(ri_val_160,pc),r2
-cmp/hi r2,r4
-bt ri_val_bad_near
-
-// max_rpm_native (+0x0E): min_rpm < x <= 400 -> keep in r5
-mov.w @(0xE,r9),r0
-extu.w r0,r5
-cmp/hi r4,r5
-bf ri_val_bad_near
-mov.w @(ri_val_400,pc),r2
-cmp/hi r2,r5
-bt ri_val_bad_near
-bra ri_val_part2
-nop
-
-ri_val_bad_near:
-mov #0x0,r0
-rts
-nop
-
-ri_val_part2:
-// air_ramp_in_step (+0x10): 1..100
-mov #0x10,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
-tst r1,r1
-bt ri_val_bad
-mov #0x64,r2
-cmp/hi r2,r1
-bt ri_val_bad
-
-// air_ramp_out_step (+0x12): 1..100
-mov #0x12,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
-tst r1,r1
-bt ri_val_bad
-cmp/hi r2,r1
-bt ri_val_bad
-
-// kp_q8 (+0x14): 0..1024
-mov #0x14,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
 mov.w @(ri_val_1024,pc),r2
 cmp/hi r2,r1
 bt ri_val_bad
-
-// ki_q8 (+0x16): 0..1024
-mov #0x16,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
+// ki_q8 (+0x0A): 0..1024
+mov.w @(0xA,r9),r0
+extu.w r0,r1
 cmp/hi r2,r1
 bt ri_val_bad
 
-// q_rate_limit (+0x18): 1..255
-mov #0x18,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
-tst r1,r1
-bt ri_val_bad
-mov #-0x1,r2
-extu.b r2,r2
-cmp/hi r2,r1
-bt ri_val_bad
-
-// cooldown_ticks (+0x1A): 20..1000
-mov #0x1A,r0
-mov.w @(r0,r9),r1
-extu.w r1,r1
-mov #0x14,r2
-cmp/hs r2,r1
+// head_sentinel (+0x0C) == 0xA55A, reserved_head (+0x0E) == 0
+mov.w @(0xC,r9),r0
+extu.w r0,r1
+mov.w @(ri_val_sentinel,pc),r2
+extu.w r2,r2
+cmp/eq r2,r1
 bf ri_val_bad
-mov.w @(ri_val_1000_b,pc),r2
-cmp/hi r2,r1
-bt ri_val_bad
+mov.w @(0xE,r9),r0
+tst r0,r0
+bf ri_val_bad
 
-// mil_flash_ticks (+0x1C): 0..200
-mov #0x1C,r0
+// tail_sentinel (+0x2E) == 0xA55A
+mov #0x2E,r0
 mov.w @(r0,r9),r1
 extu.w r1,r1
-mov.w @(ri_val_200,pc),r2
-cmp/hi r2,r1
-bt ri_val_bad
+cmp/eq r2,r1
+bf ri_val_bad
 
-// air_cap_native (+0x1E): 0..567 -> keep in r6
-mov #0x1E,r0
-mov.w @(r0,r9),r6
-extu.w r6,r6
-mov.w @(ri_val_567,pc),r2
-cmp/hi r2,r6
-bt ri_val_bad
-
-// Validate all 5 slot records at r9 + 0x24 (stride 8).
+// Validate all 5 slot records at r9 + 0x10 (stride 6).
 mov r9,r3
-add 0x24,r3
+add 0x10,r3
 mov #0x5,r7
+mov #0x20,r4
+mov #-0x10,r5
+extu.b r5,r5
+mov.w @(ri_val_500,pc),r6
 ri_val_slot_loop:
-// target_rpm_native in min_rpm (r4) .. max_rpm (r5)
+// target_rpm_native in MIN_RPM_NATIVE (32) .. MAX_RPM_NATIVE (240)
 mov.w @r3,r0
 extu.w r0,r1
 cmp/hs r4,r1
 bf ri_val_bad
 cmp/hi r5,r1
 bt ri_val_bad
-// air_add_native in 0 .. air_cap (r6)
+// air_add_native in 0 .. AIR_CAP_NATIVE (500)
 mov.w @(0x2,r3),r0
 extu.w r0,r1
 cmp/hi r6,r1
@@ -1258,17 +1067,11 @@ bf ri_val_bad
 mov #0x78,r2
 cmp/hi r2,r1
 bt ri_val_bad
-// q_max in 0 .. 217
+// reserved (+0x05) == 0
 mov.b @(0x5,r3),r0
-extu.b r0,r1
-mov.w @(ri_val_217,pc),r2
-cmp/hi r2,r1
-bt ri_val_bad
-// slot_flags (+0x06) == 0 && reserved (+0x07) == 0
-mov.w @(0x6,r3),r0
 tst r0,r0
 bf ri_val_bad
-add 0x8,r3
+add 0x6,r3
 dt r7
 bf ri_val_slot_loop
 
@@ -1286,21 +1089,9 @@ ri_val_magic:
 .long 0x52494346
 ri_val_sentinel:
 .word 0xA55A
-ri_val_500:
-.word 500
-ri_val_1000:
-.word 1000
-ri_val_160:
-.word 160
-ri_val_400:
-.word 400
-ri_val_1024:
-.word 1024
-ri_val_1000_b:
-.word 1000
-ri_val_200:
-.word 200
-ri_val_567:
-.word 567
 ri_val_217:
 .word 217
+ri_val_1024:
+.word 1024
+ri_val_500:
+.word 500

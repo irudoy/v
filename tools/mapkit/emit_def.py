@@ -945,6 +945,20 @@ def table_axes_xml(m, o, ovr, axes):
     return out
 
 
+def _table_description(m, *, mask=None):
+    """Compose a concise human-readable description from map semantics and note."""
+    parts = []
+    semantics = " ".join((m.get("semantics") or "").split())
+    if semantics:
+        parts.append(semantics if semantics[-1] in ".!?" else f"{semantics}.")
+    if mask is not None:
+        parts.append(f"Edits bit mask 0x{str(mask).upper()} and preserves other bits.")
+    note = " ".join((m.get("note") or "").split())
+    if note and note != semantics and note.rstrip(".") != semantics.rstrip("."):
+        parts.append(note if note[-1] in ".!?" else f"{note}.")
+    return " ".join(parts)
+
+
 def table_xml(m, ovr, axes, source_rom):
     o = ovr["table"][m["addr"]]
     cat = presentation.romraider_category_name(o["category"])
@@ -965,6 +979,9 @@ def table_xml(m, ovr, axes, source_rom):
         attrs.append(f'mask="{att(o["mask"])}"')
     out = [comment(evidence_lines(m, axes, source_rom))]
     out += wrap("    ", "<table", attrs, ">")
+    description = _table_description(m, mask=o.get("mask"))
+    if description:
+        out.append(f"      <description>{att(description)}</description>")
     out.append(scaling(m["units"], m["scale_expr"], m["to_byte"], m["scale_conf"],
                        o.get("format", "0"), o.get("fine"), o.get("coarse"), 6))
 
@@ -1013,6 +1030,9 @@ def masked_view_xml(m, view, ovr, axes, source_rom):
     ] + size + ['endian="big"', f'mask="{att(view["mask"])}"']
     out = [comment(lines)]
     out += wrap("    ", "<table", attrs, ">")
+    description = _table_description(m, mask=view["mask"])
+    if description:
+        out.append(f"      <description>{att(description)}</description>")
     out.append(scaling(
         view["units"], view["expression"], view["to_byte"], m["confidence"],
         view.get("format", "0"), view.get("fine"), view.get("coarse"), 6,
@@ -1506,6 +1526,9 @@ def emit_target(
                                         f'storagetype="{att(x["storagetype"])}"',
                                         f'storageaddress="{hexa(a)}"',
                                         f'sizex="{x["len"]}"', 'endian="big"'], ">")
+        axis_note = " ".join((x.get("note") or "").split())
+        if axis_note:
+            body.append(f"      <description>{att(axis_note)}</description>")
         body.append(scaling(x["units"], x["scale_expr"], x["to_byte"], x["scale_conf"],
                             o.get("format", "0"), o.get("fine"), o.get("coarse"), 6))
         body += static_axis_xml(list(range(x["len"])))

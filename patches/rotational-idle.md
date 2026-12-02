@@ -26,22 +26,18 @@ Cross-ROM projection across `JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`,
 Rotational Idle is evaluated once per `10.24 ms` scheduler tick and fails
 closed on any violated gate:
 
-- **Valid configuration:** `RICF` v1 magic, schema version, header and tail
-  sentinels (`0xA55A`), reserved-zero fields, and all parameter bounds must
-  hold. No internal checksum is embedded so RomRaider and TunerPro can edit
-  parameters directly alongside the whole-ROM checksums.
-- **Mode:** `0 = OFF`, `1 = OBSERVE`, `2 = ACTIVE`. `OBSERVE` runs the full
-  state machine, PI controller, diagnostics, and `0x551` dashboard feedback
-  while keeping every engine actuator at stock (`ri_cut_enable = 0`,
-  `ri_air_active = 0`, `ri_ign_active = 0`, `ri_suppress_trims = 0`,
-  no `0xFFFF436F` latch write, no `P0506`/`P0507` timer touch).
+- **Valid configuration:** `RICF` v2 magic, schema version (`2`), header and
+  tail sentinels (`0xA55A`), reserved-zero fields, and all parameter bounds
+  must hold. No internal checksum is embedded so RomRaider and TunerPro can
+  edit parameters directly alongside the whole-ROM checksums.
+- **Per-map enable:** Active Map Switching slot (`0..4`) must have its bit
+  set in `enabled_maps` (`bits 0..4`). `enabled_maps == 0x00` disables
+  Rotational Idle globally (`abort_reason = MODE_OFF`).
 - **No coolant-temperature gate and no run timeout:** Rotational Idle has no
   coolant window and runs indefinitely until explicitly toggled off or a
   safety gate opens.
 - **Always OFF after ignition restart:** `ri_startup_wrapper` zeroes the
   entire `0xFFFF6200..0xFFFF623F` RAM block on every ECU startup.
-- **Per-map enable:** Active Map Switching slot (`0..4`) must have its bit
-  set in `enabled_maps` (`bits 0..4`).
 - **Mutual exclusion with ASCD and Rolling Launch:**
   - ASCD `MAIN` must be OFF (`(u8[0xFFFF41AE] & 0x80) == 0` on `7mfk`).
   - Rolling Launch must be `IDLE` (`u8[0xFFFF5D40] == 0`).
@@ -53,15 +49,16 @@ closed on any violated gate:
   requiring both `APP1` and `APP2` at or below `app_release_max`.
 - **Brake released gate:** `STOP LAMP SW` (`0xFFFF2451.bit7` on `7mfk`, from
   `PH1`) must be `0`.
-- **Park / Neutral gate:** When `flags.bit1` (`require_pn`, default `1`) is
-  set, `P/N POSI SW` must be active. On `7mfk`, `diagnostic_status_dids_1302_1306_pack`
-  (`0x0002E0D4`) publishes `DID 0x1302` bit 2 (`P/N POSI SW`) as the logical
-  inverse of `0xFFFF4217.bit1`, which `discrete_switch_input_state_builder`
-  (`0x00038618`, periodic slot `0x0002186C`) updates from port pin `PH4`
-  (`0xFFFFF72C.bit4`). Therefore `P/N` is active iff `(u8[0xFFFF4217] & 0x02) == 0`.
-- **RPM bounds:** `min_rpm_native <= actual_rpm_native <= max_rpm_native`,
-  where `actual_rpm_native = u16[0xFFFF11F4]` (`12.5 RPM/count`). This prevents
-  engine stall on the low side and runaway RPM on the high side.
+- **Park / Neutral gate:** `P/N POSI SW` is always required. On `7mfk`,
+  `diagnostic_status_dids_1302_1306_pack` (`0x0002E0D4`) publishes `DID 0x1302`
+  bit 2 (`P/N POSI SW`) as the logical inverse of `0xFFFF4217.bit1`, which
+  `discrete_switch_input_state_builder` (`0x00038618`, periodic slot
+  `0x0002186C`) updates from port pin `PH4` (`0xFFFFF72C.bit4`). Therefore
+  `P/N` is active iff `(u8[0xFFFF4217] & 0x02) == 0`.
+- **RPM bounds:** `32 <= actual_rpm_native <= 240` (`400..3000 RPM`, where
+  `actual_rpm_native = u16[0xFFFF11F4]` at `12.5 RPM/count`). This prevents
+  engine stall on the low side while supporting stock-like `675..750 RPM`
+  targets, and prevents runaway RPM on the high side.
 - **ECU fault gate:** P0335 APC fallback (`0xFFFF24C9.bit6`) must be `0`.
 
 ## User Interface, Map Switching Arbitration, and Dashboard Feedback
@@ -69,12 +66,11 @@ closed on any violated gate:
 ### Activation and Toggle
 
 - **Gesture:** Hold steering wheel `RESUME/ACCEL` (`u8[0xFFFF2A85] == 0x10`)
-  for `hold_ticks` (`10.24 ms` ticks, default `50` ~= `0.51 s`) while ASCD
-  `MAIN` is OFF and the Map Switching stationary menu is closed
-  (`u8[0xFFFF600A] == 0`).
+  for `50` scheduler ticks (`~0.51 s`) while ASCD `MAIN` is OFF and the Map
+  Switching stationary menu is closed (`u8[0xFFFF600A] == 0`).
 - **One toggle per press:** `btn_latched` prevents re-triggering until
-  `RESUME/ACCEL` is released. A short `rearm_ticks` cooldown (default `100`
-  ~= `1.02 s`) follows every toggle or abort.
+  `RESUME/ACCEL` is released. A fixed `100`-tick (`~1.02 s`) rearm cooldown
+  follows every toggle or abort.
 - **Vehicles without factory cruise:** Require enabling the ICC Switch in ROM
   calibration (identical to Rolling Launch). No cruise-free gesture is added.
 
@@ -86,8 +82,8 @@ closed on any violated gate:
 - When the menu closes and the committed Map Switching slot (`u8[0xFFFF5D00]`)
   differs from `active_slot`:
   - If the new slot is enabled in `enabled_maps`, Rotational Idle smoothly
-    transitions `target_rpm_native`, `fixed_ign_cmd`, `q_max`, and ramps
-    `ri_air_cmd` toward the new slot's `air_add_native`.
+    transitions `target_rpm_native`, `fixed_ign_cmd`, and ramps `ri_air_cmd`
+    toward the new slot's `air_add_native`.
   - If the new slot is disabled in `enabled_maps`, Rotational Idle enters
     `RAMP_OUT` (`abort_reason = SLOT_DISABLED`).
 
@@ -98,9 +94,8 @@ closed on any violated gate:
 `u8[0xFFFF600A] == 0`) and Rolling Launch (`u8[0xFFFF5D40] == 0` and no RL
 failed-hold display) are idle:
 
-- **MIL pulse (`0xFFFF3AD8.bit5`):** Asserted for `mil_flash_ticks` (default
-  `30` ~= `0.31 s`) on toggle ON and toggle OFF when `flags.bit0`
-  (`mil_enabled`) is set.
+- **MIL pulse (`0xFFFF3AD8.bit5`):** Asserted for `30` scheduler ticks
+  (`~0.31 s`) on toggle ON and toggle OFF.
 - **ASCD display state (`0xFFFF3ADA`, bits 4..6):**
   - `ACTIVE`: state `6` (`0x60` - `CRUISE` + blinking `SET`).
   - `IDLE` with failed held `RESUME/ACCEL` attempt: state `5` (`0x50` -
@@ -142,10 +137,8 @@ Every `10.24 ms` in `ACTIVE`:
   - `q_raw = clamp(p + (integ_next >> 8), 0, q_max)`
   - Anti-windup holds `integrator` if `q_raw` saturates at `0` with `err < 0`
     or at `q_max` with `err > 0`.
-- Rate limiting: `ri_q_cmd` moves toward `q_raw` by at most `q_rate_limit`
+- Rate limiting: `ri_q_cmd` moves toward `q_raw` by at most `8` (`Q_RATE_LIMIT`)
   per tick, clamped to `0..q_max`.
-- In `OBSERVE` mode, `ri_q_cmd` is computed and published to RAM/telemetry for
-  verification while `ri_cut_enable` stays `0`.
 
 ### 3. Event-Domain Rotating Fuel Cut (No 6-Cylinder Aliasing)
 
@@ -252,9 +245,9 @@ Hooking `0x0002C0C0` (`ri_injector_hook`):
 | Phase | Value | Behavior |
 |---|---:|---|
 | `IDLE` | `0` | All actuators stock. Polls `RESUME/ACCEL` hold (when `MAIN == 0`, `RL == IDLE`, `menu == 0`). On completed hold: enters `ACTIVE` if all gates pass, else sets `attempt_failed` (display state 5) and records `abort_reason`. |
-| `ACTIVE` | `1` | Ramps `ri_air_cmd` toward `air_add[slot]` by `air_ramp_in_step`; runs PI controller for `ri_q_cmd`; enables actuators iff `mode == ACTIVE`. Live slot commit from closed Map Switching menu smoothly updates slot or exits to `RAMP_OUT` if disabled. Any gate failure or second `RESUME/ACCEL` hold transitions immediately to `RAMP_OUT`. |
-| `RAMP_OUT` | `2` | Immediately sets `ri_cut_enable = 0`, `ri_q_cmd = 0`, `ri_ign_active = 0`, and requests misfire latch release (`misfire_release_req = 1`). Ramps `ri_air_cmd` down by `air_ramp_out_step` to `0` while keeping `ri_suppress_trims = 1`. When `ri_air_cmd == 0`, enters `COOLDOWN` with `cooldown_counter = cooldown_ticks`. |
-| `COOLDOWN` | `3` | `ri_air_active = 0`; keeps `ri_suppress_trims = 1` and `P0506`/`P0507` reload while `cooldown_counter > 0`. When `cooldown_counter == 0` and `misfire_owned == 0` (or `cooldown_counter == 0` in `OBSERVE`), clears `ri_suppress_trims = 0` and returns to `IDLE`. |
+| `ACTIVE` | `1` | Ramps `ri_air_cmd` toward `air_add[slot]` by `+4` / `-6` raw counts per tick; runs PI controller for `ri_q_cmd` bounded by global `q_max`; enables all actuators. Live slot commit from closed Map Switching menu smoothly updates slot or exits to `RAMP_OUT` if disabled. Any gate failure or second `RESUME/ACCEL` hold transitions immediately to `RAMP_OUT`. |
+| `RAMP_OUT` | `2` | Immediately sets `ri_cut_enable = 0`, `ri_q_cmd = 0`, `ri_ign_active = 0`, and requests misfire latch release (`misfire_release_req = 1`). Ramps `ri_air_cmd` down by `6` counts per tick to `0` while keeping `ri_suppress_trims = 1`. When `ri_air_cmd == 0`, enters `COOLDOWN` with `cooldown_counter = 150`. |
+| `COOLDOWN` | `3` | `ri_air_active = 0`; keeps `ri_suppress_trims = 1` and `P0506`/`P0507` reload while `cooldown_counter > 0`. When `cooldown_counter == 0` and `misfire_owned == 0`, clears `ri_suppress_trims = 0` and returns to `IDLE`. |
 
 ## Abort Reason Codes (`abort_reason`)
 
@@ -262,7 +255,7 @@ Hooking `0x0002C0C0` (`ri_injector_hook`):
 |---:|---|---|
 | `0` | `NONE` | No abort / active cleanly |
 | `1` | `CONFIG_INVALID` | `RICF` magic, schema, sentinels, or bounds invalid |
-| `2` | `MODE_OFF` | `mode == 0` (`OFF`) |
+| `2` | `MODE_OFF` | `enabled_maps == 0x00` (globally disabled) |
 | `3` | `SLOT_DISABLED` | Active Map Switching slot not enabled in `enabled_maps` |
 | `4` | `ASCD_MAIN_ON` | ASCD `MAIN` switch is ON |
 | `5` | `RL_NOT_IDLE` | Rolling Launch phase is not `IDLE` |
@@ -270,57 +263,44 @@ Hooking `0x0002C0C0` (`ri_injector_hook`):
 | `7` | `NOT_STATIONARY` | `cf_stationary_live` failed (moving or stale/invalid `0x284`) |
 | `8` | `PEDAL_PRESSED` | `cf_accel_pressed` true (`APP1` or `APP2 > app_release_max`) |
 | `9` | `BRAKE_PRESSED` | Brake pedal switch (`0xFFFF2451.bit7`) is pressed |
-| `10` | `NOT_PN` | `require_pn == 1` and `P/N POSI SW` (`!(0xFFFF4217.bit1)`) is OFF |
-| `11` | `RPM_LOW` | `actual_rpm_native < min_rpm_native` (anti-stall guard) |
-| `12` | `RPM_HIGH` | `actual_rpm_native > max_rpm_native` (overspeed guard) |
+| `10` | `NOT_PN` | `P/N POSI SW` (`!(0xFFFF4217.bit1)`) is OFF |
+| `11` | `RPM_LOW` | `actual_rpm_native < 32` (`400 RPM`, anti-stall guard) |
+| `12` | `RPM_HIGH` | `actual_rpm_native > 240` (`3000 RPM`, overspeed guard) |
 | `13` | `ECU_FAULT` | P0335 APC fallback (`0xFFFF24C9.bit6`) asserted |
 | `14` | `USER_TOGGLE_OFF` | Driver held `RESUME/ACCEL` to deactivate |
-| `15` | `REARM_ACTIVE` | Activation attempted during `rearm_ticks` |
+| `15` | `REARM_ACTIVE` | Activation attempted during the `100`-tick rearm window |
 
-## Binary Configuration Format (`RICF` v1, 80 bytes at `0x000D8000`)
+## Binary Configuration Format (`RICF` v2, 48 bytes at `0x000D8000`)
 
 All multi-byte fields are big-endian:
 
 - `0x00..0x03`: `magic` = `b"RICF"` (`0x52494346`)
-- `0x04`: `schema_version` (`u8` = `1`)
-- `0x05`: `mode` (`u8`: `0=OFF`, `1=OBSERVE`, `2=ACTIVE`)
-- `0x06`: `enabled_maps` (`u8` bitmask, bits `0..4`)
-- `0x07`: `flags` (`u8`: bit 0 `mil_enabled`, bit 1 `require_pn`, bits `2..7` = `0`)
-- `0x08..0x09`: `hold_ticks` (`u16`, `10..500`)
-- `0x0A..0x0B`: `rearm_ticks` (`u16`, `10..1000`)
-- `0x0C..0x0D`: `min_rpm_native` (`u16`, `24..160`, `12.5 RPM/count`)
-- `0x0E..0x0F`: `max_rpm_native` (`u16`, `min_rpm_native < x <= 400`)
-- `0x10..0x11`: `air_ramp_in_step` (`u16`, `1..100`)
-- `0x12..0x13`: `air_ramp_out_step` (`u16`, `1..100`)
-- `0x14..0x15`: `kp_q8` (`u16`, `0..1024`, scaled `/16`)
-- `0x16..0x17`: `ki_q8` (`u16`, `0..1024`, scaled `/256`)
-- `0x18..0x19`: `q_rate_limit` (`u16`, `1..255`)
-- `0x1A..0x1B`: `cooldown_ticks` (`u16`, `20..1000`)
-- `0x1C..0x1D`: `mil_flash_ticks` (`u16`, `0..200`)
-- `0x1E..0x1F`: `air_cap_native` (`u16`, `0..567`)
-- `0x20..0x21`: `head_sentinel` (`u16` = `0xA55A`)
-- `0x22..0x23`: `reserved_head` (`u16` = `0x0000`)
-- `0x24..0x4B`: 5 slot records x 8 bytes (`slot 0..4`):
-  - `+0..+1`: `target_rpm_native` (`u16`, `min_rpm_native..max_rpm_native`)
-  - `+2..+3`: `air_add_native` (`u16`, `0..air_cap_native`)
+- `0x04`: `schema_version` (`u8` = `2`)
+- `0x05`: `enabled_maps` (`u8` bitmask, bits `0..4`; `0x00` disables feature globally)
+- `0x06`: `q_max` (`u8`, `0..217`, global cut-fraction ceiling, default `192` = `75.0%`)
+- `0x07`: `reserved` (`u8` = `0`)
+- `0x08..0x09`: `kp_q8` (`u16`, `0..1024`, scaled `/16`, default `32`)
+- `0x0A..0x0B`: `ki_q8` (`u16`, `0..1024`, scaled `/256`, default `8`)
+- `0x0C..0x0D`: `head_sentinel` (`u16` = `0xA55A`)
+- `0x0E..0x0F`: `reserved_head` (`u16` = `0x0000`)
+- `0x10..0x2D`: 5 slot records x 6 bytes (`slot 0..4`):
+  - `+0..+1`: `target_rpm_native` (`u16`, `32..240` = `400..3000 RPM`)
+  - `+2..+3`: `air_add_native` (`u16`, `0..500`, raw `0xFFFF122A` counts)
   - `+4`: `fixed_ign_cmd` (`u8`, `75..120`, `apc_output = 110 - degBTDC`)
-  - `+5`: `q_max` (`u8`, `0..217`)
-  - `+6`: `slot_flags` (`u8`, `0`)
-  - `+7`: `reserved` (`u8`, `0`)
-- `0x4C..0x4D`: `tail_sentinel` (`u16` = `0xA55A`)
-- `0x4E..0x4F`: `reserved_tail` (`u16` = `0x0000`)
+  - `+5`: `reserved` (`u8` = `0`)
+- `0x2E..0x2F`: `tail_sentinel` (`u16` = `0xA55A`)
 
 ## JK08A Memory Map, Hooks, and Diagnostics
 
 ### ROM and RAM Allocations (`7mfk`)
 
 - **Owned ROM:** `0x000D8000..0x000D9000` (4,096 B)
-  - `configuration`: `0x000D8000..0x000D8050` (80 B; `0x000D8050..0x000D8100` erased `0xFF`)
+  - `configuration`: `0x000D8000..0x000D8030` (48 B; `0x000D8030..0x000D8100` erased `0xFF`)
   - `wrappers`: `0x000D8100..0x000D8240` (320 B)
   - `ignition_feedback`: `0x000D8240..0x000D8340` (256 B)
-  - `injector_cut`: `0x000D8340..0x000D8460` (288 B)
-  - `engine`: `0x000D8460..0x000D8980` (1,312 B)
-  - `future_rom`: `0x000D8980..0x000D9000` (1,664 B erased reserve)
+  - `injector_cut`: `0x000D8340..0x000D84E0` (416 B)
+  - `engine`: `0x000D84E0..0x000D8D00` (2,080 B)
+  - `future_rom`: `0x000D8D00..0x000D9000` (768 B erased reserve)
 - **Owned RAM:** `0xFFFF6200..0xFFFF6280` (128 B)
   - `active_ram`: `0xFFFF6200..0xFFFF6240` (64 B)
   - `future_ram`: `0xFFFF6240..0xFFFF6280` (64 B reserve)

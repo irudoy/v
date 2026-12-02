@@ -238,13 +238,13 @@ def validate():
         raise ValueError("RomRaider pedal-switch address differs")
     if "Rolling Launch Require Accelerator Pedal" not in xdf:
         raise ValueError("TunerPro projection lacks the pedal switch")
-    if romraider_model.count('type="BitwiseSwitch"') != 3:
+    if romraider_model.count('type="BitwiseSwitch"') != 2:
         raise ValueError(
-            "RomRaider projection lacks the expected three bitwise switches"
+            "RomRaider projection lacks the expected two bitwise switches"
         )
-    if romraider_model.count("<bit ") != 12:
+    if romraider_model.count("<bit ") != 10:
         raise ValueError(
-            "RomRaider bitwise switches do not contain twelve bits"
+            "RomRaider bitwise switches do not contain ten bits"
         )
     for slot in range(1, 6):
         if f"Map {slot} - Rolling Launch Enable" not in romraider_model:
@@ -264,12 +264,12 @@ def validate():
                 f"TunerPro projection lacks Map {slot} Rotational Idle enable"
             )
     ri = projection.rotational_idle
-    if ri.table_count != 33 or ri.bitwise_switch_count != 2 or ri.enable_bit_count != 5:
+    if ri.table_count != 18 or ri.bitwise_switch_count != 1 or ri.enable_bit_count != 5:
         raise ValueError("Rotational Idle projection counts differ")
     for name in (
-        "Rotational Idle Mode",
+        "Rotational Idle Maximum Cut Fraction (Engineering)",
         "Rotational Idle Map 1 Target RPM",
-        "Rotational Idle Map 5 Maximum Cut Fraction",
+        "Rotational Idle Map 5 Fixed Ignition Timing",
     ):
         if name not in romraider_model:
             raise ValueError(f"RomRaider projection lacks {name}")

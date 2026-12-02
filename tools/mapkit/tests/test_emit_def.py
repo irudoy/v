@@ -54,28 +54,16 @@ COMMON_TABLES.update({
     )
 })
 COMMON_TABLES.update({
-    "Rotational Idle Mode": "Rotational Idle / Activation",
     "Rotational Idle Enable by Map": "Rotational Idle / Map Enable",
-    "Rotational Idle Options": "Rotational Idle / Activation",
-    "Rotational Idle Toggle Hold Time": "Rotational Idle / Activation",
-    "Rotational Idle Rearm Delay": "Rotational Idle / Activation",
-    "Rotational Idle Minimum Engine Speed": "Rotational Idle / Activation",
-    "Rotational Idle Maximum Engine Speed": "Rotational Idle / Activation",
-    "Rotational Idle MIL Flash Duration": "Rotational Idle / Activation",
-    "Rotational Idle Air Ramp-In Rate": "Rotational Idle / Controller",
-    "Rotational Idle Air Ramp-Out Rate": "Rotational Idle / Controller",
-    "Rotational Idle Air Addition Cap": "Rotational Idle / Controller",
-    "Rotational Idle PI Proportional Gain": "Rotational Idle / Controller",
-    "Rotational Idle PI Integral Gain": "Rotational Idle / Controller",
-    "Rotational Idle Cut Fraction Rate Limit": "Rotational Idle / Controller",
-    "Rotational Idle Cooldown Time": "Rotational Idle / Controller",
+    "Rotational Idle Maximum Cut Fraction (Engineering)": "Rotational Idle / Engineering",
+    "Rotational Idle PI Proportional Gain (Engineering)": "Rotational Idle / Engineering",
+    "Rotational Idle PI Integral Gain (Engineering)": "Rotational Idle / Engineering",
 })
 COMMON_TABLES.update({
     f"Rotational Idle Map {slot} {label}": f"Rotational Idle / Map {slot}"
     for slot in range(1, 6)
     for label in (
         "Target RPM", "Air Addition", "Fixed Ignition Timing",
-        "Maximum Cut Fraction",
     )
 })
 
@@ -662,21 +650,22 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
             table.get("name"): table for table in rom.findall("./table")
         }
         expected = {
-            "Rotational Idle Mode": "0xD8005",
-            "Rotational Idle Enable by Map": "0xD8006",
-            "Rotational Idle Options": "0xD8007",
-            "Rotational Idle Toggle Hold Time": "0xD8008",
-            "Rotational Idle Rearm Delay": "0xD800A",
-            "Rotational Idle Minimum Engine Speed": "0xD800C",
-            "Rotational Idle Maximum Engine Speed": "0xD800E",
-            "Rotational Idle Air Addition Cap": "0xD801E",
-            "Rotational Idle Map 1 Target RPM": "0xD8024",
-            "Rotational Idle Map 1 Fixed Ignition Timing": "0xD8028",
-            "Rotational Idle Map 5 Maximum Cut Fraction": "0xD8049",
+            "Rotational Idle Enable by Map": "0xD8005",
+            "Rotational Idle Maximum Cut Fraction (Engineering)": "0xD8006",
+            "Rotational Idle PI Proportional Gain (Engineering)": "0xD8008",
+            "Rotational Idle PI Integral Gain (Engineering)": "0xD800A",
+            "Rotational Idle Map 1 Target RPM": "0xD8010",
+            "Rotational Idle Map 1 Air Addition": "0xD8012",
+            "Rotational Idle Map 1 Fixed Ignition Timing": "0xD8014",
+            "Rotational Idle Map 5 Target RPM": "0xD8028",
+            "Rotational Idle Map 5 Fixed Ignition Timing": "0xD802C",
         }
         for name, address in expected.items():
             with self.subTest(name=name):
-                self.assertEqual(by_name[name].get("storageaddress"), address)
+                tbl = by_name[name]
+                self.assertEqual(tbl.get("storageaddress"), address)
+                desc = tbl.findtext("./description") or ""
+                self.assertTrue(desc.strip(), f"{name} lacks <description>")
         enable_switch = by_name["Rotational Idle Enable by Map"]
         self.assertEqual(enable_switch.get("type"), "BitwiseSwitch")
         self.assertEqual(
