@@ -41,11 +41,15 @@ ROM_BINDINGS = {
     'JK08A': '7mfk', 'JK00A': '7mfk', 'JK03A': '7mfk', 'JK03B': '7mfk',
     'JK00C': 'jk00c', 'JK00D': 'jk00d', 'JK78C': 'jk78c', 'JL20A': 'jl20a',
     '1ND0A': '1nd', '1ND3B': '1nd', 'JU66B': '1nd', '1ME3B': '1me3b', '1EK7A': '1ek7a',
+    '1PN5A': '1pn5a', '1PN5B': '1pn5a', '1PP9A': '1pn5a',
 }
 # Images of one layout share a view while every image-restricted symbol treats
 # them alike; the exact-mode byte table keeps JK08A apart, and the mailbox-26
 # ICC record keeps JU66B apart from 1ND0A+1ND3B.
-SHARED_VIEWS = {'JK08A', 'JK00A+JK03A+JK03B', 'JK00C', 'JK00D', 'JK78C', 'JL20A', '1ND0A+1ND3B', 'JU66B', '1ME3B', '1EK7A'}
+SHARED_VIEWS = {
+    'JK08A', 'JK00A+JK03A+JK03B', 'JK00C', 'JK00D', 'JK78C', 'JL20A',
+    '1ND0A+1ND3B', 'JU66B', '1ME3B', '1EK7A', '1PN5A+1PN5B+1PP9A',
+}
 
 
 def _source_text():
