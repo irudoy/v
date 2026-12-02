@@ -20,7 +20,7 @@ from patches import runtime_targets
 
 def _base_inputs(**overrides) -> ri.TickInputs:
     defaults = dict(
-        current_map_slot=1,
+        current_map_slot=0,
         ascd_main_on=False,
         rl_phase=0,
         menu_open=False,
@@ -188,24 +188,41 @@ class StateMachineTests(unittest.TestCase):
     def test_live_slot_switch_and_menu_arbitration(self):
         cal = _active_cal()
         state = ri.RuntimeState()
-        self._hold_to_toggle(cal, state, current_map_slot=1)
+        self._hold_to_toggle(cal, state, current_map_slot=0)
         self.assertEqual(state.active_slot, 0)
         # While menu is open, slot changes and RESUME/ACCEL holds do not disturb RI.
         for _ in range(cal.hold_ticks + 5):
             ri.step_tick(
                 cal, state,
-                _base_inputs(current_map_slot=2, menu_open=True, resume_accel_held=True),
+                _base_inputs(current_map_slot=1, menu_open=True, resume_accel_held=True),
             )
         self.assertEqual(state.phase, ri.Phase.ACTIVE)
         self.assertEqual(state.active_slot, 0)
-        # Menu closes on enabled slot 2 -> smooth transition.
-        ri.step_tick(cal, state, _base_inputs(current_map_slot=2, menu_open=False))
+        # Menu closes on enabled Map 2 (0-based index 1) -> smooth transition.
+        ri.step_tick(cal, state, _base_inputs(current_map_slot=1, menu_open=False))
         self.assertEqual(state.phase, ri.Phase.ACTIVE)
         self.assertEqual(state.active_slot, 1)
         self.assertEqual(state.target_rpm_native, 112)
         self.assertEqual(state.ri_ign_cmd, 95)
-        # Menu closes on disabled slot 3 -> safe exit to RAMP_OUT.
-        ri.step_tick(cal, state, _base_inputs(current_map_slot=3, menu_open=False))
+        # Menu closes on disabled Map 3 (0-based index 2) -> safe exit to RAMP_OUT.
+        ri.step_tick(cal, state, _base_inputs(current_map_slot=2, menu_open=False))
+        self.assertEqual(state.phase, ri.Phase.RAMP_OUT)
+        self.assertEqual(state.abort_reason, ri.AbortReason.SLOT_DISABLED)
+
+    def test_zero_based_slot_bounds_and_map5_access(self):
+        cal = _active_cal(enabled_maps=0b11110)  # Maps 2..5 enabled, Map 1 disabled
+        state = ri.RuntimeState()
+        self._hold_to_toggle(cal, state, current_map_slot=0)
+        self.assertEqual(state.phase, ri.Phase.IDLE)
+        self.assertEqual(state.abort_reason, ri.AbortReason.SLOT_DISABLED)
+        state = ri.RuntimeState()
+        self._hold_to_toggle(cal, state, current_map_slot=1)
+        self.assertEqual(state.phase, ri.Phase.ACTIVE)
+        self.assertEqual(state.active_slot, 1)
+        ri.step_tick(cal, state, _base_inputs(current_map_slot=4))
+        self.assertEqual(state.phase, ri.Phase.ACTIVE)
+        self.assertEqual(state.active_slot, 4)
+        ri.step_tick(cal, state, _base_inputs(current_map_slot=5))
         self.assertEqual(state.phase, ri.Phase.RAMP_OUT)
         self.assertEqual(state.abort_reason, ri.AbortReason.SLOT_DISABLED)
 

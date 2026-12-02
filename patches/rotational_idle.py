@@ -328,7 +328,7 @@ class RotatorState:
 
 @dataclass(frozen=True)
 class TickInputs:
-    current_map_slot: int         # 1..5 (from 0xFFFF5D00)
+    current_map_slot: int         # 0..4 (0-based index from 0xFFFF5D00)
     ascd_main_on: bool
     rl_phase: int                 # 0 = IDLE
     menu_open: bool
@@ -459,7 +459,7 @@ def step_tick(
     elif not btn_eligible:
         state.hold_counter = 0
 
-    slot_from_ms = inp.current_map_slot - 1  # 0..4 (invalid if outside)
+    slot_from_ms = inp.current_map_slot  # 0..4 (invalid if outside)
 
     if state.phase == Phase.IDLE:
         state.ri_cut_enable = 0

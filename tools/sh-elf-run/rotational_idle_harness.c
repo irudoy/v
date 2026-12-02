@@ -48,8 +48,9 @@
 #define CAN_551_ASCD_BYTE   RAM_ADDR(0xFFFF3ADAU)
 #define PORT_READY_BYTE     RAM_ADDR(0xFFFF4185U)
 #define HCAN1_INIT_BYTE     RAM_ADDR(0xFFFF4195U)
+#define ASCD_MAIN_BYTE      RAM_ADDR(0xFFFF41AEU)
 #define PN_SWITCH_BYTE      RAM_ADDR(0xFFFF4217U)
-#define ASCD_MAIN_BYTE      RAM_ADDR(0xFFFF4251U)
+#define P030_FLAGS_BYTE     RAM_ADDR(0xFFFF4251U)
 #define P0507_TIMER_BYTE    RAM_ADDR(0xFFFF42CCU)
 #define P0506_TIMER_BYTE    RAM_ADDR(0xFFFF42CDU)
 #define MISFIRE_LATCH_BYTE  RAM_ADDR(0xFFFF436FU)
@@ -153,13 +154,15 @@ static void setup_safe_stationary_inputs(void) {
     /* Released dual APP1/APP2 (151 counts <= 190 release max) */
     *u16p(APP1_WORD) = 151U;
     *u16p(APP2_WORD) = 151U;
-    /* Map 1 active, RL IDLE, ASCD MAIN OFF, brake OFF, P/N ON (bit1==0), no P0335 */
-    *u8p(MS_STATE) = 1U;
+    /* Map 1 active (0-based 0), RL IDLE, ASCD MAIN OFF, warm P030 common-gate
+     * active (0xFFFF4251=0xC0 must NOT block RI), brake OFF, P/N ON, no P0335. */
+    *u8p(MS_STATE) = 0U;
     *u32p(MS_STATE + 4U) = 0U;
     *u8p(RL_STATE) = 0U;
     *u8p(RL_STATE + 1U) = 0U;
     *u16p(RL_STATE + 2U) = 0U;
     *u8p(ASCD_MAIN_BYTE) = 0x00U;
+    *u8p(P030_FLAGS_BYTE) = 0xC0U;
     *u8p(BRAKE_BYTE) = 0x00U;
     *u8p(PN_SWITCH_BYTE) = 0x00U;
     *u8p(APC_MODE_BYTE) = 0x00U;
@@ -482,10 +485,26 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("deny_mode_off_flash_cleared", *u8p(RI_STATE + 0x1DU), 0U);
 
     invoke_r0(RI_STARTUP_WRAPPER);
-    write_valid_config(2U, 0x02U, 0x03U); /* Slot 1 disabled, only slot 2 enabled */
-    setup_safe_stationary_inputs();
+    write_valid_config(2U, 0x1EU, 0x03U); /* Map 1 disabled, Maps 2..5 enabled */
+    setup_safe_stationary_inputs();       /* MS_STATE = 0 (Map 1) */
     hold_toggle();
     CHECK_EQ("deny_slot_disabled", *u8p(RI_STATE + 0x01U), 3U);
+
+    /* MS_STATE = 1 (0-based Map 2) activates with enabled_maps = 0x1E, and
+     * MS_STATE = 4 (0-based Map 5) selects slot 4; MS_STATE = 5 fails closed. */
+    invoke_r0(RI_STARTUP_WRAPPER);
+    write_valid_config(2U, 0x1EU, 0x03U);
+    setup_safe_stationary_inputs();
+    *u8p(MS_STATE) = 1U; /* Map 2 */
+    hold_toggle();
+    CHECK_EQ("map2_0based_active", *u8p(RI_STATE + 0x00U), 1U);
+    CHECK_EQ("map2_0based_slot", *u8p(RI_STATE + 0x03U), 1U);
+    *u8p(MS_STATE) = 4U; /* Map 5 */
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("map5_0based_slot", *u8p(RI_STATE + 0x03U), 4U);
+    *u8p(MS_STATE) = 5U; /* Out of range -> SLOT_DISABLED */
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("map_oor_abort", *u8p(RI_STATE + 0x01U), 3U);
 
     invoke_r0(RI_STARTUP_WRAPPER);
     write_valid_config(2U, 0x03U, 0x03U);
@@ -585,9 +604,9 @@ static void test_engine_fsm_gates_and_pi(void) {
     *u16p(RI_CONFIG_ADDR + 0x14U) = 32U;
     *u16p(RPM_WORD) = 104U;
 
-    /* Open Map Switching menu on slot 2 & hold RESUME/ACCEL: RI stays on slot 0. */
+    /* Open Map Switching menu on Map 2 (0-based 1) & hold RESUME/ACCEL: RI stays on slot 0. */
     *u8p(CF_RAM + 0x0AU) = 1U;
-    *u8p(MS_STATE) = 2U;
+    *u8p(MS_STATE) = 1U;
     *u8p(ASCD_BTN_BYTE) = 0x10U;
     for (i = 0; i < 15U; i++) invoke_r0(RI_ENGINE);
     CHECK_EQ("menu_holds_slot0", *u8p(RI_STATE + 0x03U), 0U);

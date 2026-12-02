@@ -43,7 +43,7 @@ closed on any violated gate:
 - **Per-map enable:** Active Map Switching slot (`0..4`) must have its bit
   set in `enabled_maps` (`bits 0..4`).
 - **Mutual exclusion with ASCD and Rolling Launch:**
-  - ASCD `MAIN` must be OFF (`(u8[0xFFFF4251] & 0x80) == 0` on `7mfk`).
+  - ASCD `MAIN` must be OFF (`(u8[0xFFFF41AE] & 0x80) == 0` on `7mfk`).
   - Rolling Launch must be `IDLE` (`u8[0xFFFF5D40] == 0`).
 - **Stationary vehicle gate:** Reuses the verified live stationary predicate
   `cf_stationary_live` (`0x000D6D1C` on `7mfk`), requiring HCAN1 initialized

@@ -15,11 +15,11 @@
 //         bit 2: pedal_pressed    (!cf_valid || cf_accel_pressed)
 //         bit 3: brake_pressed    ((u8[0xFFFF2451] & 0x80) != 0)
 //         bit 4: resume_held      (u8[0xFFFF2A85] == 0x10)
-//         bit 5: ascd_main_on     ((u8[0xFFFF4251] & 0x80) != 0)
+//         bit 5: ascd_main_on     ((u8[0xFFFF41AE] & 0x80) != 0)
 //         bit 6: menu_open        (u8[0xFFFF600A] != 0)
 //         bit 7: rl_not_idle      (u8[0xFFFF5D40] != 0)
 //         bit 8: p0335_fault      ((u8[0xFFFF24C9] & 0x40) != 0)
-//   r12 = slot_from_ms (int(u8[0xFFFF5D00]) - 1; 0..4 valid)
+//   r12 = slot_from_ms (u8[0xFFFF5D00]; 0..4 valid, 0-based)
 //   r13 = toggle_event (0 or 1)
 //   r14 = config_valid (0 or 1)
 
@@ -704,7 +704,7 @@ mov #0x10,r1
 or r1,r11
 
 ri_in_main:
-// bit 5: ascd_main_on = ((u8[0xFFFF4251] & 0x80) != 0)
+// bit 5: ascd_main_on = ((u8[0xFFFF41AE] & 0x80) != 0)
 mov.l @(ri_in_ascd_main,pc),r1
 mov.b @r1,r0
 tst 0x80,r0
@@ -742,11 +742,10 @@ shll8 r1
 or r1,r11
 
 ri_in_slot:
-// r12 = u8[0xFFFF5D00] - 1
+// r12 = u8[0xFFFF5D00] (0-based active map index: 0..4 valid)
 mov.l @(ri_in_ms_slot,pc),r1
 mov.b @r1,r0
 extu.b r0,r12
-add -0x1,r12
 
 // Validate MSCF v2, then evaluate cf_stationary_live and cf_accel_pressed.
 // If MSCF v2 is invalid, fail closed: stationary_ok = 0, pedal_pressed = 1.
@@ -787,7 +786,7 @@ ri_in_brake_byte:
 ri_in_ascd_btn:
 .long 0xFFFF2A85
 ri_in_ascd_main:
-.long 0xFFFF4251
+.long 0xFFFF41AE
 ri_in_cf_ram:
 .long 0xFFFF6000
 ri_in_rl_state:
