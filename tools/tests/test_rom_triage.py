@@ -211,6 +211,25 @@ class RomTriageUnitTest(unittest.TestCase):
         self.assertTrue(parsed[0]["checksum"]["valid"])
         self.assertTrue(parsed[0]["dtc"]["ok"])
 
+    def test_sh705828n_roms_pass_dtc_probe_and_leave_branch_e(self):
+        cases = (
+            ("1NH0C", "23710-1NH0C/11NH0C-20261129-stock.bin", 0x1227C),
+            ("1NH1C", "23710-1NH1C/11NH1C-20261129-stock.bin", 0x1227C),
+            ("1UV1B", "23710-1UV1B/11UV1B-20261129-stock.bin", 0x1227C),
+            ("1MB6A", "23710-1MB6A/11MB6A-20261129-stock.bin", 0x1227C),
+            ("1NH0D", "23710-1NH0D/11NH0D-20261129-stock.bin", 0x12880),
+            ("1NF2D", "23710-1NF2D/11NF2D-20261129-stock.bin", 0x12880),
+        )
+        for rom, relpath, expected_start in cases:
+            with self.subTest(rom=rom):
+                data = (rom_homology.ROM_DIR / relpath).read_bytes()
+                probe = rom_triage.probe_dtc(data)
+                self.assertTrue(probe.ok, f"{rom}: {probe.error}")
+                self.assertEqual(probe.descriptor_start, expected_start)
+                self.assertEqual(probe.record_count, 294)
+                self.assertEqual(probe.carried_count, 46)
+                self.assertEqual(probe.omitted_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

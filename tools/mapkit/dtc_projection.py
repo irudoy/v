@@ -43,7 +43,7 @@ LAYOUTS = Path("refs/diagnostics/rom-dtc/layouts.toml")
 ROM_BYTES = re.compile(r"rom_const:([0-9a-f]{8})=((?:0x)?[0-9a-f]+)")
 RECORD_SIZE = 12
 POINTER_SIZE = 4
-SEARCH_START = 0x18000
+SEARCH_START = 0x8200
 SEARCH_END = 0x22000
 MIN_RECORDS = 50
 DISABLED_ATTRIBUTE = "0000"

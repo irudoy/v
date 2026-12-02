@@ -21,8 +21,15 @@ EXPECTED_CODE_COUNT = {
     "JU66B": 39,
     "1ME3B": 38,
     "1EK7A": 26,
+    "1PN5A": 26,
+    "1PN5B": 26,
+    "1PP9A": 26,
 }
 EXHAUST_VTC_CODES = ["P0014", "P0024", "P0078", "P0084", "P1078", "P1078", "P1084", "P1084"]
+TWO_FZ_OMITTED = sorted(EXHAUST_VTC_CODES + [
+    "P0137", "P0138", "P0139", "P0157", "P0158", "P0159", "P0420",
+    "P0430", "P0441", "P0442", "P0443", "P0455", "P0456", "P1422",
+])
 EXPECTED_OMITTED = {
     "JK00C": [],
     "JK00D": [],
@@ -31,10 +38,10 @@ EXPECTED_OMITTED = {
     "1ND3B": EXHAUST_VTC_CODES + ["P1422"],
     "JU66B": EXHAUST_VTC_CODES + ["P1422"],
     "1ME3B": ["P0014", "P0024", "P0078", "P0084", "P0443", "P1078", "P1078", "P1084", "P1084", "P1422"],
-    "1EK7A": sorted(EXHAUST_VTC_CODES + [
-        "P0137", "P0138", "P0139", "P0157", "P0158", "P0159", "P0420",
-        "P0430", "P0441", "P0442", "P0443", "P0455", "P0456", "P1422",
-    ]),
+    "1EK7A": TWO_FZ_OMITTED,
+    "1PN5A": TWO_FZ_OMITTED,
+    "1PN5B": TWO_FZ_OMITTED,
+    "1PP9A": TWO_FZ_OMITTED,
 }
 ATTRIBUTE_ALPHABET = {"00a0", "0030", "00b0", "0020", "02a0", "0000"}
 
@@ -181,7 +188,11 @@ def test_tracked_registry_matches_projection(rom, source):
 @pytest.mark.parametrize("rom", sorted(EXPECTED_CODE_COUNT))
 def test_projected_records_hold_their_code_and_attribute(rom):
     data = romkit.load(rom).data
-    attributes = {"0000", "00a0", "00a8", "00b8"} if rom == "1EK7A" else ATTRIBUTE_ALPHABET
+    attributes = (
+        {"0000", "00a0", "00a8", "00b8"}
+        if rom in {"1EK7A", "1PN5A", "1PN5B", "1PP9A"}
+        else ATTRIBUTE_ALPHABET
+    )
     for row in dtc_projection.read_registry(rom):
         record_addr = int(row["record_addr"], 16)
         record = data[record_addr:record_addr + dtc_projection.RECORD_SIZE]
@@ -223,3 +234,36 @@ def test_1ek7a_distinguishes_unpublished_descriptors_from_absent_codes(source):
     )
     published_codes = {row["dtc"] for row in projected}
     assert {record.code for record in unresolved} & published_codes == {"P0138", "P0158"}
+
+
+SH705828N_PARKED = (
+    ("1NH0C", "23710-1NH0C/11NH0C-20261129-stock.bin", 0x1227C, 294, 0x13044),
+    ("1NH1C", "23710-1NH1C/11NH1C-20261129-stock.bin", 0x1227C, 294, 0x13044),
+    ("1UV1B", "23710-1UV1B/11UV1B-20261129-stock.bin", 0x1227C, 294, 0x13044),
+    ("1MB6A", "23710-1MB6A/11MB6A-20261129-stock.bin", 0x1227C, 294, 0x13044),
+    ("1NH0D", "23710-1NH0D/11NH0D-20261129-stock.bin", 0x12880, 294, 0x13648),
+    ("1NF2D", "23710-1NF2D/11NF2D-20261129-stock.bin", 0x12880, 294, 0x13648),
+)
+
+
+@pytest.mark.parametrize("rom,relpath,start,count,pointer_base", SH705828N_PARKED)
+def test_sh705828n_lower_calibration_dtc_tables_locate_and_project(
+    rom, relpath, start, count, pointer_base, source
+):
+    rows, data = source
+    target_data = (dtc_projection.ROOT / "rom-images" / relpath).read_bytes()
+    tables = dtc_projection.locate_tables(target_data)
+    assert (tables.start, tables.count, tables.pointer_base) == (start, count, pointer_base)
+    assert dtc_projection.dtc_code(tables.record(target_data, 0)) == "P0500"
+    assert dtc_projection.dtc_code(tables.record(target_data, count - 1)) == "P0116"
+
+    projected, dropped = dtc_projection.project(
+        rom, source_rows=rows, source=data, target=target_data
+    )
+    assert len(projected) == 46
+    assert sorted(record.code for record in dropped) == ["P0443", "P1422"]
+    sh705828n_attributes = ATTRIBUTE_ALPHABET | {"04a0", "06a0"}
+    for row in projected:
+        attr = int(row["attribute_addr"], 16)
+        assert target_data[attr : attr + 2].hex() == row["stock_attribute"]
+        assert row["stock_attribute"] in sh705828n_attributes
