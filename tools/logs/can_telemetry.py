@@ -226,14 +226,30 @@ class Layout:
     dynamic: DynamicLayout | None = None
 
 
+_SCHEMA_CACHE: dict[tuple[str, int, int], tuple[dict, dict]] = {}
+
+
 def load_schema(path=DEFAULT_SCHEMA):
     """Load and validate a wire schema; see ``parse_schema``."""
     path = Path(path)
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        resolved = path.resolve()
+        st = resolved.stat()
+    except OSError as error:
+        raise DecodeError(f"cannot load telemetry schema {path}: {error}") from error
+    cache_key = (str(resolved), st.st_mtime_ns, st.st_size)
+    cached = _SCHEMA_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    try:
+        raw = json.loads(resolved.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise DecodeError(f"cannot load telemetry schema {path}: {error}") from error
-    return parse_schema(raw)
+    parsed = parse_schema(raw)
+    if len(_SCHEMA_CACHE) >= 32:
+        _SCHEMA_CACHE.clear()
+    _SCHEMA_CACHE[cache_key] = parsed
+    return parsed
 
 
 def parse_schema(raw):
