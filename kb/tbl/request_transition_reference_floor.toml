@@ -127,6 +127,40 @@ the floor of the reference product, as JK78C 00096ce0 reads 0000918c at \
 00096fc0. 1ND0A and 1ND3B stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000095a6"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+summary = """
+Gear Transition Request - Reference Floor uses the target-local operand at \
+000095a6. Its geometry and role correspond to 1ME3B 00009460."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:001044ac (reader \
+001044fe, pool 001045fc, 95 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Floor"
+category = "Electronic Throttle Control / Requested Torque"
+order = 136
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["reference floor"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00104568"
+to = "1ek7a:001044ac"
+value = {pool = "001045fc", reader = "001044fe", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:001044ac (reader \
+001044fe, pool 001045fc, 95 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000918c"
 level = "code"

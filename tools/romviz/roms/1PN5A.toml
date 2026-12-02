@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "1PN5A"
+label = "23710-1PN5A"
+annotation_source = "1pn5a non-L0 kb bindings, JK08A reviewed relocation projection, VQ37 native tables, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/1PN5A.dtc.csv"
+definition_xml = "defs/1PN5A.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "1pn5a"

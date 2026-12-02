@@ -215,6 +215,29 @@ to = "7mfk:00010b8e"
 note = "unique engine-torque surface preserves geometry and exact storage"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00012064"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+0009bc1a, pool 0009be34, 262 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0009bd6e"
+to = "1ek7a:0009bd3e"
+value = {pool = "0009be34", reader = "0009bc1a", words = 262}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+0009bc1a, pool 0009be34, 262 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00010b8e"
 former = ["lyrical-dragon/tbl/7mfk-00010b8e"]

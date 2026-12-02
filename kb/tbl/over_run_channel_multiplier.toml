@@ -114,6 +114,24 @@ note = """
 homologous channel accessor preserves the six exact unity-multiplier bytes"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014600"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+0007bb3a, pool 0007be04, 154 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007bc22"
+to = "1ek7a:0007bc1e"
+value = {pool = "0007be04", reader = "0007bb3a", words = 154}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+0007bb3a, pool 0007be04, 154 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000129c0"
 former = ["glittering-skunk/tbl/7mfk-000129c0"]

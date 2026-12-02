@@ -130,6 +130,39 @@ the 4x4 rate table of the other gear relation, as JK78C 00096ce0 reads \
 equal JK78C."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000b80c"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 4
+summary = """
+Gear Transition Request - Rate - Current below Target + 2 uses the \
+target-local operand at 0000b80c. Its geometry and role correspond to 1ME3B \
+0000b8a4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b7786 (reader \
+000b73a0, pool 000b7870, 837 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate - Current below Target + 2"
+category = "Electronic Throttle Control / Requested Torque"
+order = 139
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000b77b6"
+to = "1ek7a:000b7786"
+value = {pool = "000b7870", reader = "000b73a0", words = 837}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b7786 (reader \
+000b73a0, pool 000b7870, 837 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000b3aa"
 level = "code"

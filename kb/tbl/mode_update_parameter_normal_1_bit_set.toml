@@ -127,6 +127,40 @@ jk78c:000828a4 loads 00014024, which reaches the call at jk78c:000828d0 \
 1ND0A and equal JK78C on 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000147a6"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+summary = """
+Mode Update Parameter Normal 1 Bit Set uses the target-local operand at \
+000147a6. Its geometry and role correspond to 1ME3B 00014336."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099ae6 (reader \
+000999f0, pool 00099c84, 251 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Normal 1 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3015
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00099b16"
+to = "1ek7a:00099ae6"
+value = {pool = "00099c84", reader = "000999f0", words = 251}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099ae6 (reader \
+000999f0, pool 00099c84, 251 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014024"
 level = "code"

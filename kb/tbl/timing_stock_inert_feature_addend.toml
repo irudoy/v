@@ -143,6 +143,24 @@ homologous early branch guarded by the same 0x4000 comparison preserves the \
 stock-inert table role"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013ef6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+0007482a, pool 000749bc, 168 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00074902"
+to = "1ek7a:000748fe"
+value = {pool = "000749bc", reader = "0007482a", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+0007482a, pool 000749bc, 168 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000121a6"
 former = ["sincere-millipede/tbl/7mfk-000121a6"]

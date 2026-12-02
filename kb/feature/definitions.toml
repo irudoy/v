@@ -397,6 +397,153 @@ symbol = "idle_ignition_timing/tbl"
 variant = "default"
 
 [[target]]
+layout = "1pn5a"
+status = "supported"
+requires = [
+    "ignition_shared_rpm_axis/axis",
+    "maf_fuel_k_value/tbl",
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "knock_slice_threshold/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "cold_idle_ignition_timing/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "exhaust_cvtc_target/tbl",
+    "fuel_compensation_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "validation_torque_request_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "intake_cvtc_target/tbl",
+    "engine_torque_speed_correction/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "engine_torque_surface/tbl",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "base_fuel_schedule_reference/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "engine_torque_base_term/tbl",
+    "target_mixture_main/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "primary_torque_request_rpm_axis/axis",
+    "maf_scaling_factor/tbl",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "target_mixture_rpm_axis/axis",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_gain_rpm_axis/axis",
+]
+
+[target.images.1PN5A]
+basis = """
+Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 readers \
+(45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 \
+native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 26/26 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions projection for 1PN5A (Infiniti M37x (Y51) \
+VQ37VHR 7AT 4WD ASCD RUS, SWID 2FZ35YN21, 85.0% 64-byte code-window \
+similarity against 1EK7A). Relocates the canonical JK08A stock presentation \
+and target-native VQ37 tables, axes, and fuel-cut limits via direct \
+stock-binary bin-reader bindings against 1ek7a. RomRaider maintains the \
+application and calibration checksums; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1309a66e6ed0ffa8540bfce6a46298e67cbdaf0e1dd947997ee64b893d183b34"
+
+[target.images.1PN5B]
+basis = """
+Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 readers \
+(45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 \
+native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 26/26 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions projection for 1PN5B (Infiniti M37x (Y51) \
+VQ37VHR 7AT 4WD ASCD RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, \
+85.0% 64-byte code-window similarity against 1EK7A). Relocates the canonical \
+JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
+limits via direct stock-binary bin-reader bindings against 1ek7a. RomRaider \
+maintains the application and calibration checksums; the retained stock \
+vector SUM16 lies below the editable window. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0f2b676f583f0e66d2204e1cc65c409de2e223c36f439a948c384e88fa2c5b28"
+
+[target.images.1PP9A]
+basis = """
+Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 readers \
+(45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 \
+native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 26/26 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions projection for 1PP9A (Infiniti M37x (Y51) \
+VQ37VHR 7AT 4WD ACC RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, 85.0% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via direct stock-binary bin-reader bindings against 1ek7a. RomRaider \
+maintains the application and calibration checksums; the retained stock \
+vector SUM16 lies below the editable window. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "da8f5029201add0d26fac27888911520abe3f315b04a6b4cedd22432fc9cb724"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
 layout = "7mfk"
 status = "supported"
 

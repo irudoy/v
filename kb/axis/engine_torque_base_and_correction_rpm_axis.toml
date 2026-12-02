@@ -67,6 +67,24 @@ to = "7mfk:00014aba"
 note = "homologous torque accessor preserves the exact eight-point RPM axis"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001697c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bbf8 (reader \
+0009bc1a, pool 0009bd18, 262 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0009bc28"
+to = "1ek7a:0009bbf8"
+value = {pool = "0009bd18", reader = "0009bc1a", words = 262}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bbf8 (reader \
+0009bc1a, pool 0009bd18, 262 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00014aba"
 former = ["dangerous-sawfish/axis/7mfk-00014aba"]

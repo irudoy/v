@@ -115,6 +115,33 @@ there: one lookup of the base coefficient curve through the explicit-axis \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014f5a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000658c8 (reader \
+00065862, pool 00065a7c, 248 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Base Coefficient Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000658cc"
+to = "1ek7a:000658c8"
+value = {pool = "00065a7c", reader = "00065862", words = 248}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000658c8 (reader \
+00065862, pool 00065a7c, 248 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000147d0"
 level = "code"

@@ -136,6 +136,38 @@ jk78c:000671b8 loads 000135f0, which reaches the call at jk78c:000671c2 \
 (helper 0002829c) in r4. Its 8 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013c1e"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+summary = """
+Timing State Addend Limit Offset uses the target-local operand at 00013c1e. \
+Its geometry and role correspond to 1ME3B 0001376e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00077358 (reader \
+000772cc, pool 0007756c, 520 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Limit Offset"
+category = "Ignition / State and Event Corrections"
+order = 3037
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007735c"
+to = "1ek7a:00077358"
+value = {pool = "0007756c", reader = "000772cc", words = 520}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00077358 (reader \
+000772cc, pool 0007756c, 520 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000135f0"
 former = ["timing_state_addend_load_trim/tbl/jk78c-000135f0"]

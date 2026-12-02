@@ -114,6 +114,24 @@ sha256 = "9213332e146a45544809f633ec8919d8b43c16dd01f07b329ca514495620bf17"
 note = "homologous pedal-state consumer preserves the 610 and 528 threshold pair"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00008f44"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+000716c6, pool 000718a0, 400 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000716da"
+to = "1ek7a:000716d6"
+value = {pool = "000718a0", reader = "000716c6", words = 400}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+000716c6, pool 000718a0, 400 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008fdc"
 former = ["aloof-swine/tbl/7mfk-00008fdc"]

@@ -116,6 +116,33 @@ which reaches the call at 00057de0 (airborne-fox) in r6. Its 32 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014cf2"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661ce (reader \
+00066196, pool 000662f0, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Pair Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000661d2"
+to = "1ek7a:000661ce"
+value = {pool = "000662f0", reader = "00066196", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661ce (reader \
+00066196, pool 000662f0, 85 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000145d8"
 level = "code"

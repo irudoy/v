@@ -629,6 +629,24 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:000797cc"
 
+[[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The 1EK7A ignition coordinators at 0007a88c and 0007aeb4 dispatch two 16x16 \
+surfaces and four 8x8 surfaces by VVEL state. The complete PC-relative 16x16 \
+lookup census passes only 0000a3fc and 0000a4fc. The two uses of reference \
+surface 0000a63c pass it to the separate 8x8 lookup. The 7MFK high-octane \
+reference role belongs to the cold and knock-state trio, which has no \
+counterpart in these coordinators. Neither the 7MFK nor the 1ND0A trio bytes \
+recur in 1EK7A."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0002227c"
+value = "0007aeb8"
+
 [[link]]
 type = "depends"
 to = "ignition_normalized_bfs_axis/axis"

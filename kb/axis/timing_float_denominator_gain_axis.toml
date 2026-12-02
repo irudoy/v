@@ -114,6 +114,33 @@ base, which reaches the call at 0005904a (blue-mouflon) in r5. Its 32 stock \
 bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015096"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708a (reader \
+0006705e, pool 00067218, 115 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Denominator Gain Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006708e"
+to = "1ek7a:0006708a"
+value = {pool = "00067218", reader = "0006705e", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708a (reader \
+0006705e, pool 00067218, 115 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001483c"
 level = "code"

@@ -398,6 +398,28 @@ supports = "identity"
 at = "1nd:00076ad2"
 
 [[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The first predicate of the periodic final fuel-mask coordinator calls \
+0007c890 at 0007bff0. That predicate takes the scalar cap pair 000093a6 and \
+two eight-point uint16 curves 00017d1e and 00017d2e on explicit axis \
+00017b3e. The native definitions expose the cap pair and transition curves \
+instead of the original 2x2 table."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000221d8"
+value = "0007be2c"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007bff4"
+value = "b44e2e2b"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

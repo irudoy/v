@@ -96,6 +96,27 @@ l0 = false
 layouts = { jl20a = "JL20A" }
 evidence = "Lightweight non-L0 definitions layout (87.0 percent symmetric 64-byte code-window similarity against JK08A; identical runtime_a 0x96d4/0x96dc and runtime_b end 0x2259c checksum domains; all 294 definitions tables and axes bound directly against the stock binary via bin-reader evidence)."
 
+[family.sh7059_1pn5a]
+kind = "exact-code"
+members = ["1PN5A", "1PN5B", "1PP9A"]
+canonical = "1PN5A"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = true
+l0 = false
+layouts = { 1pn5a = "1PN5A" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x180000"]
+evidence = "Lightweight non-L0 exact-code definitions family for Infiniti M37x (Y51) VQ37VHR 7AT RUS (85.0 percent symmetric 64-byte code-window similarity against 1EK7A; identical SH7059 runtime_a 0x986c/0x9870 and retained vector_sum16 0x7c56 checksum layout). 1PN5B differs from 1PN5A at 50 bytes (7 bytes in 0x7004/0x7028..0x702f and 43 calibration bytes in 0x8200..0x139b3); 1PP9A differs at 487 bytes (8 bytes in 0x7002..0x7003/0x7029..0x702f and 479 calibration bytes in 0x8200..0x1bfaf); all bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are identical."
+
+[[relationship]]
+left_family = "sh7059_1ek7a"
+right_family = "sh7059_1pn5a"
+kind = "same-generation-near-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 85.0 percent symmetric 64-byte code-window similarity, identical checksum layout (runtime_a 0x986c/0x9870, retained vector_sum16 0x7c56), and all 37 fused 1ME3B interpolation kernels relocated; code shifts prevent direct address inheritance, while definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binaries."
+
 [[relationship]]
 left_family = "sh7058_7mfkavn86"
 right_family = "sh7058_7mfkatn841"

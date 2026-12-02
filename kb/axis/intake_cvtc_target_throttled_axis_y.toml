@@ -90,6 +90,33 @@ supports = "identity"
 at = "1nd:0005f788"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017f1e"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "load"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006489c (reader \
+0006484c, pool 00064aec, 277 masked words)."""
+
+[symbol.editor]
+name = "Engine Load [%]"
+format = "0.0"
+fine = 0.5
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000648a0"
+to = "1ek7a:0006489c"
+value = {pool = "00064aec", reader = "0006484c", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006489c (reader \
+0006484c, pool 00064aec, 277 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016e04"
 note = """

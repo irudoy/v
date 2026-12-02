@@ -157,6 +157,29 @@ to = "7mfk:0000e98e"
 note = "unique structural accessor pair preserves interpolation-call order"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00010264"
+level = "candidate"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b43a0 (reader \
+000b4124, pool 000b45b8, 516 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000b43d0"
+to = "1ek7a:000b43a0"
+value = {pool = "000b45b8", reader = "000b4124", words = 516}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b43a0 (reader \
+000b4124, pool 000b45b8, 516 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000e98e"
 former = ["arcane-griffin/tbl/7mfk-0000e98e"]

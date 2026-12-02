@@ -81,6 +81,33 @@ The explicit axis contains eight uint8 points. The final index is bounded at \
 7; physical quantity and conversion remain unresolved."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014304"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ff38 (reader \
+0007fed8, pool 00080048, 117 masked words)."""
+
+[symbol.editor]
+name = "Composite Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007ff3c"
+to = "1ek7a:0007ff38"
+value = {pool = "00080048", reader = "0007fed8", words = 117}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ff38 (reader \
+0007fed8, pool 00080048, 117 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013ba0"
 level = "code"

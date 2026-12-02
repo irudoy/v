@@ -120,6 +120,24 @@ The RPM conversion is retained as a candidate from the reviewed canonical \
 axis scale; target producer units remain unresolved."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000139e5"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084394 (reader \
+00084302, pool 00084558, 1387 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00084398"
+to = "1ek7a:00084394"
+value = {pool = "00084558", reader = "00084302", words = 1387}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084394 (reader \
+00084302, pool 00084558, 1387 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00011cd8"
 former = ["lush-sponge/axis/7mfk-00011cd8"]

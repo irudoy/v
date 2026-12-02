@@ -125,6 +125,38 @@ the call at 000599e6 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015526"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+summary = """
+Timing Float Multi Product Coordinate B Curve uses the target-local operand \
+at 00015526. Its geometry and role correspond to 1ME3B 00015046."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067708 (reader \
+0006769a, pool 00067850, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate B Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3126
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006770c"
+to = "1ek7a:00067708"
+value = {pool = "00067850", reader = "0006769a", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067708 (reader \
+0006769a, pool 00067850, 155 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014ccc"
 level = "code"

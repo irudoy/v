@@ -113,6 +113,69 @@ evidence = "Reviewed 1ND0A address projection composed only through exact 1ND0A-
 developer_immobilizer = 0x00008668
 cruise_control_switch = 0x00008A11
 
+[projection.1PN5A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1309a66e6ed0ffa8540bfce6a46298e67cbdaf0e1dd947997ee64b893d183b34"
+addresses = "registries/JK08A-1PN5A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions projection for 1PN5A (Infiniti M37x (Y51)
+VQ37VHR 7AT 4WD ASCD RUS, SWID 2FZ35YN21, 85.0% 64-byte code-window similarity
+against 1EK7A). Relocates the canonical JK08A stock presentation and
+target-native VQ37 tables, axes, and fuel-cut limits via direct stock-binary
+bin-reader bindings against 1ek7a. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 readers (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 26/26 exact projected DTC records."
+
+[projection.1PN5B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0f2b676f583f0e66d2204e1cc65c409de2e223c36f439a948c384e88fa2c5b28"
+addresses = "registries/JK08A-1PN5A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions projection for 1PN5B (Infiniti M37x (Y51)
+VQ37VHR 7AT 4WD ASCD RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, 85.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+direct stock-binary bin-reader bindings against 1ek7a. RomRaider maintains the
+application and calibration checksums; the retained stock vector SUM16 lies
+below the editable window. Stock definitions only (no map switching, rolling
+launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 readers (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 26/26 exact projected DTC records."
+
+[projection.1PP9A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "da8f5029201add0d26fac27888911520abe3f315b04a6b4cedd22432fc9cb724"
+addresses = "registries/JK08A-1PN5A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions projection for 1PP9A (Infiniti M37x (Y51)
+VQ37VHR 7AT 4WD ACC RUS (exact-code sibling of 1PN5A), SWID 2FZ35YN21, 85.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+direct stock-binary bin-reader bindings against 1ek7a. RomRaider maintains the
+application and calibration checksums; the retained stock vector SUM16 lies
+below the editable window. Stock definitions only (no map switching, rolling
+launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 readers (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 26/26 exact projected DTC records."
+
 [projection.JK00C]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"

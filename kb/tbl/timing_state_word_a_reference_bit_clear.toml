@@ -132,6 +132,38 @@ call at 00070dba (abstract-poodle) in r4, as MOV.L jk78c:000660ea loads \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000f064"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+summary = """
+Timing State Word A Reference Bit Clear uses the target-local operand at \
+0000f064. Its geometry and role correspond to 1ME3B 0000ea7c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+00075b0c, pool 0007661c, 3006 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word A Reference Bit Clear"
+category = "Ignition / State and Event Corrections"
+order = 3050
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007645e"
+to = "1ek7a:0007645a"
+value = {pool = "0007661c", reader = "00075b0c", words = 3006}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+00075b0c, pool 0007661c, 3006 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000eace"
 level = "code"

@@ -114,6 +114,33 @@ which reaches the call at 00058312 (blue-mouflon) in r5. Its 32 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015fc6"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066586 (reader \
+0006650c, pool 00066660, 93 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Conditional Multiplier Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006658a"
+to = "1ek7a:00066586"
+value = {pool = "00066660", reader = "0006650c", words = 93}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066586 (reader \
+0006650c, pool 00066660, 93 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001550c"
 level = "code"

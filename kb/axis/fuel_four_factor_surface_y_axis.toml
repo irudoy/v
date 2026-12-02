@@ -85,6 +85,33 @@ eight uint8 points. The final index is bounded at 7; physical quantity and \
 conversion remain unresolved."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014a02"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c58 (reader \
+00083b04, pool 00083d90, 216 masked words)."""
+
+[symbol.editor]
+name = "Four-Factor Multiplier - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00083c5c"
+to = "1ek7a:00083c58"
+value = {pool = "00083d90", reader = "00083b04", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c58 (reader \
+00083b04, pool 00083d90, 216 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014250"
 level = "code"

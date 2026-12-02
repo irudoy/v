@@ -163,6 +163,24 @@ homologous state machine preserves the 36 and 30 activation and release \
 thresholds"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00008567"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ca96 (reader \
+0007c952, pool 0007cc78, offset 0x1, 194 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007ca9a"
+to = "1ek7a:0007ca96"
+value = {offset = 1, pool = "0007cc78", reader = "0007c952", words = 194}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ca96 (reader \
+0007c952, pool 0007cc78, offset 0x1, 194 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000085d9"
 former = ["gifted-jackrabbit/tbl/7mfk-000085d9"]

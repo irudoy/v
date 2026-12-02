@@ -111,6 +111,33 @@ which reaches the call at 00058f7c (blue-mouflon) in r5. Its 32 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015116"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066cee (reader \
+00066c4c, pool 00066ee4, 321 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Input Weight Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00066cf2"
+to = "1ek7a:00066cee"
+value = {pool = "00066ee4", reader = "00066c4c", words = 321}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066cee (reader \
+00066c4c, pool 00066ee4, 321 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000148bc"
 level = "code"

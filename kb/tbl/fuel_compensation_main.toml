@@ -175,6 +175,24 @@ the accessor on the default arm of the target state selector preserves exact \
 geometry and storage"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000a1ac"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a1e (reader \
+000342c4, pool 00034c1c, 974 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00034a22"
+to = "1ek7a:00034a1e"
+value = {pool = "00034c1c", reader = "000342c4", words = 974}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a1e (reader \
+000342c4, pool 00034c1c, 974 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000a29a"
 former = ["ambitious-coot/tbl/7mfk-0000a29a"]

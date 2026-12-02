@@ -140,6 +140,40 @@ git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_timing_state_sc
 key = "test_timing_state_addend_alternate_scale"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013eee"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+summary = """
+Timing-State Addend - Warm DFCO Transition - Alternate uses the target-local \
+operand at 00013eee. Its geometry and role correspond to 1ME3B 00013a2e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007482a, pool 00074bf0, 746 masked words)."""
+
+[symbol.editor]
+name = "Timing-State Addend - Warm DFCO Transition - Alternate"
+category = "Ignition Timing / State Corrections"
+order = 158
+format = "0"
+fine = 1
+coarse = 4
+static_axis = [0, 400, 800, 1200, 1600, 2000, 2400, 2800]
+static_axis_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00074a0e"
+to = "1ek7a:00074a0a"
+value = {pool = "00074bf0", reader = "0007482a", words = 746}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007482a, pool 00074bf0, 746 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000137f0"
 note = """

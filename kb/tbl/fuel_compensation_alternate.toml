@@ -104,6 +104,38 @@ supports = "identity"
 at = "1nd:000454f8"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000a2ac"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+summary = """
+Fuel Compensation - Main - Alternate uses the target-local operand at \
+0000a2ac. Its geometry and role correspond to 1ME3B 0000a1f4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a42 (reader \
+000342c4, pool 00034c28, 974 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Main - Alternate"
+category = "Fuelling / Compensation"
+order = 21
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00034a46"
+to = "1ek7a:00034a42"
+value = {pool = "00034c28", reader = "000342c4", words = 974}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a42 (reader \
+000342c4, pool 00034c28, 974 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00009fba"
 note = """

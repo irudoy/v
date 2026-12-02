@@ -97,6 +97,33 @@ call at jk78c:000694b0 (helper 00027f58) in r6. Its 8 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013780"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fac (reader \
+00079f58, pool 0007a0c8, 195 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00079fb0"
+to = "1ek7a:00079fac"
+value = {pool = "0007a0c8", reader = "00079f58", words = 195}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fac (reader \
+00079f58, pool 0007a0c8, 195 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001325a"
 level = "code"

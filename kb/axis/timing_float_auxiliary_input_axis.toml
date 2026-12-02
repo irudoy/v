@@ -115,6 +115,33 @@ jk78c:00058aee loads 000171c4, which reaches the call at 00058af2 \
 (blue-mouflon) in r5. Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001828e"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b72 (reader \
+00065862, pool 00065dc4, 409 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Auxiliary Input Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00065b76"
+to = "1ek7a:00065b72"
+value = {pool = "00065dc4", reader = "00065862", words = 409}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b72 (reader \
+00065862, pool 00065dc4, 409 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000171c4"
 level = "code"

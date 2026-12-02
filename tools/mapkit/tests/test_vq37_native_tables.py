@@ -464,7 +464,9 @@ def test_registry_requires_the_complete_vq37_target_set(tmp_path):
 def test_registry_declares_every_role_on_every_target():
     registry = vq37_native_tables.load_registry()
 
-    assert set(registry) == set(TARGETS) | set(EIGHT_MFK_TARGETS) | {"1EK7A"}
+    assert set(registry) == (
+        set(TARGETS) | set(EIGHT_MFK_TARGETS) | {"1EK7A", "1PN5A", "1PN5B", "1PP9A"}
+    )
     for rom in TARGETS:
         target = registry[rom]
         tables = {table.identifier for table in target.tables}

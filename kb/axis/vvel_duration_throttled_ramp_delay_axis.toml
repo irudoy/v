@@ -187,6 +187,33 @@ kind = "spec"
 supports = "scale"
 path = "defs/analysis/valve-timing/VQ37.temperature-axis-scale.md"
 
+[[symbol]]
+layout = "1pn5a"
+address = "000149ea"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486a (reader \
+0006484c, pool 00064ad0, 277 masked words)."""
+
+[symbol.editor]
+name = "Selected Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006486e"
+to = "1ek7a:0006486a"
+value = {pool = "00064ad0", reader = "0006484c", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486a (reader \
+0006484c, pool 00064ad0, 277 masked words)."""
+
 [[status]]
 layout = "1nd"
 state = "absent"

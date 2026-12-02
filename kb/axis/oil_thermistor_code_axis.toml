@@ -67,6 +67,33 @@ supports = "identity"
 at = "1nd:00076ade"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017b3e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b422e (reader \
+000b4124, pool 000b434c, 516 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000b425e"
+to = "1ek7a:000b422e"
+value = {pool = "000b434c", reader = "000b4124", words = 516}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b422e (reader \
+000b4124, pool 000b434c, 516 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016a64"
 former = ["statuesque-puma/axis/jk78c-00016a64"]

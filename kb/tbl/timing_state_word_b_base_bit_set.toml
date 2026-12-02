@@ -132,6 +132,38 @@ reaches the call at 00066280 (airborne-fox) in r4. Its 512 stock bytes \
 differ from JK78C in 14 bytes on 1ND0A and equal JK78C on 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000d7e4"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+summary = """
+Timing State Word B Base Bit Set uses the target-local operand at 0000d7e4. \
+Its geometry and role correspond to 1ME3B 0000d2fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000764ee (reader \
+00075b0c, pool 00076640, 3006 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word B Base Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3053
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000764f2"
+to = "1ek7a:000764ee"
+value = {pool = "00076640", reader = "00075b0c", words = 3006}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000764ee (reader \
+00075b0c, pool 00076640, 3006 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000d34e"
 level = "code"

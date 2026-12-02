@@ -116,6 +116,33 @@ reaches the call at 0005938a (pristine-slug) in r5. Its 16 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015176"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006736a (reader \
+000672b8, pool 0006753c, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Axis A"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006736e"
+to = "1ek7a:0006736a"
+value = {pool = "0006753c", reader = "000672b8", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006736a (reader \
+000672b8, pool 0006753c, 139 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001491c"
 level = "code"

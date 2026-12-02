@@ -36,6 +36,27 @@ at = "1nd:00076b48"
 note = "Exact ROM8 value zero governs the native activation delay state"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00008bbf"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c906 (reader \
+0007c894, pool 0007ca30, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007c90a"
+to = "1ek7a:0007c906"
+value = {pool = "0007ca30", reader = "0007c894", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c906 (reader \
+0007c894, pool 0007ca30, 95 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008c69"
 level = "code"

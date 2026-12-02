@@ -145,6 +145,24 @@ to = "7mfk:00013202"
 note = "unique structural pair preserves interpolation-call order"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014c52"
+level = "candidate"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00054a26 (reader \
+00054454, pool 00054cbc, 769 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00054a2a"
+to = "1ek7a:00054a26"
+value = {pool = "00054cbc", reader = "00054454", words = 769}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00054a26 (reader \
+00054454, pool 00054cbc, 769 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00013202"
 former = ["muscular-leech/tbl/7mfk-00013202"]

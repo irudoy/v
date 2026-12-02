@@ -221,6 +221,33 @@ path = "defs/analysis/valve-timing/VQ37.running-rpm-axis-scale.md"
 note = "Bounded fine/coarse PID0C relation and separate integer axis placements."
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017dce"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064450 (reader \
+000642c2, pool 00064714, 379 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00064454"
+to = "1ek7a:00064450"
+value = {pool = "00064714", reader = "000642c2", words = 379}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064450 (reader \
+000642c2, pool 00064714, 379 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016ca4"
 note = """

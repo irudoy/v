@@ -125,6 +125,24 @@ supports = "identity"
 at = "1nd:00076cb0"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe81c4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000d2e44 (reader \
+000d2e0e, pool 000d2f58, 351 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000d2e44"
+to = "1ek7a:000d2e44"
+value = {pool = "000d2f58", reader = "000d2e0e", words = 351}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000d2e44 (reader \
+000d2e0e, pool 000d2f58, 351 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff11bc"
 former = ["daffy-gopher/ram/7mfk-ffff11bc"]
@@ -545,6 +563,12 @@ at = "1me3b:0007b338"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007ca28"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca2c"
+value = "fffe81c4"
 
 [[link]]
 type = "reader"

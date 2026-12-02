@@ -161,6 +161,24 @@ to = "7mfk:00011d4c"
 note = "both target compensation accessors share the exact 16-point Y axis"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000141ae"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a18 (reader \
+000342c4, pool 00034c14, 974 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00034a1c"
+to = "1ek7a:00034a18"
+value = {pool = "00034c14", reader = "000342c4", words = 974}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a18 (reader \
+000342c4, pool 00034c14, 974 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00011d4c"
 former = ["mellow-turtle/axis/7mfk-00011d4c"]

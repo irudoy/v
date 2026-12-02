@@ -118,6 +118,38 @@ supports = "identity"
 at = "1nd:0005e5c0"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017b4e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+summary = """
+VVEL Shaft Angle Limit - Intake CVTC Angle uses the target-local operand at \
+00017b4e. Its geometry and role correspond to 1ME3B 00017116."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000632c0 (reader \
+0006303e, pool 00063384, 165 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle Limit - Intake CVTC Angle"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 12
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000632c4"
+to = "1ek7a:000632c0"
+value = {pool = "00063384", reader = "0006303e", words = 165}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000632c0 (reader \
+0006303e, pool 00063384, 165 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016a74"
 note = """

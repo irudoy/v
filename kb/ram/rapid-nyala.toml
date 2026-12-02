@@ -19,6 +19,25 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:0007b310"
 
+[[symbol]]
+layout = "1pn5a"
+address = "fffe946e"
+name = "astonishing-avocet"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007c894, pool 0007ca04, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007c8dc"
+to = "1ek7a:0007c8d8"
+value = {pool = "0007ca04", reader = "0007c894", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007c894, pool 0007ca04, 95 masked words)."""
+
 [[link]]
 type = "reader"
 to = "rev_fuel_cut_state_machine/fn"
@@ -31,3 +50,9 @@ at = "1me3b:0007b310"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007ca00"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca04"
+value = "fffe946e"

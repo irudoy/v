@@ -193,6 +193,24 @@ homologous fuel and torque consumers preserve the 0x9f38 normalization \
 reference"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00009626"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049866 (reader \
+000495cc, pool 000499d8, 358 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0004986a"
+to = "1ek7a:00049866"
+value = {pool = "000499d8", reader = "000495cc", words = 358}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049866 (reader \
+000495cc, pool 000499d8, 358 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00009534"
 former = ["precise-nuthatch/tbl/7mfk-00009534"]

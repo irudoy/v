@@ -72,6 +72,24 @@ to = "7mfk:00014b4a"
 note = "homologous torque accessor preserves the exact 16-point RPM axis"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000169cc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3c (reader \
+0009bc1a, pool 0009be30, 262 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0009bd6c"
+to = "1ek7a:0009bd3c"
+value = {pool = "0009be30", reader = "0009bc1a", words = 262}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3c (reader \
+0009bc1a, pool 0009be30, 262 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00014b4a"
 former = ["functional-jackrabbit/axis/7mfk-00014b4a"]

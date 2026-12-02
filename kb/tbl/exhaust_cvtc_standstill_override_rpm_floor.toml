@@ -244,6 +244,29 @@ the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
 
 [[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The standstill exhaust-CVTC RPM floor belongs to the exhaust actuator \
+conditioning and learning path. The 1EK7A stock catalog carries the intake \
+timing and solenoid pairs only for these subsystems. A scan of the \
+calibrated exhaust reader and conditioner found no matching target shape. \
+The packed 7MFK standstill block 28 14 00 00 50 24 02 02 has no byte match \
+in the 1EK7A image."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0001d2f4"
+value = "370300000000001100000000370200000000002100000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0001cc10"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

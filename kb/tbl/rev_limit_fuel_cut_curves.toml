@@ -54,6 +54,27 @@ supports = "identity"
 at = "1nd:00076ca4"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017d1e"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 2
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8a4 (reader \
+0007c894, pool 0007ca20, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007c8a8"
+to = "1ek7a:0007c8a4"
+value = {pool = "0007ca20", reader = "0007c894", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8a4 (reader \
+0007c894, pool 0007ca20, 95 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016bf4"
 
@@ -130,3 +151,15 @@ at = "1ek7a:0007ca1c"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007ca24"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca20"
+value = "00017d1e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca28"
+value = "00017d2e"

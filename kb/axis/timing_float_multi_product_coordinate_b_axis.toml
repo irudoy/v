@@ -115,6 +115,33 @@ r5, as MOV.L jk78c:000599e0 loads 0001495c, which reaches the call at \
 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000151b6"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067706 (reader \
+0006769a, pool 0006784c, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate B Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006770a"
+to = "1ek7a:00067706"
+value = {pool = "0006784c", reader = "0006769a", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067706 (reader \
+0006769a, pool 0006784c, 155 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001495c"
 level = "code"

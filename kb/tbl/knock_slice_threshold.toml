@@ -270,6 +270,45 @@ path = "tools/kb/tests/test_knock_target_homology.py"
 key = "test_knock_target_homology_exact_registered_rom_contract"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00012264"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
+00073d48, pool 00073f8c, 38 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00073d72"
+to = "1ek7a:00073d6e"
+value = {pool = "00073f8c", reader = "00073d48", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
+00073d48, pool 00073f8c, 38 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0001108e"
 former = ["amorphous-bird/tbl/7mfk-0001108e"]

@@ -125,6 +125,38 @@ jk78c:00058aec loads 00014598, which reaches the call at 00058af2 \
 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014cb2"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+summary = """
+Timing Float Scale Coefficient Curve uses the target-local operand at \
+00014cb2. Its geometry and role correspond to 1ME3B 00014892."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b74 (reader \
+00065862, pool 00065dc8, 409 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Scale Coefficient Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3109
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00065b78"
+to = "1ek7a:00065b74"
+value = {pool = "00065dc8", reader = "00065862", words = 409}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b74 (reader \
+00065862, pool 00065dc8, 409 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014598"
 level = "code"

@@ -117,6 +117,24 @@ note = """
 homologous state-machine accessor preserves geometry and exact table bytes"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014116"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+0007c952, pool 0007ca48, 194 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007c9b4"
+to = "1ek7a:0007c9b0"
+value = {pool = "0007ca48", reader = "0007c952", words = 194}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+0007c952, pool 0007ca48, 194 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000124d2"
 former = ["wooden-moose/tbl/7mfk-000124d2"]

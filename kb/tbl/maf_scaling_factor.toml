@@ -176,6 +176,24 @@ target Base Fuel Schedule consumer uses the independently recorded value \
 133"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000089d1"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+000495cc, pool 00049740, 358 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0004967e"
+to = "1ek7a:0004967a"
+value = {pool = "00049740", reader = "000495cc", words = 358}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+000495cc, pool 00049740, 358 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008a27"
 former = ["spectral-corgi/tbl/7mfk-00008a27"]

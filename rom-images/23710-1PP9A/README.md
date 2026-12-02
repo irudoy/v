@@ -1,9 +1,10 @@
 # 23710-1PP9A source evidence
 
-The stock flash image was imported on 2026-11-29 and registered under
-`stage=parked`. The package carries the flash binary alone: no ECU label
-transcription, no Hitachi hardware number (`MECxxx`), no PCMFlash
-identification record, and no external EEPROM read.
+The stock flash image was imported on 2026-11-29 and promoted to `stage=active`
+as an exact-code sibling in the lightweight non-L0 definitions family
+`sh7059_1pn5a` (layout `1pn5a`, canonical `1PN5A`). The package carries the
+flash binary alone: no ECU label transcription, no Hitachi hardware number
+(`MECxxx`), no PCMFlash identification record, and no external EEPROM read.
 
 Application assignment (`catalog match`): Infiniti M37x (Y51), VQ37VHR, 7AT, 4WD, ACC,
 RUS.

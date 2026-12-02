@@ -162,6 +162,24 @@ homologous DFCO coordinator preserves the held-request table role and \
 near-exact calibration shape"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014368"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d542 (reader \
+0007d350, pool 0007d708, 471 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007d546"
+to = "1ek7a:0007d542"
+value = {pool = "0007d708", reader = "0007d350", words = 471}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d542 (reader \
+0007d350, pool 0007d708, 471 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000126e4"
 former = ["huge-buzzard/tbl/7mfk-000126e4"]

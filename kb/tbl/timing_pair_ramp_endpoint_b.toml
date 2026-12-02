@@ -124,6 +124,38 @@ call at jk78c:00065060 (helper 00027ee0) in r4. Its 64 stock bytes differ \
 from JK78C in 21 bytes on 1ND0A and 1ND3B, which agree."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00009e8c"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+summary = """
+Timing Pair Ramp Endpoint B uses the target-local operand at 00009e8c. Its \
+geometry and role correspond to 1ME3B 00009c94."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+000752dc, pool 00075448, 157 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Endpoint B"
+category = "Ignition / State and Event Corrections"
+order = 3032
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007533e"
+to = "1ek7a:0007533a"
+value = {pool = "00075448", reader = "000752dc", words = 157}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+000752dc, pool 00075448, 157 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00009a9a"
 level = "code"

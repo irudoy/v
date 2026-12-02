@@ -429,6 +429,27 @@ the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
 
 [[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The 7MFK high-detonation correction is applied by the exhaust phase target \
+reader. The 1EK7A stock catalog carries the intake timing and solenoid pairs \
+only for these subsystems. The exhaust target reader shape and the 7MFK \
+correction bytes have no target match."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0001d2f4"
+value = "370300000000001100000000370200000000002100000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0001cc10"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

@@ -182,6 +182,24 @@ restores neutral 128. Its later Q14 path uses the mixture byte shifted left \
 by 7 and neutral 16384."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000a7bc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437e (reader \
+00084302, pool 00084550, 1387 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00084382"
+to = "1ek7a:0008437e"
+value = {pool = "00084550", reader = "00084302", words = 1387}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437e (reader \
+00084302, pool 00084550, 1387 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000a9aa"
 former = ["prudent-numbat/tbl/7mfk-0000a9aa"]

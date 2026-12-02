@@ -338,12 +338,24 @@ def declare_fuel_cut(b, root, document, src, catalog):
                         "peripherals")
                 continue
             keys[name] = b.symbol(layout, kind, address, src, group=(kind, "fuel-cut", name))
-        if layout not in signatures:
-            signatures[layout] = repo.signatures(layout, root)
-        stated = (target["function_size"], target["function_sha256"])
-        if signatures[layout].get(target["function_address"]) != stated:
-            b.issue("audit", src, subject, "function_size and function_sha256 disagree with "
-                    f"l0/{layout}/function_signatures.csv")
+        has_l0 = repo.has_l0(b.layouts.get(layout))
+        if has_l0:
+            if layout not in signatures:
+                signatures[layout] = repo.signatures(layout, root)
+            stated = (target["function_size"], target["function_sha256"])
+            if signatures[layout].get(target["function_address"]) != stated:
+                b.issue("audit", src, subject, "function_size and function_sha256 disagree with "
+                        f"l0/{layout}/function_signatures.csv")
+        else:
+            image = catalog.get(rom)
+            if image is not None:
+                data = _image(image.path)
+                fn_start = target["function_address"]
+                fn_end = fn_start + target["function_size"]
+                if (fn_end > len(data)
+                        or hashlib.sha256(data[fn_start:fn_end]).hexdigest() != target["function_sha256"]):
+                    b.issue("audit", src, subject, "function_size and function_sha256 disagree with "
+                            f"the stock binary of {rom}")
         bits = []
         for name, bit in BITS:
             mask = target[name]
@@ -367,22 +379,23 @@ def declare_fuel_cut(b, root, document, src, catalog):
             "at": _location(layout, target["coordinator_pointer_site"]),
             "value": f"{target['coordinator_address']:08x}"}])
         _declare_data(b, src, subject, rom, target, keys, catalog)
-        body = sites.bodies(layout, root).get(function.address, ())
-        found = sites.references(layout, root)
-        for name, key in keys.items():
-            if key.kind == "fn":
-                continue
-            reference = next((site for site in body if key.address in found.get(site, ())), None)
-            if reference is None:
-                b.issue("references", src, f"{subject}.{name}", "the function body holds no "
-                        f"reference to {key.address:08x}")
-                continue
-            b.symbol(layout, key.kind, key.address, src, evidence=[{
-                "kind": "l0", "supports": "identity", "at": _location(layout, reference)}])
+        if has_l0:
+            body = sites.bodies(layout, root).get(function.address, ())
+            found = sites.references(layout, root)
+            for name, key in keys.items():
+                if key.kind == "fn":
+                    continue
+                reference = next((site for site in body if key.address in found.get(site, ())), None)
+                if reference is None:
+                    b.issue("references", src, f"{subject}.{name}", "the function body holds no "
+                            f"reference to {key.address:08x}")
+                    continue
+                b.symbol(layout, key.kind, key.address, src, evidence=[{
+                    "kind": "l0", "supports": "identity", "at": _location(layout, reference)}])
         if "curves_address" in keys and "axis_address" in keys:
             curves, axis = keys["curves_address"], keys["axis_address"]
-            item = census_call(layout, root, {curves.address, axis.address})
-            if item is None:
+            item = census_call(layout, root, {curves.address, axis.address}) if has_l0 else None
+            if has_l0 and item is None:
                 b.issue("references", src, f"{subject}.axis_address", "no census call of "
                         f"{layout} passes the curves and the axis")
             b.link(curves, "axis", axis, src, props={"slot": "x"},
@@ -429,6 +442,9 @@ def relate(b, root):
     for entry in pending:
         if entry[0] == "reader":
             _, key, accessor, item, src = entry
+            has_l0 = repo.has_l0(b.layouts.get(key.layout))
+            if not has_l0:
+                continue
             to = b.resolve(key.layout, accessor, ("fn",), src)
             if to is None:
                 b.issue("references", src, key.key, f"accessor {accessor:08x} is no function "
@@ -446,8 +462,9 @@ def relate(b, root):
             if to is None:
                 b.issue("references", src, key.key, f"axis_{slot} {address:08x} is no axis")
                 continue
-            call = census_call(key.layout, root, {key.address, address})
-            if call is None:
+            has_l0 = repo.has_l0(b.layouts.get(key.layout))
+            call = census_call(key.layout, root, {key.address, address}) if has_l0 else None
+            if has_l0 and call is None:
                 b.issue("references", src, key.key, f"no census call of {key.layout} passes "
                         f"it with axis_{slot} {address:08x}")
             b.link(key, "axis", to, src, props={"slot": slot}, evidence=[call] if call else None)
@@ -580,7 +597,7 @@ def _pointer(item):
 # Target images in the order of the registry files: the table registry holds
 # the VQ37VHR images and the 8MFK images, the fuel-cut registry the VQ37VHR
 # images.
-FUEL_CUT_TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A")
+FUEL_CUT_TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A")
 TARGETS = (*FUEL_CUT_TARGETS, "JK00C", "JK00D")
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
 # the curves.
@@ -672,19 +689,41 @@ def _note(notes, carriers, rom, subject, canonical=None):
     return texts[0] if texts else None
 
 
-def _axis(meaning, layout, slot, subject):
+def _bin_reader_donors(symbol):
+    """Donor layout ids referenced by `bin-reader` homology evidence on `symbol`."""
+    donors = []
+    for item in symbol.evidence:
+        if item.get("kind") != "bin-reader":
+            continue
+        loc = match.location(item.get("to"))
+        if loc is not None and loc[0] not in donors:
+            donors.append(loc[0])
+    return donors
+
+
+def _axis(meaning, layout, slot, subject, model=None):
     """The axis symbol of a slot on a layout, or None."""
     found = [link.to.symbols[layout] for link in meaning.links
              if link.type == "axis" and link.slot == slot and layout in link.stated
              and layout in link.to.symbols]
+    if not found and model is not None and not repo.has_l0(model.layouts.get(layout)):
+        symbol = meaning.symbols.get(layout)
+        if symbol is not None:
+            for donor in _bin_reader_donors(symbol):
+                found = [link.to.symbols[layout] for link in meaning.links
+                         if link.type == "axis" and link.slot == slot and donor in link.stated
+                         and layout in link.to.symbols]
+                if found:
+                    break
     if len(found) > 1:
         raise repo.KbError(f"{subject}: {len(found)} axes of slot {slot} on {layout}", code=3)
     return found[0] if found else None
 
 
-def _accessor_bindings(meaning, layout, subject):
+def _accessor_bindings(meaning, layout, subject, model=None):
     """The pointer bindings of a table on a layout: the evidence of its reader
-    links with the role `accessor`, by site and offset."""
+    links with the role `accessor`, by site and offset (or direct `bin-reader`
+    pool/reader pairs on lightweight non-L0 layouts)."""
     found = []
     for link in meaning.links:
         if link.type != "reader" or "accessor" not in link.roles:
@@ -701,10 +740,27 @@ def _accessor_bindings(meaning, layout, subject):
             if item.get("kind") == "indirect":
                 binding["offset"] = item["value"]
             found.append(binding)
+    if not found and model is not None and not repo.has_l0(model.layouts.get(layout)):
+        symbol = meaning.symbols.get(layout)
+        if symbol is not None:
+            seen = set()
+            for item in symbol.evidence:
+                if item.get("kind") != "bin-reader" or not isinstance(item.get("value"), dict):
+                    continue
+                spec = item["value"]
+                site = int(spec["pool"], 16)
+                offset = spec.get("offset", 0)
+                if (site, offset) in seen:
+                    continue
+                seen.add((site, offset))
+                binding = {"site": site, "accessor": int(spec["reader"], 16)}
+                if offset:
+                    binding["offset"] = offset
+                found.append(binding)
     return sorted(found, key=lambda item: (item["site"], item.get("offset", 0)))
 
 
-def _table_entry(meaning, symbol, rom, image, notes, carriers, canonical=None):
+def _table_entry(meaning, symbol, rom, image, notes, carriers, canonical=None, model=None):
     """The entry of a symbol for one image of the images that carry it."""
     subject = f"target.{rom}.{meaning.name}"
     entry = {"id": meaning.name, "address": symbol.address}
@@ -715,11 +771,11 @@ def _table_entry(meaning, symbol, rom, image, notes, carriers, canonical=None):
     storage = symbol.value("storage")
     entry["storagetype"] = STORAGE_TYPES.get(storage, storage)
     entry["values_sha256"] = _digest(symbol.kind, entry, image)
-    bindings = _accessor_bindings(meaning, symbol.layout, subject)
+    bindings = _accessor_bindings(meaning, symbol.layout, subject, model=model)
     if bindings:
         entry["pointer_bindings"] = bindings
     for slot in ("x", "y"):
-        axis = _axis(meaning, symbol.layout, slot, subject)
+        axis = _axis(meaning, symbol.layout, slot, subject, model=model)
         if axis is not None:
             entry[f"axis_{slot}"] = axis.address
     editor = symbol.value("editor") or {}
@@ -760,7 +816,7 @@ def tables_document(model, notes=None):
                 if rom not in carriers:
                     continue
                 entries.append(_table_entry(
-                    meaning, symbol, rom, image, notes, carriers, canonical=canonical
+                    meaning, symbol, rom, image, notes, carriers, canonical=canonical, model=model
                 ))
             if entries:
                 target[name] = sorted(entries, key=lambda entry: entry["address"])
@@ -792,12 +848,17 @@ def fuel_cut_document(model):
                 raise repo.KbError(f"{subject}: {key} has no symbol on {layout}", code=3)
             found[name] = symbol
         function, coordinator = found["function_address"], found["coordinator_address"]
-        axis = _axis(found["curves_address"].meaning, layout, "x", subject)
+        axis = _axis(found["curves_address"].meaning, layout, "x", subject, model=model)
         if axis is None:
             raise repo.KbError(f"{subject}: the curves have no x axis on {layout}", code=3)
         found["axis_address"] = axis
+        has_l0 = repo.has_l0(model.layouts.get(layout))
         calls = [item for item in function.evidence if item.get("kind") == "l0"
                  and isinstance(item.get("value"), int) and _site(item, layout) is not None]
+        if not calls and not has_l0:
+            calls = [item for item in function.evidence
+                     if item.get("kind") == "rom-bytes" and item.get("key") == "predicate_call"
+                     and isinstance(item.get("count"), int) and _site(item, layout) is not None]
         words = [item for item in coordinator.evidence if item.get("kind") == "rom-bytes"
                  and item.get("value") == f"{coordinator.address:08x}"
                  and _site(item, layout) is not None]
@@ -806,19 +867,37 @@ def fuel_cut_document(model):
                                "scheduler words on the layout", code=3)
         [call], [word] = calls, words
         site = _site(call, layout)
-        size, digest = repo.signatures(layout, model.root)[function.address]
-        masks = {item["name"]: 1 << item["bit"] for item in found["state_address"].value("bit")}
         data = _image(image.path)
+        if has_l0:
+            size, digest = repo.signatures(layout, model.root)[function.address]
+        else:
+            matches = [item for item in function.evidence
+                       if item.get("kind") == "byte-identical"
+                       and _site(item, layout) == function.address]
+            if len(matches) != 1:
+                raise repo.KbError(
+                    f"{subject}: non-L0 fuel-cut function needs one byte-identical donor evidence",
+                    code=3,
+                )
+            donor_layout, donor_addr = match.location(matches[0]["to"])
+            size, digest = repo.signatures(donor_layout, model.root)[donor_addr]
+            if hashlib.sha256(data[function.address:function.address + size]).hexdigest() != digest:
+                raise repo.KbError(
+                    f"{subject}: function bytes at {function.address:08x} differ from donor digest",
+                    code=3,
+                )
+        masks = {item["name"]: 1 << item["bit"] for item in found["state_address"].value("bit")}
         values = {}
         for name, key, _ in FUEL_CUT_DATA:
             symbol = found[name]
             count = (symbol.value("points") if symbol.kind == "axis"
                      else symbol.value("cols") * symbol.value("rows"))
             values[key] = _values(data, symbol.address, symbol.value("storage"), count)
+        ordinal = call["count"] if call.get("kind") == "rom-bytes" else call["value"]
         target = {"stock_sha256": image.sha256, "function_size": size,
                   "function_sha256": digest,
                   "coordinator_pointer_site": _site(word, layout),
-                  "coordinator_predicate_ordinal": call["value"],
+                  "coordinator_predicate_ordinal": ordinal,
                   "predicate_call_site": site,
                   "predicate_instruction_ordinal": (site - coordinator.address) // 2,
                   "state_active_mask": masks["active"], "state_armed_mask": masks["armed"],

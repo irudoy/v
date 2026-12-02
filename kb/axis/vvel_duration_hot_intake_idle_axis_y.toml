@@ -112,6 +112,33 @@ supports = "identity"
 at = "1nd:00071294"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00016f14"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064490 (reader \
+000642c2, pool 00064730, 379 masked words)."""
+
+[symbol.editor]
+name = "Target Torque [Nm]"
+format = "0.0"
+fine = 0.1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00064494"
+to = "1ek7a:00064490"
+value = {pool = "00064730", reader = "000642c2", words = 379}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064490 (reader \
+000642c2, pool 00064730, 379 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000160da"
 note = """

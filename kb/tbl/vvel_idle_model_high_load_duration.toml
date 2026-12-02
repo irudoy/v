@@ -95,6 +95,38 @@ supports = "identity"
 at = "1nd:0006015c"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017e5e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+summary = """
+VVEL Idle Model - High-Load Duration uses the target-local operand at \
+00017e5e. Its geometry and role correspond to 1ME3B 000173f6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c42 (reader \
+00064bd8, pool 00064d0c, 151 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - High-Load Duration"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 12
+format = "0.000"
+fine = 0.005
+coarse = 0.05
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00064c46"
+to = "1ek7a:00064c42"
+value = {pool = "00064d0c", reader = "00064bd8", words = 151}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c42 (reader \
+00064bd8, pool 00064d0c, 151 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016d34"
 note = """

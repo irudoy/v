@@ -162,6 +162,24 @@ shared torque interpolation contract preserves the exact eight-word base \
 table"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001772e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009b8da (reader \
+0009b8a8, pool 0009ba58, 74 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0009b90a"
+to = "1ek7a:0009b8da"
+value = {pool = "0009ba58", reader = "0009b8a8", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009b8da (reader \
+0009b8a8, pool 0009ba58, 74 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000154a0"
 former = ["pristine-deer/tbl/7mfk-000154a0"]

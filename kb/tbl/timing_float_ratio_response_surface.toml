@@ -138,6 +138,38 @@ the call at 0006127a (abstract-poodle) in r4, as MOV.L jk78c:00057fa2 loads \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00011de4"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+summary = """
+Timing Float Ratio Response Surface uses the target-local operand at \
+00011de4. Its geometry and role correspond to 1ME3B 0001197c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad1c (reader \
+0005ac48, pool 0005ae0c, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Response Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3103
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0005ad20"
+to = "1ek7a:0005ad1c"
+value = {pool = "0005ae0c", reader = "0005ac48", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad1c (reader \
+0005ac48, pool 0005ae0c, 139 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00011ace"
 level = "code"

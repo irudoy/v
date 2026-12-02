@@ -126,6 +126,38 @@ which reaches the call at 00058efc (blue-mouflon) in r4. Its 32 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017c7e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+summary = """
+Timing Float Low Branch Response Curve uses the target-local operand at \
+00017c7e. Its geometry and role correspond to 1ME3B 00017216."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+00066fca, pool 000671f8, 74 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Low Branch Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3110
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00067006"
+to = "1ek7a:00067002"
+value = {pool = "000671f8", reader = "00066fca", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+00066fca, pool 000671f8, 74 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016b54"
 level = "code"

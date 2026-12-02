@@ -154,6 +154,24 @@ homologous restore coordinator preserves the upper table role and \
 calibration shape"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000145e4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db0e (reader \
+0007da80, pool 0007dc18, 326 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007db12"
+to = "1ek7a:0007db0e"
+value = {pool = "0007dc18", reader = "0007da80", words = 326}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db0e (reader \
+0007da80, pool 0007dc18, 326 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0001298c"
 former = ["cooperative-spider/tbl/7mfk-0001298c"]

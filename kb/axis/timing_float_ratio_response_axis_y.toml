@@ -120,6 +120,33 @@ call at 0006127a (abstract-poodle) in r6, as MOV.L jk78c:00057faa loads \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015f86"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad18 (reader \
+0005ac48, pool 0005ae04, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Response Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0005ad1c"
+to = "1ek7a:0005ad18"
+value = {pool = "0005ae04", reader = "0005ac48", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad18 (reader \
+0005ac48, pool 0005ae04, 139 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000154ac"
 level = "code"

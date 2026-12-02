@@ -124,6 +124,38 @@ from the GBR base, which reaches the call at 000597bc (blue-mouflon) in r4. \
 Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015646"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+summary = """
+Timing Float Difference Product Auxiliary Factor uses the target-local \
+operand at 00015646. Its geometry and role correspond to 1ME3B 00015166."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+000674b4, pool 000677f0, 110 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3121
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000675a6"
+to = "1ek7a:000675a2"
+value = {pool = "000677f0", reader = "000674b4", words = 110}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+000674b4, pool 000677f0, 110 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014dec"
 level = "code"

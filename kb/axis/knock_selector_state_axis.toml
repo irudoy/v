@@ -105,6 +105,33 @@ address plus 0x61c. MOV.L 0006e0ac loads this axis for the call at 0006e0b0 \
 000631e4 (speedy-guan). Its 16 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001463a"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073726 (reader \
+0007334c, pool 000737f4, 567 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector State Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007372a"
+to = "1ek7a:00073726"
+value = {pool = "000737f4", reader = "0007334c", words = 567}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073726 (reader \
+0007334c, pool 000737f4, 567 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013ec0"
 level = "code"

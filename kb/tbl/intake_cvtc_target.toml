@@ -548,6 +548,22 @@ counterpart of source 000bdb66; source dispatcher 000bd170 calls target \
 accessor 000bda64 between them"""
 
 [[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The 7MFK uint8 target with coolant blending and a conditional subtractive \
+correction has no matching reader body or bytes on 1EK7A. The VVEL resolver \
+supplies the 16-point uint16 running target 00017ede and the 16x16 uint16 \
+throttled target 00010d64. The downstream target limit reads 00017b8e. The \
+native definitions expose these tables individually."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000222ec"
+value = "00138624"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = "homologous intake dispatcher slot is a no-op in JK78C"

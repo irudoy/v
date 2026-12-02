@@ -214,6 +214,24 @@ the branch on the default arm of the target state selector preserves the \
 source warm-transition table role"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013ee6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007494c (reader \
+0007482a, pool 000749c8, 168 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00074950"
+to = "1ek7a:0007494c"
+value = {pool = "000749c8", reader = "0007482a", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007494c (reader \
+0007482a, pool 000749c8, 168 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0001219e"
 former = ["congenial-spoonbill/tbl/7mfk-0001219e"]

@@ -182,6 +182,24 @@ sha256 = "e9a3919b0a99cfad0dfb2e5797ebef91b8bf86b8e669a46adba618e11c236eaa"
 note = "homologous Base Fuel Schedule consumers preserve the K-value operand"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00009294"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049668 (reader \
+000495cc, pool 0004973c, 358 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0004966c"
+to = "1ek7a:00049668"
+value = {pool = "0004973c", reader = "000495cc", words = 358}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049668 (reader \
+000495cc, pool 0004973c, 358 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00009284"
 former = ["active-caracal/tbl/7mfk-00009284"]

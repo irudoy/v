@@ -135,6 +135,38 @@ as MOV.L jk78c:00065bba loads 0000a6ca, which reaches the call at 00065c0a \
 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000ac2c"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+summary = """
+Timing State Code 4 Bit Clear uses the target-local operand at 0000ac2c. Its \
+geometry and role correspond to 1ME3B 0000ab84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075ec4 (reader \
+00075b0c, pool 00075f18, 3006 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 4 Bit Clear"
+category = "Ignition / State and Event Corrections"
+order = 3043
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00075ec8"
+to = "1ek7a:00075ec4"
+value = {pool = "00075f18", reader = "00075b0c", words = 3006}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075ec4 (reader \
+00075b0c, pool 00075f18, 3006 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000a6ca"
 level = "code"

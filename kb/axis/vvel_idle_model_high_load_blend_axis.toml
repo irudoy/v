@@ -200,6 +200,33 @@ supports = "identity"
 at = "1nd:0006017c"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017204"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c62 (reader \
+00064bd8, pool 00064d1c, 151 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00064c66"
+to = "1ek7a:00064c62"
+value = {pool = "00064d1c", reader = "00064bd8", words = 151}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c62 (reader \
+00064bd8, pool 00064d1c, 151 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001630a"
 note = """

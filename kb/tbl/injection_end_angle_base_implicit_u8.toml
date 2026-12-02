@@ -373,6 +373,22 @@ supports = "identity"
 at = "1nd:0007f95c"
 
 [[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The 1EK7A injection writer reads the eight-word base curve 00016c8c and \
+explicit RPM axis 00016c9c through 0002ba40 at 00085ab2 and 00085b40. It \
+adds the correction at FFFEABBB and, on the first call path, FFFEA525. The \
+common tail clamps at 209 and doubles the word before writing FFFE8956. The \
+native table exposes this curve. The original one-byte geometry is absent."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00022274"
+value = "00085604"
+
+[[status]]
 layout = "jk00c"
 state = "absent"
 note = """

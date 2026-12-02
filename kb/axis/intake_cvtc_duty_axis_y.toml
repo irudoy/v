@@ -65,6 +65,33 @@ at = "1nd:0011161c"
 to = "jk78c:00017134"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000181fe"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013ba26 (reader \
+0013ba64, pool 0013bd18, 235 masked words)."""
+
+[symbol.editor]
+name = "Duty Controller - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0013baf2"
+to = "1ek7a:0013ba26"
+value = {pool = "0013bd18", reader = "0013ba64", words = 235}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013ba26 (reader \
+0013ba64, pool 0013bd18, 235 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00017134"
 note = """

@@ -113,6 +113,33 @@ which reaches the call at 0005979c (loose-lion) in r5. Its 64 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00015236"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067586 (reader \
+000674b4, pool 000677d8, 110 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Factor Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006758a"
+to = "1ek7a:00067586"
+value = {pool = "000677d8", reader = "000674b4", words = 110}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067586 (reader \
+000674b4, pool 000677d8, 110 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000149dc"
 level = "code"

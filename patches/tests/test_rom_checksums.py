@@ -217,6 +217,40 @@ class RomChecksumsTest(unittest.TestCase):
                 with self.assertRaisesRegex(rom_checksums.ChecksumError, "bytes below 0x8200"):
                     check(edited, layout)
 
+    def test_1pn5a_cluster_reproduces_checksums_and_stock_prefixes(self):
+        cases = (
+            ("1PN5A", "rom-images/23710-1PN5A/11PN5A-20261129-stock.bin",
+             0x725F, 0x620F, 0x93D6, 0xF0D0F622, 0xB06EDDDA, 0x7C56, 0x85AD),
+            ("1PN5B", "rom-images/23710-1PN5B/11PN5B-20261129-stock.bin",
+             0xFBAF, 0x620F, 0x93D6, 0x7F78ED7D, 0x3875D779, 0x7C56, 0xAFF1),
+            ("1PP9A", "rom-images/23710-1PP9A/11PP9A-20261129-stock.bin",
+             0x3A31, 0x620F, 0x93D6, 0xED7B9C93, 0x04F91BB7, 0x7C56, 0xAB92),
+        )
+        for rom, rel, s_a, s_b, boot, rxor, rsum, v_st, v_calc in cases:
+            with self.subTest(rom=rom):
+                stock = (ROOT / rel).read_bytes()
+                layout = rom_checksums.layout_for_rom(rom)
+                result = rom_checksums.verify(stock, layout)
+                self.assertEqual(result.stored.sum16_a, s_a)
+                self.assertEqual(result.stored.sum16_b, s_b)
+                self.assertEqual(result.stored.boot_sum16, boot)
+                self.assertEqual(result.stored.runtime_a_xor, rxor)
+                self.assertEqual(result.stored.runtime_a_sum, rsum)
+                self.assertEqual(result.stored.vector_sum16, v_st)
+                self.assertEqual(result.calculated.vector_sum16, v_calc)
+                self.assertEqual(result.mismatches, ("vector_sum16",))
+
+                build_layout = rom_checksums.layout_for_rom(rom, for_build=True)
+                self.assertEqual(
+                    rom_checksums.require_valid(stock, build_layout).retained,
+                    ("vector_sum16",),
+                )
+                edited = bytearray(stock)
+                edited[0x9000] ^= 1
+                fixed = rom_checksums.recalculate(edited, build_layout)
+                self.assertEqual(fixed[:0x8200], stock[:0x8200])
+                self.assertTrue(rom_checksums.require_valid(fixed, build_layout).valid)
+
     def test_each_layout_recalculates_only_its_checksum_fields(self):
         for rom, stock in self.stocks.items():
             with self.subTest(rom=rom):

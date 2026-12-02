@@ -107,6 +107,24 @@ to = "7mfk:0000911c"
 note = "homologous readiness state machine preserves the 0x04b0 threshold role"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000090c2"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ca5c (reader \
+0007c952, pool 0007cc68, 194 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007ca60"
+to = "1ek7a:0007ca5c"
+value = {pool = "0007cc68", reader = "0007c952", words = 194}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ca5c (reader \
+0007c952, pool 0007cc68, 194 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000911c"
 former = ["robust-meerkat/tbl/7mfk-0000911c"]

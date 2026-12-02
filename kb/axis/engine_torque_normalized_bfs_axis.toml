@@ -73,6 +73,24 @@ axis at 000924cc and copies its words to a stack buffer, which the 16x16 \
 uint16 lookup 000286ac receives in r6 at the call 000925ac."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00024f3c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bc60 (reader \
+0009bc1a, pool 0009bd34, 262 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0009bc90"
+to = "1ek7a:0009bc60"
+value = {pool = "0009bd34", reader = "0009bc1a", words = 262}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bc60 (reader \
+0009bc1a, pool 0009bd34, 262 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002378c"
 former = ["capable-buffalo/axis/7mfk-0002378c"]

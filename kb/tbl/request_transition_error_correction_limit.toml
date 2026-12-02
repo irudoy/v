@@ -128,6 +128,40 @@ the limit below which the error correction applies, as JK78C 00096ce0 reads \
 00009188 at 000971b6. 1ND0A and 1ND3B stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000095a0"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+summary = """
+Gear Transition Request - Error Correction Limit uses the target-local \
+operand at 000095a0. Its geometry and role correspond to 1ME3B 0000945a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b78c4 (reader \
+000b73a0, pool 000b7a34, offset 0xa, 837 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 141
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["absolute error limit"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000b78f4"
+to = "1ek7a:000b78c4"
+value = {offset = 10, pool = "000b7a34", reader = "000b73a0", words = 837}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b78c4 (reader \
+000b73a0, pool 000b7a34, offset 0xa, 837 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00009188"
 level = "code"

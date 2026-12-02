@@ -69,6 +69,24 @@ to = "7mfk:00018716"
 note = "unique structural axis pair preserves interpolation-call order"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001ba60"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000afef4 (reader \
+000aff10, pool 000b0178, 188 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000aff24"
+to = "1ek7a:000afef4"
+value = {pool = "000b0178", reader = "000aff10", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000afef4 (reader \
+000aff10, pool 000b0178, 188 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00018716"
 former = ["heavenly-binturong/axis/7mfk-00018716"]

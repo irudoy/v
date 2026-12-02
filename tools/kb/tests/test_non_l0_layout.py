@@ -344,3 +344,47 @@ def test_bin_reader_explicit_anchor_register_reallocation(tmp_path):
         "value": {**item["value"], "donor_anchor": "00002004"},
     }
     assert "does not share an L0 function" in match.verify(model, sym, bad_anchor)
+
+
+def test_byte_identical_non_l0_function_against_l0_donor(tmp_path):
+    root, layouts = _build_synthetic_pair(tmp_path)
+    donor_bin = root / "rom-images" / "DONOR" / "donor.bin"
+    target_bin = root / "rom-images" / "LITE" / "lite.bin"
+    fn_bytes = bytes.fromhex("2f864f22600370016103301c4f26000b68f60009")
+    for path, addr in ((donor_bin, 0x3000), (target_bin, 0x3100)):
+        buf = bytearray(path.read_bytes())
+        buf[addr : addr + len(fn_bytes)] = fn_bytes
+        path.write_bytes(buf)
+    digest = hashlib.sha256(fn_bytes).hexdigest()
+    (root / "l0" / "donor" / "function_signatures.csv").write_text(
+        "addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256\n"
+        f"00003000,{len(fn_bytes)},{len(fn_bytes)//2},{digest},{digest},{digest}\n",
+        encoding="utf-8",
+    )
+    meaning = Meaning(kind="fn", name="test_fn")
+    donor_sym = Symbol(key=SymbolKey("donor", "fn", 0x3000), meaning=meaning)
+    item = {
+        "kind": "byte-identical",
+        "supports": "homology",
+        "at": "lite:00003100",
+        "to": "donor:00003000",
+        "sha256": digest,
+    }
+    target_sym = Symbol(key=SymbolKey("lite", "fn", 0x3100), meaning=meaning, evidence=[item])
+    meaning.symbols["donor"] = donor_sym
+    meaning.symbols["lite"] = target_sym
+    model = SimpleNamespace(
+        root=root,
+        layouts=layouts,
+        config={"match": {"words": 12}},
+        symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
+        meanings=[meaning],
+    )
+    assert match.verify(model, target_sym, item) is None
+
+    # Mutate 1 byte in target binary -> rejected
+    buf = bytearray(target_bin.read_bytes())
+    buf[0x3104] ^= 0x01
+    target_bin.write_bytes(buf)
+    match.reset_indexes()
+    assert "differ from sha256" in match.verify(model, target_sym, item)

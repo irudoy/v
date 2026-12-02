@@ -134,6 +134,24 @@ supports = "scale"
 value = "100/128=0.78125"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000137fc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437a (reader \
+00084302, pool 00084548, 1387 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0008437e"
+to = "1ek7a:0008437a"
+value = {pool = "00084548", reader = "00084302", words = 1387}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437a (reader \
+00084302, pool 00084548, 1387 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00011ac7"
 former = ["uptight-tanuki/axis/7mfk-00011ac7"]

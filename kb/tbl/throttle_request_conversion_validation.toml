@@ -147,6 +147,29 @@ to = "7mfk:000175c8"
 note = "unique structural pair preserves interpolation-call order"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001a664"
+level = "candidate"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000aff10, pool 000b0180, 188 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000aff84"
+to = "1ek7a:000aff54"
+value = {pool = "000b0180", reader = "000aff10", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000aff10, pool 000b0180, 188 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000175c8"
 former = ["horned-hedgehog/tbl/7mfk-000175c8"]

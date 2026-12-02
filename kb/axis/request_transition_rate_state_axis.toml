@@ -117,6 +117,33 @@ the axis in r6 of the rate lookups, as JK78C 00096ce0 reads 0001351b at \
 00097064. 1ND0A and 1ND3B stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013b09"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b7758 (reader \
+000b73a0, pool 000b7864, 837 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Target Gear Index Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000b7788"
+to = "1ek7a:000b7758"
+value = {pool = "000b7864", reader = "000b73a0", words = 837}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b7758 (reader \
+000b73a0, pool 000b7864, 837 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001351b"
 level = "code"

@@ -113,6 +113,33 @@ the call at 00061e2e (adept-limpet) in r5, as MOV.L jk78c:00059438 loads \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000150b6"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d6e (reader \
+00066c4c, pool 00066f00, 321 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Normalized Multiplier Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00066d72"
+to = "1ek7a:00066d6e"
+value = {pool = "00066f00", reader = "00066c4c", words = 321}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d6e (reader \
+00066c4c, pool 00066f00, 321 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001485c"
 level = "code"

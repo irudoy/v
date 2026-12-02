@@ -51,6 +51,19 @@ at = "1nd:000220d8"
 value = "000760cc"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0007be2c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000221d8"
+value = "0007be2c"
+note = """
+Task-list word 000221d8 dispatches the periodic fuel-cut coordinator at \
+0007be2c."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006a9b0"
 

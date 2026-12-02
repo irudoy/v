@@ -193,6 +193,24 @@ to = "7mfk:00012196"
 note = "homologous fallback branch preserves the default table role"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013ede"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a44 (reader \
+0007482a, pool 00074bfc, 746 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00074a48"
+to = "1ek7a:00074a44"
+value = {pool = "00074bfc", reader = "0007482a", words = 746}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a44 (reader \
+0007482a, pool 00074bfc, 746 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012196"
 former = ["hulking-chicken/tbl/7mfk-00012196"]

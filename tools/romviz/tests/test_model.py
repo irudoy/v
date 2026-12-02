@@ -12,6 +12,9 @@ REGISTERED_ROMS = (
     "1ME3B",
     "1ND0A",
     "1ND3B",
+    "1PN5A",
+    "1PN5B",
+    "1PP9A",
     "JK00A",
     "JK00C",
     "JK00D",
@@ -151,7 +154,7 @@ def test_all_models_build_with_exact_registered_identities(atlas):
     by_id = {rom["id"]: rom for rom in atlas["roms"]}
 
     assert tuple(by_id) == REGISTERED_ROMS
-    sh7059 = {"1EK7A", "1ME3B", "1ND0A", "1ND3B", "JU66B"}
+    sh7059 = {"1EK7A", "1ME3B", "1ND0A", "1ND3B", "1PN5A", "1PN5B", "1PP9A", "JU66B"}
     assert all(by_id[rom]["size"] == 0x180000 for rom in sh7059)
     assert all(
         by_id[rom]["size"] == 0x100000

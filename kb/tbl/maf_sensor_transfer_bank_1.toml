@@ -314,6 +314,24 @@ to = "7mfk:00014274"
 note = "unique structural pair preserves interpolation-call order"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000160d6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004790e (reader \
+0004781a, pool 00047a1c, 369 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00047912"
+to = "1ek7a:0004790e"
+value = {pool = "00047a1c", reader = "0004781a", words = 369}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004790e (reader \
+0004781a, pool 00047a1c, 369 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00014274"
 former = ["wealthy-woodlouse/tbl/7mfk-00014274"]

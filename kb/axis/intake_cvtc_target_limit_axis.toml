@@ -64,6 +64,33 @@ at = "1nd:0010ed0a"
 to = "jk78c:00016b94"
 
 [[symbol]]
+layout = "1pn5a"
+address = "00017cbe"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00139642 (reader \
+001396ee, pool 00139830, 133 masked words)."""
+
+[symbol.editor]
+name = "Target Bound - Input Coordinate"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0013970c"
+to = "1ek7a:00139642"
+value = {pool = "00139830", reader = "001396ee", words = 133}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00139642 (reader \
+001396ee, pool 00139830, 133 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016b94"
 note = """

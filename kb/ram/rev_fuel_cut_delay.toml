@@ -45,6 +45,24 @@ supports = "identity"
 at = "1nd:00076cb8"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe94ef"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c90c (reader \
+0007c894, pool 0007ca34, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007c910"
+to = "1ek7a:0007c90c"
+value = {pool = "0007ca34", reader = "0007c894", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c90c (reader \
+0007c894, pool 0007ca34, 95 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff2449"
 
@@ -95,6 +113,12 @@ at = "1me3b:0007b340"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007ca30"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca34"
+value = "fffe94ef"
 
 [[link]]
 type = "writer"

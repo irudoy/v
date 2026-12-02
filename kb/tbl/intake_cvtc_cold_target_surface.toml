@@ -488,6 +488,21 @@ counterpart of source 000bdb66; source dispatcher 000bd170 calls target \
 accessor 000bda64 between them"""
 
 [[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The 7MFK uint8 RPM and load cold surface and coolant-blend conditioner have \
+no matching reader body or bytes on 1EK7A. The VVEL resolver supplies the \
+eight-point uint16 cold target 00017b7e on its own coolant-coded axis \
+00017bae. The native definition exposes this curve."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000222ec"
+value = "00138624"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = "homologous intake dispatcher slot is a no-op in JK78C"

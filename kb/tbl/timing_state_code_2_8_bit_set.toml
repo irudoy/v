@@ -135,6 +135,38 @@ as MOV.L jk78c:00065944 loads 0000a7ca, which reaches the call at 0006594c \
 15 bytes on 1ND0A and in 4 bytes on 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000ad2c"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+summary = """
+Timing State Code 2/8 Bit Set uses the target-local operand at 0000ad2c. Its \
+geometry and role correspond to 1ME3B 0000ac84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075cc8 (reader \
+00075b0c, pool 00075ee0, 3006 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 2/8 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3042
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00075ccc"
+to = "1ek7a:00075cc8"
+value = {pool = "00075ee0", reader = "00075b0c", words = 3006}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075cc8 (reader \
+00075b0c, pool 00075ee0, 3006 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000a7ca"
 level = "code"

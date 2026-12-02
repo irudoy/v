@@ -159,6 +159,24 @@ homologous DFCO coordinator preserves the rising-edge table role and \
 near-exact calibration shape"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000143b8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d552 (reader \
+0007d350, pool 0007d710, 471 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007d556"
+to = "1ek7a:0007d552"
+value = {pool = "0007d710", reader = "0007d350", words = 471}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d552 (reader \
+0007d350, pool 0007d710, 471 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012718"
 former = ["sandy-swift/tbl/7mfk-00012718"]

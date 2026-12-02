@@ -878,18 +878,28 @@ def _verify_byte_identical(ctx):
         return failure
     digest = ctx.item["sha256"]
     if ctx.symbol.kind == "fn":
-        failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
-        if failure:
-            return failure
-        functions = []
-        for layout, address in (ctx.at, ctx.to):
-            signature = repo.signatures(layout, ctx.model.root).get(address)
-            if signature is None:
-                return f"{layout}:{address:08x} is no function of L0"
-            functions.append(signature)
         if (ctx.at[1], ctx.to[1]) != (ctx.symbol.address, ctx.other.address):
             return "the functions are not the symbol and its counterpart"
-        spans = [(ctx.at, functions[0][0]), (ctx.to, functions[1][0])]
+        at_l0 = repo.has_l0(ctx.model.layouts.get(ctx.at[0]))
+        to_l0 = repo.has_l0(ctx.model.layouts.get(ctx.to[0]))
+        if not to_l0:
+            failure = _requires_l0(ctx, ctx.to[0])
+            if failure:
+                return failure
+        if at_l0:
+            functions = []
+            for layout, address in (ctx.at, ctx.to):
+                signature = repo.signatures(layout, ctx.model.root).get(address)
+                if signature is None:
+                    return f"{layout}:{address:08x} is no function of L0"
+                functions.append(signature)
+            spans = [(ctx.at, functions[0][0]), (ctx.to, functions[1][0])]
+        else:
+            donor_sig = repo.signatures(ctx.to[0], ctx.model.root).get(ctx.to[1])
+            if donor_sig is None:
+                return f"{ctx.to[0]}:{ctx.to[1]:08x} is no function of L0"
+            functions = [donor_sig]
+            spans = [(ctx.at, donor_sig[0]), (ctx.to, donor_sig[0])]
     else:
         if (ctx.at[1], ctx.to[1]) != (ctx.symbol.address, ctx.other.address):
             return "the ranges do not start at the symbol and its counterpart"
@@ -916,7 +926,8 @@ def _verify_byte_identical(ctx):
     if ctx.symbol.kind == "fn":
         if any(signature[1] != digest for signature in functions):
             return "the exact bytes of the functions differ from sha256"
-        return None
+        if repo.has_l0(ctx.model.layouts.get(ctx.at[0])):
+            return None
     for _, address, size, rom, data in compared:
         if hashlib.sha256(data[address:address + size]).hexdigest() != digest:
             return f"the {size} bytes of {rom} at {address:08x} differ from sha256"

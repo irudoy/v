@@ -111,6 +111,33 @@ call at jk78c:00065040 (helper 00027ee0) in r6. Its 8 stock bytes differ \
 from JK78C in 5 bytes on 1ND0A and 1ND3B, which agree."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001384c"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075304 (reader \
+000752dc, pool 00075430, 157 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00075308"
+to = "1ek7a:00075304"
+value = {pool = "00075430", reader = "000752dc", words = 157}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075304 (reader \
+000752dc, pool 00075430, 157 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000132f6"
 level = "code"

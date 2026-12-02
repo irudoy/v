@@ -987,7 +987,7 @@ class NativeAdapterTest(unittest.TestCase):
         self.assertEqual((meaning.key, meaning.tier, meaning.home),
                          ("fuel_compensation_alternate/tbl", "file", "jk78c"))
         self.assertEqual({layout: symbol.address for layout, symbol in meaning.symbols.items()},
-                         {"jk78c": 0x9FBA, "1nd": 0xA2C0, "1me3b": 0xA1F4, "1ek7a": 0xA2AC})
+                         {"jk78c": 0x9FBA, "1nd": 0xA2C0, "1me3b": 0xA1F4, "1ek7a": 0xA2AC, "1pn5a": 0xA2AC})
         self.assertIn("fuel_compensation_main_alternate",
                       {name for name, _, _ in meaning.other_names})
         self.assertEqual((meaning.props["cols"], meaning.props["rows"], meaning.props["storage"]),
@@ -1096,7 +1096,7 @@ class NativeAdapterTest(unittest.TestCase):
         m = model()
         axis = m.meaning_of(SymbolKey("jk78c", "axis", 0x00016A64))
         self.assertEqual({layout: symbol.address for layout, symbol in axis.symbols.items()},
-                         {"jk78c": 0x16A64, "1nd": 0x17072, "1me3b": 0x17106, "1ek7a": 0x17B3E})
+                         {"jk78c": 0x16A64, "1nd": 0x17072, "1me3b": 0x17106, "1ek7a": 0x17B3E, "1pn5a": 0x17B3E})
         function = m.meaning_of(SymbolKey("jk78c", "fn", 0x0006AEB8))
         call = function.symbols["jk78c"].evidence[-1]
         self.assertEqual((call["kind"], call["at"], call["value"]), ("l0", "jk78c:0006a9e8", 3))

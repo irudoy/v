@@ -109,6 +109,33 @@ jk78c:000671c2 (helper 0002829c) in r5. Its 8 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014378"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00077354 (reader \
+000772cc, pool 00077568, 520 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Limit Offset Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00077358"
+to = "1ek7a:00077354"
+value = {pool = "00077568", reader = "000772cc", words = 520}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00077354 (reader \
+000772cc, pool 00077568, 520 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013c6a"
 former = ["timing_state_addend_load_trim_axis/axis/jk78c-00013c6a"]

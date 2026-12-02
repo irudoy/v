@@ -217,13 +217,20 @@ def _toward(item):
 
 def row_item(symbol):
     """(status, item) of the row of a target symbol: its first evidence item
-    that is homology evidence toward the `7mfk` symbol of its meaning,
+    that is homology evidence toward the `7mfk` symbol of its meaning (or
+    `bin-reader` homology toward another donor layout of its meaning),
     `homologous`, or `l0` identity evidence on its own layout,
     `reviewed-target`; (None, None) without one."""
     for item in symbol.evidence:
         kind, supports = item.get("kind"), item.get("supports", "identity")
-        if supports == "homology" and kind in HOMOLOGY_KINDS and _toward(item) == CANONICAL:
-            return HOMOLOGOUS, item
+        if supports == "homology" and kind in HOMOLOGY_KINDS:
+            toward = _toward(item)
+            if toward == CANONICAL or (
+                kind == "bin-reader"
+                and symbol.meaning is not None
+                and toward in symbol.meaning.symbols
+            ):
+                return HOMOLOGOUS, item
         if supports == "identity" and kind == "l0":
             at = match.location(item.get("at"))
             if at is not None and at[0] == symbol.layout:

@@ -157,6 +157,24 @@ homologous restore coordinator preserves the lower table role and exact \
 table bytes"""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014488"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+0007da80, pool 0007dc20, 326 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007db1e"
+to = "1ek7a:0007db1a"
+value = {pool = "0007dc20", reader = "0007da80", words = 326}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+0007da80, pool 0007dc20, 326 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012818"
 former = ["futuristic-mammoth/tbl/7mfk-00012818"]

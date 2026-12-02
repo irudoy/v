@@ -130,6 +130,38 @@ unsigned-byte cells at row*8+column. Physical quantities and conversions \
 remain unresolved."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "0000b76c"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+summary = """
+Fuel Four-Factor Term - Surface Multiplier uses the target-local operand at \
+0000b76c. Its geometry and role correspond to 1ME3B 0000b6c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+00083b04, pool 00083d98, 216 masked words)."""
+
+[symbol.editor]
+name = "Fuel Four-Factor Term - Surface Multiplier"
+category = "Fuelling / Compensation"
+order = 82
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00083c60"
+to = "1ek7a:00083c5c"
+value = {pool = "00083d98", reader = "00083b04", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+00083b04, pool 00083d98, 216 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000b1ca"
 level = "code"

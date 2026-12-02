@@ -116,6 +116,33 @@ call at 00061222 (beryl-sawfish) in r5, as MOV.L jk78c:00057f4e loads \
 16 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00014f4a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066338 (reader \
+00066240, pool 000665cc, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0006633c"
+to = "1ek7a:00066338"
+value = {pool = "000665cc", reader = "00066240", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066338 (reader \
+00066240, pool 000665cc, 80 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000147c0"
 level = "code"

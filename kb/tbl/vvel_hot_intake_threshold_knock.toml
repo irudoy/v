@@ -89,6 +89,38 @@ supports = "identity"
 at = "1nd:00062f62"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0001471a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+summary = """
+VVEL Hot-Intake Idle Threshold - Knock uses the target-local operand at \
+0001471a. Its geometry and role correspond to 1ME3B 0001429a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000687b8 (reader \
+00068724, pool 000688b8, 177 masked words)."""
+
+[symbol.editor]
+name = "VVEL Hot-Intake Idle Threshold - Knock"
+category = "Variable Valve Timing / VVEL Mode Selection"
+order = 11
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000687bc"
+to = "1ek7a:000687b8"
+value = {pool = "000688b8", reader = "00068724", words = 177}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000687b8 (reader \
+00068724, pool 000688b8, 177 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013f90"
 note = """

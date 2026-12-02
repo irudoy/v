@@ -144,6 +144,57 @@ Its 16 stock bytes differ from JK78C in 16 bytes on 1ND0A and in 9 bytes on \
 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013e4e"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+summary = """
+Timing Transition Delta Threshold uses the target-local operand at 00013e4e. \
+Its geometry and role correspond to 1ME3B 0001398e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+000795cc, pool 000797f4, 252 masked words)."""
+
+[symbol.editor]
+name = "Timing Transition Delta Threshold"
+category = "Ignition / State and Event Corrections"
+order = 3056
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    176,
+    192,
+    208,
+    224,
+    240,
+]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007970e"
+to = "1ek7a:0007970a"
+value = {pool = "000797f4", reader = "000795cc", words = 252}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+000795cc, pool 000797f4, 252 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013760"
 level = "code"

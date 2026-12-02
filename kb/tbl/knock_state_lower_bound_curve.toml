@@ -114,6 +114,38 @@ address plus 0x61c. MOV.L 0006d982 loads this table for the call at 0006d988 \
 00062cdc (blue-mouflon). Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "000175be"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+summary = """
+Knock State Lower Bound Curve uses the target-local operand at 000175be. Its \
+geometry and role correspond to 1ME3B 00016b86."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+0007334c, pool 00073580, 567 masked words)."""
+
+[symbol.editor]
+name = "Knock State Lower Bound Curve"
+category = "Ignition / State and Event Corrections"
+order = 3005
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:000733a0"
+to = "1ek7a:0007339c"
+value = {pool = "00073580", reader = "0007334c", words = 567}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+0007334c, pool 00073580, 567 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016504"
 level = "code"

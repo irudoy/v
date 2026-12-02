@@ -534,6 +534,23 @@ counterpart of source 000bdb66; source dispatcher 000bd170 calls target \
 accessor 000bda64 between them"""
 
 [[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The 7MFK centered-byte high-detonation correction is a distinct lookup and \
+subtraction in the canonical intake target reader. The reader shape and \
+correction bytes have no 1EK7A match. The target periodic intake dispatcher \
+00138540 uses the native selector and bounded word target through 00139624. \
+Its VVEL resolver obtains separate uint16 target modes. The retained input \
+tables implement those modes and the upper bound."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000222ec"
+value = "00138624"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = "homologous intake dispatcher slot is a no-op in JK78C"

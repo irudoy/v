@@ -69,6 +69,24 @@ at = "1nd:00076b1e"
 note = "Bits 0x10 and 0x20 retain the armed and active hysteresis state"
 
 [[symbol]]
+layout = "1pn5a"
+address = "fffe9497"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007c894, pool 0007ca04, offset 0x29, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0007c8dc"
+to = "1ek7a:0007c8d8"
+value = {offset = 41, pool = "0007ca04", reader = "0007c894", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007c894, pool 0007ca04, offset 0x29, 95 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff23f5"
 

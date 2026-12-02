@@ -83,6 +83,33 @@ supports = "identity"
 at = "1nd:0005758a"
 
 [[symbol]]
+layout = "1pn5a"
+address = "000180ce"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005c6f2 (reader \
+0005c68a, pool 0005c858, 206 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration [deg]"
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:0005c6f6"
+to = "1ek7a:0005c6f2"
+value = {pool = "0005c858", reader = "0005c68a", words = 206}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005c6f2 (reader \
+0005c68a, pool 0005c858, 206 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00017004"
 note = """

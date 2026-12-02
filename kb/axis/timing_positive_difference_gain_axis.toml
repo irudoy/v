@@ -111,6 +111,33 @@ the call at 00065856 (speedy-guan) in r5. Its 16 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1pn5a"
+address = "00013834"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b5e (reader \
+00075b0c, pool 00075c88, 3006 masked words)."""
+
+[symbol.editor]
+name = "Timing Positive Difference Gain Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1pn5a:00075b62"
+to = "1ek7a:00075b5e"
+value = {pool = "00075c88", reader = "00075b0c", words = 3006}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b5e (reader \
+00075b0c, pool 00075c88, 3006 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000132de"
 level = "code"
