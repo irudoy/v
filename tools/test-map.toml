@@ -71,6 +71,8 @@ pytest = ["tools/logs/tests"]
 name = "can_dashboard"
 paths = [
     "tools/can_dashboard/*.py",
+    "tools/can_dashboard/agent/*.py",
+    "tools/can_dashboard/mcp/*.py",
     "tools/can_dashboard/rom/*.py",
     "tools/can_dashboard/qt_ui/**/*.py",
 ]

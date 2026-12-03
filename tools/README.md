@@ -50,8 +50,10 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `census_homology.py` | Pair the accessor census of two ROMs at table level from L0 and validate the tracked ledger |
 | `maps/build_tracker.py` | Emit the reviewable map ledger projection |
 | `diagnostics/*.py` | Source-preserving diagnostic import and read-only query layer |
-| `can_dashboard/app.py` | PySide6 workbench entry point for strict custom telemetry, replay, and stock CAN context |
-| `can_dashboard/qt_ui/` | Pure QPainter telemetry widgets, grid canvas, docks, replay transport, and configuration dialogs |
+| `can_dashboard/app.py` | PySide6 workbench entry point for strict custom telemetry, replay, stock CAN context, and `--mcp-stdio` proxy |
+| `can_dashboard/mcp/` | Toolkit-free local Streamable HTTP MCP server, stdio proxy, raw CAN monitor/confirmed TX tools, mutating workbench/ROM tools, and optional read-only repo proxies |
+| `can_dashboard/agent/` | Toolkit-free embedded chat agent core, session store, and 6 local CLI engine adapters (`codex`, `claude`, `antigravity`, `cursor`, `opencode`, `kimi`) |
+| `can_dashboard/qt_ui/` | Pure QPainter telemetry widgets, grid canvas, docks (including left-side AI Chat dock), replay transport, and configuration dialogs |
 | `can_dashboard/windows_launcher.py` | Windows `pythonw.exe` startup supervisor writing `startup.log` and showing Win32 error dialogs |
 | `can_dashboard/package_windows.py` | Native Windows x64 PyInstaller and Inno Setup installer builder |
 | `can_dashboard/package_locks.py` | Hash-locked dependency sets of the dashboard packages, resolved per platform from their requirement files |
@@ -88,7 +90,7 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| CAN dashboard | 12.5.2 | `can_dashboard/__init__.py` |
+| CAN dashboard | 12.6.0 | `can_dashboard/__init__.py` |
 | `PySide6-Essentials`, `shiboken6` | 6.11.3 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |
 | `python-can` | 4.6.1 | `can_dashboard/requirements-{windows,macos,macos-build}.txt` |
@@ -118,6 +120,7 @@ the pinned Ghidra release. Its installation contract is in
 | `127.0.0.1:7687` | Main working-tree Memgraph Bolt | Empty local authentication; published by `memgraph/docker-compose.yml` |
 | `[instances].ports` in [`kb/config.toml`](kb/config.toml) | Linked working-tree Memgraph Bolt | A free loopback port from the configured range, whose upper bound is exclusive; selected port is recorded in `.kb/instance.toml` |
 | `127.0.0.1:7444` | Memgraph log stream | Loopback mapping of the main Compose instance |
+| `127.0.0.1:47821` | CAN dashboard local MCP server (`/mcp`, `/health`, `/agent-mcp/*`) | Loopback-only, bearer-token authenticated (`mcp-auth.json`), automatic ephemeral port fallback |
 | `127.0.0.1:3100` | Memgraph Lab | Optional local browser UI |
 | `127.0.0.1:47809` | Dashboard UDP telemetry feed | Local datagrams to a log viewer |
 | `127.0.0.1:8765` | Pin tracer static server | Local browser UI started on demand |
