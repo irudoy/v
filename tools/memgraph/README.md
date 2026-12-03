@@ -107,9 +107,13 @@ change those inputs. The complete census filename inventory is captured so
 unexpected files retain the map builder's refusal. `kb sync --full`
 reconstructs every group.
 Separate loader commands refuse writes and direct callers to `kb sync`.
-JK03A receives canonical semantic annotations through
-`defs/rom-inheritance.toml` and reads the L0 of layout `7mfk`, but retains its
-own ROM measurements and graph layer.
+Exact-code siblings within an L0 layout (such as `JK00A`, `JK03A`, `JK03B` under
+`7mfk` -> `JK08A`, `1ND3B` and `JU66B` under `1nd` -> `1ND0A`, and `1NH1C` and
+`1UV1B` under `1nh0c` -> `1NH0C`) share the canonical layout image's `:Func` and
+`:Reg` code graph via `(:Rom)-[:CODE_FROM]->(:Rom)` instead of duplicating call
+and register graphs, while retaining their own ROM-measured `:Map`, `:Axis`,
+`:Interp`, and `:DiagnosticBinding` layers. When a canonical ROM's cohort
+reloads, its exact-code siblings automatically reload their dependent layers.
 
 ## Provenance audit
 

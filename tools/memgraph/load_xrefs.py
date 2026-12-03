@@ -49,43 +49,57 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def _chunks(rows, size=5000):
+    for start in range(0, len(rows), size):
+        yield rows[start:start + size]
+
+
 def load(driver, rom, outdir):
     """Load the peripheral layer from the compiler-selected L0."""
 
     rows = read_csv(os.path.join(outdir, "xrefs.csv"))
-    edges, regs = [], {}
+    edges, regs, seen_edges = [], {}, set()
     for r in rows:
         addr = int(r["periph_addr"], 16)
         region, name = classify(addr)
         regs[r["periph_addr"]] = {"addr": r["periph_addr"], "region": region, "name": name}
-        edges.append({"func": r["func_addr"], "reg": r["periph_addr"], "kind": r["kind"]})
+        key = (r["func_addr"], r["periph_addr"], r["kind"])
+        if key not in seen_edges:
+            seen_edges.add(key)
+            edges.append({"func": r["func_addr"], "reg": r["periph_addr"], "kind": r["kind"]})
     print(f"xrefs: {len(edges)} edges, {len(regs)} distinct registers; rom={rom}")
 
     with driver.session() as s:
         s.run("MATCH (r:Reg {rom:$rom}) DETACH DELETE r", rom=rom)
-        try:
-            s.run("CREATE INDEX ON :Reg(addr)")
-        except Exception:
-            pass
-        s.run(
-            """
-            UNWIND $regs AS r
-            MERGE (x:Reg {rom:$rom, addr:r.addr})
-            SET x.region = r.region, x.name = r.name
-            """,
-            regs=list(regs.values()),
-            rom=rom,
-        )
-        s.run(
-            """
-            UNWIND $edges AS e
-            MATCH (f:Func {rom:$rom, addr:e.func})
-            MATCH (x:Reg  {rom:$rom, addr:e.reg})
-            MERGE (f)-[u:USES {kind:e.kind}]->(x)
-            """,
-            edges=edges,
-            rom=rom,
-        )
+        for idx in (
+            "CREATE INDEX ON :Reg(rom, addr)",
+            "CREATE INDEX ON :Reg(addr)",
+            "CREATE INDEX ON :Reg(rom)",
+        ):
+            try:
+                s.run(idx)
+            except Exception:
+                pass
+        for batch in _chunks(list(regs.values())):
+            s.run(
+                """
+                UNWIND $regs AS r
+                CREATE (x:Reg {rom:$rom, addr:r.addr, region:r.region, name:r.name})
+                """,
+                regs=batch,
+                rom=rom,
+            )
+        for batch in _chunks(edges):
+            s.run(
+                """
+                UNWIND $edges AS e
+                MATCH (f:Func {rom:$rom, addr:e.func})
+                MATCH (x:Reg  {rom:$rom, addr:e.reg})
+                CREATE (f)-[:USES {kind:e.kind}]->(x)
+                """,
+                edges=batch,
+                rom=rom,
+            )
         # Aggregates on functions.
         for prop, cond in (
             ("n_can", "r.region='CAN'"),

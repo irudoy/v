@@ -148,13 +148,18 @@ def check_graph_source_model(session, model):
 def load_claim_graph(session, rom):
     model, claims, sources = read_source_claims(rom)
     check_graph_source_model(session, model)
+    row = session.run(
+        "MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom) RETURN c.id AS code_rom",
+        rom=rom,
+    ).single()
+    code_rom = row["code_rom"] if row is not None else rom
     for label, rows in sources.items():
-        check_source_claim_properties(session, rom, label, rows)
+        check_source_claim_properties(session, rom, label, rows, code_rom=code_rom)
     dependencies, gaps, levels, grounded = resolve_dependencies(
-        session, rom, claims
+        session, rom, claims, code_rom=code_rom
     )
     expected = [dep.projection_key() for dep in dependencies]
-    projection = compare_projection(expected, actual_projection(session, rom))
+    projection = compare_projection(expected, actual_projection(session, rom, code_rom=code_rom))
     return model, levels, dependencies, grounded, gaps, projection
 
 

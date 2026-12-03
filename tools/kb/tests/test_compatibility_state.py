@@ -581,3 +581,68 @@ def test_force_full_native_load_clears_completion_before_compatibility(monkeypat
     assert state.LABEL in graph.LABELS
     assert state.LABEL not in graph.CLAIM_LABELS
     assert projection.meta['fingerprint'] == held.value
+
+
+def test_exact_code_sibling_shares_canonical_code_graph_and_reloads_with_it(cohorts, monkeypatch):
+    c = cohorts
+    c.sources['A2'] = Source('A2', 'A')
+    c.paths['A2'] = {label: c.root / f'defs/registries/A2.{label}.csv'
+                     for label in ('Func', 'Reg', 'Map', 'Axis', 'Interp', 'DiagnosticBinding')}
+    for path in c.paths['A2'].values():
+        write(path)
+    sibling_bin = write(c.root / 'rom-images/A2.bin')
+    orig_images = compatibility.repo.images
+    monkeypatch.setattr(compatibility.repo, 'images', lambda root: {
+        **orig_images(root),
+        'A2': SimpleNamespace(path=root / sibling_bin.relative_to(c.root)),
+    })
+    c.model.layouts['a'] = SimpleNamespace(id='a', image='A', images=['A2', 'A'])
+    # Allow sibling maps/claims/bindings to check canonical A's Reg/Func in mock loader.
+    orig_maps = c.builders['maps'].load
+    orig_code = c.builders['code'].load
+    orig_bindings = c.builders['bindings'].load
+    seen_code_roms = []
+    def wrap(fn, label):
+        def inner(driver, *args):
+            rom = args[0]
+            if rom == 'A2':
+                code_rom = args[-1]
+                seen_code_roms.append((label, code_rom))
+                assert (code_rom, 'Func') in c.graph.facts
+                assert (code_rom, 'Reg') in c.graph.facts
+                c.calls.append((rom, label))
+                if label == 'maps':
+                    c.graph.facts[(rom, 'Map')] = {'value': 99}
+                elif label == 'claims':
+                    c.graph.edges.add(((rom, 'Map'), (code_rom, 'Func')))
+                elif label == 'bindings':
+                    c.graph.facts[(rom, 'DiagnosticBinding')] = {'did': '0100'}
+                    c.graph.edges.add(((rom, 'DiagnosticBinding'), (code_rom, 'Reg')))
+                return {'facts': 1}
+            return fn(driver, *args)
+        return inner
+    c.builders['maps'].load = wrap(orig_maps, 'maps')
+    c.builders['code'].load = wrap(orig_code, 'claims')
+    c.builders['bindings'].load = wrap(orig_bindings, 'bindings')
+
+    c.load()
+    # Canonical A loads before sibling A2; A2 skips functions and accesses.
+    assert c.calls.index(('A', 'accesses')) < c.calls.index(('A2', 'maps'))
+    assert ('A2', 'functions') not in c.calls
+    assert ('A2', 'accesses') not in c.calls
+    assert ('A2', 'Func') not in c.graph.facts
+    assert ('A2', 'Reg') not in c.graph.facts
+    assert seen_code_roms == [('maps', 'A'), ('claims', 'A'), ('bindings', 'A')]
+    assert any('CODE_FROM' in query and params.get('rom') == 'A2' and params.get('code_rom') == 'A'
+               for query, params in c.graph.events)
+
+    # Reloading canonical A invalidates and reloads sibling A2 automatically.
+    c.calls.clear()
+    seen_code_roms.clear()
+    write(c.root / 'l0/a/xrefs.csv', 'changed\n')
+    c.load()
+    assert ('A', 'accesses') in c.calls
+    assert ('A2', 'maps') in c.calls
+    assert ('A2', 'functions') not in c.calls
+    assert ('A2', 'accesses') not in c.calls
+    assert seen_code_roms == [('maps', 'A'), ('claims', 'A'), ('bindings', 'A')]

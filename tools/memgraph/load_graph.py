@@ -24,45 +24,69 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+def _chunks(rows, size=5000):
+    for start in range(0, len(rows), size):
+        yield rows[start:start + size]
+
+
 def load(driver, rom, outdir, names):
     """Load one ROM from compiler-selected L0 and curated names."""
-    funcs = [
-        {**row, "name": rom_sources.function_name(names, row["addr"])}
-        for row in read_csv(os.path.join(outdir, "funcs.csv"))
-    ]
-    calls = read_csv(os.path.join(outdir, "calls.csv"))
+    seen_funcs = set()
+    funcs = []
+    for row in read_csv(os.path.join(outdir, "funcs.csv")):
+        if row["addr"] in seen_funcs:
+            continue
+        seen_funcs.add(row["addr"])
+        funcs.append({**row, "name": rom_sources.function_name(names, row["addr"])})
+    seen_calls = set()
+    calls = []
+    for row in read_csv(os.path.join(outdir, "calls.csv")):
+        pair = (row["src"], row["dst"])
+        if pair in seen_calls:
+            continue
+        seen_calls.add(pair)
+        calls.append({"src": row["src"], "dst": row["dst"]})
     print(f"CSV: {len(funcs)} funcs, {len(calls)} calls; rom={rom}")
 
     with driver.session() as s:
         s.run("MATCH (n:Func {rom:$rom}) DETACH DELETE n", rom=rom)
-        for idx in ("CREATE INDEX ON :Func(addr)", "CREATE INDEX ON :Func(rom)"):
+        for idx in (
+            "CREATE INDEX ON :Func(rom, addr)",
+            "CREATE INDEX ON :Func(addr)",
+            "CREATE INDEX ON :Func(rom)",
+        ):
             try:
                 s.run(idx)
             except Exception:
                 pass
 
-        s.run(
-            """
-            UNWIND $rows AS r
-            MERGE (f:Func {rom:$rom, addr:r.addr})
-            SET f.name = r.name,
-                f.size = toInteger(r.size),
-                f.is_thunk = (r.is_thunk = 'true'),
-                f.is_external = (r.is_external = 'true')
-            """,
-            rows=funcs,
-            rom=rom,
-        )
-        s.run(
-            """
-            UNWIND $rows AS r
-            MATCH (a:Func {rom:$rom, addr:r.src})
-            MATCH (b:Func {rom:$rom, addr:r.dst})
-            MERGE (a)-[:CALLS]->(b)
-            """,
-            rows=calls,
-            rom=rom,
-        )
+        for batch in _chunks(funcs):
+            s.run(
+                """
+                UNWIND $rows AS r
+                CREATE (f:Func {
+                    rom:$rom,
+                    addr:r.addr,
+                    name:r.name,
+                    size:toInteger(r.size),
+                    is_thunk:(r.is_thunk = 'true'),
+                    is_external:(r.is_external = 'true')
+                })
+                """,
+                rows=batch,
+                rom=rom,
+            )
+        for batch in _chunks(calls):
+            s.run(
+                """
+                UNWIND $rows AS r
+                MATCH (a:Func {rom:$rom, addr:r.src})
+                MATCH (b:Func {rom:$rom, addr:r.dst})
+                CREATE (a)-[:CALLS]->(b)
+                """,
+                rows=batch,
+                rom=rom,
+            )
 
         nn = s.run("MATCH (f:Func {rom:$rom}) RETURN count(f) AS n", rom=rom).single()["n"]
         ne = s.run(

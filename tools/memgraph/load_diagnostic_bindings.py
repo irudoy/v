@@ -284,11 +284,18 @@ def _diagnostic_source(
     )
 
 
+CODE_LABELS = frozenset({"Func", "Reg"})
+
+
+def _owner_rom(rom: str, code_rom: str | None, label: str) -> str:
+    return (code_rom or rom) if label in CODE_LABELS else rom
+
+
 def _resolve_token(
-    tx: Any, rom: str, token: Any
+    tx: Any, rom: str, token: Any, code_rom: str | None = None
 ) -> dict[str, Any]:
     for label in EDGE_ROLES[token.role]:
-        node = _firmware_node(tx, rom, label, token.target_addr)
+        node = _firmware_node(tx, _owner_rom(rom, code_rom, label), label, token.target_addr)
         if node is None:
             continue
         if not target_property_allowed(label, token.target_prop):
@@ -315,13 +322,14 @@ def _resolve_token(
 
 
 def resolve_rows(
-    tx: Any, rom: str, rows: Iterable[dict[str, Any]]
+    tx: Any, rom: str, rows: Iterable[dict[str, Any]], code_rom: str | None = None
 ) -> list[dict[str, Any]]:
     """Resolve every target and evidence dependency before replacing bindings."""
     resolved = []
     for row in rows:
         firmware = _firmware_node(
-            tx, rom, row["firmware_label"], row["firmware_addr"]
+            tx, _owner_rom(rom, code_rom, row["firmware_label"]),
+            row["firmware_label"], row["firmware_addr"]
         )
         if firmware is None:
             raise BindingError(
@@ -349,7 +357,7 @@ def resolve_rows(
             )
 
         dependencies = [
-            _resolve_token(tx, rom, token)
+            _resolve_token(tx, rom, token, code_rom=code_rom)
             for token in row["tokens"]
             if token.is_dependency
         ]
@@ -397,7 +405,7 @@ def create_indexes(session: Any) -> None:
                 raise
 
 
-def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]]) -> None:
+def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]], code_rom: str | None = None) -> None:
     tx.run(
         "MATCH (b:DiagnosticBinding {rom:$rom}) DETACH DELETE b",
         rom=rom,
@@ -446,15 +454,17 @@ def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]]) -> None:
 
     for label in FIRMWARE_LABELS:
         part = [row for row in rows if row["firmware_label"] == label]
+        target_rom = _owner_rom(rom, code_rom, label)
         for batch in chunks(part):
             tx.run(
                 f"""
                 UNWIND $rows AS r
                 MATCH (b:DiagnosticBinding {{id:r.graph_id}})
-                MATCH (n:{label} {{rom:r.rom, addr:r.firmware_addr}})
+                MATCH (n:{label} {{rom:$target_rom, addr:r.firmware_addr}})
                 MERGE (b)-[:BINDS_FIRMWARE]->(n)
                 """,
                 rows=batch,
+                target_rom=target_rom,
             ).consume()
 
     for label, spec in DIAGNOSTIC_SOURCES.items():
@@ -501,12 +511,13 @@ def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]]) -> None:
     ]
     for label in FIRMWARE_LABELS:
         part = [dep for dep in dependencies if dep["label"] == label]
+        target_rom = _owner_rom(rom, code_rom, label)
         for batch in chunks(part):
             tx.run(
                 f"""
                 UNWIND $rows AS r
                 MATCH (b:DiagnosticBinding {{id:r.graph_id}})
-                MATCH (n:{label} {{rom:r.rom, addr:r.addr}})
+                MATCH (n:{label} {{rom:$target_rom, addr:r.addr}})
                 MERGE (b)-[e:RESTS_ON {{
                     role:r.role,
                     source_prop:'confidence',
@@ -515,6 +526,7 @@ def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]]) -> None:
                 }}]->(n)
                 """,
                 rows=batch,
+                target_rom=target_rom,
             ).consume()
 
 
@@ -575,8 +587,9 @@ def load_source(rom: str, path=None, root=rom_sources.ROOT) -> tuple[
     return model, path, rows
 
 
-def load(driver, rom, path, root):
+def load(driver, rom, path, root, code_rom=None):
     """Load static bindings after the compiler loads the diagnostic corpus."""
+    code_rom = code_rom or rom
     model, path, rows = load_source(rom, path, root)
     print(
         f"Preflight {rom}: source={model.source}, mode={model.kind}, "
@@ -586,8 +599,8 @@ def load(driver, rom, path, root):
         create_indexes(session)
         tx = session.begin_transaction()
         try:
-            resolved = resolve_rows(tx, rom, rows)
-            write_projection(tx, rom, resolved)
+            resolved = resolve_rows(tx, rom, rows, code_rom=code_rom)
+            write_projection(tx, rom, resolved, code_rom=code_rom)
             audit(tx, rom, len(resolved))
             tx.commit()
         except Exception:

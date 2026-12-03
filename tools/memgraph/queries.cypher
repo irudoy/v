@@ -27,7 +27,7 @@ ORDER BY m.width DESC, table;
 
 // Accessor catalog for one interpolation kernel. Supply $kernel as a
 // lowercase eight-digit address.
-MATCH (a:Func {rom:$rom})-[x:ACCESSES]->(m:Map {rom:$rom})
+MATCH (a:Func)-[x:ACCESSES]->(m:Map {rom:$rom})
 MATCH (m)-[:VIA]->(w:Interp)-[:KERNEL]->
       (:Interp {rom:$rom, role:'kernel', addr:$kernel})
 RETURN a.addr AS accessor, x.callsite AS callsite, m.addr AS table,
@@ -38,7 +38,7 @@ ORDER BY accessor, callsite, table;
 
 
 // Data-flow findings that require review rather than silent collapse.
-MATCH (a:Func {rom:$rom})-[x:ACCESSES]->(m:Map {rom:$rom})
+MATCH (a:Func)-[x:ACCESSES]->(m:Map {rom:$rom})
 WHERE x.verdict IN ['selector', 'conflict', 'bt_only'] OR x.kind IN ['sp', 'dyn', 'gbrrel']
 RETURN a.addr AS accessor, x.callsite AS callsite, m.addr AS table,
        x.verdict AS verdict, x.kind AS base_kind,
@@ -87,15 +87,20 @@ ORDER BY size(tables) DESC, values_hash;
 
 
 // Callers up to three levels above a reviewed accessor. Supply $accessor.
-MATCH path=(caller:Func {rom:$rom})-[:CALLS*1..3]->
-           (:Func {rom:$rom, addr:$accessor})
+// Exact-code siblings share the canonical layout image's :Func graph via :CODE_FROM.
+OPTIONAL MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom)
+WITH coalesce(c.id, $rom) AS code_rom
+MATCH path=(caller:Func {rom:code_rom})-[:CALLS*1..3]->
+           (:Func {rom:code_rom, addr:$accessor})
 RETURN [node IN nodes(path) | node.addr] AS chain, length(path) AS depth
 ORDER BY depth, chain;
 
 
 // PageRank on the call-only projection. Never run graph algorithms over all
 // stored labels because shared Reg nodes dominate firmware call structure.
-MATCH path=(:Func {rom:$rom})-[:CALLS]->(:Func {rom:$rom})
+OPTIONAL MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom)
+WITH coalesce(c.id, $rom) AS code_rom
+MATCH path=(:Func {rom:code_rom})-[:CALLS]->(:Func {rom:code_rom})
 WITH project(path) AS graph
 CALL pagerank.get(graph) YIELD node, rank
 RETURN node.addr AS addr, node.name AS name, rank
@@ -156,7 +161,7 @@ ORDER BY table;
 
 // Maps with no structural access path.
 MATCH (m:Map {rom:$rom})
-WHERE NOT (:Func {rom:$rom})-[:ACCESSES]->(m)
+WHERE NOT (:Func)-[:ACCESSES]->(m)
   AND NOT (m)-[:VIA]->(:Interp {rom:$rom})
 RETURN m.addr AS table, m.family AS family, m.role AS role,
        m.confidence AS confidence, m.semantics AS semantics

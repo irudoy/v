@@ -665,8 +665,9 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
               f"{len(blank_ax)} axes, {len(blank_m)} maps")
 
 
-def load(driver, rom, outdir, registry, findings, axfile, root):
+def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
     """Load geometry and measurements from the compiler's current views."""
+    code_rom = code_rom or rom
     source_model = rom_sources.resolve(rom, root / "defs/rom-inheritance.toml")
     rom_sources.verify_image_binding(source_model, root / "rom-images/roms.csv")
 
@@ -689,9 +690,13 @@ def load(driver, rom, outdir, registry, findings, axfile, root):
     with driver.session() as s:
         for lbl in ("Map", "Axis", "Interp"):
             s.run(f"MATCH (n:{lbl} {{rom:$rom}}) DETACH DELETE n", rom=rom)
-            for prop in ("addr", "rom"):
+            for idx in (
+                f"CREATE INDEX ON :{lbl}(rom, addr)",
+                f"CREATE INDEX ON :{lbl}(addr)",
+                f"CREATE INDEX ON :{lbl}(rom)",
+            ):
                 try:
-                    s.run(f"CREATE INDEX ON :{lbl}({prop})")
+                    s.run(idx)
                 except Exception:
                     pass
 
@@ -699,12 +704,12 @@ def load(driver, rom, outdir, registry, findings, axfile, root):
         orphan = s.run(
             """
             UNWIND $addrs AS a
-            OPTIONAL MATCH (f:Func {rom:$rom, addr:a})
+            OPTIONAL MATCH (f:Func {rom:$code_rom, addr:a})
             WITH a, f WHERE f IS NULL
             RETURN count(DISTINCT a) AS n
             """,
             addrs=sorted({x["accessor"] for x in accesses}),
-            rom=rom,
+            code_rom=code_rom,
         ).single()["n"]
 
         s.run(
@@ -767,7 +772,7 @@ def load(driver, rom, outdir, registry, findings, axfile, root):
         s.run(
             """
             UNWIND $rows AS r
-            MERGE (a:Func {rom:$rom, addr:r.accessor})
+            MERGE (a:Func {rom:$code_rom, addr:r.accessor})
             WITH a, r
             MATCH (m:Map {rom:$rom, addr:r.base})
             MERGE (a)-[x:ACCESSES {callsite:r.callsite, base:r.base}]->(m)
@@ -776,6 +781,7 @@ def load(driver, rom, outdir, registry, findings, axfile, root):
             """,
             rows=accesses,
             rom=rom,
+            code_rom=code_rom,
         )
         s.run(
             """
@@ -802,12 +808,13 @@ def load(driver, rom, outdir, registry, findings, axfile, root):
             """
             MATCH (m:Map {rom:$rom}) WITH count(m) AS maps
             MATCH (x:Axis {rom:$rom}) WITH maps, count(x) AS axes
-            MATCH (:Func {rom:$rom})-[a:ACCESSES]->(:Map {rom:$rom})
+            MATCH (:Func {rom:$code_rom})-[a:ACCESSES]->(:Map {rom:$rom})
             WITH maps, axes, count(a) AS acc
             MATCH (:Map {rom:$rom})-[v:VIA]->(:Interp {rom:$rom})
             RETURN maps, axes, acc, count(v) AS via
             """,
             rom=rom,
+            code_rom=code_rom,
         ).single()
         print(f"Memgraph: {counts['maps']} :Map, {counts['axes']} :Axis, "
               f"{counts['acc']} :ACCESSES, {counts['via']} :VIA")

@@ -209,15 +209,18 @@ def _rom_catalog_slice(source, needed, destination):
 
 
 def rom_inputs(root, builders, rom, layout, source, declared, paths, names_path,
-               census, registry, corpus_digest, original_paths, catalog_path=None):
+               census, registry, corpus_digest, original_paths, catalog_path=None,
+               code_rom=None):
     """Bind physical L0/images and logical, current-model catalog views."""
+    code_rom = code_rom or rom
     files = producer_files(root, ROM_CODE)
     files.append(('defs/rom-inheritance.toml', root / 'defs/rom-inheritance.toml'))
     files.append((repo.CATALOG.as_posix(), catalog_path or (root / repo.CATALOG)))
     outdir = root / repo.L0 / layout.id
-    files.extend((f'l0:{layout.id}/{name}', outdir / name)
-                 for name in ('funcs.csv', 'calls.csv', 'xrefs.csv'))
-    files.append((f'names:{layout.id}', names_path))
+    if rom == code_rom:
+        files.extend((f'l0:{layout.id}/{name}', outdir / name)
+                     for name in ('funcs.csv', 'calls.csv', 'xrefs.csv'))
+        files.append((f'names:{layout.id}', names_path))
     files.extend((f'catalog:{label}', paths[label])
                  for label in ('Func', 'Reg', 'Map', 'Axis', 'DiagnosticBinding'))
     if census:
@@ -236,7 +239,8 @@ def rom_inputs(root, builders, rom, layout, source, declared, paths, names_path,
             found.extend((f'census:{layout.id}/{path.name}', path) for path in sorted(selected))
         return found
     def values():
-        return dict(rom=rom, layout=layout.id, source=asdict(source), census=census,
+        return dict(rom=rom, code_rom=code_rom, layout=layout.id, source=asdict(source),
+                    census=census,
                     catalogs={label: path.relative_to(root).as_posix()
                               for label, path in declared.items()},
                     image_paths={image: catalog[image].path.relative_to(root).as_posix()
@@ -269,9 +273,18 @@ def clear_rom(graph, rom):
     """Remove only this cohort's outputs, including absent optional stages."""
     for label in ROM_LABELS:
         graph.run(f'MATCH (n:{label} {{rom:$rom}}) DETACH DELETE n', rom=rom)
-    graph.run('MATCH (r:Rom {id:$rom})-[e:ANNOTATIONS_FROM]->() DELETE e', rom=rom)
+    graph.run('MATCH (r:Rom {id:$rom})-[e:ANNOTATIONS_FROM|CODE_FROM]->() DELETE e', rom=rom)
     graph.run('MATCH (r:Rom {id:$rom}) REMOVE r.annotation_source, r.source_kind, '
-              'r.source_evidence, r.target_sha256, r.source_sha256, r.source_ranges', rom=rom)
+              'r.source_evidence, r.target_sha256, r.source_sha256, r.source_ranges, '
+              'r.code_rom', rom=rom)
+
+
+def _link_code_rom(graph, rom, code_rom, layout_id):
+    graph.run(
+        'MERGE (r:Rom {id:$rom}) MERGE (c:Rom {id:$code_rom}) '
+        'MERGE (r)-[e:CODE_FROM]->(c) SET e.layout = $layout, r.code_rom = $code_rom',
+        rom=rom, code_rom=code_rom, layout=layout_id,
+    )
 
 
 def existing_roms(graph):
@@ -330,7 +343,12 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
         for layout in model.layouts.values():
             if not repo.has_l0(layout):
                 continue
-            for rom in layout.images:
+            code_rom = getattr(layout, 'image', None)
+            if code_rom not in layout.images:
+                code_rom = layout.images[0]
+            siblings = [image for image in layout.images if image != code_rom]
+            ordered = [code_rom, *siblings]
+            for rom in ordered:
                 advance(f"{rom} inputs")
                 outdir = root / repo.L0 / layout.id
                 source = sources.resolve(rom, root / 'defs/rom-inheritance.toml')
@@ -364,35 +382,43 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                 )
                 inputs = rom_inputs(root, builders, rom, layout, source, declared, paths,
                                     names_path, census, registry, corpus_digest, original_paths,
-                                    catalog_path=catalog_slice)
+                                    catalog_path=catalog_slice, code_rom=code_rom)
 
-                def build_rom(captured):
+                def build_rom(captured, *, _rom=rom, _code_rom=code_rom, _layout_id=layout.id):
                     arguments = json.loads(captured.arguments)
                     with captured.tree(root, rom_destinations(captured)) as frozen:
-                        actual = sources.resolve(rom, frozen / 'defs/rom-inheritance.toml')
+                        actual = sources.resolve(_rom, frozen / 'defs/rom-inheritance.toml')
                         if json.loads(json.dumps(asdict(actual))) != arguments['source']:
-                            raise repo.KbError(f'{rom}: captured inheritance differs from the plan', code=6)
+                            raise repo.KbError(f'{_rom}: captured inheritance differs from the plan', code=6)
                         actual_images = repo.images(frozen)
                         if any(actual_images[image].path.relative_to(frozen).as_posix() != path
                                for image, path in arguments['image_paths'].items()):
-                            raise repo.KbError(f'{rom}: captured image paths differ from the plan', code=6)
+                            raise repo.KbError(f'{_rom}: captured image paths differ from the plan', code=6)
                         sources.verify_image_binding(actual, frozen / repo.CATALOG)
                         selected = {label: frozen / path for label, path in arguments['catalogs'].items()}
-                        directory = frozen / repo.L0 / layout.id
-                        clear_rom(graph, rom)
-                        run(f'{rom} functions', builders['functions'].load, rom, directory,
-                            curated_names({}, layout.id, frozen))
-                        run(f'{rom} accesses', builders['accesses'].load, rom, directory)
+                        directory = frozen / repo.L0 / _layout_id
+                        clear_rom(graph, _rom)
+                        if _rom == _code_rom:
+                            run(f'{_rom} functions', builders['functions'].load, _rom, directory,
+                                curated_names({}, _layout_id, frozen))
+                            run(f'{_rom} accesses', builders['accesses'].load, _rom, directory)
+                            extra = ()
+                        else:
+                            _link_code_rom(graph, _rom, _code_rom, _layout_id)
+                            extra = (_code_rom,)
                         if arguments['census']:
-                            run(f'{rom} maps', builders['maps'].load, rom, directory,
-                                frozen / arguments['census']['interp'], selected['Map'], selected['Axis'], frozen)
+                            run(f'{_rom} maps', builders['maps'].load, _rom, directory,
+                                frozen / arguments['census']['interp'], selected['Map'],
+                                selected['Axis'], frozen, *extra)
                         if selected['Func'].exists():
-                            run(f'{rom} claims', builders['code'].load, rom, selected, frozen)
+                            run(f'{_rom} claims', builders['code'].load, _rom, selected, frozen, *extra)
                         if selected['DiagnosticBinding'].exists():
-                            run(f'{rom} bindings', builders['bindings'].load, rom,
-                                selected['DiagnosticBinding'], frozen)
+                            run(f'{_rom} bindings', builders['bindings'].load, _rom,
+                                selected['DiagnosticBinding'], frozen, *extra)
 
-                completed.run(f'rom:{rom}', inputs, build_rom, kind='rom', rom=rom)
+                invalidates = [f'rom:{sibling}' for sibling in siblings] if rom == code_rom else ()
+                completed.run(f'rom:{rom}', inputs, build_rom, kind='rom', rom=rom,
+                              invalidates=invalidates)
                 advance(f"{rom} complete")
 
     def build_external(captured):
