@@ -88,6 +88,33 @@ contains eight uint8 points. The final index is bounded at 7; physical \
 quantity and conversion remain unresolved."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013ed8"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
+0007f428, pool 0007f598, 117 masked words)."""
+
+[symbol.editor]
+name = "Composite Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007f48c"
+to = "1me3b:0007eec0"
+value = {pool = "0007f598", reader = "0007f428", words = 117}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
+0007f428, pool 0007f598, 117 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000144d8"
 level = "code"
@@ -133,6 +160,33 @@ Reader 0007a384 passes this uint8 axis to 000284fc as the row coordinate \
 axis. The raw row coordinate is clamp(floor(uint16[fffea560]/20)-220,0,255). \
 The explicit axis contains eight uint8 points. The final index is bounded at \
 7; physical quantity and conversion remain unresolved."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013e8c"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
+0007f0fc, pool 0007f26c, 117 masked words)."""
+
+[symbol.editor]
+name = "Composite Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007f160"
+to = "1me3b:0007eec0"
+value = {pool = "0007f26c", reader = "0007f0fc", words = 117}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
+0007f0fc, pool 0007f26c, 117 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

@@ -118,6 +118,35 @@ as MOV.L jk78c:000669ae loads 0000abca, which reaches the call at 000669b6 \
 (fuel_compensation_lookup) in r4. Its 256 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000b0d0"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:000756d0 (reader \
+00074a14, pool 00075d54, 317 masked words)."""
+
+[symbol.editor]
+name = "Timing Centered Code 1/3 Bank 0 Flag Set"
+category = "Ignition / State and Event Corrections"
+order = 3020
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00075c58"
+to = "1me3b:000756d0"
+value = {pool = "00075d54", reader = "00074a14", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000756d0 (reader \
+00074a14, pool 00075d54, 317 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000b208"
 level = "code"
@@ -189,6 +218,35 @@ reaches the call at 00071488 (fuel_compensation_lookup) in r4, as MOV.L \
 jk78c:000669ae loads 0000abca, which reaches the call at 000669b6 \
 (fuel_compensation_lookup) in r4. Its 256 stock bytes equal JK78C on 1ND0A \
 and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000b0a4"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:000756d0 (reader \
+00074808, pool 00075b48, 335 masked words)."""
+
+[symbol.editor]
+name = "Timing Centered Code 1/3 Bank 0 Flag Set"
+category = "Ignition / State and Event Corrections"
+order = 3020
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00075a4c"
+to = "1me3b:000756d0"
+value = {pool = "00075b48", reader = "00074808", words = 335}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000756d0 (reader \
+00074808, pool 00075b48, 335 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

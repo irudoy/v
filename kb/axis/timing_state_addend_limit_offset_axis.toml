@@ -100,6 +100,33 @@ MOV.L jk78c:000671bc loads 00013c6a, which reaches the call at \
 jk78c:000671c2 (helper 0002829c) in r5. Its 8 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013f44"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075d76 (reader \
+000761d4, pool 00076470, 191 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Limit Offset Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000762fe"
+to = "1me3b:00075d76"
+value = {pool = "00076470", reader = "000761d4", words = 191}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075d76 (reader \
+000761d4, pool 00076470, 191 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014544"
 level = "code"
@@ -161,6 +188,33 @@ this axis, which reaches the call at 00071cd6 (helper 000288b8) in r5, as \
 MOV.L jk78c:000671bc loads 00013c6a, which reaches the call at \
 jk78c:000671c2 (helper 0002829c) in r5. Its 8 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013ef0"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075d76 (reader \
+00075fc8, pool 00076268, 197 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Limit Offset Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000760f2"
+to = "1me3b:00075d76"
+value = {pool = "00076268", reader = "00075fc8", words = 197}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075d76 (reader \
+00075fc8, pool 00076268, 197 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

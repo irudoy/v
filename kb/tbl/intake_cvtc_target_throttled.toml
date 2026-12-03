@@ -102,6 +102,35 @@ supports = "identity"
 at = "1me3b:000637dc"
 
 [[symbol]]
+layout = "1mh2a"
+address = "000108c8"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006358c (reader \
+00063a28, pool 00063cd0, 277 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC Target - Throttled"
+category = "Variable Valve Timing / Intake Cam"
+order = 31
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00063a80"
+to = "1me3b:0006358c"
+value = {pool = "00063cd0", reader = "00063a28", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006358c (reader \
+00063a28, pool 00063cd0, 277 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00010e80"
 level = "code"
@@ -172,6 +201,35 @@ address.""",
 kind = "l0"
 supports = "identity"
 at = "1nd:0005f790"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001089c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006358c (reader \
+0006389c, pool 00063b44, 277 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC Target - Throttled"
+category = "Variable Valve Timing / Intake Cam"
+order = 31
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000638f4"
+to = "1me3b:0006358c"
+value = {pool = "00063b44", reader = "0006389c", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006358c (reader \
+0006389c, pool 00063b44, 277 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

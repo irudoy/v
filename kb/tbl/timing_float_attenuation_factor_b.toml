@@ -115,6 +115,35 @@ base, which reaches the call at 0005936e (pristine-slug) in r4. Its 16 stock \
 bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015062"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066024 (reader \
+00066478, pool 000666f0, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Factor B"
+category = "Ignition / Timing Model Corrections"
+order = 3118
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00066518"
+to = "1me3b:00066024"
+value = {pool = "000666f0", reader = "00066478", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066024 (reader \
+00066478, pool 000666f0, 139 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001567a"
 level = "code"
@@ -182,6 +211,35 @@ well. MOV.L 00062234 loads this table, which reaches the call at 0006223a \
 (delectable-mastodon) in r4, as ADD jk78c:00059360 forms 00014c9c from the \
 GBR base, which reaches the call at 0005936e (pristine-slug) in r4. Its 16 \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001501e"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066024 (reader \
+000662f4, pool 0006656c, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Factor B"
+category = "Ignition / Timing Model Corrections"
+order = 3118
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00066394"
+to = "1me3b:00066024"
+value = {pool = "0006656c", reader = "000662f4", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066024 (reader \
+000662f4, pool 0006656c, 139 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

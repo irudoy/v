@@ -132,6 +132,39 @@ of 00008968 in the same way. At 000b3066 the target reads 0000b844 as the \
 reads 0000b34a at 00096e70. Stock bytes differ from JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000b890"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3066 (reader \
+000b3a80, pool 000b3cfc, 141 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Duration Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 133
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_x_name = "Current Gear Index"
+static_axis_y = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_y_name = "Target Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b3bba"
+to = "1me3b:000b3066"
+value = {pool = "000b3cfc", reader = "000b3a80", words = 141}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3066 (reader \
+000b3a80, pool 000b3cfc, 141 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000b9c8"
 level = "code"
@@ -201,6 +234,39 @@ bit 7 of 00008968 in the same way. At 000abdec the target reads 0000b790 as \
 the 8x8 byte surface at gear coordinates shifted left by 5, as JK78C \
 00096ce0 reads 0000b34a at 00096e70. 1ND0A stock bytes differ from JK78C; \
 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000b864"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3066 (reader \
+000b2e3c, pool 000b3188, 100 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Duration Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 133
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_x_name = "Current Gear Index"
+static_axis_y = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_y_name = "Target Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b2f76"
+to = "1me3b:000b3066"
+value = {pool = "000b3188", reader = "000b2e3c", words = 100}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3066 (reader \
+000b2e3c, pool 000b3188, 100 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

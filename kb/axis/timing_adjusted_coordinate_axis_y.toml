@@ -94,6 +94,33 @@ call at jk78c:000694b0 (helper 00027f58) in r6. Its 8 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013354"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c4 (reader \
+00078e68, pool 00079058, 231 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00078f54"
+to = "1me3b:000789c4"
+value = {pool = "00079058", reader = "00078e68", words = 231}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c4 (reader \
+00078e68, pool 00079058, 231 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001390c"
 level = "code"
@@ -149,6 +176,33 @@ over one axis pair. It is the y axis of the upper-bound surface. MOV.L \
 00028574) in r6, as MOV.L jk78c:000694ac loads 0001325a, which reaches the \
 call at jk78c:000694b0 (helper 00027f58) in r6. Its 8 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013328"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c4 (reader \
+00078c50, pool 00078e40, 235 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00078d3c"
+to = "1me3b:000789c4"
+value = {pool = "00078e40", reader = "00078c50", words = 235}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c4 (reader \
+00078c50, pool 00078e40, 235 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

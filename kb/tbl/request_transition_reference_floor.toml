@@ -121,6 +121,37 @@ floor of the reference product, as JK78C 00096ce0 reads 0000918c at \
 00096fc0. Stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009490"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000f2742, pool 000f2840, 39 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Floor"
+category = "Electronic Throttle Control / Requested Torque"
+order = 136
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["reference floor"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000f27ac"
+to = "1me3b:000f16d8"
+value = {pool = "000f2840", reader = "000f2742", words = 39}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000f2742, pool 000f2840, 39 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000095aa"
 level = "code"
@@ -187,6 +218,37 @@ calls neither path. JK78C 0009679a selects 00096ce0 by bit 0 of 00008383 and \
 bit 7 of 00008968 in the same way. At 000abee4 the target reads 000093a8 as \
 the floor of the reference product, as JK78C 00096ce0 reads 0000918c at \
 00096fc0. 1ND0A and 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00009484"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000f2146, pool 000f224c, 45 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Floor"
+category = "Electronic Throttle Control / Requested Torque"
+order = 136
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["reference floor"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000f21b0"
+to = "1me3b:000f16d8"
+value = {pool = "000f224c", reader = "000f2146", words = 45}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000f2146, pool 000f224c, 45 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

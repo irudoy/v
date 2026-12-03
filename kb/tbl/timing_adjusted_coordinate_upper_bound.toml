@@ -107,6 +107,35 @@ MOV.L jk78c:000694a8 loads 0000958a, which reaches the call at \
 jk78c:000694b0 (helper 00027f58) in r4. Its 64 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009970"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c8 (reader \
+00078e68, pool 00079060, 231 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3018
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00078f58"
+to = "1me3b:000789c8"
+value = {pool = "00079060", reader = "00078e68", words = 231}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c8 (reader \
+00078e68, pool 00079060, 231 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00009aa8"
 level = "code"
@@ -166,6 +195,35 @@ this table, which reaches the call at 0007458c (helper 00028574) in r4, as \
 MOV.L jk78c:000694a8 loads 0000958a, which reaches the call at \
 jk78c:000694b0 (helper 00027f58) in r4. Its 64 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00009944"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c8 (reader \
+00078c50, pool 00078e48, 235 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3018
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00078d40"
+to = "1me3b:000789c8"
+value = {pool = "00078e48", reader = "00078c50", words = 235}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000789c8 (reader \
+00078c50, pool 00078e48, 235 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

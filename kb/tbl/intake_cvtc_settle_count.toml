@@ -108,6 +108,35 @@ at = "1me3b:00119928"
 to = "jk78c:00014230"
 
 [[symbol]]
+layout = "1mh2a"
+address = "000145b6"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cab8 (reader \
+0011d9a6, pool 0011daf8, 146 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Settle Countdown Reload"
+category = "Variable Valve Timing / Intake CVTC"
+order = 108
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0011dab8"
+to = "1me3b:0011cab8"
+value = {pool = "0011daf8", reader = "0011d9a6", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cab8 (reader \
+0011d9a6, pool 0011daf8, 146 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014bb6"
 level = "code"
@@ -162,6 +191,35 @@ kind = "l0"
 supports = "homology"
 at = "1nd:0010db76"
 to = "jk78c:00014230"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014572"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cab8 (reader \
+0011db42, pool 0011dc94, 148 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Settle Countdown Reload"
+category = "Variable Valve Timing / Intake CVTC"
+order = 108
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0011dc54"
+to = "1me3b:0011cab8"
+value = {pool = "0011dc94", reader = "0011db42", words = 148}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011cab8 (reader \
+0011db42, pool 0011dc94, 148 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

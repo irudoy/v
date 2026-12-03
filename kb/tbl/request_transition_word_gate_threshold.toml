@@ -126,6 +126,38 @@ at 00096d8c. Stock bytes 0064 differ from JK78C ffff and equal 1ND0A; 1ND3B \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009486"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b3a80, pool 000b3f44, offset 0x6, 205 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Input Word Gate Threshold"
+category = "Electronic Throttle Control / Requested Torque"
+order = 131
+format = "0"
+fine = 1
+coarse = 10
+constant_content = true
+static_axis = ["word gate threshold"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b3e46"
+to = "1me3b:000b32f2"
+value = {offset = 6, pool = "000b3f44", reader = "000b3a80", words = 205}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b3a80, pool 000b3f44, offset 0x6, 205 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000095a0"
 level = "code"
@@ -195,6 +227,38 @@ bit 7 of 00008968 in the same way. At 000abcc8 the target reads 0000939e as \
 the word gate threshold with +0x32 hysteresis, as JK78C 00096ce0 reads \
 00009184 at 00096d8c. 1ND0A stock bytes 0064 differ from JK78C ffff and \
 equal 1ME3B; 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000947a"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3fe0 (reader \
+000b3bee, pool 000b3f84, 54 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Input Word Gate Threshold"
+category = "Electronic Throttle Control / Requested Torque"
+order = 131
+format = "0"
+fine = 1
+coarse = 10
+constant_content = true
+static_axis = ["word gate threshold"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b3ed2"
+to = "1me3b:000b3fe0"
+value = {pool = "000b3f84", reader = "000b3bee", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3fe0 (reader \
+000b3bee, pool 000b3f84, 54 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

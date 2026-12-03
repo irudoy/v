@@ -120,6 +120,42 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0000b6da"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000c88c0, pool 000c89c8, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:000c8906"
+to = "jk00d:000c5ac6"
+value = {pool = "000c89c8", reader = "000c88c0", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000c88c0, pool 000c89c8, 77 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "0000b706"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000c93be, pool 000c9600, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:000c9404"
+to = "jk00d:000c5ac6"
+value = {pool = "000c9600", reader = "000c93be", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000c93be, pool 000c9600, 77 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "0000b844"
 level = "code"
@@ -136,6 +172,60 @@ value = {pool = "000d1458", reader = "000d1214", words = 77}
 note = """
 Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
 000d1214, pool 000d1458, 77 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "0000b848"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000d1544, pool 000d164c, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:000d158a"
+to = "jk00d:000c5ac6"
+value = {pool = "000d164c", reader = "000d1544", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000d1544, pool 000d164c, 77 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "0000b848"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000d151c, pool 000d1760, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:000d1562"
+to = "jk00d:000c5ac6"
+value = {pool = "000d1760", reader = "000d151c", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000d151c, pool 000d1760, 77 masked words)."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "0000b65e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000c4ad4, pool 000c4bdc, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000c4b1a"
+to = "jk00d:000c5ac6"
+value = {pool = "000c4bdc", reader = "000c4ad4", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5ac6 (reader \
+000c4ad4, pool 000c4bdc, 77 masked words)."""
 
 [[symbol]]
 layout = "7mfk"
@@ -378,6 +468,19 @@ the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+VQ37VHR 1MH2A carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0001c00c"
+value = "000400000000050000000000000100000000121100000000"
+
+[[status]]
 layout = "1my2a"
 state = "absent"
 note = """
@@ -407,6 +510,19 @@ value = "370200000000002100000000380306000000045200000000"
 note = """
 the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+VQ37VHR 1NK6A carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0001bf6c"
+value = "000400000000050000000000000100000000121100000000"
 
 [[status]]
 layout = "1pn5a"

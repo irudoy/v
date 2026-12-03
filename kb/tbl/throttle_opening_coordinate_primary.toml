@@ -91,6 +91,42 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001800a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+00077c7c, pool 00077d44, 91 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:00077c9c"
+to = "jk00d:00076104"
+value = {pool = "00077d44", reader = "00077c7c", words = 91}
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+00077c7c, pool 00077d44, 91 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00018096"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+000784f4, pool 000785bc, 91 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:00078514"
+to = "jk00d:00076104"
+value = {pool = "000785bc", reader = "000784f4", words = 91}
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+000784f4, pool 000785bc, 91 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "000185dc"
 level = "code"
@@ -107,6 +143,42 @@ value = {pool = "00079fb8", reader = "00079ef0", words = 91}
 note = """
 Direct stock-binary bin-reader match against jk00d:00076104 (reader \
 00079ef0, pool 00079fb8, 91 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "000185f0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+0007a154, pool 0007a21c, 91 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0007a174"
+to = "jk00d:00076104"
+value = {pool = "0007a21c", reader = "0007a154", words = 91}
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+0007a154, pool 0007a21c, 91 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "000185f0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+0007a154, pool 0007a21c, 91 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0007a174"
+to = "jk00d:00076104"
+value = {pool = "0007a21c", reader = "0007a154", words = 91}
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+0007a154, pool 0007a21c, 91 masked words)."""
 
 [[symbol]]
 layout = "1me3b"
@@ -126,6 +198,24 @@ at 000ac3c4 (hairy-kagu), as MOV.L jk78c:00093184 loads 000167e4 with \
 00014538 for call 1 of 5 at 00093188 (angelic-saluki). The address is also \
 the bound orange-elephant axis of the angle-to-area table, as on JK78C. \
 Stock words equal JK78C."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00017a6e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+00075798, pool 00075860, 91 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000757b8"
+to = "jk00d:00076104"
+value = {pool = "00075860", reader = "00075798", words = 91}
+note = """
+Direct stock-binary bin-reader match against jk00d:00076104 (reader \
+00075798, pool 00075860, 91 masked words)."""
 
 [[symbol]]
 layout = "1nd"

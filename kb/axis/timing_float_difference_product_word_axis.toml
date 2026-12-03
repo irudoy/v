@@ -101,6 +101,33 @@ lookup. MOV.L 00066286 loads this axis, which reaches the call at 00066290 \
 the call at 000597d8 (loose-lion) in r5. Its 64 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00014de2"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
+00066674, pool 000669bc, 96 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Word Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0006677a"
+to = "1me3b:00066286"
+value = {pool = "000669bc", reader = "00066674", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
+00066674, pool 000669bc, 96 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000153fa"
 level = "code"
@@ -165,6 +192,33 @@ word factor lookup. MOV.L 00062496 loads this axis, which reaches the call \
 at 000624a0 (adept-limpet) in r5, as MOV.L jk78c:000597c2 loads 00014a1c, \
 which reaches the call at 000597d8 (loose-lion) in r5. Its 64 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014d9e"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
+000664f0, pool 00066838, 96 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Word Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000665f6"
+to = "1me3b:00066286"
+value = {pool = "00066838", reader = "000664f0", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
+000664f0, pool 00066838, 96 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

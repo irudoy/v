@@ -107,6 +107,35 @@ supports = "identity"
 at = "1me3b:000639e4"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00016490"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063890 (reader \
+00063c52, pool 00063ed8, 84 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Target - Start-up"
+category = "Variable Valve Timing / VVEL Duration"
+order = 18
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00063d84"
+to = "1me3b:00063890"
+value = {pool = "00063ed8", reader = "00063c52", words = 84}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063890 (reader \
+00063c52, pool 00063ed8, 84 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00016ca8"
 level = "code"
@@ -171,6 +200,35 @@ FUN_0005F9F0 at callsite 0x5FAAE through the 16-point uint16 wrapper \
 kind = "l0"
 supports = "identity"
 at = "1nd:0005fb08"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000163ec"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063890 (reader \
+00063ac6, pool 00063d4c, 84 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Target - Start-up"
+category = "Variable Valve Timing / VVEL Duration"
+order = 18
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00063bf8"
+to = "1me3b:00063890"
+value = {pool = "00063d4c", reader = "00063ac6", words = 84}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063890 (reader \
+00063ac6, pool 00063d4c, 84 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

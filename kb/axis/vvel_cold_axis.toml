@@ -187,6 +187,33 @@ supports = "scale"
 path = "defs/analysis/valve-timing/VQ37.cold-axis-scale.md"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017222"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063200 (reader \
+000634a4, pool 00063928, 160 masked words)."""
+
+[symbol.editor]
+name = "Coolant Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000636f8"
+to = "1me3b:00063200"
+value = {pool = "00063928", reader = "000634a4", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063200 (reader \
+000634a4, pool 00063928, 160 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017c4a"
 level = "code"
@@ -268,6 +295,33 @@ physical accuracy and omitted complete runtime paths are outside the proof."""
 kind = "spec"
 supports = "scale"
 path = "defs/analysis/valve-timing/VQ37.cold-axis-scale.md"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001717e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063200 (reader \
+00063314, pool 00063798, 379 masked words)."""
+
+[symbol.editor]
+name = "Coolant Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00063568"
+to = "1me3b:00063200"
+value = {pool = "00063798", reader = "00063314", words = 379}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063200 (reader \
+00063314, pool 00063798, 379 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

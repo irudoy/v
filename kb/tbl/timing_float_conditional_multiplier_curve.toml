@@ -113,6 +113,35 @@ the call at 0006525c (debonair-grouse) in r4, as MOV.L jk78c:0005830c loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000162f0"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065258 (reader \
+000656cc, pool 00065824, 93 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Conditional Multiplier Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3106
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0006574c"
+to = "1me3b:00065258"
+value = {pool = "00065824", reader = "000656cc", words = 93}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065258 (reader \
+000656cc, pool 00065824, 93 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00016ac8"
 level = "code"
@@ -180,6 +209,35 @@ multiplier curve. MOV.L 0006146c loads this table, which reaches the call at \
 00061470 (merciful-harrier) in r4, as MOV.L jk78c:0005830c loads 00015cd2, \
 which reaches the call at 00058312 (blue-mouflon) in r4. Its 32 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001624c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065258 (reader \
+00065540, pool 00065698, 84 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Conditional Multiplier Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3106
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000655c0"
+to = "1me3b:00065258"
+value = {pool = "00065698", reader = "00065540", words = 84}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065258 (reader \
+00065540, pool 00065698, 84 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

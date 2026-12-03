@@ -105,6 +105,35 @@ supports = "identity"
 at = "1me3b:00048b7c"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000a240"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033ce8 (reader \
+000337c4, pool 00034120, 299 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Main - Alternate"
+category = "Fuelling / Compensation"
+order = 21
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00033f30"
+to = "1me3b:00033ce8"
+value = {pool = "00034120", reader = "000337c4", words = 299}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033ce8 (reader \
+000337c4, pool 00034120, 299 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000a378"
 level = "code"
@@ -160,6 +189,35 @@ interpolator of the default surface and has no source counterpart"""
 kind = "l0"
 supports = "identity"
 at = "1nd:000454f8"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000a214"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00048a0a (reader \
+000488d8, pool 00048ef0, 98 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Main - Alternate"
+category = "Fuelling / Compensation"
+order = 21
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00048d7e"
+to = "1me3b:00048a0a"
+value = {pool = "00048ef0", reader = "000488d8", words = 98}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00048a0a (reader \
+000488d8, pool 00048ef0, 98 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

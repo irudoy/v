@@ -127,6 +127,37 @@ gear-indexed word multiplier of the reference product, as JK78C 00096ce0 \
 reads 00016464 at 00096f8c. Stock bytes differ from JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00016ba2"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
+000a681c, pool 000a6cb4, 216 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Multiplier"
+category = "Electronic Throttle Control / Requested Torque"
+order = 135
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_name = "Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000a6af6"
+to = "1me3b:000a6436"
+value = {pool = "000a6cb4", reader = "000a681c", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
+000a681c, pool 000a6cb4, 216 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001754a"
 level = "code"
@@ -194,6 +225,37 @@ bit 7 of 00008968 in the same way. At 000abeb8 the target reads 00016a62 as \
 the gear-indexed word multiplier of the reference product, as JK78C 00096ce0 \
 reads 00016464 at 00096f8c. 1ND0A stock bytes differ from JK78C; 1ND3B stock \
 bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00016afe"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
+000a65a4, pool 000a6a3c, 560 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Multiplier"
+category = "Electronic Throttle Control / Requested Torque"
+order = 135
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_name = "Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000a687e"
+to = "1me3b:000a6436"
+value = {pool = "000a6a3c", reader = "000a65a4", words = 560}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
+000a65a4, pool 000a6a3c, 560 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

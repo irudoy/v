@@ -101,6 +101,33 @@ jk78c:00065852 loads 000132de, which reaches the call at 00065856 \
 (speedy-guan) in r5. Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013400"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e2 (reader \
+00074a18, pool 00074b88, 134 masked words)."""
+
+[symbol.editor]
+name = "Timing Positive Difference Gain Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00074a6e"
+to = "1me3b:000744e2"
+value = {pool = "00074b88", reader = "00074a18", words = 134}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e2 (reader \
+00074a18, pool 00074b88, 134 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000139c0"
 level = "code"
@@ -163,6 +190,33 @@ the two. MOV.L 00070578 loads this axis, which reaches the call at 00070580 \
 (peach-beluga) in r5, as MOV.L jk78c:00065852 loads 000132de, which reaches \
 the call at 00065856 (speedy-guan) in r5. Its 16 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000133d4"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e2 (reader \
+0007480a, pool 00074984, 147 masked words)."""
+
+[symbol.editor]
+name = "Timing Positive Difference Gain Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00074860"
+to = "1me3b:000744e2"
+value = {pool = "00074984", reader = "0007480a", words = 147}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e2 (reader \
+0007480a, pool 00074984, 147 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

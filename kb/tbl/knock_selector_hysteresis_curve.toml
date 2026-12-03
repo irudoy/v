@@ -111,6 +111,35 @@ jk78c:000631f2 loads 00013ea0 for the call at 00063204 (speedy-guan). Its 16 \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000141f6"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072152 (reader \
+000722e8, pool 00072794, 163 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Hysteresis Curve"
+category = "Ignition / State and Event Corrections"
+order = 3002
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000726d6"
+to = "1me3b:00072152"
+value = {pool = "00072794", reader = "000722e8", words = 163}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072152 (reader \
+000722e8, pool 00072794, 163 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000147f6"
 level = "code"
@@ -170,6 +199,35 @@ the selector state axis. Each lookup uses the helper at the JK78C helper \
 address plus 0x61c. MOV.L 0006e0c2 loads this table for the call at 0006e0c8 \
 (peach-beluga), as MOV.L jk78c:000631f2 loads 00013ea0 for the call at \
 00063204 (speedy-guan). Its 16 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000141b2"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072152 (reader \
+000720dc, pool 00072588, 247 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Hysteresis Curve"
+category = "Ignition / State and Event Corrections"
+order = 3002
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000724ca"
+to = "1me3b:00072152"
+value = {pool = "00072588", reader = "000720dc", words = 247}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072152 (reader \
+000720dc, pool 00072588, 247 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

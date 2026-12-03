@@ -120,6 +120,36 @@ Coordinator reads this 8x8 surface for state code 5 through the hooked 8x8 \
 lookup literal and has no source counterpart"""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000a690"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007989c (reader \
+0007978e, pool 000799a0, 25 masked words)."""
+
+[symbol.editor]
+name = "Ignition Timing Surface - VVEL State Code 5"
+category = "Ignition Timing / State Surfaces"
+order = 107
+format = "0"
+fine = 1
+coarse = 4
+mask = "7F"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007985e"
+to = "1me3b:0007989c"
+value = {pool = "000799a0", reader = "0007978e", words = 25}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007989c (reader \
+0007978e, pool 000799a0, 25 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000a748"
 level = "code"
@@ -172,6 +202,36 @@ at = "1nd:00074fb4"
 note = """
 Executed coordinator half reads this 8x8 surface for state code 5 through \
 the hooked 8x8 lookup literal and has no source counterpart"""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000a5e4"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007989c (reader \
+00079b50, pool 00079d54, 223 masked words)."""
+
+[symbol.editor]
+name = "Ignition Timing Surface - VVEL State Code 5"
+category = "Ignition Timing / State Surfaces"
+order = 107
+format = "0"
+fine = 1
+coarse = 4
+mask = "7F"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00079c20"
+to = "1me3b:0007989c"
+value = {pool = "00079d54", reader = "00079b50", words = 223}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007989c (reader \
+00079b50, pool 00079d54, 223 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

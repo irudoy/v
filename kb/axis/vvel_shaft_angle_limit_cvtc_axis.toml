@@ -84,6 +84,33 @@ supports = "identity"
 at = "1me3b:00062084"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017512"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005e4d2 (reader \
+000621b0, pool 0006256c, anchor 00062230/0005e2a2, 13 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC Angle [degCA]"
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000624b2"
+to = "1nd:0005e4d2"
+value = {anchor = "00062230", donor_anchor = "0005e2a2", pool = "0006256c", reader = "000621b0", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005e4d2 (reader \
+000621b0, pool 0006256c, anchor 00062230/0005e2a2, 13 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017f6a"
 level = "code"
@@ -147,6 +174,33 @@ layout and its stock bytes at this address.""",
 kind = "l0"
 supports = "identity"
 at = "1nd:0005e5bc"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001746e"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061fcc (reader \
+00062020, pool 000623dc, anchor 000620a0/00061d48, 13 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC Angle [degCA]"
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00062324"
+to = "1me3b:00061fcc"
+value = {anchor = "000620a0", donor_anchor = "00061d48", pool = "000623dc", reader = "00062020", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061fcc (reader \
+00062020, pool 000623dc, anchor 000620a0/00061d48, 13 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

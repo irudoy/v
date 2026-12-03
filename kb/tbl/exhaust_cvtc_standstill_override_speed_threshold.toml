@@ -80,6 +80,42 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00008e7e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00c:000c646e (reader \
+000c8a34, pool 000c9378, offset 0x6, 50 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:000c933e"
+to = "jk00c:000c646e"
+value = {offset = 6, pool = "000c9378", reader = "000c8a34", words = 50}
+note = """
+Direct stock-binary bin-reader match against jk00c:000c646e (reader \
+000c8a34, pool 000c9378, offset 0x6, 50 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008e8b"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00c:000c646e (reader \
+000c951c, pool 000c9fa0, offset 0x6, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:000c9e26"
+to = "jk00c:000c646e"
+value = {offset = 6, pool = "000c9fa0", reader = "000c951c", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00c:000c646e (reader \
+000c951c, pool 000c9fa0, offset 0x6, 110 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "00008ee0"
 level = "code"
@@ -96,6 +132,62 @@ value = {offset = 6, pool = "000d1e8c", reader = "000d12e2", words = 25}
 note = """
 Direct stock-binary bin-reader match against jk00d:000c6694 (reader \
 000d12e2, pool 000d1e8c, offset 0x6, 25 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008ee3"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c6694 (reader \
+000d16a4, pool 000d2270, offset 0x6, 132 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:000d2198"
+to = "jk00d:000c6694"
+value = {offset = 6, pool = "000d2270", reader = "000d16a4", words = 132}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c6694 (reader \
+000d16a4, pool 000d2270, offset 0x6, 132 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008ee4"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against jk00d:000c68da (reader \
+000d21be, pool 000d2368, offset 0x6, anchor 000d223e/000c6806, 13 masked \
+words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:000d2302"
+to = "jk00d:000c68da"
+value = {anchor = "000d223e", donor_anchor = "000c6806", offset = 6, pool = "000d2368", reader = "000d21be", words = 13}
+note = """
+Anchored stock-binary bin-reader match against jk00d:000c68da (reader \
+000d21be, pool 000d2368, offset 0x6, anchor 000d223e/000c6806, 13 masked \
+words)."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008e60"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00c:000c646e (reader \
+000c4c00, pool 000c5544, offset 0x6, 285 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000c550a"
+to = "jk00c:000c646e"
+value = {offset = 6, pool = "000c5544", reader = "000c4c00", words = 285}
+note = """
+Direct stock-binary bin-reader match against jk00c:000c646e (reader \
+000c4c00, pool 000c5544, offset 0x6, 285 masked words)."""
 
 [[symbol]]
 layout = "7mfk"
@@ -255,6 +347,19 @@ the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+VQ37VHR 1MH2A carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0001c00c"
+value = "000400000000050000000000000100000000121100000000"
+
+[[status]]
 layout = "1my2a"
 state = "absent"
 note = """
@@ -285,6 +390,19 @@ value = "370200000000002100000000380306000000045200000000"
 note = """
 the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+VQ37VHR 1NK6A carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0001bf6c"
+value = "000400000000050000000000000100000000121100000000"
 
 [[status]]
 layout = "1pn5a"

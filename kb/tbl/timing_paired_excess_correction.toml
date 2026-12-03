@@ -111,6 +111,37 @@ the call at 0007747a (helper 0002a9a4) in r4, as MOV.L jk78c:00068900 loads \
 Its 4 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001465e"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077476 (reader \
+00077858, pool 00077ab8, 271 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Excess Correction"
+category = "Ignition / State and Event Corrections"
+order = 3034
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 64, 128, 192]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00077a0a"
+to = "1me3b:00077476"
+value = {pool = "00077ab8", reader = "00077858", words = 271}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077476 (reader \
+00077858, pool 00077ab8, 271 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014c5e"
 level = "code"
@@ -175,6 +206,37 @@ excess-correction lookups. MOV.L 000734fe loads this table, which reaches \
 the call at 00073502 (helper 0002879c) in r4, as MOV.L jk78c:00068900 loads \
 000142c0, which reaches the call at jk78c:00068904 (helper 00028180) in r4. \
 Its 4 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001461a"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077476 (reader \
+00077640, pool 000778a0, 271 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Excess Correction"
+category = "Ignition / State and Event Corrections"
+order = 3034
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 64, 128, 192]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000777f2"
+to = "1me3b:00077476"
+value = {pool = "000778a0", reader = "00077640", words = 271}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077476 (reader \
+00077640, pool 000778a0, 271 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

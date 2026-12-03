@@ -114,6 +114,35 @@ call at 00064ea8 (expert-herring) in r4, as MOV.L jk78c:00057dd0 loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00011148"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ea2 (reader \
+00065356, pool 000654b8, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Base Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3100
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00065396"
+to = "1me3b:00064ea2"
+value = {pool = "000654b8", reader = "00065356", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ea2 (reader \
+00065356, pool 000654b8, 85 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00011700"
 level = "code"
@@ -182,6 +211,35 @@ gain surface. MOV.L 000610b6 loads this table, which reaches the call at \
 000610bc (abstract-poodle) in r4, as MOV.L jk78c:00057dd0 loads 0001124e, \
 which reaches the call at 00057de0 (airborne-fox) in r4. Its 512 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001111c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ea2 (reader \
+000651ca, pool 0006532c, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Base Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3100
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0006520a"
+to = "1me3b:00064ea2"
+value = {pool = "0006532c", reader = "000651ca", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ea2 (reader \
+000651ca, pool 0006532c, 85 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

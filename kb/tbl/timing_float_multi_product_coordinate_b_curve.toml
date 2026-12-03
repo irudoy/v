@@ -114,6 +114,35 @@ jk78c:000599e2 forms 00014ccc from the GBR base, which reaches the call at \
 000599e6 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015092"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d8 (reader \
+0006685a, pool 00066a10, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate B Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3126
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000668cc"
+to = "1me3b:000663d8"
+value = {pool = "00066a10", reader = "0006685a", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d8 (reader \
+0006685a, pool 00066a10, 155 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000156aa"
 level = "code"
@@ -181,6 +210,35 @@ loads this table, which reaches the call at 000625ec (merciful-harrier) in \
 r4, as ADD jk78c:000599e2 forms 00014ccc from the GBR base, which reaches \
 the call at 000599e6 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C on \
 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001504e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d8 (reader \
+000666d6, pool 0006688c, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate B Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3126
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00066748"
+to = "1me3b:000663d8"
+value = {pool = "0006688c", reader = "000666d6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d8 (reader \
+000666d6, pool 0006688c, 155 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

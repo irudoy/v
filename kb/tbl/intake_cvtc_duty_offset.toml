@@ -98,6 +98,35 @@ at = "1me3b:0011d006"
 to = "jk78c:000120ce"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00011fc8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
+0011df90, pool 0011e128, 149 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Signed Duty Offset"
+category = "Variable Valve Timing / Intake CVTC"
+order = 101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0011e006"
+to = "1me3b:0011d006"
+value = {pool = "0011e128", reader = "0011df90", words = 149}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
+0011df90, pool 0011e128, 149 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00012580"
 level = "code"
@@ -144,6 +173,35 @@ kind = "l0"
 supports = "homology"
 at = "1nd:0011163a"
 to = "jk78c:000120ce"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00011f9c"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
+0011e12c, pool 0011e2c4, 151 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Signed Duty Offset"
+category = "Variable Valve Timing / Intake CVTC"
+order = 101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0011e1a2"
+to = "1me3b:0011d006"
+value = {pool = "0011e2c4", reader = "0011e12c", words = 151}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
+0011e12c, pool 0011e2c4, 151 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

@@ -100,6 +100,33 @@ call at jk78c:00065040 (helper 00027ee0) in r6. Its 8 stock bytes differ \
 from JK78C in 5 bytes."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013420"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c96 (reader \
+00074208, pool 00074338, 98 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00074234"
+to = "1me3b:00073c96"
+value = {pool = "00074338", reader = "00074208", words = 98}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c96 (reader \
+00074208, pool 00074338, 98 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000139d8"
 level = "code"
@@ -163,6 +190,33 @@ loads this axis, which reaches the call at 0006fdfa (helper 000284fc) in r6, \
 as MOV.L jk78c:0006502c loads 000132ee, and 000132ee plus 0x8 reaches the \
 call at jk78c:00065040 (helper 00027ee0) in r6. Its 8 stock bytes differ \
 from JK78C in 5 bytes on 1ND0A and 1ND3B, which agree."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000133f4"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c96 (reader \
+00073fe6, pool 00074130, 100 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00074012"
+to = "1me3b:00073c96"
+value = {pool = "00074130", reader = "00073fe6", words = 100}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c96 (reader \
+00073fe6, pool 00074130, 100 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

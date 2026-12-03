@@ -146,6 +146,37 @@ git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_timing_state_sc
 key = "test_timing_state_addend_alternate_scale"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013a8a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+000737c2, pool 00073988, 40 masked words)."""
+
+[symbol.editor]
+name = "Timing-State Addend - Warm DFCO Transition - Alternate"
+category = "Ignition Timing / State Corrections"
+order = 158
+format = "0"
+fine = 1
+coarse = 4
+static_axis = [0, 400, 800, 1200, 1600, 2000, 2400, 2800]
+static_axis_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000738f6"
+to = "1me3b:00073372"
+value = {pool = "00073988", reader = "000737c2", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+000737c2, pool 00073988, 40 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001408a"
 level = "code"
@@ -200,6 +231,37 @@ supports = "scale"
 path = """
 git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_timing_state_scale.py"""
 key = "test_timing_state_addend_alternate_scale"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013a4e"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+000735b6, pool 0007377c, 40 masked words)."""
+
+[symbol.editor]
+name = "Timing-State Addend - Warm DFCO Transition - Alternate"
+category = "Ignition Timing / State Corrections"
+order = 158
+format = "0"
+fine = 1
+coarse = 4
+static_axis = [0, 400, 800, 1200, 1600, 2000, 2400, 2800]
+static_axis_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000736ea"
+to = "1me3b:00073372"
+value = {pool = "0007377c", reader = "000735b6", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+000735b6, pool 0007377c, 40 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

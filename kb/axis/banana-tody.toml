@@ -1,4 +1,42 @@
 [[symbol]]
+layout = "1ba0a"
+address = "0001058e"
+name = "meticulous-kudu"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+00079722, pool 00079a04, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:000797ee"
+to = "jk00d:00077c42"
+value = {pool = "00079a04", reader = "00079722", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+00079722, pool 00079a04, 110 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "000105ba"
+name = "statuesque-slug"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+00079fb2, pool 0007a294, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:0007a07e"
+to = "jk00d:00077c42"
+value = {pool = "0007a294", reader = "00079fb2", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+00079fb2, pool 0007a294, 110 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "000109ac"
 name = "foamy-frigatebird"
@@ -16,6 +54,63 @@ value = {pool = "0007bc90", reader = "0007b9ae", words = 110}
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 0007b9ae, pool 0007bc90, 110 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "000109b0"
+name = "prehistoric-gerbil"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+0007bc12, pool 0007bef4, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0007bcde"
+to = "jk00d:00077c42"
+value = {pool = "0007bef4", reader = "0007bc12", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+0007bc12, pool 0007bef4, 110 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "000109b0"
+name = "icy-swallow"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+0007bc12, pool 0007bef4, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0007bcde"
+to = "jk00d:00077c42"
+value = {pool = "0007bef4", reader = "0007bc12", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+0007bc12, pool 0007bef4, 110 masked words)."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00010472"
+name = "perky-okapi"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+00077226, pool 00077508, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000772f2"
+to = "jk00d:00077c42"
+value = {pool = "00077508", reader = "00077226", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+00077226, pool 00077508, 110 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

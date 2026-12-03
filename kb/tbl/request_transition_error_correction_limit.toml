@@ -122,6 +122,37 @@ limit below which the error correction applies, as JK78C 00096ce0 reads \
 00009188 at 000971b6. Stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000948a"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b3a80, pool 000b3f44, offset 0xa, 205 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 141
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["absolute error limit"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b3e46"
+to = "1me3b:000b32f2"
+value = {offset = 10, pool = "000b3f44", reader = "000b3a80", words = 205}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b3a80, pool 000b3f44, offset 0xa, 205 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000095a4"
 level = "code"
@@ -188,6 +219,37 @@ calls neither path. JK78C 0009679a selects 00096ce0 by bit 0 of 00008383 and \
 bit 7 of 00008968 in the same way. At 000ac142 the target reads 000093a2 as \
 the limit below which the error correction applies, as JK78C 00096ce0 reads \
 00009188 at 000971b6. 1ND0A and 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000947e"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b2e3a, pool 000b33e8, offset 0xa, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 141
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["absolute error limit"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b3200"
+to = "1me3b:000b32f2"
+value = {offset = 10, pool = "000b33e8", reader = "000b2e3a", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b2e3a, pool 000b33e8, offset 0xa, 146 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

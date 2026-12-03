@@ -50,6 +50,20 @@ at = "1me3b:00022144"
 value = "0007a740"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0007acd4"
+level = "code"
+note = """
+Periodic fuel-cut coordinator at 0007acd4 (scheduler slot 000221ac), \
+dispatching rev-limit predicate 0007b740 at ordinal 223."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:000221ac"
+value = "0007acd4"
+
+[[symbol]]
 layout = "1my2a"
 address = "0007bbe4"
 level = "code"
@@ -83,6 +97,20 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nd:000220d8"
 value = "000760cc"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0007aac4"
+level = "code"
+note = """
+Periodic fuel-cut coordinator at 0007aac4 (scheduler slot 0002215c), \
+dispatching rev-limit predicate 0007b4f0 at ordinal 223."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0002215c"
+value = "0007aac4"
 
 [[symbol]]
 layout = "1pn5a"

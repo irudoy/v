@@ -11,6 +11,257 @@ specs = [
 default_emit = true
 
 [[target]]
+layout = "1ba0a"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "banana-tody/axis",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_bfs_axis/axis",
+    "exhaust_cvtc_main_target_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_bfs_axis/axis",
+    "exhaust_cvtc_secondary_target_rpm_axis/axis",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "exhaust_cvtc_target_correction_bfs_axis/axis",
+    "exhaust_cvtc_target_correction_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_bfs_axis/axis",
+    "intake_cvtc_cold_target_rpm_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_main_target_bfs_axis/axis",
+    "intake_cvtc_main_target_rpm_axis/axis",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_correction_bfs_axis/axis",
+    "intake_cvtc_target_correction_rpm_axis/axis",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_area_to_angle_primary_search_axis/axis",
+    "throttle_area_to_angle_validation_search_axis/axis",
+    "throttle_opening_coordinate_primary/tbl",
+    "throttle_opening_coordinate_validation/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "throttle_request_inverse_coordinate_primary/tbl",
+    "throttle_request_inverse_coordinate_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1BA0A]
+basis = """
+Direct stock-binary bin-reader homology bindings against jk00d/jk00c/7mfk \
+(l0 = false), verified SH7058 four-domain checksums (runtime_a \
+0x97f4/0x97fc, runtime_b end 0x22574), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti EX35 (J50, 2008-2009) \
+VQ35HR 5AT 2WD ASCD USA (sh7058_1ba0a canonical), SWID 8MFKFGN3, 24.2% \
+against JK00C (64-byte code-window similarity). Relocates the canonical \
+JK08A stock presentation via direct stock-binary bindings against jk00d, \
+jk00c, and 7mfk. RomRaider maintains the application and calibration \
+checksums. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "dac2a9b14d2b0244c7434a46c8e1c31894a014e9735bc0b38a6b14058ff91486"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
+layout = "1bf0a"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "banana-tody/axis",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_bfs_axis/axis",
+    "exhaust_cvtc_main_target_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_bfs_axis/axis",
+    "exhaust_cvtc_secondary_target_rpm_axis/axis",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "exhaust_cvtc_target_correction_bfs_axis/axis",
+    "exhaust_cvtc_target_correction_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_bfs_axis/axis",
+    "intake_cvtc_cold_target_rpm_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_main_target_bfs_axis/axis",
+    "intake_cvtc_main_target_rpm_axis/axis",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_correction_bfs_axis/axis",
+    "intake_cvtc_target_correction_rpm_axis/axis",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_area_to_angle_primary_search_axis/axis",
+    "throttle_area_to_angle_validation_search_axis/axis",
+    "throttle_opening_coordinate_primary/tbl",
+    "throttle_opening_coordinate_validation/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "throttle_request_inverse_coordinate_primary/tbl",
+    "throttle_request_inverse_coordinate_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1BF0A]
+basis = """
+Direct stock-binary bin-reader homology bindings against jk00d/jk00c/7mfk \
+(l0 = false), verified SH7058 four-domain checksums (runtime_a \
+0x9818/0x9820, runtime_b end 0x22574), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti EX35 (J50, 2008-2009) \
+VQ35HR 5AT 4WD ASCD EUR/RUS (sh7058_1bf0a canonical), SWID 8MFKGGN4, 21.6% \
+against 1CA4A (64-byte code-window similarity). Relocates the canonical \
+JK08A stock presentation via direct stock-binary bindings against jk00d, \
+jk00c, and 7mfk. RomRaider maintains the application and calibration \
+checksums. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "bfb1e6ac7f26fbe1b83b10d126a0c774be30eb938c3e2e0d50328104eb46575d"
+
+[target.images.1BF2A]
+basis = """
+Direct stock-binary bin-reader homology bindings against jk00d/jk00c/7mfk \
+(l0 = false), verified SH7058 four-domain checksums (runtime_a \
+0x9818/0x9820, runtime_b end 0x22574), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti EX35 (J50, 2008-2009) \
+VQ35HR 5AT 4WD ICC EUR/RUS (exact-code sibling of 1BF0A), SWID 8MFKGGN4, \
+21.6% against 1CA4A (64-byte code-window similarity). Relocates the \
+canonical JK08A stock presentation via direct stock-binary bindings against \
+jk00d, jk00c, and 7mfk. RomRaider maintains the application and calibration \
+checksums. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "26d4d96aa8773dbf5b9851fc2fe8a141ad319e5bf9c51e7161502cb510e6f73c"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
 layout = "1bu4a"
 status = "supported"
 requires = [
@@ -361,6 +612,236 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b8adabcccfa740ad8abd16b6e0e8e1e3dd109c1195a40ecc377b8239c397fa76"
 
 [[target]]
+layout = "1cj0c"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "banana-tody/axis",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_bfs_axis/axis",
+    "exhaust_cvtc_main_target_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_bfs_axis/axis",
+    "exhaust_cvtc_secondary_target_rpm_axis/axis",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "exhaust_cvtc_target_correction_bfs_axis/axis",
+    "exhaust_cvtc_target_correction_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_bfs_axis/axis",
+    "intake_cvtc_cold_target_rpm_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_main_target_bfs_axis/axis",
+    "intake_cvtc_main_target_rpm_axis/axis",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_correction_bfs_axis/axis",
+    "intake_cvtc_target_correction_rpm_axis/axis",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_area_to_angle_primary_search_axis/axis",
+    "throttle_area_to_angle_validation_search_axis/axis",
+    "throttle_opening_coordinate_primary/tbl",
+    "throttle_opening_coordinate_validation/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "throttle_request_inverse_coordinate_primary/tbl",
+    "throttle_request_inverse_coordinate_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1CJ0C]
+basis = """
+Direct stock-binary bin-reader homology bindings against jk00d/jk00c/7mfk \
+(l0 = false), verified SH7058 four-domain checksums (runtime_a \
+0x9900/0x9908, runtime_b end 0x225bc), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti FX35 (S51) VQ35HR 7AT \
+RUS/EUR/General (sh7058_1cj0c canonical), SWID 9MFKXSN42, 75.4% against \
+1CA4A (64-byte code-window similarity). Relocates the canonical JK08A stock \
+presentation via direct stock-binary bindings against jk00d, jk00c, and \
+7mfk. RomRaider maintains the application and calibration checksums. Stock \
+definitions only (no map switching, rolling launch, or CAN telemetry \
+patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "91a7bf39f0b955c70b4dc673b97189b9b280019a571126701ad7ce70d1c13019"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
+layout = "1cj1b"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "banana-tody/axis",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_bfs_axis/axis",
+    "exhaust_cvtc_main_target_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_bfs_axis/axis",
+    "exhaust_cvtc_secondary_target_rpm_axis/axis",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "exhaust_cvtc_target_correction_bfs_axis/axis",
+    "exhaust_cvtc_target_correction_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_bfs_axis/axis",
+    "intake_cvtc_cold_target_rpm_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_main_target_bfs_axis/axis",
+    "intake_cvtc_main_target_rpm_axis/axis",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_correction_bfs_axis/axis",
+    "intake_cvtc_target_correction_rpm_axis/axis",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_area_to_angle_primary_search_axis/axis",
+    "throttle_area_to_angle_validation_search_axis/axis",
+    "throttle_opening_coordinate_primary/tbl",
+    "throttle_opening_coordinate_validation/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "throttle_request_inverse_coordinate_primary/tbl",
+    "throttle_request_inverse_coordinate_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1CJ1B]
+basis = """
+Direct stock-binary bin-reader homology bindings against jk00d/jk00c/7mfk \
+(l0 = false), verified SH7058 four-domain checksums (runtime_a \
+0x9900/0x9908, runtime_b end 0x225bc), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti FX35 (S51) VQ35HR 7AT \
+RUS/EUR/General (sh7058_1cj1b canonical), SWID 9MFKNUN41, 75.6% against \
+1CA4A (64-byte code-window similarity). Relocates the canonical JK08A stock \
+presentation via direct stock-binary bindings against jk00d, jk00c, and \
+7mfk. RomRaider maintains the application and calibration checksums. Stock \
+definitions only (no map switching, rolling launch, or CAN telemetry \
+patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1c2a0fcbac8b7ae5a192de387a9759da07a5eb33d831bc9cd8be52b8d64dcd23"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
 layout = "1ek7a"
 status = "supported"
 requires = [
@@ -567,6 +1048,103 @@ symbol = "idle_ignition_timing/tbl"
 variant = "default"
 
 [[target]]
+layout = "1mh2a"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1MH2A]
+basis = """
+Direct stock-binary bin-reader and byte-identical homology bindings against \
+1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (all five \
+SH7059 checksum domains verified), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti M37 (Y51, 2010-2011) \
+VQ37VHR 7AT General/Export/RUS (sh7059_1mh2a canonical), SWID 1FZ3W9N11, \
+42.8% against 1ME3B (64-byte code-window similarity). Relocates the \
+canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
+fuel-cut limits via direct stock-binary bindings against 1me3b and 1ek7a. \
+RomRaider maintains the application and calibration checksums. Stock \
+definitions only (no map switching, rolling launch, or CAN telemetry \
+patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "30a29ac21d43284aba26e28aa78ad81900e33a05f4c15973a48af320ce4888c5"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
 layout = "1my2a"
 status = "supported"
 requires = [
@@ -676,6 +1254,142 @@ romraider_checksum = true
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 target_sha256 = "c4a7839d9f902582379c0d22aaab3167a73651472c77418ed4a21d312bfa8a6c"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
+layout = "1nb0a"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "banana-tody/axis",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_bfs_axis/axis",
+    "exhaust_cvtc_main_target_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_bfs_axis/axis",
+    "exhaust_cvtc_secondary_target_rpm_axis/axis",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "exhaust_cvtc_target_correction_bfs_axis/axis",
+    "exhaust_cvtc_target_correction_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_bfs_axis/axis",
+    "intake_cvtc_cold_target_rpm_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_main_target_bfs_axis/axis",
+    "intake_cvtc_main_target_rpm_axis/axis",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_correction_bfs_axis/axis",
+    "intake_cvtc_target_correction_rpm_axis/axis",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_area_to_angle_primary_search_axis/axis",
+    "throttle_area_to_angle_validation_search_axis/axis",
+    "throttle_opening_coordinate_primary/tbl",
+    "throttle_opening_coordinate_validation/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "throttle_request_inverse_coordinate_primary/tbl",
+    "throttle_request_inverse_coordinate_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1NB0A]
+basis = """
+Direct stock-binary bin-reader homology bindings against jk00d/jk00c/7mfk \
+(l0 = false), verified SH7058 four-domain checksums (runtime_a \
+0x9778/0x9780, runtime_b end 0x225e4), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti G35x (V36) VQ35HR 5AT 4WD \
+ASCD RUS/EUR (sh7058_1nb0a canonical), SWID 8MFKFMN12, 47.4% against JK00C \
+(64-byte code-window similarity). Relocates the canonical JK08A stock \
+presentation via direct stock-binary bindings against jk00d, jk00c, and \
+7mfk. RomRaider maintains the application and calibration checksums. Stock \
+definitions only (no map switching, rolling launch, or CAN telemetry \
+patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1ad8837173e46c0c3e4a1f9a962d504f2a4ec8a7e175364f226efbb07d5b6084"
+
+[target.images.1NB0B]
+basis = """
+Direct stock-binary bin-reader homology bindings against jk00d/jk00c/7mfk \
+(l0 = false), verified SH7058 four-domain checksums (runtime_a \
+0x9778/0x9780, runtime_b end 0x225e4), and projected DTC descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti G35x (V36) VQ35HR 5AT 4WD \
+ASCD RUS/EUR (exact-code sibling of 1NB0A), SWID 8MFKFMN12, 47.4% against \
+JK00C (64-byte code-window similarity). Relocates the canonical JK08A stock \
+presentation via direct stock-binary bindings against jk00d, jk00c, and \
+7mfk. RomRaider maintains the application and calibration checksums. Stock \
+definitions only (no map switching, rolling launch, or CAN telemetry \
+patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "5a93a46290adc43f8eb910815a0cb810b76b401acd200a493fa312d49ec840db"
 
 [[target.variants]]
 symbol = "fuel_compensation_main/tbl"
@@ -856,6 +1570,103 @@ symbol = "high_octane_timing_state/tbl"
 [[target.omitted]]
 reason = "stock-inert-path"
 symbol = "high_detonation_timing_state/tbl"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
+layout = "1nk6a"
+status = "supported"
+requires = [
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "base_fuel_schedule_reference/tbl",
+    "cold_idle_ignition_timing/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "engine_torque_base_term/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "engine_torque_speed_correction/tbl",
+    "engine_torque_surface/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "exhaust_cvtc_target/tbl",
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "ignition_shared_rpm_axis/axis",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "intake_cvtc_cold_target_surface/tbl",
+    "intake_cvtc_target/tbl",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "knock_slice_threshold/tbl",
+    "maf_fuel_k_value/tbl",
+    "maf_scaling_factor/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "primary_torque_request_rpm_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "target_mixture_gain_rpm_axis/axis",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_main/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "throttle_request_conversion_primary/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "validation_torque_request_rpm_axis/axis",
+]
+
+[target.images.1NK6A]
+basis = """
+Direct stock-binary bin-reader and byte-identical homology bindings against \
+1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a \
+0x9714/0x971c, retained vector_sum16 0x7c56), and projected DTC \
+descriptors."""
+checksum = true
+map_switching = false
+note = """
+Lightweight non-L0 definitions layout for Infiniti G37 (V36) VQ37VHR 7AT \
+RUS/EUR/General (sh7059_1nk6a canonical), SWID 2FZ35YN21, 57.9% against \
+1WW3B (64-byte code-window similarity). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via \
+direct stock-binary bindings against 1me3b and 1ek7a. RomRaider maintains \
+the application and calibration checksums. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "307e1c7313180721770dd9d1f82868d55d22b206b7cb426d52794fe9c584f613"
 
 [[target.variants]]
 symbol = "fuel_compensation_main/tbl"

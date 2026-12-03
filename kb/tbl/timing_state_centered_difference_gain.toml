@@ -115,6 +115,35 @@ jk78c:00065824 loads 00014120, which reaches the call at 00065830 \
 (speedy-guan) in r4. Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001449e"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744b2 (reader \
+00074a18, pool 00074b78, 134 masked words)."""
+
+[symbol.editor]
+name = "Timing State Centered Difference Gain"
+category = "Ignition / State and Event Corrections"
+order = 3038
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00074a3e"
+to = "1me3b:000744b2"
+value = {pool = "00074b78", reader = "00074a18", words = 134}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744b2 (reader \
+00074a18, pool 00074b78, 134 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014a9e"
 level = "code"
@@ -179,6 +208,35 @@ the engine-speed axis. MOV.L 0007054c loads this table, which reaches the \
 call at 00070556 (peach-beluga) in r4, as MOV.L jk78c:00065824 loads \
 00014120, which reaches the call at 00065830 (speedy-guan) in r4. Its 16 \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001445a"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744b2 (reader \
+0007480a, pool 00074974, 147 masked words)."""
+
+[symbol.editor]
+name = "Timing State Centered Difference Gain"
+category = "Ignition / State and Event Corrections"
+order = 3038
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00074830"
+to = "1me3b:000744b2"
+value = {pool = "00074974", reader = "0007480a", words = 147}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744b2 (reader \
+0007480a, pool 00074974, 147 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

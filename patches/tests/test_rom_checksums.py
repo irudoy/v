@@ -261,6 +261,8 @@ class RomChecksumsTest(unittest.TestCase):
              0x2D18, 0x1C34, 0x0B3C, 0x39F4, 0x69479014, 0x1A14C794),
             ("1WW3A", "rom-images/23710-1WW3A/11WW3A-20261129-stock.bin",
              0x20FB, 0x1C34, 0x0B3C, 0x39F4, 0x1CA0CA71, 0x8D4C5773),
+            ("1MH2A", "rom-images/23710-1MH2A/11MH2A-20261129-stock.bin",
+             0xE3F6, 0x4BA1, 0xB1F7, 0x18F7, 0x6983EEC9, 0xEEB6B35D),
         )
         for rom, rel, s_a, s_b, boot, vec, rxor, rsum in cases:
             with self.subTest(rom=rom):
@@ -294,6 +296,8 @@ class RomChecksumsTest(unittest.TestCase):
              0xC57A, 0x7FB1, 0x93D6, 0xEAA2E809, 0x87145199, 0x7C56, 0x85F7),
             ("1MY3A", "rom-images/23710-1MY3A/11MY3A-20261129-stock.bin",
              0xC0FE, 0x7FB1, 0x93D6, 0x4838FE24, 0xB14D6B56, 0x7C56, 0x95CA),
+            ("1NK6A", "rom-images/23710-1NK6A/11NK6A-20261129-stock.bin",
+             0x7C17, 0xD9C9, 0x93D6, 0xE772BD83, 0x629F2C77, 0x7C56, 0x6C5A),
         )
         for rom, rel, s_a, s_b, boot, rxor, rsum, v_st, v_calc in cases:
             with self.subTest(rom=rom):
@@ -332,6 +336,20 @@ class RomChecksumsTest(unittest.TestCase):
              0xF566, 0xD72D, 0x651D1AF2, 0x702B1E38, 0x0AF7562F, 0xB4420D25),
             ("1CL0A", "rom-images/23710-1CL0A/11CL0A-20261129-stock.bin",
              0x4E4A, 0xD72D, 0xAC7D887E, 0xC50F1B4A, 0x0AF7562F, 0xB4420D25),
+            ("1NB0A", "rom-images/23710-1NB0A/11NB0A-20261129-stock.bin",
+             0xF27E, 0x8961, 0x7570BE3C, 0x854F172E, 0x5D64C744, 0x0A6828D2),
+            ("1NB0B", "rom-images/23710-1NB0B/11NB0B-20261129-stock.bin",
+             0xF6BC, 0x8961, 0xE8ADD291, 0xEB306FA3, 0x5D64C744, 0x0A6828D2),
+            ("1BF0A", "rom-images/23710-1BF0A/11BF0A-20261129-stock.bin",
+             0x3542, 0xDA4F, 0xAE7694FD, 0x68A86F29, 0x75C9907D, 0x76A8F083),
+            ("1BF2A", "rom-images/23710-1BF2A/11BF2A-20261129-stock.bin",
+             0xB9BE, 0xDA4F, 0x4913CE34, 0x81892E9C, 0x75C9907D, 0x76A8F083),
+            ("1BA0A", "rom-images/23710-1BA0A/11BA0A-20261129-stock.bin",
+             0x366E, 0x993D, 0x37390FB2, 0x8D952914, 0x9F2B773F, 0x2CAC8325),
+            ("1CJ0C", "rom-images/23710-1CJ0C/11CJ0C-20261129-stock.bin",
+             0x4331, 0x5D0D, 0x549B3F4C, 0x50341DB8, 0x0AFA1F46, 0xB440CC3C),
+            ("1CJ1B", "rom-images/23710-1CJ1B/11CJ1B-20261129-stock.bin",
+             0x7AC6, 0x5CE0, 0xC6F1DA1C, 0xE4DC1E52, 0x0AF9FF56, 0xB440A824),
         )
         for rom, rel, s_a, s_b, rxor, rsum, rbsum, rbxor in cases:
             with self.subTest(rom=rom):

@@ -115,6 +115,35 @@ MOV.L 00065cf4 loads this table, which reaches the call at 00065cf8 \
 the call at 00058f3c (loose-lion) in r4. Its 64 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017282"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066594, pool 00066724, 112 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Absolute Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3111
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000665d4"
+to = "1me3b:000660e0"
+value = {pool = "00066724", reader = "00066594", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066594, pool 00066724, 112 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017cda"
 level = "code"
@@ -182,6 +211,35 @@ bound test. MOV.L 00061f04 loads this table, which reaches the call at \
 00061f08 (adept-limpet) in r4, as MOV.L jk78c:00058f36 loads 00016b14, which \
 reaches the call at 00058f3c (loose-lion) in r4. Its 64 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000171de"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066410, pool 000665a0, 112 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Absolute Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3111
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00066450"
+to = "1me3b:000660e0"
+value = {pool = "000665a0", reader = "00066410", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066410, pool 000665a0, 112 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

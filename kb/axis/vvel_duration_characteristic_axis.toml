@@ -86,6 +86,33 @@ supports = "identity"
 at = "1me3b:0005b3fa"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017782"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fa (reader \
+0005b876, pool 0005ba44, 200 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration [deg]"
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0005b8e2"
+to = "1me3b:0005b3fa"
+value = {pool = "0005ba44", reader = "0005b876", words = 200}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fa (reader \
+0005b876, pool 0005ba44, 200 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000181da"
 level = "code"
@@ -135,6 +162,33 @@ shares the 1ND0A code layout and its stock bytes at this address."""
 kind = "l0"
 supports = "identity"
 at = "1nd:0005758a"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000176de"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fa (reader \
+0005b6ea, pool 0005b8b8, 200 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration [deg]"
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0005b756"
+to = "1me3b:0005b3fa"
+value = {pool = "0005b8b8", reader = "0005b6ea", words = 200}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fa (reader \
+0005b6ea, pool 0005b8b8, 200 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

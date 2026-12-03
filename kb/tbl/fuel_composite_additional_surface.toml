@@ -122,6 +122,35 @@ reads unsigned-byte cells at row*8+column. Physical quantities and \
 conversions remain unresolved."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000a6d0"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
+0007f2f8, pool 0007f59c, 66 masked words)."""
+
+[symbol.editor]
+name = "Fuel Composite - Additional Multiplier"
+category = "Fuelling / Compensation"
+order = 80
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007f344"
+to = "1me3b:0007ed78"
+value = {pool = "0007f59c", reader = "0007f2f8", words = 66}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
+0007f2f8, pool 0007f59c, 66 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000a808"
 level = "code"
@@ -186,6 +215,35 @@ clamp(floor(uint16[fffea55e]/20)-420,0,255). The explicit axis contains \
 eight uint8 points. Wrapper 000284fc bounds both indices at 7 and reads \
 unsigned-byte cells at row*8+column. Physical quantities and conversions \
 remain unresolved."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000a6a4"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
+0007efcc, pool 0007f270, 66 masked words)."""
+
+[symbol.editor]
+name = "Fuel Composite - Additional Multiplier"
+category = "Fuelling / Compensation"
+order = 80
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007f018"
+to = "1me3b:0007ed78"
+value = {pool = "0007f270", reader = "0007efcc", words = 66}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
+0007efcc, pool 0007f270, 66 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

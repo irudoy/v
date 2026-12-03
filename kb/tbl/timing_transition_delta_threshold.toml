@@ -159,6 +159,54 @@ the call at 00078076 (helper 0002aa48) in r4, as MOV.L jk78c:00068f8c loads \
 Its 16 stock bytes differ from JK78C in 16 bytes."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000139ea"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078072 (reader \
+000784c8, pool 000786f0, 252 masked words)."""
+
+[symbol.editor]
+name = "Timing Transition Delta Threshold"
+category = "Ignition / State and Event Corrections"
+order = 3056
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    176,
+    192,
+    208,
+    224,
+    240,
+]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00078602"
+to = "1me3b:00078072"
+value = {pool = "000786f0", reader = "000784c8", words = 252}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078072 (reader \
+000784c8, pool 000786f0, 252 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00013fea"
 level = "code"
@@ -238,6 +286,54 @@ the call at 000740e4 (helper 000287cc) in r4, as MOV.L jk78c:00068f8c loads \
 00013760, which reaches the call at jk78c:00068f90 (helper 000281b0) in r4. \
 Its 16 stock bytes differ from JK78C in 16 bytes on 1ND0A and in 9 bytes on \
 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000139ae"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078072 (reader \
+000782b0, pool 000784d8, 34 masked words)."""
+
+[symbol.editor]
+name = "Timing Transition Delta Threshold"
+category = "Ignition / State and Event Corrections"
+order = 3056
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    176,
+    192,
+    208,
+    224,
+    240,
+]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000783ea"
+to = "1me3b:00078072"
+value = {pool = "000784d8", reader = "000782b0", words = 34}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078072 (reader \
+000782b0, pool 000784d8, 34 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

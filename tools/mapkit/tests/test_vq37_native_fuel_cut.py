@@ -16,6 +16,7 @@ TARGETS = (
     "1BU4A", "1BU5A", "1WW2A", "1WW3A",
     "1WW3B", "3EV2A", "3EV3A",
     "1MY2A", "1MY3A",
+    "1MH2A", "1NK6A",
 )
 
 

@@ -123,6 +123,39 @@ reaches the call at jk78c:00069386 (helper 00027d74) in r4. Its 64 stock \
 bytes differ from JK78C in 56 bytes."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009da0"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078874 (reader \
+00078af0, pool 00078e5c, 88 masked words)."""
+
+[symbol.editor]
+name = "Event Timing Conditional Centered Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3000
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_x_name = "Event timing coordinate [stored count]"
+static_axis_y = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_y_name = "Doubled state coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00078e04"
+to = "1me3b:00078874"
+value = {pool = "00078e5c", reader = "00078af0", words = 88}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078874 (reader \
+00078af0, pool 00078e5c, 88 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00009ed8"
 level = "code"
@@ -188,6 +221,39 @@ bit 7). MOV.L 00074456 loads this table, which reaches the call at 0007445c \
 (helper 00028390) in r4, as MOV.L jk78c:0006937e loads 00009ada, which \
 reaches the call at jk78c:00069386 (helper 00027d74) in r4. Its 64 stock \
 bytes differ from JK78C in 56 bytes on 1ND0A and equal JK78C on 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00009d74"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078874 (reader \
+000788d8, pool 00078c44, 100 masked words)."""
+
+[symbol.editor]
+name = "Event Timing Conditional Centered Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3000
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_x_name = "Event timing coordinate [stored count]"
+static_axis_y = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_y_name = "Doubled state coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00078bec"
+to = "1me3b:00078874"
+value = {pool = "00078c44", reader = "000788d8", words = 100}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078874 (reader \
+000788d8, pool 00078c44, 100 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

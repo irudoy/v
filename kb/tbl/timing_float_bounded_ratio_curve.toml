@@ -114,6 +114,35 @@ jk78c:00058540 loads 00015736, which reaches the call at 00058548 \
 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015afc"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065688 (reader \
+00065afe, pool 00065d90, 120 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Bounded Ratio Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3107
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00065b7c"
+to = "1me3b:00065688"
+value = {pool = "00065d90", reader = "00065afe", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065688 (reader \
+00065afe, pool 00065d90, 120 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000162c4"
 level = "code"
@@ -182,6 +211,35 @@ reads the same curve and axis. MOV.L 000615cc loads this table, which \
 reaches the call at 000615d0 (merciful-harrier) in r4, as MOV.L \
 jk78c:00058540 loads 00015736, which reaches the call at 00058548 \
 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00015ab8"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065688 (reader \
+00065972, pool 00065bf0, 120 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Bounded Ratio Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3107
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000659f0"
+to = "1me3b:00065688"
+value = {pool = "00065bf0", reader = "00065972", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065688 (reader \
+00065972, pool 00065bf0, 120 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

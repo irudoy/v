@@ -115,6 +115,35 @@ loads 0000b9fa, which reaches the call at 00057f56 (voracious-oriole) in r4. \
 Its 128 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000bd40"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00065400, pool 00065790, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3102
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000654fe"
+to = "1me3b:0006500a"
+value = {pool = "00065790", reader = "00065400", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00065400, pool 00065790, 80 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000c078"
 level = "code"
@@ -183,6 +212,35 @@ through the 16x16 wrapper. MOV.L 0006121e loads this table, which reaches \
 the call at 00061222 (beryl-sawfish) in r4, as MOV.L jk78c:00057f4a loads \
 0000b9fa, which reaches the call at 00057f56 (voracious-oriole) in r4. Its \
 128 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000bd14"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00065274, pool 00065604, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3102
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00065372"
+to = "1me3b:0006500a"
+value = {pool = "00065604", reader = "00065274", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00065274, pool 00065604, 80 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

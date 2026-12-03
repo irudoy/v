@@ -103,6 +103,33 @@ reaches the call at 0005938a (pristine-slug) in r5. Its 16 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00014ce2"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+00066478, pool 000666fc, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Axis A"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0006652e"
+to = "1me3b:0006603a"
+value = {pool = "000666fc", reader = "00066478", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+00066478, pool 000666fc, 139 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000152fa"
 level = "code"
@@ -168,6 +195,33 @@ well. MOV.L 0006224a loads this axis, which reaches the call at 00062254 \
 (delectable-mastodon) in r5, as MOV jk78c:00059378 passes 0001491c, which \
 reaches the call at 0005938a (pristine-slug) in r5. Its 16 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014c9e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+000662f4, pool 00066578, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Axis A"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000663aa"
+to = "1me3b:0006603a"
+value = {pool = "00066578", reader = "000662f4", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+000662f4, pool 00066578, 139 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

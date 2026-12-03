@@ -46,6 +46,11 @@ ROM_BINDINGS = {
     '1WW3B': '1ww3b', '3EV2A': '1ww3b', '3EV3A': '1ww3b',
     '1MY2A': '1my2a', '1MY3A': '1my2a',
     '1CA4A': '1ca4a', '1CA5A': '1ca4a', '1CJ0A': '1ca4a', '1CJ1A': '1ca4a', '1CL0A': '1ca4a',
+    '1NB0A': '1nb0a', '1NB0B': '1nb0a',
+    '1BF0A': '1bf0a', '1BF2A': '1bf0a',
+    '1BA0A': '1ba0a',
+    '1CJ0C': '1cj0c', '1CJ1B': '1cj1b',
+    '1MH2A': '1mh2a', '1NK6A': '1nk6a',
 }
 # Images of one layout share a view while every image-restricted symbol treats
 # them alike; the exact-mode byte table keeps JK08A apart, and the mailbox-26
@@ -54,7 +59,8 @@ SHARED_VIEWS = {
     'JK08A', 'JK00A+JK03A+JK03B', 'JK00C', 'JK00D', 'JK78C', 'JL20A',
     '1ND0A+1ND3B', 'JU66B', '1ME3B', '1EK7A', '1PN5A+1PN5B+1PP9A',
     '1BU4A+1BU5A+1WW2A+1WW3A', '1WW3B+3EV2A+3EV3A', '1MY2A+1MY3A',
-    '1CA4A+1CA5A+1CJ0A+1CJ1A+1CL0A',
+    '1CA4A+1CA5A+1CJ0A+1CJ1A+1CL0A', '1NB0A+1NB0B', '1BF0A+1BF2A',
+    '1BA0A', '1CJ0C', '1CJ1B', '1MH2A', '1NK6A',
 }
 
 

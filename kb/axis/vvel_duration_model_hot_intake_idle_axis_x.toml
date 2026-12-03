@@ -114,6 +114,33 @@ supports = "identity"
 at = "1me3b:00075240"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017462"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000750a8 (reader \
+00074a14, pool 000757c8, 287 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00075630"
+to = "1me3b:000750a8"
+value = {pool = "000757c8", reader = "00074a14", words = 287}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000750a8 (reader \
+00074a14, pool 000757c8, 287 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017eba"
 level = "code"
@@ -139,6 +166,33 @@ value = {pool = "0007668c", reader = "000758d8", words = 289}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00076724 (reader \
 000758d8, pool 0007668c, 289 masked words)."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000173be"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000750a8 (reader \
+00074808, pool 000755bc, 287 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00075424"
+to = "1me3b:000750a8"
+value = {pool = "000755bc", reader = "00074808", words = 287}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000750a8 (reader \
+00074808, pool 000755bc, 287 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

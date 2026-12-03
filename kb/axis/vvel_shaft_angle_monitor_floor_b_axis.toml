@@ -149,6 +149,32 @@ supports = "identity"
 at = "1me3b:00061f98"
 
 [[symbol]]
+layout = "1mh2a"
+address = "000174c2"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:00063102 (reader \
+000621b0, pool 00062480, anchor 00062230/0006303c, 13 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000622f6"
+to = "1ek7a:00063102"
+value = {anchor = "00062230", donor_anchor = "0006303c", pool = "00062480", reader = "000621b0", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:00063102 (reader \
+000621b0, pool 00062480, anchor 00062230/0006303c, 13 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017f1a"
 level = "code"
@@ -212,6 +238,33 @@ floor B; stock bytes are identical to JK78C 0x00016D54. 1ND3B shares the \
 kind = "l0"
 supports = "identity"
 at = "1nd:0005e598"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001741e"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e0e (reader \
+00062020, pool 000622f0, anchor 000620a0/00061d48, 13 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00062166"
+to = "1me3b:00061e0e"
+value = {anchor = "000620a0", donor_anchor = "00061d48", pool = "000622f0", reader = "00062020", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e0e (reader \
+00062020, pool 000622f0, anchor 000620a0/00061d48, 13 masked words; paired \
+with vvel_shaft_angle_monitor_floor_b at 00062168)."""
 
 [[symbol]]
 layout = "1pn5a"

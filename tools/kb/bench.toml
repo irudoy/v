@@ -139,7 +139,7 @@ question = "The state of the knowledge base"
 command = "kb brief"
 # The answer lists every fact owner of the registry table and every layout,
 # which grow as layouts and registries are added.
-budget = 2800
+budget = 3600
 expect = [
     '^graph .*fingerprint .*commit',
     '^fact owners$',

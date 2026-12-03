@@ -78,6 +78,33 @@ at = "1me3b:0011cfe8"
 to = "jk78c:00017134"
 
 [[symbol]]
+layout = "1mh2a"
+address = "000178b2"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d20a (reader \
+0011e1ba, pool 0011e3f0, 209 masked words)."""
+
+[symbol.editor]
+name = "Duty Controller - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0011e20a"
+to = "1me3b:0011d20a"
+value = {pool = "0011e3f0", reader = "0011e1ba", words = 209}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d20a (reader \
+0011e1ba, pool 0011e3f0, 209 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001830a"
 level = "code"
@@ -117,6 +144,33 @@ kind = "l0"
 supports = "homology"
 at = "1nd:0011161c"
 to = "jk78c:00017134"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001780e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d20a (reader \
+0011e356, pool 0011e58c, 209 masked words)."""
+
+[symbol.editor]
+name = "Duty Controller - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0011e3a6"
+to = "1me3b:0011d20a"
+value = {pool = "0011e58c", reader = "0011e356", words = 209}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011d20a (reader \
+0011e356, pool 0011e58c, 209 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

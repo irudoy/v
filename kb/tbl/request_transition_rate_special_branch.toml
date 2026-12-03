@@ -120,6 +120,35 @@ of 00008968 in the same way. At 000b330e the target reads 0000b894 as the \
 equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000b8e0"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 4
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330e (reader \
+000b3a80, pool 000b3f5c, 205 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate - Special Branch"
+category = "Electronic Throttle Control / Requested Torque"
+order = 137
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b3e62"
+to = "1me3b:000b330e"
+value = {pool = "000b3f5c", reader = "000b3a80", words = 205}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330e (reader \
+000b3a80, pool 000b3f5c, 205 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000ba18"
 level = "code"
@@ -185,6 +214,35 @@ bit 7 of 00008968 in the same way. At 000ac08a the target reads 0000b7e0 as \
 the 4x4 rate table of the special branch, as JK78C 00096ce0 reads 0000b39a \
 at 0009705e. 1ND0A stock bytes differ from JK78C and equal 1ME3B; 1ND3B \
 stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000b8b4"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 4
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330e (reader \
+000b2e3a, pool 000b33f4, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate - Special Branch"
+category = "Electronic Throttle Control / Requested Torque"
+order = 137
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b321c"
+to = "1me3b:000b330e"
+value = {pool = "000b33f4", reader = "000b2e3a", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330e (reader \
+000b2e3a, pool 000b33f4, 146 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

@@ -80,6 +80,33 @@ supports = "identity"
 at = "1me3b:0007b1ac"
 
 [[symbol]]
+layout = "1mh2a"
+address = "000171b2"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1ac (reader \
+0007b740, pool 0007b8c4, 95 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007b74c"
+to = "1me3b:0007b1ac"
+value = {pool = "0007b8c4", reader = "0007b740", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1ac (reader \
+0007b740, pool 0007b8c4, 95 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017bda"
 level = "code"
@@ -119,6 +146,33 @@ curve 0001456a, the stock breakpoints 15, 16, 17, 18, 19 and 20 read about \
 kind = "l0"
 supports = "identity"
 at = "1nd:00076ade"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001710e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1ac (reader \
+0007b4f0, pool 0007b674, 95 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007b4fc"
+to = "1me3b:0007b1ac"
+value = {pool = "0007b674", reader = "0007b4f0", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1ac (reader \
+0007b4f0, pool 0007b674, 95 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

@@ -39,6 +39,25 @@ supports = "identity"
 at = "1me3b:0007b310"
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe946a"
+name = "electric-husky"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007b740, pool 0007b8b0, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007b788"
+to = "1me3b:0007b1e8"
+value = {pool = "0007b8b0", reader = "0007b740", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007b740, pool 0007b8b0, 95 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "fffe9474"
 name = "ebony-marmot"
@@ -56,6 +75,25 @@ value = {anchor = "0007c67e", donor_anchor = "0007b1bc", pool = "0007c7d4", read
 note = """
 Anchored stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007c5fe, pool 0007c7d4, anchor 0007c67e/0007b1bc, 19 shape-masked words)."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "fffe945e"
+name = "thundering-shrew"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007b4f0, pool 0007b660, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007b538"
+to = "1me3b:0007b1e8"
+value = {pool = "0007b660", reader = "0007b4f0", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007b4f0, pool 0007b660, 95 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"
@@ -131,3 +169,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1my2a:0007c7d4"
 value = "fffe9474"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007b8b0"
+value = "fffe946a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007b660"
+value = "fffe945e"

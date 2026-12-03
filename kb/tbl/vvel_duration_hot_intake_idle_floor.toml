@@ -72,6 +72,35 @@ supports = "identity"
 at = "1me3b:000633f4"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00016688"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006311c (reader \
+000634a4, pool 000638ec, 160 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Floor - Hot Intake Idle"
+category = "Variable Valve Timing / VVEL Duration"
+order = 14
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00063614"
+to = "1me3b:0006311c"
+value = {pool = "000638ec", reader = "000634a4", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006311c (reader \
+000634a4, pool 000638ec, 160 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00016ec0"
 level = "code"
@@ -99,6 +128,35 @@ value = {pool = "0006480c", reader = "000643c2", words = 160}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00064430 (reader \
 000643c2, pool 0006480c, 160 masked words)."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000165e4"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006311c (reader \
+00063314, pool 0006375c, 379 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Floor - Hot Intake Idle"
+category = "Variable Valve Timing / VVEL Duration"
+order = 14
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00063484"
+to = "1me3b:0006311c"
+value = {pool = "0006375c", reader = "00063314", words = 379}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006311c (reader \
+00063314, pool 0006375c, 379 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

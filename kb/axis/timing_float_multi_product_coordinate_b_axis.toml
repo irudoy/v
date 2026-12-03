@@ -102,6 +102,33 @@ jk78c:000599e0 loads 0001495c, which reaches the call at 000599e6 \
 (blue-mouflon) in r5. Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00014d22"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d6 (reader \
+0006685a, pool 00066a0c, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate B Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000668ca"
+to = "1me3b:000663d6"
+value = {pool = "00066a0c", reader = "0006685a", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d6 (reader \
+0006685a, pool 00066a0c, 155 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001533a"
 level = "code"
@@ -167,6 +194,33 @@ loads this axis, which reaches the call at 000625ec (merciful-harrier) in \
 r5, as MOV.L jk78c:000599e0 loads 0001495c, which reaches the call at \
 000599e6 (blue-mouflon) in r5. Its 32 stock bytes equal JK78C on 1ND0A and \
 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014cde"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d6 (reader \
+000666d6, pool 00066888, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate B Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00066746"
+to = "1me3b:000663d6"
+value = {pool = "00066888", reader = "000666d6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663d6 (reader \
+000666d6, pool 00066888, 155 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

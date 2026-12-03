@@ -124,6 +124,34 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00014f9d"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:000516de"
+to = "jk00d:000515a8"
+value = {anchor = "00051774", donor_anchor = "0005163e", pool = "000518ec", reader = "0005165e", words = 17}
+note = """
+Anchored stock-binary bin-reader match against jk00d:000515a8 (reader \
+0005165e, pool 000518ec, anchor 00051774/0005163e, 17 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014ff9"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:000517f6"
+to = "jk00d:000515a8"
+value = {anchor = "0005188c", donor_anchor = "0005163e", pool = "00051a04", reader = "00051776", words = 17}
+note = """
+Anchored stock-binary bin-reader match against jk00d:000515a8 (reader \
+00051776, pool 00051a04, anchor 0005188c/0005163e, 17 masked words)."""
+
+[[symbol]]
 layout = "1bu4a"
 address = "000141fc"
 level = "code"
@@ -160,6 +188,36 @@ Direct stock-binary bin-reader match against jk00d:000515a8 (reader \
 00052cc6, pool 00052ef4, 23 shape-masked words)."""
 
 [[symbol]]
+layout = "1cj0c"
+address = "0001542f"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:00052ef4"
+to = "7mfk:0004fc02"
+value = {anchor = "00052ed4", donor_anchor = "0004fbe4", pool = "000530fc", reader = "00052e54", shape = true, words = 13}
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004fc02 (reader \
+00052e54, pool 000530fc, anchor 00052ed4/0004fbe4, 13 shape-masked words; \
+paired with over_run_fuel_cut at 00052f04)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001542f"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:00052ef4"
+to = "7mfk:0004fc02"
+value = {anchor = "00052ed4", donor_anchor = "0004fbe4", pool = "000530fc", reader = "00052e54", shape = true, words = 13}
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004fc02 (reader \
+00052e54, pool 000530fc, anchor 00052ed4/0004fbe4, 13 shape-masked words; \
+paired with over_run_fuel_cut at 00052f04)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014368"
 
@@ -185,6 +243,20 @@ the exact rising-edge table 00013f38 as an adjacent pair with one RAM \
 operand through 0002aa48 as 1ND0A 00077464 reads 000140c4 and 00014104"""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013f34"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007c2f6"
+to = "1me3b:0007bd42"
+value = {pool = "0007c4b8", reader = "0007c0ea", words = 227}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007bd42 (reader \
+0007c0ea, pool 0007c4b8, 227 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014534"
 level = "code"
@@ -203,6 +275,20 @@ Direct stock-binary bin-reader match against 1ek7a:0007d542 (reader \
 0007d01e, pool 0007d3d8, 35 masked words)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "00014a21"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:00050ce8"
+to = "jk00d:000515a8"
+value = {pool = "00050e50", reader = "00050cc2", words = 58}
+note = """
+Direct stock-binary bin-reader match against jk00d:000515a8 (reader \
+00050cc2, pool 00050e50, 58 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000140c4"
 
@@ -214,6 +300,20 @@ to = "7mfk:000126e4"
 note = """
 homologous DFCO coordinator preserves the held-request table role and \
 near-exact calibration shape"""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013ee0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007c09a"
+to = "1me3b:0007bd42"
+value = {pool = "0007c25c", reader = "0007be8e", words = 212}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007bd42 (reader \
+0007be8e, pool 0007c25c, 212 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

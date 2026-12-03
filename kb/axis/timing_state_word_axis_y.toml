@@ -150,6 +150,33 @@ which reaches the call at 000660f8 (airborne-fox) in r6. Its 32 stock bytes \
 equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015e10"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd2 (reader \
+00074a14, pool 00075518, 293 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007535a"
+to = "1me3b:00074dd2"
+value = {pool = "00075518", reader = "00074a14", words = 293}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd2 (reader \
+00074a14, pool 00075518, 293 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000165e8"
 level = "code"
@@ -214,6 +241,33 @@ each selected by the bank bit. It is the y axis of every word lookup. MOV.L \
 (abstract-poodle) in r6, as MOV.L jk78c:000660f0 loads 00015912, which \
 reaches the call at 000660f8 (airborne-fox) in r6. Its 32 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00015dac"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd2 (reader \
+00074808, pool 0007530c, 295 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007514e"
+to = "1me3b:00074dd2"
+value = {pool = "0007530c", reader = "00074808", words = 295}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd2 (reader \
+00074808, pool 0007530c, 295 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

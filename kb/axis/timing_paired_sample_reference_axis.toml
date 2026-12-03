@@ -89,6 +89,33 @@ call at jk78c:00068758 (helper 000282c8) in r5. Its 16 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00014692"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077334 (reader \
+00077858, pool 00077a8c, 271 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Sample Reference Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000778c8"
+to = "1me3b:00077334"
+value = {pool = "00077a8c", reader = "00077858", words = 271}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077334 (reader \
+00077858, pool 00077a8c, 271 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014c92"
 level = "code"
@@ -145,6 +172,33 @@ MOV.L 0007334e loads this axis, which reaches the call at 00073356 (helper \
 000288e4) in r5, as MOV.L jk78c:00068752 loads 000142fc, which reaches the \
 call at jk78c:00068758 (helper 000282c8) in r5. Its 16 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001464e"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077334 (reader \
+00077640, pool 00077874, 271 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Sample Reference Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000776b0"
+to = "1me3b:00077334"
+value = {pool = "00077874", reader = "00077640", words = 271}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077334 (reader \
+00077640, pool 00077874, 271 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

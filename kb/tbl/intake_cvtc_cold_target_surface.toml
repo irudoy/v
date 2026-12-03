@@ -154,6 +154,42 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0000b91a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000c5eb4, pool 000c60d0, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:000c5f32"
+to = "jk00d:000c364a"
+value = {pool = "000c60d0", reader = "000c5eb4", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000c5eb4, pool 000c60d0, 77 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "0000b946"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000c6994, pool 000c6bb0, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:000c6a12"
+to = "jk00d:000c364a"
+value = {pool = "000c6bb0", reader = "000c6994", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000c6994, pool 000c6bb0, 77 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "0000ba84"
 level = "code"
@@ -170,6 +206,60 @@ value = {pool = "000cea04", reader = "000ce7e8", words = 77}
 note = """
 Direct stock-binary bin-reader match against jk00d:000c364a (reader \
 000ce7e8, pool 000cea04, 77 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "0000ba88"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000ceab8, pool 000cecd4, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:000ceb36"
+to = "jk00d:000c364a"
+value = {pool = "000cecd4", reader = "000ceab8", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000ceab8, pool 000cecd4, 77 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "0000ba88"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000ceab8, pool 000cecd4, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:000ceb36"
+to = "jk00d:000c364a"
+value = {pool = "000cecd4", reader = "000ceab8", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000ceab8, pool 000cecd4, 77 masked words)."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "0000b89e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000c2648, pool 000c28ec, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000c26c6"
+to = "jk00d:000c364a"
+value = {pool = "000c28ec", reader = "000c2648", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c364a (reader \
+000c2648, pool 000c28ec, 77 masked words)."""
 
 [[symbol]]
 layout = "7mfk"
@@ -503,6 +593,19 @@ counterpart of 1ND 0010ecf8, without a call in the slot of source accessor \
 000bda64"""
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+The 1MH2A intake CVTC/VVEL resolver at 00063650 uses the VQ37 target-native \
+intake surfaces rather than the 7MFK intake CVTC surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00063650"
+value = "d4ac66936de34a0b"
+
+[[status]]
 layout = "1my2a"
 state = "absent"
 note = """
@@ -530,6 +633,19 @@ note = """
 after its two bank calls of 0010ea78 the dispatcher calls 0010eba4, the \
 counterpart of source 000bdb66; source dispatcher 000bd170 calls target \
 accessor 000bda64 between them"""
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+The 1NK6A intake CVTC/VVEL resolver at 000634c0 uses the VQ37 target-native \
+intake surfaces rather than the 7MFK intake CVTC surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:000634c0"
+value = "d4ac66936de34a0b"
 
 [[status]]
 layout = "1pn5a"

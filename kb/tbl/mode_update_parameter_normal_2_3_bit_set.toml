@@ -122,6 +122,37 @@ jk78c:000828d0 (helper 00028198) in r4. Its 8 stock bytes differ from JK78C \
 in 7 bytes."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001438a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00096062 (reader \
+000965c4, pool 00096730, 159 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Normal 2 3 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3017
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0009669a"
+to = "1me3b:00096062"
+value = {pool = "00096730", reader = "000965c4", words = 159}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00096062 (reader \
+000965c4, pool 00096730, 159 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001498a"
 level = "code"
@@ -188,6 +219,37 @@ this table, which reaches the call at 000904d8 (helper 000287b4) in r4, as \
 MOV.L jk78c:000828b0 loads 0001402c, which reaches the call at \
 jk78c:000828d0 (helper 00028198) in r4. Its 8 stock bytes differ from JK78C \
 in 7 bytes on 1ND0A and equal JK78C on 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00014346"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00096062 (reader \
+00096228, pool 00096394, 159 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Normal 2 3 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3017
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000962fe"
+to = "1me3b:00096062"
+value = {pool = "00096394", reader = "00096228", words = 159}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00096062 (reader \
+00096228, pool 00096394, 159 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

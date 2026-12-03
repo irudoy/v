@@ -71,6 +71,38 @@ with target-local storage; the compiler packs the active and armed flags of \
 the state byte into bits 3 and 2."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0007b740"
+level = "code"
+note = """
+190-byte rev-limit fuel-cut predicate at 0007b740, byte-identical to \
+1me3b:0007b1a0."""
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:0007b740"
+to = "1me3b:0007b1a0"
+sha256 = "6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690"
+note = """
+Exact 190-byte match against 1me3b:0007b1a0 (sha256 \
+6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007ae92"
+count = 1
+value = "b455"
+key = "predicate_call"
+note = """
+The BSR at coordinator instruction ordinal 223 targets 0007b740, the third \
+Boolean predicate aggregated by the final fuel-mask coordinator. It \
+interpolates the adjacent activation and release curves on the shared \
+eight-point axis, caps both results with the adjacent scalar limits, and \
+compares them with the current native RPM word."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0007c662"
 level = "code"
@@ -119,6 +151,38 @@ The BSR at coordinator instruction ordinal 223 targets FUN_00076ad2, the \
 first Boolean predicate aggregated by the final fuel-mask coordinator. Its \
 190-byte implementation preserves the JK78C cap, interpolation, activation, \
 release, and hysteresis structure with target-local storage and RAM state."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0007b4f0"
+level = "code"
+note = """
+190-byte rev-limit fuel-cut predicate at 0007b4f0, byte-identical to \
+1me3b:0007b1a0."""
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:0007b4f0"
+to = "1me3b:0007b1a0"
+sha256 = "6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690"
+note = """
+Exact 190-byte match against 1me3b:0007b1a0 (sha256 \
+6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007ac82"
+count = 1
+value = "b435"
+key = "predicate_call"
+note = """
+The BSR at coordinator instruction ordinal 223 targets 0007b4f0, the third \
+Boolean predicate aggregated by the final fuel-mask coordinator. It \
+interpolates the adjacent activation and release curves on the shared \
+eight-point axis, caps both results with the adjacent scalar limits, and \
+compares them with the current native RPM word."""
 
 [[symbol]]
 layout = "1pn5a"

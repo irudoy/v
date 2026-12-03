@@ -99,6 +99,35 @@ supports = "identity"
 at = "1me3b:00063946"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017692"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063946 (reader \
+00063db4, pool 00063ef4, 135 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - High-Load Phase"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00063e3a"
+to = "1me3b:00063946"
+value = {pool = "00063ef4", reader = "00063db4", words = 135}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063946 (reader \
+00063db4, pool 00063ef4, 135 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000180ea"
 level = "code"
@@ -147,6 +176,35 @@ shares the 1ND0A code layout and its stock bytes at this address."""
 kind = "l0"
 supports = "identity"
 at = "1nd:00060174"
+
+[[symbol]]
+layout = "1nk6a"
+address = "000175ee"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063946 (reader \
+00063c28, pool 00063d68, 135 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - High-Load Phase"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00063cae"
+to = "1me3b:00063946"
+value = {pool = "00063d68", reader = "00063c28", words = 135}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063946 (reader \
+00063c28, pool 00063d68, 135 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

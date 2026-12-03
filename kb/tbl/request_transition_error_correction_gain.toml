@@ -124,6 +124,37 @@ Stock bytes 03e8 differ from JK78C 0000 and equal 1ND0A; 1ND3B stock bytes \
 equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009488"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b3a80, pool 000b3f44, offset 0x8, 205 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Gain"
+category = "Electronic Throttle Control / Requested Torque"
+order = 140
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["gain"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b3e46"
+to = "1me3b:000b32f2"
+value = {offset = 8, pool = "000b3f44", reader = "000b3a80", words = 205}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b3a80, pool 000b3f44, offset 0x8, 205 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000095a2"
 level = "code"
@@ -191,6 +222,37 @@ bit 7 of 00008968 in the same way. At 000ac14a the target reads 000093a0 as \
 the gain of the error correction, as JK78C 00096ce0 reads 00009186 at \
 000971c0. 1ND0A stock bytes 03e8 differ from JK78C 0000 and equal 1ME3B; \
 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000947c"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b2e3a, pool 000b33e8, offset 0x8, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Gain"
+category = "Electronic Throttle Control / Requested Torque"
+order = 140
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["gain"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b3200"
+to = "1me3b:000b32f2"
+value = {offset = 8, pool = "000b33e8", reader = "000b2e3a", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
+000b2e3a, pool 000b33e8, offset 0x8, 146 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

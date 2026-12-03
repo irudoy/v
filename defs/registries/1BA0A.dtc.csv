@@ -1,0 +1,49 @@
+index,dtc,record_addr,attribute_addr,stock_attribute,disabled_attribute,group,confidence,note
+10,P0306,0001cb00,00018b6c,00b0,0000,misfire,code,Cylinder 6 misfire detected
+11,P0305,0001cb0c,00018b6a,00b0,0000,misfire,code,Cylinder 5 misfire detected
+12,P0304,0001cb18,00018b68,00b0,0000,misfire,code,Cylinder 4 misfire detected
+13,P0303,0001cb24,00018b66,00b0,0000,misfire,code,Cylinder 3 misfire detected
+14,P0302,0001cb30,00018b64,00b0,0000,misfire,code,Cylinder 2 misfire detected
+15,P0301,0001cb3c,00018b62,00b0,0000,misfire,code,Cylinder 1 misfire detected
+16,P0300,0001cb48,00018b6e,00b0,0000,misfire,code,Random or multiple cylinder misfire detected
+17,P0420,0001cb54,00018a90,00a0,0000,catalyst,code,Catalyst efficiency bank 1
+18,P0430,0001cb60,00018a92,00a0,0000,catalyst,code,Catalyst efficiency bank 2
+40,P1610,0001cc68,00018b56,0000,0000,nats,code,NATS LOCK MODE; descriptor suppression only because attribute is already zero
+46,P0443,0001ccb0,00018aec,00a0,0000,evap,code,Purge control valve circuit
+47,P0448,0001ccbc,00018a96,00a0,0000,evap,code,Vent control circuit short
+48,P0455,0001ccc8,00018b16,00a0,0000,evap,code,Gross leak
+49,P0447,0001ccd4,00018a98,00a0,0000,evap,code,Vent control circuit open
+50,P0075,0001cce0,00018d0a,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 1
+51,P0081,0001ccec,00018d0c,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 2
+63,P0078,0001cd7c,00018d22,00a0,0000,exhaust_vtc,code,Exhaust valve timing control magnet retarder circuit bank 1
+64,P0084,0001cd88,00018d24,00a0,0000,exhaust_vtc,code,Exhaust valve timing control magnet retarder circuit bank 2
+129,P1078,0001d094,00018d1a,06a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path A bank 1
+130,P1084,0001d0a0,00018d1c,06a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path A bank 2
+131,P1078,0001d0ac,00018d1e,06a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path B bank 1
+132,P1084,0001d0b8,00018d20,06a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path B bank 2
+164,P0139,0001d238,00018ba0,00a0,0000,rear_o2,code,Slow response bank 1 sensor 2
+165,P0159,0001d244,00018bb0,00a0,0000,rear_o2,code,Slow response bank 2 sensor 2
+166,P0138,0001d250,00018b9a,00a0,0000,rear_o2,code,High voltage path A bank 1 sensor 2
+167,P0158,0001d25c,00018baa,00a0,0000,rear_o2,code,High voltage path A bank 2 sensor 2
+168,P0137,0001d268,00018ba2,00a0,0000,rear_o2,code,Low voltage bank 1 sensor 2
+169,P0157,0001d274,00018bb2,00a0,0000,rear_o2,code,Low voltage bank 2 sensor 2
+170,P0138,0001d280,00018b98,00a0,0000,rear_o2,code,High voltage path B bank 1 sensor 2
+171,P0158,0001d28c,00018ba8,00a0,0000,rear_o2,code,High voltage path B bank 2 sensor 2
+172,P0038,0001d298,00018be2,00a0,0000,rear_o2_heater,code,Heater control high bank 1 sensor 2
+173,P0058,0001d2a4,00018be4,00a0,0000,rear_o2_heater,code,Heater control high bank 2 sensor 2
+174,P0037,0001d2b0,00018be6,00a0,0000,rear_o2_heater,code,Heater control low bank 1 sensor 2
+175,P0057,0001d2bc,00018be8,00a0,0000,rear_o2_heater,code,Heater control low bank 2 sensor 2
+192,P0451,0001d388,00018b06,00a0,0000,evap,code,Pressure sensor range or performance
+198,P0444,0001d3d0,00018aee,00a0,0000,evap,code,Purge control valve circuit open
+199,P0445,0001d3dc,00018af0,00a0,0000,evap,code,Purge control valve circuit short
+205,P0011,0001d424,00018d02,00a0,0000,intake_vtc,code,Intake valve timing control performance bank 1
+206,P0021,0001d430,00018d04,00a0,0000,intake_vtc,code,Intake valve timing control performance bank 2
+207,P0014,0001d43c,00018cfe,00a0,0000,exhaust_vtc,code,Exhaust valve timing control performance bank 1
+208,P0024,0001d448,00018d00,00a0,0000,exhaust_vtc,code,Exhaust valve timing control performance bank 2
+209,P0452,0001d454,00018ae8,00a0,0000,evap,code,Pressure sensor low
+210,P0453,0001d460,00018ae6,00a0,0000,evap,code,Pressure sensor high
+211,P0441,0001d46c,00018af6,00a0,0000,evap,code,Incorrect purge flow
+212,P0447,0001d478,00018a9a,00a0,0000,evap,code,Vent control circuit open alternate path
+213,P0456,0001d484,00018b04,00a0,0000,evap,code,Very small leak
+215,P0442,0001d49c,00018afe,00a0,0000,evap,code,Small leak
+290,P1422,0001d820,00018a00,00a0,0000,manufacturer_specific,code,Local physical monitor name unresolved

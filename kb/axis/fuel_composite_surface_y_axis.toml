@@ -91,6 +91,33 @@ without the JK78C coordinate transform. The final index is bounded at 7; \
 physical quantity and conversion remain unresolved."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00016728"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
+0007f428, pool 0007f594, 117 masked words)."""
+
+[symbol.editor]
+name = "Composite Multiplier - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007f48a"
+to = "1me3b:0007eebe"
+value = {pool = "0007f594", reader = "0007f428", words = 117}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
+0007f428, pool 0007f594, 117 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00016f60"
 level = "code"
@@ -138,6 +165,33 @@ axis. The raw column coordinate is \
 clamp(floor(uint16[fffea55e]/20)-420,0,255). The explicit axis contains \
 eight uint8 points. The final index is bounded at 7; physical quantity and \
 conversion remain unresolved."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00016684"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
+0007f0fc, pool 0007f268, 117 masked words)."""
+
+[symbol.editor]
+name = "Composite Multiplier - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007f15e"
+to = "1me3b:0007eebe"
+value = {pool = "0007f268", reader = "0007f0fc", words = 117}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
+0007f0fc, pool 0007f268, 117 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

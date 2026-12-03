@@ -609,6 +609,7 @@ FUEL_CUT_TARGETS = (
     "1BU4A", "1BU5A", "1WW2A", "1WW3A",
     "1WW3B", "3EV2A", "3EV3A",
     "1MY2A", "1MY3A",
+    "1MH2A", "1NK6A",
 )
 TARGETS = (*FUEL_CUT_TARGETS, "JK00C", "JK00D")
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of

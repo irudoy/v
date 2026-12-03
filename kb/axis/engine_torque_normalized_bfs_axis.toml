@@ -31,6 +31,34 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00023790"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:00068920"
+to = "jk00d:00067bee"
+value = {pool = "00068ab8", reader = "000688de", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk00d:00067bee (reader \
+000688de, pool 00068ab8, 63 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00023790"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:0006916c"
+to = "jk00d:00067bee"
+value = {pool = "00069304", reader = "0006912a", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk00d:00067bee (reader \
+0006912a, pool 00069304, 63 masked words)."""
+
+[[symbol]]
 layout = "1bu4a"
 address = "00024da8"
 level = "code"
@@ -67,6 +95,34 @@ Direct stock-binary bin-reader match against jk00d:00067bee (reader \
 0006a73a, pool 0006a8d8, 63 masked words)."""
 
 [[symbol]]
+layout = "1cj0c"
+address = "000237d8"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0006a998"
+to = "jk00d:00067bee"
+value = {pool = "0006ab30", reader = "0006a956", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk00d:00067bee (reader \
+0006a956, pool 0006ab30, 63 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "000237d8"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0006a998"
+to = "jk00d:00067bee"
+value = {pool = "0006ab30", reader = "0006a956", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk00d:00067bee (reader \
+0006a956, pool 0006ab30, 63 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00024f3c"
 former = ["sloppy-centipede/axis/1ek7a-00024f3c"]
@@ -94,6 +150,20 @@ axis at 00098174 and copies its words to a stack buffer, which the 16x16 \
 uint16 lookup 0002a0b4 receives in r6 at the call 00098258."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00024e10"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000987ac"
+to = "1me3b:00098174"
+value = {pool = "00098850", reader = "0009872c", words = 100}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00098174 (reader \
+0009872c, pool 00098850, 100 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00024f74"
 level = "code"
@@ -112,6 +182,20 @@ Direct stock-binary bin-reader match against 1ek7a:0009bc60 (reader \
 0009ace2, pool 0009adfc, 74 masked words)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "00023840"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000672f6"
+to = "jk00d:00067bee"
+value = {pool = "00067490", reader = "000672b0", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk00d:00067bee (reader \
+000672b0, pool 00067490, 63 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00024c78"
 former = ["prehistoric-cuckoo/axis/1nd-00024c78"]
@@ -125,6 +209,20 @@ note = """
 Target engine-torque function 00092456 loads the 16-word normalized-load \
 axis at 000924cc and copies its words to a stack buffer, which the 16x16 \
 uint16 lookup 000286ac receives in r6 at the call 000925ac."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00024ebc"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00098410"
+to = "1me3b:00098174"
+value = {pool = "000984b4", reader = "00098390", words = 100}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00098174 (reader \
+00098390, pool 000984b4, 100 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

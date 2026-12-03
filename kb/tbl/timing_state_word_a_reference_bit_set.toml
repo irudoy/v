@@ -118,6 +118,35 @@ jk78c:00066108 loads 0000ecce, which reaches the call at 00066116 \
 (airborne-fox) in r4. Its 512 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000ecc8"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd8 (reader \
+00074a14, pool 00075520, 293 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word A Reference Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3051
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00075360"
+to = "1me3b:00074dd8"
+value = {pool = "00075520", reader = "00074a14", words = 293}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd8 (reader \
+00074a14, pool 00075520, 293 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000f280"
 level = "code"
@@ -188,6 +217,35 @@ bank-bit-set branch. MOV.L 00070db0 loads this table, which reaches the call \
 at 00070dba (abstract-poodle) in r4, as MOV.L jk78c:00066108 loads 0000ecce, \
 which reaches the call at 00066116 (airborne-fox) in r4. Its 512 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000ec9c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd8 (reader \
+00074808, pool 00075314, 295 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word A Reference Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3051
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00075154"
+to = "1me3b:00074dd8"
+value = {pool = "00075314", reader = "00074808", words = 295}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd8 (reader \
+00074808, pool 00075314, 295 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

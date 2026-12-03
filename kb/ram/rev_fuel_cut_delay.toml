@@ -46,6 +46,24 @@ supports = "identity"
 at = "1me3b:0007b340"
 
 [[symbol]]
+layout = "1mh2a"
+address = "fffe94ea"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b21c (reader \
+0007b740, pool 0007b8e0, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007b7bc"
+to = "1me3b:0007b21c"
+value = {pool = "0007b8e0", reader = "0007b740", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b21c (reader \
+0007b740, pool 0007b8e0, 95 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "fffe94f3"
 level = "code"
@@ -79,6 +97,24 @@ RAM delay state is governed by the exact zero-valued ROM8 calibration at \
 kind = "l0"
 supports = "identity"
 at = "1nd:00076cb8"
+
+[[symbol]]
+layout = "1nk6a"
+address = "fffe94de"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b21c (reader \
+0007b4f0, pool 0007b690, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007b56c"
+to = "1me3b:0007b21c"
+value = {pool = "0007b690", reader = "0007b4f0", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b21c (reader \
+0007b4f0, pool 0007b690, 95 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"
@@ -191,6 +227,18 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1my2a:0007c804"
 value = "fffe94f3"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007b8e0"
+value = "fffe94ea"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007b690"
+value = "fffe94de"
 
 [[link]]
 type = "writer"

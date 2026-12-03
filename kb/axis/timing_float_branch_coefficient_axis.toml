@@ -101,6 +101,33 @@ call at 0006482e (debonair-grouse) in r5, as MOV.L jk78c:00058636 loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000148be"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064828 (reader \
+00064a22, pool 00064f70, 361 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Branch Coefficient Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00064d1c"
+to = "1me3b:00064828"
+value = {pool = "00064f70", reader = "00064a22", words = 361}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064828 (reader \
+00064a22, pool 00064f70, 361 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014ec6"
 level = "code"
@@ -165,6 +192,33 @@ there: one lookup of the branch multiplier curve. MOV.L 00060a50 loads this \
 axis, which reaches the call at 00060a56 (merciful-harrier) in r5, as MOV.L \
 jk78c:00058636 loads 00014578, which reaches the call at 0005863a \
 (blue-mouflon) in r5. Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001487a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064828 (reader \
+00064896, pool 00064de4, 361 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Branch Coefficient Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00064b90"
+to = "1me3b:00064828"
+value = {pool = "00064de4", reader = "00064896", words = 361}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064828 (reader \
+00064896, pool 00064de4, 361 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

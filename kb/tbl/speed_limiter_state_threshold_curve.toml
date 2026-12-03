@@ -244,6 +244,35 @@ target reads 000172d6 as the word curve looked up on athletic-gharial, as \
 JK78C 00094d6c reads 00016c14 at 00094eac. Stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017382"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000b0840, pool 000b0a28, 111 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed Limit - Throttle Request - Oil Temperature"
+category = "Limiters / Engine Speed / Driving"
+order = 202
+format = "0"
+fine = 50
+coarse = 250
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b0938"
+to = "1me3b:000aff84"
+value = {pool = "000b0a28", reader = "000b0840", words = 111}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000b0840, pool 000b0a28, 111 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017dda"
 level = "code"
@@ -298,6 +327,35 @@ threshold curve on the bound athletic-gharial axis, and set the ramp flag \
 and floor the ramp with one signed word. At 000a903c the target reads \
 00017222 as the word curve looked up on athletic-gharial, as JK78C 00094d6c \
 reads 00016c14 at 00094eac. 1ND0A and 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000172de"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000b0028, pool 000b0300, 13 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed Limit - Throttle Request - Oil Temperature"
+category = "Limiters / Engine Speed / Driving"
+order = 202
+format = "0"
+fine = 50
+coarse = 250
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b0120"
+to = "1me3b:000aff84"
+value = {pool = "000b0300", reader = "000b0028", words = 13}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000b0028, pool 000b0300, 13 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

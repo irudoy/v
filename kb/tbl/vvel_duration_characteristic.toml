@@ -114,6 +114,35 @@ supports = "identity"
 at = "1me3b:0005b3fc"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015fc0"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
+0005b876, pool 0005ba48, 200 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Characteristic"
+category = "Variable Valve Timing / VVEL Duration"
+order = 24
+format = "0"
+fine = 1
+coarse = 100
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0005b8e4"
+to = "1me3b:0005b3fc"
+value = {pool = "0005ba48", reader = "0005b876", words = 200}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
+0005b876, pool 0005ba48, 200 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00016798"
 level = "code"
@@ -170,6 +199,35 @@ address."""
 kind = "l0"
 supports = "identity"
 at = "1nd:0005758c"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00015f5c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
+0005b6ea, pool 0005b8bc, 200 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Characteristic"
+category = "Variable Valve Timing / VVEL Duration"
+order = 24
+format = "0"
+fine = 1
+coarse = 100
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0005b758"
+to = "1me3b:0005b3fc"
+value = {pool = "0005b8bc", reader = "0005b6ea", words = 200}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
+0005b6ea, pool 0005b8bc, 200 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

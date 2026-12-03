@@ -132,6 +132,36 @@ supports = "identity"
 at = "1me3b:00079e20"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000a390"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079a76 (reader \
+00079d60, pool 0007a244, 16 masked words)."""
+
+[symbol.editor]
+name = "Ignition Timing Surface - VVEL State Codes 2 and 8"
+category = "Ignition Timing / State Surfaces"
+order = 103
+format = "0"
+fine = 1
+coarse = 4
+mask = "7F"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007a00a"
+to = "1me3b:00079a76"
+value = {pool = "0007a244", reader = "00079d60", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079a76 (reader \
+00079d60, pool 0007a244, 16 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000a4c8"
 level = "code"
@@ -215,6 +245,36 @@ at = "1nd:0007528c"
 kind = "l0"
 supports = "identity"
 at = "1nd:00075580"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000a364"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079a76 (reader \
+00079b50, pool 0007a034, 357 masked words)."""
+
+[symbol.editor]
+name = "Ignition Timing Surface - VVEL State Codes 2 and 8"
+category = "Ignition Timing / State Surfaces"
+order = 103
+format = "0"
+fine = 1
+coarse = 4
+mask = "7F"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00079dfa"
+to = "1me3b:00079a76"
+value = {pool = "0007a034", reader = "00079b50", words = 357}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079a76 (reader \
+00079b50, pool 0007a034, 357 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

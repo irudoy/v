@@ -103,6 +103,42 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000149cf"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against jk78c:00064580 (reader \
+0004c3a4, pool 0004c638, anchor 0004c424/0006452c, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:0004c472"
+to = "jk78c:00064580"
+value = {anchor = "0004c424", donor_anchor = "0006452c", pool = "0004c638", reader = "0004c3a4", words = 15}
+note = """
+Anchored stock-binary bin-reader match against jk78c:00064580 (reader \
+0004c3a4, pool 0004c638, anchor 0004c424/0006452c, 15 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014a0b"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against jk78c:00064580 (reader \
+0004c4a4, pool 0004c738, anchor 0004c524/0006452c, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:0004c572"
+to = "jk78c:00064580"
+value = {anchor = "0004c524", donor_anchor = "0006452c", pool = "0004c738", reader = "0004c4a4", words = 15}
+note = """
+Anchored stock-binary bin-reader match against jk78c:00064580 (reader \
+0004c4a4, pool 0004c738, anchor 0004c524/0006452c, 15 masked words)."""
+
+[[symbol]]
 layout = "1bu4a"
 address = "00013d72"
 level = "code"
@@ -139,6 +175,42 @@ Anchored stock-binary bin-reader match against 7mfk:0004b052 (reader \
 0004d958, pool 0004dc18, anchor 0004d9d8/0004afe0, 14 masked words)."""
 
 [[symbol]]
+layout = "1cj0c"
+address = "00014e41"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004b052 (reader \
+0004db58, pool 0004de18, anchor 0004dbd8/0004afe0, 14 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0004dc4a"
+to = "7mfk:0004b052"
+value = {anchor = "0004dbd8", donor_anchor = "0004afe0", pool = "0004de18", reader = "0004db58", words = 14}
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004b052 (reader \
+0004db58, pool 0004de18, anchor 0004dbd8/0004afe0, 14 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00014e41"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004b052 (reader \
+0004db58, pool 0004de18, anchor 0004dbd8/0004afe0, 14 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0004dc4a"
+to = "7mfk:0004b052"
+value = {anchor = "0004dbd8", donor_anchor = "0004afe0", pool = "0004de18", reader = "0004db58", words = 14}
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004b052 (reader \
+0004db58, pool 0004de18, anchor 0004dbd8/0004afe0, 14 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013ef6"
 
@@ -165,6 +237,24 @@ the target coordinator 0007323e reads the exact stock-inert table at ordinal \
 0006f37a reads 00013c2a"""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013a92"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
+000737c2, pool 0007397c, 49 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00073868"
+to = "1me3b:000732e4"
+value = {pool = "0007397c", reader = "000737c2", words = 49}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
+000737c2, pool 0007397c, 49 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014092"
 level = "code"
@@ -183,6 +273,24 @@ Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
 00074676, pool 00074830, 63 masked words)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "00014463"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004b052 (reader \
+0004bb94, pool 0004be50, anchor 0004bc14/0004afe0, 14 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:0004bc86"
+to = "7mfk:0004b052"
+value = {anchor = "0004bc14", donor_anchor = "0004afe0", pool = "0004be50", reader = "0004bb94", words = 14}
+note = """
+Anchored stock-binary bin-reader match against 7mfk:0004b052 (reader \
+0004bb94, pool 0004be50, anchor 0004bc14/0004afe0, 14 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00013c2a"
 former = ["rugged-hawk/tbl/1nd-00013c2a"]
@@ -195,6 +303,24 @@ to = "7mfk:000121a6"
 note = """
 homologous early branch guarded by the same 0x4000 comparison preserves the \
 stock-inert table role"""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013a56"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
+000735b6, pool 00073770, 49 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007365c"
+to = "1me3b:000732e4"
+value = {pool = "00073770", reader = "000735b6", words = 49}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
+000735b6, pool 00073770, 49 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

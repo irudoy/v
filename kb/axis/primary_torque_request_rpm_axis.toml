@@ -33,6 +33,42 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00014505"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+00079722, pool 00079a08, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:000797f2"
+to = "jk00d:00077c46"
+value = {pool = "00079a08", reader = "00079722", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+00079722, pool 00079a08, 110 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00014531"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+00079fb2, pool 0007a298, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:0007a082"
+to = "jk00d:00077c46"
+value = {pool = "0007a298", reader = "00079fb2", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+00079fb2, pool 0007a298, 110 masked words)."""
+
+[[symbol]]
 layout = "1bu4a"
 address = "000138ad"
 level = "code"
@@ -69,6 +105,42 @@ Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
 0007b9ae, pool 0007bc94, 110 masked words)."""
 
 [[symbol]]
+layout = "1cj0c"
+address = "0001493b"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+0007bc12, pool 0007bef8, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0007bce2"
+to = "jk00d:00077c46"
+value = {pool = "0007bef8", reader = "0007bc12", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+0007bc12, pool 0007bef8, 110 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001493b"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+0007bc12, pool 0007bef8, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0007bce2"
+to = "jk00d:00077c46"
+value = {pool = "0007bef8", reader = "0007bc12", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+0007bc12, pool 0007bef8, 110 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013a21"
 former = ["lurking-gharial/axis/1ek7a-00013a21"]
@@ -96,6 +168,24 @@ and 000b14b8/000b8f34 read the exact axis at the same call ordinal through \
 the mixed-axis 16x16 leaf 0002a388"""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000135ad"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000af204 (reader \
+000afcd6, pool 000afdfc, 36 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000afcfe"
+to = "1me3b:000af204"
+value = {pool = "000afdfc", reader = "000afcd6", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000af204 (reader \
+000afcd6, pool 000afdfc, 36 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00013bad"
 level = "code"
@@ -114,6 +204,24 @@ Direct stock-binary bin-reader match against 1ek7a:000b466a (reader \
 000b3284, pool 000b3500, 188 masked words)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "00013fb9"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+00077226, pool 0007750c, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000772f6"
+to = "jk00d:00077c46"
+value = {pool = "0007750c", reader = "00077226", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c46 (reader \
+00077226, pool 0007750c, 110 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001380d"
 former = ["vivacious-kingfisher/axis/1nd-0001380d"]
@@ -124,6 +232,24 @@ supports = "homology"
 at = "1nd:000a068a"
 to = "7mfk:00011d0c"
 note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013581"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000af204 (reader \
+000af374, pool 000af56c, 172 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000af39c"
+to = "1me3b:000af204"
+value = {pool = "000af56c", reader = "000af374", words = 172}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000af204 (reader \
+000af374, pool 000af56c, 172 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

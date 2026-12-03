@@ -105,6 +105,35 @@ supports = "identity"
 at = "1me3b:0006409a"
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000f548"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006409a (reader \
+00064536, pool 000646ec, 160 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - Duration"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 10
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0006458e"
+to = "1me3b:0006409a"
+value = {pool = "000646ec", reader = "00064536", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006409a (reader \
+00064536, pool 000646ec, 160 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000fb00"
 level = "code"
@@ -155,6 +184,35 @@ JK78C FUN_00057322. Stock bytes differ from JK78C 0x0000F54E: 33428..34108. \
 kind = "l0"
 supports = "identity"
 at = "1nd:0006029c"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000f51c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006409a (reader \
+000643aa, pool 00064560, 157 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - Duration"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 10
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00064402"
+to = "1me3b:0006409a"
+value = {pool = "00064560", reader = "000643aa", words = 157}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006409a (reader \
+000643aa, pool 00064560, 157 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

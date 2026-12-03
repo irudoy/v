@@ -121,6 +121,35 @@ reaches the call at 00065c0a (determined-donkey) in r4. Its 64 stock bytes \
 equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0000ac50"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000748be (reader \
+00074a10, pool 00075020, 240 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 5"
+category = "Ignition / State and Event Corrections"
+order = 3045
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00074e42"
+to = "1me3b:000748be"
+value = {pool = "00075020", reader = "00074a10", words = 240}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000748be (reader \
+00074a10, pool 00075020, 240 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000ad88"
 level = "code"
@@ -190,6 +219,35 @@ and 7. It is the code-5 lookup. MOV.L 000708ea loads this table, which \
 reaches the call at 000708ee (hopping-mamba) in r4, as MOV.L jk78c:00065be6 \
 loads 0000a74a, which reaches the call at 00065c0a (determined-donkey) in \
 r4. Its 64 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000ac24"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000748be (reader \
+00074808, pool 00074e0c, 243 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 5"
+category = "Ignition / State and Event Corrections"
+order = 3045
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00074c3a"
+to = "1me3b:000748be"
+value = {pool = "00074e0c", reader = "00074808", words = 243}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000748be (reader \
+00074808, pool 00074e0c, 243 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

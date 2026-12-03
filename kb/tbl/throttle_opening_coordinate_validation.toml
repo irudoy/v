@@ -87,6 +87,42 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0001c786"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+0007f714, pool 0007f8b8, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:0007f7f2"
+to = "jk00d:0007dc72"
+value = {pool = "0007f8b8", reader = "0007f714", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+0007f714, pool 0007f8b8, 147 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "0001c822"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+000800a8, pool 0008024c, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:00080186"
+to = "jk00d:0007dc72"
+value = {pool = "0008024c", reader = "000800a8", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+000800a8, pool 0008024c, 147 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "0001cd84"
 level = "code"
@@ -103,6 +139,42 @@ value = {pool = "00082000", reader = "00081e5c", words = 147}
 note = """
 Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
 00081e5c, pool 00082000, 147 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "0001cd98"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+000820c0, pool 00082264, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0008219e"
+to = "jk00d:0007dc72"
+value = {pool = "00082264", reader = "000820c0", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+000820c0, pool 00082264, 147 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "0001cd98"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+000820c0, pool 00082264, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0008219e"
+to = "jk00d:0007dc72"
+value = {pool = "00082264", reader = "000820c0", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+000820c0, pool 00082264, 147 masked words)."""
 
 [[symbol]]
 layout = "1me3b"
@@ -123,6 +195,24 @@ the validation angle-to-area table 0001b078 for call 1 of 5 at 000ac4c2 \
 call 1 of 5 at 00093280 (inescapable-dachshund). The address is also the \
 bound neat-galago axis of the validation angle-to-area table, as on JK78C. \
 Stock words equal JK78C."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "0001c1a6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+0007d214, pool 0007d3b8, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:0007d2f2"
+to = "jk00d:0007dc72"
+value = {pool = "0007d3b8", reader = "0007d214", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+0007d214, pool 0007d3b8, 147 masked words)."""
 
 [[symbol]]
 layout = "1nd"

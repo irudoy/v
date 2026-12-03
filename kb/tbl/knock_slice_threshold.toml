@@ -86,6 +86,42 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00012f0e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004b3d0, pool 0004b5d8, 39 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:0004b3e8"
+to = "jk00d:0004b05c"
+value = {pool = "0004b5d8", reader = "0004b3d0", words = 39}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004b3d0, pool 0004b5d8, 39 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00012f3a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004b4d0, pool 0004b6d8, 39 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:0004b4e8"
+to = "jk00d:0004b05c"
+value = {pool = "0004b6d8", reader = "0004b4d0", words = 39}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004b4d0, pool 0004b6d8, 39 masked words)."""
+
+[[symbol]]
 layout = "1bu4a"
 address = "00012148"
 level = "code"
@@ -141,6 +177,42 @@ value = {pool = "0004cbb4", reader = "0004c9ac", words = 39}
 note = """
 Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
 0004c9ac, pool 0004cbb4, 39 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00013330"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004cbac, pool 0004cdb4, 39 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0004cbc4"
+to = "jk00d:0004b05c"
+value = {pool = "0004cdb4", reader = "0004cbac", words = 39}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004cbac, pool 0004cdb4, 39 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00013330"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004cbac, pool 0004cdb4, 39 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0004cbc4"
+to = "jk00d:0004b05c"
+value = {pool = "0004cdb4", reader = "0004cbac", words = 39}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004cbac, pool 0004cdb4, 39 masked words)."""
 
 [[symbol]]
 layout = "1ek7a"
@@ -293,6 +365,45 @@ path = "tools/kb/tests/test_knock_target_homology.py"
 key = "test_knock_target_homology_exact_registered_rom_contract"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00011e48"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
+00072ce0, pool 00072f24, 38 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00072d0a"
+to = "1me3b:00072786"
+value = {pool = "00072f24", reader = "00072ce0", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
+00072ce0, pool 00072f24, 38 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00012400"
 level = "code"
@@ -332,6 +443,24 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 00073b94, pool 00073dd8, 17 masked words)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "00012df2"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004ac30, pool 0004ae38, 39 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:0004ac48"
+to = "jk00d:0004b05c"
+value = {pool = "0004ae38", reader = "0004ac30", words = 39}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004b05c (reader \
+0004ac30, pool 0004ae38, 39 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000122c8"
 former = ["energetic-lion/tbl/1nd-000122c8"]
@@ -364,6 +493,45 @@ kind = "test"
 supports = "identity"
 path = "tools/kb/tests/test_knock_target_homology.py"
 key = "test_knock_target_homology_exact_registered_rom_contract"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00011e1c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
+00072ad4, pool 00072d18, 38 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00072afe"
+to = "1me3b:00072786"
+value = {pool = "00072d18", reader = "00072ad4", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
+00072ad4, pool 00072d18, 38 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

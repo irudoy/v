@@ -720,3 +720,83 @@ ram_pointer_bindings = [
   { site = 0x0007C804, target = 0xFFFE94F3 },
 ]
 evidence = "The BSR at 0007bda6 calls the first final-mask predicate, 0007c662. The periodic coordinator starts at 0007bbe4 from task-list word 00022208. The predicate compares the two caps and interpolated selector curves, arms bit 7 at fffe949d (base+0x29), and sets bit 0 at fffe949c (base+0x28) while fuel cut is active."
+
+[target.1MH2A]
+stock_sha256 = "30a29ac21d43284aba26e28aa78ad81900e33a05f4c15973a48af320ce4888c5"
+function_address = 0x0007B740
+function_size = 190
+function_sha256 = "6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690"
+coordinator_address = 0x0007ACD4
+coordinator_pointer_site = 0x000221AC
+coordinator_predicate_ordinal = 1
+predicate_call_site = 0x0007AE92
+predicate_instruction_ordinal = 223
+selector_address = 0xFFFE80FD
+rpm_address = 0xFFFE81B6
+state_address = 0xFFFE9492
+state_active_mask = 0x08
+state_armed_mask = 0x04
+delay_address = 0xFFFE94EA
+delay_calibration_address = 0x00008B46
+delay_calibration_value = 0
+axis_address = 0x000171B2
+axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
+caps_address = 0x00009292
+caps_values = [612, 596]
+curves_address = 0x00017362
+curve_values = [
+  612, 612, 612, 612, 612, 612, 612, 612,
+  596, 596, 596, 596, 596, 596, 596, 596,
+]
+pointer_bindings = [
+  { site = 0x0007B8C0, target = 0x00009292 },
+  { site = 0x0007B8CC, target = 0x00017362 },
+  { site = 0x0007B8D4, target = 0x00017372 },
+]
+ram_pointer_bindings = [
+  { site = 0x0007B8B0, target = 0xFFFE946A },
+  { site = 0x0007B8C8, target = 0xFFFE80FD },
+  { site = 0x0007B8D8, target = 0xFFFE81B6 },
+  { site = 0x0007B8E0, target = 0xFFFE94EA },
+]
+evidence = "The BSR at coordinator instruction ordinal 223 targets 0007b740, the third Boolean predicate aggregated by the final fuel-mask coordinator. It interpolates the adjacent activation and release curves on the shared eight-point axis, caps both results with the adjacent scalar limits, and compares them with the current native RPM word."
+
+[target.1NK6A]
+stock_sha256 = "307e1c7313180721770dd9d1f82868d55d22b206b7cb426d52794fe9c584f613"
+function_address = 0x0007B4F0
+function_size = 190
+function_sha256 = "6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690"
+coordinator_address = 0x0007AAC4
+coordinator_pointer_site = 0x0002215C
+coordinator_predicate_ordinal = 1
+predicate_call_site = 0x0007AC82
+predicate_instruction_ordinal = 223
+selector_address = 0xFFFE80E5
+rpm_address = 0xFFFE819E
+state_address = 0xFFFE9486
+state_active_mask = 0x08
+state_armed_mask = 0x04
+delay_address = 0xFFFE94DE
+delay_calibration_address = 0x00008B4B
+delay_calibration_value = 0
+axis_address = 0x0001710E
+axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
+caps_address = 0x0000928A
+caps_values = [612, 596]
+curves_address = 0x000172BE
+curve_values = [
+  612, 612, 612, 612, 612, 612, 612, 612,
+  596, 596, 596, 596, 596, 596, 596, 596,
+]
+pointer_bindings = [
+  { site = 0x0007B670, target = 0x0000928A },
+  { site = 0x0007B67C, target = 0x000172BE },
+  { site = 0x0007B684, target = 0x000172CE },
+]
+ram_pointer_bindings = [
+  { site = 0x0007B660, target = 0xFFFE945E },
+  { site = 0x0007B678, target = 0xFFFE80E5 },
+  { site = 0x0007B688, target = 0xFFFE819E },
+  { site = 0x0007B690, target = 0xFFFE94DE },
+]
+evidence = "The BSR at coordinator instruction ordinal 223 targets 0007b4f0, the third Boolean predicate aggregated by the final fuel-mask coordinator. It interpolates the adjacent activation and release curves on the shared eight-point axis, caps both results with the adjacent scalar limits, and compares them with the current native RPM word."

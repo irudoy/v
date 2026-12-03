@@ -100,6 +100,35 @@ supports = "identity"
 at = "1me3b:00067480"
 
 [[symbol]]
+layout = "1mh2a"
+address = "000142de"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00067480 (reader \
+000678e0, pool 00067a70, 16 masked words)."""
+
+[symbol.editor]
+name = "VVEL Hot-Intake Idle Threshold"
+category = "Variable Valve Timing / VVEL Mode Selection"
+order = 10
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00067974"
+to = "1me3b:00067480"
+value = {pool = "00067a70", reader = "000678e0", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00067480 (reader \
+000678e0, pool 00067a70, 16 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000148de"
 level = "code"
@@ -148,6 +177,35 @@ stock bytes at this address."""
 kind = "l0"
 supports = "identity"
 at = "1nd:00062f5e"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001429a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00067480 (reader \
+0006775c, pool 000678ec, 16 masked words)."""
+
+[symbol.editor]
+name = "VVEL Hot-Intake Idle Threshold"
+category = "Variable Valve Timing / VVEL Mode Selection"
+order = 10
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000677f0"
+to = "1me3b:00067480"
+value = {pool = "000678ec", reader = "0006775c", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00067480 (reader \
+0006775c, pool 000678ec, 16 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

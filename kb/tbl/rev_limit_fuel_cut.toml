@@ -107,6 +107,42 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00009404"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00050b70, pool 00050d08, 24 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:00050b9e"
+to = "jk00d:00050c22"
+value = {pool = "00050d08", reader = "00050b70", words = 24}
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00050b70, pool 00050d08, 24 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00009420"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00050c90, pool 00050e28, 24 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:00050cbe"
+to = "jk00d:00050c22"
+value = {pool = "00050e28", reader = "00050c90", words = 24}
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00050c90, pool 00050e28, 24 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "000094be"
 level = "code"
@@ -123,6 +159,60 @@ value = {anchor = "0005217c", donor_anchor = "00050c00", pool = "0005230c", read
 note = """
 Anchored stock-binary bin-reader match against jk00d:00050c22 (reader \
 000520fc, pool 0005230c, anchor 0005217c/00050c00, 34 shape-masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "000094c2"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00052378, pool 00052514, 34 shape-masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:000523a6"
+to = "jk00d:00050c22"
+value = {pool = "00052514", reader = "00052378", shape = true, words = 34}
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00052378, pool 00052514, 34 shape-masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "000094c2"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00052378, pool 00052514, 34 shape-masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:000523a6"
+to = "jk00d:00050c22"
+value = {pool = "00052514", reader = "00052378", shape = true, words = 34}
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00052378, pool 00052514, 34 shape-masked words)."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "000093ca"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00050334, pool 000504cc, 81 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:00050362"
+to = "jk00d:00050c22"
+value = {pool = "000504cc", reader = "00050334", words = 81}
+note = """
+Direct stock-binary bin-reader match against jk00d:00050c22 (reader \
+00050334, pool 000504cc, 81 masked words)."""
 
 [[symbol]]
 layout = "7mfk"
@@ -424,6 +514,26 @@ supports = "identity"
 at = "1me3b:0007b1a0"
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+The 1MH2A periodic fuel-cut coordinator at 0007acd4 dispatches the VQ37 \
+rev-limit predicate at 0007b740 using target-native caps and curves rather \
+than the 7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:000221ac"
+value = "0007acd4"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007ae92"
+value = "b455"
+
+[[status]]
 layout = "1my2a"
 state = "absent"
 note = """
@@ -454,6 +564,26 @@ of the source 2x2 table"""
 kind = "l0"
 supports = "identity"
 at = "1nd:00076ad2"
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+The 1NK6A periodic fuel-cut coordinator at 0007aac4 dispatches the VQ37 \
+rev-limit predicate at 0007b4f0 using target-native caps and curves rather \
+than the 7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0002215c"
+value = "0007aac4"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007ac82"
+value = "b435"
 
 [[status]]
 layout = "1pn5a"

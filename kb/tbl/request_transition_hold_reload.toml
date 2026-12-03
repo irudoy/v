@@ -124,6 +124,37 @@ byte at base+2 reloaded into the hold counter, as JK78C 00096ce0 reads \
 1ND3B stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00008a4a"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
+000b3a80, pool 000b40fc, offset 0x2, 182 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Hold Reload"
+category = "Electronic Throttle Control / Requested Torque"
+order = 132
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["hold reload"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b3fe2"
+to = "1me3b:000b348e"
+value = {offset = 2, pool = "000b40fc", reader = "000b3a80", words = 182}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
+000b3a80, pool 000b40fc, offset 0x2, 182 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00008ac7"
 level = "code"
@@ -191,6 +222,37 @@ bit 7 of 00008968 in the same way. At 000abd3a the target reads 000089fa as \
 the byte at base+2 reloaded into the hold counter, as JK78C 00096ce0 reads \
 00008937 at 00096dfe. 1ND0A stock bytes 1e differ from JK78C 00 and equal \
 1ME3B; 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008a52"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
+000b2df0, pool 000b3420, offset 0x2, 121 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Hold Reload"
+category = "Electronic Throttle Control / Requested Torque"
+order = 132
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["hold reload"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b3352"
+to = "1me3b:000b348e"
+value = {offset = 2, pool = "000b3420", reader = "000b2df0", words = 121}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
+000b2df0, pool 000b3420, offset 0x2, 121 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

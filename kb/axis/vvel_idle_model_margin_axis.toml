@@ -81,6 +81,33 @@ supports = "identity"
 at = "1me3b:00063e48"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017342"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063e48 (reader \
+000641c8, pool 000643f8, 168 masked words)."""
+
+[symbol.editor]
+name = "Duration Margin [deg]"
+format = "0.0"
+fine = 0.25
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0006433c"
+to = "1me3b:00063e48"
+value = {pool = "000643f8", reader = "000641c8", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063e48 (reader \
+000641c8, pool 000643f8, 168 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017d9a"
 level = "code"
@@ -125,6 +152,33 @@ address."""
 kind = "l0"
 supports = "identity"
 at = "1nd:0005ff64"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001729e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063e48 (reader \
+0006403c, pool 0006426c, 168 masked words)."""
+
+[symbol.editor]
+name = "Duration Margin [deg]"
+format = "0.0"
+fine = 0.25
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000641b0"
+to = "1me3b:00063e48"
+value = {pool = "0006426c", reader = "0006403c", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063e48 (reader \
+0006403c, pool 0006426c, 168 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

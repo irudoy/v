@@ -114,6 +114,35 @@ reaches the call at 00058048 (pristine-slug) in r4. Its 16 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015ae2"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006459a (reader \
+00064a22, pool 00064c40, 248 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Base Coefficient Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3104
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00064a8e"
+to = "1me3b:0006459a"
+value = {pool = "00064c40", reader = "00064a22", words = 248}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006459a (reader \
+00064a22, pool 00064c40, 248 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000162aa"
 level = "code"
@@ -181,6 +210,35 @@ there: one lookup of the base coefficient curve through the explicit-axis \
 000607c8 (delectable-mastodon) in r4, as MOV.L jk78c:00058042 loads \
 0001571c, which reaches the call at 00058048 (pristine-slug) in r4. Its 16 \
 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00015a9e"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006459a (reader \
+00064896, pool 00064ab4, 248 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Base Coefficient Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3104
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00064902"
+to = "1me3b:0006459a"
+value = {pool = "00064ab4", reader = "00064896", words = 248}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006459a (reader \
+00064896, pool 00064ab4, 248 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

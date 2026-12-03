@@ -770,3 +770,236 @@ sum_field = 0x020404
 start = 0x02040C
 end = 0x0225BC
 exclusions = []
+
+[layout.sh7058_1nb0a]
+roms = ["1NB0A", "1NB0B"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "SH7058 four-domain checksum layout for the 8MFKFMN12 exact-code family (1NB0A, 1NB0B): Runtime A XOR/SUM at 0x9778/0x9780, Runtime B end at 0x225e4 (fields at 0x20408/0x20404), sum16_a at 0x8200, and sum16_b at 0x20000 reproduce identically across both stock images."
+
+[[layout.sh7058_1nb0a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_1nb0a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_1nb0a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009778
+sum_field = 0x009780
+start = 0x008204
+end = 0x100000
+exclusions = [0x009778, 0x009780, 0x020000]
+
+[[layout.sh7058_1nb0a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0225E4
+exclusions = []
+
+[layout.sh7058_1bf0a]
+roms = ["1BF0A", "1BF2A"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "SH7058 four-domain checksum layout for the 8MFKGGN4 exact-code family (1BF0A, 1BF2A): Runtime A XOR/SUM at 0x9818/0x9820, Runtime B end at 0x22574 (fields at 0x20408/0x20404), sum16_a at 0x8200, and sum16_b at 0x20000 reproduce identically across both stock images."
+
+[[layout.sh7058_1bf0a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_1bf0a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_1bf0a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009818
+sum_field = 0x009820
+start = 0x008204
+end = 0x100000
+exclusions = [0x009818, 0x009820, 0x020000]
+
+[[layout.sh7058_1bf0a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022574
+exclusions = []
+
+[layout.sh7058_1ba0a]
+roms = ["1BA0A"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "SH7058 four-domain checksum layout for 1BA0A (8MFKFGN3): Runtime A XOR/SUM at 0x97f4/0x97fc, Runtime B end at 0x22574 (fields at 0x20408/0x20404), sum16_a at 0x8200, and sum16_b at 0x20000 reproduce identically on the stock image."
+
+[[layout.sh7058_1ba0a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_1ba0a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_1ba0a.runtime32]]
+key = "runtime_a"
+xor_field = 0x0097F4
+sum_field = 0x0097FC
+start = 0x008204
+end = 0x100000
+exclusions = [0x0097F4, 0x0097FC, 0x020000]
+
+[[layout.sh7058_1ba0a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022574
+exclusions = []
+
+[layout.sh7058_1cj0c]
+roms = ["1CJ0C", "1CJ1B"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "SH7058 four-domain checksum layout shared by 1CJ0C (9MFKXSN42) and 1CJ1B (9MFKNUN41): Runtime A XOR/SUM at 0x9900/0x9908, Runtime B end at 0x225bc (fields at 0x20408/0x20404), sum16_a at 0x8200, and sum16_b at 0x20000 reproduce identically on both stock images."
+
+[[layout.sh7058_1cj0c.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_1cj0c.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_1cj0c.runtime32]]
+key = "runtime_a"
+xor_field = 0x009900
+sum_field = 0x009908
+start = 0x008204
+end = 0x100000
+exclusions = [0x009900, 0x009908, 0x020000]
+
+[[layout.sh7058_1cj0c.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0225BC
+exclusions = []
+
+[layout.sh7059_1mh2a]
+roms = ["1MH2A"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1MH2A (1FZ3W9N11): Runtime A XOR and SUM fields at 0x9740 and 0x9748, plus sum16_a, sum16_b, boot_sum16, and vector_sum16 (0x18f7) all reproduce identically on the stock image."
+
+[[layout.sh7059_1mh2a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_1mh2a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_1mh2a.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_1mh2a.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_1mh2a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009740
+sum_field = 0x009748
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009740, 0x009748, 0x020000]
+
+[layout.sh7059_1nk6a]
+roms = ["1NK6A"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1NK6A (2FZ35YN21): Runtime A XOR and SUM fields at 0x9714 and 0x971c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x6c5a because of the factory stamp in 0x7000..0x702f."
+
+[layout.sh7059_1nk6a.build_stock_prefix]
+end = 0x008200
+sha256 = "c92720ca92c432febaaa116e5da6a8e4a2bdb8395f7300832391b40a5da8b05e"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_1nk6a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_1nk6a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_1nk6a.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_1nk6a.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_1nk6a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009714
+sum_field = 0x00971C
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009714, 0x00971C, 0x020000]

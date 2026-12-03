@@ -112,6 +112,35 @@ position where MOV.L jk78c:00040e16 loads 00013ae8 for call 6 of 9 at \
 00040e1e (fortunate-adder)."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013d52"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033cf4 (reader \
+000337c4, pool 00034128, 299 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Coefficient Curve"
+category = "Fuelling / Compensation"
+order = 22
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00033f3c"
+to = "1me3b:00033cf4"
+value = {pool = "00034128", reader = "000337c4", words = 299}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033cf4 (reader \
+000337c4, pool 00034128, 299 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014352"
 level = "code"
@@ -166,6 +195,35 @@ Target reader 00044f1c corresponds to JK78C reader 00040958. MOV.L 000453ae \
 loads this table for call 6 of 9 at 000453b2 (fortunate-adder), the call \
 position where MOV.L jk78c:00040e16 loads 00013ae8 for call 6 of 9 at \
 00040e1e (fortunate-adder)."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013d16"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00048a2c (reader \
+000488d8, pool 00048ef8, 98 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Coefficient Curve"
+category = "Fuelling / Compensation"
+order = 22
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00048da0"
+to = "1me3b:00048a2c"
+value = {pool = "00048ef8", reader = "000488d8", words = 98}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00048a2c (reader \
+000488d8, pool 00048ef8, 98 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

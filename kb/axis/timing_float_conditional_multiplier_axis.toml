@@ -101,6 +101,33 @@ the call at 0006525c (debonair-grouse) in r5, as MOV.L jk78c:0005830e loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000158d2"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065256 (reader \
+000656cc, pool 00065820, 93 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Conditional Multiplier Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0006574a"
+to = "1me3b:00065256"
+value = {pool = "00065820", reader = "000656cc", words = 93}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065256 (reader \
+000656cc, pool 00065820, 93 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001609a"
 level = "code"
@@ -166,6 +193,33 @@ multiplier curve. MOV.L 0006146a loads this axis, which reaches the call at \
 00061470 (merciful-harrier) in r5, as MOV.L jk78c:0005830e loads 0001550c, \
 which reaches the call at 00058312 (blue-mouflon) in r5. Its 32 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001588e"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065256 (reader \
+00065540, pool 00065694, 84 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Conditional Multiplier Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000655be"
+to = "1me3b:00065256"
+value = {pool = "00065694", reader = "00065540", words = 84}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065256 (reader \
+00065540, pool 00065694, 84 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

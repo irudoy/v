@@ -47,6 +47,27 @@ at = "1me3b:0007b216"
 note = "Exact ROM8 value zero governs the native activation delay state"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00008b46"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b216 (reader \
+0007b740, pool 0007b8dc, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007b7b6"
+to = "1me3b:0007b216"
+value = {pool = "0007b8dc", reader = "0007b740", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b216 (reader \
+0007b740, pool 0007b8dc, 95 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00008bc9"
 level = "code"
@@ -76,6 +97,27 @@ kind = "l0"
 supports = "identity"
 at = "1nd:00076b48"
 note = "Exact ROM8 value zero governs the native activation delay state"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008b4b"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b216 (reader \
+0007b4f0, pool 0007b68c, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007b566"
+to = "1me3b:0007b216"
+value = {pool = "0007b68c", reader = "0007b4f0", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b216 (reader \
+0007b4f0, pool 0007b68c, 95 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

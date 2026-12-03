@@ -122,6 +122,33 @@ supports = "identity"
 at = "1me3b:000799c4"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013e22"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "load"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079842 (reader \
+00079738, pool 0007998c, 52 masked words)."""
+
+[symbol.editor]
+name = "Engine Load"
+format = "0"
+fine = 0.78125
+coarse = 3.125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000797ae"
+to = "1me3b:00079842"
+value = {pool = "0007998c", reader = "00079738", words = 52}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079842 (reader \
+00079738, pool 0007998c, 52 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014422"
 level = "code"
@@ -167,6 +194,33 @@ the 16x16 surfaces."""
 kind = "l0"
 supports = "identity"
 at = "1nd:00074fa4"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013de6"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "load"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079842 (reader \
+00079b50, pool 00079d48, 223 masked words)."""
+
+[symbol.editor]
+name = "Engine Load"
+format = "0"
+fine = 0.78125
+coarse = 3.125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00079bc6"
+to = "1me3b:00079842"
+value = {pool = "00079d48", reader = "00079b50", words = 223}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079842 (reader \
+00079b50, pool 00079d48, 223 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

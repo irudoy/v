@@ -107,6 +107,33 @@ axis in r6 of the rate lookups, as JK78C 00096ce0 reads 0001351b at \
 00097064. Stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000136a5"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330a (reader \
+000b3a80, pool 000b3f54, 205 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Target Gear Index Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000b3e5e"
+to = "1me3b:000b330a"
+value = {pool = "000b3f54", reader = "000b3a80", words = 205}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330a (reader \
+000b3a80, pool 000b3f54, 205 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00013ca5"
 level = "code"
@@ -169,6 +196,33 @@ calls neither path. JK78C 0009679a selects 00096ce0 by bit 0 of 00008383 and \
 bit 7 of 00008968 in the same way. At 000ac070 the target reads 000138d5 as \
 the axis in r6 of the rate lookups, as JK78C 00096ce0 reads 0001351b at \
 00097064. 1ND0A and 1ND3B stock bytes equal JK78C."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013679"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330a (reader \
+000b2e3a, pool 000b33ec, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Target Gear Index Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000b3218"
+to = "1me3b:000b330a"
+value = {pool = "000b33ec", reader = "000b2e3a", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330a (reader \
+000b2e3a, pool 000b33ec, 146 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

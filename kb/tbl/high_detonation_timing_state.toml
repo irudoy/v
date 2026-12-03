@@ -157,6 +157,42 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00009c3a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004fb32 (reader \
+0004fa88, pool 0004fd24, 160 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:0004faa6"
+to = "jk00d:0004fb32"
+value = {pool = "0004fd24", reader = "0004fa88", words = 160}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004fb32 (reader \
+0004fa88, pool 0004fd24, 160 masked words)."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00009c66"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004fb32 (reader \
+0004fba0, pool 0004fe3c, 160 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:0004fbbe"
+to = "jk00d:0004fb32"
+value = {pool = "0004fe3c", reader = "0004fba0", words = 160}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004fb32 (reader \
+0004fba0, pool 0004fe3c, 160 masked words)."""
+
+[[symbol]]
 layout = "1ca4a"
 address = "00009da4"
 level = "code"
@@ -173,6 +209,60 @@ value = {pool = "0004c068", reader = "0004bd88", words = 101}
 note = """
 Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
 0004bd88, pool 0004c068, 101 masked words)."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00009da8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
+0004bf88, pool 0004c268, 101 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0004c1a0"
+to = "jk00d:0004a648"
+value = {pool = "0004c268", reader = "0004bf88", words = 101}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
+0004bf88, pool 0004c268, 101 masked words)."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00009da8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
+0004bf88, pool 0004c268, 101 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0004c1a0"
+to = "jk00d:0004a648"
+value = {pool = "0004c268", reader = "0004bf88", words = 101}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
+0004bf88, pool 0004c268, 101 masked words)."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00009bbe"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
+0004a01c, pool 0004a2fc, 250 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:0004a234"
+to = "jk00d:0004a648"
+value = {pool = "0004a2fc", reader = "0004a01c", words = 250}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
+0004a01c, pool 0004a2fc, 250 masked words)."""
 
 [[symbol]]
 layout = "1nd"
@@ -639,6 +729,19 @@ supports = "identity"
 at = "1me3b:000797cc"
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+The 1MH2A ignition coordinator carries mode-selected VQ37 centered surfaces \
+(00075bca) rather than the three canonical 7MFK ignition surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00075bca"
+value = "d45cd25c420b670d"
+
+[[status]]
 layout = "1my2a"
 state = "absent"
 note = """
@@ -649,6 +752,19 @@ The 1MY2A ignition coordinator carries mode-selected VQ37 centered surfaces \
 kind = "rom-bytes"
 supports = "identity"
 at = "1my2a:00076a8e"
+value = "d45cd25c420b670d"
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+The 1NK6A ignition coordinator carries mode-selected VQ37 centered surfaces \
+(000759be) rather than the three canonical 7MFK ignition surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:000759be"
 value = "d45cd25c420b670d"
 
 [[status]]

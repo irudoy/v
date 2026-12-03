@@ -102,6 +102,33 @@ call at 00064ea8 (expert-herring) in r6, as MOV.L jk78c:00057dd8 loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "0001491e"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+00065356, pool 000654b0, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Pair Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00065392"
+to = "1me3b:00064e9e"
+value = {pool = "000654b0", reader = "00065356", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+00065356, pool 000654b0, 85 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00014f26"
 level = "code"
@@ -168,6 +195,33 @@ gain surface. MOV.L 000610b2 loads this axis, which reaches the call at \
 000610bc (abstract-poodle) in r6, as MOV.L jk78c:00057dd8 loads 000145d8, \
 which reaches the call at 00057de0 (airborne-fox) in r6. Its 32 stock bytes \
 equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "000148da"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+000651ca, pool 00065324, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Pair Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00065206"
+to = "1me3b:00064e9e"
+value = {pool = "00065324", reader = "000651ca", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+000651ca, pool 00065324, 85 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

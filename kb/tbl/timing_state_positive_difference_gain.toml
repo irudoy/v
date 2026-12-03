@@ -115,6 +115,35 @@ the call at 000744e8 (groovy-lynx) in r4, as MOV.L jk78c:00065850 loads \
 stock bytes differ from JK78C in 1 byte."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00013db2"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e4 (reader \
+00074a18, pool 00074b8c, 134 masked words)."""
+
+[symbol.editor]
+name = "Timing State Positive Difference Gain"
+category = "Ignition / State and Event Corrections"
+order = 3047
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00074a70"
+to = "1me3b:000744e4"
+value = {pool = "00074b8c", reader = "00074a18", words = 134}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e4 (reader \
+00074a18, pool 00074b8c, 134 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000143b2"
 level = "code"
@@ -179,6 +208,35 @@ MOV.L 0007057a loads this table, which reaches the call at 00070580 \
 (peach-beluga) in r4, as MOV.L jk78c:00065850 loads 00013b48, which reaches \
 the call at 00065856 (speedy-guan) in r4. Its 16 stock bytes differ from \
 JK78C in 1 byte on 1ND0A and equal JK78C on 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00013d76"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e4 (reader \
+0007480a, pool 00074988, 147 masked words)."""
+
+[symbol.editor]
+name = "Timing State Positive Difference Gain"
+category = "Ignition / State and Event Corrections"
+order = 3047
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00074862"
+to = "1me3b:000744e4"
+value = {pool = "00074988", reader = "0007480a", words = 147}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000744e4 (reader \
+0007480a, pool 00074988, 147 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

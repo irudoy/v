@@ -102,6 +102,33 @@ loads 00015d02, which reaches the call at 00057f56 (voracious-oriole) in r6. \
 Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00016320"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065006 (reader \
+00065400, pool 00065788, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:000654fa"
+to = "1me3b:00065006"
+value = {pool = "00065788", reader = "00065400", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065006 (reader \
+00065400, pool 00065788, 80 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00016af8"
 level = "code"
@@ -168,6 +195,33 @@ through the 16x16 wrapper. MOV.L 0006121a loads this axis, which reaches the \
 call at 00061222 (beryl-sawfish) in r6, as MOV.L jk78c:00057f52 loads \
 00015d02, which reaches the call at 00057f56 (voracious-oriole) in r6. Its \
 16 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001627c"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065006 (reader \
+00065274, pool 000655fc, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0006536e"
+to = "1me3b:00065006"
+value = {pool = "000655fc", reader = "00065274", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065006 (reader \
+00065274, pool 000655fc, 80 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

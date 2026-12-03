@@ -365,6 +365,34 @@ JL20A reader 00056b1c loads 0001230a from pool 00056d3c at 00056bf8 (275 \
 masked words matching 7mfk:00056cac), calling 0002636c at 00056bfe"""
 
 [[status]]
+layout = "1ba0a"
+state = "absent"
+note = """
+The 1BA0A injection end-angle reader at 00058daa uses the 8MFK/9MFK \
+explicit-axis surface layout (matching JK00C/JK00D/1CA4A) rather than the \
+7MFK implicit-axis uint8 table."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00058daa"
+value = "420b667da0c6620d"
+
+[[status]]
+layout = "1bf0a"
+state = "absent"
+note = """
+The 1BF0A injection end-angle reader at 00058fbc uses the 8MFK/9MFK \
+explicit-axis surface layout (matching JK00C/JK00D/1CA4A) rather than the \
+7MFK implicit-axis uint8 table."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00058fbc"
+value = "420b667da0bf620d"
+
+[[status]]
 layout = "1bu4a"
 state = "absent"
 note = """
@@ -389,6 +417,34 @@ implicit-axis uint8 table."""
 kind = "rom-bytes"
 supports = "identity"
 at = "1ca4a:0005a518"
+value = "d44e076dd54ed24f"
+
+[[status]]
+layout = "1cj0c"
+state = "absent"
+note = """
+The 1CJ0C injection end-angle reader at 0005a724 uses the 8MFK/9MFK \
+explicit-axis surface layout (matching JK00C/JK00D/1CA4A) rather than the \
+7MFK implicit-axis uint8 table."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0005a724"
+value = "d44e076dd54ed24f"
+
+[[status]]
+layout = "1cj1b"
+state = "absent"
+note = """
+The 1CJ1B injection end-angle reader at 0005a724 uses the 8MFK/9MFK \
+explicit-axis surface layout (matching JK00C/JK00D/1CA4A) rather than the \
+7MFK implicit-axis uint8 table."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0005a724"
 value = "d44e076dd54ed24f"
 
 [[status]]
@@ -446,6 +502,19 @@ supports = "identity"
 at = "1me3b:00084710"
 
 [[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+The 1MH2A injection end-angle reader uses the VQ37 explicit-axis uint8 \
+surfaces rather than the 7MFK implicit-axis uint8 pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00084c2a"
+value = "d41eda16dc0e4a0b"
+
+[[status]]
 layout = "1my2a"
 state = "absent"
 note = """
@@ -457,6 +526,20 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1my2a:00085dc2"
 value = "d41fda17dc0f4a0b"
+
+[[status]]
+layout = "1nb0a"
+state = "absent"
+note = """
+The 1NB0A injection end-angle reader at 00058342 uses the 8MFK/9MFK \
+explicit-axis surface layout (matching JK00C/JK00D/1CA4A) rather than the \
+7MFK implicit-axis uint8 table."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00058342"
+value = "420b667da0c6620d"
 
 [[status]]
 layout = "1nd"
@@ -472,6 +555,19 @@ of the implicit eight-point primitive"""
 kind = "l0"
 supports = "identity"
 at = "1nd:0007f824"
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+The 1NK6A injection end-angle reader uses the VQ37 explicit-axis uint8 \
+surfaces rather than the 7MFK implicit-axis uint8 pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0008495a"
+value = "d41eda16dc0e4a0b"
 
 [[status]]
 layout = "1pn5a"

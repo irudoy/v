@@ -166,6 +166,143 @@ calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x000c00", "0x000d04:0x008200", "0x020000:0x100000"]
 evidence = "Lightweight non-L0 exact-code definitions family for Infiniti FX35 (S51, 2009+) VQ35HR 7AT USA/RUS/EUR/GCC (14.6 percent symmetric 64-byte code-window similarity against JK00D; SH7058 four-domain checksums with runtime_a 0x98fc/0x9904 and runtime_b end 0x225bc). All bytes in 0x000000..0x000bff, 0x000d04..0x0081ff, and 0x020000..0x0fffff are byte-identical across all five images; 1CJ1A differs at 5 boot bytes in 0x000c00..0x000d03."
 
+[family.sh7058_1nb0a]
+kind = "exact-code"
+members = ["1NB0A", "1NB0B"]
+canonical = "1NB0A"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["8MFKFMN12"]
+same_address_inheritance = true
+l0 = false
+layouts = { 1nb0a = "1NB0A" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x007000", "0x007030:0x008080", "0x008100:0x008200", "0x020000:0x100000"]
+evidence = "Lightweight non-L0 exact-code definitions family for Infiniti G35x (V36) VQ35HR 5AT 4WD ASCD RUS/EUR (47.4 percent symmetric 64-byte code-window similarity against JK00C; SH7058 four-domain checksums with runtime_a 0x9778/0x9780 and runtime_b end 0x225e4). All code and low-memory bytes outside the 0x7000..0x702f and 0x8080..0x80ff stamps are byte-identical across 1NB0A and 1NB0B."
+
+[family.sh7058_1bf0a]
+kind = "exact-code"
+members = ["1BF0A", "1BF2A"]
+canonical = "1BF0A"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["8MFKGGN4"]
+same_address_inheritance = true
+l0 = false
+layouts = { 1bf0a = "1BF0A" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x008200", "0x020000:0x100000"]
+evidence = "Lightweight non-L0 exact-code definitions family for Infiniti EX35 (J50, 2008-2009) VQ35HR 5AT 4WD EUR/RUS (21.6 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9818/0x9820 and runtime_b end 0x22574). All bytes in 0x000000..0x0081ff and 0x020000..0x0fffff are byte-identical across 1BF0A and 1BF2A."
+
+[family.sh7058_1ba0a]
+kind = "distinct-code"
+members = ["1BA0A"]
+canonical = "1BA0A"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["8MFKFGN3"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1ba0a = "1BA0A" }
+evidence = "Lightweight non-L0 definitions family for Infiniti EX35 (J50, 2008-2009) VQ35HR 5AT 2WD ASCD USA (24.2 percent symmetric 64-byte code-window similarity against JK00C; SH7058 four-domain checksums with runtime_a 0x97f4/0x97fc and runtime_b end 0x22574)."
+
+[family.sh7058_1cj0c]
+kind = "distinct-code"
+members = ["1CJ0C"]
+canonical = "1CJ0C"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["9MFKXSN42"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1cj0c = "1CJ0C" }
+evidence = "Lightweight non-L0 definitions family for Infiniti FX35 (S51) VQ35HR 7AT RUS/EUR/General (75.4 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9900/0x9908 and runtime_b end 0x225bc)."
+
+[family.sh7058_1cj1b]
+kind = "distinct-code"
+members = ["1CJ1B"]
+canonical = "1CJ1B"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["9MFKNUN41"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1cj1b = "1CJ1B" }
+evidence = "Lightweight non-L0 definitions family for Infiniti FX35 (S51) VQ35HR 7AT RUS/EUR/General (75.6 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9900/0x9908 and runtime_b end 0x225bc)."
+
+[family.sh7059_1mh2a]
+kind = "distinct-code"
+members = ["1MH2A"]
+canonical = "1MH2A"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["1FZ3W9N11"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1mh2a = "1MH2A" }
+evidence = "Lightweight non-L0 definitions family for Infiniti M37 (Y51, 2010-2011) VQ37VHR 7AT General/Export/RUS (42.8 percent symmetric 64-byte code-window similarity against 1ME3B; all five SH7059 checksum domains verified with runtime_a 0x9740/0x9748)."
+
+[family.sh7059_1nk6a]
+kind = "distinct-code"
+members = ["1NK6A"]
+canonical = "1NK6A"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1nk6a = "1NK6A" }
+evidence = "Lightweight non-L0 definitions family for Infiniti G37 (V36) VQ37VHR 7AT RUS/EUR/General (57.9 percent symmetric 64-byte code-window similarity against 1WW3B; SH7059 runtime_a 0x9714/0x971c and retained vector_sum16 0x7c56)."
+
+[[relationship]]
+left_family = "sh7058_8mfk"
+right_family = "sh7058_1nb0a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ35HR 8MFK images with 47.4 percent symmetric 64-byte code-window similarity and 14/14 JK08A interpolation kernels relocated; all emitted JK08A definitions tables and axes bind directly against the stock binaries."
+
+[[relationship]]
+left_family = "sh7058_8mfk"
+right_family = "sh7058_1bf0a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ35HR 8MFK images with 14/14 JK08A interpolation kernels relocated; all emitted JK08A definitions tables and axes bind directly against the stock binaries."
+
+[[relationship]]
+left_family = "sh7058_8mfk"
+right_family = "sh7058_1ba0a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ35HR 8MFK images with 24.2 percent symmetric 64-byte code-window similarity and 14/14 JK08A interpolation kernels relocated; all emitted JK08A definitions tables and axes bind directly against the stock binary."
+
+[[relationship]]
+left_family = "sh7058_1ca4a"
+right_family = "sh7058_1cj0c"
+kind = "same-generation-near-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB FX35 S51 9MFK images with 75.4 percent symmetric 64-byte code-window similarity, identical runtime_b end 0x225bc, and 14/14 JK08A interpolation kernels relocated; all emitted JK08A definitions tables and axes bind directly against the stock binary."
+
+[[relationship]]
+left_family = "sh7058_1ca4a"
+right_family = "sh7058_1cj1b"
+kind = "same-generation-near-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB FX35 S51 9MFK images with 75.6 percent symmetric 64-byte code-window similarity, identical runtime_b end 0x225bc, and 14/14 JK08A interpolation kernels relocated; all emitted JK08A definitions tables and axes bind directly against the stock binary."
+
+[[relationship]]
+left_family = "sh7059_1me3b"
+right_family = "sh7059_1mh2a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR images with 42.8 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated, and a byte-identical rev-limit fuel-cut state machine; all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binary."
+
+[[relationship]]
+left_family = "sh7059_1ww3b"
+right_family = "sh7059_1nk6a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 57.9 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated, and a byte-identical rev-limit fuel-cut state machine against 1ME3B; all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binary."
+
 [[relationship]]
 left_family = "sh7059_1me3b"
 right_family = "sh7059_1ww3b"

@@ -99,6 +99,35 @@ at = "1me3b:0011ab0e"
 to = "jk78c:00016aa4"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00017202"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
+0011bb0a, pool 0011bc44, 39 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Target Upper Bound"
+category = "Variable Valve Timing / Intake CVTC"
+order = 110
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0011bb26"
+to = "1me3b:0011ab0e"
+value = {pool = "0011bc44", reader = "0011bb0a", words = 39}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
+0011bb0a, pool 0011bc44, 39 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "00017c2a"
 level = "code"
@@ -145,6 +174,35 @@ kind = "l0"
 supports = "homology"
 at = "1nd:0010ed0c"
 to = "jk78c:00016aa4"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001715e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
+0011bc9e, pool 0011bdd8, 39 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Target Upper Bound"
+category = "Variable Valve Timing / Intake CVTC"
+order = 110
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0011bcba"
+to = "1me3b:0011ab0e"
+value = {pool = "0011bdd8", reader = "0011bc9e", words = 39}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
+0011bc9e, pool 0011bdd8, 39 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

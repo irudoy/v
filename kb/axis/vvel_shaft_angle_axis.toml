@@ -102,6 +102,33 @@ supports = "identity"
 at = "1me3b:00066bd4"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00015aa2"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066a20 (reader \
+00066f0c, pool 000670c8, 219 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle [deg]"
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00066f14"
+to = "1me3b:00066a20"
+value = {pool = "000670c8", reader = "00066f0c", words = 219}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066a20 (reader \
+00066f0c, pool 000670c8, 219 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0001626a"
 level = "code"
@@ -179,6 +206,33 @@ at = "1nd:0005e9b8"
 kind = "l0"
 supports = "identity"
 at = "1nd:0005f584"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00015a5e"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066a20 (reader \
+00066d8c, pool 00066f48, 219 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle [deg]"
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:00066d94"
+to = "1me3b:00066a20"
+value = {pool = "00066f48", reader = "00066d8c", words = 219}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066a20 (reader \
+00066d8c, pool 00066f48, 219 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"

@@ -57,6 +57,27 @@ supports = "identity"
 at = "1me3b:0007b320"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00009292"
+level = "code"
+storage = "uint16"
+cols = 2
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1aa (reader \
+0007b740, pool 0007b8c0, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:0007b74a"
+to = "1me3b:0007b1aa"
+value = {pool = "0007b8c0", reader = "0007b740", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1aa (reader \
+0007b740, pool 0007b8c0, 95 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "0000939a"
 level = "code"
@@ -92,6 +113,27 @@ Adjacent uint16 caps limit the activation and release interpolation results"""
 kind = "l0"
 supports = "identity"
 at = "1nd:00076c98"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000928a"
+level = "code"
+storage = "uint16"
+cols = 2
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1aa (reader \
+0007b4f0, pool 0007b670, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:0007b4fa"
+to = "1me3b:0007b1aa"
+value = {pool = "0007b670", reader = "0007b4f0", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1aa (reader \
+0007b4f0, pool 0007b670, 95 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"
@@ -202,3 +244,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1my2a:0007c7e8"
 value = "0000939a"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007b8c0"
+value = "00009292"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0007b670"
+value = "0000928a"

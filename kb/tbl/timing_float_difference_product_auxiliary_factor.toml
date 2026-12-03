@@ -114,6 +114,35 @@ base, which reaches the call at 000597bc (blue-mouflon) in r4. Its 32 stock \
 bytes equal JK78C."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "000151b2"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
+00066674, pool 000669b0, 96 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3121
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mh2a:00066766"
+to = "1me3b:00066272"
+value = {pool = "000669b0", reader = "00066674", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
+00066674, pool 000669b0, 96 masked words)."""
+
+[[symbol]]
 layout = "1my2a"
 address = "000157ca"
 level = "code"
@@ -180,6 +209,35 @@ word factor lookup. MOV.L 00062482 loads this table, which reaches the call \
 at 00062486 (merciful-harrier) in r4, as ADD jk78c:000597b6 forms 00014dec \
 from the GBR base, which reaches the call at 000597bc (blue-mouflon) in r4. \
 Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0001516e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
+000664f0, pool 0006682c, 96 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3121
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nk6a:000665e2"
+to = "1me3b:00066272"
+value = {pool = "0006682c", reader = "000664f0", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
+000664f0, pool 0006682c, 96 masked words)."""
 
 [[symbol]]
 layout = "1pn5a"
