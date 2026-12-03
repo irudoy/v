@@ -26,12 +26,20 @@ a function related to the row, or references the row's function.
 
 import bisect
 import collections
+import collections.abc
 import csv
 from dataclasses import dataclass
 from functools import lru_cache
+import gc
+from pathlib import Path
+import pickle
 import re
 
 from kb import derive, l0, repo, sh2
+
+CACHE = repo.STATE / "cache" / "match"
+PACKAGE = Path(__file__).resolve().parent
+SOURCES = ("sites.py", "derive.py", "sh2.py", "l0.py", "repo.py")
 
 # Ledger file suffix, subject column, and prose columns of each JK08A ledger.
 LEDGERS = {
@@ -124,7 +132,204 @@ def forwards_in_slot(data, site, owned):
     return slot is not None and slot.value is not None and slot.value[0] in FORWARDED
 
 
+_DEFAULT_DEPS = (derive.literal_pairs, repo.layout, repo.images, l0.census)
+
+
+class _IntSetMap(collections.abc.Mapping):
+    """Read-only mapping backed by GC-untracked ints/tuples, yielding sets on lookup."""
+    __slots__ = ("_data",)
+
+    def __init__(self, data):
+        self._data = data
+
+    def __getitem__(self, key):
+        val = self._data.get(key)
+        if val is None:
+            return set()
+        return {val} if type(val) is int else set(val)
+
+    def get(self, key, default=None):
+        val = self._data.get(key)
+        if val is None:
+            return default
+        return {val} if type(val) is int else set(val)
+
+    def __contains__(self, key):
+        return key in self._data
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self):
+        return len(self._data)
+
+    def items(self):
+        for k, v in self._data.items():
+            yield k, ({v} if type(v) is int else set(v))
+
+    def values(self):
+        for v in self._data.values():
+            yield {v} if type(v) is int else set(v)
+
+
+def _compact_sets(mapping):
+    return {k: (next(iter(v)) if len(v) == 1 else tuple(sorted(v)))
+            for k, v in mapping.items() if v}
+
+
+def _bodies_cache_key(layout_id, root):
+    from kb import fingerprint
+
+    tokens = repo.L0 / layout_id / "function_tokens.csv"
+    hashes = fingerprint.Hashes(root)
+    pairs = [(tokens.as_posix(), hashes.of(tokens.as_posix()))]
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
+                 for name in ("sites.py", "derive.py"))
+    hashes.save()
+    return fingerprint.digest([*pairs, ("sites_bodies", "v1")])
+
+
+def _sites_cache_key(layout, root):
+    from kb import fingerprint
+
+    plan = l0.census(layout.id, root)
+    base = repo.L0 / layout.id
+    image = repo.images(root)[layout.image]
+    paths = (image.path.relative_to(root), Path(plan.interp),
+             base / "function_tokens.csv", base / "function_references.csv",
+             *(base / l0.Census.file(kernel) for kernel in plan.kernels))
+    hashes = fingerprint.Hashes(root)
+    pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
+    hashes.save()
+    return fingerprint.digest([*pairs, ("image", image.sha256), ("sites_bundle", "v2")])
+
+
+def _build_bundle(layout_id, root):
+    layout = repo.layout(layout_id, root)
+    if not repo.has_l0(layout):
+        return {}, {}, []
+    base = root / repo.L0 / layout_id
+    data = derive.image_bytes(layout, root)
+    found_bodies = bodies(layout_id, root)
+    owned = owners(layout_id, root)
+    refs_all = collections.defaultdict(set)
+    refs_eff = collections.defaultdict(set)
+    pools_all = {}
+    pools_eff = {}
+    slots = []
+
+    def add(target, pools, site, row):
+        target[site].add(int(row["ref_addr"], 16))
+        if row["value_hex"] and row["width"] in ("2", "4"):
+            value = int(row["value_hex"], 16)
+            if row["width"] == "2":
+                value = sh2.sext(value, 16) & sh2.MASK
+            target[site].add(value)
+            pools[int(row["ref_addr"], 16)] = value
+
+    for row in _rows(base / "function_references.csv"):
+        site = int(row["ins_addr"], 16)
+        add(refs_all, pools_all, site, row)
+        if forwards_in_slot(data, site, owned):
+            slots.append((site, row))
+        else:
+            add(refs_eff, pools_eff, site, row)
+    for pair in derive.literal_pairs(layout_id, root):
+        refs_all[pair.ins].update((pair.address, pair.literal, pair.pool))
+        pools_all[pair.pool] = pair.literal
+        refs_eff[pair.ins].add(pair.address)
+        pools_eff[pair.pool] = pair.literal
+    data_len = len(data)
+    for addresses in found_bodies.values():
+        for site in addresses:
+            word = (data[site] << 8) | data[site + 1]
+            if (word >> 12) not in (0x9, 0xD):
+                continue
+            insn = sh2.decode(word, site)
+            if insn.value and insn.value[0] == "pool":
+                _, pool, size = insn.value
+                if pool + size <= data_len:
+                    value = int.from_bytes(data[pool:pool + size], "big")
+                    if size == 2:
+                        value = sh2.sext(value, 16) & sh2.MASK
+                    refs_all[site].add(value)
+                    refs_eff[site].add(value)
+                    pools_all[pool] = value
+                    pools_eff[pool] = value
+    link_set = set()
+    plan = l0.census(layout_id, root)
+    for kernel in plan.kernels:
+        for row in _rows(base / l0.Census.file(kernel)):
+            site = int(row["callsite"], 16)
+            direct_addrs = [int(row[column], 16) for column in CENSUS_ADDRESSES[:4]
+                            if row[column]]
+            operands = list(census_operands(row, data))
+            if direct_addrs:
+                refs_all[site].update(direct_addrs)
+                refs_eff[site].update(direct_addrs)
+            if operands:
+                op_addrs = [address for _, address in operands]
+                refs_all[site].update(op_addrs)
+                refs_eff[site].update(op_addrs)
+                path = {int(row["kernel"], 16), int(row["wrapper"], 16)}
+                path |= owned.get(site, set())
+                for address in op_addrs:
+                    link_set.update((address, func) for func in path)
+    produced = [(site, row) for site, row in slots
+                if not any(int(row["ref_addr"], 16) in refs_eff.get(other, ())
+                           for func in owned[site - 2]
+                           for other in found_bodies[func] if other < site)]
+    for site, row in produced:
+        add(refs_eff, pools_eff, site, row)
+    for pool, value in pools_all.items():
+        refs_all[pool].add(value)
+    for pool, value in pools_eff.items():
+        refs_eff[pool].add(value)
+    for site, addresses in refs_all.items():
+        for func in owned.get(site, ()):
+            link_set.update((address, func) for address in addresses)
+    return _compact_sets(refs_all), _compact_sets(refs_eff), tuple(sorted(link_set))
+
+
 @lru_cache(maxsize=None)
+def _bundle(layout_id, root=repo.ROOT):
+    root = Path(root)
+    layout = repo.layout(layout_id, root)
+    if not repo.has_l0(layout):
+        return {}, {}, []
+    disk = (derive.literal_pairs, repo.layout, repo.images, l0.census) == _DEFAULT_DEPS
+    if not disk:
+        return _build_bundle(layout_id, root)
+    key = _sites_cache_key(layout, root)
+    path = root / CACHE / f"{layout_id}.sites.pickle"
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        try:
+            with path.open("rb") as source:
+                if pickle.load(source) == key:
+                    return pickle.load(source)
+        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+            pass
+        found = _build_bundle(layout_id, root)
+        with repo.cache_output(path, "wb") as target:
+            pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
+            pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
+        return found
+    finally:
+        if collecting:
+            gc.enable()
+        else:
+            gc.disable()
+
+
+@lru_cache(maxsize=None)
+def _references(layout_id, root, effective):
+    refs_all, refs_eff, _ = _bundle(layout_id, root)
+    return _IntSetMap(refs_eff if effective else refs_all)
+
+
 def references(layout_id, root=repo.ROOT, effective=False):
     """{instruction or pool address: addresses L0 references there}.
 
@@ -136,107 +341,132 @@ def references(layout_id, root=repo.ROOT, effective=False):
     an instruction outside such slots or a census operand of a call. The
     effective view leaves such a reference to that site.
     """
-    layout = repo.layout(layout_id, root)
-    if not repo.has_l0(layout):
-        return collections.defaultdict(set)
-    base = root / repo.L0 / layout_id
-    data = derive.image_bytes(layout, root)
-    owned = owners(layout_id, root) if effective else {}
-    found = collections.defaultdict(set)
-    pools = {}
-    slots = []
+    return _references(layout_id, root, effective)
 
-    def add(site, row):
-        found[site].add(int(row["ref_addr"], 16))
-        if row["value_hex"] and row["width"] in ("2", "4"):
-            value = int(row["value_hex"], 16)
-            if row["width"] == "2":
-                value = sh2.sext(value, 16) & sh2.MASK
-            found[site].add(value)
-            pools[int(row["ref_addr"], 16)] = value
 
-    for row in _rows(base / "function_references.csv"):
-        site = int(row["ins_addr"], 16)
-        if effective and forwards_in_slot(data, site, owned):
-            slots.append((site, row))
-        else:
-            add(site, row)
-    for pair in derive.literal_pairs(layout_id, root):
-        found[pair.ins].update((pair.address,) if effective else
-                               (pair.address, pair.literal, pair.pool))
-        pools[pair.pool] = pair.literal
-    for addresses in bodies(layout_id, root).values():
-        for site in addresses:
-            insn = sh2.decode(derive._word(data, site), site)
-            if insn.value and insn.value[0] == "pool":
-                _, pool, size = insn.value
-                if pool + size <= len(data):
-                    value = int.from_bytes(data[pool:pool + size], "big")
-                    if size == 2:
-                        value = sh2.sext(value, 16) & sh2.MASK
-                    found[site].add(value)
-                    pools[pool] = value
-    plan = l0.census(layout_id, root)
-    for kernel in plan.kernels:
-        for row in _rows(base / l0.Census.file(kernel)):
-            site = int(row["callsite"], 16)
-            found[site].update(int(row[column], 16) for column in CENSUS_ADDRESSES[:4]
-                               if row[column])
-            found[site].update(address for _, address in census_operands(row, data))
-    produced = [(site, row) for site, row in slots
-                if not any(int(row["ref_addr"], 16) in found.get(other, ())
-                           for func in owned[site - 2]
-                           for other in bodies(layout_id, root)[func] if other < site)]
-    for site, row in produced:
-        add(site, row)
-    for pool, value in pools.items():
-        found[pool].add(value)
-    return found
+def _clear_references():
+    _references.cache_clear()
+    _bundle.cache_clear()
+
+
+references.cache_clear = _clear_references
+references.cache_info = _references.cache_info
 
 
 @lru_cache(maxsize=None)
-def referenced(layout_id, root=repo.ROOT):
-    """Every address that an L0 reference of the layout names."""
+def _referenced(layout_id, root):
     return frozenset(address for found in references(layout_id, root).values()
                      for address in found)
 
 
+def referenced(layout_id, root=repo.ROOT):
+    """Every address that an L0 reference of the layout names."""
+    return _referenced(layout_id, root)
+
+
+def _clear_referenced():
+    _referenced.cache_clear()
+    _bundle.cache_clear()
+
+
+referenced.cache_clear = _clear_referenced
+referenced.cache_info = _referenced.cache_info
+
+
 @lru_cache(maxsize=None)
-def bodies(layout_id, root=repo.ROOT):
-    """{function entry: sorted instruction addresses of its body}."""
+def _bodies(layout_id, root):
+    root = Path(root)
     if not repo.has_l0(repo.layout(layout_id, root)):
         return {}
-    return derive.bodies(layout_id, root)
+    disk = (repo.layout is _DEFAULT_DEPS[1]) and (root / repo.L0 / layout_id / "function_tokens.csv").is_file()
+    if disk:
+        key = _bodies_cache_key(layout_id, root)
+        path = root / CACHE / f"{layout_id}.bodies.pickle"
+        collecting = gc.isenabled()
+        gc.disable()
+        try:
+            try:
+                with path.open("rb") as source:
+                    if pickle.load(source) == key:
+                        return pickle.load(source)
+            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+                pass
+            found = {func: tuple(addrs) for func, addrs in derive.bodies(layout_id, root).items()}
+            with repo.cache_output(path, "wb") as target:
+                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
+                pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
+            return found
+        finally:
+            if collecting:
+                gc.enable()
+            else:
+                gc.disable()
+    return {func: tuple(addrs) for func, addrs in derive.bodies(layout_id, root).items()}
+
+
+def bodies(layout_id, root=repo.ROOT):
+    """{function entry: sorted instruction addresses of its body}."""
+    return _bodies(layout_id, root)
+
+
+def _clear_bodies():
+    _bodies.cache_clear()
+    _bundle.cache_clear()
+
+
+bodies.cache_clear = _clear_bodies
+bodies.cache_info = _bodies.cache_info
 
 
 @lru_cache(maxsize=None)
-def owners(layout_id, root=repo.ROOT):
-    """{instruction address: entries of the functions whose body holds it}."""
-    found = collections.defaultdict(set)
+def _owners(layout_id, root):
+    found = {}
     for func, addresses in bodies(layout_id, root).items():
         for address in addresses:
-            found[address].add(func)
+            existing = found.get(address)
+            if existing is None:
+                found[address] = func
+            elif type(existing) is int:
+                if existing != func:
+                    found[address] = (existing, func) if existing < func else (func, existing)
+            elif func not in existing:
+                found[address] = tuple(sorted((*existing, func)))
+    return _IntSetMap(found)
+
+
+def owners(layout_id, root=repo.ROOT):
+    """{instruction address: entries of the functions whose body holds it}."""
+    return _owners(layout_id, root)
+
+
+def _clear_owners():
+    _owners.cache_clear()
+    _bundle.cache_clear()
+
+
+owners.cache_clear = _clear_owners
+owners.cache_info = _owners.cache_info
+
+
+@lru_cache(maxsize=None)
+def _linkers(layout_id, root):
+    _, _, found = _bundle(layout_id, root)
     return found
 
 
-@lru_cache(maxsize=None)
 def linkers(layout_id, root=repo.ROOT):
     """Sorted (address, function) pairs: the functions that reach an address,
     by a reference in their body or as the path of a census call."""
-    owned = owners(layout_id, root)
-    data = derive.image_bytes(repo.layout(layout_id, root), root)
-    found = set()
-    for site, addresses in references(layout_id, root).items():
-        for func in owned.get(site, ()):
-            found.update((address, func) for address in addresses)
-    base = root / repo.L0 / layout_id
-    for kernel in l0.census(layout_id, root).kernels:
-        for row in _rows(base / l0.Census.file(kernel)):
-            path = {int(row["kernel"], 16), int(row["wrapper"], 16)}
-            path |= owned.get(int(row["callsite"], 16), set())
-            for _, address in census_operands(row, data):
-                found.update((address, func) for func in path)
-    return sorted(found)
+    return _linkers(layout_id, root)
+
+
+def _clear_linkers():
+    _linkers.cache_clear()
+    _bundle.cache_clear()
+
+
+linkers.cache_clear = _clear_linkers
+linkers.cache_info = _linkers.cache_info
 
 
 def linked(subject, span, links):

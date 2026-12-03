@@ -170,13 +170,13 @@ class Code:
         self.layout = layout
         self.data = data
         self.gram = gram
-        self.bodies = bodies
+        self.bodies = {func: tuple(addresses) for func, addresses in bodies.items()}
         self.functions = functions
         self.owner = {}
-        for func, addresses in sorted(bodies.items()):
+        for func, addresses in sorted(self.bodies.items()):
             for address in addresses:
                 self.owner.setdefault(address, func)
-        self.starts, self.runs = [], []
+        starts, runs = [], []
         self.literals, self.call_sites = {}, set()
         targets = defaultdict(set)
         for site, target in calls:
@@ -184,8 +184,9 @@ class Code:
         words, previous = [], None
         for address in sorted(self.owner):
             if previous is None or address != previous + 2:
-                self._close(words)
-                self.starts.append(address)
+                if words:
+                    runs.append(tuple(words))
+                starts.append(address)
                 words = []
             word = derive._word(data, address)
             words.append(masked(word))
@@ -199,27 +200,35 @@ class Code:
                 literal = self._pool(insn.value[1], insn.value[2])
                 if literal is not None:
                     self.literals[address] = literal
-        self._close(words)
-        self.index = defaultdict(list)
+        if words:
+            runs.append(tuple(words))
+        self.starts = tuple(starts)
+        self.runs = tuple(runs)
+        self.call_sites = frozenset(self.call_sites)
+        index = defaultdict(list)
         for number, run in enumerate(self.runs):
             for position in range(len(run) - gram + 1):
-                self.index[run[position:position + gram]].append((number, position))
-        self.touch = defaultdict(set)
+                index[run[position:position + gram]].append((number, position))
+        self.index = {k: tuple(v) for k, v in index.items()}
+        touch = defaultdict(set)
         for pair in pairs:
-            self.touch[pair.ins].add((pair.address, pair.mode))
+            touch[pair.ins].add((pair.address, pair.mode))
         for site, (_, value) in self.literals.items():
-            self.touch[site].add((value, "literal"))
+            touch[site].add((value, "literal"))
         for site, found in targets.items():
-            self.touch[site].update((target, "call") for target in found)
+            touch[site].update((target, "call") for target in found)
         for site, column, address in operands:
-            self.touch[site].add((address, f"operand:{column}"))
-        self.touched = defaultdict(set)
-        for site, found in self.touch.items():
+            touch[site].add((address, f"operand:{column}"))
+        touched = defaultdict(set)
+        for site, found in touch.items():
             for address, relation in found:
-                self.touched[address].add((site, relation))
-        self.pooled = defaultdict(set)
+                touched[address].add((site, relation))
+        pooled = defaultdict(set)
         for site, (pool, _) in self.literals.items():
-            self.pooled[pool].add(site)
+            pooled[pool].add(site)
+        self.touch = {k: tuple(sorted(v)) for k, v in touch.items()}
+        self.touched = {k: tuple(sorted(v)) for k, v in touched.items()}
+        self.pooled = {k: tuple(sorted(v)) for k, v in pooled.items()}
         self.hashed = {name: Counter(function.hashes[index] for function in functions.values())
                        for index, name in enumerate(HASHES)}
         self._found = {}
@@ -294,11 +303,11 @@ class Code:
         return found
 
     def touches(self, site):
-        return self.touch.get(site, set())
+        return set(self.touch.get(site, ()))
 
     def sites_of(self, address):
         """{(site, relation)} of every instruction that touches `address`."""
-        return self.touched.get(address, set())
+        return set(self.touched.get(address, ()))
 
     def stores(self, address):
         return sorted(site for site, relation in self.sites_of(address) if relation in STORES)
@@ -1029,21 +1038,9 @@ def _verify_masked_match(ctx):
         other_pat = tuple(mask_fn(derive._word(other_data, ctx.to[1] + match_offset + 2 * offset)) for offset in range(words))
         if other_pat != pattern:
             return f"{other_rom}: the {words} masked words at {ctx.to[1]:08x} disagree with {donor_rom}"
-    donor_matches = 0
-    for body in sites.bodies(ctx.to[0], ctx.model.root).values():
-        if len(body) < words:
-            continue
-        start_addr = body[0]
-        if body[-1] - start_addr == 2 * (len(body) - 1) and _rom_range(donor_data, start_addr, 2 * len(body)):
-            run = tuple(mask_fn(derive._word(donor_data, start_addr + 2 * i)) for i in range(len(body)))
-            for i in range(len(run) - words + 1):
-                if run[i:i + words] == pattern:
-                    donor_matches += 1
-        else:
-            body_words = [mask_fn(derive._word(donor_data, a)) for a in body]
-            for i in range(len(body) - words + 1):
-                if body[i + words - 1] - body[i] == 2 * (words - 1) and tuple(body_words[i:i + words]) == pattern:
-                    donor_matches += 1
+    donor_matches = _count_donor_pattern_matches(
+        ctx.to[0], ctx.model.root, donor_rom, donor_data, pattern, words, use_shape,
+        ctx.model.layouts[ctx.to[0]].image)
     failure = _stated_count(ctx, donor_matches)
     if failure:
         return failure
@@ -1367,25 +1364,72 @@ def _resolve_bin_call(data, reader, call_site):
     return None
 
 
-def _masked_bin_span(data_a, site_a, min_a, data_b, site_b, min_b, max_b=None, mask_fn=masked):
+def _count_donor_pattern_matches(layout_id, root, donor_rom, donor_data, pattern, words, use_shape, canonical_rom):
+    if (not use_shape and donor_rom == canonical_rom
+            and (root / repo.CONFIG).is_file()
+            and layout_id in repo.config(root).get("l0", {}).get("census", {})):
+        donor_code = code(layout_id, root)
+        if words >= donor_code.gram and donor_data == donor_code.data:
+            donor_owners = sites.owners(layout_id, root)
+            donor_bodies = sites.bodies(layout_id, root)
+            matches = 0
+            span_bytes = 2 * (words - 1)
+            for start_addr in donor_code.find(pattern):
+                end_addr = start_addr + span_bytes
+                for fn in donor_owners.get(start_addr, ()):
+                    body = donor_bodies[fn]
+                    idx = bisect.bisect_left(body, start_addr)
+                    if (idx + words - 1 < len(body) and body[idx] == start_addr
+                            and body[idx + words - 1] == end_addr):
+                        matches += 1
+            return matches
+    mask_fn = shape if use_shape else masked
+    donor_matches = 0
+    for body in sites.bodies(layout_id, root).values():
+        if len(body) < words:
+            continue
+        start_addr = body[0]
+        if body[-1] - start_addr == 2 * (len(body) - 1) and _rom_range(donor_data, start_addr, 2 * len(body)):
+            run = tuple(mask_fn((donor_data[start_addr + 2 * i] << 8) | donor_data[start_addr + 2 * i + 1])
+                        for i in range(len(body)))
+            for i in range(len(run) - words + 1):
+                if run[i:i + words] == pattern:
+                    donor_matches += 1
+        else:
+            body_words = [mask_fn((donor_data[a] << 8) | donor_data[a + 1]) for a in body]
+            for i in range(len(body) - words + 1):
+                if body[i + words - 1] - body[i] == 2 * (words - 1) and tuple(body_words[i:i + words]) == pattern:
+                    donor_matches += 1
+    return donor_matches
+
+
+def _masked_bin_span(data_a, site_a, min_a, data_b, site_b, min_b, max_b=None, mask_fn=masked, stop=None):
     """Contiguous masked SH-2E instruction run containing `(site_a, site_b)`."""
+    len_a = len(data_a)
     limit_b = len(data_b) if max_b is None else min(len(data_b), max_b)
-    if (site_a < min_a or site_a + 2 > len(data_a)
+    if (site_a < min_a or site_a + 2 > len_a
             or site_b < min_b or site_b + 2 > limit_b):
         return 0
-    if mask_fn(derive._word(data_a, site_a)) != mask_fn(derive._word(data_b, site_b)):
+    if mask_fn((data_a[site_a] << 8) | data_a[site_a + 1]) != mask_fn((data_b[site_b] << 8) | data_b[site_b + 1]):
         return 0
     left = 0
-    while (site_a - 2 * (left + 1) >= min_a and site_b - 2 * (left + 1) >= min_b
-           and mask_fn(derive._word(data_a, site_a - 2 * (left + 1)))
-           == mask_fn(derive._word(data_b, site_b - 2 * (left + 1)))):
+    pa, pb = site_a - 2, site_b - 2
+    while (pa >= min_a and pb >= min_b
+           and (stop is None or left + 1 < stop)
+           and mask_fn((data_a[pa] << 8) | data_a[pa + 1])
+           == mask_fn((data_b[pb] << 8) | data_b[pb + 1])):
         left += 1
+        pa -= 2
+        pb -= 2
     right = 0
-    while (site_a + 2 * (right + 1) + 2 <= len(data_a)
-           and site_b + 2 * (right + 1) + 2 <= limit_b
-           and mask_fn(derive._word(data_a, site_a + 2 * (right + 1)))
-           == mask_fn(derive._word(data_b, site_b + 2 * (right + 1)))):
+    pa, pb = site_a + 2, site_b + 2
+    while (pa + 2 <= len_a and pb + 2 <= limit_b
+           and (stop is None or left + right + 1 < stop)
+           and mask_fn((data_a[pa] << 8) | data_a[pa + 1])
+           == mask_fn((data_b[pb] << 8) | data_b[pb + 1])):
         right += 1
+        pa += 2
+        pb += 2
     return left + right + 1
 
 
@@ -1514,7 +1558,7 @@ def _verify_bin_reader(ctx):
         if not explicit_anchor and not use_shape and any(dest != src_dest for dest in target_dests):
             return f"{rom}: register mismatch between {at_layout}:{at_site:08x} and {to_layout}:{to_site:08x}"
         for target_rom, target_data in target_images:
-            span = _masked_bin_span(target_data, anchor, reader, donor_data, donor_anchor, donor_min, donor_max, mask_fn=mask_fn)
+            span = _masked_bin_span(target_data, anchor, reader, donor_data, donor_anchor, donor_min, donor_max, mask_fn=mask_fn, stop=words)
             if span < words:
                 return (f"{target_rom} vs {rom}: masked homology at {anchor:08x}/{donor_anchor:08x} "
                         f"is {span} words, fewer than {words}")

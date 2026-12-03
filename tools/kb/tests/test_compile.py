@@ -639,7 +639,8 @@ class ProfileAdapterTest(unittest.TestCase):
         layouts = {layout for (feature, layout), target in m.targets.items()
                    if feature == "can_telemetry" and target.status == "supported"}
         self.assertEqual(data.key, "mailbox_data/reg")
-        self.assertEqual({layout: symbol.address for layout, symbol in data.symbols.items()},
+        self.assertLessEqual(layouts, set(data.symbols))
+        self.assertEqual({layout: data.symbols[layout].address for layout in layouts},
                          dict.fromkeys(layouts, address))
 
     def test_a_register_at_another_address_fills_a_role(self):

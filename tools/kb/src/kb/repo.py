@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import lru_cache
 import csv
 import hashlib
 import io
@@ -148,18 +149,24 @@ def active_catalog_bytes(data):
     return out.getvalue().encode("utf-8")
 
 
+@lru_cache(maxsize=32)
+def _images_from_bytes(root, data, include_parked):
+    found = {}
+    for row in csv.DictReader(io.StringIO(data.decode("utf-8"))):
+        stage = _row_stage(row)
+        if not include_parked and stage == STAGE_PARKED:
+            continue
+        found[row["rom"]] = Image(
+            row["rom"], root / "rom-images" / row["path"], row["sha256"], stage
+        )
+    return found
+
+
 def images(root=ROOT, *, include_parked=False):
     """Return {ROM key: Image} of the image catalog."""
-    with (root / CATALOG).open(newline="", encoding="utf-8") as source:
-        found = {}
-        for row in csv.DictReader(source):
-            stage = _row_stage(row)
-            if not include_parked and stage == STAGE_PARKED:
-                continue
-            found[row["rom"]] = Image(
-                row["rom"], root / "rom-images" / row["path"], row["sha256"], stage
-            )
-        return found
+    root = Path(root)
+    data = (root / CATALOG).read_bytes()
+    return dict(_images_from_bytes(root, data, include_parked))
 
 
 def layouts(root=ROOT, overlay=None):
@@ -218,12 +225,16 @@ def config(root=ROOT, overlay=None):
     return document
 
 
+@lru_cache(maxsize=32)
+def _signatures_from_bytes(data):
+    return {int(row["addr"], 16): (int(row["size"]), row["exact_sha256"])
+            for row in csv.DictReader(io.StringIO(data.decode("utf-8")))}
+
+
 def signatures(layout_id, root=ROOT):
     """{function entry: (size, SHA-256 of its exact bytes)} from the L0 of a layout."""
-    path = root / L0 / layout_id / "function_signatures.csv"
-    with path.open(newline="", encoding="utf-8") as source:
-        return {int(row["addr"], 16): (int(row["size"]), row["exact_sha256"])
-                for row in csv.DictReader(source)}
+    path = Path(root) / L0 / layout_id / "function_signatures.csv"
+    return _signatures_from_bytes(path.read_bytes())
 
 
 def ghidra_version(root=ROOT):

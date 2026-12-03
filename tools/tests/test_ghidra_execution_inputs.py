@@ -107,9 +107,28 @@ def test_session_binds_a_checked_snapshot_of_only_the_export_configuration(execu
     prep.write_plan(plan, wire, execution_root)
     row, snapshot = config_snapshot(wire)
     assert snapshot != execution_root / repo.CONFIG
-    assert json.loads(snapshot.read_text()) == repo.config(execution_root)['l0']
+    l0_cfg = repo.config(execution_root)['l0']
+    expected = {k: v for k, v in l0_cfg.items() if k != 'census'}
+    expected['census'] = {'t1': l0_cfg['census']['t1']}
+    assert json.loads(snapshot.read_text()) == expected
     assert repo.sha256_file(snapshot) == row[2] == plan.inputs[prep.CONFIG_INPUT]
     prep.verify_wire(plan, wire, execution_root)
+
+
+def test_another_layout_census_config_preserves_the_plan_and_kept_session(execution_root, tmp_path):
+    before = prep.plan("t1", execution_root)
+    wire = tmp_path / 'plan.tsv'
+    prep.write_plan(before, wire, execution_root)
+    config = execution_root / repo.CONFIG
+    config.write_text(
+        config.read_text()
+        + '\n[l0.census.brand_new]\ninterp = "tools/ghidra/other-census-input.csv"\n'
+        + 'copy_helpers = ["00000200"]\n'
+    )
+    after = prep.plan("t1", execution_root)
+    assert after.inputs == before.inputs
+    assert after.digest == before.digest
+    prep.verify_wire(after, wire, execution_root)
 
 
 @pytest.mark.parametrize('changed', ('missing', 'modified'))

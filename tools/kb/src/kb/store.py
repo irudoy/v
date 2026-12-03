@@ -13,6 +13,7 @@ the `canonical` check: every file equals the rendering of its parse.
 from collections import OrderedDict
 from dataclasses import dataclass
 from functools import lru_cache
+import hashlib
 from pathlib import Path
 import re
 import tomllib
@@ -627,6 +628,31 @@ _NATIVE_BREAKS, _NATIVE_WRAP_LINES = _breaks, _wrap_lines
 # The canonical check --------------------------------------------------------
 
 
+_DEFAULT_TOML_LOADS = tomllib.loads
+_DEFAULT_RENDER = render
+_CANONICAL_CACHE = {}
+_CANONICAL_CACHE_MAX = 16384
+
+
+def _canonical_error(kind, text):
+    use_cache = tomllib.loads is _DEFAULT_TOML_LOADS and render is _DEFAULT_RENDER
+    if use_cache:
+        key = (kind, hashlib.sha256(text.encode("utf-8")).digest())
+        if key in _CANONICAL_CACHE:
+            return _CANONICAL_CACHE[key]
+    try:
+        document = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        result = f"no TOML: {error}"
+    else:
+        result = None if render(kind, document) == text else "differs from its canonical form; run `uv run kb fmt`"
+    if use_cache:
+        if len(_CANONICAL_CACHE) >= _CANONICAL_CACHE_MAX:
+            _CANONICAL_CACHE.clear()
+        _CANONICAL_CACHE[key] = result
+    return result
+
+
 def canonical(root, overlay=None):
     """Issues of the files that differ from the canonical rendering of their
     parse, or that do not parse; `overlay` as in `files`."""
@@ -636,15 +662,9 @@ def canonical(root, overlay=None):
             text = overlay[path]
         else:
             text = (root / path).read_text(encoding="utf-8")
-        try:
-            document = tomllib.loads(text)
-        except tomllib.TOMLDecodeError as error:
-            issues.append(Issue("canonical", path.as_posix(), f"{name}/{kind}",
-                                f"no TOML: {error}"))
-            continue
-        if render(kind, document) != text:
-            issues.append(Issue("canonical", path.as_posix(), f"{name}/{kind}",
-                                "differs from its canonical form; run `uv run kb fmt`"))
+        error = _canonical_error(kind, text)
+        if error is not None:
+            issues.append(Issue("canonical", path.as_posix(), f"{name}/{kind}", error))
     return issues
 
 

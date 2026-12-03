@@ -382,37 +382,38 @@ def homology(model, *, subjects=None):
     subjects = None if subjects is None else frozenset(subjects)
     if subjects == frozenset():
         return []
-    issues = _bits(model, subjects)
-    symbols = sorted((key, symbol) for key, symbol in model.symbols.items()
-                     if subjects is None or key.key in subjects)
-    keys = [key for key, symbol in symbols if store.owns(model, symbol)]
-    owned = set(keys)
-    ranks = match.grounded(model, keys) if keys else {}
-    for key, symbol in symbols:
-        path = _files(symbol.sources) if key in owned else ";".join(sorted(symbol.sources))
-        for item in symbol.evidence:
-            supports = item.get("supports", "identity")
-            if item.get("kind") == "rom-bytes" or "legacy" in item:
-                continue
-            explicit = _explicit_terminal(item)
-            if not explicit and (key not in owned or supports not in ("identity", "homology")):
-                continue
-            if (key in owned and supports == "homology"
-                    and item.get("kind") not in match.HOMOLOGY_KINDS):
-                issues.append(Issue("homology", path, key.key,
-                                    f"{_item(item)} supports no homology"))
-                if not explicit:
+    with match.verification_cache(model):
+        issues = _bits(model, subjects)
+        symbols = sorted((key, symbol) for key, symbol in model.symbols.items()
+                         if subjects is None or key.key in subjects)
+        keys = [key for key, symbol in symbols if store.owns(model, symbol)]
+        owned = set(keys)
+        ranks = match.grounded(model, keys) if keys else {}
+        for key, symbol in symbols:
+            path = _files(symbol.sources) if key in owned else ";".join(sorted(symbol.sources))
+            for item in symbol.evidence:
+                supports = item.get("supports", "identity")
+                if item.get("kind") == "rom-bytes" or "legacy" in item:
                     continue
-            failure = match.verify(model, symbol, item)
-            if failure:
-                issues.append(Issue("homology", path, key.key, f"{_item(item)}: {failure}"))
-        if (key in owned and ranks[key][0] < match.CANDIDATE
-                and symbol.value("level") != "candidate"):
-            issues.append(Issue("homology", path, key.key,
-                                "neither an anchor nor homologous to one: no identity evidence "
-                                "of its layout grounds it, and no verified homology evidence "
-                                "reaches an anchor"))
-    return issues
+                explicit = _explicit_terminal(item)
+                if not explicit and (key not in owned or supports not in ("identity", "homology")):
+                    continue
+                if (key in owned and supports == "homology"
+                        and item.get("kind") not in match.HOMOLOGY_KINDS):
+                    issues.append(Issue("homology", path, key.key,
+                                        f"{_item(item)} supports no homology"))
+                    if not explicit:
+                        continue
+                failure = match.verify(model, symbol, item)
+                if failure:
+                    issues.append(Issue("homology", path, key.key, f"{_item(item)}: {failure}"))
+            if (key in owned and ranks[key][0] < match.CANDIDATE
+                    and symbol.value("level") != "candidate"):
+                issues.append(Issue("homology", path, key.key,
+                                    "neither an anchor nor homologous to one: no identity evidence "
+                                    "of its layout grounds it, and no verified homology evidence "
+                                    "reaches an anchor"))
+        return issues
 
 
 def links(model):

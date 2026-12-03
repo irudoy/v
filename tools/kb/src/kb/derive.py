@@ -11,11 +11,14 @@ such a literal in GBR yields the address that it takes into the register.
 import csv
 from dataclasses import dataclass
 from functools import lru_cache
+import gc
 from pathlib import Path
+import pickle
 
 from kb import repo, sh2
 
 UNKNOWN = None
+CACHE = repo.STATE / "cache" / "match"
 
 
 @dataclass(frozen=True, order=True)
@@ -221,9 +224,50 @@ def function_pairs(func, addresses, data):
     return pairs
 
 
+_DEFAULT_FUNCTION_PAIRS = function_pairs
+
+
+def _load_cached_pairs(path, digest):
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        try:
+            with path.open("rb") as source:
+                if pickle.load(source) == digest:
+                    return pickle.load(source)
+        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+            pass
+    finally:
+        if collecting:
+            gc.enable()
+        else:
+            gc.disable()
+    return None
+
+
+def _save_cached_pairs(path, digest, pairs):
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        with repo.cache_output(path, "wb") as target:
+            pickle.dump(digest, target, protocol=pickle.HIGHEST_PROTOCOL)
+            pickle.dump(pairs, target, protocol=pickle.HIGHEST_PROTOCOL)
+    finally:
+        if collecting:
+            gc.enable()
+        else:
+            gc.disable()
+
+
 @lru_cache(maxsize=32)
 def _literal_pairs(layout_id, root, digest):
     """Every literal pair of a layout, sorted."""
+    disk = function_pairs is _DEFAULT_FUNCTION_PAIRS
+    cache_path = root / CACHE / f"{layout_id}.pairs.pickle"
+    if disk:
+        cached = _load_cached_pairs(cache_path, digest)
+        if cached is not None:
+            return cached
     layout = repo.layout(layout_id, root)
     data = image_bytes(layout, root)
     pairs = []
@@ -231,7 +275,10 @@ def _literal_pairs(layout_id, root, digest):
         pairs.extend(function_pairs(func, addresses, data))
     if _pair_digest(layout_id, root) != digest:
         raise repo.KbError('literal-pair inputs change during derivation', code=3)
-    return tuple(sorted(pairs))
+    result = tuple(sorted(pairs))
+    if disk:
+        _save_cached_pairs(cache_path, digest, result)
+    return result
 
 
 def _pair_digest(layout_id, root):
@@ -245,7 +292,9 @@ def _pair_digest(layout_id, root):
              Path('tools/kb/src/kb/derive.py'), Path('tools/kb/src/kb/sh2.py'),
              Path('tools/kb/src/kb/repo.py'))
     hashes = fingerprint.Hashes(root)
-    digest = fingerprint.digest((path.as_posix(), hashes.of(path.as_posix())) for path in paths)
+    pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
+    pairs.append(('image', image.sha256))
+    digest = fingerprint.digest(pairs)
     hashes.save()
     return digest
 

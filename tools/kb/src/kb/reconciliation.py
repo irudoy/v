@@ -6,11 +6,19 @@ new difference. They bind one exact difference and the normalized L0 digest.
 
 from collections import defaultdict
 from functools import lru_cache
+import gc
 import hashlib
 import json
+from pathlib import Path
+import pickle
 
-from kb import evidence_ref, graph, l0graph, match, repo
+from kb import evidence_ref, fingerprint, graph, l0graph, match, repo
 from kb.model import Issue
+
+CACHE = repo.STATE / "cache" / "match"
+PACKAGE = Path(__file__).resolve().parent
+SOURCES = ("reconciliation.py", "l0graph.py", "derive.py", "sites.py", "sh2.py", "values.py", "l0.py")
+_DEFAULT_L0_ROWS = l0graph.l0_rows
 
 
 REVIEW_KEYS = {'kind', 'subject', 'layout', 'claim_sha256', 'l0', 'detail',
@@ -28,14 +36,66 @@ def digest(value):
                                      separators=(',', ':'), default=str).encode()).hexdigest()
 
 
+def _access_cache_key(layout_id, spaces, source_digest):
+    pairs = [
+        ("layout", layout_id),
+        ("l0_digest", source_digest),
+        ("spaces", json.dumps(spaces, sort_keys=True, separators=(",", ":"))),
+        ("reconcile_summary", "v1"),
+    ]
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
+    return fingerprint.digest(pairs)
+
+
 @lru_cache(maxsize=24)
 def accesses(layout, spaces, root, source_digest):
+    disk = l0graph.l0_rows is _DEFAULT_L0_ROWS
+    key = _access_cache_key(layout.id, spaces, source_digest) if disk else None
+    path = Path(root) / CACHE / f"{layout.id}.reconcile.pickle"
+    if disk:
+        collecting = gc.isenabled()
+        gc.disable()
+        try:
+            try:
+                with path.open("rb") as source:
+                    if pickle.load(source) == key:
+                        return pickle.load(source)
+            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+                pass
+        finally:
+            if collecting:
+                gc.enable()
+            else:
+                gc.disable()
     rows = l0graph.l0_rows(layout, dict(spaces), root)
-    found, locations = defaultdict(list), defaultdict(list)
+    pair_modes = defaultdict(set)
+    loc_widths = defaultdict(set)
     for row in rows['accesses']:
-        found[(row['from'], row['to'])].extend(row['props']['sites'])
-        locations[row['to']].extend((row['from'], site) for site in row['props']['sites'])
-    return dict(found), dict(locations)
+        src_fn, dst_loc = row['from'], row['to']
+        modes = pair_modes[(src_fn, dst_loc)]
+        widths = loc_widths[dst_loc]
+        for site in row['props']['sites']:
+            mode = site['mode']
+            modes.add(mode)
+            if mode in l0graph.RAM_ACCESS_MODES and type(site.get('width')) is int:
+                widths.add((src_fn, site['site'], mode, site['width']))
+    result = (
+        {pair: tuple(sorted(modes)) for pair, modes in pair_modes.items() if modes},
+        {loc: tuple(sorted(items)) for loc, items in loc_widths.items() if items},
+    )
+    if disk:
+        collecting = gc.isenabled()
+        gc.disable()
+        try:
+            with repo.cache_output(path, "wb") as target:
+                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
+                pickle.dump(result, target, protocol=pickle.HIGHEST_PROTOCOL)
+        finally:
+            if collecting:
+                gc.enable()
+            else:
+                gc.disable()
+    return result
 
 
 def access_claims(model):
@@ -80,7 +140,7 @@ def differences(model):
             continue
         modes = graph.L0_VERIFIED[claim['type'].upper()]
         actual = index(layout)[0].get((function.key.location, storage.key.location), ())
-        if any(site['mode'] in modes for site in actual):
+        if any((item if type(item) is str else item['mode']) in modes for item in actual):
             continue
         found.append(dict(kind='access', subject=storage.key.key, layout=layout,
             claim_sha256=digest(claim), l0=digests[layout],
@@ -93,10 +153,14 @@ def differences(model):
             continue
         if not repo.has_l0(model.layouts.get(symbol.layout)):
             continue
-        observed = sorted({(function, site['site'], site['mode'], site['width'])
-            for function, site in index(symbol.layout)[1].get(symbol.key.location, ())
-            if site['mode'] in l0graph.RAM_ACCESS_MODES
-            and type(site.get('width')) is int and site['width'] * 8 > bits})
+        raw_observed = index(symbol.layout)[1].get(symbol.key.location, ())
+        if raw_observed and len(raw_observed[0]) == 4:
+            observed = [item for item in raw_observed if item[3] * 8 > bits]
+        else:
+            observed = sorted({(function, site['site'], site['mode'], site['width'])
+                for function, site in raw_observed
+                if site['mode'] in l0graph.RAM_ACCESS_MODES
+                and type(site.get('width')) is int and site['width'] * 8 > bits})
         if observed:
             claim = dict(symbol=symbol.key.key, width=bits, observed=observed)
             found.append(dict(kind='width', subject=symbol.key.key, layout=symbol.layout,

@@ -121,8 +121,8 @@ schema_version = 1
 "tools/ghidra/preparation.py" = "7db54837740c40638fe8bc737eb6e65a55a25f264825d267a80462bfe5ea7057"
 "tools/ghidra/program_name.py" = "02c3b83bbe9140f58b58034c7a7b857edc6bc83739282c455125c8e559059d3c"
 "tools/ghidra/seeds/1ek7a.toml" = "1e2c1764072d8ae9bf661d4f5337843f9731b8c67b49f0ed32bffeaca6fe86ac"
-"tools/kb/config.toml#l0" = "c8a993d55536f178c67958076a4eafa46a6f540b9fb3196ec5a5965a16872bb0"
-"tools/kb/src/kb/ghidra_preparation.py" = "4118556fcc5040729978d786453fb7124ce95cdacf2994b5d9ef47d845a9e844"
+"tools/kb/config.toml#l0" = "f10d616699b146449015f5a3fdee6b9f296bf496289c35781f93a874d463e71d"
+"tools/kb/src/kb/ghidra_preparation.py" = "4041674dd9485b650f62f412c780b4be198e66eec9f97c8a8fdeddd14de183ab"
 "tools/kb/src/kb/l0.py" = "4866576de589e11b382ad2ce28d90af70187564a2bffa249d5b5b780dbfaf823"
 
 [files."accessors.29448.csv"]

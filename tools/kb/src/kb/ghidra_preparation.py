@@ -265,12 +265,17 @@ def _data_tables(rows, data, where):
     return tuple(result)
 
 
-def _config_bytes(root):
-    """Canonical export settings; unrelated configuration is not an input."""
+def _config_bytes(layout_id, root):
+    """Canonical export settings for `layout_id`; unrelated layouts and settings are not inputs."""
     settings = repo.config(root).get("l0")
     if not isinstance(settings, dict):
         raise KbError(f"{repo.CONFIG}: the output preparation requires [l0]")
-    return (json.dumps(settings, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    census = settings.get("census")
+    if not isinstance(census, dict) or not isinstance(census.get(layout_id), dict):
+        raise KbError(f"{repo.CONFIG}: [l0.census.{layout_id}] is missing")
+    scoped = {key: value for key, value in settings.items() if key != "census"}
+    scoped["census"] = {layout_id: census[layout_id]}
+    return (json.dumps(scoped, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
 def _catalog_bytes(layout, root):
@@ -454,7 +459,7 @@ def plan(layout_id, root=repo.ROOT, registry=None, *, layout=None):
              *execution_inputs(layout_id, root)]
     inputs = {path.as_posix(): repo.sha256_file(root / path) for path in paths}
     snapshots = {
-        CONFIG_INPUT: _config_bytes(root),
+        CONFIG_INPUT: _config_bytes(layout.id, root),
         CATALOG_INPUT: _catalog_bytes(layout, root),
         HOMOLOGY_INPUT: _homology_bytes(layout),
     }
@@ -509,7 +514,7 @@ def _wire_text(prepared, root, run_id, wire):
 
 
 def _expected_snapshots(prepared, root, where):
-    expected = {CONFIG_INPUT: _config_bytes(root)}
+    expected = {CONFIG_INPUT: _config_bytes(prepared.layout, root)}
     for key in (CATALOG_INPUT, HOMOLOGY_INPUT):
         payload = prepared.snapshots.get(key)
         if payload is None:

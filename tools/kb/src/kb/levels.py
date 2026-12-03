@@ -570,7 +570,8 @@ def check(model, *, subjects=None):
     Dependencies retain all donors; no earlier check result is reused.
     """
     subjects = None if subjects is None else frozenset(subjects)
-    found = analyze(model) if subjects is None else analyze(model, subjects=subjects)
+    with match.verification_cache(model):
+        found = analyze(model) if subjects is None else analyze(model, subjects=subjects)
     issues = list(found.failures)
     for claim in found.claims:
         declared = vocab.LEVEL_RANK[claim.declared]
