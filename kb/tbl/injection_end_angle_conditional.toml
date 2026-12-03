@@ -543,6 +543,64 @@ Homologous targets: the end-of-injection word of JK00C and JK00D has the \
 JK08A coordinate raw*2-590 degrees after intake TDC."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000161d6"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000731b8 (reader \
+00071a86, pool 00071bd4, 50 masked words)."""
+
+[symbol.editor]
+name = "End of Injection Angle - Conditional"
+category = "Fuelling / Injection"
+order = 24
+format = "0"
+fine = 4
+coarse = 20
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00071a98"
+to = "jk78c:000731b8"
+value = {pool = "00071bd4", reader = "00071a86", words = 50}
+note = """
+Direct stock-binary bin-reader match against jk78c:000731b8 (reader \
+00071a86, pool 00071bd4, 50 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001620a"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000731b8 (reader \
+00071ec0, pool 000720e8, 161 masked words)."""
+
+[symbol.editor]
+name = "End of Injection Angle - Conditional"
+category = "Fuelling / Injection"
+order = 24
+format = "0"
+fine = 4
+coarse = 20
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00071fac"
+to = "jk78c:000731b8"
+value = {pool = "000720e8", reader = "00071ec0", words = 161}
+note = """
+Direct stock-binary bin-reader match against jk78c:000731b8 (reader \
+00071ec0, pool 000720e8, 161 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00015f42"
 level = "code"

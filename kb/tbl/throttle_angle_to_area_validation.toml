@@ -438,6 +438,42 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001ab4e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0004b4a8 (reader \
+0004ab18, pool 0004af94, 516 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0004af10"
+to = "jk78c:0004b4a8"
+value = {pool = "0004af94", reader = "0004ab18", words = 516}
+note = """
+Direct stock-binary bin-reader match against jk78c:0004b4a8 (reader \
+0004ab18, pool 0004af94, 516 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001aba2"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0004b4a8 (reader \
+0004ac90, pool 0004b10c, 516 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0004b088"
+to = "jk78c:0004b4a8"
+value = {pool = "0004b10c", reader = "0004ac90", words = 516}
+note = """
+Direct stock-binary bin-reader match against jk78c:0004b4a8 (reader \
+0004ac90, pool 0004b10c, 516 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001a94a"
 former = ["godlike-tuna/tbl/jk78c-0001a94a"]

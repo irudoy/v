@@ -737,6 +737,32 @@ at = "1ww3b:000634b0"
 value = "d4ac66936de34a0b"
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B intake CVTC/VVEL resolver at 000562d0 uses the VQ37 target-native \
+intake surfaces rather than the 7MFK intake CVTC surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000562d0"
+value = "d443352cf3877220"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C intake CVTC/VVEL resolver at 00056414 uses the VQ37 target-native \
+intake surfaces rather than the 7MFK intake CVTC surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00056414"
+value = "d443352cf3877220"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = "homologous intake dispatcher slot is a no-op in JK78C"

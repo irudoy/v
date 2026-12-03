@@ -401,6 +401,60 @@ Direct stock-binary bin-reader match against 1me3b:0006388e (reader \
 00063ab6, pool 00063d38, 84 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00017408"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against jk78c:00056b7a (reader \
+00056836, pool 000569f0, 25 masked words)."""
+
+[symbol.editor]
+name = "Selected Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00056838"
+to = "jk78c:00056b7a"
+value = {pool = "000569f0", reader = "00056836", words = 25}
+note = """
+Direct stock-binary bin-reader match against jk78c:00056b7a (reader \
+00056836, pool 000569f0, 25 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001745c"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against jk78c:00056b7a (reader \
+0005697a, pool 00056b34, 25 masked words)."""
+
+[symbol.editor]
+name = "Selected Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0005697c"
+to = "jk78c:00056b7a"
+value = {pool = "00056b34", reader = "0005697a", words = 25}
+note = """
+Direct stock-binary bin-reader match against jk78c:00056b7a (reader \
+0005697a, pool 00056b34, 25 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00017204"
 note = """

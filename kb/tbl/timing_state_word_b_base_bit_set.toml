@@ -309,6 +309,64 @@ Direct stock-binary bin-reader match against 1me3b:00074e72 (reader \
 000747ec, pool 00075320, 295 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0000d71e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Anchored stock-binary bin-reader match against jk78c:0006627c (reader \
+0006569a, pool 00065960, anchor 000656c4/00066010, 28 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word B Base Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3053
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000658a8"
+to = "jk78c:0006627c"
+value = {anchor = "000656c4", donor_anchor = "00066010", pool = "00065960", reader = "0006569a", words = 28}
+note = """
+Anchored stock-binary bin-reader match against jk78c:0006627c (reader \
+0006569a, pool 00065960, anchor 000656c4/00066010, 28 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0000d72a"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Anchored stock-binary bin-reader match against jk78c:0006627c (reader \
+00065992, pool 00065cf0, anchor 000659c0/00066012, 29 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word B Base Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3053
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00065ba0"
+to = "jk78c:0006627c"
+value = {anchor = "000659c0", donor_anchor = "00066012", pool = "00065cf0", reader = "00065992", words = 29}
+note = """
+Anchored stock-binary bin-reader match against jk78c:0006627c (reader \
+00065992, pool 00065cf0, anchor 000659c0/00066012, 29 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000d34e"
 level = "code"

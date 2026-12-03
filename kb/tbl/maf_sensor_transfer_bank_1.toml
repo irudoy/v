@@ -790,6 +790,42 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "000158e0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f058 (reader \
+0003eb60, pool 0003ec04, 59 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0003eb80"
+to = "jk78c:0003f058"
+value = {pool = "0003ec04", reader = "0003eb60", words = 59}
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f058 (reader \
+0003eb60, pool 0003ec04, 59 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00015914"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f058 (reader \
+0003ec1c, pool 0003ecc0, 59 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0003ec3c"
+to = "jk78c:0003f058"
+value = {pool = "0003ecc0", reader = "0003ec1c", words = 59}
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f058 (reader \
+0003ec1c, pool 0003ecc0, 59 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001561c"
 former = ["passionate-coot/tbl/jk78c-0001561c"]

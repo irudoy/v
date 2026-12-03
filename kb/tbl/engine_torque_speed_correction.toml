@@ -473,6 +473,42 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "000160a6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00083a56 (reader \
+00082278, pool 000824ac, 65 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00082282"
+to = "jk78c:00083a56"
+value = {pool = "000824ac", reader = "00082278", words = 65}
+note = """
+Direct stock-binary bin-reader match against jk78c:00083a56 (reader \
+00082278, pool 000824ac, 65 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000160da"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00083a56 (reader \
+00082798, pool 000829cc, 65 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000827a2"
+to = "jk78c:00083a56"
+value = {pool = "000829cc", reader = "00082798", words = 65}
+note = """
+Direct stock-binary bin-reader match against jk78c:00083a56 (reader \
+00082798, pool 000829cc, 65 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00015e12"
 former = ["infrared-heron/tbl/jk78c-00015e12"]

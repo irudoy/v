@@ -276,6 +276,60 @@ Direct stock-binary bin-reader match against 1me3b:00074dd4 (reader \
 000747ec, pool 000752f4, 295 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00015bf6"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against jk78c:000660ee (reader \
+0006569a, pool 00065938, anchor 000656c4/00066010, 28 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000657d0"
+to = "jk78c:000660ee"
+value = {anchor = "000656c4", donor_anchor = "00066010", pool = "00065938", reader = "0006569a", words = 28}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000660ee (reader \
+0006569a, pool 00065938, anchor 000656c4/00066010, 28 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00015c2a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against jk78c:000660ee (reader \
+00065992, pool 00065ae4, anchor 000659c0/00066012, 29 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00065a86"
+to = "jk78c:000660ee"
+value = {anchor = "000659c0", donor_anchor = "00066012", pool = "00065ae4", reader = "00065992", words = 29}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000660ee (reader \
+00065992, pool 00065ae4, anchor 000659c0/00066012, 29 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00015932"
 level = "code"

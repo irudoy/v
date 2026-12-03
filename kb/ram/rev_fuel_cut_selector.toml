@@ -159,6 +159,42 @@ Direct stock-binary bin-reader match against 1me3b:000aff44 (reader \
 000afffc, pool 000b012c, 120 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "ffff10e5"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069994, pool 00069b1c, offset 0x61, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000699ac"
+to = "jk78c:0006aed0"
+value = {offset = 97, pool = "00069b1c", reader = "00069994", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069994, pool 00069b1c, offset 0x61, 95 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff10e5"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069ea0, pool 0006a028, offset 0x61, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00069eb8"
+to = "jk78c:0006aed0"
+value = {offset = 97, pool = "0006a028", reader = "00069ea0", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069ea0, pool 0006a028, offset 0x61, 95 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff10e5"
 

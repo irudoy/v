@@ -111,6 +111,42 @@ kind = "l0"
 supports = "identity"
 at = "1nd:0005f7ac"
 
+[[symbol]]
+layout = "jk71b"
+address = "0000e59e"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005f696 (reader \
+000561b4, pool 000563f4, anchor 000561c4/0005f478, 14 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00056338"
+to = "1nd:0005f696"
+value = {anchor = "000561c4", donor_anchor = "0005f478", pool = "000563f4", reader = "000561b4", words = 14}
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005f696 (reader \
+000561b4, pool 000563f4, anchor 000561c4/0005f478, 14 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0000e5aa"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005f696 (reader \
+000562f8, pool 00056538, anchor 00056308/0005f478, 14 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0005647c"
+to = "1nd:0005f696"
+value = {anchor = "00056308", donor_anchor = "0005f478", pool = "00056538", reader = "000562f8", words = 14}
+note = """
+Anchored stock-binary bin-reader match against 1nd:0005f696 (reader \
+000562f8, pool 00056538, anchor 00056308/0005f478, 14 masked words)."""
+
 [[status]]
 layout = "1me3b"
 state = "absent"

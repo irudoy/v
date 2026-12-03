@@ -254,6 +254,30 @@ l0 = false
 layouts = { 1nk6a = "1NK6A" }
 evidence = "Lightweight non-L0 definitions family for Infiniti G37 (V36) VQ37VHR 7AT RUS/EUR/General (57.9 percent symmetric 64-byte code-window similarity against 1WW3B; SH7059 runtime_a 0x9714/0x971c and retained vector_sum16 0x7c56)."
 
+[family.sh7058_jk71b]
+kind = "distinct-code"
+members = ["JK71B"]
+canonical = "JK71B"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["7MFVH3NM1"]
+same_address_inheritance = false
+l0 = false
+layouts = { jk71b = "JK71B" }
+evidence = "Lightweight non-L0 definitions family for Infiniti G37 Coupe (CV36, 2008) VQ37VHR 5AT 2WD USA (36.1 percent symmetric 64-byte code-window similarity against JK78C; SH7058 four-domain checksums with runtime_a 0x93a4/0x93ac and runtime_b end 0x225b0)."
+
+[family.sh7058_jk75c]
+kind = "distinct-code"
+members = ["JK75C"]
+canonical = "JK75C"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["7MFVHJNQ"]
+same_address_inheritance = false
+l0 = false
+layouts = { jk75c = "JK75C" }
+evidence = "Lightweight non-L0 definitions family for Infiniti G37 Coupe (CV36, 2008) VQ37VHR 6MT 2WD ASCD USA (45.2 percent symmetric 64-byte code-window similarity against JK78C; SH7058 four-domain checksums with runtime_a 0x93b0/0x93b8 and runtime_b end 0x225b0)."
+
 [[relationship]]
 left_family = "sh7058_8mfk"
 right_family = "sh7058_1nb0a"
@@ -302,6 +326,20 @@ right_family = "sh7059_1nk6a"
 kind = "same-generation-divergent-code"
 direct_address_inheritance = false
 evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 57.9 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated, and a byte-identical rev-limit fuel-cut state machine against 1ME3B; all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binary."
+
+[[relationship]]
+left_family = "sh7058_jk78c"
+right_family = "sh7058_jk71b"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ37VHR G37 Coupe images (7MFVH* 2008 MY vs 2009 MY JK78C) with 36.1 percent symmetric 64-byte code-window similarity, 14/14 JK08A interpolation kernels relocated, and a 95-word masked-identical 190-byte rev-limit fuel-cut state machine; all present definitions, VQ37 native tables, absent 2009+ surfaces, and fuel-cut bindings verify directly against the stock binary."
+
+[[relationship]]
+left_family = "sh7058_jk78c"
+right_family = "sh7058_jk75c"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ37VHR G37 Coupe images (7MFVH* 2008 MY 6MT vs 2009 MY JK78C) with 45.2 percent symmetric 64-byte code-window similarity, 14/14 JK08A interpolation kernels relocated, and a 95-word masked-identical 190-byte rev-limit fuel-cut state machine; all present definitions, VQ37 native tables, absent 2009+ surfaces, and fuel-cut bindings verify directly against the stock binary."
 
 [[relationship]]
 left_family = "sh7059_1me3b"

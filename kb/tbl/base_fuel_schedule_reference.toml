@@ -539,6 +539,42 @@ at = "jk00d:0003cacc"
 note = "target literals and reviewed homologous consumer topology"
 
 [[symbol]]
+layout = "jk71b"
+address = "000091c8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:000408c0 (reader \
+00040200, pool 0004047c, 273 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000403e8"
+to = "jk78c:000408c0"
+value = {pool = "0004047c", reader = "00040200", words = 273}
+note = """
+Direct stock-binary bin-reader match against jk78c:000408c0 (reader \
+00040200, pool 0004047c, 273 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000091d0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:000408c0 (reader \
+000402bc, pool 00040538, 273 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000404a4"
+to = "jk78c:000408c0"
+value = {pool = "00040538", reader = "000402bc", words = 273}
+note = """
+Direct stock-binary bin-reader match against jk78c:000408c0 (reader \
+000402bc, pool 00040538, 273 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000091ee"
 former = ["camouflaged-starling/tbl/jk78c-000091ee"]

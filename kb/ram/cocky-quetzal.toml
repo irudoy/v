@@ -1,3 +1,43 @@
+home = "jk78c"
+
+[[symbol]]
+layout = "jk71b"
+address = "ffff1084"
+name = "caped-reindeer"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069994, pool 00069b1c, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000699ac"
+to = "jk78c:0006aed0"
+value = {pool = "00069b1c", reader = "00069994", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069994, pool 00069b1c, 95 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff1084"
+name = "stirring-dormouse"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069ea0, pool 0006a028, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00069eb8"
+to = "jk78c:0006aed0"
+value = {pool = "0006a028", reader = "00069ea0", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
+00069ea0, pool 0006a028, 95 masked words)."""
+
 [[symbol]]
 layout = "jk78c"
 address = "ffff1084"
@@ -16,3 +56,15 @@ to = "rev_fuel_cut_state_machine/fn"
 kind = "l0"
 supports = "identity"
 at = "jk78c:0006b044"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00069b1c"
+value = "ffff1084"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0006a028"
+value = "ffff1084"

@@ -267,6 +267,60 @@ Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
 000720c0, pool 00072564, 247 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000141b8"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631e2 (reader \
+00062a8e, pool 0006306c, anchor 00062ace/00062e44, 57 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector State Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00062e84"
+to = "jk78c:000631e2"
+value = {anchor = "00062ace", donor_anchor = "00062e44", pool = "0006306c", reader = "00062a8e", words = 57}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631e2 (reader \
+00062a8e, pool 0006306c, anchor 00062ace/00062e44, 57 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000141ec"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631e2 (reader \
+00062bfa, pool 000631d8, anchor 00062c3a/00062e44, 64 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector State Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00062ff0"
+to = "jk78c:000631e2"
+value = {anchor = "00062c3a", donor_anchor = "00062e44", pool = "000631d8", reader = "00062bfa", words = 64}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631e2 (reader \
+00062bfa, pool 000631d8, anchor 00062c3a/00062e44, 64 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013ec0"
 level = "code"

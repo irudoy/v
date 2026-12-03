@@ -262,6 +262,64 @@ Direct stock-binary bin-reader match against 1me3b:0011d20e (reader \
 0011df32, pool 0011e170, 209 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001249e"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against jk78c:000e865c (reader \
+000e69bc, pool 000e6b88, 178 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Positive Error Divisor"
+category = "Variable Valve Timing / Intake CVTC"
+order = 102
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000e69e8"
+to = "jk78c:000e865c"
+value = {pool = "000e6b88", reader = "000e69bc", words = 178}
+note = """
+Direct stock-binary bin-reader match against jk78c:000e865c (reader \
+000e69bc, pool 000e6b88, 178 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000124aa"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against jk78c:000e865c (reader \
+000e752c, pool 000e76f8, 178 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Positive Error Divisor"
+category = "Variable Valve Timing / Intake CVTC"
+order = 102
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000e7558"
+to = "jk78c:000e865c"
+value = {pool = "000e76f8", reader = "000e752c", words = 178}
+note = """
+Direct stock-binary bin-reader match against jk78c:000e865c (reader \
+000e752c, pool 000e76f8, 178 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001214e"
 note = """

@@ -243,6 +243,76 @@ predicate compares the two caps and interpolated selector curves, arms bit \
 2, and sets bit 3 while fuel cut is active."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00069994"
+level = "code"
+note = """
+190-byte rev-limit fuel-cut predicate at 00069994, 95-word masked match \
+against jk78c:0006aeb8."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk71b:00069994"
+to = "jk78c:0006aeb8"
+count = 1
+value = 95
+sha256 = "83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33"
+note = """
+Unique 95-word full-body masked match against jk78c:0006aeb8 (190-byte \
+sha256 83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000694b8"
+count = 3
+value = "b26c"
+key = "predicate_call"
+note = """
+The BSR at coordinator instruction ordinal 28 (000694b8) targets 00069994, \
+the third Boolean predicate aggregated by the final fuel-mask coordinator at \
+00069480 (task-list word 00021a74). It interpolates the adjacent activation \
+and release curves on the shared eight-point axis, caps both results with \
+the adjacent scalar limits, arms bit 3 (0x08), and sets bit 4 (0x10) while \
+fuel cut is active."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00069ea0"
+level = "code"
+note = """
+190-byte rev-limit fuel-cut predicate at 00069ea0, 95-word masked match \
+against jk78c:0006aeb8."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk75c:00069ea0"
+to = "jk78c:0006aeb8"
+count = 1
+value = 95
+sha256 = "83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33"
+note = """
+Unique 95-word full-body masked match against jk78c:0006aeb8 (190-byte \
+sha256 83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000699c4"
+count = 3
+value = "b26c"
+key = "predicate_call"
+note = """
+The BSR at coordinator instruction ordinal 28 (000699c4) targets 00069ea0, \
+the third Boolean predicate aggregated by the final fuel-mask coordinator at \
+0006998c (task-list word 00021a74). It interpolates the adjacent activation \
+and release curves on the shared eight-point axis, caps both results with \
+the adjacent scalar limits, arms bit 3 (0x08), and sets bit 4 (0x10) while \
+fuel cut is active."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006aeb8"
 

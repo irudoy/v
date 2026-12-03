@@ -229,6 +229,60 @@ Direct stock-binary bin-reader match against 1me3b:0007b1ac (reader \
 0007b4d4, pool 0007b658, 95 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00016c88"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aee0 (reader \
+00069994, pool 00069b4c, 95 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000699bc"
+to = "jk78c:0006aee0"
+value = {pool = "00069b4c", reader = "00069994", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aee0 (reader \
+00069994, pool 00069b4c, 95 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00016cdc"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aee0 (reader \
+00069ea0, pool 0006a058, 95 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00069ec8"
+to = "jk78c:0006aee0"
+value = {pool = "0006a058", reader = "00069ea0", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aee0 (reader \
+00069ea0, pool 0006a058, 95 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016a64"
 former = ["statuesque-puma/axis/jk78c-00016a64"]
@@ -256,7 +310,7 @@ at = "jk78c:000925dc"
 [[link]]
 type = "reader"
 to = "rev_fuel_cut_state_machine/fn"
-layouts = ["jk78c", "1ek7a"]
+layouts = ["jk78c", "1ek7a", "jk71b", "jk75c"]
 role = "accessor"
 
 [[link.evidence]]
@@ -267,6 +321,18 @@ at = "jk78c:0006b074"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007ca14"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00069b4c"
+value = "00016c88"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0006a058"
+value = "00016cdc"
 
 [[link]]
 type = "reader"

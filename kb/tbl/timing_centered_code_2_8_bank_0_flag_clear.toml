@@ -335,6 +335,34 @@ state-dispatch path it supplies codes 2 and 8; the parallel path caches this \
 sample at ffff1385. Samples enter the secondary state blend around raw \
 center 128. Physical output conversion remains unresolved."""
 
+[[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+2008 MY 7MFVH* JK71B ignition coordinator at 0006539e predates the 2009+ \
+JK78C centered-timing compositor and carries no centered secondary ignition \
+surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0006539e"
+value = "d440602cd63180f8"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+2008 MY 7MFVH* JK75C ignition coordinator at 000656a4 predates the 2009+ \
+JK78C centered-timing compositor and carries no centered secondary ignition \
+surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000656a4"
+value = "d68580f8600e80f3"
+
 [[link]]
 type = "axis"
 to = "ignition_normalized_bfs_axis/axis"

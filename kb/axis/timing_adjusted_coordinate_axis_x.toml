@@ -259,6 +259,60 @@ Direct stock-binary bin-reader match against 1me3b:000789c6 (reader \
 00078c34, pool 00078e28, 235 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000135b2"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:000694aa (reader \
+00067e7a, pool 0006801c, 165 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00067f6c"
+to = "jk78c:000694aa"
+value = {pool = "0006801c", reader = "00067e7a", words = 165}
+note = """
+Direct stock-binary bin-reader match against jk78c:000694aa (reader \
+00067e7a, pool 0006801c, 165 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000135be"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:000694aa (reader \
+00068390, pool 00068530, 165 masked words)."""
+
+[symbol.editor]
+name = "Timing Adjusted Coordinate Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00068482"
+to = "jk78c:000694aa"
+value = {pool = "00068530", reader = "00068390", words = 165}
+note = """
+Direct stock-binary bin-reader match against jk78c:000694aa (reader \
+00068390, pool 00068530, 165 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013262"
 level = "code"

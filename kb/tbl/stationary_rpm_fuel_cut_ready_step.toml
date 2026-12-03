@@ -454,6 +454,42 @@ entry 00026f8c in target function 00050c96 which is the reviewed homolog of \
 JK08A FUN 0004f324"""
 
 [[symbol]]
+layout = "jk71b"
+address = "00013d90"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aff6 (reader \
+00069a52, pool 00069b60, 98 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00069ad2"
+to = "jk78c:0006aff6"
+value = {pool = "00069b60", reader = "00069a52", words = 98}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aff6 (reader \
+00069a52, pool 00069b60, 98 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00013dbc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aff6 (reader \
+00069f5e, pool 0006a06c, 98 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00069fde"
+to = "jk78c:0006aff6"
+value = {pool = "0006a06c", reader = "00069f5e", words = 98}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006aff6 (reader \
+00069f5e, pool 0006a06c, 98 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013a70"
 former = ["esoteric-lori/tbl/jk78c-00013a70"]

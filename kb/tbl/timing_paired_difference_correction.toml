@@ -304,6 +304,68 @@ Direct stock-binary bin-reader match against 1me3b:000773b8 (reader \
 00077624, pool 00077874, 277 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000145bc"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000687f4 (reader \
+0006726a, pool 00067384, 53 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Difference Correction"
+category = "Ignition / State and Event Corrections"
+order = 3033
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000672b6"
+to = "jk78c:000687f4"
+value = {pool = "00067384", reader = "0006726a", words = 53}
+note = """
+Direct stock-binary bin-reader match against jk78c:000687f4 (reader \
+0006726a, pool 00067384, 53 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000145f0"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000687f4 (reader \
+00067778, pool 00067848, 53 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Difference Correction"
+category = "Ignition / State and Event Corrections"
+order = 3033
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000677c4"
+to = "jk78c:000687f4"
+value = {pool = "00067848", reader = "00067778", words = 53}
+note = """
+Direct stock-binary bin-reader match against jk78c:000687f4 (reader \
+00067778, pool 00067848, 53 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000142d4"
 level = "code"

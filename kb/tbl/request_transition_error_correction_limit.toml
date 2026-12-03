@@ -317,6 +317,68 @@ Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
 000b2e66, pool 000b3414, offset 0xa, 146 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0000916c"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000971b4 (reader \
+00095748, pool 00095998, offset 0x4, 38 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 141
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["absolute error limit"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0009574c"
+to = "jk78c:000971b4"
+value = {offset = 4, pool = "00095998", reader = "00095748", words = 38}
+note = """
+Direct stock-binary bin-reader match against jk78c:000971b4 (reader \
+00095748, pool 00095998, offset 0x4, 38 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00009174"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000971b4 (reader \
+00095d7c, pool 00095fcc, offset 0x4, 110 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Error Correction Limit"
+category = "Electronic Throttle Control / Requested Torque"
+order = 141
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["absolute error limit"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00095d80"
+to = "jk78c:000971b4"
+value = {offset = 4, pool = "00095fcc", reader = "00095d7c", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk78c:000971b4 (reader \
+00095d7c, pool 00095fcc, offset 0x4, 110 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00009188"
 level = "code"

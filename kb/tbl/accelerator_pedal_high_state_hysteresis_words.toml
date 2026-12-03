@@ -451,6 +451,42 @@ sites of target function 00048ae0 which is the reviewed homolog of JK08A FUN \
 00047a56"""
 
 [[symbol]]
+layout = "jk71b"
+address = "00008d16"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00060f56 (reader \
+00060b88, pool 00060d58, 225 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00060bba"
+to = "jk78c:00060f56"
+value = {pool = "00060d58", reader = "00060b88", words = 225}
+note = """
+Direct stock-binary bin-reader match against jk78c:00060f56 (reader \
+00060b88, pool 00060d58, 225 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00008d1c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00060f56 (reader \
+00060cf4, pool 00060ec4, 225 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00060d26"
+to = "jk78c:00060f56"
+value = {pool = "00060ec4", reader = "00060cf4", words = 225}
+note = """
+Direct stock-binary bin-reader match against jk78c:00060f56 (reader \
+00060cf4, pool 00060ec4, 225 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00008d28"
 former = ["tan-poodle/tbl/jk78c-00008d28"]

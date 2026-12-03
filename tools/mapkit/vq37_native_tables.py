@@ -25,7 +25,7 @@ SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 IDENTIFIER_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 # The target images by family. The images of one family share a role set.
 TARGET_FAMILIES = (
-    frozenset({"JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1BU4A", "1BU5A", "1WW2A", "1WW3A"}),
+    frozenset({"JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "JK71B", "JK75C"}),
     frozenset({"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A"}),
     frozenset({"JK00C", "JK00D"}),
 )

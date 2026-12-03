@@ -384,6 +384,42 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "000157f0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0008eb9c (reader \
+0008d37e, pool 0008d57c, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0008d3d8"
+to = "jk78c:0008eb9c"
+value = {pool = "0008d57c", reader = "0008d37e", words = 73}
+note = """
+Direct stock-binary bin-reader match against jk78c:0008eb9c (reader \
+0008d37e, pool 0008d57c, 73 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00015824"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0008eb9c (reader \
+0008d89e, pool 0008da9c, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0008d8f8"
+to = "jk78c:0008eb9c"
+value = {pool = "0008da9c", reader = "0008d89e", words = 73}
+note = """
+Direct stock-binary bin-reader match against jk78c:0008eb9c (reader \
+0008d89e, pool 0008da9c, 73 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001552c"
 former = ["brawny-jerboa/axis/jk78c-0001552c"]

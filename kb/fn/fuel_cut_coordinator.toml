@@ -143,6 +143,34 @@ Task-list word 0002215c dispatches the periodic fuel-cut coordinator at \
 0007aaa8."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00069480"
+level = "code"
+note = """
+Periodic fuel-cut coordinator at 00069480 (scheduler slot 00021a74), \
+dispatching rev-limit predicate 00069994 at ordinal 28."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00021a74"
+value = "00069480"
+
+[[symbol]]
+layout = "jk75c"
+address = "0006998c"
+level = "code"
+note = """
+Periodic fuel-cut coordinator at 0006998c (scheduler slot 00021a74), \
+dispatching rev-limit predicate 00069ea0 at ordinal 28."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00021a74"
+value = "0006998c"
+
+[[symbol]]
 layout = "jk78c"
 address = "0006a9b0"
 

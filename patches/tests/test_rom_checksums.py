@@ -350,6 +350,10 @@ class RomChecksumsTest(unittest.TestCase):
              0x4331, 0x5D0D, 0x549B3F4C, 0x50341DB8, 0x0AFA1F46, 0xB440CC3C),
             ("1CJ1B", "rom-images/23710-1CJ1B/11CJ1B-20261129-stock.bin",
              0x7AC6, 0x5CE0, 0xC6F1DA1C, 0xE4DC1E52, 0x0AF9FF56, 0xB440A824),
+            ("JK71B", "rom-images/23710-JK71B/1JK71B-20261129-stock.bin",
+             0x85B7, 0x754A, 0xD544B7D6, 0xC6055188, 0x0603EC0B, 0x1B7E01B3),
+            ("JK75C", "rom-images/23710-JK75C/1JK75C-20261129-stock.bin",
+             0xD353, 0x2166, 0x8D84C4EF, 0x1CCA9409, 0x5E31CE66, 0x3B6A82D4),
         )
         for rom, rel, s_a, s_b, rxor, rsum, rbsum, rbxor in cases:
             with self.subTest(rom=rom):

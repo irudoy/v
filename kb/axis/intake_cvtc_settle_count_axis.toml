@@ -228,6 +228,60 @@ Direct stock-binary bin-reader match against 1me3b:0011cab6 (reader \
 0011d71e, pool 0011d86c, 148 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000136e2"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against jk78c:000e80a4 (reader \
+000e6358, pool 000e6550, 112 masked words)."""
+
+[symbol.editor]
+name = "Settle Countdown - Selected Temperature"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000e6430"
+to = "jk78c:000e80a4"
+value = {pool = "000e6550", reader = "000e6358", words = 112}
+note = """
+Direct stock-binary bin-reader match against jk78c:000e80a4 (reader \
+000e6358, pool 000e6550, 112 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000136ee"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against jk78c:000e80a4 (reader \
+000e6ecc, pool 000e70c4, 112 masked words)."""
+
+[symbol.editor]
+name = "Settle Countdown - Selected Temperature"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000e6fa4"
+to = "jk78c:000e80a4"
+value = {pool = "000e70c4", reader = "000e6ecc", words = 112}
+note = """
+Direct stock-binary bin-reader match against jk78c:000e80a4 (reader \
+000e6ecc, pool 000e70c4, 112 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013392"
 note = """

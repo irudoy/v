@@ -628,6 +628,46 @@ at = "1ww3b:0007ac66"
 value = "b435"
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B periodic fuel-cut coordinator at 00069480 dispatches the VQ37 \
+rev-limit predicate at 00069994 using target-native caps and curves rather \
+than the 7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00021a74"
+value = "00069480"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000694b8"
+value = "b26c"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C periodic fuel-cut coordinator at 0006998c dispatches the VQ37 \
+rev-limit predicate at 00069ea0 using target-native caps and curves rather \
+than the 7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00021a74"
+value = "0006998c"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000699c4"
+value = "b26c"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

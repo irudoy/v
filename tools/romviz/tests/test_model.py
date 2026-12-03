@@ -44,6 +44,8 @@ REGISTERED_ROMS = (
     "JK03A",
     "JK03B",
     "JK08A",
+    "JK71B",
+    "JK75C",
     "JK78C",
     "JL20A",
     "JU66B",
@@ -106,6 +108,8 @@ def test_family_carries_its_fields_and_both_sides_of_its_relationships():
     } == {
         "sh7059_1nd": "cross-generation-engine-homolog",
         "sh7059_1me3b": "cross-generation-engine-homolog",
+        "sh7058_jk71b": "same-generation-divergent-code",
+        "sh7058_jk75c": "same-generation-divergent-code",
     }
     assert all(
         relationship["evidence"]

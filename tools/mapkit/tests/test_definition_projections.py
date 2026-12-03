@@ -22,6 +22,7 @@ TARGETS = (
     "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
     "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B",
     "1MH2A", "1NK6A",
+    "JK71B", "JK75C",
 )
 SH7058_HR_UNSUPPORTED = frozenset({"00012302", "0001230a"})
 VQ37_UNSUPPORTED = frozenset({
@@ -59,7 +60,7 @@ def test_registry_binds_relocated_targets_without_a_default():
                 "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B"):
         assert projections[rom].unsupported_maps == SH7058_HR_UNSUPPORTED
     assert projections["JK78C"].unsupported_maps == JK78C_UNSUPPORTED
-    for rom in ("1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A"):
+    for rom in ("1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A", "JK71B", "JK75C"):
         assert projections[rom].unsupported_maps == VQ37_UNSUPPORTED
     assert dict(projections["1EK7A"].switch_addresses)["cruise_control_switch"] == 0x8AD9
 

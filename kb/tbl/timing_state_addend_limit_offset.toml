@@ -313,6 +313,35 @@ Direct stock-binary bin-reader match against 1me3b:00075cdc (reader \
 00075fac, pool 00076250, 12 masked words)."""
 
 [[symbol]]
+layout = "jk75c"
+address = "0001393c"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000671b8 (reader \
+00066110, pool 000662e4, 89 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Limit Offset"
+category = "Ignition / State and Event Corrections"
+order = 3037
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000661a6"
+to = "jk78c:000671b8"
+value = {pool = "000662e4", reader = "00066110", words = 89}
+note = """
+Direct stock-binary bin-reader match against jk78c:000671b8 (reader \
+00066110, pool 000662e4, 89 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000135f0"
 former = ["timing_state_addend_load_trim/tbl/jk78c-000135f0"]
@@ -329,6 +358,20 @@ engineering conversions are unresolved."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0006463c"
+
+[[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+2008 MY 5AT JK71B idle-ignition addend block at 000642d2 carries base and \
+alternate idle timing curves without the 6MT/2009+ addend limit-offset \
+curves or axis."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000642d2"
+value = "d47702ccde774e0b"
 
 [[link]]
 type = "axis"

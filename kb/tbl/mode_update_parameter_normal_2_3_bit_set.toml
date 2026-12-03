@@ -317,6 +317,68 @@ Direct stock-binary bin-reader match against 1me3b:00096062 (reader \
 000961f8, pool 00096364, 159 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00014324"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000828b0 (reader \
+0008108c, pool 00081254, 68 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Normal 2 3 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3017
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000810dc"
+to = "jk78c:000828b0"
+value = {pool = "00081254", reader = "0008108c", words = 68}
+note = """
+Direct stock-binary bin-reader match against jk78c:000828b0 (reader \
+0008108c, pool 00081254, 68 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00014358"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000828b0 (reader \
+000815ac, pool 00081774, 68 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Normal 2 3 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3017
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000815fc"
+to = "jk78c:000828b0"
+value = {pool = "00081774", reader = "000815ac", words = 68}
+note = """
+Direct stock-binary bin-reader match against jk78c:000828b0 (reader \
+000815ac, pool 00081774, 68 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001402c"
 level = "code"

@@ -320,6 +320,68 @@ Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
 000b2e1c, pool 000b344c, offset 0x2, 121 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0000892e"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00096df6 (reader \
+0009536c, pool 000954f0, 23 shape-masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Hold Reload"
+category = "Electronic Throttle Control / Requested Torque"
+order = 132
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["hold reload"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0009538e"
+to = "jk78c:00096df6"
+value = {pool = "000954f0", reader = "0009536c", shape = true, words = 23}
+note = """
+Direct stock-binary bin-reader match against jk78c:00096df6 (reader \
+0009536c, pool 000954f0, 23 shape-masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0000892f"
+level = "code"
+storage = "uint8"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00096df6 (reader \
+000959a0, pool 00095b24, 23 shape-masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Hold Reload"
+category = "Electronic Throttle Control / Requested Torque"
+order = 132
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["hold reload"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000959c2"
+to = "jk78c:00096df6"
+value = {pool = "00095b24", reader = "000959a0", shape = true, words = 23}
+note = """
+Direct stock-binary bin-reader match against jk78c:00096df6 (reader \
+000959a0, pool 00095b24, 23 shape-masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00008937"
 level = "code"

@@ -325,6 +325,32 @@ supports = "identity"
 at = "1nd:0005f468"
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B VVEL throttled duration resolver at 000562f8 carries no ramp-delay \
+curve or axis (matching JK78C)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000562f8"
+value = "d43c65e3751066e3"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C VVEL throttled duration resolver at 0005643c carries no ramp-delay \
+curve or axis (matching JK78C)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0005643c"
+value = "d43c65e3751066e3"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

@@ -631,6 +631,52 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001209e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00083b2e (reader \
+000822fa, pool 000824e4, 63 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0008235a"
+to = "jk78c:00083b2e"
+value = {pool = "000824e4", reader = "000822fa", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk78c:00083b2e (reader \
+000822fa, pool 000824e4, 63 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000120aa"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00083b2e (reader \
+0008281a, pool 00082a04, 63 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0008287a"
+to = "jk78c:00083b2e"
+value = {pool = "00082a04", reader = "0008281a", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk78c:00083b2e (reader \
+0008281a, pool 00082a04, 63 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00011d4e"
 former = ["tomato-bullfinch/tbl/jk78c-00011d4e"]

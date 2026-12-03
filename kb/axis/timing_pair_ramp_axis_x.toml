@@ -272,6 +272,60 @@ Direct stock-binary bin-reader match against 1me3b:00073c98 (reader \
 00073fca, pool 00074118, 137 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001363e"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006502c (reader \
+00064b58, pool 00064cbc, 33 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00064b74"
+to = "jk78c:0006502c"
+value = {pool = "00064cbc", reader = "00064b58", words = 33}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006502c (reader \
+00064b58, pool 00064cbc, 33 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001364a"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:0006502c (reader \
+00064e32, pool 00065068, 114 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00064e4e"
+to = "jk78c:0006502c"
+value = {pool = "00065068", reader = "00064e32", words = 114}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006502c (reader \
+00064e32, pool 00065068, 114 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000132ee"
 level = "code"

@@ -257,6 +257,60 @@ Anchored stock-binary bin-reader match against 1me3b:00061fcc (reader \
 00062010, pool 000623cc, anchor 00062090/00061d48, 13 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00016f98"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against jk78c:000552e6 (reader \
+00054cf8, pool 0005506c, anchor 00054d40/00055018, 43 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC Angle [degCA]"
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00054fce"
+to = "jk78c:000552e6"
+value = {anchor = "00054d40", donor_anchor = "00055018", pool = "0005506c", reader = "00054cf8", words = 43}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000552e6 (reader \
+00054cf8, pool 0005506c, anchor 00054d40/00055018, 43 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00016fec"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against jk78c:000552e6 (reader \
+00054e68, pool 000551c4, anchor 00054eb4/0005501c, 45 masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC Angle [degCA]"
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00055130"
+to = "jk78c:000552e6"
+value = {anchor = "00054eb4", donor_anchor = "0005501c", pool = "000551c4", reader = "00054e68", words = 45}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000552e6 (reader \
+00054e68, pool 000551c4, anchor 00054eb4/0005501c, 45 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016d94"
 note = """

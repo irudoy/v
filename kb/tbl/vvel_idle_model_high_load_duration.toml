@@ -272,6 +272,64 @@ Direct stock-binary bin-reader match against 1me3b:0006392e (reader \
 00063c18, pool 00063d4c, 135 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00016f38"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00057224 (reader \
+00056e88, pool 00056f64, 86 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - High-Load Duration"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 12
+format = "0.000"
+fine = 0.005
+coarse = 0.05
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00056ea4"
+to = "jk78c:00057224"
+value = {pool = "00056f64", reader = "00056e88", words = 86}
+note = """
+Direct stock-binary bin-reader match against jk78c:00057224 (reader \
+00056e88, pool 00056f64, 86 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00016f8c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00057224 (reader \
+00056fcc, pool 000570a8, 86 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - High-Load Duration"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 12
+format = "0.000"
+fine = 0.005
+coarse = 0.05
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00056fe8"
+to = "jk78c:00057224"
+value = {pool = "000570a8", reader = "00056fcc", words = 86}
+note = """
+Direct stock-binary bin-reader match against jk78c:00057224 (reader \
+00056fcc, pool 000570a8, 86 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016d34"
 note = """

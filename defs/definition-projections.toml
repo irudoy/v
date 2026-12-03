@@ -672,6 +672,46 @@ evidence = "Reviewed interpolation operands, matched function references, target
 developer_immobilizer = 0x00008740
 cruise_control_switch = 0x00008B5A
 
+[projection.JK71B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c0dbb8d864c4a71557d1a247f83ec394670856eaf66dcb907d9e6d391d4a4df3"
+addresses = "registries/JK08A-JK71B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti G37 Coupe (CV36, 2008)
+VQ37VHR 5AT 2WD USA (sh7058_jk71b canonical), SWID 7MFVH3NM1, 36.1% against
+JK78C (64-byte code-window similarity). Relocates the canonical JK08A stock
+presentation and target-native 2008 MY VQ37 tables, axes, and fuel-cut limits
+via direct stock-binary bindings against jk78c and 1nd. RomRaider maintains the
+application and calibration checksums. Stock definitions only (no map
+switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader and masked-match homology bindings against jk78c/1nd (l0 = false), verified SH7058 four-domain checksums (runtime_a 0x93a4/0x93ac, runtime_b end 0x225b0), and projected DTC descriptors."
+
+[projection.JK75C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "5ac76e6c01dd237ba07786f45313a9ec69e33ccb625e0afddf2fa1ae74015ea5"
+addresses = "registries/JK08A-JK75C.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti G37 Coupe (CV36, 2008)
+VQ37VHR 6MT 2WD ASCD USA (sh7058_jk75c canonical), SWID 7MFVHJNQ, 45.2% against
+JK78C (64-byte code-window similarity). Relocates the canonical JK08A stock
+presentation and target-native 2008 MY VQ37 tables, axes, and fuel-cut limits
+via direct stock-binary bindings against jk78c and 1nd. RomRaider maintains the
+application and calibration checksums. Stock definitions only (no map
+switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader and masked-match homology bindings against jk78c/1nd (l0 = false), verified SH7058 four-domain checksums (runtime_a 0x93b0/0x93b8, runtime_b end 0x225b0), and projected DTC descriptors."
+
 [projection.JK78C]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"

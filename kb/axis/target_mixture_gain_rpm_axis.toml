@@ -405,6 +405,42 @@ is the target mixture stage, equal to the JK00C stage 00057884 except one \
 displacement word, and carries this literal at the homologous lookup site"""
 
 [[symbol]]
+layout = "jk71b"
+address = "00013767"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00071e7c (reader \
+0007074a, pool 0007088c, 40 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00070774"
+to = "jk78c:00071e7c"
+value = {pool = "0007088c", reader = "0007074a", words = 40}
+note = """
+Direct stock-binary bin-reader match against jk78c:00071e7c (reader \
+0007074a, pool 0007088c, 40 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00013773"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00071e7c (reader \
+00070c5e, pool 00070da0, 40 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00070c88"
+to = "jk78c:00071e7c"
+value = {pool = "00070da0", reader = "00070c5e", words = 40}
+note = """
+Direct stock-binary bin-reader match against jk78c:00071e7c (reader \
+00070c5e, pool 00070da0, 40 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013417"
 former = ["gray-dragonfly/axis/jk78c-00013417"]

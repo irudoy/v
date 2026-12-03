@@ -303,6 +303,64 @@ Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
 000651ba, pool 00065330, 85 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001179e"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against jk78c:00057df6 (reader \
+00057a28, pool 00057bb0, 95 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Gain Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00057a96"
+to = "jk78c:00057df6"
+value = {pool = "00057bb0", reader = "00057a28", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:00057df6 (reader \
+00057a28, pool 00057bb0, 95 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000117aa"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against jk78c:00057df6 (reader \
+00057b74, pool 00057cfc, 95 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Gain Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00057be2"
+to = "jk78c:00057df6"
+value = {pool = "00057cfc", reader = "00057b74", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:00057df6 (reader \
+00057b74, pool 00057cfc, 95 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001144e"
 level = "code"

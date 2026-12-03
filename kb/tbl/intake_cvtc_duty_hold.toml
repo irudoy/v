@@ -264,6 +264,64 @@ Direct stock-binary bin-reader match against 1me3b:0011cfea (reader \
 0011dd08, pool 0011de94, 151 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001239e"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against jk78c:000e844c (reader \
+000e67d4, pool 000e6904, 18 shape-masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Hold Duty"
+category = "Variable Valve Timing / Intake CVTC"
+order = 100
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000e67e0"
+to = "jk78c:000e844c"
+value = {pool = "000e6904", reader = "000e67d4", shape = true, words = 18}
+note = """
+Direct stock-binary bin-reader match against jk78c:000e844c (reader \
+000e67d4, pool 000e6904, 18 shape-masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000123aa"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against jk78c:000e844c (reader \
+000e7344, pool 000e7474, 18 shape-masked words)."""
+
+[symbol.editor]
+name = "Intake CVTC - Hold Duty"
+category = "Variable Valve Timing / Intake CVTC"
+order = 100
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000e7350"
+to = "jk78c:000e844c"
+value = {pool = "000e7474", reader = "000e7344", shape = true, words = 18}
+note = """
+Direct stock-binary bin-reader match against jk78c:000e844c (reader \
+000e7344, pool 000e7474, 18 shape-masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001204e"
 note = """

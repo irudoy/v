@@ -459,6 +459,42 @@ at = "jk00d:0002d90a"
 note = "target-specific interpolation operands and bank topology"
 
 [[symbol]]
+layout = "jk71b"
+address = "00013e38"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0002fcf2 (reader \
+0002f95a, pool 0002fb54, 30 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0002f980"
+to = "jk78c:0002fcf2"
+value = {pool = "0002fb54", reader = "0002f95a", words = 30}
+note = """
+Direct stock-binary bin-reader match against jk78c:0002fcf2 (reader \
+0002f95a, pool 0002fb54, 30 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00013e64"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0002fcf2 (reader \
+0002f95c, pool 0002fb54, 30 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0002f982"
+to = "jk78c:0002fcf2"
+value = {pool = "0002fb54", reader = "0002f95c", words = 30}
+note = """
+Direct stock-binary bin-reader match against jk78c:0002fcf2 (reader \
+0002f95c, pool 0002fb54, 30 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013b18"
 former = ["upbeat-rabbit/axis/jk78c-00013b18"]

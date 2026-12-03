@@ -325,6 +325,72 @@ Direct stock-binary bin-reader match against 1me3b:00078874 (reader \
 000788bc, pool 00078c28, 100 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000099aa"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against jk78c:0006937e (reader \
+00067e0c, pool 00067fe0, 55 masked words)."""
+
+[symbol.editor]
+name = "Event Timing Conditional Centered Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3000
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_x_name = "Event timing coordinate [stored count]"
+static_axis_y = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_y_name = "Doubled state coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00067e40"
+to = "jk78c:0006937e"
+value = {pool = "00067fe0", reader = "00067e0c", words = 55}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006937e (reader \
+00067e0c, pool 00067fe0, 55 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000099b6"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against jk78c:0006937e (reader \
+00068322, pool 000684f4, 55 masked words)."""
+
+[symbol.editor]
+name = "Event Timing Conditional Centered Upper Bound"
+category = "Ignition / State and Event Corrections"
+order = 3000
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_x_name = "Event timing coordinate [stored count]"
+static_axis_y = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_y_name = "Doubled state coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00068356"
+to = "jk78c:0006937e"
+value = {pool = "000684f4", reader = "00068322", words = 55}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006937e (reader \
+00068322, pool 000684f4, 55 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00009ada"
 level = "code"

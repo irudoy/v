@@ -323,6 +323,68 @@ Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
 000a65a8, pool 000a6a40, 560 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000166c8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00081e12 (reader \
+0008060a, pool 000806f8, 48 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Multiplier"
+category = "Electronic Throttle Control / Requested Torque"
+order = 135
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_name = "Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0008063e"
+to = "jk78c:00081e12"
+value = {pool = "000806f8", reader = "0008060a", words = 48}
+note = """
+Direct stock-binary bin-reader match against jk78c:00081e12 (reader \
+0008060a, pool 000806f8, 48 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000166fc"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00081e12 (reader \
+00080b2a, pool 00080c18, 48 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Multiplier"
+category = "Electronic Throttle Control / Requested Torque"
+order = 135
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_name = "Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00080b5e"
+to = "jk78c:00081e12"
+value = {pool = "00080c18", reader = "00080b2a", words = 48}
+note = """
+Direct stock-binary bin-reader match against jk78c:00081e12 (reader \
+00080b2a, pool 00080c18, 48 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016464"
 level = "code"

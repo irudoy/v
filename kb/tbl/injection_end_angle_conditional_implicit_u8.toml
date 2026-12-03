@@ -628,6 +628,32 @@ supports = "identity"
 at = "jk00d:00058bce"
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B injection end-angle reader uses the VQ37 explicit-axis uint8 \
+surfaces rather than the 7MFK implicit-axis uint8 pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00071c36"
+value = "d470076dd570d270"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C injection end-angle reader uses the VQ37 explicit-axis uint8 \
+surfaces rather than the 7MFK implicit-axis uint8 pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0007214a"
+value = "d46f076dd56fd26f"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

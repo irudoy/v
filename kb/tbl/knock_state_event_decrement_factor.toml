@@ -292,6 +292,64 @@ Direct stock-binary bin-reader match against 1me3b:00072018 (reader \
 000720c0, pool 0007254c, 247 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00014188"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00062fcc (reader \
+00062c48, pool 00062dfc, 16 masked words)."""
+
+[symbol.editor]
+name = "Knock State Event Decrement Factor"
+category = "Ignition / State and Event Corrections"
+order = 3004
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00062c5c"
+to = "jk78c:00062fcc"
+value = {pool = "00062dfc", reader = "00062c48", words = 16}
+note = """
+Direct stock-binary bin-reader match against jk78c:00062fcc (reader \
+00062c48, pool 00062dfc, 16 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000141bc"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00062fcc (reader \
+00062db4, pool 00062f68, 16 masked words)."""
+
+[symbol.editor]
+name = "Knock State Event Decrement Factor"
+category = "Ignition / State and Event Corrections"
+order = 3004
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00062dc8"
+to = "jk78c:00062fcc"
+value = {pool = "00062f68", reader = "00062db4", words = 16}
+note = """
+Direct stock-binary bin-reader match against jk78c:00062fcc (reader \
+00062db4, pool 00062f68, 16 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013e90"
 level = "code"

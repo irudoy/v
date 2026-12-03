@@ -302,6 +302,64 @@ Direct stock-binary bin-reader match against 1me3b:00066128 (reader \
 00066400, pool 00066510, 112 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00017428"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000591d0 (reader \
+00058da4, pool 00058f94, 122 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Output Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3115
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00058e64"
+to = "jk78c:000591d0"
+value = {pool = "00058f94", reader = "00058da4", words = 122}
+note = """
+Direct stock-binary bin-reader match against jk78c:000591d0 (reader \
+00058da4, pool 00058f94, 122 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001747c"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000591d0 (reader \
+00058efc, pool 000590ec, 122 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Output Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3115
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00058fbc"
+to = "jk78c:000591d0"
+value = {pool = "000590ec", reader = "00058efc", words = 122}
+note = """
+Direct stock-binary bin-reader match against jk78c:000591d0 (reader \
+00058efc, pool 000590ec, 122 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00017224"
 level = "code"

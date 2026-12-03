@@ -275,6 +275,60 @@ Direct stock-binary bin-reader match against 1me3b:00066256 (reader \
 000664e0, pool 00066804, 96 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00014cc0"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:00059796 (reader \
+000593de, pool 00059578, 127 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Factor Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0005942a"
+to = "jk78c:00059796"
+value = {pool = "00059578", reader = "000593de", words = 127}
+note = """
+Direct stock-binary bin-reader match against jk78c:00059796 (reader \
+000593de, pool 00059578, 127 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00014cf4"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:00059796 (reader \
+00059536, pool 000596d0, 127 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Factor Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00059582"
+to = "jk78c:00059796"
+value = {pool = "000596d0", reader = "00059536", words = 127}
+note = """
+Direct stock-binary bin-reader match against jk78c:00059796 (reader \
+00059536, pool 000596d0, 127 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000149dc"
 level = "code"

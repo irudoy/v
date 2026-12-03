@@ -790,6 +790,42 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "00015860"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f06a (reader \
+0003eb60, pool 0003ec10, 59 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0003eb92"
+to = "jk78c:0003f06a"
+value = {pool = "0003ec10", reader = "0003eb60", words = 59}
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f06a (reader \
+0003eb60, pool 0003ec10, 59 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00015894"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f06a (reader \
+0003ec1c, pool 0003eccc, 59 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0003ec4e"
+to = "jk78c:0003f06a"
+value = {pool = "0003eccc", reader = "0003ec1c", words = 59}
+note = """
+Direct stock-binary bin-reader match against jk78c:0003f06a (reader \
+0003ec1c, pool 0003eccc, 59 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001559c"
 former = ["active-orangutan/tbl/jk78c-0001559c"]

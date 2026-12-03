@@ -297,6 +297,32 @@ Direct stock-binary bin-reader match against 1me3b:00079846 (reader \
 00079b34, pool 00079d34, 223 masked words)."""
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+2008 MY JK71B carries the SH7058 VQ37 four-surface ignition state block \
+(0006539e) rather than the SH7059 1EK7A ignition state surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0006539e"
+value = "d440602cd63180f8"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+2008 MY JK75C carries the SH7058 VQ37 four-surface ignition state block \
+(000656a4) rather than the SH7059 1EK7A ignition state surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000656a4"
+value = "d68580f8600e80f3"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

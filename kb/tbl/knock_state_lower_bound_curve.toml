@@ -291,6 +291,64 @@ Direct stock-binary bin-reader match against 1me3b:00071db6 (reader \
 000720c0, pool 000722f4, 269 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00016768"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00062cce (reader \
+00062918, pool 00062b64, 106 shape-masked words)."""
+
+[symbol.editor]
+name = "Knock State Lower Bound Curve"
+category = "Ignition / State and Event Corrections"
+order = 3005
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00062942"
+to = "jk78c:00062cce"
+value = {pool = "00062b64", reader = "00062918", shape = true, words = 106}
+note = """
+Direct stock-binary bin-reader match against jk78c:00062cce (reader \
+00062918, pool 00062b64, 106 shape-masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001679c"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00062cce (reader \
+00062a84, pool 00062cd0, 106 shape-masked words)."""
+
+[symbol.editor]
+name = "Knock State Lower Bound Curve"
+category = "Ignition / State and Event Corrections"
+order = 3005
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00062aae"
+to = "jk78c:00062cce"
+value = {pool = "00062cd0", reader = "00062a84", shape = true, words = 106}
+note = """
+Direct stock-binary bin-reader match against jk78c:00062cce (reader \
+00062a84, pool 00062cd0, 106 shape-masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016504"
 level = "code"

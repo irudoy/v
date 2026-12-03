@@ -287,6 +287,64 @@ Direct stock-binary bin-reader match against 1me3b:00033cf4 (reader \
 000338a0, pool 00034204, 317 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00013e08"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:0002fd3c (reader \
+0002f998, pool 0002fb64, 54 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Coefficient Curve"
+category = "Fuelling / Compensation"
+order = 22
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0002f9ca"
+to = "jk78c:0002fd3c"
+value = {pool = "0002fb64", reader = "0002f998", words = 54}
+note = """
+Direct stock-binary bin-reader match against jk78c:0002fd3c (reader \
+0002f998, pool 0002fb64, 54 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00013e34"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00040e16 (reader \
+000409bc, pool 00040b58, 59 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Coefficient Curve"
+category = "Fuelling / Compensation"
+order = 22
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000409fa"
+to = "jk78c:00040e16"
+value = {pool = "00040b58", reader = "000409bc", words = 59}
+note = """
+Direct stock-binary bin-reader match against jk78c:00040e16 (reader \
+000409bc, pool 00040b58, 59 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013ae8"
 level = "code"

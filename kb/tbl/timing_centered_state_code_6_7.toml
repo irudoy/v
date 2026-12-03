@@ -342,6 +342,34 @@ its two endpoint samples. The alternative bank selector is ffff23c6.bit6; \
 input load may be forced to 255 by the separate override gate. Stored-byte \
 timing units are not established here."""
 
+[[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+2008 MY 7MFVH* JK71B ignition coordinator at 0006539e predates the 2009+ \
+JK78C centered-timing compositor and carries no centered secondary ignition \
+surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0006539e"
+value = "d440602cd63180f8"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+2008 MY 7MFVH* JK75C ignition coordinator at 000656a4 predates the 2009+ \
+JK78C centered-timing compositor and carries no centered secondary ignition \
+surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000656a4"
+value = "d68580f8600e80f3"
+
 [[link]]
 type = "axis"
 to = "timing_small_surface_axis_x/axis"

@@ -298,6 +298,34 @@ kind = "l0"
 supports = "identity"
 at = "1nd:00070514"
 
+[[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B airflow/VVEL model block at 00065974 carries running/throttled \
+model lookups only and omits the 2009+ separate hot-intake-idle model \
+surfaces and axes."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00065974"
+value = "d4a00e2585fcdea0"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C airflow/VVEL model block at 00065c1a carries running/throttled \
+model lookups only and omits the 2009+ separate hot-intake-idle model \
+surfaces and axes."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00065c1a"
+value = "d4390e2585fcde38"
+
 [[link]]
 type = "reader"
 to = "scarlet-robin/fn"

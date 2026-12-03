@@ -268,6 +268,34 @@ kind = "l0"
 supports = "identity"
 at = "1nd:0005f468"
 
+[[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B VVEL hot-intake-idle resolver at 000562f8 carries the 1ND0A-style \
+three-surface block (mode_14, hot_intake_idle, hot_intake_idle_knock) \
+without hot-intake-idle floor curves or floor axis."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000562f8"
+value = "d43c65e3751066e3"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C VVEL hot-intake-idle resolver at 0005643c carries the 1ND0A-style \
+three-surface block (mode_14, hot_intake_idle, hot_intake_idle_knock) \
+without hot-intake-idle floor curves or floor axis."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0005643c"
+value = "d43c65e3751066e3"
+
 [[link]]
 type = "axis"
 to = "vvel_duration_hot_intake_idle_floor_axis/axis"

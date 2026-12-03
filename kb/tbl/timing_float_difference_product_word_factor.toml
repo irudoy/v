@@ -301,6 +301,64 @@ Direct stock-binary bin-reader match against 1me3b:0006628a (reader \
 000664e0, pool 0006682c, 96 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00015090"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00059756 (reader \
+000593de, pool 0005956c, offset 0x40, 127 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Word Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3123
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000593ea"
+to = "jk78c:00059756"
+value = {offset = 64, pool = "0005956c", reader = "000593de", words = 127}
+note = """
+Direct stock-binary bin-reader match against jk78c:00059756 (reader \
+000593de, pool 0005956c, offset 0x40, 127 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000150c4"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00059756 (reader \
+00059536, pool 000596c4, offset 0x40, 127 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Word Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3123
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00059542"
+to = "jk78c:00059756"
+value = {offset = 64, pool = "000596c4", reader = "00059536", words = 127}
+note = """
+Direct stock-binary bin-reader match against jk78c:00059756 (reader \
+00059536, pool 000596c4, offset 0x40, 127 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014dac"
 level = "code"

@@ -1307,6 +1307,42 @@ at = "jk00d:0002dad6"
 note = "target literals and reviewed homologous consumer topology"
 
 [[symbol]]
+layout = "jk71b"
+address = "00009102"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007a51a (reader \
+00095520, pool 00095708, 24 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00095542"
+to = "jk00d:0007a51a"
+value = {pool = "00095708", reader = "00095520", words = 24}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007a51a (reader \
+00095520, pool 00095708, 24 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0000910a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0002ffba (reader \
+0002fbc0, pool 0002febc, 80 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0002fc4a"
+to = "jk78c:0002ffba"
+value = {pool = "0002febc", reader = "0002fbc0", words = 80}
+note = """
+Direct stock-binary bin-reader match against jk78c:0002ffba (reader \
+0002fbc0, pool 0002febc, 80 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000911e"
 

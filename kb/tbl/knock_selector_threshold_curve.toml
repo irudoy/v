@@ -290,6 +290,64 @@ Direct stock-binary bin-reader match against 1me3b:00072140 (reader \
 000720c0, pool 00072568, 247 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "000141a8"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000631de (reader \
+00062e64, pool 00063068, 17 shape-masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Threshold Curve"
+category = "Ignition / State and Event Corrections"
+order = 3003
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00062e80"
+to = "jk78c:000631de"
+value = {pool = "00063068", reader = "00062e64", shape = true, words = 17}
+note = """
+Direct stock-binary bin-reader match against jk78c:000631de (reader \
+00062e64, pool 00063068, 17 shape-masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000141dc"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:000631de (reader \
+00062fd0, pool 000631d4, 17 shape-masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Threshold Curve"
+category = "Ignition / State and Event Corrections"
+order = 3003
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00062fec"
+to = "jk78c:000631de"
+value = {pool = "000631d4", reader = "00062fd0", shape = true, words = 17}
+note = """
+Direct stock-binary bin-reader match against jk78c:000631de (reader \
+00062fd0, pool 000631d4, 17 shape-masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013eb0"
 level = "code"

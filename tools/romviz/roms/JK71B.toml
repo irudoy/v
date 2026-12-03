@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "JK71B"
+label = "23710-JK71B"
+annotation_source = "jk71b non-L0 kb bindings, JK08A reviewed relocation projection, VQ37 native tables, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/JK71B.dtc.csv"
+definition_xml = "defs/JK71B.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "jk71b"

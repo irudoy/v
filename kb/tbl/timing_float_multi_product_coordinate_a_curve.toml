@@ -302,6 +302,64 @@ Direct stock-binary bin-reader match against 1me3b:0006639e (reader \
 000666c6, pool 0006686c, 155 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001493c"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1nd:000625ae (reader 00059162, \
+pool 00059290, 15 shape-masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate A Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3125
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0005916e"
+to = "1nd:000625ae"
+value = {pool = "00059290", reader = "00059162", shape = true, words = 15}
+note = """
+Direct stock-binary bin-reader match against 1nd:000625ae (reader 00059162, \
+pool 00059290, 15 shape-masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00014970"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1nd:000625ae (reader 000592ba, \
+pool 000593e8, 15 shape-masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Coordinate A Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3125
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000592c6"
+to = "1nd:000625ae"
+value = {pool = "000593e8", reader = "000592ba", shape = true, words = 15}
+note = """
+Direct stock-binary bin-reader match against 1nd:000625ae (reader 000592ba, \
+pool 000593e8, 15 shape-masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014d0c"
 level = "code"

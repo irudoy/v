@@ -291,6 +291,64 @@ Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
 0005b6da, pool 0005b8ac, 200 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00015d46"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00055eb2 (reader \
+00055be8, pool 00055df4, 90 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Characteristic"
+category = "Variable Valve Timing / VVEL Duration"
+order = 24
+format = "0"
+fine = 1
+coarse = 100
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00055c22"
+to = "jk78c:00055eb2"
+value = {pool = "00055df4", reader = "00055be8", words = 90}
+note = """
+Direct stock-binary bin-reader match against jk78c:00055eb2 (reader \
+00055be8, pool 00055df4, 90 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00015d7a"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00055eb2 (reader \
+00055d2c, pool 00055f38, 90 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Characteristic"
+category = "Variable Valve Timing / VVEL Duration"
+order = 24
+format = "0"
+fine = 1
+coarse = 100
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00055d66"
+to = "jk78c:00055eb2"
+value = {pool = "00055f38", reader = "00055d2c", words = 90}
+note = """
+Direct stock-binary bin-reader match against jk78c:00055eb2 (reader \
+00055d2c, pool 00055f38, 90 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00015aa2"
 note = """

@@ -330,6 +330,34 @@ supports = "identity"
 at = "1nd:0005f9f0"
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B start-up VVEL duration builder at 00056836 uses a scalar blend \
+target (matching JK78C) and carries no coolant-indexed startup blend curve \
+or axis."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00056836"
+value = "d46dd56dd76e470b"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C start-up VVEL duration builder at 0005697a uses a scalar blend \
+target (matching JK78C) and carries no coolant-indexed startup blend curve \
+or axis."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0005697a"
+value = "d46dd56dd76e470b"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

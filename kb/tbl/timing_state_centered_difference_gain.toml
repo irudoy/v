@@ -300,6 +300,64 @@ Direct stock-binary bin-reader match against 1me3b:000744b2 (reader \
 000747ee, pool 00074958, 147 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00014418"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00065824 (reader \
+0006533a, pool 00065488, 19 shape-masked words)."""
+
+[symbol.editor]
+name = "Timing State Centered Difference Gain"
+category = "Ignition / State and Event Corrections"
+order = 3038
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0006534a"
+to = "jk78c:00065824"
+value = {pool = "00065488", reader = "0006533a", shape = true, words = 19}
+note = """
+Direct stock-binary bin-reader match against jk78c:00065824 (reader \
+0006533a, pool 00065488, 19 shape-masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001444c"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00065824 (reader \
+0006563e, pool 000658a0, 18 shape-masked words)."""
+
+[symbol.editor]
+name = "Timing State Centered Difference Gain"
+category = "Ignition / State and Event Corrections"
+order = 3038
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0006564e"
+to = "jk78c:00065824"
+value = {pool = "000658a0", reader = "0006563e", shape = true, words = 18}
+note = """
+Direct stock-binary bin-reader match against jk78c:00065824 (reader \
+0006563e, pool 000658a0, 18 shape-masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00014120"
 level = "code"

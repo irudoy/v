@@ -820,6 +820,32 @@ supports = "identity"
 at = "1ww3b:000759a2"
 value = "d45cd25c420b670d"
 
+[[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+The JK71B ignition coordinator carries mode-selected VQ37 state surfaces \
+(0006539e) rather than the three canonical 7MFK ignition surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0006539e"
+value = "d440602cd63180f8"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+The JK75C ignition coordinator carries mode-selected VQ37 state surfaces \
+(000656a0) rather than the three canonical 7MFK ignition surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000656a0"
+value = "d485602cd68580f8"
+
 [[link]]
 type = "depends"
 to = "ignition_normalized_bfs_axis/axis"

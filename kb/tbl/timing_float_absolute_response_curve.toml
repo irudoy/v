@@ -303,6 +303,64 @@ Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
 00066400, pool 00066590, 112 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00016d38"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00058f36 (reader \
+00058bae, pool 00058ca8, 40 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Absolute Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3111
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00058bca"
+to = "jk78c:00058f36"
+value = {pool = "00058ca8", reader = "00058bae", words = 40}
+note = """
+Direct stock-binary bin-reader match against jk78c:00058f36 (reader \
+00058bae, pool 00058ca8, 40 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00016d8c"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00058f36 (reader \
+00058d06, pool 00058e00, 40 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Absolute Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3111
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00058d22"
+to = "jk78c:00058f36"
+value = {pool = "00058e00", reader = "00058d06", words = 40}
+note = """
+Direct stock-binary bin-reader match against jk78c:00058f36 (reader \
+00058d06, pool 00058e00, 40 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016b14"
 level = "code"

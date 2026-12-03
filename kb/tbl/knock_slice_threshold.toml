@@ -676,6 +676,84 @@ at = "jk00d:0004b05c"
 note = "target literals and reviewed homologous consumer topology"
 
 [[symbol]]
+layout = "jk71b"
+address = "0001229e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:000638a0 (reader \
+00063538, pool 00063744, 39 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00063550"
+to = "jk78c:000638a0"
+value = {pool = "00063744", reader = "00063538", words = 39}
+note = """
+Direct stock-binary bin-reader match against jk78c:000638a0 (reader \
+00063538, pool 00063744, 39 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000122aa"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:000638a0 (reader \
+000636a4, pool 000638b0, 39 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:000636bc"
+to = "jk78c:000638a0"
+value = {pool = "000638b0", reader = "000636a4", words = 39}
+note = """
+Direct stock-binary bin-reader match against jk78c:000638a0 (reader \
+000636a4, pool 000638b0, 39 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00011f4e"
 former = ["dark-boa/tbl/jk78c-00011f4e"]

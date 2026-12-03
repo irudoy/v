@@ -279,6 +279,60 @@ Direct stock-binary bin-reader match against 1me3b:000b330a (reader \
 000b2e66, pool 000b3418, 146 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00013863"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:00097064 (reader \
+000955d2, pool 00095724, 43 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Target Gear Index Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000955f8"
+to = "jk78c:00097064"
+value = {pool = "00095724", reader = "000955d2", words = 43}
+note = """
+Direct stock-binary bin-reader match against jk78c:00097064 (reader \
+000955d2, pool 00095724, 43 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00013877"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against jk78c:00097064 (reader \
+00095c06, pool 00095d58, 43 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Target Gear Index Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00095c2c"
+to = "jk78c:00097064"
+value = {pool = "00095d58", reader = "00095c06", words = 43}
+note = """
+Direct stock-binary bin-reader match against jk78c:00097064 (reader \
+00095c06, pool 00095d58, 43 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001351b"
 level = "code"

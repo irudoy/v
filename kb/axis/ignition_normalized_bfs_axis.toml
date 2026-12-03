@@ -428,6 +428,42 @@ unique call-ordinal operands through reviewed interpolation-wrapper \
 correspondence"""
 
 [[symbol]]
+layout = "jk71b"
+address = "000138f0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00062e44 (reader \
+00062a8e, pool 00062b98, 57 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00062ace"
+to = "jk78c:00062e44"
+value = {pool = "00062b98", reader = "00062a8e", words = 57}
+note = """
+Direct stock-binary bin-reader match against jk78c:00062e44 (reader \
+00062a8e, pool 00062b98, 57 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00013904"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:00062e44 (reader \
+00062bfa, pool 00062d04, 64 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00062c3a"
+to = "jk78c:00062e44"
+value = {pool = "00062d04", reader = "00062bfa", words = 64}
+note = """
+Direct stock-binary bin-reader match against jk78c:00062e44 (reader \
+00062bfa, pool 00062d04, 64 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000135b8"
 former = ["blond-guillemot/axis/jk78c-000135b8"]

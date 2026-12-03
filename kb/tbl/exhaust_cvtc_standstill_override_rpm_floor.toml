@@ -449,6 +449,32 @@ at = "1ww3b:0001bfd0"
 value = "05050d00000003064000000005040d000000030540000000"
 
 [[status]]
+layout = "jk71b"
+state = "absent"
+note = """
+VQ37VHR JK71B carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0001b9b0"
+value = "000400000000050000000000000100000000121100000000"
+
+[[status]]
+layout = "jk75c"
+state = "absent"
+note = """
+VQ37VHR JK75C carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0001ba04"
+value = "000400000000050000000000000100000000121100000000"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """

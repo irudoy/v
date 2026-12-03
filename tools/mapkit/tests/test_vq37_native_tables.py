@@ -467,7 +467,7 @@ def test_registry_declares_every_role_on_every_target():
     assert set(registry) == (
         set(TARGETS)
         | set(EIGHT_MFK_TARGETS)
-        | {"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A"}
+        | {"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A", "JK71B", "JK75C"}
     )
     for rom in TARGETS:
         target = registry[rom]

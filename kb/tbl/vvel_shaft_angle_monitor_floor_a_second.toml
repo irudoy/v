@@ -286,6 +286,64 @@ Direct stock-binary bin-reader match against 1me3b:00066c38 (reader \
 00066f94, pool 00066fc4, 12 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "0001b48e"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00059b88 (reader \
+00059816, pool 0005984c, 15 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle Monitor Floor - A, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 16
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0005981c"
+to = "jk78c:00059b88"
+value = {pool = "0005984c", reader = "00059816", words = 15}
+note = """
+Direct stock-binary bin-reader match against jk78c:00059b88 (reader \
+00059816, pool 0005984c, 15 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0001b4e2"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against jk78c:00059b88 (reader \
+0005996e, pool 000599a4, 15 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle Monitor Floor - A, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 16
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00059974"
+to = "jk78c:00059b88"
+value = {pool = "000599a4", reader = "0005996e", words = 15}
+note = """
+Direct stock-binary bin-reader match against jk78c:00059b88 (reader \
+0005996e, pool 000599a4, 15 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001b28a"
 note = """

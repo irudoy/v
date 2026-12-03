@@ -1003,3 +1003,75 @@ sum_field = 0x00971C
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009714, 0x00971C, 0x020000]
+
+[layout.sh7058_jk71b]
+roms = ["JK71B"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "SH7058 four-domain checksum layout for JK71B (7MFVH3NM1): Runtime A XOR and SUM fields at 0x93a4 and 0x93ac, Runtime B range 0x2040c..0x225b0, sum16_a 0x85b7, and sum16_b 0x754a reproduce identically on the stock image."
+
+[[layout.sh7058_jk71b.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_jk71b.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_jk71b.runtime32]]
+key = "runtime_a"
+xor_field = 0x0093A4
+sum_field = 0x0093AC
+start = 0x008204
+end = 0x100000
+exclusions = [0x0093A4, 0x0093AC, 0x020000]
+
+[[layout.sh7058_jk71b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0225B0
+exclusions = []
+
+[layout.sh7058_jk75c]
+roms = ["JK75C"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "SH7058 four-domain checksum layout for JK75C (7MFVHJNQ): Runtime A XOR and SUM fields at 0x93b0 and 0x93b8, Runtime B range 0x2040c..0x225b0, sum16_a 0xd353, and sum16_b 0x2166 reproduce identically on the stock image."
+
+[[layout.sh7058_jk75c.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_jk75c.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_jk75c.runtime32]]
+key = "runtime_a"
+xor_field = 0x0093B0
+sum_field = 0x0093B8
+start = 0x008204
+end = 0x100000
+exclusions = [0x0093B0, 0x0093B8, 0x020000]
+
+[[layout.sh7058_jk75c.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0225B0
+exclusions = []

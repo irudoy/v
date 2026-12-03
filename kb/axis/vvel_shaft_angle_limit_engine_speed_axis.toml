@@ -324,6 +324,60 @@ Anchored stock-binary bin-reader match against 1ek7a:0006311c (reader \
 00062010, pool 000622e8, anchor 00062090/0006303c, 13 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00016f68"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against jk78c:000550e6 (reader \
+00054dde, pool 00055048, 38 shape-masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00054e20"
+to = "jk78c:000550e6"
+value = {pool = "00055048", reader = "00054dde", shape = true, words = 38}
+note = """
+Direct stock-binary bin-reader match against jk78c:000550e6 (reader \
+00054dde, pool 00055048, 38 shape-masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00016fbc"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against jk78c:000550e6 (reader \
+00054f7c, pool 000551a0, 16 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00054f84"
+to = "jk78c:000550e6"
+value = {pool = "000551a0", reader = "00054f7c", words = 16}
+note = """
+Direct stock-binary bin-reader match against jk78c:000550e6 (reader \
+00054f7c, pool 000551a0, 16 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00016d64"
 note = """

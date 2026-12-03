@@ -291,6 +291,64 @@ Direct stock-binary bin-reader match against 1me3b:00072152 (reader \
 000720c0, pool 0007256c, 247 masked words)."""
 
 [[symbol]]
+layout = "jk71b"
+address = "00014198"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631f2 (reader \
+0006278a, pool 00063078, anchor 000628e4/00062c76, 179 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Hysteresis Curve"
+category = "Ignition / State and Event Corrections"
+order = 3002
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:00062ea2"
+to = "jk78c:000631f2"
+value = {anchor = "000628e4", donor_anchor = "00062c76", pool = "00063078", reader = "0006278a", words = 179}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631f2 (reader \
+0006278a, pool 00063078, anchor 000628e4/00062c76, 179 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000141cc"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631f2 (reader \
+000628f6, pool 000631e4, anchor 00062a50/00062c76, 179 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Hysteresis Curve"
+category = "Ignition / State and Event Corrections"
+order = 3002
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0006300e"
+to = "jk78c:000631f2"
+value = {anchor = "00062a50", donor_anchor = "00062c76", pool = "000631e4", reader = "000628f6", words = 179}
+note = """
+Anchored stock-binary bin-reader match against jk78c:000631f2 (reader \
+000628f6, pool 000631e4, anchor 00062a50/00062c76, 179 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00013ea0"
 level = "code"

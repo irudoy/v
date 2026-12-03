@@ -500,6 +500,42 @@ at = "jk00d:0003c5d0"
 note = "target literals and reviewed homologous consumer topology"
 
 [[symbol]]
+layout = "jk71b"
+address = "0000888d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0003e5ea (reader \
+0003e100, pool 0003e3b4, 54 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:0003e112"
+to = "jk78c:0003e5ea"
+value = {pool = "0003e3b4", reader = "0003e100", words = 54}
+note = """
+Direct stock-binary bin-reader match against jk78c:0003e5ea (reader \
+0003e100, pool 0003e3b4, 54 masked words)."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0000888e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk78c:0003e5ea (reader \
+0003e1bc, pool 0003e470, 54 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:0003e1ce"
+to = "jk78c:0003e5ea"
+value = {pool = "0003e470", reader = "0003e1bc", words = 54}
+note = """
+Direct stock-binary bin-reader match against jk78c:0003e5ea (reader \
+0003e1bc, pool 0003e470, 54 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00008896"
 former = ["shapeless-tortoise/tbl/jk78c-00008896"]
