@@ -128,7 +128,7 @@ publishes an editor definitions ZIP, the portable Windows dashboard, the
 native macOS arm64 dashboard, and `SHA256SUMS.txt` for a successful `Verify`
 run at the current `master` commit. Manual dispatch on `master` requires a
 successful `Verify` run for the same commit. The tag uses the commit's UTC
-date and first eight SHA characters in `build-YYYYMMDD-<sha8>` format. The release
+timestamp and first eight SHA characters in `build-YYYYMMDD-HHMMSS-<sha8>` format. The release
 notes include the changes since the previous build tag and the download
 checksums.
 

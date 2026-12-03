@@ -195,9 +195,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The commit's UTC date keeps the tag stable across reruns.
-          build_date=$(TZ=UTC git show -s --format=%cd --date=format-local:%Y%m%d "$SOURCE_SHA")
-          tag="build-$build_date-${SOURCE_SHA:0:8}"
+          # The commit's UTC timestamp keeps the tag stable across reruns and
+          # orders same-day releases chronologically on GitHub Releases.
+          build_stamp=$(TZ=UTC git show -s --format=%cd --date=format-local:%Y%m%d-%H%M%S "$SOURCE_SHA")
+          tag="build-$build_stamp-${SOURCE_SHA:0:8}"
           tagged_commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)
           if [[ -n "$tagged_commit" && "$tagged_commit" != "$SOURCE_SHA" ]]; then
             echo "::error::Tag $tag points to $tagged_commit instead of $SOURCE_SHA"

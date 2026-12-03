@@ -225,7 +225,7 @@ def test_publish_step_recovers_drafts_and_skips_published_releases(
     monkeypatch.setenv("GIT_COMMITTER_DATE", "2026-11-04T01:00:00+10:00")
     git("commit", "--allow-empty", "-qm", "test: release commit")
     sha = git("rev-parse", "HEAD")
-    tag = f"build-20261103-{sha[:8]}"
+    tag = f"build-20261103-150000-{sha[:8]}"
     if release_state == "wrong-tag":
         git("commit", "--allow-empty", "-qm", "test: different commit")
     if release_state in {"published", "wrong-tag"}:
