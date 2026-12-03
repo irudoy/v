@@ -28,11 +28,6 @@ layout = "1nh0c"
 address = "00028198"
 
 [[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nh0c:00028198"
-
-[[symbol.evidence]]
 kind = "byte-identical"
 supports = "homology"
 at = "1nh0c:00028198"

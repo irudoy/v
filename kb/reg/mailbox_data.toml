@@ -79,6 +79,21 @@ and 17.3.1 to 17.3.3, places the eight data bytes of HCAN1 mailbox 26 at \
 layout."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "ffffdc48"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "identity"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol.evidence]]
+kind = "manual"
+supports = "homology"
+to = "7mfk:ffffdc48"
+key = "SH7058S-HW-17.3.3"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffffdc48"
 former = ["auburn-mussel/reg/7mfk-ffffdc48"]

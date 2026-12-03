@@ -70,11 +70,6 @@ layout = "1nh0c"
 address = "00027fdc"
 
 [[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nh0c:00027fdc"
-
-[[symbol.evidence]]
 kind = "byte-identical"
 supports = "homology"
 at = "1nh0c:00027fdc"
