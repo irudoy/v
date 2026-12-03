@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "1NF2D"
+label = "23710-1NF2D"
+annotation_source = "1nf2d non-L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/1NF2D.dtc.csv"
+definition_xml = "defs/1NF2D.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "1nf2d"

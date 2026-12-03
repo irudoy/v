@@ -50,6 +50,12 @@ ROMS = (
     "1NK6A",
     "JK71B",
     "JK75C",
+    "1NH0C",
+    "1NH1C",
+    "1UV1B",
+    "1NH0D",
+    "1NF2D",
+    "1MB6A",
 )
 RELOCATED_ROMS = frozenset(
     {
@@ -90,6 +96,12 @@ RELOCATED_ROMS = frozenset(
         "1NK6A",
         "JK71B",
         "JK75C",
+        "1NH0C",
+        "1NH1C",
+        "1UV1B",
+        "1NH0D",
+        "1NF2D",
+        "1MB6A",
     }
 )
 

@@ -94,6 +94,21 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 0007bc12, pool 0007bef4, 110 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000bf18"
+name = "kickass-echidna"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00071fb6"
+to = "1nh0c:000724de"
+value = {pool = "00072154", reader = "00071f66", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
+00071f66, pool 00072154, 85 masked words)."""
+
+[[symbol]]
 layout = "1nb0a"
 address = "00010472"
 name = "perky-okapi"
@@ -111,6 +126,47 @@ value = {pool = "00077508", reader = "00077226", words = 110}
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 00077226, pool 00077508, 110 masked words)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000c31c"
+name = "slick-galago"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000726d6"
+to = "1nh0c:000724de"
+value = {pool = "00072874", reader = "00072686", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
+00072686, pool 00072874, 85 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000bf18"
+name = "military-pudu"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000760ce"
+note = "1nh0c fn 0007605c loads 0000bf18"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000c31c"
+name = "handsome-chinchilla"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00072782"
+to = "1nh0c:000724de"
+value = {pool = "00072920", reader = "00072732", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
+00072732, pool 00072920, 85 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

@@ -235,6 +235,20 @@ The target operand 000145e4 at site 0007db14 corresponds to the 1ME3B \
 definition operand 00014174."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000e786"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000501c0"
+to = "1nh0c:00050560"
+value = {pool = "00050268", reader = "00050130", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00050560 (reader \
+00050130, pool 00050268, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00014174"
 
@@ -314,6 +328,44 @@ to = "7mfk:0001298c"
 note = """
 homologous restore coordinator preserves the upper table role and \
 calibration shape"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000ed8a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0005075c"
+to = "1nh0c:00050560"
+value = {pool = "00050804", reader = "000506cc", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00050560 (reader \
+000506cc, pool 00050804, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e786"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00050560"
+note = "1nh0c fn 000504d0 loads 0000e786"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000ed8a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00050808"
+to = "1nh0c:00050560"
+value = {pool = "000508b0", reader = "00050778", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00050560 (reader \
+00050778, pool 000508b0, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

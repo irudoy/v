@@ -55,6 +55,22 @@ value = "exact-wrapper-bytes-and-reviewed-core-finisher-topology"
 key = "00026740"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027cbc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027cbc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0c:00027cbc"
+to = "7mfk:00026740"
+sha256 = "e5ebb39cde98cd32ad8cbf753572029a70a828ea592d112b2d4d5cef40cd2cb0"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026740"
 former = ["didactic-civet/fn/7mfk-00026740"]

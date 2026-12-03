@@ -181,6 +181,20 @@ Anchored stock-binary bin-reader match against jk00d:000c68da (reader \
 words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00008c9e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000d4b4e"
+to = "1nh0c:000d5092"
+value = {offset = 6, pool = "000d4d7c", reader = "000d4b34", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d5092 (reader \
+000d4b34, pool 000d4d7c, 120 masked words, offset +6)."""
+
+[[symbol]]
 layout = "1nb0a"
 address = "00008e5e"
 level = "code"
@@ -197,6 +211,46 @@ value = {offset = 4, pool = "000c5544", reader = "000c4c00", words = 285}
 note = """
 Direct stock-binary bin-reader match against jk00c:000c646e (reader \
 000c4c00, pool 000c5544, offset 0x4, 285 masked words)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008c9f"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000d537a"
+to = "1nh0c:000d5092"
+value = {offset = 6, pool = "000d55a8", reader = "000d5370", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d5092 (reader \
+000d5370, pool 000d55a8, 120 masked words, offset +6)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008c9e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d509a"
+note = """
+1nh0c exhaust CVTC fn 000d4faa reads 00008c9e (0x50) via @(6,r12) at \
+000d509a"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008c9f"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000d543e"
+to = "1nh0c:000d5092"
+value = {offset = 6, pool = "000d566c", reader = "000d5434", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d5092 (reader \
+000d5434, pool 000d566c, 120 masked words, offset +6)."""
 
 [[symbol]]
 layout = "7mfk"

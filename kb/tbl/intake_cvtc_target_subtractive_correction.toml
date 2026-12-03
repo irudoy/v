@@ -241,6 +241,20 @@ Direct stock-binary bin-reader match against jk00d:000c3694 (reader \
 000ceab8, pool 000cece4, 77 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000a3a0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000d145e"
+to = "1nh0c:000d19a2"
+value = {pool = "000d1530", reader = "000d138e", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d19a2 (reader \
+000d138e, pool 000d1530, 120 masked words)."""
+
+[[symbol]]
 layout = "1nb0a"
 address = "0000aebe"
 level = "code"
@@ -257,6 +271,44 @@ value = {pool = "000c2904", reader = "000c2648", words = 77}
 note = """
 Direct stock-binary bin-reader match against jk00d:000c3694 (reader \
 000c2648, pool 000c2904, 77 masked words)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000a5a4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000d1b86"
+to = "1nh0c:000d19a2"
+value = {pool = "000d1c58", reader = "000d1ab6", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d19a2 (reader \
+000d1ab6, pool 000d1c58, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000a3a0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d19a2"
+note = "1nh0c intake CVTC accessor at 000d19a6 reads 4x4 0a3a0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000a5a4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000d1c4a"
+to = "1nh0c:000d19a2"
+value = {pool = "000d1d1c", reader = "000d1b7a", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d19a2 (reader \
+000d1b7a, pool 000d1d1c, 120 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

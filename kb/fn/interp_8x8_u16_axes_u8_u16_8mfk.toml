@@ -10,6 +10,22 @@ x_storage = "uint8"
 y_storage = "uint16"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000276b4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000276b4"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "jk00d:00026cfc"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026cfc"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026cfc"
 former = ["happy-deer/fn/jk00c-00026cfc"]

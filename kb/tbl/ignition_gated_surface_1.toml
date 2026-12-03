@@ -246,6 +246,20 @@ Anchored stock-binary bin-reader match against jk00d:0004fd7e (reader \
 0005145a, pool 00051554, anchor 000514da/0004fd5a, 22 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00009740"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004e67e"
+to = "1nh0c:0004ea1e"
+value = {pool = "0004e80c", reader = "0004e614", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004ea1e (reader \
+0004e614, pool 0004e80c, 120 masked words)."""
+
+[[symbol]]
 layout = "1nb0a"
 address = "000099be"
 level = "code"
@@ -278,6 +292,45 @@ coordinator 00074d98, which stock ROM8[0x8a2b] = 0xba (bit 5 set) leaves \
 unexecuted; it holds the same bytes as 00009980 and 00009a80, and the \
 executed surfaces 0000a410 and 0000a510 with the 8x8 group are target-native \
 tables"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00009844"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0004eb8e"
+to = "1nh0c:0004ea1e"
+value = {anchor = "0004e9bc", donor_anchor = "0004e9b4", pool = "0004ec08", reader = "0004e9bc", words = 12}
+note = """
+Anchored stock-binary bin-reader match against 1nh0c:0004ea1e (reader \
+0004e9bc, pool 0004ec08, anchor 0004e9bc/0004e9b4, 12 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00009740"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004ea1e"
+note = """
+1nh0c ignition reader loads 16x16 gated timing surface 00009740 at 0004ea1e"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00009844"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0004ec3a"
+to = "1nh0c:0004ea1e"
+value = {anchor = "0004ea68", donor_anchor = "0004e9b4", pool = "0004ecb4", reader = "0004ea68", words = 12}
+note = """
+Anchored stock-binary bin-reader match against 1nh0c:0004ea1e (reader \
+0004ea68, pool 0004ecb4, anchor 0004ea68/0004e9b4, 12 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

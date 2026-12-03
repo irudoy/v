@@ -242,6 +242,20 @@ The initialization path computes the same high-byte coordinate from the live \
 producer word FFFE941E."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000dc2d"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0002e2ba"
+to = "1nh0c:0002e656"
+value = {pool = "0002e3f4", reader = "0002e0bc", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0002e656 (reader \
+0002e0bc, pool 0002e3f4, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00013d26"
 former = ["judicious-ara/axis/1me3b-00013d26"]
@@ -321,6 +335,44 @@ supports = "homology"
 at = "1nd:00030f5a"
 to = "7mfk:00011d4c"
 note = "both target compensation accessors share the exact 16-point Y axis"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e231"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0002e656"
+to = "1nh0c:0002e656"
+value = {pool = "0002e790", reader = "0002e458", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0002e656 (reader \
+0002e458, pool 0002e790, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000dc2d"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002e656"
+note = "1nh0c fuel_compensation_lookup accessor uses 16-pt u8 load axis 0000dc2d"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e231"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0002e702"
+to = "1nh0c:0002e656"
+value = {pool = "0002e83c", reader = "0002e504", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0002e656 (reader \
+0002e504, pool 0002e83c, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

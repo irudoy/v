@@ -84,6 +84,22 @@ supports = "identity"
 at = "1nd:00028840"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027970"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027970"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000263f4"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "000263f4"
+
+[[symbol]]
 layout = "7mfk"
 address = "000263f4"
 former = ["dramatic-okapi/fn/7mfk-000263f4"]

@@ -126,9 +126,10 @@ class ClaimRowsTest(unittest.TestCase):
                     for row in rows["entity_links"][("REQUIRES", "Entity", "Meaning")]
                     if row["from"] == "definitions/feature"}
         self.assertEqual(requires["intake_cvtc_target/tbl"],
-                         ["1ba0a", "1bf0a", "1bu4a", "1ca4a", "1cj0c", "1cj1b", "1ek7a", "1me3b",
-                          "1mh2a", "1my2a", "1nb0a", "1nd", "1nk6a", "1pn5a", "1ww3b", "jk00c",
-                          "jk00d", "jk71b", "jk75c", "jk78c", "jl20a"])
+                         ["1ba0a", "1bf0a", "1bu4a", "1ca4a", "1cj0c", "1cj1b", "1ek7a", "1mb6a",
+                          "1me3b", "1mh2a", "1my2a", "1nb0a", "1nd", "1nf2d", "1nh0c", "1nh0d",
+                          "1nk6a", "1pn5a", "1ww3b", "jk00c", "jk00d", "jk71b", "jk75c", "jk78c",
+                          "jl20a"])
         targets = [row for row in rows["targets"] if row["from"] == "definitions/feature"]
         self.assertTrue(targets and all("requires" not in row["props"] for row in targets))
 

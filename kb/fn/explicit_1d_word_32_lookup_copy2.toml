@@ -110,6 +110,22 @@ supports = "identity"
 at = "1nd:00028b60"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027c90"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027c90"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026714"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026714"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026714"
 former = ["inescapable-dachshund/fn/7mfk-00026714"]

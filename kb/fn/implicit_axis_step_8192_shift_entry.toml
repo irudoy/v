@@ -66,6 +66,22 @@ value = "exact-wrapper-bytes-and-reviewed-core-finisher-topology"
 key = "00026a74"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027fdc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027fdc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0c:00027fdc"
+to = "7mfk:00026a60"
+sha256 = "18d2e5e34ffbc3f0bcc865eb430585daa73f830f745077c679c977c763a840be"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026a60"
 former = ["precise-koala/fn/7mfk-00026a60"]

@@ -115,6 +115,22 @@ supports = "identity"
 at = "1nd:000286fe"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002785c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002785c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000262e0"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000262e0"
+
+[[symbol]]
 layout = "7mfk"
 address = "000262e0"
 former = ["bald-dachshund/fn/7mfk-000262e0"]

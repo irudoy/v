@@ -17,6 +17,10 @@ interp = "defs/registries/1ME3B.interp.csv"
 [l0.census.1nd]
 interp = "defs/registries/1ND0A.interp.csv"
 
+[l0.census.1nh0c]
+interp = "defs/registries/1NH0C.interp.csv"
+copy_helpers = ["00022364"]
+
 [l0.census.7mfk]
 interp = "defs/registries/JK08A.interp.csv"
 copy_helpers = ["00022558"]

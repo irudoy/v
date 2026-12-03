@@ -74,6 +74,22 @@ supports = "identity"
 at = "1nd:0002844a"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000275c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000275c0"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026084"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026084"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026084"
 former = ["gleaming-walrus/fn/7mfk-00026084"]

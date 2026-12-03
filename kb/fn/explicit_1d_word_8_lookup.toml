@@ -111,6 +111,22 @@ supports = "identity"
 at = "1nd:00028918"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027a48"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027a48"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000264cc"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000264cc"
+
+[[symbol]]
 layout = "7mfk"
 address = "000264cc"
 former = ["jasmine-lizard/fn/7mfk-000264cc"]

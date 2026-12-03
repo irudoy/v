@@ -1075,3 +1075,75 @@ sum_field = 0x020404
 start = 0x02040C
 end = 0x0225B0
 exclusions = []
+
+[layout.sh7058_1nh0c]
+roms = ["1NH0C", "1NH1C", "1UV1B", "1MB6A"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "Facelift SH705828N four-domain checksum layout for 1NH0C, 1NH1C, 1UV1B, and 1MB6A: Runtime A XOR and SUM fields at 0x9544 and 0x954c, Runtime B range 0x2040c..0x22444, sum16_a, and sum16_b reproduce identically on all four stock images."
+
+[[layout.sh7058_1nh0c.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_1nh0c.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_1nh0c.runtime32]]
+key = "runtime_a"
+xor_field = 0x009544
+sum_field = 0x00954C
+start = 0x008204
+end = 0x100000
+exclusions = [0x009544, 0x00954C, 0x020000]
+
+[[layout.sh7058_1nh0c.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022444
+exclusions = []
+
+[layout.sh7058_1nh0d]
+roms = ["1NH0D", "1NF2D"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "Facelift SH705828N four-domain checksum layout for 1NH0D and 1NF2D: Runtime A XOR and SUM fields at 0x9548 and 0x9550, Runtime B range 0x2040c..0x22444, sum16_a, and sum16_b reproduce identically on both stock images."
+
+[[layout.sh7058_1nh0d.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_1nh0d.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_1nh0d.runtime32]]
+key = "runtime_a"
+xor_field = 0x009548
+sum_field = 0x009550
+start = 0x008204
+end = 0x100000
+exclusions = [0x009548, 0x009550, 0x020000]
+
+[[layout.sh7058_1nh0d.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022444
+exclusions = []

@@ -243,6 +243,20 @@ The independent full-scale column reader uses the same centered torque \
 contract."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000bf18"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00071fb6"
+to = "1nh0c:000724de"
+value = {pool = "00072154", reader = "00071f66", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
+00071f66, pool 00072154, 85 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0000fa7c"
 former = ["glistening-tamarin/tbl/1me3b-0000fa7c"]
@@ -332,6 +346,44 @@ supports = "homology"
 at = "1nd:000a068a"
 to = "7mfk:0000e98e"
 note = "unique structural accessor pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000c31c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000726d6"
+to = "1nh0c:000724de"
+value = {pool = "00072874", reader = "00072686", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
+00072686, pool 00072874, 85 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000bf18"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000724de"
+note = "1nh0c accessor at 000724e2 reads 16x16 0000bf18"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000c31c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00072782"
+to = "1nh0c:000724de"
+value = {pool = "00072920", reader = "00072732", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
+00072732, pool 00072920, 85 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

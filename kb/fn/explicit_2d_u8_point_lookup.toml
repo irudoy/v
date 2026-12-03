@@ -57,6 +57,22 @@ supports = "identity"
 at = "1nd:00028482"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000275f8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000275f8"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000260bc"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000260bc"
+
+[[symbol]]
 layout = "7mfk"
 address = "000260bc"
 former = ["illustrious-wasp/fn/7mfk-000260bc"]

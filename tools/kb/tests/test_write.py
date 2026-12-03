@@ -1698,6 +1698,9 @@ class MoveMeaningTest(unittest.TestCase):
     def test_moves_into_a_meaning_refuse_what_the_model_contradicts(self):
         alternate = next(meaning for meaning in self.base.meanings
                          if meaning.key == "fuel_compensation_alternate/tbl")
+        single = next(meaning for meaning in self.base.meanings
+                      if meaning.kind == "ram" and set(meaning.symbols) == {"jk78c"})
+        single_sym = single.symbols["jk78c"]
         inverse = self.base.meaning_of(SymbolKey("7mfk", "tbl", 0x14114))
         wrapper = f"jk00c:{self.WRAPPER_JK00C:08x}"
         remaining_layouts = ", ".join(sorted(set(alternate.symbols) - {"jk78c"}))
@@ -1707,8 +1710,9 @@ class MoveMeaningTest(unittest.TestCase):
              "absolute_throttle/ram/jk78c-ffff107b on jk78c; `kb move` corrects a wrong symbol"),
             (move(self.SYMBOL, SELECTOR), 2,
              f"{self.WRONG} is a ram symbol and {SELECTOR} a fn meaning"),
-            (move("jk78c:ffff1084", THROTTLE), 3, "cocky-quetzal/ram/jk78c-ffff1084 is the only "
-             "symbol of cocky-quetzal/ram; `kb merge` joins the two meanings"),
+            (move(single_sym.key.location, THROTTLE), 3,
+             f"{single.key}/{single_sym.key.layout}-{single_sym.key.address:08x} is the only "
+             f"symbol of {single.key}; `kb merge` joins the two meanings"),
             (move(self.WRAPPER_HOME.location, "fuel_cut_coordinator/fn"), 3,
              f"{self.WRAPPER}/{self.WRAPPER_HOME.layout}-{self.WRAPPER_HOME.address:08x} is the "
              f"home symbol of {self.WRAPPER} and gives its name; "

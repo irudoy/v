@@ -575,6 +575,20 @@ The target limiter 00139624 passes the upper-bound curve 00017b8e at \
 0013964a."""
 
 [[status]]
+layout = "1mb6a"
+state = "absent"
+note = """
+Facelift SH705828N 1MB6A intake CVTC controller at 000d13da (homolog of \
+1nh0c:000d191e) uses a 16-bit 0x8000-centered 8x8 cold surface rather than \
+the 7MFK 8-bit uint8 surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000d13da"
+value = "4c0b66d37f04db49"
+
+[[status]]
 layout = "1me3b"
 state = "absent"
 note = """
@@ -633,6 +647,47 @@ note = """
 after its two bank calls of 0010ea78 the dispatcher calls 0010eba4, the \
 counterpart of source 000bdb66; source dispatcher 000bd170 calls target \
 accessor 000bda64 between them"""
+
+[[status]]
+layout = "1nf2d"
+state = "absent"
+note = """
+Facelift SH705828N 1NF2D intake CVTC controller at 000d1b02 (homolog of \
+1nh0c:000d191e) uses a 16-bit 0x8000-centered 8x8 cold surface rather than \
+the 7MFK 8-bit uint8 surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000d1b02"
+value = "4c0b66d37f04db49"
+
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+Facelift SH705828N 1NH0C intake CVTC cold-target accessor at 000d1970 reads \
+a 16-bit 0x8000-centered 8x8 surface (0c818) via \
+interp_2d_8x8_explicit_word_axes rather than the 7MFK 8-bit uint8 surface."""
+
+[[status.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d1970"
+
+[[status]]
+layout = "1nh0d"
+state = "absent"
+note = """
+Facelift SH705828N 1NH0D intake CVTC controller at 000d1bc6 (homolog of \
+1nh0c:000d191e) uses a 16-bit 0x8000-centered 8x8 cold surface rather than \
+the 7MFK 8-bit uint8 surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000d1bc6"
+value = "4c0b66d37f04db49"
 
 [[status]]
 layout = "1nk6a"

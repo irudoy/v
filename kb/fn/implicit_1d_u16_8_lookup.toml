@@ -79,6 +79,22 @@ supports = "identity"
 at = "1nd:00028824"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027954"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027954"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000263d8"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "000263d8"
+
+[[symbol]]
 layout = "7mfk"
 address = "000263d8"
 former = ["urban-potoo/fn/7mfk-000263d8"]

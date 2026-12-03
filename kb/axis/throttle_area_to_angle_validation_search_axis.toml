@@ -109,6 +109,20 @@ Direct stock-binary bin-reader match against jk00d:0007dc70 (reader \
 000820c0, pool 00082260, 147 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00011d1a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000748a8"
+to = "1nh0c:00074dd0"
+value = {pool = "000749f0", reader = "0007485c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dd0 (reader \
+0007485c, pool 000749f0, 120 masked words)."""
+
+[[symbol]]
 layout = "1nb0a"
 address = "0001b6bc"
 level = "code"
@@ -125,6 +139,46 @@ value = {pool = "0007d3b4", reader = "0007d214", words = 147}
 note = """
 Direct stock-binary bin-reader match against jk00d:0007dc70 (reader \
 0007d214, pool 0007d3b4, 147 masked words)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001231e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00074fc8"
+to = "1nh0c:00074dd0"
+value = {pool = "00075110", reader = "00074f7c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dd0 (reader \
+00074f7c, pool 00075110, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011d1a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00074cd0"
+note = """
+1nh0c throttle_opening_coordinate_validation accessor uses 32-pt u16 axis \
+00011d1a"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001231e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00075074"
+to = "1nh0c:00074dd0"
+value = {pool = "000751bc", reader = "00075028", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dd0 (reader \
+00075028, pool 000751bc, 120 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

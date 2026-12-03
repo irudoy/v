@@ -272,6 +272,20 @@ The service 0x22 pointer of DID 0x1208 points directly to the unconverted \
 FFFE8032 word."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00009356"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000661ce"
+to = "1nh0c:0006656e"
+value = {pool = "000663b8", reader = "000661c4", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0006656e (reader \
+000661c4, pool 000663b8, 54 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000094d4"
 former = ["hopeful-stingray/tbl/1me3b-000094d4"]
@@ -353,6 +367,44 @@ to = "7mfk:00009534"
 note = """
 homologous fuel and torque consumers preserve the 0x9f38 normalization \
 reference"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000935a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00066766"
+to = "1nh0c:0006656e"
+value = {pool = "00066950", reader = "0006675c", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0006656e (reader \
+0006675c, pool 00066950, 54 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00009356"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0006656e"
+note = "1nh0c torque/fuel reader 00066564 loads 00009356 (6a5a)"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000935a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00066812"
+to = "1nh0c:0006656e"
+value = {pool = "000669fc", reader = "00066808", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0006656e (reader \
+00066808, pool 000669fc, 54 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

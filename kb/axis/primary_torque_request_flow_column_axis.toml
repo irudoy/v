@@ -171,6 +171,20 @@ The primary helper result is passed as an unsigned column without a physical \
 conversion."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000f53c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00071fb0"
+to = "1nh0c:000724d8"
+value = {pool = "0007214c", reader = "00071f66", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724d8 (reader \
+00071f66, pool 0007214c, 85 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000158a6"
 former = ["smiling-skink/axis/1me3b-000158a6"]
@@ -249,6 +263,46 @@ supports = "homology"
 at = "1nd:000a068a"
 to = "7mfk:00014114"
 note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000fb40"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000726d0"
+to = "1nh0c:000724d8"
+value = {pool = "0007286c", reader = "00072686", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724d8 (reader \
+00072686, pool 0007286c, 85 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000f53c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000724d8"
+note = """
+1nh0c throttle_request_conversion_primary accessor uses 16-pt u16 flow axis \
+0000f53c"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000fb40"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0007277c"
+to = "1nh0c:000724d8"
+value = {pool = "00072918", reader = "00072732", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724d8 (reader \
+00072732, pool 00072918, 85 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

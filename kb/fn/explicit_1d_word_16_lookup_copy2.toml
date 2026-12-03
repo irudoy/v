@@ -93,6 +93,22 @@ supports = "identity"
 at = "1nd:00028b34"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027c64"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027c64"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000266e8"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000266e8"
+
+[[symbol]]
 layout = "7mfk"
 address = "000266e8"
 former = ["crimson-dalmatian/fn/7mfk-000266e8"]

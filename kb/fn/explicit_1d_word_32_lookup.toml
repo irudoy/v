@@ -118,6 +118,22 @@ supports = "identity"
 at = "1nd:00028970"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027aa0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027aa0"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026524"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026524"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026524"
 former = ["angelic-saluki/fn/7mfk-00026524"]

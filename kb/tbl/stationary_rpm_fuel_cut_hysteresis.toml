@@ -241,6 +241,20 @@ The target operand 00008567 at site 0007ca9c corresponds to the 1ME3B \
 definition operand 00008538."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00008555"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004f57e"
+to = "1nh0c:0004f91e"
+value = {pool = "0004f614", reader = "0004f4bc", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f91e (reader \
+0004f4bc, pool 0004f614, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00008538"
 former = ["important-quetzal/tbl/1me3b-00008538"]
@@ -323,6 +337,44 @@ sha256 = "df7ce855b046e8052d03b6cdb25bd72dd3db81c77dcbfc5a24d419a897273559"
 note = """
 homologous state machine preserves the 36 and 30 activation and release \
 thresholds"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008555"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0004fb1a"
+to = "1nh0c:0004f91e"
+value = {pool = "0004fbb0", reader = "0004fa58", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f91e (reader \
+0004fa58, pool 0004fbb0, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008555"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004f91e"
+note = "1nh0c stationary fuel-cut reader loads 00008555"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008555"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0004fbc6"
+to = "1nh0c:0004f91e"
+value = {pool = "0004fc5c", reader = "0004fb04", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f91e (reader \
+0004fb04, pool 0004fc5c, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

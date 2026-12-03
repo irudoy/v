@@ -108,6 +108,22 @@ supports = "identity"
 at = "1nd:00028a3e"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027b6c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027b6c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000265f0"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000265f0"
+
+[[symbol]]
 layout = "7mfk"
 address = "000265f0"
 former = ["resourceful-flounder/fn/7mfk-000265f0"]

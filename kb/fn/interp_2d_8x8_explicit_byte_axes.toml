@@ -56,6 +56,22 @@ supports = "identity"
 at = "1nd:00028506"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002767c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002767c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026140"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026140"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026140"
 former = ["private-aardwolf/fn/7mfk-00026140"]

@@ -226,6 +226,20 @@ The target operand 0000a7bc at site 00084382 corresponds to the 1ME3B \
 definition operand 0000a704."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000a2f0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00055b28"
+to = "1nh0c:00055ec8"
+value = {pool = "00055ba8", reader = "00055ab4", words = 107}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00055ec8 (reader \
+00055ab4, pool 00055ba8, 107 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0000a704"
 level = "code"
@@ -342,6 +356,44 @@ The reader subtracts 128 from the main lookup, multiplies the deviation by \
 the selected byte coefficient, normalizes by a signed right shift of 7 and \
 restores neutral 128. Its later Q14 path uses the mixture byte shifted left \
 by 7 and neutral 16384."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000a4f4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000560c0"
+to = "1nh0c:00055ec8"
+value = {pool = "00056140", reader = "0005604c", words = 105}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00055ec8 (reader \
+0005604c, pool 00056140, 105 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000a2f0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00055ec8"
+note = "1nh0c accessor at 00055ecc reads 8x8 0000a2f0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000a4f4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0005616c"
+to = "1nh0c:00055ec8"
+value = {pool = "000561ec", reader = "000560f8", words = 105}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00055ec8 (reader \
+000560f8, pool 000561ec, 105 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

@@ -254,6 +254,20 @@ value = "fffe8068000083d9"
 note = "The PID 0x10 formatter uses this RAM base and separate calibration byte."
 
 [[symbol]]
+layout = "1mb6a"
+address = "00008938"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0003c4b0"
+to = "1nh0c:0003c850"
+value = {pool = "0003c66c", reader = "0003c3f8", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c850 (reader \
+0003c3f8, pool 0003c66c, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00008965"
 former = ["precise-caribou/tbl/1me3b-00008965"]
@@ -336,6 +350,46 @@ to = "7mfk:00008a27"
 note = """
 target Base Fuel Schedule consumer uses the independently recorded value \
 133"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008938"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0003c858"
+to = "1nh0c:0003c850"
+value = {pool = "0003ca14", reader = "0003c7a0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c850 (reader \
+0003c7a0, pool 0003ca14, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008938"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003c850"
+note = """
+1nh0c MAF scaling reader loads 00008938 (0x6d) at 0003c850 alongside \
+000090b6 and 00008835"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008938"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0003c904"
+to = "1nh0c:0003c850"
+value = {pool = "0003cac0", reader = "0003c84c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c850 (reader \
+0003c84c, pool 0003cac0, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

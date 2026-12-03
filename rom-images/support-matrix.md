@@ -38,11 +38,15 @@ required meanings without a symbol there, each by the state of its status.
 | `1cj0c` | 1CJ0C | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `1cj1b` | 1CJ1B | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `1ek7a` | 1EK7A | supported; ROM `0x162108..0x166000`, RAM `0xFFFF5600..0xFFFF5900` | supported; 18 switched families | planned | supported; mailbox 26; 6 fields unavailable (6 absent) | supported; 16 meanings without a symbol (16 absent) |
+| `1mb6a` | 1MB6A | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
 | `1me3b` | 1ME3B | supported; ROM `0x13B108..0x13F000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | supported; mailbox 26; 6 fields unavailable (6 absent) | supported; 16 meanings without a symbol (16 absent) |
 | `1mh2a` | 1MH2A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1my2a` | 1MY2A, 1MY3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1nb0a` | 1NB0A, 1NB0B | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `1nd` | 1ND0A, 1ND3B, JU66B | supported; ROM `0x132108..0x136000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | supported; mailbox 26; 3 fields unavailable (3 absent) | supported; 13 meanings without a symbol (13 absent) |
+| `1nf2d` | 1NF2D | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nh0c` | 1NH0C, 1NH1C, 1UV1B | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nh0d` | 1NH0D | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
 | `1nk6a` | 1NK6A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1pn5a` | 1PN5A, 1PN5B, 1PP9A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |

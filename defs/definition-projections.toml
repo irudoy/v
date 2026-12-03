@@ -250,6 +250,26 @@ evidence = "Reviewed target operands, relocated 1ME3B interpolation functions, a
 [projection.1EK7A.switch]
 cruise_control_switch = 0x00008AD9
 
+[projection.1MB6A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "057c6536eff8123928fbe053e2765617e3dc16cb01bc219ff1117a956a5ea401"
+addresses = "registries/JK08A-1MB6A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti M25 (Y51) VQ25HR 7AT 2WD
+ASCD-ASL RUS, SWID 11MFYQN2, 0.5% vs 1NH0C (64-byte code-window similarity).
+Relocates the canonical JK08A stock presentation via direct stock-binary
+bindings against the 1nh0c L0 anchor (7MFK 8-bit intake CVTC main/cold surfaces
+and implicit-axis injection end-angle surfaces are absent on this codebase).
+RomRaider maintains the four-domain application and calibration checksums.
+Stock definitions only.
+"""
+evidence = "Direct stock-binary bin-reader and code-site homology bindings against 1nh0c (l0 = false), verified SH705828N four-domain checksums (runtime_a 0x9544/0x954c, runtime_b end 0x22444), and projected DTC descriptors."
+
 [projection.1ME3B]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -441,6 +461,85 @@ evidence = "Reviewed 1ND0A address projection composed only through exact 1ND0A-
 developer_immobilizer = 0x00008668
 cruise_control_switch = 0x00008A11
 
+[projection.1NF2D]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "02445d13a1362d8f7e05ab18185dc2c0ef0750004672ce3aaa48cfdfcbd283d5"
+addresses = "registries/JK08A-1NF2D.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Nissan Skyline V36 250GT VQ25HR 7AT
+2WD VDC JDM, SWID 11MF67N3, 2.7% vs 1NH0C (64-byte code-window similarity).
+Relocates the canonical JK08A stock presentation via direct stock-binary
+bindings against the 1nh0c L0 anchor (7MFK 8-bit intake CVTC main/cold surfaces
+and implicit-axis injection end-angle surfaces are absent on this codebase).
+RomRaider maintains the four-domain application and calibration checksums.
+Stock definitions only.
+"""
+evidence = "Direct stock-binary bin-reader and code-site homology bindings against 1nh0c (l0 = false), verified SH705828N four-domain checksums (runtime_a 0x9548/0x9550, runtime_b end 0x22444), and projected DTC descriptors."
+
+[projection.1NH0C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "f10d3dc979501026072f1460d13659eb6aa9b1691adb933e59a91914948c2557"
+addresses = "registries/JK08A-1NH0C.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Facelift SH705828N VQ25HR 7AT definitions layout for Infiniti G25 (V36) VQ25HR
+7AT 2WD VDC ASCD RUS, SWID 11MF67N3, canonical L0 anchor of sh7058_1nh0c.
+Relocates the canonical JK08A stock presentation via L0 accessor and reference
+bindings (7MFK 8-bit intake CVTC main/cold surfaces and implicit-axis injection
+end-angle surfaces are absent on this codebase). RomRaider maintains the
+four-domain application and calibration checksums. Stock definitions only.
+"""
+evidence = "Full L0 Ghidra export (l0/1nh0c/), relocated interpolation library (37 wrappers / 15 kernels), verified SH705828N four-domain checksums (runtime_a 0x9544/0x954c, runtime_b end 0x22444), and projected DTC descriptors."
+
+[projection.1NH0D]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "550e474f2c01fa093734e2dea476f18e41bccc8ebf6426a4cbf18b48b5818f6d"
+addresses = "registries/JK08A-1NH0D.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti G25 (V36) VQ25HR 7AT 2WD VDC
+ASCD RUS, SWID 11MF67N3, 1.3% vs 1NH0C (64-byte code-window similarity).
+Relocates the canonical JK08A stock presentation via direct stock-binary
+bindings against the 1nh0c L0 anchor (7MFK 8-bit intake CVTC main/cold surfaces
+and implicit-axis injection end-angle surfaces are absent on this codebase).
+RomRaider maintains the four-domain application and calibration checksums.
+Stock definitions only.
+"""
+evidence = "Direct stock-binary bin-reader and code-site homology bindings against 1nh0c (l0 = false), verified SH705828N four-domain checksums (runtime_a 0x9548/0x9550, runtime_b end 0x22444), and projected DTC descriptors."
+
+[projection.1NH1C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "63be7ab0f22c7e2b9476d674830ca477b932bc0e4385bdc0ea62f0e7c71cc831"
+addresses = "registries/JK08A-1NH0C.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Facelift SH705828N VQ25HR 7AT definitions layout for Infiniti G25 (V36) VQ25HR
+7AT 2WD VDC ACC RUS, SWID 11MF67N3, exact-code member of sh7058_1nh0c (100.0%
+code-window identity with 1NH0C). Relocates the canonical JK08A stock
+presentation via L0 accessor and reference bindings (7MFK 8-bit intake CVTC
+main/cold surfaces and implicit-axis injection end-angle surfaces are absent on
+this codebase). RomRaider maintains the four-domain application and calibration
+checksums. Stock definitions only.
+"""
+evidence = "Full L0 Ghidra export (l0/1nh0c/), relocated interpolation library (37 wrappers / 15 kernels), verified SH705828N four-domain checksums (runtime_a 0x9544/0x954c, runtime_b end 0x22444), and projected DTC descriptors."
+
 [projection.1NK6A]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -523,6 +622,26 @@ below the editable window. Stock definitions only (no map switching, rolling
 launch, or CAN telemetry patches).
 """
 evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 readers (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and byte-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 26/26 exact projected DTC records."
+
+[projection.1UV1B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "d9aed87663d26bd825cbb83fa7859dece2a2122aa2a3d89c70c95757572d0078"
+addresses = "registries/JK08A-1NH0C.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Facelift SH705828N VQ25HR 7AT definitions layout for Infiniti EX25 (J50) VQ25HR
+7AT 4WD VDC ACC RUS, SWID 11MF67N3, exact-code member of sh7058_1nh0c (100.0%
+code-window identity with 1NH0C). Relocates the canonical JK08A stock
+presentation via L0 accessor and reference bindings (7MFK 8-bit intake CVTC
+main/cold surfaces and implicit-axis injection end-angle surfaces are absent on
+this codebase). RomRaider maintains the four-domain application and calibration
+checksums. Stock definitions only.
+"""
+evidence = "Full L0 Ghidra export (l0/1nh0c/), relocated interpolation library (37 wrappers / 15 kernels), verified SH705828N four-domain checksums (runtime_a 0x9544/0x954c, runtime_b end 0x22444), and projected DTC descriptors."
 
 [projection.1WW2A]
 source = "JK08A"

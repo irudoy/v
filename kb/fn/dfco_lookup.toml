@@ -81,6 +81,22 @@ supports = "identity"
 at = "1nd:000287d4"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027904"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027904"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026388"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "00026388"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026388"
 former = ["impartial-cuttlefish/fn/7mfk-00026388"]

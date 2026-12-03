@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "1NH0C"
+label = "23710-1NH0C"
+annotation_source = "1nh0c L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/1NH0C.dtc.csv"
+definition_xml = "defs/1NH0C.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "1nh0c"

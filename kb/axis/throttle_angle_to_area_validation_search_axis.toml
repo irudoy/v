@@ -279,6 +279,20 @@ value = """
 note = "The 32 words of the validation axis equal the primary axis words."
 
 [[symbol]]
+layout = "1mb6a"
+address = "000121fa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000748a6"
+to = "1nh0c:00074dce"
+value = {pool = "000749f4", reader = "0007485c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dce (reader \
+0007485c, pool 000749f4, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001bc58"
 former = ["adamant-pelican/axis/1me3b-0001bc58"]
@@ -357,6 +371,46 @@ supports = "homology"
 at = "1nd:000a3a98"
 to = "7mfk:000190d0"
 note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000127fe"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00074fc6"
+to = "1nh0c:00074dce"
+value = {pool = "00075114", reader = "00074f7c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dce (reader \
+00074f7c, pool 00075114, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000121fa"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00074dce"
+note = """
+1nh0c throttle_angle_to_area_validation accessor uses 32-pt u16 axis \
+000121fa"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "000127fe"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00075072"
+to = "1nh0c:00074dce"
+value = {pool = "000751c0", reader = "00075028", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dce (reader \
+00075028, pool 000751c0, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

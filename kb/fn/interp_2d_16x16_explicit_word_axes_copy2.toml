@@ -99,6 +99,22 @@ supports = "identity"
 at = "1nd:00028a76"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027ba4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027ba4"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026628"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026628"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026628"
 former = ["striped-stallion/fn/7mfk-00026628"]

@@ -24,6 +24,22 @@ value = "exact-wrapper-bytes-and-reviewed-core-finisher-topology"
 key = "00026b84"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00028100"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00028100"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0c:00028100"
+to = "7mfk:00026b84"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026b84"
 former = ["garnet-caracara/fn/7mfk-00026b84"]

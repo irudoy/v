@@ -234,6 +234,20 @@ value = "00008000"
 note = "The stock centering literal is 0x8000."
 
 [[symbol]]
+layout = "1mb6a"
+address = "00011668"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00075d22"
+to = "1nh0c:0007624a"
+value = {pool = "00075f20", reader = "00075cb0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0007624a (reader \
+00075cb0, pool 00075f20, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00019c34"
 former = ["bipedal-mosquito/tbl/1me3b-00019c34"]
@@ -322,6 +336,44 @@ supports = "homology"
 at = "1nd:000a5f8a"
 to = "7mfk:000175c8"
 note = "unique structural pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00011c6c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00076442"
+to = "1nh0c:0007624a"
+value = {pool = "00076640", reader = "000763d0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0007624a (reader \
+000763d0, pool 00076640, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011668"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00076448"
+note = "1nh0c accessor at 00076628 reads 16x16 00011668"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00011c6c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000764ee"
+to = "1nh0c:0007624a"
+value = {pool = "000766ec", reader = "0007647c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0007624a (reader \
+0007647c, pool 000766ec, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

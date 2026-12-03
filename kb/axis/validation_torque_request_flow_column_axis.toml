@@ -169,6 +169,20 @@ The validation chain passes the calibrated curve result to its QH0 axis and \
 centers the returned request word separately."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00011e2a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00075df8"
+to = "1nh0c:00076320"
+value = {pool = "00075f34", reader = "00075cb0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00076320 (reader \
+00075cb0, pool 00075f34, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b588"
 former = ["overjoyed-bumblebee/axis/1me3b-0001b588"]
@@ -248,6 +262,46 @@ supports = "homology"
 at = "1nd:000a5b52"
 to = "7mfk:00018ac6"
 note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001242e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00076518"
+to = "1nh0c:00076320"
+value = {pool = "00076654", reader = "000763d0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00076320 (reader \
+000763d0, pool 00076654, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011e2a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0007645c"
+note = """
+1nh0c throttle_request_conversion_validation accessor uses 16-pt u16 flow \
+axis 00011e2a"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001242e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000765c4"
+to = "1nh0c:00076320"
+value = {pool = "00076700", reader = "0007647c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00076320 (reader \
+0007647c, pool 00076700, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

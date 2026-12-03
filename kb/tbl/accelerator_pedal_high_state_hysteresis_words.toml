@@ -194,6 +194,20 @@ The target operand 00008f44 at site 000716d6 corresponds to the 1ME3B \
 definition operand 00008e9a."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00008e6e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004826a"
+to = "1nh0c:0004860a"
+value = {pool = "00048444", reader = "0004824a", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004860a (reader \
+0004824a, pool 00048444, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00008e9a"
 former = ["violet-teal/tbl/1me3b-00008e9a"]
@@ -274,6 +288,44 @@ at = "1nd:00008e50"
 to = "7mfk:00008fdc"
 sha256 = "9213332e146a45544809f633ec8919d8b43c16dd01f07b329ca514495620bf17"
 note = "homologous pedal-state consumer preserves the 610 and 528 threshold pair"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008e70"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00048612"
+to = "1nh0c:0004860a"
+value = {pool = "000487ec", reader = "000485f2", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004860a (reader \
+000485f2, pool 000487ec, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008e6e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004860a"
+note = "1nh0c fn 000485ea loads 00008e6e (0262 0210)"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008e70"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000486be"
+to = "1nh0c:0004860a"
+value = {pool = "00048898", reader = "0004869e", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004860a (reader \
+0004869e, pool 00048898, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

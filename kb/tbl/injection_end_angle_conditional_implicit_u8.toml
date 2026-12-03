@@ -487,6 +487,19 @@ The adjacent shared tail bounds the result to 209, doubles it and stores the \
 word at FFFE8956."""
 
 [[status]]
+layout = "1mb6a"
+state = "absent"
+note = """
+Facelift SH705828N 1MB6A carries no 7MFK implicit-axis uint8 conditional \
+injection end-angle surface (same absence as 1NH0C and 8MFK)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0002e2be"
+value = "d44fd14f410b670d"
+
+[[status]]
 layout = "1me3b"
 state = "absent"
 note = """
@@ -555,6 +568,44 @@ of the implicit eight-point primitive"""
 kind = "l0"
 supports = "identity"
 at = "1nd:0007f824"
+
+[[status]]
+layout = "1nf2d"
+state = "absent"
+note = """
+Facelift SH705828N 1NF2D carries no 7MFK implicit-axis uint8 conditional \
+injection end-angle surface (same absence as 1NH0C and 8MFK)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0002e65a"
+value = "d44fd14f410b670d"
+
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+Facelift SH705828N 1NH0C carries no 7MFK implicit-axis uint8 conditional \
+injection end-angle surface (same absence as 8MFK JK00C/JK00D)."""
+
+[[status.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002e65e"
+
+[[status]]
+layout = "1nh0d"
+state = "absent"
+note = """
+Facelift SH705828N 1NH0D carries no 7MFK implicit-axis uint8 conditional \
+injection end-angle surface (same absence as 1NH0C and 8MFK)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0002e706"
+value = "d44fd14f410b670d"
 
 [[status]]
 layout = "1nk6a"

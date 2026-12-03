@@ -242,6 +242,20 @@ The base lookup is stored unchanged, then combined and bounded before \
 publishing FFFE93F0."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "000105dc"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00066538"
+to = "1nh0c:000668d8"
+value = {pool = "000666ac", reader = "000664d6", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000668d8 (reader \
+000664d6, pool 000666ac, 74 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00016d06"
 former = ["mellow-crayfish/tbl/1me3b-00016d06"]
@@ -322,6 +336,44 @@ to = "7mfk:000154a0"
 note = """
 shared torque interpolation contract preserves the exact eight-word base \
 table"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00010be0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00066ad0"
+to = "1nh0c:000668d8"
+value = {pool = "00066c44", reader = "00066a6e", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000668d8 (reader \
+00066a6e, pool 00066c44, 74 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000105dc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000668d8"
+note = "1nh0c accessor at 000668dc reads 105dc with RPM axis 0fd1a"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00010be0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00066b7c"
+to = "1nh0c:000668d8"
+value = {pool = "00066cf0", reader = "00066b1a", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000668d8 (reader \
+00066b1a, pool 00066cf0, 74 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

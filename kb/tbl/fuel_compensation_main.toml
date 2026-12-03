@@ -255,6 +255,20 @@ The unsigned byte multiplies the quarter-BFS word and three shifts by two \
 plus one shift by one apply the exact divisor 128."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00009fe0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0002e2be"
+to = "1nh0c:0002e65a"
+value = {pool = "0002e3fc", reader = "0002e0bc", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0002e65a (reader \
+0002e0bc, pool 0002e3fc, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0000a0f4"
 
@@ -335,6 +349,46 @@ to = "7mfk:0000a29a"
 note = """
 the accessor on the default arm of the target state selector preserves exact \
 geometry and storage"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000a1e4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0002e65a"
+to = "1nh0c:0002e65a"
+value = {pool = "0002e798", reader = "0002e458", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0002e65a (reader \
+0002e458, pool 0002e798, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00009fe0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002e65a"
+note = """
+1nh0c fuel_compensation_lookup accessor at 0002e65e reads unique 16x16 \
+09fe0"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000a1e4"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0002e706"
+to = "1nh0c:0002e65a"
+value = {pool = "0002e844", reader = "0002e504", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0002e65a (reader \
+0002e504, pool 0002e844, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

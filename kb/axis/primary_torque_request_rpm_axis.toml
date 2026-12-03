@@ -153,6 +153,20 @@ The target operand 00013a21 at site 000b0378 corresponds to the 1ME3B \
 definition operand 00013561."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000dc0d"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00071fb4"
+to = "1nh0c:000724dc"
+value = {pool = "00072150", reader = "00071f66", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724dc (reader \
+00071f66, pool 00072150, 85 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00013561"
 former = ["small-goat/axis/1me3b-00013561"]
@@ -232,6 +246,46 @@ supports = "homology"
 at = "1nd:000a068a"
 to = "7mfk:00011d0c"
 note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e211"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000726d4"
+to = "1nh0c:000724dc"
+value = {pool = "00072870", reader = "00072686", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724dc (reader \
+00072686, pool 00072870, 85 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000dc0d"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000724dc"
+note = """
+1nh0c throttle_request_conversion_primary accessor uses 16-pt u8 RPM axis \
+0000dc0d"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e211"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00072780"
+to = "1nh0c:000724dc"
+value = {pool = "0007291c", reader = "00072732", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000724dc (reader \
+00072732, pool 0007291c, 85 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

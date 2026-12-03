@@ -229,6 +229,20 @@ The target operand 00014368 at site 0007d54a corresponds to the 1ME3B \
 definition operand 00013ed8."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000e506"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004fd1e"
+to = "1nh0c:000500be"
+value = {pool = "0004fda4", reader = "0004fd02", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000500be (reader \
+0004fd02, pool 0004fda4, 36 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00013ed8"
 
@@ -300,6 +314,44 @@ to = "7mfk:000126e4"
 note = """
 homologous DFCO coordinator preserves the held-request table role and \
 near-exact calibration shape"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000eb0a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000502ba"
+to = "1nh0c:000500be"
+value = {pool = "00050340", reader = "0005029e", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000500be (reader \
+0005029e, pool 00050340, 36 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e506"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000500be"
+note = "1nh0c fn 000500a2 loads 0000e506"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000eb0a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00050366"
+to = "1nh0c:000500be"
+value = {pool = "000503ec", reader = "0005034a", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000500be (reader \
+0005034a, pool 000503ec, 36 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

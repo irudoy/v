@@ -83,6 +83,22 @@ supports = "identity"
 at = "1nd:00028aec"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027c1c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027c1c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000266a0"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "000266a0"
+
+[[symbol]]
 layout = "7mfk"
 address = "000266a0"
 former = ["careful-chital/fn/7mfk-000266a0"]

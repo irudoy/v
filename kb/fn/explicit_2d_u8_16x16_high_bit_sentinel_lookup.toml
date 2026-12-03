@@ -127,6 +127,22 @@ supports = "identity"
 at = "1nd:0002876e"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002789c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002789c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026320"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026320"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026320"
 former = ["black-cheetah/fn/7mfk-00026320"]

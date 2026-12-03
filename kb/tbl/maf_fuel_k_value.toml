@@ -261,6 +261,20 @@ The separate reader at 0008f1c2 multiplies unsigned K by 12041 and bounds \
 the word after fixed division."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "000090b6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0005f63e"
+to = "1nh0c:0005f9de"
+value = {pool = "0005f704", reader = "0005f600", words = 68}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0005f9de (reader \
+0005f600, pool 0005f704, 68 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00009170"
 former = ["sceptical-sambar/tbl/1me3b-00009170"]
@@ -342,6 +356,44 @@ at = "1nd:00009106"
 to = "7mfk:00009284"
 sha256 = "e9a3919b0a99cfad0dfb2e5797ebef91b8bf86b8e669a46adba618e11c236eaa"
 note = "homologous Base Fuel Schedule consumers preserve the K-value operand"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000090ba"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0005fbd6"
+to = "1nh0c:0005f9de"
+value = {pool = "0005fc9c", reader = "0005fb98", words = 68}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0005f9de (reader \
+0005fb98, pool 0005fc9c, 68 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000090b6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0005f9de"
+note = "1nh0c fn 0005f9a0 loads 000090b6 (68b6)"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000090ba"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0005fc82"
+to = "1nh0c:0005f9de"
+value = {pool = "0005fd48", reader = "0005fc44", words = 68}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0005f9de (reader \
+0005fc44, pool 0005fd48, 68 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

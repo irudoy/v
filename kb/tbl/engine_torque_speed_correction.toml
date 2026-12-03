@@ -221,6 +221,20 @@ value = "8900e20042196229662e226d4f164f26000b2721"
 note = "The product is clamped and shifted by eight before the correction store."
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000fe3a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00066156"
+to = "1nh0c:000664f6"
+value = {pool = "00066390", reader = "0006614c", words = 60}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000664f6 (reader \
+0006614c, pool 00066390, 60 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000163b4"
 former = ["brave-otter/tbl/1me3b-000163b4"]
@@ -301,6 +315,44 @@ to = "7mfk:00014c1a"
 note = """
 shared torque interpolation contract preserves the exact eight-word \
 coefficient table"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001043e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000666ee"
+to = "1nh0c:000664f6"
+value = {pool = "00066928", reader = "000666e4", words = 60}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000664f6 (reader \
+000666e4, pool 00066928, 60 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000fe3a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000664f6"
+note = "1nh0c accessor at 000664fa reads 0fe3a with RPM axis 0fd1a"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001043e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0006679a"
+to = "1nh0c:000664f6"
+value = {pool = "000669d4", reader = "00066790", words = 60}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000664f6 (reader \
+00066790, pool 000669d4, 60 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

@@ -81,6 +81,22 @@ supports = "identity"
 at = "1nd:000287a4"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000278d4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000278d4"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026358"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "00026358"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026358"
 former = ["hypnotic-dugong/fn/7mfk-00026358"]

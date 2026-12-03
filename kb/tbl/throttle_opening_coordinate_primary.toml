@@ -181,6 +181,20 @@ Direct stock-binary bin-reader match against jk00d:00076104 (reader \
 0007a154, pool 0007a21c, 91 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0001075c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0003c344"
+to = "1nh0c:0003c6e4"
+value = {pool = "0003c3e8", reader = "0003c29c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c6e4 (reader \
+0003c29c, pool 0003c3e8, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00016e86"
 
@@ -235,6 +249,44 @@ at 000a5e0a (angelic-saluki), as MOV.L jk78c:00093184 loads 000167e4 with \
 00014538 for call 1 of 5 at 00093188 (angelic-saluki). The address is also \
 the bound orange-elephant axis of the angle-to-area table, as on JK78C. \
 Stock words equal JK78C."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00010d60"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0003c6ec"
+to = "1nh0c:0003c6e4"
+value = {pool = "0003c790", reader = "0003c644", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c6e4 (reader \
+0003c644, pool 0003c790, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0001075c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003c788"
+note = "1nh0c accessor at 0003f226 reads 0001075c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00010d60"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0003c798"
+to = "1nh0c:0003c6e4"
+value = {pool = "0003c83c", reader = "0003c6f0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c6e4 (reader \
+0003c6f0, pool 0003c83c, 120 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

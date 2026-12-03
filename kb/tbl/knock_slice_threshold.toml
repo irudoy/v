@@ -330,6 +330,20 @@ The reader passes the same RPM word directly to the uint16 axis \
 interpolator."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000d198"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004a2c6"
+to = "1nh0c:0004a666"
+value = {pool = "0004a4d4", reader = "0004a29c", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004a666 (reader \
+0004a29c, pool 0004a4d4, 38 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00011dfc"
 former = ["infrared-coyote/tbl/1me3b-00011dfc"]
@@ -493,6 +507,44 @@ kind = "test"
 supports = "identity"
 path = "tools/kb/tests/test_knock_target_homology.py"
 key = "test_knock_target_homology_exact_registered_rom_contract"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000d79c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0004a66e"
+to = "1nh0c:0004a666"
+value = {pool = "0004a87c", reader = "0004a644", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004a666 (reader \
+0004a644, pool 0004a87c, 38 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000d198"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004a666"
+note = "1nh0c knock threshold reader 0004a63c loads 0000d198"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000d79c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0004a71a"
+to = "1nh0c:0004a666"
+value = {pool = "0004a928", reader = "0004a6f0", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004a666 (reader \
+0004a6f0, pool 0004a928, 38 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

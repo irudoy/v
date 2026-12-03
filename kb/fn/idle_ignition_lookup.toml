@@ -115,6 +115,22 @@ supports = "identity"
 at = "1nd:000287bc"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000278ec"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000278ec"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026370"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "00026370"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026370"
 former = ["rebel-cow/fn/7mfk-00026370"]

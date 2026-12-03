@@ -47,6 +47,22 @@ supports = "identity"
 at = "1nd:0002858e"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000276f4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000276f4"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026178"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026178"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026178"
 former = ["rousing-kingfisher/fn/7mfk-00026178"]

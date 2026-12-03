@@ -47,6 +47,22 @@ supports = "identity"
 at = "1nd:000284d6"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002763c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002763c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026100"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026100"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026100"
 former = ["amusing-ara/fn/7mfk-00026100"]

@@ -278,6 +278,56 @@ l0 = false
 layouts = { jk75c = "JK75C" }
 evidence = "Lightweight non-L0 definitions family for Infiniti G37 Coupe (CV36, 2008) VQ37VHR 6MT 2WD ASCD USA (45.2 percent symmetric 64-byte code-window similarity against JK78C; SH7058 four-domain checksums with runtime_a 0x93b0/0x93b8 and runtime_b end 0x225b0)."
 
+[family.sh7058_1nh0c]
+kind = "exact-code"
+members = ["1NH0C", "1NH1C", "1UV1B"]
+canonical = "1NH0C"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["11MF67N3"]
+same_address_inheritance = true
+l0 = true
+layouts = { 1nh0c = "1NH0C" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x100000"]
+evidence = "Facelift SH705828N VQ25HR 7AT L0 exact-code anchor family for Infiniti G25 (V36) and EX25 (J50) RUS (SWID 11MF67N3; SH7058 four-domain checksums with runtime_a 0x9544/0x954c and runtime_b end 0x22444; 35/35 JK08A interpolation wrappers and 8/8 kernels relocated byte-identically). All bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x0fffff are byte-identical across 1NH0C, 1NH1C, and 1UV1B."
+
+[family.sh7058_1nh0d]
+kind = "distinct-code"
+members = ["1NH0D"]
+canonical = "1NH0D"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["11MF67N3"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1nh0d = "1NH0D" }
+evidence = "Lightweight non-L0 definitions family for facelift Infiniti G25 (V36) VQ25HR 7AT 2WD RUS (SH705828N, SWID 11MF67N3/DNN5; SH7058 four-domain checksums with runtime_a 0x9548/0x9550 and runtime_b end 0x22444; derived from 1nh0c L0 anchor)."
+
+[family.sh7058_1nf2d]
+kind = "distinct-code"
+members = ["1NF2D"]
+canonical = "1NF2D"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["11MF67N3"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1nf2d = "1NF2D" }
+evidence = "Lightweight non-L0 definitions family for facelift Nissan Skyline V36 250GT VQ25HR 7AT 2WD JDM (SH705828N, SWID 11MF67N3/7FN4; SH7058 four-domain checksums with runtime_a 0x9548/0x9550 and runtime_b end 0x22444; derived from 1nh0c L0 anchor)."
+
+[family.sh7058_1mb6a]
+kind = "distinct-code"
+members = ["1MB6A"]
+canonical = "1MB6A"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["11MFYQN2"]
+same_address_inheritance = false
+l0 = false
+layouts = { 1mb6a = "1MB6A" }
+evidence = "Lightweight non-L0 definitions family for facelift Infiniti M25 (Y51) VQ25HR 7AT 2WD ASCD-ASL RUS (SH705828N, SWID 11MFYQN2; SH7058 four-domain checksums with runtime_a 0x9544/0x954c and runtime_b end 0x22444; derived from 1nh0c L0 anchor)."
+
 [[relationship]]
 left_family = "sh7058_8mfk"
 right_family = "sh7058_1nb0a"
@@ -340,6 +390,34 @@ right_family = "sh7058_jk75c"
 kind = "same-generation-divergent-code"
 direct_address_inheritance = false
 evidence = "Both families are SH7058 1 MiB VQ37VHR G37 Coupe images (7MFVH* 2008 MY 6MT vs 2009 MY JK78C) with 45.2 percent symmetric 64-byte code-window similarity, 14/14 JK08A interpolation kernels relocated, and a 95-word masked-identical 190-byte rev-limit fuel-cut state machine; all present definitions, VQ37 native tables, absent 2009+ surfaces, and fuel-cut bindings verify directly against the stock binary."
+
+[[relationship]]
+left_family = "sh7058_7mfkavn86"
+right_family = "sh7058_1nh0c"
+kind = "cross-generation-engine-homolog"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ25HR images (pre-facelift 5AT 7MFK vs facelift 7AT 11MF67N3 SH705828N); all 35 JK08A interpolation wrappers and 8 kernels relocate byte-identically in 1NH0C (copy_helper at 0x00022364), and L0 accessor census plus code-backed homology resolve the relocated definitions tables and axes."
+
+[[relationship]]
+left_family = "sh7058_1nh0c"
+right_family = "sh7058_1nh0d"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are facelift SH705828N 1 MiB VQ25HR 7AT images (11MF67N3/67N3 vs 11MF67N3/DNN5) sharing runtime_b end 0x22444 and high masked-instruction homology; all emitted JK08A definitions tables and axes bind directly against the stock binary via 1nh0c."
+
+[[relationship]]
+left_family = "sh7058_1nh0c"
+right_family = "sh7058_1nf2d"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are facelift SH705828N 1 MiB VQ25HR 7AT images (11MF67N3/67N3 vs 11MF67N3/7FN4) sharing runtime_b end 0x22444 and high masked-instruction homology; all emitted JK08A definitions tables and axes bind directly against the stock binary via 1nh0c."
+
+[[relationship]]
+left_family = "sh7058_1nh0c"
+right_family = "sh7058_1mb6a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are facelift SH705828N 1 MiB VQ25HR 7AT images (G25 V36 11MF67N3 vs M25 Y51 11MFYQN2) sharing runtime_a 0x9544/0x954c, runtime_b end 0x22444, and masked-instruction homology; all emitted JK08A definitions tables and axes bind directly against the stock binary via 1nh0c."
 
 [[relationship]]
 left_family = "sh7059_1me3b"

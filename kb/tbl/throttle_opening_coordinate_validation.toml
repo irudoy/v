@@ -177,6 +177,20 @@ Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
 000820c0, pool 00082264, 147 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "000121fa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000748a6"
+to = "1nh0c:00074dce"
+value = {pool = "000749f4", reader = "0007485c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dce (reader \
+0007485c, pool 000749f4, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001bc58"
 
@@ -233,6 +247,44 @@ the validation angle-to-area table 0001af9e for call 1 of 5 at 000a5f0a \
 0001a94a for call 1 of 5 at 00093280 (inescapable-dachshund). The address is \
 also the bound neat-galago axis of the validation angle-to-area table, as on \
 JK78C. Stock words equal JK78C."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "000127fe"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00074fc6"
+to = "1nh0c:00074dce"
+value = {pool = "00075114", reader = "00074f7c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dce (reader \
+00074f7c, pool 00075114, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000121fa"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00074cd4"
+note = "1nh0c accessor at 00074cdc reads 000121fa"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000127fe"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00075072"
+to = "1nh0c:00074dce"
+value = {pool = "000751c0", reader = "00075028", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dce (reader \
+00075028, pool 000751c0, 120 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

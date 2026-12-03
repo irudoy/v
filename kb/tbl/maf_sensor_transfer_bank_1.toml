@@ -396,6 +396,20 @@ The target operand 000160d6 at site 00047918 corresponds to the 1ME3B \
 definition operand 00015996."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000f5ec"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0003b6bc"
+to = "1nh0c:0003ba5c"
+value = {pool = "0003b8d4", reader = "0003b69c", words = 53}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003ba5c (reader \
+0003b69c, pool 0003b8d4, 53 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00015996"
 former = ["radical-oryx/tbl/1me3b-00015996"]
@@ -474,6 +488,44 @@ supports = "homology"
 at = "1nd:00042fdc"
 to = "7mfk:00014274"
 note = "unique structural pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000fbf0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0003ba64"
+to = "1nh0c:0003ba5c"
+value = {pool = "0003bc7c", reader = "0003ba44", words = 53}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003ba5c (reader \
+0003ba44, pool 0003bc7c, 53 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000f5ec"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003ba5c"
+note = "1nh0c fn 0003ba3c loads bank-1 64x1 u16 MAF table 0000f5ec"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000fbf0"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0003bb10"
+to = "1nh0c:0003ba5c"
+value = {pool = "0003bd28", reader = "0003baf0", words = 53}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003ba5c (reader \
+0003baf0, pool 0003bd28, 53 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

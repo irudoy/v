@@ -24,6 +24,22 @@ value = "exact-wrapper-bytes-and-reviewed-core-finisher-topology"
 key = "00026c1c"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00028198"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00028198"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0c:00028198"
+to = "7mfk:00026c1c"
+sha256 = "1c3f84cf0e83469d90c1f9afda5fac02be77db8e864bb13ad0442a9afb5b9ccf"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026c1c"
 former = ["sparkling-warthog/fn/7mfk-00026c1c"]

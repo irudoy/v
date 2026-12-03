@@ -48,6 +48,8 @@ PROJECTED_ROMS = (
     "1CJ0C", "1CJ1B",
     "1MH2A", "1NK6A",
     "JK71B", "JK75C",
+    "1NH0C", "1NH1C", "1UV1B",
+    "1NH0D", "1NF2D", "1MB6A",
 )
 INHERITED_ROMS = ("JK00A", "JK03A", "JK03B")
 FIELDS = ("index", "dtc", "record_addr", "attribute_addr", "stock_attribute",

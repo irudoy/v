@@ -247,6 +247,20 @@ Direct stock-binary bin-reader match against jk00d:0004a648 (reader \
 0004bf88, pool 0004c268, 101 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00009940"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00049a28"
+to = "1nh0c:00049dc8"
+value = {pool = "00049c68", reader = "000499d8", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00049dc8 (reader \
+000499d8, pool 00049c68, 120 masked words)."""
+
+[[symbol]]
 layout = "1nb0a"
 address = "00009bbe"
 level = "code"
@@ -279,6 +293,46 @@ coordinator 00074d98, which stock ROM8[0x8a2b] = 0xba (bit 5 set) leaves \
 unexecuted; it holds the same bytes as 00009880 and 00009980, and the \
 executed surfaces 0000a410 and 0000a510 with the 8x8 group are target-native \
 tables"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00009a44"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00049dd0"
+to = "1nh0c:00049dc8"
+value = {pool = "0004a010", reader = "00049d9c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00049dc8 (reader \
+00049d9c, pool 0004a010, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00009940"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00049dc8"
+note = """
+1nh0c ignition reader loads 16x16 high-detonation timing surface 00009940 at \
+00049dc8"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00009a44"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00049e7c"
+to = "1nh0c:00049dc8"
+value = {pool = "0004a0bc", reader = "00049e48", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00049dc8 (reader \
+00049e48, pool 0004a0bc, 120 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

@@ -93,6 +93,22 @@ supports = "identity"
 at = "1nd:0002899c"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027acc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027acc"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026550"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026550"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026550"
 former = ["sly-tuna/fn/7mfk-00026550"]

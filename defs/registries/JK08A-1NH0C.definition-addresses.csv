@@ -1,0 +1,77 @@
+entity,source,target,variant,status,sites,function_kinds,evidence
+Axis,0000e98e,0000bf18,,reviewed-target,26,l0,1nh0c fn 0007605c loads 0000bf18
+Axis,00011ac7,0000da38,,reviewed-target,2,l0,1nh0c target mixture accessor uses 8-pt u8 BFS axis 0000da38
+Axis,00011cc0,0000dbc9,,reviewed-target,2,l0,1nh0c target mixture accessor uses 8-pt u8 RPM axis 0000dbc9
+Axis,00011cd8,0000dbd1,,reviewed-target,2,l0,1nh0c target mixture gain accessor uses 8-pt u8 RPM axis 0000dbd1
+Axis,00011cf0,0000dbe9,,reviewed-target,4,l0,1nh0c fuel_compensation_lookup accessor uses 16-pt u8 RPM axis 0000dbe9
+Axis,00011d0c,0000dc0d,,reviewed-target,28,l0,1nh0c throttle_request_conversion_primary accessor uses 16-pt u8 RPM axis 0000dc0d
+Axis,00011d4c,0000dc2d,,reviewed-target,4,l0,1nh0c fuel_compensation_lookup accessor uses 16-pt u8 load axis 0000dc2d
+Axis,00011ebe,0000dd66,,reviewed-target,15,l0,1nh0c ignition_lookup accessor uses 16-pt u8 BFS axis 0000dd66
+Axis,00011ece,0000dd76,,reviewed-target,15,l0,1nh0c ignition reader loads 16-pt u8 shared RPM axis 0000dd76 at 00049dac
+Axis,00012ea2,0000eb3c,,reviewed-target,2,l0,1nh0c exhaust CVTC secondary accessor uses 8-pt u8 BFS axis 0000eb3c
+Axis,00012ec2,0000eb54,,reviewed-target,2,l0,1nh0c exhaust CVTC secondary accessor uses 8-pt u8 RPM axis 0000eb54
+Axis,00012f0e,0000eb84,,reviewed-target,2,l0,1nh0c exhaust CVTC accessor uses 16-pt u8 BFS axis 0000eb84
+Axis,00012f2e,0000eb94,,reviewed-target,2,l0,1nh0c exhaust CVTC accessor uses 16-pt u8 RPM axis 0000eb94
+Axis,00012f8e,0000ebcc,,reviewed-target,2,l0,1nh0c exhaust CVTC correction accessor uses 4-pt u8 BFS axis 0000ebcc
+Axis,00012f92,0000ebd0,,reviewed-target,2,l0,1nh0c intake CVTC correction accessor uses 4-pt u8 BFS axis 0000ebd0
+Axis,00012f96,0000ebd4,,reviewed-target,2,l0,1nh0c exhaust CVTC correction accessor uses 4-pt u8 RPM axis 0000ebd4
+Axis,00012f9a,0000ebd8,,reviewed-target,2,l0,1nh0c intake CVTC correction accessor uses 4-pt u8 RPM axis 0000ebd8
+Axis,00013202,0000edd4,,reviewed-target,40,l0,1nh0c throttle_opening_coordinate_primary accessor uses 32-pt u16 axis 0000edd4
+Axis,00014114,0000f53c,,reviewed-target,33,l0,1nh0c throttle_request_conversion_primary accessor uses 16-pt u16 flow axis 0000f53c
+Axis,00014aba,0000fd1a,,reviewed-target,4,l0,1nh0c engine torque accessor uses 8-pt u16 RPM axis 0000fd1a
+Axis,00014b4a,0000fd5a,,reviewed-target,2,l0,1nh0c engine torque surface accessor uses 16-pt u16 RPM axis 0000fd5a
+Axis,000155a0,0001075c,,reviewed-target,33,l0,1nh0c throttle_angle_to_area_primary accessor uses 32-pt u16 axis 0001075c
+Axis,00018716,00011cd9,,reviewed-target,11,l0,1nh0c throttle_request_conversion_validation accessor uses 16-pt u8 RPM axis 00011cd9
+Axis,00018766,00011d1a,,reviewed-target,21,l0,1nh0c throttle_opening_coordinate_validation accessor uses 32-pt u16 axis 00011d1a
+Axis,00018ac6,00011e2a,,reviewed-target,10,l0,1nh0c throttle_request_conversion_validation accessor uses 16-pt u16 flow axis 00011e2a
+Axis,000190d0,000121fa,,reviewed-target,19,l0,1nh0c throttle_angle_to_area_validation accessor uses 32-pt u16 axis 000121fa
+Axis,0002378c,0002382c,,reviewed-target,2,l0,1nh0c engine torque surface accessor uses 16-pt u16 BFS axis 0002382c
+Map,000085d9,00008555,,reviewed-target,4,l0,1nh0c stationary fuel-cut reader loads 00008555
+Map,00008a27,00008938,,reviewed-target,2,l0,1nh0c MAF scaling reader loads 00008938 (0x6d) at 0003c850 alongside 000090b6 and 00008835
+Map,00008e36,00008c98,,reviewed-target,10,l0,1nh0c exhaust CVTC fn 000d4faa loads base 00008c98 at 000d5236 and reads @r12 = 08c98 (0x28)
+Map,00008e3a,00008c9e,,reviewed-target,1,l0,"1nh0c exhaust CVTC fn 000d4faa reads 00008c9e (0x50) via @(6,r12) at 000d509a"
+Map,00008e3b,00008c9f,,reviewed-target,1,l0,"1nh0c exhaust CVTC fn 000d4faa reads 00008c9f (0x24) via @(7,r13) at 000d4fea"
+Map,00008e3c,00008ca0,,reviewed-target,3,l0,"1nh0c exhaust CVTC fn 000d4faa reads 00008ca0 (0x02) via @(8,r13) at 000d50c0"
+Map,00008fdc,00008e6e,,reviewed-target,3,l0,1nh0c fn 000485ea loads 00008e6e (0262 0210)
+Map,0000911c,00008f8e,,reviewed-target,2,l0,1nh0c stationary fuel-cut reader loads 00008f8e
+Map,00009284,000090b6,,reviewed-target,4,l0,1nh0c fn 0005f9a0 loads 000090b6 (68b6)
+Map,0000934e,0000915e,,reviewed-target,7,l0,1nh0c fn 0004f7ec loads 0000915e
+Map,0000942c,00009226,,reviewed-target,5,l0,1nh0c fn 0002e19e loads 00009226
+Map,00009534,00009356,,reviewed-target,9,l0,1nh0c torque/fuel reader 00066564 loads 00009356 (6a5a)
+Map,0000991a,00009740,,reviewed-target,4,l0,1nh0c ignition reader loads 16x16 gated timing surface 00009740 at 0004ea1e
+Map,00009a1a,00009840,,reviewed-target,10,l0,1nh0c ignition reader loads 16x16 high-octane timing surface 00009840 at 00049dae
+Map,00009b1a,00009940,,reviewed-target,6,l0,1nh0c ignition reader loads 16x16 high-detonation timing surface 00009940 at 00049dc8
+Map,0000a29a,00009fe0,default,reviewed-target,4,l0,1nh0c fuel_compensation_lookup accessor at 0002e65e reads unique 16x16 09fe0
+Map,0000a9aa,0000a2f0,,reviewed-target,2,l0,1nh0c accessor at 00055ecc reads 8x8 0000a2f0
+Map,0000ab4a,0000a390,,reviewed-target,2,l0,1nh0c exhaust CVTC accessor at 000d4f7a reads 4x4 0a390
+Map,0000ab5a,0000a3a0,,reviewed-target,2,l0,1nh0c intake CVTC accessor at 000d19a6 reads 4x4 0a3a0
+Map,0000b2fa,0000a500,,reviewed-target,2,l0,1nh0c exhaust CVTC accessor at 000d4f42 reads 8x8 0a500
+Map,0000b33a,0000a540,,reviewed-target,2,l0,1nh0c exhaust CVTC accessor at 000d4f58 reads 16x16 0a540
+Map,0000b43a,,,unsupported,0,absent,Facelift SH705828N 1NH0C intake CVTC controller at 000d191e..000d1986 reads 16-bit 0x8000-centered 16x16 surfaces (0b698/0b898/0c618/0c898) via interp_2d_16x16_explicit_word_axes rather than the 7MFK 8-bit uint8 surface.
+Map,0000b53a,,,unsupported,0,absent,Facelift SH705828N 1NH0C intake CVTC cold-target accessor at 000d1970 reads a 16-bit 0x8000-centered 8x8 surface (0c818) via interp_2d_8x8_explicit_word_axes rather than the 7MFK 8-bit uint8 surface.
+Map,0000e98e,0000bf18,,reviewed-target,26,l0,1nh0c accessor at 000724e2 reads 16x16 0000bf18
+Map,00010b8e,0000cf98,,reviewed-target,2,l0,1nh0c accessor at 000665ba reads 0cf98 with RPM axis 0fd5a and BFS axis 2382c
+Map,0001108e,0000d198,,reviewed-target,1,l0,1nh0c knock threshold reader 0004a63c loads 0000d198
+Map,00012196,0000e01e,,reviewed-target,2,l0,1nh0c idle ignition reader 0004b4f8 loads 0000e01e
+Map,0001219e,0000e026,default,reviewed-target,2,l0,1nh0c idle ignition reader 0004b4f8 loads 0000e026
+Map,000121a6,0000e02e,,reviewed-target,2,l0,1nh0c idle ignition reader 0004b4f8 loads 0000e02e
+Map,00012302,,,unsupported,0,absent,Facelift SH705828N 1NH0C carries no 7MFK implicit-axis uint8 injection end-angle surface pair (same absence as 8MFK JK00C/JK00D).
+Map,0001230a,,,unsupported,0,absent,Facelift SH705828N 1NH0C carries no 7MFK implicit-axis uint8 conditional injection end-angle surface (same absence as 8MFK JK00C/JK00D).
+Map,000124d2,0000e2f6,,reviewed-target,2,l0,1nh0c stationary fuel-cut accessor at 0004f8bc reads 0000e2f6
+Map,00012552,0000e35e,,reviewed-target,2,l0,1nh0c accessor at 00055ee4 reads 0000e35e
+Map,000126e4,0000e506,,reviewed-target,2,l0,1nh0c fn 000500a2 loads 0000e506
+Map,00012718,0000e54e,,reviewed-target,2,l0,1nh0c fn 000500a2 loads 0000e54e
+Map,00012818,0000e646,,reviewed-target,2,l0,1nh0c fn 000504d0 loads 0000e646
+Map,0001298c,0000e786,,reviewed-target,2,l0,1nh0c fn 000504d0 loads 0000e786
+Map,000129c0,0000e7a2,,reviewed-target,2,l0,1nh0c fn 0004f0d2 loads 0000e7a2
+Map,00013202,0000edd4,,reviewed-target,40,l0,1nh0c accessor at 0003c6f0 reads 0000edd4
+Map,00014114,0000f53c,,reviewed-target,33,l0,1nh0c accessor at 00076148 reads 0000f53c
+Map,000141f4,0000f56c,,reviewed-target,2,l0,1nh0c fn 0003ba3c loads bank-2 64x1 u16 MAF table 0000f56c
+Map,00014274,0000f5ec,,reviewed-target,2,l0,1nh0c fn 0003ba3c loads bank-1 64x1 u16 MAF table 0000f5ec
+Map,00014c1a,0000fe3a,,reviewed-target,2,l0,1nh0c accessor at 000664fa reads 0fe3a with RPM axis 0fd1a
+Map,000154a0,000105dc,,reviewed-target,2,l0,1nh0c accessor at 000668dc reads 105dc with RPM axis 0fd1a
+Map,000155a0,0001075c,,reviewed-target,33,l0,1nh0c accessor at 0003f226 reads 0001075c
+Map,000175c8,00011668,,reviewed-target,10,l0,1nh0c accessor at 00076628 reads 16x16 00011668
+Map,00018766,00011d1a,,reviewed-target,21,l0,1nh0c accessor at 00074dd4 reads 00011d1a
+Map,00018ac6,00011e2a,,reviewed-target,10,l0,1nh0c accessor at 00076328 reads 00011e2a
+Map,000190d0,000121fa,,reviewed-target,19,l0,1nh0c accessor at 00074cdc reads 000121fa

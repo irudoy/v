@@ -195,6 +195,20 @@ The target operand 00014600 at site 0007bc1e corresponds to the 1ME3B \
 definition operand 00014190."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000e7a2"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004ed92"
+to = "1nh0c:0004f132"
+value = {pool = "0004ee24", reader = "0004ed32", words = 66}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f132 (reader \
+0004ed32, pool 0004ee24, 66 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00014190"
 
@@ -274,6 +288,44 @@ to = "7mfk:000129c0"
 sha256 = "574df3078d1c457541ac14e7c0410f2922a7fbda27c044379d4feb91f73361d7"
 note = """
 homologous channel accessor preserves the six exact unity-multiplier bytes"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000eda6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0004f32e"
+to = "1nh0c:0004f132"
+value = {pool = "0004f3c0", reader = "0004f2ce", words = 86}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f132 (reader \
+0004f2ce, pool 0004f3c0, 86 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e7a2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004f132"
+note = "1nh0c fn 0004f0d2 loads 0000e7a2"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000eda6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0004f3da"
+to = "1nh0c:0004f132"
+value = {pool = "0004f46c", reader = "0004f37a", words = 86}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f132 (reader \
+0004f37a, pool 0004f46c, 86 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

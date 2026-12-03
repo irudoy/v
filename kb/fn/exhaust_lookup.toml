@@ -46,6 +46,22 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027734"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027734"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000261b8"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000261b8"
+
+[[symbol]]
 layout = "7mfk"
 address = "000261b8"
 former = ["ultraviolet-puffin/fn/7mfk-000261b8"]

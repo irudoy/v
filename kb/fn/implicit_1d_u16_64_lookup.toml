@@ -91,6 +91,22 @@ supports = "identity"
 at = "1nd:0002885c"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002798c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002798c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026410"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "00026410"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026410"
 former = ["xanthic-kagu/fn/7mfk-00026410"]

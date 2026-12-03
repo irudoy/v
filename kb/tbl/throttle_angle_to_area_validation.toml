@@ -214,6 +214,20 @@ The validation path uses the exact 0001BAB6/0001C696 pair in both directions \
 with area-domain correction."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00011d1a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000748a8"
+to = "1nh0c:00074dd0"
+value = {pool = "000749f0", reader = "0007485c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dd0 (reader \
+0007485c, pool 000749f0, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b078"
 former = ["steadfast-seahorse/tbl/1me3b-0001b078"]
@@ -293,6 +307,44 @@ supports = "homology"
 at = "1nd:00051566"
 to = "7mfk:00018766"
 note = "unique structural pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001231e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00074fc8"
+to = "1nh0c:00074dd0"
+value = {pool = "00075110", reader = "00074f7c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dd0 (reader \
+00074f7c, pool 00075110, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011d1a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00074dd0"
+note = "1nh0c accessor at 00074dd4 reads 00011d1a"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001231e"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00075074"
+to = "1nh0c:00074dd0"
+value = {pool = "000751bc", reader = "00075028", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00074dd0 (reader \
+00075028, pool 000751bc, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

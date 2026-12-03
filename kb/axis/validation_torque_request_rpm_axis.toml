@@ -151,6 +151,20 @@ The target operand 0001ba56 at site 000b11fc corresponds to the 1ME3B \
 definition operand 0001b018."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "00011cd9"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00075cc4"
+to = "1nh0c:000761ec"
+value = {pool = "00075f18", reader = "00075cb0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000761ec (reader \
+00075cb0, pool 00075f18, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b018"
 former = ["bald-lionfish/axis/1me3b-0001b018"]
@@ -229,6 +243,46 @@ supports = "homology"
 at = "1nd:000a5f8a"
 to = "7mfk:00018716"
 note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000122dd"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000763e4"
+to = "1nh0c:000761ec"
+value = {pool = "00076638", reader = "000763d0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000761ec (reader \
+000763d0, pool 00076638, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00011cd9"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00076440"
+note = """
+1nh0c throttle_request_conversion_validation accessor uses 16-pt u8 RPM axis \
+00011cd9"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "000122dd"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00076490"
+to = "1nh0c:000761ec"
+value = {pool = "000766e4", reader = "0007647c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000761ec (reader \
+0007647c, pool 000766e4, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

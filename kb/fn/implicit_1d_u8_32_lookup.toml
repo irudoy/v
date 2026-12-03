@@ -79,6 +79,22 @@ supports = "identity"
 at = "1nd:000287ec"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002791c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002791c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000263a0"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "000263a0"
+
+[[symbol]]
 layout = "7mfk"
 address = "000263a0"
 former = ["prudent-loon/fn/7mfk-000263a0"]

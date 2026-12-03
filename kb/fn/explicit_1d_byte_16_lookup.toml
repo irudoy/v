@@ -111,6 +111,22 @@ supports = "identity"
 at = "1nd:000288ec"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027a1c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027a1c"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000264a0"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000264a0"
+
+[[symbol]]
 layout = "7mfk"
 address = "000264a0"
 former = ["fortunate-adder/fn/7mfk-000264a0"]

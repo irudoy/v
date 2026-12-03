@@ -172,6 +172,20 @@ The target operand 000178ae at site 0004cd50 corresponds to the 1ME3B \
 definition operand 00016e86."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0001075c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0003c344"
+to = "1nh0c:0003c6e4"
+value = {pool = "0003c3e8", reader = "0003c29c", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c6e4 (reader \
+0003c29c, pool 0003c3e8, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00016e86"
 former = ["speedy-nightingale/axis/1me3b-00016e86"]
@@ -252,6 +266,45 @@ supports = "homology"
 at = "1nd:00044134"
 to = "7mfk:000155a0"
 note = "unique structural axis pair preserves interpolation-call order"
+
+[[symbol]]
+layout = "1nf2d"
+address = "00010d60"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0003c6ec"
+to = "1nh0c:0003c6e4"
+value = {pool = "0003c790", reader = "0003c644", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c6e4 (reader \
+0003c644, pool 0003c790, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0001075c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0003c6ec"
+note = """
+1nh0c throttle_angle_to_area_primary accessor uses 32-pt u16 axis 0001075c"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00010d60"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0003c798"
+to = "1nh0c:0003c6e4"
+value = {pool = "0003c83c", reader = "0003c6f0", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0003c6e4 (reader \
+0003c6f0, pool 0003c83c, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

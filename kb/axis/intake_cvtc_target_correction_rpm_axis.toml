@@ -102,6 +102,20 @@ Direct stock-binary bin-reader match against jk00d:000c35da (reader \
 000ceafe, pool 000cecc0, offset 0xf0, 19 masked words)."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000ebd8"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000d145c"
+to = "1nh0c:000d19a0"
+value = {pool = "000d152c", reader = "000d138e", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d19a0 (reader \
+000d138e, pool 000d152c, 120 masked words)."""
+
+[[symbol]]
 layout = "1nb0a"
 address = "000152f7"
 
@@ -114,6 +128,44 @@ value = {offset = 240, pool = "000c26a8", reader = "000c2650", words = 23}
 note = """
 Direct stock-binary bin-reader match against jk00d:000c35da (reader \
 000c2650, pool 000c26a8, offset 0xf0, 23 masked words)."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000f1dc"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000d1b84"
+to = "1nh0c:000d19a0"
+value = {pool = "000d1c54", reader = "000d1ab6", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d19a0 (reader \
+000d1ab6, pool 000d1c54, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000ebd8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d19a0"
+note = "1nh0c intake CVTC correction accessor uses 4-pt u8 RPM axis 0000ebd8"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000f1dc"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000d1c48"
+to = "1nh0c:000d19a0"
+value = {pool = "000d1d18", reader = "000d1b7a", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d19a0 (reader \
+000d1b7a, pool 000d1d18, 120 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

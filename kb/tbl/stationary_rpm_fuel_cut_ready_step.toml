@@ -198,6 +198,20 @@ The target operand 00014116 at site 0007c9b4 corresponds to the 1ME3B \
 definition operand 00013c7e."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000e2f6"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004f518"
+to = "1nh0c:0004f8b8"
+value = {pool = "0004f5fc", reader = "0004f4bc", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f8b8 (reader \
+0004f4bc, pool 0004f5fc, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00013c7e"
 former = ["vagabond-hummingbird/tbl/1me3b-00013c7e"]
@@ -277,6 +291,44 @@ at = "1nd:00076bf6"
 to = "7mfk:000124d2"
 note = """
 homologous state-machine accessor preserves geometry and exact table bytes"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e8fa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0004fab4"
+to = "1nh0c:0004f8b8"
+value = {pool = "0004fb98", reader = "0004fa58", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f8b8 (reader \
+0004fa58, pool 0004fb98, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e2f6"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004f8b8"
+note = "1nh0c stationary fuel-cut accessor at 0004f8bc reads 0000e2f6"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e8fa"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0004fb60"
+to = "1nh0c:0004f8b8"
+value = {pool = "0004fc44", reader = "0004fb04", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004f8b8 (reader \
+0004fb04, pool 0004fc44, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

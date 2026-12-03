@@ -168,6 +168,20 @@ The target operand 000137fc at site 00084382 corresponds to the 1ME3B \
 definition operand 00013384."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000da38"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00055b24"
+to = "1nh0c:00055ec4"
+value = {pool = "00055ba0", reader = "00055ab4", words = 107}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00055ec4 (reader \
+00055ab4, pool 00055ba0, 107 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00013384"
 level = "code"
@@ -294,6 +308,44 @@ Q7 representation. The axis receives that byte directly."""
 kind = "arithmetic"
 supports = "scale"
 value = "100/128=0.78125"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e03c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000560bc"
+to = "1nh0c:00055ec4"
+value = {pool = "00056138", reader = "0005604c", words = 105}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00055ec4 (reader \
+0005604c, pool 00056138, 105 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000da38"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00055ec4"
+note = "1nh0c target mixture accessor uses 8-pt u8 BFS axis 0000da38"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e03c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00056168"
+to = "1nh0c:00055ec4"
+value = {pool = "000561e4", reader = "000560f8", words = 105}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00055ec4 (reader \
+000560f8, pool 000561e4, 105 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

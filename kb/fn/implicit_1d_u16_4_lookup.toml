@@ -89,6 +89,22 @@ supports = "identity"
 at = "1nd:00028808"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027938"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027938"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000263bc"
+value = "exact-wrapper-bytes-and-call-topology"
+key = "000263bc"
+
+[[symbol]]
 layout = "7mfk"
 address = "000263bc"
 former = ["placid-shrew/fn/7mfk-000263bc"]

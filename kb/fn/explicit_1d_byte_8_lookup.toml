@@ -110,6 +110,22 @@ supports = "identity"
 at = "1nd:000288c0"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000279f0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000279f0"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026474"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026474"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026474"
 former = ["brilliant-ibis/fn/7mfk-00026474"]

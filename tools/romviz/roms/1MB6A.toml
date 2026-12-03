@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "1MB6A"
+label = "23710-1MB6A"
+annotation_source = "1mb6a non-L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/1MB6A.dtc.csv"
+definition_xml = "defs/1MB6A.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "1mb6a"

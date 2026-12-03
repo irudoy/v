@@ -920,7 +920,7 @@ class InterpFilesTest(unittest.TestCase):
         self.assertEqual(interp["kernel"], SymbolKey("7mfk", "fn", 0x00026A60))
         self.assertEqual({layout: symbol.address for layout, symbol in kernel.symbols.items()},
                          {"7mfk": 0x26A60, "jk00c": 0x27664, "jk00d": 0x27664, "1nd": 0x28EA4,
-                          "jk78c": 0x28888})
+                          "1nh0c": 0x27FDC, "jk78c": 0x28888})
         found = {item["key"] for item in kernel.symbols["jk00d"].evidence
                  if item["kind"] == "interp-contract"}
         self.assertEqual(found, {"00026a60", "00026a64", "00026a74", "00026a7c", "00026a80",
@@ -962,9 +962,10 @@ class InterpFilesTest(unittest.TestCase):
         m = model()
         files = {**interp.render_registries(m), **interp.render_correspondences(m)}
         self.assertEqual(sorted(files), [f"defs/registries/{name}" for name in (
-            "1EK7A.interp.csv", "1ME3B.interp.csv", "1ND0A.interp.csv", "JK00D.interp.csv",
+            "1EK7A.interp.csv", "1ME3B.interp.csv", "1ND0A.interp.csv", "1NH0C.interp.csv",
+            "JK00D.interp.csv",
             "JK08A-1ME3B.interp-correspondence.csv", "JK08A-1ND0A.interp-correspondence.csv",
-            "JK08A-JK00D.interp-correspondence.csv",
+            "JK08A-1NH0C.interp-correspondence.csv", "JK08A-JK00D.interp-correspondence.csv",
             "JK08A-JK78C.interp-correspondence.csv", "JK08A.interp.csv", "JK78C.interp.csv")])
         for path, text in files.items():
             with self.subTest(path=path):

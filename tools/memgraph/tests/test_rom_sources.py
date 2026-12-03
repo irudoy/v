@@ -40,6 +40,7 @@ class RomSourcesTest(unittest.TestCase):
             "JK08A": "7mfk", "JK00A": "7mfk", "JK03A": "7mfk", "JK03B": "7mfk",
             "1ND0A": "1nd", "1ND3B": "1nd", "1ME3B": "1me3b",
             "JK00C": "jk00c", "JK00D": "jk00d", "JK78C": "jk78c",
+            "1NH0C": "1nh0c", "1NH1C": "1nh0c", "1UV1B": "1nh0c",
         }
         for rom, layout in expected.items():
             with self.subTest(rom=rom):

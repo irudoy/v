@@ -99,6 +99,22 @@ supports = "identity"
 at = "1nd:000286b6"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027824"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027824"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:000262a8"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "000262a8"
+
+[[symbol]]
 layout = "7mfk"
 address = "000262a8"
 former = ["elegant-dragon/fn/7mfk-000262a8"]

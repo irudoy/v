@@ -301,6 +301,20 @@ value = "4f26000b8171"
 note = "The saturated engine model state is written to FFFE88C6."
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000cf98"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00066214"
+to = "1nh0c:000665b4"
+value = {pool = "000663d0", reader = "000661c4", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000665b4 (reader \
+000661c4, pool 000663d0, 54 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00011bfc"
 former = ["snobbish-binturong/tbl/1me3b-00011bfc"]
@@ -390,6 +404,46 @@ supports = "homology"
 at = "1nd:000925ac"
 to = "7mfk:00010b8e"
 note = "unique engine-torque surface preserves geometry and exact storage"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000d59c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000667ac"
+to = "1nh0c:000665b4"
+value = {pool = "00066968", reader = "0006675c", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000665b4 (reader \
+0006675c, pool 00066968, 54 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000cf98"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000665b4"
+note = """
+1nh0c accessor at 000665ba reads 0cf98 with RPM axis 0fd5a and BFS axis \
+2382c"""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000d59c"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:00066858"
+to = "1nh0c:000665b4"
+value = {pool = "00066a14", reader = "00066808", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000665b4 (reader \
+00066808, pool 00066a14, 54 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

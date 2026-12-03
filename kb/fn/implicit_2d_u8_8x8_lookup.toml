@@ -150,6 +150,22 @@ value = "two-input-shift-kernel-and-2d-finisher-topology"
 key = "00026040"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027510"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00027510"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026040"
+value = "two-input-shift-kernel-and-2d-finisher-topology"
+key = "00026040"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026040"
 former = ["gabby-vole/fn/7mfk-00026040"]

@@ -295,6 +295,20 @@ The target operand 00013ee6 at site 00074954 corresponds to the 1ME3B \
 definition operand 00013a26."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000e026"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:0004b208"
+to = "1nh0c:0004b5a8"
+value = {pool = "0004b3b4", reader = "0004b158", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004b5a8 (reader \
+0004b158, pool 0004b3b4, 120 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00013a26"
 
@@ -374,6 +388,44 @@ to = "7mfk:0001219e"
 note = """
 the branch on the default arm of the target state selector preserves the \
 source warm-transition table role"""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000e62a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:0004b5b0"
+to = "1nh0c:0004b5a8"
+value = {pool = "0004b75c", reader = "0004b500", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004b5a8 (reader \
+0004b500, pool 0004b75c, 120 masked words)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e026"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0004b5a8"
+note = "1nh0c idle ignition reader 0004b4f8 loads 0000e026"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000e62a"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0004b65c"
+to = "1nh0c:0004b5a8"
+value = {pool = "0004b808", reader = "0004b5ac", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1nh0c:0004b5a8 (reader \
+0004b5ac, pool 0004b808, 120 masked words)."""
 
 [[symbol]]
 layout = "1nk6a"

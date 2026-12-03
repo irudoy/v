@@ -28,6 +28,22 @@ word entry 1nd:000283f8, which loads it from the pool word 1nd:0002843c and \
 calls it at 1nd:00028404 and 1nd:0002840e."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002803c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002803c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0c:0002803c"
+to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
 layout = "jk00c"
 address = "000276c4"
 

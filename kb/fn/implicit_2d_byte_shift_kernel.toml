@@ -42,6 +42,22 @@ Its only caller is the byte entry 1nd:00028390, which loads it from the pool \
 word 1nd:000283d0 and calls it at 1nd:0002839c and 1nd:000283a6."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002805c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0002805c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0c:0002805c"
+to = "7mfk:00026ae0"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026ae0"
 former = ["sensible-dugong/fn/7mfk-00026ae0"]

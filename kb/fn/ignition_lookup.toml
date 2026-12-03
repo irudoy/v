@@ -102,6 +102,22 @@ supports = "identity"
 at = "1nd:0002864e"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000277ac"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000277ac"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026230"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026230"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026230"
 former = ["capable-badger/fn/7mfk-00026230"]

@@ -119,6 +119,22 @@ supports = "identity"
 at = "1nd:0002867e"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000277ec"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000277ec"
+
+[[symbol.evidence]]
+kind = "interp-contract"
+supports = "homology"
+to = "7mfk:00026270"
+value = "normalized-wrapper-shape-and-call-topology"
+key = "00026270"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026270"
 former = ["nondescript-seagull/fn/7mfk-00026270"]
