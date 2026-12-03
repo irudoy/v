@@ -78,6 +78,36 @@ at = "1me3b:0007b1ec"
 note = "Bits 0x04 and 0x08 retain the armed and active hysteresis state"
 
 [[symbol]]
+layout = "1my2a"
+address = "fffe949c"
+level = "code"
+width = 8
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007c5fe, pool 0007c7d4, offset 0x28, anchor 0007c67e/0007b1bc, 19 \
+shape-masked words)."""
+
+[[symbol.bit]]
+bit = 0
+name = "active"
+
+[[symbol.bit]]
+bit = 7
+name = "armed"
+offset = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0007c6aa"
+to = "1me3b:0007b1e8"
+value = {anchor = "0007c67e", donor_anchor = "0007b1bc", offset = 40, pool = "0007c7d4", reader = "0007c5fe", shape = true, words = 19}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007c5fe, pool 0007c7d4, offset 0x28, anchor 0007c67e/0007b1bc, 19 \
+shape-masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe94ba"
 
@@ -112,6 +142,33 @@ value = {offset = 41, pool = "0007ca04", reader = "0007c894", words = 95}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
 0007c894, pool 0007ca04, offset 0x29, 95 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "fffe948a"
+level = "code"
+width = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007b4d4, pool 0007b644, offset 0x28, 95 masked words)."""
+
+[[symbol.bit]]
+bit = 2
+name = "armed"
+
+[[symbol.bit]]
+bit = 3
+name = "active"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007b51c"
+to = "1me3b:0007b1e8"
+value = {offset = 40, pool = "0007b644", reader = "0007b4d4", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
+0007b4d4, pool 0007b644, offset 0x28, 95 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

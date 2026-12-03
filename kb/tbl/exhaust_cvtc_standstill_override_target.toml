@@ -112,6 +112,24 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ca4a"
+address = "00008eda"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c6694 (reader \
+000d12e2, pool 000d1e8c, 25 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:000d1dd6"
+to = "jk00d:000c6694"
+value = {pool = "000d1e8c", reader = "000d12e2", words = 25}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c6694 (reader \
+000d12e2, pool 000d1e8c, 25 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008e36"
 former = ["umber-bull/tbl/7mfk-00008e36"]
@@ -334,6 +352,19 @@ the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
 
 [[status]]
+layout = "1my2a"
+state = "absent"
+note = """
+VQ37VHR 1MY2A carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0001cb10"
+value = "05050d00000003064000000005040d000000030540000000"
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """
@@ -374,6 +405,19 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:0001cc10"
 value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
+layout = "1ww3b"
+state = "absent"
+note = """
+VQ37VHR 1WW3B carries intake cam timing and solenoid DTC pairs only; the \
+7MFK exhaust CVTC subsystem does not exist on this layout."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0001bfd0"
+value = "05050d00000003064000000005040d000000030540000000"
 
 [[status]]
 layout = "jk78c"

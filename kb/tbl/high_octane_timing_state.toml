@@ -165,6 +165,24 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ca4a"
+address = "00009ca4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a630 (reader \
+0004bd88, pool 0004c058, 101 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0004bf88"
+to = "jk00d:0004a630"
+value = {pool = "0004c058", reader = "0004bd88", words = 101}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a630 (reader \
+0004bd88, pool 0004c058, 101 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00009980"
 
@@ -643,6 +661,19 @@ supports = "identity"
 at = "1me3b:000797cc"
 
 [[status]]
+layout = "1my2a"
+state = "absent"
+note = """
+The 1MY2A ignition coordinator carries mode-selected VQ37 centered surfaces \
+(00076a8e) rather than the three canonical 7MFK ignition surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00076a8e"
+value = "d45cd25c420b670d"
+
+[[status]]
 layout = "1pn5a"
 state = "absent"
 note = """
@@ -659,6 +690,19 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:0002227c"
 value = "0007aeb8"
+
+[[status]]
+layout = "1ww3b"
+state = "absent"
+note = """
+The 1WW3B ignition coordinator carries mode-selected VQ37 centered surfaces \
+(000759a2) rather than the three canonical 7MFK ignition surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000759a2"
+value = "d45cd25c420b670d"
 
 [[link]]
 type = "depends"

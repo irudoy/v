@@ -499,3 +499,274 @@ sum_field = 0x0096C8
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x0096C0, 0x0096C8, 0x020000]
+
+[layout.sh7059_1ww3b]
+roms = ["1WW3B"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1WW3B (2FZ35YN21): Runtime A XOR and SUM fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0xd88e because of the factory stamp in 0x7000..0x702f."
+
+[layout.sh7059_1ww3b.build_stock_prefix]
+end = 0x008200
+sha256 = "aa8d498a7cf35b2a2323abb213ebec3ffadc683eb8fe427bb03b6df58f580dbd"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_1ww3b.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_1ww3b.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_1ww3b.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_1ww3b.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_1ww3b.runtime32]]
+key = "runtime_a"
+xor_field = 0x009700
+sum_field = 0x009708
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009700, 0x009708, 0x020000]
+
+[layout.sh7059_3ev2a]
+roms = ["3EV2A"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1WW3B: Runtime A fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 3EV2A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x2c15."
+
+[layout.sh7059_3ev2a.build_stock_prefix]
+end = 0x008200
+sha256 = "ecf9cad677700d97f23ec0a3dd502c0fd274e7007274a7e0e622f4ef9bb3c34d"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_3ev2a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_3ev2a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_3ev2a.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_3ev2a.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_3ev2a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009700
+sum_field = 0x009708
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009700, 0x009708, 0x020000]
+
+[layout.sh7059_3ev3a]
+roms = ["3EV3A"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1WW3B: Runtime A fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 3EV3A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0xf81f."
+
+[layout.sh7059_3ev3a.build_stock_prefix]
+end = 0x008200
+sha256 = "a71cb679fd8e2819a216cae5d72ee6c8904b93ecf5f800e06523211c080f2f79"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_3ev3a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_3ev3a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_3ev3a.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_3ev3a.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_3ev3a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009700
+sum_field = 0x009708
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009700, 0x009708, 0x020000]
+
+[layout.sh7059_1my2a]
+roms = ["1MY2A"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1MY2A (2FZ35YN21): Runtime A XOR and SUM fields at 0x9874 and 0x987c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x85f7 because of the factory stamp in 0x7000..0x702f."
+
+[layout.sh7059_1my2a.build_stock_prefix]
+end = 0x008200
+sha256 = "7701bc4512baba24cd601fcb3ab1ef1d56f8097346bc6c3ed5d583e320510988"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_1my2a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_1my2a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_1my2a.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_1my2a.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_1my2a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009874
+sum_field = 0x00987C
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009874, 0x00987C, 0x020000]
+
+[layout.sh7059_1my3a]
+roms = ["1MY3A"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1MY2A: Runtime A fields at 0x9874 and 0x987c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 1MY3A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x95ca."
+
+[layout.sh7059_1my3a.build_stock_prefix]
+end = 0x008200
+sha256 = "df760f8594b5dc07c6b5ebf053d2debfb9c04a51b262a27edffcbb82b759ddb3"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_1my3a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_1my3a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_1my3a.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_1my3a.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_1my3a.runtime32]]
+key = "runtime_a"
+xor_field = 0x009874
+sum_field = 0x00987C
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009874, 0x00987C, 0x020000]
+
+[layout.sh7058_1ca4a]
+roms = ["1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A"]
+rom_size = 0x100000
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b"]
+evidence = "SH7058 four-domain checksum layout for the 9MFKLLN4 exact-code family (1CA4A, 1CA5A, 1CJ0A, 1CJ1A, 1CL0A): Runtime A XOR/SUM at 0x98fc/0x9904, Runtime B end at 0x225bc (fields at 0x20408/0x20404), sum16_a at 0x8200, and sum16_b at 0x20000 reproduce identically across all five stock images."
+
+[[layout.sh7058_1ca4a.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7058_1ca4a.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x100000
+exclusions = []
+
+[[layout.sh7058_1ca4a.runtime32]]
+key = "runtime_a"
+xor_field = 0x0098FC
+sum_field = 0x009904
+start = 0x008204
+end = 0x100000
+exclusions = [0x0098FC, 0x009904, 0x020000]
+
+[[layout.sh7058_1ca4a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0225BC
+exclusions = []

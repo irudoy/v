@@ -102,6 +102,33 @@ loads 000147c0, which reaches the call at 00057f56 (voracious-oriole) in r5. \
 Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001517e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066338 (reader \
+0006633c, pool 000666c8, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00066438"
+to = "1ek7a:00066338"
+value = {pool = "000666c8", reader = "0006633c", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066338 (reader \
+0006633c, pool 000666c8, 80 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014cb6"
 note = [
@@ -168,6 +195,33 @@ value = {pool = "000665cc", reader = "00066240", words = 80}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00066338 (reader \
 00066240, pool 000665cc, 80 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014b0e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065008 (reader \
+00065264, pool 000655f0, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00065360"
+to = "1me3b:00065008"
+value = {pool = "000655f0", reader = "00065264", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065008 (reader \
+00065264, pool 000655f0, 80 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

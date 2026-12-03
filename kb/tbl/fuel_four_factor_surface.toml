@@ -122,6 +122,35 @@ unsigned-byte cells at row*8+column. Physical quantities and conversions \
 remain unresolved."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0000b848"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+00083e18, pool 000840ac, 216 masked words)."""
+
+[symbol.editor]
+name = "Fuel Four-Factor Term - Surface Multiplier"
+category = "Fuelling / Compensation"
+order = 82
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00083f74"
+to = "1ek7a:00083c5c"
+value = {pool = "000840ac", reader = "00083e18", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+00083e18, pool 000840ac, 216 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000b610"
 level = "code"
@@ -189,6 +218,35 @@ value = {pool = "00083d98", reader = "00083b04", words = 216}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
 00083b04, pool 00083d98, 216 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000b6d0"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:00082820 (reader \
+000829a0, pool 00082c30, 216 masked words)."""
+
+[symbol.editor]
+name = "Fuel Four-Factor Term - Surface Multiplier"
+category = "Fuelling / Compensation"
+order = 82
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00082afc"
+to = "1me3b:00082820"
+value = {pool = "00082c30", reader = "000829a0", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00082820 (reader \
+000829a0, pool 00082c30, 216 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

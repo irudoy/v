@@ -71,6 +71,41 @@ with target-local storage; the compiler packs the active and armed flags of \
 the state byte into bits 3 and 2."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0007c662"
+level = "code"
+note = """
+192-byte rev-limit fuel-cut predicate at 0007c662 (19-word shape-masked \
+match at +0x1c against 1ek7a:0007c890; 2 bytes longer because active bit 0 \
+at fffe949c and armed bit 7 at fffe949d straddle a byte boundary)."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1my2a:0007c662"
+to = "1ek7a:0007c890"
+count = 1
+value = {offset = 28, shape = true, size = 192, words = 19}
+sha256 = "96c24a0fe5034e2eb0124ba14a16a8f3624397fe00b4ef0958000fa5463ea903"
+note = """
+19-word register-invariant shape-masked match at +0x1c against \
+1ek7a:0007c890 and exact 192-byte SHA-256 across 1MY2A and 1MY3A."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007bda6"
+count = 1
+value = "b45c"
+key = "predicate_call"
+note = """
+The BSR at 0007bda6 calls the first final-mask predicate, 0007c662. The \
+periodic coordinator starts at 0007bbe4 from task-list word 00022208. The \
+predicate compares the two caps and interpolated selector curves, arms bit 7 \
+at fffe949d (base+0x29), and sets bit 0 at fffe949c (base+0x28) while fuel \
+cut is active."""
+
+[[symbol]]
 layout = "1nd"
 address = "00076ad2"
 
@@ -111,6 +146,37 @@ The BSR at 0007bff4 calls the first final-mask predicate, 0007c894. The \
 periodic coordinator starts at 0007be2c from task-list word 000221d8. The \
 predicate compares the two caps and interpolated selector curves, arms bit \
 6, and sets bit 7 while fuel cut is active."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0007b4d4"
+level = "code"
+note = """
+190-byte rev-limit fuel-cut predicate at 0007b4d4, byte-identical to \
+1me3b:0007b1a0."""
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:0007b4d4"
+to = "1me3b:0007b1a0"
+sha256 = "6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690"
+note = """
+Byte-identical 190-byte rev-limit fuel-cut predicate against 1me3b:0007b1a0 \
+across 1WW3B, 3EV2A, and 3EV3A."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007ac66"
+count = 1
+value = "b435"
+key = "predicate_call"
+note = """
+The BSR at 0007ac66 calls the first final-mask predicate, 0007b4d4. The \
+periodic coordinator starts at 0007aaa8 from task-list word 0002215c. The \
+predicate compares the two caps and interpolated selector curves, arms bit \
+2, and sets bit 3 while fuel cut is active."""
 
 [[symbol]]
 layout = "jk78c"

@@ -104,6 +104,35 @@ supports = "identity"
 at = "1me3b:00063950"
 
 [[symbol]]
+layout = "1my2a"
+address = "00017280"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+00064cd4, pool 00064e1c, 135 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - High-Load Blend Start"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 14
+format = "0.00"
+fine = 0.01
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00064d64"
+to = "1ek7a:00064c64"
+value = {pool = "00064e1c", reader = "00064cd4", words = 135}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+00064cd4, pool 00064e1c, 135 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000168e8"
 summary = """
@@ -156,6 +185,35 @@ value = {pool = "00064d20", reader = "00064bd8", words = 151}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
 00064bd8, pool 00064d20, 151 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00016970"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063950 (reader \
+00063c18, pool 00063d60, 135 masked words)."""
+
+[symbol.editor]
+name = "VVEL Idle Model - High-Load Blend Start"
+category = "Variable Valve Timing / VVEL Idle Model"
+order = 14
+format = "0.00"
+fine = 0.01
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00063ca8"
+to = "1me3b:00063950"
+value = {pool = "00063d60", reader = "00063c18", words = 135}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063950 (reader \
+00063c18, pool 00063d60, 135 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

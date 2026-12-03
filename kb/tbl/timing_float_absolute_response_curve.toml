@@ -115,6 +115,35 @@ MOV.L 00065cf4 loads this table, which reaches the call at 00065cf8 \
 the call at 00058f3c (loose-lion) in r4. Its 64 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00017cda"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
+000674d0, pool 00067660, 112 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Absolute Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3111
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00067510"
+to = "1ek7a:00067410"
+value = {pool = "00067660", reader = "000674d0", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
+000674d0, pool 00067660, 112 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00017122"
 note = [
@@ -185,6 +214,35 @@ value = {pool = "00067564", reader = "000673d4", words = 112}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
 000673d4, pool 00067564, 112 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000171ca"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066400, pool 00066590, 112 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Absolute Response Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3111
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00066440"
+to = "1me3b:000660e0"
+value = {pool = "00066590", reader = "00066400", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000660e0 (reader \
+00066400, pool 00066590, 112 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

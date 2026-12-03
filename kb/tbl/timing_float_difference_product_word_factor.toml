@@ -114,6 +114,35 @@ which reaches the call at 000597d8 (loose-lion) in r4. Its 64 stock bytes \
 equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001578a"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675ba (reader \
+000675b0, pool 000678fc, 102 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Word Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3123
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000676ba"
+to = "1ek7a:000675ba"
+value = {pool = "000678fc", reader = "000675b0", words = 102}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675ba (reader \
+000675b0, pool 000678fc, 102 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000152c2"
 note = [
@@ -183,6 +212,35 @@ value = {pool = "00067800", reader = "000674b4", words = 110}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000675ba (reader \
 000674b4, pool 00067800, 110 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001511a"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006628a (reader \
+000664e0, pool 0006682c, 96 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Word Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3123
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000665ea"
+to = "1me3b:0006628a"
+value = {pool = "0006682c", reader = "000664e0", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006628a (reader \
+000664e0, pool 0006682c, 96 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -114,6 +114,35 @@ in r4, as ADD jk78c:00059082 forms 00014708 from the GBR base, which reaches \
 the call at 00059088 (loose-lion) in r4. Its 64 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00015056"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000670c0 (reader \
+0006715a, pool 00067324, 115 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Numerator Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3113
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000671c0"
+to = "1ek7a:000670c0"
+value = {pool = "00067324", reader = "0006715a", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000670c0 (reader \
+0006715a, pool 00067324, 115 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014bbe"
 note = [
@@ -183,6 +212,35 @@ value = {pool = "00067228", reader = "0006705e", words = 115}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000670c0 (reader \
 0006705e, pool 00067228, 115 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000149f6"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d90 (reader \
+0006608a, pool 00066254, 115 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Numerator Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3113
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000660f0"
+to = "1me3b:00065d90"
+value = {pool = "00066254", reader = "0006608a", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d90 (reader \
+0006608a, pool 00066254, 115 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

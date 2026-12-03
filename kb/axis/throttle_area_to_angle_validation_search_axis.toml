@@ -19,6 +19,24 @@ notes = [0]
 scale = [1]
 
 [[symbol]]
+layout = "1ca4a"
+address = "0001c29a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc70 (reader \
+00081e5c, pool 00081ffc, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:00081f38"
+to = "jk00d:0007dc70"
+value = {pool = "00081ffc", reader = "00081e5c", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc70 (reader \
+00081e5c, pool 00081ffc, 147 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00018766"
 former = ["evasive-quetzal/axis/7mfk-00018766"]

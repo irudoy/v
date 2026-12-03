@@ -103,6 +103,33 @@ reaches the call at 00058efc (blue-mouflon) in r5. Its 32 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014fe6"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067000 (reader \
+000670c6, pool 000672f0, 74 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Low Branch Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00067100"
+to = "1ek7a:00067000"
+value = {pool = "000672f0", reader = "000670c6", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067000 (reader \
+000670c6, pool 000672f0, 74 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014b4e"
 note = [
@@ -168,6 +195,33 @@ value = {pool = "000671f4", reader = "00066fca", words = 74}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00067000 (reader \
 00066fca, pool 000671f4, 74 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014986"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065cd0 (reader \
+00065ff6, pool 00066220, 74 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Low Branch Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00066030"
+to = "1me3b:00065cd0"
+value = {pool = "00066220", reader = "00065ff6", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065cd0 (reader \
+00065ff6, pool 00066220, 74 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

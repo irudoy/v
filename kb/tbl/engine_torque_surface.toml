@@ -159,6 +159,24 @@ Direct stock-binary bin-reader match against 1me3b:00098252 (reader \
 00097aba, pool 00097cd4, 121 masked words)."""
 
 [[symbol]]
+layout = "1ca4a"
+address = "00012e2c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00067c48 (reader \
+0006a73a, pool 0006a8ec, 63 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0006a79a"
+to = "jk00d:00067c48"
+value = {pool = "0006a8ec", reader = "0006a73a", words = 63}
+note = """
+Direct stock-binary bin-reader match against jk00d:00067c48 (reader \
+0006a73a, pool 0006a8ec, 63 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00012064"
 unit = "Centered Torque Count"
@@ -226,6 +244,29 @@ with the exact axis 000162b4 through the 16x16 uint16 leaf 0002a0b4 with the \
 operand set of 1ND0A 00092456"""
 
 [[symbol]]
+layout = "1my2a"
+address = "00012200"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+0009ace2, pool 0009aefc, 119 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0009ae36"
+to = "1ek7a:0009bd3e"
+value = {pool = "0009aefc", reader = "0009ace2", words = 119}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+0009ace2, pool 0009aefc, 119 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000120c8"
 former = ["ruby-tiger/tbl/1nd-000120c8"]
@@ -259,6 +300,29 @@ value = {pool = "0009be34", reader = "0009bc1a", words = 262}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
 0009bc1a, pool 0009be34, 262 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00011c08"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00098252 (reader \
+0009836a, pool 00098584, 119 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000984be"
+to = "1me3b:00098252"
+value = {pool = "00098584", reader = "0009836a", words = 119}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00098252 (reader \
+0009836a, pool 00098584, 119 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

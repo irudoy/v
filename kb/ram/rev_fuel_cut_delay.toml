@@ -46,6 +46,24 @@ supports = "identity"
 at = "1me3b:0007b340"
 
 [[symbol]]
+layout = "1my2a"
+address = "fffe94f3"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:0007c90c (reader \
+0007c5fe, pool 0007c804, anchor 0007c67e/0007c8ac, 19 shape-masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0007c6e6"
+to = "1ek7a:0007c90c"
+value = {anchor = "0007c67e", donor_anchor = "0007c8ac", pool = "0007c804", reader = "0007c5fe", shape = true, words = 19}
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:0007c90c (reader \
+0007c5fe, pool 0007c804, anchor 0007c67e/0007c8ac, 19 shape-masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "fffe950e"
 
@@ -79,6 +97,24 @@ value = {pool = "0007ca34", reader = "0007c894", words = 95}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007c90c (reader \
 0007c894, pool 0007ca34, 95 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "fffe94e2"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b21c (reader \
+0007b4d4, pool 0007b674, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007b550"
+to = "1me3b:0007b21c"
+value = {pool = "0007b674", reader = "0007b4d4", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b21c (reader \
+0007b4d4, pool 0007b674, 95 masked words)."""
 
 [[symbol]]
 layout = "jk78c"
@@ -143,6 +179,18 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1bu4a:0007b164"
 value = "fffe94e2"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007b674"
+value = "fffe94e2"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007c804"
+value = "fffe94f3"
 
 [[link]]
 type = "writer"

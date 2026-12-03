@@ -149,6 +149,33 @@ supports = "identity"
 at = "1me3b:00061f98"
 
 [[symbol]]
+layout = "1my2a"
+address = "00017f1a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e0e (reader \
+0006318a, pool 00063390, anchor 000636b8/000622bc, 30 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006320a"
+to = "1me3b:00061e0e"
+value = {anchor = "000636b8", donor_anchor = "000622bc", pool = "00063390", reader = "0006318a", words = 30}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e0e (reader \
+0006318a, pool 00063390, anchor 000636b8/000622bc, 30 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00017342"
 note = [
@@ -212,6 +239,33 @@ value = {pool = "00063290", reader = "0006303e", words = 272}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00063102 (reader \
 0006303e, pool 00063290, 272 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001740a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "rpm"
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e0e (reader \
+00062010, pool 000622e0, anchor 00062090/00061d48, 13 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00062158"
+to = "1me3b:00061e0e"
+value = {anchor = "00062090", donor_anchor = "00061d48", pool = "000622e0", reader = "00062010", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e0e (reader \
+00062010, pool 000622e0, anchor 00062090/00061d48, 13 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

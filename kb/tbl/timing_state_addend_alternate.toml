@@ -146,6 +146,37 @@ git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_timing_state_sc
 key = "test_timing_state_addend_alternate_scale"
 
 [[symbol]]
+layout = "1my2a"
+address = "0001408a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+00074676, pool 0007483c, 36 masked words)."""
+
+[symbol.editor]
+name = "Timing-State Addend - Warm DFCO Transition - Alternate"
+category = "Ignition Timing / State Corrections"
+order = 158
+format = "0"
+fine = 1
+coarse = 4
+static_axis = [0, 400, 800, 1200, 1600, 2000, 2400, 2800]
+static_axis_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000747aa"
+to = "1me3b:00073372"
+value = {pool = "0007483c", reader = "00074676", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+00074676, pool 0007483c, 36 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00013c22"
 note = """
@@ -203,6 +234,37 @@ value = {pool = "00074bf0", reader = "0007482a", words = 746}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
 0007482a, pool 00074bf0, 746 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013a3a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+0007359a, pool 00073760, 40 masked words)."""
+
+[symbol.editor]
+name = "Timing-State Addend - Warm DFCO Transition - Alternate"
+category = "Ignition Timing / State Corrections"
+order = 158
+format = "0"
+fine = 1
+coarse = 4
+static_axis = [0, 400, 800, 1200, 1600, 2000, 2400, 2800]
+static_axis_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000736ce"
+to = "1me3b:00073372"
+value = {pool = "00073760", reader = "0007359a", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073372 (reader \
+0007359a, pool 00073760, 40 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

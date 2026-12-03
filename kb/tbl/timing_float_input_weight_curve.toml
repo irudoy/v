@@ -112,6 +112,35 @@ jk78c:00058f76 loads 00014c2c, which reaches the call at 00058f7c \
 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001560a"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066cf0 (reader \
+00066d48, pool 00066fe4, 305 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Input Weight Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3112
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00066df0"
+to = "1ek7a:00066cf0"
+value = {pool = "00066fe4", reader = "00066d48", words = 305}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066cf0 (reader \
+00066d48, pool 00066fe4, 305 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00015142"
 note = [
@@ -180,6 +209,35 @@ value = {pool = "00066ee8", reader = "00066c4c", words = 321}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00066cf0 (reader \
 00066c4c, pool 00066ee8, 321 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014f9a"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000659c0 (reader \
+00065c78, pool 00065f14, 317 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Input Weight Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3112
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00065d20"
+to = "1me3b:000659c0"
+value = {pool = "00065f14", reader = "00065c78", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000659c0 (reader \
+00065c78, pool 00065f14, 317 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

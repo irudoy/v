@@ -121,6 +121,37 @@ floor of the reference product, as JK78C 00096ce0 reads 0000918c at \
 00096fc0. Stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000095aa"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:001044ac (reader \
+00100656, pool 0010075c, 45 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Floor"
+category = "Electronic Throttle Control / Requested Torque"
+order = 136
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["reference floor"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:001006c0"
+to = "1ek7a:001044ac"
+value = {pool = "0010075c", reader = "00100656", words = 45}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:001044ac (reader \
+00100656, pool 0010075c, 45 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000093a8"
 level = "code"
@@ -190,6 +221,37 @@ value = {pool = "001045fc", reader = "001044fe", words = 95}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:001044ac (reader \
 001044fe, pool 001045fc, 95 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000946c"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000f218a, pool 000f2290, 45 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Reference Floor"
+category = "Electronic Throttle Control / Requested Torque"
+order = 136
+format = "0"
+fine = 1
+coarse = 10
+static_axis = ["reference floor"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000f21f4"
+to = "1me3b:000f16d8"
+value = {pool = "000f2290", reader = "000f218a", words = 45}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000f16d8 (reader \
+000f218a, pool 000f2290, 45 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

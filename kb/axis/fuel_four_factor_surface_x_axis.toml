@@ -88,6 +88,33 @@ The explicit axis contains eight uint8 points. The final index is bounded at \
 7; physical quantity and conversion remain unresolved."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014bee"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5a (reader \
+00083e18, pool 000840a8, 216 masked words)."""
+
+[symbol.editor]
+name = "Four-Factor Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00083f72"
+to = "1ek7a:00083c5a"
+value = {pool = "000840a8", reader = "00083e18", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5a (reader \
+00083e18, pool 000840a8, 216 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000146ee"
 level = "code"
@@ -133,6 +160,33 @@ value = {pool = "00083d94", reader = "00083b04", words = 216}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00083c5a (reader \
 00083b04, pool 00083d94, 216 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014596"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008281e (reader \
+000829a0, pool 00082c2c, 216 masked words)."""
+
+[symbol.editor]
+name = "Four-Factor Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00082afa"
+to = "1me3b:0008281e"
+value = {pool = "00082c2c", reader = "000829a0", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008281e (reader \
+000829a0, pool 00082c2c, 216 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

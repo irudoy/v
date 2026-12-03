@@ -114,6 +114,35 @@ base, which reaches the call at 000597bc (blue-mouflon) in r4. Its 32 stock \
 bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000157ca"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+000675b0, pool 000678ec, 102 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3121
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000676a2"
+to = "1ek7a:000675a2"
+value = {pool = "000678ec", reader = "000675b0", words = 102}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+000675b0, pool 000678ec, 102 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00015302"
 note = [
@@ -183,6 +212,35 @@ value = {pool = "000677f0", reader = "000674b4", words = 110}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
 000674b4, pool 000677f0, 110 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001515a"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
+000664e0, pool 0006681c, 96 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Difference Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3121
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000665d2"
+to = "1me3b:00066272"
+value = {pool = "0006681c", reader = "000664e0", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
+000664e0, pool 0006681c, 96 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

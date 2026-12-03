@@ -103,6 +103,33 @@ reaches the call at 00059252 (blue-mouflon) in r5. Its 32 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001527a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+00066d48, pool 00067018, 305 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Factor Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00066eb8"
+to = "1ek7a:00066db8"
+value = {pool = "00067018", reader = "00066d48", words = 305}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+00066d48, pool 00067018, 305 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014db2"
 note = [
@@ -168,6 +195,33 @@ value = {pool = "00066f1c", reader = "00066c4c", words = 321}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
 00066c4c, pool 00066f1c, 321 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014c0a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065a88 (reader \
+00065c78, pool 00065f48, 317 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Factor Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00065de8"
+to = "1me3b:00065a88"
+value = {pool = "00065f48", reader = "00065c78", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065a88 (reader \
+00065c78, pool 00065f48, 317 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

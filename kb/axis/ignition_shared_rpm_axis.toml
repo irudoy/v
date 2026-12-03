@@ -45,6 +45,24 @@ Direct stock-binary bin-reader match against 1me3b:00079a74 (reader \
 00079600, pool 00079ad8, 357 masked words)."""
 
 [[symbol]]
+layout = "1ca4a"
+address = "00014b05"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a638 (reader \
+0004bd88, pool 0004c05c, 101 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0004bf90"
+to = "jk00d:0004a638"
+value = {pool = "0004c05c", reader = "0004bd88", words = 101}
+note = """
+Direct stock-binary bin-reader match against jk00d:0004a638 (reader \
+0004bd88, pool 0004c05c, 101 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00013bd6"
 former = ["funny-duck/axis/1ek7a-00013bd6"]
@@ -69,6 +87,24 @@ to = "7mfk:00011ece"
 note = """
 exact 16-byte ignition RPM axis is the first-axis operand of the same two \
 target coordinators"""
+
+[[symbol]]
+layout = "1my2a"
+address = "00013d72"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076cb6 (reader \
+000758d8, pool 00076bfc, 317 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00076a86"
+to = "1ek7a:00076cb6"
+value = {pool = "00076bfc", reader = "000758d8", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076cb6 (reader \
+000758d8, pool 00076bfc, 317 masked words)."""
 
 [[symbol]]
 layout = "1nd"
@@ -101,6 +137,24 @@ value = {pool = "00075c74", reader = "00075b0c", words = 3006}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00075b28 (reader \
 00075b0c, pool 00075c74, 3006 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013732"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079a74 (reader \
+00079b34, pool 0007a00c, 357 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00079ddc"
+to = "1me3b:00079a74"
+value = {pool = "0007a00c", reader = "00079b34", words = 357}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00079a74 (reader \
+00079b34, pool 0007a00c, 357 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

@@ -100,6 +100,33 @@ call at jk78c:00065040 (helper 00027ee0) in r6. Its 8 stock bytes differ \
 from JK78C in 5 bytes."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000139d8"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075304 (reader \
+000750ae, pool 00075204, 101 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000750da"
+to = "1ek7a:00075304"
+value = {pool = "00075204", reader = "000750ae", words = 101}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075304 (reader \
+000750ae, pool 00075204, 101 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00013690"
 note = [
@@ -163,6 +190,33 @@ value = {pool = "00075430", reader = "000752dc", words = 157}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00075304 (reader \
 000752dc, pool 00075430, 157 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000133e0"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c96 (reader \
+00073fca, pool 00074114, 137 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00073ff6"
+to = "1me3b:00073c96"
+value = {pool = "00074114", reader = "00073fca", words = 137}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073c96 (reader \
+00073fca, pool 00074114, 137 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

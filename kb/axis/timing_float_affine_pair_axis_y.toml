@@ -102,6 +102,33 @@ call at 00064ea8 (expert-herring) in r6, as MOV.L jk78c:00057dd8 loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014f26"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661ce (reader \
+00066292, pool 000663ec, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Pair Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000662ce"
+to = "1ek7a:000661ce"
+value = {pool = "000663ec", reader = "00066292", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661ce (reader \
+00066292, pool 000663ec, 85 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014a8e"
 note = [
@@ -168,6 +195,33 @@ value = {pool = "000662f0", reader = "00066196", words = 85}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000661ce (reader \
 00066196, pool 000662f0, 85 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000148c6"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+000651ba, pool 00065314, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Pair Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000651f6"
+to = "1me3b:00064e9e"
+value = {pool = "00065314", reader = "000651ba", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
+000651ba, pool 00065314, 85 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

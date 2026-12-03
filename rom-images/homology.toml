@@ -124,6 +124,69 @@ calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
 evidence = "Lightweight non-L0 exact-code definitions family for Infiniti EX37 (J50) / FX37 (S51) VQ37VHR 7AT RUS/EUR (42.4 percent symmetric 64-byte code-window similarity against 1ME3B; all five SH7059 checksum domains verify cleanly with runtime_a 0x96c0/0x96c8). 1BU5A differs from 1BU4A at 33 calibration bytes in 0x8200..0x1b330; 1WW2A differs at 2,344 calibration bytes in 0x8200..0x1bfa7; 1WW3A differs at 2,370 calibration bytes in 0x8200..0x1bfa7; all bytes in 0x000000..0x0081ff and 0x020000..0x17ffff are byte-identical across all four images."
 
+[family.sh7059_1ww3b]
+kind = "exact-code"
+members = ["1WW3B", "3EV2A", "3EV3A"]
+canonical = "1WW3B"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = true
+l0 = false
+layouts = { 1ww3b = "1WW3B" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x180000"]
+evidence = "Lightweight non-L0 exact-code definitions family for Infiniti FX37 / QX70 (S51) VQ37VHR 7AT RUS/EUR/General (44.1 percent symmetric 64-byte code-window similarity against 1ME3B; SH7059 runtime_a 0x9700/0x9708 and retained vector_sum16 0x7c56). All bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are byte-identical across 1WW3B, 3EV2A, and 3EV3A."
+
+[family.sh7059_1my2a]
+kind = "exact-code"
+members = ["1MY2A", "1MY3A"]
+canonical = "1MY2A"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = true
+l0 = false
+layouts = { 1my2a = "1MY2A" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x180000"]
+evidence = "Lightweight non-L0 exact-code definitions family for Infiniti M37 / M37x (Y51) VQ37VHR 7AT RUS (27.5 percent symmetric 64-byte code-window similarity against 1EK7A; SH7059 runtime_a 0x9874/0x987c and retained vector_sum16 0x7c56). All bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are byte-identical across 1MY2A and 1MY3A."
+
+[family.sh7058_1ca4a]
+kind = "exact-code"
+members = ["1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A"]
+canonical = "1CA4A"
+mcu = "SH7058"
+flash_size = 0x100000
+software_ids = ["9MFKLLN4"]
+same_address_inheritance = true
+l0 = false
+layouts = { 1ca4a = "1CA4A" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x000c00", "0x000d04:0x008200", "0x020000:0x100000"]
+evidence = "Lightweight non-L0 exact-code definitions family for Infiniti FX35 (S51, 2009+) VQ35HR 7AT USA/RUS/EUR/GCC (14.6 percent symmetric 64-byte code-window similarity against JK00D; SH7058 four-domain checksums with runtime_a 0x98fc/0x9904 and runtime_b end 0x225bc). All bytes in 0x000000..0x000bff, 0x000d04..0x0081ff, and 0x020000..0x0fffff are byte-identical across all five images; 1CJ1A differs at 5 boot bytes in 0x000c00..0x000d03."
+
+[[relationship]]
+left_family = "sh7059_1me3b"
+right_family = "sh7059_1ww3b"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR images (9FZ3V5DD1 vs 2FZ35YN21) with 44.1 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated, and a byte-identical rev-limit fuel-cut state machine; all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binaries."
+
+[[relationship]]
+left_family = "sh7059_1ek7a"
+right_family = "sh7059_1my2a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 27.5 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated, and the full 1EK7A/1ME3B VVEL role set; all definitions, VQ37 native tables, and split-byte fuel-cut bindings verify directly against the stock binaries."
+
+[[relationship]]
+left_family = "sh7058_8mfk"
+right_family = "sh7058_1ca4a"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7058 1 MiB VQ35HR images (8MFK vs 9MFKLLN4) with 14.6 percent symmetric 64-byte code-window similarity and 14/14 JK08A interpolation kernels relocated; all emitted JK08A definitions tables and axes bind directly against the stock binaries."
+
 [[relationship]]
 left_family = "sh7059_1me3b"
 right_family = "sh7059_1bu4a"

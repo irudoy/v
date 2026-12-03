@@ -90,6 +90,33 @@ eight uint8 points. The final index is bounded at 7; physical quantity and \
 conversion remain unresolved."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014042"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000801d2 (reader \
+000805d0, pool 00080738, 113 masked words)."""
+
+[symbol.editor]
+name = "Transient Multiplier - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0008065a"
+to = "1ek7a:000801d2"
+value = {pool = "00080738", reader = "000805d0", words = 113}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000801d2 (reader \
+000805d0, pool 00080738, 113 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00013bea"
 level = "code"
@@ -137,6 +164,33 @@ value = {pool = "000802b4", reader = "0008014c", words = 113}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000801d2 (reader \
 0008014c, pool 000802b4, 113 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000139f2"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007f15a (reader \
+0007f354, pool 0007f4bc, 113 masked words)."""
+
+[symbol.editor]
+name = "Transient Multiplier - Input 2"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007f3de"
+to = "1me3b:0007f15a"
+value = {pool = "0007f4bc", reader = "0007f354", words = 113}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007f15a (reader \
+0007f354, pool 0007f4bc, 113 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

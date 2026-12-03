@@ -110,6 +110,35 @@ jk78c:00062f80 loads 00013d66 for the call at 00062faa (speedy-guan). Its 16 \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014684"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000735dc (reader \
+00073198, pool 0007361c, 20 masked words)."""
+
+[symbol.editor]
+name = "Knock State Quiet Increment Curve"
+category = "Ignition / State and Event Corrections"
+order = 3006
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0007342c"
+to = "1ek7a:000735dc"
+value = {pool = "0007361c", reader = "00073198", words = 20}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000735dc (reader \
+00073198, pool 0007361c, 20 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000141f4"
 note = [
@@ -172,6 +201,35 @@ value = {pool = "000737d0", reader = "0007334c", words = 567}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000735dc (reader \
 0007334c, pool 000737d0, 567 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001401c"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00071ff4 (reader \
+000720c0, pool 00072540, 247 masked words)."""
+
+[symbol.editor]
+name = "Knock State Quiet Increment Curve"
+category = "Ignition / State and Event Corrections"
+order = 3006
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00072350"
+to = "1me3b:00071ff4"
+value = {pool = "00072540", reader = "000720c0", words = 247}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00071ff4 (reader \
+000720c0, pool 00072540, 247 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

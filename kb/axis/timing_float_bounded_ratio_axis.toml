@@ -102,6 +102,33 @@ the call at 000653bc (debonair-grouse) in r5, as MOV.L jk78c:00058544 loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00015ffa"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000669b6 (reader \
+00066a3a, pool 00066cc8, 120 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Bounded Ratio Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00066ab6"
+to = "1ek7a:000669b6"
+value = {pool = "00066cc8", reader = "00066a3a", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000669b6 (reader \
+00066a3a, pool 00066cc8, 120 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00015972"
 note = [
@@ -168,6 +195,33 @@ value = {pool = "00066bcc", reader = "0006693e", words = 120}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000669b6 (reader \
 0006693e, pool 00066bcc, 120 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000157da"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065686 (reader \
+00065962, pool 00065bdc, 120 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Bounded Ratio Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000659de"
+to = "1me3b:00065686"
+value = {pool = "00065bdc", reader = "00065962", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065686 (reader \
+00065962, pool 00065bdc, 120 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

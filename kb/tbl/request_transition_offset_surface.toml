@@ -133,6 +133,39 @@ of 00008968 in the same way. At 000b309c the target reads 000114fc as the \
 reads 0001164e at 00096eb0. Stock bytes differ from JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00011b00"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b74ea (reader \
+000b5f9c, pool 000b61d0, 47 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Bound Offset"
+category = "Electronic Throttle Control / Requested Torque"
+order = 134
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_x_name = "Current Gear Index"
+static_axis_y = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_y_name = "Target Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000b6116"
+to = "1ek7a:000b74ea"
+value = {pool = "000b61d0", reader = "000b5f9c", words = 47}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b74ea (reader \
+000b5f9c, pool 000b61d0, 47 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000119c8"
 level = "code"
@@ -205,6 +238,39 @@ value = {pool = "000b75dc", reader = "000b73a0", words = 837}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000b74ea (reader \
 000b73a0, pool 000b75dc, 837 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00011508"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b309c (reader \
+000b2e68, pool 000b31bc, 100 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Bound Offset"
+category = "Electronic Throttle Control / Requested Torque"
+order = 134
+format = "0"
+fine = 1
+coarse = 10
+static_axis_x = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_x_name = "Current Gear Index"
+static_axis_y = [0, 1, 2, 3, 4, 5, 6, 7]
+static_axis_y_name = "Target Gear Index"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000b2fd8"
+to = "1me3b:000b309c"
+value = {pool = "000b31bc", reader = "000b2e68", words = 100}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b309c (reader \
+000b2e68, pool 000b31bc, 100 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

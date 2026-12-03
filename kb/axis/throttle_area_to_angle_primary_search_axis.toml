@@ -20,6 +20,24 @@ notes = [0]
 scale = [1]
 
 [[symbol]]
+layout = "1ca4a"
+address = "00015fb6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c12 (reader \
+0007b9ae, pool 0007bc78, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0007ba4a"
+to = "jk00d:00077c12"
+value = {pool = "0007bc78", reader = "0007b9ae", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c12 (reader \
+0007b9ae, pool 0007bc78, 110 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00013202"
 former = ["courageous-puma/axis/7mfk-00013202"]

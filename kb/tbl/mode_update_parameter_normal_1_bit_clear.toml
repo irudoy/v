@@ -121,6 +121,37 @@ jk78c:000828ba loads 00014014, which reaches the call at jk78c:000828d0 \
 (helper 00028198) in r4. Its 8 stock bytes differ from JK78C in 7 bytes."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014972"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099ad0 (reader \
+00098b26, pool 00098cd8, 70 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Normal 1 Bit Clear"
+category = "Ignition / State and Event Corrections"
+order = 3014
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00098c36"
+to = "1ek7a:00099ad0"
+value = {pool = "00098cd8", reader = "00098b26", words = 70}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099ad0 (reader \
+00098b26, pool 00098cd8, 70 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000144b2"
 note = [
@@ -190,6 +221,37 @@ value = {pool = "00099c7c", reader = "000999f0", words = 251}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00099ad0 (reader \
 000999f0, pool 00099c7c, 251 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001431a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00096052 (reader \
+000961f8, pool 00096360, 159 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Normal 1 Bit Clear"
+category = "Ignition / State and Event Corrections"
+order = 3014
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000962be"
+to = "1me3b:00096052"
+value = {pool = "00096360", reader = "000961f8", words = 159}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00096052 (reader \
+000961f8, pool 00096360, 159 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

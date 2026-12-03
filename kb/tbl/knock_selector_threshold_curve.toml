@@ -110,6 +110,35 @@ jk78c:000631de loads 00013eb0 for the call at 000631e4 (speedy-guan). Its 16 \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014806"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072140 (reader \
+0007319c, pool 00073644, 46 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Threshold Curve"
+category = "Ignition / State and Event Corrections"
+order = 3003
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00073578"
+to = "1me3b:00072140"
+value = {pool = "00073644", reader = "0007319c", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072140 (reader \
+0007319c, pool 00073644, 46 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001434e"
 note = [
@@ -172,6 +201,35 @@ value = {pool = "000737f8", reader = "0007334c", words = 567}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00073728 (reader \
 0007334c, pool 000737f8, 567 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000141ae"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072140 (reader \
+000720c0, pool 00072568, 247 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector Threshold Curve"
+category = "Ignition / State and Event Corrections"
+order = 3003
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007249c"
+to = "1me3b:00072140"
+value = {pool = "00072568", reader = "000720c0", words = 247}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072140 (reader \
+000720c0, pool 00072568, 247 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

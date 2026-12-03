@@ -10,8 +10,15 @@ from tools.romviz import model
 REGISTERED_ROMS = (
     "1BU4A",
     "1BU5A",
+    "1CA4A",
+    "1CA5A",
+    "1CJ0A",
+    "1CJ1A",
+    "1CL0A",
     "1EK7A",
     "1ME3B",
+    "1MY2A",
+    "1MY3A",
     "1ND0A",
     "1ND3B",
     "1PN5A",
@@ -19,6 +26,9 @@ REGISTERED_ROMS = (
     "1PP9A",
     "1WW2A",
     "1WW3A",
+    "1WW3B",
+    "3EV2A",
+    "3EV3A",
     "JK00A",
     "JK00C",
     "JK00D",
@@ -158,7 +168,10 @@ def test_all_models_build_with_exact_registered_identities(atlas):
     by_id = {rom["id"]: rom for rom in atlas["roms"]}
 
     assert tuple(by_id) == REGISTERED_ROMS
-    sh7059 = {"1BU4A", "1BU5A", "1EK7A", "1ME3B", "1ND0A", "1ND3B", "1PN5A", "1PN5B", "1PP9A", "1WW2A", "1WW3A", "JU66B"}
+    sh7059 = {
+        "1BU4A", "1BU5A", "1EK7A", "1ME3B", "1MY2A", "1MY3A", "1ND0A", "1ND3B",
+        "1PN5A", "1PN5B", "1PP9A", "1WW2A", "1WW3A", "1WW3B", "3EV2A", "3EV3A", "JU66B",
+    }
     assert all(by_id[rom]["size"] == 0x180000 for rom in sh7059)
     assert all(
         by_id[rom]["size"] == 0x100000
@@ -251,7 +264,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
     assert rom["published"]["source"] == "defs/1ME3B.xml"
     assert rom["family"]["fields"]["canonical"] == "1ME3B"
     assert {item["family"] for item in rom["family"]["relationships"]} == {
-        "sh7059_1nd", "sh7058_jk78c", "sh7059_1bu4a"}
+        "sh7059_1nd", "sh7058_jk78c", "sh7059_1bu4a", "sh7059_1ww3b"}
     assert rom["counts"]["diagnostics"] > 0
     assert rom["counts"]["integrity"] > 0
     assert {

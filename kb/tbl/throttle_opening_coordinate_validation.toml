@@ -87,6 +87,24 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ca4a"
+address = "0001cd84"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+00081e5c, pool 00082000, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:00081f3a"
+to = "jk00d:0007dc72"
+value = {pool = "00082000", reader = "00081e5c", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+00081e5c, pool 00082000, 147 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001bc58"
 

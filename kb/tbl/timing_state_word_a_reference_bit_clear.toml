@@ -118,6 +118,35 @@ jk78c:000660ea loads 0000eace, which reaches the call at 000660f8 \
 (airborne-fox) in r4. Its 512 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0000f080"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+000758d8, pool 000763e8, 213 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word A Reference Bit Clear"
+category = "Ignition / State and Event Corrections"
+order = 3050
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0007622a"
+to = "1ek7a:0007645a"
+value = {pool = "000763e8", reader = "000758d8", words = 213}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+000758d8, pool 000763e8, 213 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000f048"
 note = [
@@ -191,6 +220,35 @@ value = {pool = "0007661c", reader = "00075b0c", words = 3006}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
 00075b0c, pool 0007661c, 3006 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000ea88"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dde (reader \
+000747ec, pool 000752fc, 295 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word A Reference Bit Clear"
+category = "Ignition / State and Event Corrections"
+order = 3050
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007513e"
+to = "1me3b:00074dde"
+value = {pool = "000752fc", reader = "000747ec", words = 295}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dde (reader \
+000747ec, pool 000752fc, 295 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

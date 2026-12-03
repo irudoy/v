@@ -102,6 +102,33 @@ base, which reaches the call at 0005904a (blue-mouflon) in r5. Its 32 stock \
 bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001521a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708a (reader \
+0006715a, pool 00067314, 115 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Denominator Gain Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006718a"
+to = "1ek7a:0006708a"
+value = {pool = "00067314", reader = "0006715a", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708a (reader \
+0006715a, pool 00067314, 115 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014d52"
 note = [
@@ -166,6 +193,33 @@ value = {pool = "00067218", reader = "0006705e", words = 115}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0006708a (reader \
 0006705e, pool 00067218, 115 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014baa"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
+0006608a, pool 00066244, 115 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Denominator Gain Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000660ba"
+to = "1me3b:00065d5a"
+value = {pool = "00066244", reader = "0006608a", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
+0006608a, pool 00066244, 115 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

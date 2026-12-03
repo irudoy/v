@@ -137,6 +137,35 @@ git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_command_count_s
 key = "test_vvel_command_shaft_angle_second_scale"
 
 [[symbol]]
+layout = "1my2a"
+address = "0001c278"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+0005dbd8, pool 0005dd78, 46 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 15
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0005dbe6"
+to = "1ek7a:0005dada"
+value = {pool = "0005dd78", reader = "0005dbd8", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+0005dbd8, pool 0005dd78, 46 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001b65e"
 summary = """
@@ -196,6 +225,35 @@ value = {pool = "0005dc70", reader = "0005dad0", words = 46}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
 0005dad0, pool 0005dc70, 46 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001b736"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005c7e2 (reader \
+0005cb20, pool 0005ccc0, 46 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 15
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0005cb2e"
+to = "1me3b:0005c7e2"
+value = {pool = "0005ccc0", reader = "0005cb20", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0005c7e2 (reader \
+0005cb20, pool 0005ccc0, 46 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

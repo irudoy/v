@@ -164,6 +164,35 @@ git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_ramp_delay_scal
 key = "test_ramp_delay_local_count_scale"
 
 [[symbol]]
+layout = "1my2a"
+address = "00014bc6"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+00064948, pool 00064bd0, 277 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Throttled - Ramp Delay"
+category = "Variable Valve Timing / VVEL Duration"
+order = 21
+format = "0"
+fine = 100
+coarse = 1000
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006496c"
+to = "1ek7a:0006486c"
+value = {pool = "00064bd0", reader = "00064948", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+00064948, pool 00064bd0, 277 masked words)."""
+
+[[symbol]]
 layout = "1pn5a"
 address = "000149e2"
 level = "code"
@@ -194,6 +223,35 @@ value = {pool = "00064ad4", reader = "0006484c", words = 277}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
 0006484c, pool 00064ad4, 277 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001456e"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063558 (reader \
+0006388c, pool 00063b14, 277 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Throttled - Ramp Delay"
+category = "Variable Valve Timing / VVEL Duration"
+order = 21
+format = "0"
+fine = 100
+coarse = 1000
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000638b0"
+to = "1me3b:00063558"
+value = {pool = "00063b14", reader = "0006388c", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063558 (reader \
+0006388c, pool 00063b14, 277 masked words)."""
 
 [[status]]
 layout = "1nd"

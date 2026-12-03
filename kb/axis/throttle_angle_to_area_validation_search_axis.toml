@@ -52,6 +52,24 @@ Direct stock-binary bin-reader match against 1me3b:000b9096 (reader \
 000b83a8, pool 000b84fc, 168 masked words)."""
 
 [[symbol]]
+layout = "1ca4a"
+address = "0001cd84"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+00081e5c, pool 00082000, 147 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:00081f3a"
+to = "jk00d:0007dc72"
+value = {pool = "00082000", reader = "00081e5c", words = 147}
+note = """
+Direct stock-binary bin-reader match against jk00d:0007dc72 (reader \
+00081e5c, pool 00082000, 147 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "0001c696"
 former = ["tidy-boar/axis/1ek7a-0001c696"]
@@ -203,6 +221,24 @@ exact-bytes pair 000b1688/000b9088 reads the exact 32-word axis at the same \
 call ordinal through the 32-point uint16 leaf 0002be20"""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001c798"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000bd6a2 (reader \
+000bc288, pool 000bc3dc, 168 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000bc296"
+to = "1ek7a:000bd6a2"
+value = {pool = "000bc3dc", reader = "000bc288", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000bd6a2 (reader \
+000bc288, pool 000bc3dc, 168 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001bafe"
 former = ["blond-peccary/axis/1nd-0001bafe"]
@@ -231,6 +267,24 @@ value = {pool = "000ae37c", reader = "000ae072", words = 225}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000ae19c (reader \
 000ae072, pool 000ae37c, 225 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001bc56"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b9096 (reader \
+000b8ebc, pool 000b9010, 168 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000b8eca"
+to = "1me3b:000b9096"
+value = {pool = "000b9010", reader = "000b8ebc", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b9096 (reader \
+000b8ebc, pool 000b9010, 168 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

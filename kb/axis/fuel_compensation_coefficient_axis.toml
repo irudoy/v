@@ -86,6 +86,33 @@ where MOV.L jk78c:00040e18 loads 00013b08 for call 6 of 9 at 00040e1e \
 (fortunate-adder)."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014372"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:00034a4c (reader \
+000346c0, pool 00034920, anchor 00034770/00034a7c, 13 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Coefficient Input Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00034740"
+to = "1ek7a:00034a4c"
+value = {anchor = "00034770", donor_anchor = "00034a7c", pool = "00034920", reader = "000346c0", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:00034a4c (reader \
+000346c0, pool 00034920, anchor 00034770/00034a7c, 13 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00013f3a"
 level = "code"
@@ -132,6 +159,33 @@ value = {pool = "00034c2c", reader = "000342c4", words = 974}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00034a4c (reader \
 000342c4, pool 00034c2c, 974 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013d22"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033cf2 (reader \
+000338a0, pool 00034200, 317 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Coefficient Input Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00034016"
+to = "1me3b:00033cf2"
+value = {pool = "00034200", reader = "000338a0", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033cf2 (reader \
+000338a0, pool 00034200, 317 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

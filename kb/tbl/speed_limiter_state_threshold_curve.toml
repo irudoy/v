@@ -244,6 +244,35 @@ target reads 000172d6 as the word curve looked up on athletic-gharial, as \
 JK78C 00094d6c reads 00016c14 at 00094eac. Stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00017dda"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4226 (reader \
+000b2dc4, pool 000b2fe4, 38 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed Limit - Throttle Request - Oil Temperature"
+category = "Limiters / Engine Speed / Driving"
+order = 202
+format = "0"
+fine = 50
+coarse = 250
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000b2ef6"
+to = "1ek7a:000b4226"
+value = {pool = "000b2fe4", reader = "000b2dc4", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4226 (reader \
+000b2dc4, pool 000b2fe4, 38 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00017222"
 level = "code"
@@ -302,6 +331,35 @@ value = {pool = "000b4344", reader = "000b4124", words = 516}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000b4226 (reader \
 000b4124, pool 000b4344, 516 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000172ca"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000b0058, pool 000b0330, 13 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed Limit - Throttle Request - Oil Temperature"
+category = "Limiters / Engine Speed / Driving"
+order = 202
+format = "0"
+fine = 50
+coarse = 250
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000b0150"
+to = "1me3b:000aff84"
+value = {pool = "000b0330", reader = "000b0058", words = 13}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
+000b0058, pool 000b0330, 13 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -88,6 +88,33 @@ contains eight uint8 points. The final index is bounded at 7; physical \
 quantity and conversion remain unresolved."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000144d8"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ff38 (reader \
+0008035c, pool 000804cc, 117 masked words)."""
+
+[symbol.editor]
+name = "Composite Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000803c0"
+to = "1ek7a:0007ff38"
+value = {pool = "000804cc", reader = "0008035c", words = 117}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ff38 (reader \
+0008035c, pool 000804cc, 117 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00013ffa"
 level = "code"
@@ -133,6 +160,33 @@ value = {pool = "00080048", reader = "0007fed8", words = 117}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff38 (reader \
 0007fed8, pool 00080048, 117 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013e78"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
+0007f0e0, pool 0007f250, 117 masked words)."""
+
+[symbol.editor]
+name = "Composite Multiplier - Input 1"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007f144"
+to = "1me3b:0007eec0"
+value = {pool = "0007f250", reader = "0007f0e0", words = 117}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
+0007f0e0, pool 0007f250, 117 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

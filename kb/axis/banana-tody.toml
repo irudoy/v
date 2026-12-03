@@ -1,4 +1,23 @@
 [[symbol]]
+layout = "1ca4a"
+address = "000109ac"
+name = "foamy-frigatebird"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+0007b9ae, pool 0007bc90, 110 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0007ba7a"
+to = "jk00d:00077c42"
+value = {pool = "0007bc90", reader = "0007b9ae", words = 110}
+note = """
+Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
+0007b9ae, pool 0007bc90, 110 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000e98e"
 name = "banana-tody"

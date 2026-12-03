@@ -119,6 +119,35 @@ as MOV.L jk78c:000668ca loads 0000a9ca, which reaches the call at 00066962 \
 bytes."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0000b008"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076cd2 (reader \
+000758d8, pool 00076c08, 317 masked words)."""
+
+[symbol.editor]
+name = "Timing Centered Code 2/8 Bank 0 Flag Set"
+category = "Ignition / State and Event Corrections"
+order = 3024
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00076aa2"
+to = "1ek7a:00076cd2"
+value = {pool = "00076c08", reader = "000758d8", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076cd2 (reader \
+000758d8, pool 00076c08, 317 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000ae10"
 note = [
@@ -193,6 +222,35 @@ value = {pool = "00076b78", reader = "00075b0c", words = 3006}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00076ad0 (reader \
 00075b0c, pool 00076b78, 3006 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000ae90"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075656 (reader \
+000747ec, pool 00075b1c, 335 masked words)."""
+
+[symbol.editor]
+name = "Timing Centered Code 2/8 Bank 0 Flag Set"
+category = "Ignition / State and Event Corrections"
+order = 3024
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000759b6"
+to = "1me3b:00075656"
+value = {pool = "00075b1c", reader = "000747ec", words = 335}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075656 (reader \
+000747ec, pool 00075b1c, 335 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

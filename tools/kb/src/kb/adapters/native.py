@@ -119,6 +119,7 @@ FUEL_CUT_KEYS = frozenset({
     "stock_sha256", "function_size", "function_sha256", "coordinator_pointer_site",
     "coordinator_predicate_ordinal", "predicate_call_site", "predicate_instruction_ordinal",
     "delay_calibration_value", "axis_values", "caps_values", "curve_values", "evidence",
+    "state_armed_address",
     *(name for name, _ in FUEL_CUT_SYMBOLS), *(name for name, _ in BITS), *BINDINGS})
 
 
@@ -362,7 +363,10 @@ def declare_fuel_cut(b, root, document, src, catalog):
             if mask <= 0 or mask & (mask - 1):
                 b.issue("schema", src, f"{subject}.{name}", f"mask {mask:#x} holds no single bit")
                 continue
-            bits.append({"bit": mask.bit_length() - 1, "name": bit})
+            entry = {"bit": mask.bit_length() - 1, "name": bit}
+            if bit == "armed" and "state_armed_address" in target:
+                entry["offset"] = target["state_armed_address"] - target["state_address"]
+            bits.append(entry)
         if "state_address" in keys and bits:
             b.keys(keys["state_address"], {"bit": sorted(bits, key=lambda item: item["bit"])},
                    src)
@@ -495,10 +499,10 @@ FUEL_CUT_ORDER = (
     "stock_sha256", "function_address", "function_size", "function_sha256",
     "coordinator_address", "coordinator_pointer_site", "coordinator_predicate_ordinal",
     "predicate_call_site", "predicate_instruction_ordinal", "selector_address", "rpm_address",
-    "state_address", "state_active_mask", "state_armed_mask", "delay_address",
-    "delay_calibration_address", "delay_calibration_value", "axis_address", "axis_values",
-    "caps_address", "caps_values", "curves_address", "curve_values", "pointer_bindings",
-    "ram_pointer_bindings", "evidence")
+    "state_address", "state_armed_address", "state_active_mask", "state_armed_mask",
+    "delay_address", "delay_calibration_address", "delay_calibration_value", "axis_address",
+    "axis_values", "caps_address", "caps_values", "curves_address", "curve_values",
+    "pointer_bindings", "ram_pointer_bindings", "evidence")
 ENTRY_ADDRESSES = frozenset({"address", "axis_x", "axis_y"})
 # Elements per line of the curve values.
 CURVE_ROW = 8
@@ -530,6 +534,8 @@ def render_fuel_cut(document):
         _known(target, FUEL_CUT_ORDER, f"target.{rom}")
         lines += ["", f"[target.{rom}]"]
         for key in FUEL_CUT_ORDER:
+            if key not in target:
+                continue
             value = target[key]
             if key in BINDINGS:
                 lines.append(f"{key} = [")
@@ -601,6 +607,8 @@ FUEL_CUT_TARGETS = (
     "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
     "1PN5A", "1PN5B", "1PP9A",
     "1BU4A", "1BU5A", "1WW2A", "1WW3A",
+    "1WW3B", "3EV2A", "3EV3A",
+    "1MY2A", "1MY3A",
 )
 TARGETS = (*FUEL_CUT_TARGETS, "JK00C", "JK00D")
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
@@ -887,14 +895,17 @@ def fuel_cut_document(model):
                 )
             donor_layout, donor_addr = match.location(matches[0]["to"])
             donor_size, donor_digest = repo.signatures(donor_layout, model.root)[donor_addr]
-            size = donor_size
+            match_val = matches[0].get("value")
+            size = match_val.get("size", donor_size) if isinstance(match_val, dict) else donor_size
             digest = donor_digest if matches[0].get("kind") == "byte-identical" else matches[0]["sha256"]
             if hashlib.sha256(data[function.address:function.address + size]).hexdigest() != digest:
                 raise repo.KbError(
                     f"{subject}: function bytes at {function.address:08x} differ from expected digest",
                     code=3,
                 )
-        masks = {item["name"]: 1 << item["bit"] for item in found["state_address"].value("bit")}
+        bit_items = {item["name"]: item for item in found["state_address"].value("bit")}
+        masks = {name: 1 << item["bit"] for name, item in bit_items.items()}
+        armed_offset = bit_items.get("armed", {}).get("offset", 0)
         values = {}
         for name, key, _ in FUEL_CUT_DATA:
             symbol = found[name]
@@ -910,6 +921,8 @@ def fuel_cut_document(model):
                   "predicate_instruction_ordinal": (site - coordinator.address) // 2,
                   "state_active_mask": masks["active"], "state_armed_mask": masks["armed"],
                   **{name: symbol.address for name, symbol in found.items()},
+                  **({"state_armed_address": found["state_address"].address + armed_offset}
+                     if armed_offset else {}),
                   **values, "delay_calibration_value": values["delay_calibration_value"][0],
                   **_function_bindings(model, function, layout, data),
                   "evidence": call["note"]}

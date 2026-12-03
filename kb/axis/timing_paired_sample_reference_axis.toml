@@ -89,6 +89,33 @@ call at jk78c:00068758 (helper 000282c8) in r5. Its 16 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014c92"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:000789c0 (reader \
+00078712, pool 00078954, anchor 000787fa/00078a28, 161 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Sample Reference Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00078792"
+to = "1ek7a:000789c0"
+value = {anchor = "000787fa", donor_anchor = "00078a28", pool = "00078954", reader = "00078712", words = 161}
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:000789c0 (reader \
+00078712, pool 00078954, anchor 000787fa/00078a28, 161 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014792"
 note = [
@@ -145,6 +172,33 @@ value = {pool = "00078b88", reader = "00078954", words = 279}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000789c0 (reader \
 00078954, pool 00078b88, 279 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001463a"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077334 (reader \
+00077624, pool 00077858, 277 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Sample Reference Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00077694"
+to = "1me3b:00077334"
+value = {pool = "00077858", reader = "00077624", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077334 (reader \
+00077624, pool 00077858, 277 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

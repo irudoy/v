@@ -102,6 +102,33 @@ reaches the call at 0005811a (pristine-slug) in r5. Its 16 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001516e"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006642e (reader \
+0006651a, pool 00066710, 42 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Product Coefficient Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006652e"
+to = "1ek7a:0006642e"
+value = {pool = "00066710", reader = "0006651a", words = 42}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006642e (reader \
+0006651a, pool 00066710, 42 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014ca6"
 note = [
@@ -168,6 +195,33 @@ value = {pool = "00066614", reader = "0006641e", words = 119}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0006642e (reader \
 0006641e, pool 00066614, 119 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014afe"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000650fe (reader \
+00065442, pool 00065638, 40 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Product Coefficient Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00065456"
+to = "1me3b:000650fe"
+value = {pool = "00065638", reader = "00065442", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000650fe (reader \
+00065442, pool 00065638, 40 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

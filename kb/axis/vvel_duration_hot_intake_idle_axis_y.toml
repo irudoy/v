@@ -85,6 +85,33 @@ supports = "identity"
 at = "1me3b:00063418"
 
 [[symbol]]
+layout = "1my2a"
+address = "00016fd0"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064490 (reader \
+000643c2, pool 00064830, 160 masked words)."""
+
+[symbol.editor]
+name = "Target Torque [Nm]"
+format = "0.0"
+fine = 0.1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00064594"
+to = "1ek7a:00064490"
+value = {pool = "00064830", reader = "000643c2", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064490 (reader \
+000643c2, pool 00064830, 160 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000166c8"
 quantity = "temp"
@@ -164,6 +191,33 @@ value = {pool = "00064730", reader = "000642c2", words = 379}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00064490 (reader \
 000642c2, pool 00064730, 379 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000166c0"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006317c (reader \
+00063304, pool 00063770, 379 masked words)."""
+
+[symbol.editor]
+name = "Target Torque [Nm]"
+format = "0.0"
+fine = 0.1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000634d4"
+to = "1me3b:0006317c"
+value = {pool = "00063770", reader = "00063304", words = 379}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006317c (reader \
+00063304, pool 00063770, 379 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

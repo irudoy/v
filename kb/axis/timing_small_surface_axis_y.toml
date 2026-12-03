@@ -106,6 +106,33 @@ the call at 000755b4 (dashing-badger) in r6, as MOV.L jk78c:00066a9a loads \
 8 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00013d42"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076c22 (reader \
+000758d8, pool 00076bdc, 317 masked words)."""
+
+[symbol.editor]
+name = "Timing Small Surface Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000769f2"
+to = "1ek7a:00076c22"
+value = {pool = "00076bdc", reader = "000758d8", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076c22 (reader \
+000758d8, pool 00076bdc, 317 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001396a"
 note = [
@@ -178,6 +205,33 @@ value = {pool = "00075f10", reader = "00075b0c", words = 3006}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00075eba (reader \
 00075b0c, pool 00075f10, 3006 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013702"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000755a6 (reader \
+000747ec, pool 00075af0, 335 masked words)."""
+
+[symbol.editor]
+name = "Timing Small Surface Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00075906"
+to = "1me3b:000755a6"
+value = {pool = "00075af0", reader = "000747ec", words = 335}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000755a6 (reader \
+000747ec, pool 00075af0, 335 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

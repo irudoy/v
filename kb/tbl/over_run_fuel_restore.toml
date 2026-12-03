@@ -137,6 +137,24 @@ Direct stock-binary bin-reader match against 1me3b:0007c248 (reader \
 0007bd74, pool 0007bfac, 173 masked words)."""
 
 [[symbol]]
+layout = "1ca4a"
+address = "0001554f"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00051af0 (reader \
+00053202, pool 000533c8, 18 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:000532a8"
+to = "jk00d:00051af0"
+value = {pool = "000533c8", reader = "00053202", words = 18}
+note = """
+Direct stock-binary bin-reader match against jk00d:00051af0 (reader \
+00053202, pool 000533c8, 18 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00014488"
 
@@ -160,6 +178,24 @@ note = """
 the target restore coordinator 0007c1b0 of 564 bytes reproduces the \
 instruction structure of 1ND0A 00077888 and reads the lower table first \
 through 0002aa48; the calibration differs only in the four trailing cells"""
+
+[[symbol]]
+layout = "1my2a"
+address = "00014664"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+0007d67e, pool 0007d8bc, 30 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0007d71c"
+to = "1ek7a:0007db1a"
+value = {pool = "0007d8bc", reader = "0007d67e", words = 30}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+0007d67e, pool 0007d8bc, 30 masked words)."""
 
 [[symbol]]
 layout = "1nd"
@@ -191,6 +227,24 @@ value = {pool = "0007dc20", reader = "0007da80", words = 326}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
 0007da80, pool 0007dc20, 326 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013ffc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007c248 (reader \
+0007c4ec, pool 0007c724, 28 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007c584"
+to = "1me3b:0007c248"
+value = {pool = "0007c724", reader = "0007c4ec", words = 28}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007c248 (reader \
+0007c4ec, pool 0007c724, 28 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

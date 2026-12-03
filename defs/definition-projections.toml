@@ -40,6 +40,101 @@ switching, rolling launch, or CAN telemetry patches).
 """
 evidence = "Direct stock-binary bin-reader and masked-match homology bindings against 1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x96c0/0x96c8), and projected DTC descriptors."
 
+[projection.1CA4A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "b58f810d19d4a85a445d708d7ac96746bfb0721cfd305b783e965ec4371e2919"
+addresses = "registries/JK08A-1CA4A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX35 (S51, 2009+) VQ35HR 7AT
+USA/RUS/EUR (sh7058_1ca4a canonical), SWID 9MFKLLN4, 14.6% 64-byte code-window
+similarity against JK00D. Relocates the canonical JK08A stock presentation via
+direct stock-binary bindings against jk00d and 7mfk. RomRaider maintains the
+application and calibration checksums. Stock definitions only (no map
+switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk (l0 = false), verified SH7058 four-domain checksums (runtime_a 0x98fc/0x9904, runtime_b end 0x225bc), and projected DTC descriptors."
+
+[projection.1CA5A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "83ffcc971f48889f49905d1a735c7f6487f7ef75a7152784638c64c47abaf3dc"
+addresses = "registries/JK08A-1CA4A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX35 (S51, 2009+) VQ35HR 7AT
+USA/RUS/EUR (exact-code sibling of 1CA4A), SWID 9MFKLLN4, 14.6% 64-byte
+code-window similarity against JK00D. Relocates the canonical JK08A stock
+presentation via direct stock-binary bindings against jk00d and 7mfk. RomRaider
+maintains the application and calibration checksums. Stock definitions only (no
+map switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk (l0 = false), verified SH7058 four-domain checksums (runtime_a 0x98fc/0x9904, runtime_b end 0x225bc), and projected DTC descriptors."
+
+[projection.1CJ0A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c7236476547fbc0549e920230dd48da600a198f6ba6e7ebc4be851b3f82f2cd4"
+addresses = "registries/JK08A-1CA4A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX35 (S51, 2009+) VQ35HR 7AT
+RUS/EUR/General (exact-code sibling of 1CA4A), SWID 9MFKLLN4, 14.6% 64-byte
+code-window similarity against JK00D. Relocates the canonical JK08A stock
+presentation via direct stock-binary bindings against jk00d and 7mfk. RomRaider
+maintains the application and calibration checksums. Stock definitions only (no
+map switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk (l0 = false), verified SH7058 four-domain checksums (runtime_a 0x98fc/0x9904, runtime_b end 0x225bc), and projected DTC descriptors."
+
+[projection.1CJ1A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "76a4d7742773110d6322c80c58361bf41d229238e29e5b9f881d284aa751d53d"
+addresses = "registries/JK08A-1CA4A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX35 (S51, 2009+) VQ35HR 7AT
+RUS/EUR/General (exact-code sibling of 1CA4A), SWID 9MFKLLN4, 14.6% 64-byte
+code-window similarity against JK00D. Relocates the canonical JK08A stock
+presentation via direct stock-binary bindings against jk00d and 7mfk. RomRaider
+maintains the application and calibration checksums. Stock definitions only (no
+map switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk (l0 = false), verified SH7058 four-domain checksums (runtime_a 0x98fc/0x9904, runtime_b end 0x225bc), and projected DTC descriptors."
+
+[projection.1CL0A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "b8adabcccfa740ad8abd16b6e0e8e1e3dd109c1195a40ecc377b8239c397fa76"
+addresses = "registries/JK08A-1CA4A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX35 (S51, 2009+) VQ35HR 7AT
+GCC (exact-code sibling of 1CA4A), SWID 9MFKLLN4, 14.6% 64-byte code-window
+similarity against JK00D. Relocates the canonical JK08A stock presentation via
+direct stock-binary bindings against jk00d and 7mfk. RomRaider maintains the
+application and calibration checksums. Stock definitions only (no map
+switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk (l0 = false), verified SH7058 four-domain checksums (runtime_a 0x98fc/0x9904, runtime_b end 0x225bc), and projected DTC descriptors."
+
 [projection.1EK7A]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -92,6 +187,46 @@ evidence = "Reviewed structural function correspondence against 1ND0A, interpola
 
 [projection.1ME3B.switch]
 developer_immobilizer = 0x00008671
+
+[projection.1MY2A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "d50dbcbadbfc837b3e536330bdf16a0a9df12fcebf11592c0f17266783919d8a"
+addresses = "registries/JK08A-1MY2A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti M37 / M37x (Y51) VQ37VHR 7AT
+4WD ASCD RUS (sh7059_1my2a canonical), SWID 2FZ35YN21, 27.5% 64-byte
+code-window similarity against 1EK7A. Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and split-byte fuel-cut
+limits via direct stock-binary bindings against 1ek7a and 1me3b. RomRaider
+maintains the application and calibration checksums. Stock definitions only (no
+map switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader and shape-masked homology bindings against 1ek7a/1me3b (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9874/0x987c, retained vector_sum16 0x7c56), and projected DTC descriptors."
+
+[projection.1MY3A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c4a7839d9f902582379c0d22aaab3167a73651472c77418ed4a21d312bfa8a6c"
+addresses = "registries/JK08A-1MY2A.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti M37x (Y51) VQ37VHR 7AT 4WD
+ACC RUS (exact-code sibling of 1MY2A), SWID 2FZ35YN21, 27.5% 64-byte
+code-window similarity against 1EK7A. Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and split-byte fuel-cut
+limits via direct stock-binary bindings against 1ek7a and 1me3b. RomRaider
+maintains the application and calibration checksums. Stock definitions only (no
+map switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader and shape-masked homology bindings against 1ek7a/1me3b (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9874/0x987c, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
 [projection.1ND0A]
 source = "JK08A"
@@ -255,6 +390,66 @@ application and calibration checksums. Stock definitions only (no map
 switching, rolling launch, or CAN telemetry patches).
 """
 evidence = "Direct stock-binary bin-reader and masked-match homology bindings against 1me3b/1nd (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x96c0/0x96c8), and projected DTC descriptors."
+
+[projection.1WW3B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1e3cb3712541778e2bb55c91d016db060aa35bffb92cbd2c516d721eeaca1c63"
+addresses = "registries/JK08A-1WW3B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX37 (S51) VQ37VHR 7AT 4WD
+RUS/EUR (sh7059_1ww3b canonical), SWID 2FZ35YN21, 44.1% 64-byte code-window
+similarity against 1ME3B. Relocates the canonical JK08A stock presentation and
+target-native VQ37 tables, axes, and fuel-cut limits via direct stock-binary
+bindings against 1me3b and 1ek7a. RomRaider maintains the application and
+calibration checksums. Stock definitions only (no map switching, rolling
+launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9700/0x9708, retained vector_sum16 0x7c56), and projected DTC descriptors."
+
+[projection.3EV2A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "42306158867ff0bd3e9d12009ed06e0231bb73b078728c1ebba2527146cfc2c2"
+addresses = "registries/JK08A-1WW3B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX37 / QX70 (S51) VQ37VHR
+7AT 4WD RUS/EUR/General (exact-code sibling of 1WW3B), SWID 2FZ35YN21, 44.1%
+64-byte code-window similarity against 1ME3B. Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+direct stock-binary bindings against 1me3b and 1ek7a. RomRaider maintains the
+application and calibration checksums. Stock definitions only (no map
+switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9700/0x9708, retained vector_sum16 0x7c56), and projected DTC descriptors."
+
+[projection.3EV3A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "12a0bd37295ffa67cdcbb9488431e290933c28b3250f1065fae8a35d219d9754"
+addresses = "registries/JK08A-1WW3B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+Lightweight non-L0 definitions layout for Infiniti FX37 / QX70 (S51) VQ37VHR
+7AT 4WD RUS/EUR/General (exact-code sibling of 1WW3B), SWID 2FZ35YN21, 44.1%
+64-byte code-window similarity against 1ME3B. Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+direct stock-binary bindings against 1me3b and 1ek7a. RomRaider maintains the
+application and calibration checksums. Stock definitions only (no map
+switching, rolling launch, or CAN telemetry patches).
+"""
+evidence = "Direct stock-binary bin-reader and byte-identical homology bindings against 1me3b/1ek7a (l0 = false), verified SH7059 five-domain checksums (runtime_a 0x9700/0x9708, retained vector_sum16 0x7c56), and projected DTC descriptors."
 
 [projection.JK00C]
 source = "JK08A"

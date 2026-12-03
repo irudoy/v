@@ -336,6 +336,35 @@ supports = "identity"
 at = "1me3b:00084910"
 
 [[symbol]]
+layout = "1my2a"
+address = "00016dc8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085aac (reader \
+00085916, pool 00085e40, 31 masked words)."""
+
+[symbol.editor]
+name = "End of Injection Angle - Base"
+category = "Fuelling / Injection"
+order = 23
+format = "0"
+fine = 4
+coarse = 20
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00085dc2"
+to = "1ek7a:00085aac"
+value = {pool = "00085e40", reader = "00085916", words = 31}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085aac (reader \
+00085916, pool 00085e40, 31 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00016540"
 level = "code"
@@ -381,6 +410,35 @@ value = {pool = "00085b28", reader = "00085604", words = 405}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00085aac (reader \
 00085604, pool 00085b28, 405 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000164d8"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008465c (reader \
+00084496, pool 000849b8, 101 masked words)."""
+
+[symbol.editor]
+name = "End of Injection Angle - Base"
+category = "Fuelling / Injection"
+order = 23
+format = "0"
+fine = 4
+coarse = 20
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0008493e"
+to = "1me3b:0008465c"
+value = {pool = "000849b8", reader = "00084496", words = 101}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0008465c (reader \
+00084496, pool 000849b8, 101 masked words)."""
 
 [[symbol]]
 layout = "jk00c"

@@ -27,6 +27,25 @@ relies = "level"
 supports = "scale"
 
 [[symbol]]
+layout = "1ca4a"
+address = "00015cf1"
+level = "code"
+former = ["intake_cvtc_target_correction_rpm_axis/axis/1ca4a-00015ce9"]
+note = """
+Direct stock-binary bin-reader match against jk00d:000c35da (reader \
+000ce82e, pool 000ce9f0, offset 0xf0, 19 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:000ce83c"
+to = "jk00d:000c35da"
+value = {offset = 240, pool = "000ce9f0", reader = "000ce82e", words = 19}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c35da (reader \
+000ce82e, pool 000ce9f0, offset 0xf0, 19 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012f9a"
 former = ["glossy-antelope/axis/7mfk-00012f9a"]

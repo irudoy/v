@@ -21,7 +21,10 @@ SUPPORTED_TARGETS = frozenset({
     "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
     "1PN5A", "1PN5B", "1PP9A",
     "1BU4A", "1BU5A", "1WW2A", "1WW3A",
+    "1WW3B", "3EV2A", "3EV3A",
+    "1MY2A", "1MY3A",
 })
+OPTIONAL_TARGET_FIELDS = frozenset({"state_armed_address"})
 TARGET_FIELDS = frozenset({
     "stock_sha256",
     "function_address",
@@ -91,6 +94,7 @@ class Target:
     pointer_bindings: tuple[PointerBinding, ...]
     ram_pointer_bindings: tuple[PointerBinding, ...]
     evidence: str
+    state_armed_address: int | None = None
 
 
 def _address(value, context, *, ram=False):
@@ -159,11 +163,14 @@ def _load_registry_cached(path, _mtime_ns, _size):
     result = {}
     for rom, row in rows.items():
         context = f"{path} [target.{rom}]"
-        if not isinstance(row, dict) or set(row) != TARGET_FIELDS:
+        if (
+            not isinstance(row, dict)
+            or not (TARGET_FIELDS <= set(row) <= (TARGET_FIELDS | OPTIONAL_TARGET_FIELDS))
+        ):
             actual = set(row) if isinstance(row, dict) else set()
             raise NativeFuelCutError(
                 f"{context}: fields differ; missing={sorted(TARGET_FIELDS - actual)}; "
-                f"extra={sorted(actual - TARGET_FIELDS)}"
+                f"extra={sorted(actual - (TARGET_FIELDS | OPTIONAL_TARGET_FIELDS))}"
             )
         for key in (
             "stock_sha256",
@@ -284,6 +291,15 @@ def _load_registry_cached(path, _mtime_ns, _size):
             pointer_bindings=pointer_groups["pointer_bindings"],
             ram_pointer_bindings=pointer_groups["ram_pointer_bindings"],
             evidence=evidence.strip(),
+            state_armed_address=(
+                _address(
+                    row["state_armed_address"],
+                    f"{context}.state_armed_address",
+                    ram=True,
+                )
+                if "state_armed_address" in row
+                else None
+            ),
         )
         if not romkit.monotone(target.axis_values):
             raise NativeFuelCutError(f"{context}.axis_values are not monotone")
@@ -308,7 +324,10 @@ def _load_registry_cached(path, _mtime_ns, _size):
             or not 0 < target.state_armed_mask <= 0x80
             or target.state_active_mask & (target.state_active_mask - 1)
             or target.state_armed_mask & (target.state_armed_mask - 1)
-            or target.state_active_mask & target.state_armed_mask
+            or (
+                (target.state_armed_address is None or target.state_armed_address == target.state_address)
+                and (target.state_active_mask & target.state_armed_mask)
+            )
         ):
             raise NativeFuelCutError(f"{context}: state masks are invalid")
         if (
@@ -346,6 +365,11 @@ def _load_registry_cached(path, _mtime_ns, _size):
                 target.selector_address,
                 target.rpm_address,
                 target.state_address,
+                *(
+                    (target.state_armed_address,)
+                    if target.state_armed_address is not None
+                    else ()
+                ),
                 target.delay_address,
             )
         ):

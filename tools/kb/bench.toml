@@ -137,9 +137,9 @@ baseline = [
 id = 10
 question = "The state of the knowledge base"
 command = "kb brief"
-# The answer lists every fact owner of the registry table, which grows with
-# the registries.
-budget = 2500
+# The answer lists every fact owner of the registry table and every layout,
+# which grow as layouts and registries are added.
+budget = 2800
 expect = [
     '^graph .*fingerprint .*commit',
     '^fact owners$',

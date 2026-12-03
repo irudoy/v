@@ -166,7 +166,7 @@ LEDGER = Table(_plain("registry", "order", "binding", "fields", "notes", "storag
                       "contract", "scale", "title", "name")
                + (("dependency", Array(LEDGER_DEPENDENCY)), ("offset", Array(LEDGER_OFFSET))),
                sort=("registry",))
-BIT = Table(_plain("bit", "name", "summary", "level") + (("evidence", Array(EVIDENCE)),),
+BIT = Table(_plain("bit", "name", "offset", "summary", "level") + (("evidence", Array(EVIDENCE)),),
             sort=("bit",))
 CURATED = Table(_plain("order", "name", "title", "notes"))
 SOURCE = Table(_plain("layout", "path", "sha256", "sections", "anchor", "role"), sort=("path", "anchor"))

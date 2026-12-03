@@ -103,6 +103,33 @@ reaches the call at 0005938a (pristine-slug) in r5. Its 16 stock bytes equal \
 JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000152fa"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006736a (reader \
+000673b4, pool 00067638, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Axis A"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006746a"
+to = "1ek7a:0006736a"
+value = {pool = "00067638", reader = "000673b4", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006736a (reader \
+000673b4, pool 00067638, 139 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014e32"
 note = [
@@ -168,6 +195,33 @@ value = {pool = "0006753c", reader = "000672b8", words = 139}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0006736a (reader \
 000672b8, pool 0006753c, 139 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014c8a"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+000662e4, pool 00066568, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Axis A"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0006639a"
+to = "1me3b:0006603a"
+value = {pool = "00066568", reader = "000662e4", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006603a (reader \
+000662e4, pool 00066568, 139 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

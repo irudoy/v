@@ -107,6 +107,24 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ca4a"
+address = "000094be"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against jk00d:00050c22 (reader \
+000520fc, pool 0005230c, anchor 0005217c/00050c00, 34 shape-masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0005219e"
+to = "jk00d:00050c22"
+value = {anchor = "0005217c", donor_anchor = "00050c00", pool = "0005230c", reader = "000520fc", shape = true, words = 34}
+note = """
+Anchored stock-binary bin-reader match against jk00d:00050c22 (reader \
+000520fc, pool 0005230c, anchor 0005217c/00050c00, 34 shape-masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000934e"
 former = ["stereotyped-nuthatch/tbl/7mfk-0000934e"]
@@ -406,6 +424,26 @@ supports = "identity"
 at = "1me3b:0007b1a0"
 
 [[status]]
+layout = "1my2a"
+state = "absent"
+note = """
+The 1MY2A periodic fuel-cut coordinator at 0007bbe4 dispatches the VQ37 \
+rev-limit predicate at 0007c662 using target-native caps and curves rather \
+than the 7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00022208"
+value = "0007bbe4"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007bda6"
+value = "b45c"
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """
@@ -438,6 +476,26 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:0007bff4"
 value = "b44e2e2b"
+
+[[status]]
+layout = "1ww3b"
+state = "absent"
+note = """
+The 1WW3B periodic fuel-cut coordinator at 0007aaa8 dispatches the VQ37 \
+rev-limit predicate at 0007b4d4 using target-native caps and curves rather \
+than the 7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0002215c"
+value = "0007aaa8"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007ac66"
+value = "b435"
 
 [[status]]
 layout = "jk78c"

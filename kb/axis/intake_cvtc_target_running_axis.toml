@@ -197,6 +197,33 @@ path = "defs/analysis/valve-timing/VQ37.running-rpm-axis-scale.md"
 note = "Bounded fine/coarse PID0C relation and separate integer axis placements."
 
 [[symbol]]
+layout = "1my2a"
+address = "0001804a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446a (reader \
+000643c2, pool 00064820, 160 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006456e"
+to = "1ek7a:0006446a"
+value = {pool = "00064820", reader = "000643c2", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446a (reader \
+000643c2, pool 00064820, 160 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00017472"
 note = [
@@ -263,6 +290,33 @@ value = {pool = "00064720", reader = "000642c2", words = 379}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0006446a (reader \
 000642c2, pool 00064720, 379 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001753a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "rpm"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063156 (reader \
+00063304, pool 00063760, 379 masked words)."""
+
+[symbol.editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 3.125
+coarse = 12.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000634ae"
+to = "1me3b:00063156"
+value = {pool = "00063760", reader = "00063304", words = 379}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063156 (reader \
+00063304, pool 00063760, 379 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

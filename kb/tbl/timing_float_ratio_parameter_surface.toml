@@ -115,6 +115,35 @@ loads 0000b9fa, which reaches the call at 00057f56 (voracious-oriole) in r4. \
 Its 128 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0000c078"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006633c, pool 000666cc, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3102
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006643a"
+to = "1ek7a:0006633a"
+value = {pool = "000666cc", reader = "0006633c", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006633c, pool 000666cc, 80 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000be40"
 note = [
@@ -186,6 +215,35 @@ value = {pool = "000665d0", reader = "00066240", words = 80}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
 00066240, pool 000665d0, 80 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000bd00"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00065264, pool 000655f4, 80 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Parameter Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3102
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00065362"
+to = "1me3b:0006500a"
+value = {pool = "000655f4", reader = "00065264", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
+00065264, pool 000655f4, 80 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

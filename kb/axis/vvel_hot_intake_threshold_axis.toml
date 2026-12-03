@@ -136,6 +136,33 @@ supports = "identity"
 at = "1me3b:0006747c"
 
 [[symbol]]
+layout = "1my2a"
+address = "00014b86"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006b8e2 (reader \
+0006a2ac, pool 0006bb88, 29 masked words)."""
+
+[symbol.editor]
+name = "Coolant Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006b9ca"
+to = "1ek7a:0006b8e2"
+value = {pool = "0006bb88", reader = "0006a2ac", words = 29}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006b8e2 (reader \
+0006a2ac, pool 0006bb88, 29 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000146ae"
 note = """
@@ -179,6 +206,33 @@ value = {pool = "0006ba94", reader = "0006a1c8", words = 2456}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0006b8e2 (reader \
 0006a1c8, pool 0006ba94, 2456 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001452e"
+level = "code"
+storage = "uint8"
+points = 8
+quantity = "temp"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006a3ce (reader \
+000691d4, pool 0006a828, 31 masked words)."""
+
+[symbol.editor]
+name = "Coolant Temperature [degC]"
+format = "0"
+fine = 1
+coarse = 5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0006a72e"
+to = "1me3b:0006a3ce"
+value = {pool = "0006a828", reader = "000691d4", words = 31}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0006a3ce (reader \
+000691d4, pool 0006a828, 31 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -115,6 +115,35 @@ call at jk78c:00065060 (helper 00027ee0) in r4. Its 64 stock bytes differ \
 from JK78C in 21 bytes."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00009e18"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+000750ae, pool 0007521c, 101 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Endpoint B"
+category = "Ignition / State and Event Corrections"
+order = 3032
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00075110"
+to = "1ek7a:0007533a"
+value = {pool = "0007521c", reader = "000750ae", words = 101}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+000750ae, pool 0007521c, 101 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00009d60"
 note = [
@@ -183,6 +212,35 @@ value = {pool = "00075448", reader = "000752dc", words = 157}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
 000752dc, pool 00075448, 157 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00009ca0"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 8
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073ccc (reader \
+00073fca, pool 0007412c, 137 masked words)."""
+
+[symbol.editor]
+name = "Timing Pair Ramp Endpoint B"
+category = "Ignition / State and Event Corrections"
+order = 3032
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007402c"
+to = "1me3b:00073ccc"
+value = {pool = "0007412c", reader = "00073fca", words = 137}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00073ccc (reader \
+00073fca, pool 0007412c, 137 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

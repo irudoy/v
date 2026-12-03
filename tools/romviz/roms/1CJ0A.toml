@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "1CJ0A"
+label = "23710-1CJ0A"
+annotation_source = "1ca4a non-L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/1CJ0A.dtc.csv"
+definition_xml = "defs/1CJ0A.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "1ca4a"

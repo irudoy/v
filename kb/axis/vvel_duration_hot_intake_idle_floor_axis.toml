@@ -56,6 +56,33 @@ supports = "identity"
 at = "1me3b:000633ec"
 
 [[symbol]]
+layout = "1my2a"
+address = "00016eb0"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064426 (reader \
+000643c2, pool 00064804, 160 masked words)."""
+
+[symbol.editor]
+name = "Demand [%]"
+format = "0.0"
+fine = 0.125
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006452a"
+to = "1ek7a:00064426"
+value = {pool = "00064804", reader = "000643c2", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064426 (reader \
+000643c2, pool 00064804, 160 masked words)."""
+
+[[symbol]]
 layout = "1pn5a"
 address = "00016d74"
 level = "code"
@@ -81,6 +108,33 @@ value = {pool = "00064704", reader = "000642c2", words = 379}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00064426 (reader \
 000642c2, pool 00064704, 379 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000165c0"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063112 (reader \
+00063304, pool 00063744, 379 masked words)."""
+
+[symbol.editor]
+name = "Demand [%]"
+format = "0.0"
+fine = 0.125
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0006346a"
+to = "1me3b:00063112"
+value = {pool = "00063744", reader = "00063304", words = 379}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00063112 (reader \
+00063304, pool 00063744, 379 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

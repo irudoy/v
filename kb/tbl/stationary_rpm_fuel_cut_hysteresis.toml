@@ -139,6 +139,24 @@ Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
 0007afda, pool 0007b18c, 46 masked words)."""
 
 [[symbol]]
+layout = "1ca4a"
+address = "00008612"
+level = "code"
+note = """
+Anchored stock-binary bin-reader match against jk00d:00050dee (reader \
+000522ce, pool 00052544, anchor 0005234e/00050dcc, 12 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:00052370"
+to = "jk00d:00050dee"
+value = {anchor = "0005234e", donor_anchor = "00050dcc", pool = "00052544", reader = "000522ce", words = 12}
+note = """
+Anchored stock-binary bin-reader match against jk00d:00050dee (reader \
+000522ce, pool 00052544, anchor 0005234e/00050dcc, 12 masked words)."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008567"
 former = ["cobalt-gazelle/tbl/1ek7a-00008567"]
@@ -164,6 +182,24 @@ sha256 = "df7ce855b046e8052d03b6cdb25bd72dd3db81c77dcbfc5a24d419a897273559"
 note = """
 normalized-shape pair 00076b90/0007b25e reads the exact 36 and 30 activation \
 and release threshold pair at the same call ordinal"""
+
+[[symbol]]
+layout = "1my2a"
+address = "0000856c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
+0007c722, pool 0007ca40, 64 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0007c866"
+to = "1me3b:0007b3a2"
+value = {pool = "0007ca40", reader = "0007c722", words = 64}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
+0007c722, pool 0007ca40, 64 masked words)."""
 
 [[symbol]]
 layout = "1nd"
@@ -197,6 +233,24 @@ value = {offset = 1, pool = "0007cc78", reader = "0007c952", words = 194}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ca96 (reader \
 0007c952, pool 0007cc78, offset 0x1, 194 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000853d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
+0007b592, pool 0007b8b0, 66 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007b6d6"
+to = "1me3b:0007b3a2"
+value = {pool = "0007b8b0", reader = "0007b592", words = 66}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
+0007b592, pool 0007b8b0, 66 masked words)."""
 
 [[symbol]]
 layout = "7mfk"

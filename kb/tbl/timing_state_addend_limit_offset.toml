@@ -123,6 +123,35 @@ jk78c:000671b8 loads 000135f0, which reaches the call at jk78c:000671c2 \
 (helper 0002829c) in r4. Its 8 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00013dba"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00077358 (reader \
+00077098, pool 00077338, 76 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Limit Offset"
+category = "Ignition / State and Event Corrections"
+order = 3037
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00077128"
+to = "1ek7a:00077358"
+value = {pool = "00077338", reader = "00077098", words = 76}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00077358 (reader \
+00077098, pool 00077338, 76 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000139c2"
 summary = """
@@ -195,6 +224,35 @@ value = {pool = "0007756c", reader = "000772cc", words = 520}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00077358 (reader \
 000772cc, pool 0007756c, 520 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001377a"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075cdc (reader \
+00075fac, pool 00076250, 12 masked words)."""
+
+[symbol.editor]
+name = "Timing State Addend Limit Offset"
+category = "Ignition / State and Event Corrections"
+order = 3037
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007603c"
+to = "1me3b:00075cdc"
+value = {pool = "00076250", reader = "00075fac", words = 12}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00075cdc (reader \
+00075fac, pool 00076250, 12 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

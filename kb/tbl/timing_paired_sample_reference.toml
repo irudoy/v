@@ -101,6 +101,35 @@ r4, as MOV.L jk78c:00068750 loads 0001430c, which reaches the call at \
 jk78c:00068758 (helper 000282c8) in r4. Its 16 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014ca2"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+00078714, pool 00078958, anchor 000787fa/00078a28, 161 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Sample Reference"
+category = "Ignition / State and Event Corrections"
+order = 3035
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00078794"
+to = "1ek7a:000789c2"
+value = {anchor = "000787fa", donor_anchor = "00078a28", pool = "00078958", reader = "00078714", words = 161}
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+00078714, pool 00078958, anchor 000787fa/00078a28, 161 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000147a2"
 note = [
@@ -164,6 +193,35 @@ value = {pool = "00078b8c", reader = "00078954", words = 279}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
 00078954, pool 00078b8c, 279 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001464a"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077336 (reader \
+00077624, pool 0007785c, 277 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Sample Reference"
+category = "Ignition / State and Event Corrections"
+order = 3035
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00077696"
+to = "1me3b:00077336"
+value = {pool = "0007785c", reader = "00077624", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077336 (reader \
+00077624, pool 0007785c, 277 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

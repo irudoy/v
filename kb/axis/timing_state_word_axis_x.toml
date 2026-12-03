@@ -102,6 +102,33 @@ which reaches the call at 000660f8 (airborne-fox) in r5. Its 32 stock bytes \
 equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00016608"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076450 (reader \
+000758d8, pool 000763e0, 213 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00076220"
+to = "1ek7a:00076450"
+value = {pool = "000763e0", reader = "000758d8", words = 213}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076450 (reader \
+000758d8, pool 000763e0, 213 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00015f20"
 note = [
@@ -166,6 +193,33 @@ value = {pool = "00076614", reader = "00075b0c", words = 3006}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00076450 (reader \
 00075b0c, pool 00076614, 3006 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00015db8"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd4 (reader \
+000747ec, pool 000752f4, 295 masked words)."""
+
+[symbol.editor]
+name = "Timing State Word Axis X"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00075134"
+to = "1me3b:00074dd4"
+value = {pool = "000752f4", reader = "000747ec", words = 295}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074dd4 (reader \
+000747ec, pool 000752f4, 295 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

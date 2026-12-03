@@ -105,6 +105,35 @@ supports = "identity"
 at = "1me3b:00048b7c"
 
 [[symbol]]
+layout = "1my2a"
+address = "0000a378"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:00034a42 (reader \
+000346b6, pool 0003491c, anchor 00034770/00034a7c, 13 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Main - Alternate"
+category = "Fuelling / Compensation"
+order = 21
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00034736"
+to = "1ek7a:00034a42"
+value = {anchor = "00034770", donor_anchor = "00034a7c", pool = "0003491c", reader = "000346b6", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1ek7a:00034a42 (reader \
+000346b6, pool 0003491c, anchor 00034770/00034a7c, 13 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000a2c0"
 note = """
@@ -163,6 +192,35 @@ value = {pool = "00034c28", reader = "000342c4", words = 974}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00034a42 (reader \
 000342c4, pool 00034c28, 974 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000a200"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033ce8 (reader \
+000338a0, pool 000341fc, 317 masked words)."""
+
+[symbol.editor]
+name = "Fuel Compensation - Main - Alternate"
+category = "Fuelling / Compensation"
+order = 21
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0003400c"
+to = "1me3b:00033ce8"
+value = {pool = "000341fc", reader = "000338a0", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00033ce8 (reader \
+000338a0, pool 000341fc, 317 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -122,6 +122,37 @@ jk78c:000828d0 (helper 00028198) in r4. Its 8 stock bytes differ from JK78C \
 in 7 bytes."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000149aa"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b34 (reader \
+00098b26, pool 00098d00, 70 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Edge 1 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3009
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00098c9a"
+to = "1ek7a:00099b34"
+value = {pool = "00098d00", reader = "00098b26", words = 70}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b34 (reader \
+00098b26, pool 00098d00, 70 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000144ea"
 note = [
@@ -191,6 +222,37 @@ value = {pool = "00099ca4", reader = "000999f0", words = 251}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00099b34 (reader \
 000999f0, pool 00099ca4, 251 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014352"
+level = "code"
+storage = "uint8"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000960b6 (reader \
+000961f8, pool 00096388, 159 masked words)."""
+
+[symbol.editor]
+name = "Mode Update Parameter Edge 1 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3009
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00096322"
+to = "1me3b:000960b6"
+value = {pool = "00096388", reader = "000961f8", words = 159}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000960b6 (reader \
+000961f8, pool 00096388, 159 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

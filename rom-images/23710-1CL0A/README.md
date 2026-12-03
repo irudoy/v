@@ -1,7 +1,8 @@
 # 23710-1CL0A source evidence
 
-The stock flash image was imported on 2026-11-29 and registered under
-`stage=parked`. The package carries the flash binary alone: no ECU label
+The stock flash image was imported on 2026-11-29 and promoted to `stage=active`
+as an exact-code sibling in the lightweight non-L0 definitions family
+`sh7058_1ca4a` (layout `1ca4a`, canonical `1CA4A`). The package carries the flash binary alone: no ECU label
 transcription, no Hitachi hardware number (`MECxxx`), no PCMFlash
 identification record, and no external EEPROM read.
 

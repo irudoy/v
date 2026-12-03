@@ -106,6 +106,33 @@ loads 000154ac, which reaches the call at 00057fae (airborne-fox) in r6. Its \
 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001605a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad18 (reader \
+0005ad54, pool 0005af10, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Response Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0005ae28"
+to = "1ek7a:0005ad18"
+value = {pool = "0005af10", reader = "0005ad54", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad18 (reader \
+0005ad54, pool 0005af10, 139 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000159d2"
 note = [
@@ -172,6 +199,33 @@ value = {pool = "0005ae04", reader = "0005ac48", words = 139}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0005ad18 (reader \
 0005ac48, pool 0005ae04, 139 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001583a"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00059a28 (reader \
+00059ca0, pool 00059e54, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Response Axis Y"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00059d74"
+to = "1me3b:00059a28"
+value = {pool = "00059e54", reader = "00059ca0", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00059a28 (reader \
+00059ca0, pool 00059e54, 139 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

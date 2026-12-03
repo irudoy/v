@@ -151,6 +151,24 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ca4a"
+address = "0000b0a4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c3694 (reader \
+000ce7e8, pool 000cea14, 77 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:000ce8b0"
+to = "jk00d:000c3694"
+value = {pool = "000cea14", reader = "000ce7e8", words = 77}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c3694 (reader \
+000ce7e8, pool 000cea14, 77 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000ab5a"
 former = ["humongous-skunk/tbl/7mfk-0000ab5a"]
@@ -531,6 +549,19 @@ counterpart of 1ND 0010ecf8, without a call in the slot of source accessor \
 000bda64"""
 
 [[status]]
+layout = "1my2a"
+state = "absent"
+note = """
+The 1MY2A intake CVTC/VVEL resolver at 00064570 uses the VQ37 target-native \
+intake surfaces rather than the 7MFK intake CVTC surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00064570"
+value = "d4ac66936de34a0b"
+
+[[status]]
 layout = "1nd"
 state = "absent"
 note = """
@@ -562,6 +593,19 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1pn5a:000222ec"
 value = "00138624"
+
+[[status]]
+layout = "1ww3b"
+state = "absent"
+note = """
+The 1WW3B intake CVTC/VVEL resolver at 000634b0 uses the VQ37 target-native \
+intake surfaces rather than the 7MFK intake CVTC surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000634b0"
+value = "d4ac66936de34a0b"
 
 [[status]]
 layout = "jk78c"

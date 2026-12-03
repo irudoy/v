@@ -115,6 +115,35 @@ base, which reaches the call at 0005936e (pristine-slug) in r4. Its 16 stock \
 bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001567a"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067354 (reader \
+000673b4, pool 0006762c, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Factor B"
+category = "Ignition / Timing Model Corrections"
+order = 3118
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00067454"
+to = "1ek7a:00067354"
+value = {pool = "0006762c", reader = "000673b4", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067354 (reader \
+000673b4, pool 0006762c, 139 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000151b2"
 note = [
@@ -185,6 +214,35 @@ value = {pool = "00067530", reader = "000672b8", words = 139}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00067354 (reader \
 000672b8, pool 00067530, 139 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001500a"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066024 (reader \
+000662e4, pool 0006655c, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Attenuation Factor B"
+category = "Ignition / Timing Model Corrections"
+order = 3118
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00066384"
+to = "1me3b:00066024"
+value = {pool = "0006655c", reader = "000662e4", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00066024 (reader \
+000662e4, pool 0006655c, 139 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

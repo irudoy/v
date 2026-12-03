@@ -101,6 +101,33 @@ MOV.L jk78c:00059438 loads 0001485c, which reaches the call at 0005943c \
 (loose-lion) in r5. Its 64 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001523a"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d6e (reader \
+00066d48, pool 00066ffc, 305 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Normalized Multiplier Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00066e6e"
+to = "1ek7a:00066d6e"
+value = {pool = "00066ffc", reader = "00066d48", words = 305}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d6e (reader \
+00066d48, pool 00066ffc, 305 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014d72"
 note = [
@@ -165,6 +192,33 @@ value = {pool = "00066f00", reader = "00066c4c", words = 321}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00066d6e (reader \
 00066c4c, pool 00066f00, 321 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014bca"
+level = "code"
+storage = "uint16"
+points = 32
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065a3e (reader \
+00065c78, pool 00065f2c, 317 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Normalized Multiplier Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00065d9e"
+to = "1me3b:00065a3e"
+value = {pool = "00065f2c", reader = "00065c78", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065a3e (reader \
+00065c78, pool 00065f2c, 317 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

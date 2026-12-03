@@ -114,6 +114,35 @@ MOV.L jk78c:00059436 loads 0001546c, which reaches the call at 0005943c \
 (loose-lion) in r4. Its 64 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001601a"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d70 (reader \
+00066d48, pool 00067000, 305 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Normalized Multiplier Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3120
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00066e70"
+to = "1ek7a:00066d70"
+value = {pool = "00067000", reader = "00066d48", words = 305}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d70 (reader \
+00066d48, pool 00067000, 305 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00015992"
 note = [
@@ -183,6 +212,35 @@ value = {pool = "00066f04", reader = "00066c4c", words = 321}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00066d70 (reader \
 00066c4c, pool 00066f04, 321 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000157fa"
+level = "code"
+storage = "uint16"
+cols = 32
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065a40 (reader \
+00065c78, pool 00065f30, 317 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Normalized Multiplier Curve"
+category = "Ignition / Timing Model Corrections"
+order = 3120
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00065da0"
+to = "1me3b:00065a40"
+value = {pool = "00065f30", reader = "00065c78", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00065a40 (reader \
+00065c78, pool 00065f30, 317 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

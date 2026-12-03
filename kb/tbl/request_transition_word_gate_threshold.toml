@@ -126,6 +126,38 @@ at 00096d8c. Stock bytes 0064 differ from JK78C ffff and equal 1ND0A; 1ND3B \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000095a0"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8a0a (reader \
+000b6d98, pool 000b7710, 136 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Input Word Gate Threshold"
+category = "Electronic Throttle Control / Requested Torque"
+order = 131
+format = "0"
+fine = 1
+coarse = 10
+constant_content = true
+static_axis = ["word gate threshold"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000b7646"
+to = "1ek7a:000b8a0a"
+value = {pool = "000b7710", reader = "000b6d98", words = 136}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8a0a (reader \
+000b6d98, pool 000b7710, 136 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000939e"
 level = "code"
@@ -198,6 +230,38 @@ value = {pool = "000b8630", reader = "000b818c", words = 1427}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000b8444 (reader \
 000b818c, pool 000b8630, 1427 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00009462"
+level = "code"
+storage = "uint16"
+cols = 1
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3fe0 (reader \
+000b3c1a, pool 000b3fb0, 54 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Input Word Gate Threshold"
+category = "Electronic Throttle Control / Requested Torque"
+order = 131
+format = "0"
+fine = 1
+coarse = 10
+constant_content = true
+static_axis = ["word gate threshold"]
+static_axis_name = "Constant"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000b3efe"
+to = "1me3b:000b3fe0"
+value = {pool = "000b3fb0", reader = "000b3c1a", words = 54}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3fe0 (reader \
+000b3c1a, pool 000b3fb0, 54 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

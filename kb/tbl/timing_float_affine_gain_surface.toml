@@ -114,6 +114,35 @@ call at 00064ece (expert-herring) in r4, as MOV.L jk78c:00057df6 loads \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00011900"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
+00066292, pool 00066408, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Gain Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000662f6"
+to = "1ek7a:000661f6"
+value = {pool = "00066408", reader = "00066292", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
+00066292, pool 00066408, 85 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000117c8"
 note = [
@@ -185,6 +214,35 @@ value = {pool = "0006630c", reader = "00066196", words = 85}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
 00066196, pool 0006630c, 85 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00011308"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
+000651ba, pool 00065330, 85 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Affine Gain Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3101
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0006521e"
+to = "1me3b:00064ec6"
+value = {pool = "00065330", reader = "000651ba", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
+000651ba, pool 00065330, 85 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

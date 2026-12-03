@@ -113,6 +113,35 @@ jk78c:00059a00 forms 00014d4c from the GBR base, which reaches the call at \
 00059a04 (blue-mouflon) in r4. Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0001572a"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067720 (reader \
+00067796, pool 00067954, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3124
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00067820"
+to = "1ek7a:00067720"
+value = {pool = "00067954", reader = "00067796", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067720 (reader \
+00067796, pool 00067954, 155 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00015262"
 note = [
@@ -183,6 +212,35 @@ value = {pool = "00067858", reader = "0006769a", words = 155}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00067720 (reader \
 0006769a, pool 00067858, 155 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000150ba"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
+000666c6, pool 00066884, 155 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Multi Product Auxiliary Factor"
+category = "Ignition / Timing Model Corrections"
+order = 3124
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00066750"
+to = "1me3b:000663f0"
+value = {pool = "00066884", reader = "000666c6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
+000666c6, pool 00066884, 155 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -62,6 +62,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ca4a"
+address = "0001c6ba"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00076276 (reader \
+00079fec, pool 0007a0e0, 92 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0007a082"
+to = "jk00d:00076276"
+value = {pool = "0007a0e0", reader = "00079fec", words = 92}
+note = """
+Direct stock-binary bin-reader match against jk00d:00076276 (reader \
+00079fec, pool 0007a0e0, 92 masked words)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b588"
 

@@ -447,3 +447,71 @@ def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
     target_bin.write_bytes(target_buf)
     match.reset_indexes()
     assert "masked words" in match.verify(model, target_sym, item)
+
+
+def test_shape_masked_bin_reader_and_non_l0_function(tmp_path):
+    root, layouts = _build_synthetic_pair(tmp_path)
+    # 0x2a04 (r12) vs 0x2804 (r14) fails strict bin-reader without anchor,
+    # but verifies cleanly with shape = True (register-invariant SH-2E opcode shape).
+    shape_item = {
+        "kind": "bin-reader",
+        "supports": "homology",
+        "at": "lite:00002a04",
+        "to": "donor:00002804",
+        "value": {
+            "reader": "00002a00",
+            "pool": "00002a60",
+            "words": 12,
+            "shape": True,
+        },
+    }
+    model, sym = _make_model(root, layouts, 0x1100, 0x1300, [shape_item])
+    assert match.verify(model, sym, shape_item) is None
+
+    # Non-L0 function masked-match with shape=True, offset=2, and distinct size=30
+    donor_bin = root / "rom-images" / "DONOR" / "donor.bin"
+    target_bin = root / "rom-images" / "LITE" / "lite.bin"
+    donor_buf = bytearray(donor_bin.read_bytes())
+    target_buf = bytearray(target_bin.read_bytes())
+    # Swap destination register in target at 0x2204 (d4xx -> d5xx) and extend size by 2 bytes
+    w = int.from_bytes(target_buf[0x2204:0x2206], "big")
+    _put_u16(target_buf, 0x2204, (w & 0xF0FF) | 0x0500)
+    _put_u16(donor_buf, 0x201A, 0xC808)
+    _put_u16(target_buf, 0x221A, 0xC801)
+    _put_u16(target_buf, 0x221C, 0xC97F)
+    donor_bin.write_bytes(donor_buf)
+    target_bin.write_bytes(target_buf)
+    donor_digest = hashlib.sha256(donor_buf[0x2000:0x201C]).hexdigest()
+    target_digest = hashlib.sha256(target_buf[0x2200:0x221E]).hexdigest()
+    (root / "l0" / "donor" / "function_signatures.csv").write_text(
+        "addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256\n"
+        f"00002000,28,14,{donor_digest},{donor_digest},{donor_digest}\n",
+        encoding="utf-8",
+    )
+    meaning = Meaning(kind="fn", name="test_shape_fn")
+    donor_sym = Symbol(key=SymbolKey("donor", "fn", 0x2000), meaning=meaning)
+    fn_item = {
+        "kind": "masked-match",
+        "supports": "homology",
+        "at": "lite:00002200",
+        "to": "donor:00002000",
+        "count": 1,
+        "value": {"words": 12, "shape": True, "size": 30, "offset": 2},
+        "sha256": target_digest,
+    }
+    target_sym = Symbol(key=SymbolKey("lite", "fn", 0x2200), meaning=meaning, evidence=[fn_item])
+    meaning.symbols["donor"] = donor_sym
+    meaning.symbols["lite"] = target_sym
+    fn_model = SimpleNamespace(
+        root=root,
+        layouts=layouts,
+        config={"match": {"words": 12}},
+        symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
+        meanings=[meaning],
+    )
+    match.reset_indexes()
+    assert match.verify(fn_model, target_sym, fn_item) is None
+
+    # Size override without sha256 -> rejected
+    no_sha = {k: v for k, v in fn_item.items() if k != "sha256"}
+    assert "requires sha256" in match.verify(fn_model, target_sym, no_sha)

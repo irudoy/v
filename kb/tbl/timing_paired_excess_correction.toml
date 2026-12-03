@@ -111,6 +111,37 @@ the call at 0007747a (helper 0002a9a4) in r4, as MOV.L jk78c:00068900 loads \
 Its 4 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014c5e"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+00078722, pool 00078980, 161 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Excess Correction"
+category = "Ignition / State and Event Corrections"
+order = 3034
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 64, 128, 192]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000788d4"
+to = "1ek7a:00078b02"
+value = {pool = "00078980", reader = "00078722", words = 161}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+00078722, pool 00078980, 161 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00014756"
 note = [
@@ -178,6 +209,37 @@ value = {pool = "00078bb4", reader = "00078954", words = 279}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
 00078954, pool 00078bb4, 279 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00014606"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077476 (reader \
+00077624, pool 00077884, 277 masked words)."""
+
+[symbol.editor]
+name = "Timing Paired Excess Correction"
+category = "Ignition / State and Event Corrections"
+order = 3034
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [0, 64, 128, 192]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000777d6"
+to = "1me3b:00077476"
+value = {pool = "00077884", reader = "00077624", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00077476 (reader \
+00077624, pool 00077884, 277 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -98,6 +98,33 @@ jk78c:000631e2 loads 00013ec0 for the call at 000631e4 (speedy-guan). Its 16 \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00014816"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
+0007319c, pool 00073640, 46 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector State Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00073576"
+to = "1me3b:0007213e"
+value = {pool = "00073640", reader = "0007319c", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
+0007319c, pool 00073640, 46 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001435e"
 note = [
@@ -157,6 +184,33 @@ value = {pool = "000737f4", reader = "0007334c", words = 567}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00073726 (reader \
 0007334c, pool 000737f4, 567 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000141be"
+level = "code"
+storage = "uint8"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
+000720c0, pool 00072564, 247 masked words)."""
+
+[symbol.editor]
+name = "Knock Selector State Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007249a"
+to = "1me3b:0007213e"
+value = {pool = "00072564", reader = "000720c0", words = 247}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
+000720c0, pool 00072564, 247 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

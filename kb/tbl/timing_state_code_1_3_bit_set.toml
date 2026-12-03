@@ -121,6 +121,35 @@ which reaches the call at 000659a0 (fuel_compensation_lookup) in r4. Its 256 \
 stock bytes differ from JK78C in 12 bytes."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0000af08"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075fb0 (reader \
+000758d8, pool 00075ef0, 243 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 1/3 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3040
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00075d80"
+to = "1ek7a:00075fb0"
+value = {pool = "00075ef0", reader = "000758d8", words = 243}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075fb0 (reader \
+000758d8, pool 00075ef0, 243 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000ad10"
 note = [
@@ -194,6 +223,35 @@ value = {pool = "00075eec", reader = "00075b0c", words = 3006}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00075ce0 (reader \
 00075b0c, pool 00075eec, 3006 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000ad90"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074664 (reader \
+000747ec, pool 00074bcc, 285 masked words)."""
+
+[symbol.editor]
+name = "Timing State Code 1/3 Bit Set"
+category = "Ignition / State and Event Corrections"
+order = 3040
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000749c4"
+to = "1me3b:00074664"
+value = {pool = "00074bcc", reader = "000747ec", words = 285}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00074664 (reader \
+000747ec, pool 00074bcc, 285 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

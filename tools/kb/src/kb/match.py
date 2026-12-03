@@ -111,6 +111,22 @@ def masked(word):
     return word
 
 
+def shape(word):
+    """Register- and displacement-invariant SH-2E opcode shape of one word."""
+    top = word >> 12
+    if top in (0x9, 0xD, 0xA, 0xB, 0xE, 0x7, 0x1, 0x5):
+        return word & 0xF000
+    if top in (0x2, 0x3, 0x6):
+        return word & 0xF00F
+    if top == 0x0:
+        return word & 0xF00F if (word & 0x000F) in (0x4, 0x5, 0x6, 0x7, 0xC, 0xD, 0xE, 0xF) else word
+    if top == 0x4:
+        return word & 0xF0FF
+    if top in (0x8, 0xC):
+        return word & 0xFF00
+    return word
+
+
 def words_setting(config):
     return int(config.get("match", {}).get("words", DEFAULT_WORDS))
 
@@ -938,11 +954,34 @@ def _verify_masked_match(ctx):
     failure = _compared(ctx)
     if failure:
         return failure
-    words = _int(ctx.item["value"])
+    raw_value = ctx.item["value"]
+    use_shape = False
+    target_size_override = None
+    match_offset = 0
+    if isinstance(raw_value, dict):
+        extra = sorted(set(raw_value) - {"words", "shape", "size", "offset"})
+        if extra:
+            return f"masked-match value has unknown keys {', '.join(extra)}"
+        words = _int(raw_value.get("words"))
+        use_shape = raw_value.get("shape", False)
+        if not isinstance(use_shape, bool):
+            return f"masked-match shape {use_shape!r} is not boolean"
+        if "size" in raw_value:
+            target_size_override = _int(raw_value["size"])
+            if target_size_override is None or target_size_override <= 0 or target_size_override % 2 or target_size_override > 4096:
+                return f"masked-match size {raw_value['size']!r} is invalid"
+        if "offset" in raw_value:
+            match_offset = _int(raw_value["offset"])
+            if match_offset is None or match_offset < 0 or match_offset % 2:
+                return f"masked-match offset {raw_value['offset']!r} is invalid"
+    else:
+        words = _int(raw_value)
     if words is None or words < ctx.minimum:
         return f"{ctx.item['value']} words; a match needs {ctx.minimum}"
     at_l0 = repo.has_l0(ctx.model.layouts.get(ctx.at[0]))
     if at_l0:
+        if isinstance(raw_value, dict):
+            return "L0 masked-match requires an integer word count"
         failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
         if failure:
             return failure
@@ -970,22 +1009,24 @@ def _verify_masked_match(ctx):
     if donor_sig is None:
         return f"{ctx.to[0]}:{ctx.to[1]:08x} is no function of L0"
     donor_size = donor_sig[0]
-    if 2 * words > donor_size:
-        return f"{words} words exceed donor function size {donor_size}"
+    target_size = target_size_override if target_size_override is not None else donor_size
+    if match_offset + 2 * words > min(donor_size, target_size):
+        return f"{words} words at offset {match_offset} exceed function size ({donor_size}/{target_size})"
     donor_images = _images_of(ctx, ctx.to[0])
     if not donor_images:
         return f"{ctx.to[0]} has no applicable ROM image for masked-match verification"
     selected = _images_of(ctx, ctx.at[0])
     if not selected:
         return f"{ctx.at[0]} has no applicable ROM image for masked-match verification"
+    mask_fn = shape if use_shape else masked
     donor_rom, donor_data = donor_images[0]
     if not _rom_range(donor_data, ctx.to[1], donor_size):
         return f"the {donor_size}-byte range {ctx.to[0]}:{ctx.to[1]:08x} is outside {donor_rom}"
-    pattern = tuple(masked(derive._word(donor_data, ctx.to[1] + 2 * offset)) for offset in range(words))
+    pattern = tuple(mask_fn(derive._word(donor_data, ctx.to[1] + match_offset + 2 * offset)) for offset in range(words))
     for other_rom, other_data in donor_images[1:]:
         if not _rom_range(other_data, ctx.to[1], donor_size):
             return f"the {donor_size}-byte range {ctx.to[0]}:{ctx.to[1]:08x} is outside {other_rom}"
-        other_pat = tuple(masked(derive._word(other_data, ctx.to[1] + 2 * offset)) for offset in range(words))
+        other_pat = tuple(mask_fn(derive._word(other_data, ctx.to[1] + match_offset + 2 * offset)) for offset in range(words))
         if other_pat != pattern:
             return f"{other_rom}: the {words} masked words at {ctx.to[1]:08x} disagree with {donor_rom}"
     donor_matches = 0
@@ -994,12 +1035,12 @@ def _verify_masked_match(ctx):
             continue
         start_addr = body[0]
         if body[-1] - start_addr == 2 * (len(body) - 1) and _rom_range(donor_data, start_addr, 2 * len(body)):
-            run = tuple(masked(derive._word(donor_data, start_addr + 2 * i)) for i in range(len(body)))
+            run = tuple(mask_fn(derive._word(donor_data, start_addr + 2 * i)) for i in range(len(body)))
             for i in range(len(run) - words + 1):
                 if run[i:i + words] == pattern:
                     donor_matches += 1
         else:
-            body_words = [masked(derive._word(donor_data, a)) for a in body]
+            body_words = [mask_fn(derive._word(donor_data, a)) for a in body]
             for i in range(len(body) - words + 1):
                 if body[i + words - 1] - body[i] == 2 * (words - 1) and tuple(body_words[i:i + words]) == pattern:
                     donor_matches += 1
@@ -1007,16 +1048,18 @@ def _verify_masked_match(ctx):
     if failure:
         return failure
     digest = ctx.item.get("sha256")
+    if target_size_override is not None and digest is None:
+        return "masked-match with size override requires sha256"
     for rom, data in selected:
-        if not _rom_range(data, ctx.at[1], donor_size):
-            return f"the {donor_size}-byte range {ctx.at[0]}:{ctx.at[1]:08x} is outside {rom}"
-        found = tuple(masked(derive._word(data, ctx.at[1] + 2 * offset)) for offset in range(words))
+        if not _rom_range(data, ctx.at[1], target_size):
+            return f"the {target_size}-byte range {ctx.at[0]}:{ctx.at[1]:08x} is outside {rom}"
+        found = tuple(mask_fn(derive._word(data, ctx.at[1] + match_offset + 2 * offset)) for offset in range(words))
         if found != pattern:
             return f"{rom}: the {words} masked words at {ctx.at[1]:08x} and {ctx.to[1]:08x} differ"
         if digest is not None:
-            actual = hashlib.sha256(data[ctx.at[1]:ctx.at[1] + donor_size]).hexdigest()
+            actual = hashlib.sha256(data[ctx.at[1]:ctx.at[1] + target_size]).hexdigest()
             if actual != digest:
-                return f"the {donor_size} bytes of {rom} at {ctx.at[1]:08x} differ from sha256"
+                return f"the {target_size} bytes of {rom} at {ctx.at[1]:08x} differ from sha256"
     return None
 
 
@@ -1272,7 +1315,7 @@ def _verify_test(ctx):
 
 
 _BIN_READER_REQUIRED = frozenset({"reader", "pool", "words"})
-_BIN_READER_OPTIONAL = frozenset({"offset", "call", "wrapper", "anchor", "donor_anchor"})
+_BIN_READER_OPTIONAL = frozenset({"offset", "call", "wrapper", "anchor", "donor_anchor", "shape"})
 _BIN_READER_MAX_SPAN = 0x2000
 _BIN_READER_MAX_OFFSET = 0x1000
 _BIN_READER_CALL_BACKTRACK = 48
@@ -1324,24 +1367,24 @@ def _resolve_bin_call(data, reader, call_site):
     return None
 
 
-def _masked_bin_span(data_a, site_a, min_a, data_b, site_b, min_b, max_b=None):
+def _masked_bin_span(data_a, site_a, min_a, data_b, site_b, min_b, max_b=None, mask_fn=masked):
     """Contiguous masked SH-2E instruction run containing `(site_a, site_b)`."""
     limit_b = len(data_b) if max_b is None else min(len(data_b), max_b)
     if (site_a < min_a or site_a + 2 > len(data_a)
             or site_b < min_b or site_b + 2 > limit_b):
         return 0
-    if masked(derive._word(data_a, site_a)) != masked(derive._word(data_b, site_b)):
+    if mask_fn(derive._word(data_a, site_a)) != mask_fn(derive._word(data_b, site_b)):
         return 0
     left = 0
     while (site_a - 2 * (left + 1) >= min_a and site_b - 2 * (left + 1) >= min_b
-           and masked(derive._word(data_a, site_a - 2 * (left + 1)))
-           == masked(derive._word(data_b, site_b - 2 * (left + 1)))):
+           and mask_fn(derive._word(data_a, site_a - 2 * (left + 1)))
+           == mask_fn(derive._word(data_b, site_b - 2 * (left + 1)))):
         left += 1
     right = 0
     while (site_a + 2 * (right + 1) + 2 <= len(data_a)
            and site_b + 2 * (right + 1) + 2 <= limit_b
-           and masked(derive._word(data_a, site_a + 2 * (right + 1)))
-           == masked(derive._word(data_b, site_b + 2 * (right + 1)))):
+           and mask_fn(derive._word(data_a, site_a + 2 * (right + 1)))
+           == mask_fn(derive._word(data_b, site_b + 2 * (right + 1)))):
         right += 1
     return left + right + 1
 
@@ -1384,6 +1427,10 @@ def _verify_bin_reader(ctx):
             return err
     if ("anchor" in spec) != ("donor_anchor" in spec):
         return "bin-reader anchor and donor_anchor must be stated together"
+    use_shape = spec.get("shape", False)
+    if not isinstance(use_shape, bool):
+        return f"bin-reader shape {use_shape!r} is not boolean"
+    mask_fn = shape if use_shape else masked
     at_layout, at_site = ctx.at
     to_layout, to_site = ctx.to
     if at_site % 2 or to_site % 2:
@@ -1464,10 +1511,10 @@ def _verify_bin_reader(ctx):
         if src_effective != ctx.other.address:
             return (f"{rom}: donor load at {to_site:08x} resolves {src_lit:08x} (+{offset:#x} = "
                     f"{src_effective:08x}), not {ctx.other.address:08x}")
-        if not explicit_anchor and any(dest != src_dest for dest in target_dests):
+        if not explicit_anchor and not use_shape and any(dest != src_dest for dest in target_dests):
             return f"{rom}: register mismatch between {at_layout}:{at_site:08x} and {to_layout}:{to_site:08x}"
         for target_rom, target_data in target_images:
-            span = _masked_bin_span(target_data, anchor, reader, donor_data, donor_anchor, donor_min, donor_max)
+            span = _masked_bin_span(target_data, anchor, reader, donor_data, donor_anchor, donor_min, donor_max, mask_fn=mask_fn)
             if span < words:
                 return (f"{target_rom} vs {rom}: masked homology at {anchor:08x}/{donor_anchor:08x} "
                         f"is {span} words, fewer than {words}")

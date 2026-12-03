@@ -126,6 +126,35 @@ loads 00011ace, which reaches the call at 00057fae (airborne-fox) in r4. Its \
 512 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00011f80"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad1c (reader \
+0005ad54, pool 0005af18, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Response Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3103
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0005ae2c"
+to = "1ek7a:0005ad1c"
+value = {pool = "0005af18", reader = "0005ad54", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005ad1c (reader \
+0005ad54, pool 0005af18, 139 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00011e48"
 note = [
@@ -197,6 +226,35 @@ value = {pool = "0005ae0c", reader = "0005ac48", words = 139}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0005ad1c (reader \
 0005ac48, pool 0005ae0c, 139 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00011988"
+level = "code"
+storage = "uint16"
+cols = 16
+rows = 16
+note = """
+Direct stock-binary bin-reader match against 1me3b:00059a2c (reader \
+00059ca0, pool 00059e5c, 139 masked words)."""
+
+[symbol.editor]
+name = "Timing Float Ratio Response Surface"
+category = "Ignition / Timing Model Corrections"
+order = 3103
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00059d78"
+to = "1me3b:00059a2c"
+value = {pool = "00059e5c", reader = "00059ca0", words = 139}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00059a2c (reader \
+00059ca0, pool 00059e5c, 139 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

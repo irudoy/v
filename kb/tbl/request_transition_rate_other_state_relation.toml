@@ -121,6 +121,35 @@ of 00008968 in the same way. At 000b3338 the target reads 0000b8a4 as the \
 at 0009709c. Stock bytes differ from JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0000ba28"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 4
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b7786 (reader \
+000b5f94, pool 000b6464, 32 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate - Current below Target + 2"
+category = "Electronic Throttle Control / Requested Torque"
+order = 139
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000b63aa"
+to = "1ek7a:000b7786"
+value = {pool = "000b6464", reader = "000b5f94", words = 32}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b7786 (reader \
+000b5f94, pool 000b6464, 32 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0000b7f0"
 level = "code"
@@ -190,6 +219,35 @@ value = {pool = "000b7870", reader = "000b73a0", words = 837}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000b7786 (reader \
 000b73a0, pool 000b7870, 837 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000b8b0"
+level = "code"
+storage = "uint8"
+cols = 4
+rows = 4
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3338 (reader \
+000b2e66, pool 000b3424, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate - Current below Target + 2"
+category = "Electronic Throttle Control / Requested Torque"
+order = 139
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000b3272"
+to = "1me3b:000b3338"
+value = {pool = "000b3424", reader = "000b2e66", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b3338 (reader \
+000b2e66, pool 000b3424, 146 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

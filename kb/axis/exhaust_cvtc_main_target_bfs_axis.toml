@@ -47,6 +47,24 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ca4a"
+address = "00015c65"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5a8e (reader \
+000d1222, pool 000d1444, offset 0x6c, 19 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:000d1230"
+to = "jk00d:000c5a8e"
+value = {offset = 108, pool = "000d1444", reader = "000d1222", words = 19}
+note = """
+Direct stock-binary bin-reader match against jk00d:000c5a8e (reader \
+000d1222, pool 000d1444, offset 0x6c, 19 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012f0e"
 former = ["athletic-jackal/axis/7mfk-00012f0e"]

@@ -159,6 +159,54 @@ the call at 00078076 (helper 0002aa48) in r4, as MOV.L jk78c:00068f8c loads \
 Its 16 stock bytes differ from JK78C in 16 bytes."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00013fea"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+00079398, pool 000795c4, 186 masked words)."""
+
+[symbol.editor]
+name = "Timing Transition Delta Threshold"
+category = "Ignition / State and Event Corrections"
+order = 3056
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    176,
+    192,
+    208,
+    224,
+    240,
+]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000794da"
+to = "1ek7a:0007970a"
+value = {pool = "000795c4", reader = "00079398", words = 186}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+00079398, pool 000795c4, 186 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00013b92"
 note = [
@@ -241,6 +289,54 @@ value = {pool = "000797f4", reader = "000795cc", words = 252}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
 000795cc, pool 000797f4, 252 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001399a"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078072 (reader \
+00078294, pool 000784bc, 34 masked words)."""
+
+[symbol.editor]
+name = "Timing Transition Delta Threshold"
+category = "Ignition / State and Event Corrections"
+order = 3056
+format = "0"
+fine = 1
+coarse = 10
+static_axis = [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80,
+    96,
+    112,
+    128,
+    144,
+    160,
+    176,
+    192,
+    208,
+    224,
+    240,
+]
+static_axis_name = "Lookup coordinate [stored count]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000783ce"
+to = "1me3b:00078072"
+value = {pool = "000784bc", reader = "00078294", words = 34}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00078072 (reader \
+00078294, pool 000784bc, 34 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -80,6 +80,33 @@ supports = "identity"
 at = "1me3b:0007b1ac"
 
 [[symbol]]
+layout = "1my2a"
+address = "00017bda"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b422e (reader \
+000b2dc4, pool 000b2fec, 38 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000b2efe"
+to = "1ek7a:000b422e"
+value = {pool = "000b2fec", reader = "000b2dc4", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b422e (reader \
+000b2dc4, pool 000b2fec, 38 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00017072"
 former = ["crystal-cheetah/axis/1nd-00017072"]
@@ -119,6 +146,33 @@ value = {pool = "000b434c", reader = "000b4124", words = 516}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000b422e (reader \
 000b4124, pool 000b434c, 516 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "000170fa"
+level = "code"
+storage = "uint16"
+points = 8
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1ac (reader \
+0007b4d4, pool 0007b658, 95 masked words)."""
+
+[symbol.editor]
+name = "Oil Thermistor Code"
+format = "0"
+fine = 1
+coarse = 1
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0007b4e0"
+to = "1me3b:0007b1ac"
+value = {pool = "0007b658", reader = "0007b4d4", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1me3b:0007b1ac (reader \
+0007b4d4, pool 0007b658, 95 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

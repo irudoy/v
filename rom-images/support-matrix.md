@@ -32,10 +32,13 @@ required meanings without a symbol there, each by the state of its status.
 | Layout | Images | Runtime allocation | Map Switching | Rolling Launch | CAN telemetry | Editor definitions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `1bu4a` | 1BU4A, 1BU5A, 1WW2A, 1WW3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1ca4a` | 1CA4A, 1CA5A, 1CJ0A, 1CJ1A, 1CL0A | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
 | `1ek7a` | 1EK7A | supported; ROM `0x162108..0x166000`, RAM `0xFFFF5600..0xFFFF5900` | supported; 18 switched families | planned | supported; mailbox 26; 6 fields unavailable (6 absent) | supported; 16 meanings without a symbol (16 absent) |
 | `1me3b` | 1ME3B | supported; ROM `0x13B108..0x13F000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | supported; mailbox 26; 6 fields unavailable (6 absent) | supported; 16 meanings without a symbol (16 absent) |
+| `1my2a` | 1MY2A, 1MY3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1nd` | 1ND0A, 1ND3B, JU66B | supported; ROM `0x132108..0x136000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | supported; mailbox 26; 3 fields unavailable (3 absent) | supported; 13 meanings without a symbol (13 absent) |
 | `1pn5a` | 1PN5A, 1PN5B, 1PP9A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `7mfk` | JK00A, JK03A, JK03B, JK08A | supported; ROM `0xD2108..0xD6000`, RAM `0xFFFF5D00..0xFFFF6000` | supported; 12 switched families | supported | supported; mailbox 26; every field available | supported |
 | `jk00c` | JK00C | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | supported; mailbox 26; 1 field unavailable (1 unsupported) | supported; 2 meanings without a symbol (2 absent) |
 | `jk00d` | JK00D | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | supported; mailbox 26; 1 field unavailable (1 unsupported) | supported; 2 meanings without a symbol (2 absent) |

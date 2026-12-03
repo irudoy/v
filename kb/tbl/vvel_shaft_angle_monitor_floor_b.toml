@@ -103,6 +103,35 @@ supports = "identity"
 at = "1me3b:00061f9c"
 
 [[symbol]]
+layout = "1my2a"
+address = "00016f80"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e10 (reader \
+0006318c, pool 00063394, anchor 000636b8/000622bc, 30 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle Monitor Floor - B"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 14
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:0006320c"
+to = "1me3b:00061e10"
+value = {anchor = "000636b8", donor_anchor = "000622bc", pool = "00063394", reader = "0006318c", words = 30}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e10 (reader \
+0006318c, pool 00063394, anchor 000636b8/000622bc, 30 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000166a8"
 summary = """
@@ -174,6 +203,35 @@ value = {pool = "00063294", reader = "0006303e", words = 272}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00063104 (reader \
 0006303e, pool 00063294, 272 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00016690"
+level = "code"
+storage = "uint16"
+cols = 8
+rows = 1
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e10 (reader \
+00062010, pool 000622e4, anchor 00062090/00061d48, 13 masked words)."""
+
+[symbol.editor]
+name = "VVEL Shaft Angle Monitor Floor - B"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 14
+format = "0.00"
+fine = 0.05
+coarse = 0.5
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:0006215a"
+to = "1me3b:00061e10"
+value = {anchor = "00062090", donor_anchor = "00061d48", pool = "000622e4", reader = "00062010", words = 13}
+note = """
+Anchored stock-binary bin-reader match against 1me3b:00061e10 (reader \
+00062010, pool 000622e4, anchor 00062090/00061d48, 13 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

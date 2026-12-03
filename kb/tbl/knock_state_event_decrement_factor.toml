@@ -112,6 +112,35 @@ jk78c:00062fcc loads 00013e90 for the call at 00062fd0 (speedy-guan). Its 16 \
 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "000147e6"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00073198, pool 00073628, 35 masked words)."""
+
+[symbol.editor]
+name = "Knock State Event Decrement Factor"
+category = "Ignition / State and Event Corrections"
+order = 3004
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:00073450"
+to = "1ek7a:00073600"
+value = {pool = "00073628", reader = "00073198", words = 35}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00073198, pool 00073628, 35 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001432e"
 note = [
@@ -174,6 +203,35 @@ value = {pool = "000737dc", reader = "0007334c", words = 567}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
 0007334c, pool 000737dc, 567 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0001418e"
+level = "code"
+storage = "uint8"
+cols = 16
+rows = 1
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072018 (reader \
+000720c0, pool 0007254c, 247 masked words)."""
+
+[symbol.editor]
+name = "Knock State Event Decrement Factor"
+category = "Ignition / State and Event Corrections"
+order = 3004
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00072374"
+to = "1me3b:00072018"
+value = {pool = "0007254c", reader = "000720c0", words = 247}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00072018 (reader \
+000720c0, pool 0007254c, 247 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

@@ -98,6 +98,33 @@ MOV.L jk78c:00062cd2 loads 0001577a for the call at 00062cdc (blue-mouflon). \
 Its 32 stock bytes equal JK78C."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00016308"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00071db4 (reader \
+00073198, pool 000733c8, 33 masked words)."""
+
+[symbol.editor]
+name = "Knock State Bound Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000731e8"
+to = "1me3b:00071db4"
+value = {pool = "000733c8", reader = "00073198", words = 33}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00071db4 (reader \
+00073198, pool 000733c8, 33 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "00015ca0"
 note = [
@@ -157,6 +184,33 @@ value = {pool = "0007357c", reader = "0007334c", words = 567}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007339a (reader \
 0007334c, pool 0007357c, 567 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00015ae8"
+level = "code"
+storage = "uint16"
+points = 16
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:00071db4 (reader \
+000720c0, pool 000722f0, 269 masked words)."""
+
+[symbol.editor]
+name = "Knock State Bound Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:00072110"
+to = "1me3b:00071db4"
+value = {pool = "000722f0", reader = "000720c0", words = 269}
+note = """
+Direct stock-binary bin-reader match against 1me3b:00071db4 (reader \
+000720c0, pool 000722f0, 269 masked words)."""
 
 [[symbol]]
 layout = "jk78c"

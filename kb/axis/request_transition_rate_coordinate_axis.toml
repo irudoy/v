@@ -102,6 +102,33 @@ axis in r5 of the rate lookups, as JK78C 00096ce0 reads 0001351f at \
 00097062. Stock bytes 1a4e6882 differ from JK78C 194b647d."""
 
 [[symbol]]
+layout = "1my2a"
+address = "00013ca9"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b775a (reader \
+000b5f94, pool 000b645c, 32 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Coordinate Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1my2a:000b637e"
+to = "1ek7a:000b775a"
+value = {pool = "000b645c", reader = "000b5f94", words = 32}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b775a (reader \
+000b5f94, pool 000b645c, 32 masked words)."""
+
+[[symbol]]
 layout = "1nd"
 address = "000138d9"
 level = "code"
@@ -165,6 +192,33 @@ value = {pool = "000b7868", reader = "000b73a0", words = 837}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000b775a (reader \
 000b73a0, pool 000b7868, 837 masked words)."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00013669"
+level = "code"
+storage = "uint8"
+points = 4
+quantity = "raw"
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330c (reader \
+000b2e66, pool 000b341c, 146 masked words)."""
+
+[symbol.editor]
+name = "Gear Transition Request - Rate Coordinate Axis"
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ww3b:000b3246"
+to = "1me3b:000b330c"
+value = {pool = "000b341c", reader = "000b2e66", words = 146}
+note = """
+Direct stock-binary bin-reader match against 1me3b:000b330c (reader \
+000b2e66, pool 000b341c, 146 masked words)."""
 
 [[symbol]]
 layout = "jk78c"
