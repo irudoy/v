@@ -217,6 +217,13 @@ in local results and Git.
   `--ev 762`, `--ev 516`) to avoid diesel/hybrid DID collisions, and pair DID
   matches with the target ROM's support bitmasks and `l0` accessors. Full query
   semantics live in `tools/README.md`.
+- For general ICE/EFI physics, calibration theory, symptom diagnosis, control
+  coupling, engineering formulas, and OEM architecture cross-checks, consult
+  the `engine-calibration-kb` MCP server (`engine_calibration_kb_bootstrap`,
+  `engine_calibration_kb_search_topics`, `engine_calibration_kb_diagnose_symptom`,
+  `engine_calibration_kb_trace_impact`, `engine_calibration_kb_calculate`,
+  `engine_calibration_kb_search_manuals`), and pair its domain invariants with
+  the target ROM's actual bytes and `kb` evidence.
 
 <!-- kb:begin -->
 
