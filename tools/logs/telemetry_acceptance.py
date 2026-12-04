@@ -285,7 +285,8 @@ def _capture_source(trace, declared):
 def audit_capture(trc, mlg, *, bitrate=None, baseline=None, cadence_tolerance_ms=None,
                   can_id=0x6F0, tick_divisor=1, timezone="Asia/Vladivostok",
                   schema_path=can_telemetry.DEFAULT_SCHEMA, can_capture_evidence=None,
-                  expected_configurations=(), expected_maps=(), trc_source="auto"):
+                  expected_configurations=(), expected_maps=(), trc_source="auto",
+                  target_endpoint=TARGET_ENDPOINT):
     """Audit observed transport; hardware identity and lamps need operator evidence."""
     if cadence_tolerance_ms is not None and (
         not math.isfinite(cadence_tolerance_ms) or cadence_tolerance_ms < 0
@@ -296,17 +297,24 @@ def audit_capture(trc, mlg, *, bitrate=None, baseline=None, cadence_tolerance_ms
         can_capture_evidence = can_capture_evidence.strip()
         if not can_capture_evidence:
             raise ValueError("CAN capture evidence must not be empty")
-    target = can_telemetry_history.endpoint(TARGET_ENDPOINT)
-    if target is None:
-        raise ValueError(f"unregistered target endpoint {TARGET_ENDPOINT}")
-    expected = (target.protocol_version, target.profile_id, target.profile_crc16)
+    model = DashboardModel("tuning", can_id, tick_divisor, schema_path)
+    if target_endpoint in ("current", "schema"):
+        expected = tuple(model.decoder.expected_identity)
+        target_page_count = int(model.decoder.profile["page_count"])
+        target_label = f"schema{expected[0]}-profile{expected[1]}"
+    else:
+        target = can_telemetry_history.endpoint(target_endpoint)
+        if target is None:
+            raise ValueError(f"unregistered target endpoint {target_endpoint}")
+        expected = (target.protocol_version, target.profile_id, target.profile_crc16)
+        target_page_count = target.page_count
+        target_label = target_endpoint
     trace = peak_trc_audit.load_trace(trc)
     bus = peak_trc_audit.audit_trace(trace, candidate_id=can_id, bitrate=bitrate)
     start_epoch = trc_to_mlg.trace_start_epoch(trace, timezone) if (
         trace.unix_start_seconds is not None or trace.start_time
     ) else None
     pair = Pairing(mlg, start_epoch, schema_path)
-    model = DashboardModel("tuning", can_id, tick_divisor, schema_path)
     map_selection = MapSelectionAudit(expected, model.decoder.profile, tick_divisor)
     configurations = DynamicCoverage(model.decoder.profile)
     pages = Counter()
@@ -425,8 +433,8 @@ def audit_capture(trc, mlg, *, bitrate=None, baseline=None, cadence_tolerance_ms
     can_failed = bus.warning_count or bus.error_count
     report = {
         "scope": "telemetry_transport_and_map_selection",
-        "target": {"endpoint": TARGET_ENDPOINT, "identity": list(expected),
-                   "page_count": target.page_count},
+        "target": {"endpoint": target_label, "identity": list(expected),
+                   "page_count": target_page_count},
         "inputs": {"trc": str(trc), "trc_sha256": _sha256(trc),
                    "mlg": str(mlg), "mlg_sha256": pair.log.sha256},
         "identity": {
@@ -438,7 +446,7 @@ def audit_capture(trc, mlg, *, bitrate=None, baseline=None, cadence_tolerance_ms
         },
         "groups": {
             "status": "FAIL" if any(group_errors.values()) or pauses else (
-                "PASS" if decoder.completed_groups and set(pages) == set(range(target.page_count))
+                "PASS" if decoder.completed_groups and set(pages) == set(range(target_page_count))
                 else "INCOMPLETE"
             ),
             "completed": decoder.completed_groups, "verified": verified,
@@ -535,6 +543,8 @@ def main(argv=None):
     parser.add_argument("--trc-source", choices=("auto", "pcan-view"), default="auto",
                         help="declare a separate PCAN-View capture when its headers omit the source")
     parser.add_argument("--schema", type=Path, default=can_telemetry.DEFAULT_SCHEMA)
+    parser.add_argument("--target", default=TARGET_ENDPOINT,
+                        help="registered endpoint key or 'current' to verify against --schema")
     parser.add_argument("--can-capture-evidence",
                         help="operator evidence that error/status notification capture was enabled and supported")
     parser.add_argument("--expect-configuration", action="append", type=int, default=[],
@@ -549,7 +559,7 @@ def main(argv=None):
                                can_id=args.can_id, tick_divisor=args.tick_divisor, timezone=args.timezone,
                                schema_path=args.schema, can_capture_evidence=args.can_capture_evidence,
                                expected_configurations=args.expect_configuration, expected_maps=args.expect_map,
-                               trc_source=args.trc_source)
+                               trc_source=args.trc_source, target_endpoint=args.target)
     except (ValueError, OSError) as error:
         print(json.dumps({"status": "ERROR", "error": str(error)}) if args.json else
               f"Transport acceptance: ERROR: {error}")

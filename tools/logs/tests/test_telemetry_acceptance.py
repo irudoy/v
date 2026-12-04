@@ -369,3 +369,19 @@ class TelemetryAcceptanceTest(unittest.TestCase):
         result = audit.audit_capture(trc, mlg)
         self.assertEqual(result["pairing"]["trc_source"], "independent-or-unknown")
         self.assertEqual(result["pairing"]["status"], "NOT_ASSESSED")
+
+    def test_current_target_verifies_against_active_schema(self):
+        trc, mlg, baseline = self.capture("current", schema_path=can_telemetry.DEFAULT_SCHEMA)
+        result = audit.audit_capture(
+            trc,
+            mlg,
+            bitrate=500000,
+            baseline=baseline,
+            cadence_tolerance_ms=0.001,
+            can_capture_evidence="Synthetic fixture captures CAN notifications",
+            target_endpoint="current",
+        )
+        self.assertEqual(result["identity"]["status"], "PASS")
+        self.assertEqual(result["groups"]["status"], "PASS")
+        self.assertEqual(result["pairing"]["status"], "PASS")
+        self.assertEqual(result["transport_status"], "PASS")
