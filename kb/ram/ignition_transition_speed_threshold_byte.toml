@@ -1,7 +1,13 @@
+summary = """
+Interpolated coarse vehicle-speed threshold byte from 0x12032 written by \
+000638b4 and compared against ffff110e to update ffff247b.bit3."""
+level = "code"
+block = "ignition_timing/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff140f"
-name = "feathered-jellyfish"
+former = ["feathered-jellyfish/ram/7mfk-ffff140f"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -17,7 +23,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "hysterical-agouti/fn"
+to = "ignition_transition_gate_flags_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

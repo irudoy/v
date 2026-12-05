@@ -1,9 +1,19 @@
 summary = """
-Component where ffff2465 and ffff24c2 select the source of a calibrated \
-limit."""
+Torque-to-spark-retard correction builder called exclusively by \
+ignition_retard_request_builder (00062e10). Returns 0 and clears \
+ffff2468.bit1 when Q0.7 torque-efficiency ratio ffff2015 == 0x80. Otherwise \
+forms current spark offset D = max(0, s8[ffff2365] - s8[ffff2378]) in \
+ffff221c, looks up forward Q0.7 efficiency curve 0x12d72 at clamp_u8(4*D) \
+into ffff229e, scales s = min(128, floor(u8[ffff2015]*g/128)) into ffff22ad \
+(setting ffff249b.bit7 when raw >= 128), looks up inverse retard curve \
+0x12a02 at clamp_u8(2*(128-s)) into ffff22ae, takes \
+max(clamp_s8(u8[ffff22ae] - D), clamp_s8(s8[ffff2362] - (u8[ffff2331] + \
+s8[ffff2365]) + 64)) capped by ROM8[0x8245..0x8247] ([10, 0, 12], selected \
+by ffff2465.bit7 and ffff24c2.bit1), writes signed deg adjustment ffff2025, \
+and updates ffff2468.bit1."""
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "ignition_timing/block"
 
 [[ledger]]
 registry = "funcs"

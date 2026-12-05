@@ -1,0 +1,31 @@
+summary = """
+Ignition-transition speed and RPM gate flags byte maintained by 000638b4 \
+(bits 7..2, including ffff110e vs 0x12032 threshold bit 3) and consumed by \
+sibling transition handlers of 00065434 and intake_cvtc_idle_source_builder \
+(000bdb66)."""
+level = "code"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff247b"
+former = ["outrageous-cat/ram/7mfk-ffff247b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046984"
+
+[[link]]
+type = "lookup"
+to = "coarse_vehicle_speed_flag_threshold_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "ignition_transition_gate_flags_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

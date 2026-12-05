@@ -1,11 +1,20 @@
 summary = """
-Accessor for threshold map 0x12032: the lookup is written to ffff140f; a \
-direct comparison with ffff110e or call to 000259be updates bit 3 of \
-ffff247b."""
-note = ["The physical purpose of the threshold is unresolved."]
+Transition-state gate and flag builder called exclusively by \
+ignition_transition_state_coordinator (00065434). Evaluates gear-scaled \
+speed margin (ffff1082, table 0x1521c), DFCO restore RPM thresholds \
+(ffff16aa/ffff1778/ffff14ec vs ffff11b3), coolant/temperature hysteresis \
+(ffff1071, ffff106e), and coarse vehicle speed ffff110e against 0x12032 \
+(ffff140f, via 000259be or direct compare) to update transition flag bytes \
+ffff247a, ffff247b (bits 7..2), ffff247c (bits 2..1), ffff2489.bit4, and \
+ffff24cf (bits 2..1)."""
+note = [
+    """
+Called by ignition_transition_state_coordinator (00065434) at 0006552a. All \
+8 cells of 0x12032 are 0 in stock JK08A.""",
+]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "ignition_timing/block"
 
 [[ledger]]
 registry = "funcs"
@@ -33,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "feathered-jellyfish/ram"
+to = "ignition_transition_speed_and_rpm_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -41,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "outrageous-cat/ram"
+to = "ignition_transition_speed_threshold_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -50,7 +59,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "000638b4"
-name = "hysterical-agouti"
+former = ["hysterical-agouti/fn/7mfk-000638b4"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -97,8 +106,8 @@ key = "reference"
 [[symbol]]
 layout = "jk00c"
 address = "00065b3e"
-name = "sophisticated-alpaca"
 level = "code"
+former = ["sophisticated-alpaca/fn/jk00c-00065b3e"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -111,8 +120,8 @@ value = 58
 [[symbol]]
 layout = "jk00d"
 address = "00065b3e"
-name = "soft-hedgehog"
 level = "code"
+former = ["soft-hedgehog/fn/jk00d-00065b3e"]
 note = """
 The dispatcher calls this body at 000677ea. It uses table 0001431f and \
 idle_ignition_lookup at 00026f74, and writes the threshold to ffff1433 at \

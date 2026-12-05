@@ -1,8 +1,11 @@
 summary = """
-Interpolated raw reference-term table for a signed difference: the uint8 \
-result is written to ffff22ae, while the same register result forms \
-clamp(interp(00012a02)-u8[ffff221c], -128, 127) for subsequent selection of \
-an output correction inside 00062c68."""
+Inverse torque-loss-to-spark-retard curve in 00062c68 (called by \
+ignition_retard_request_builder 00062e10). Indexed by clamp_u8(2*(128-s)) \
+from the scaled Q0.7 torque-efficiency product, writes u8 result (0..75 \
+counts = deg CA) to ffff22ae, and subtracts current spark offset \
+u8[ffff221c] = max(0, s8[ffff2365] - s8[ffff2378]) to produce the signed \
+retard adjustment in ffff2025 feeding ignition_retard_request_magnitude \
+(ffff11f9)."""
 note = [
     """
 Code confidence applies only to observed operational semantics. The physical \

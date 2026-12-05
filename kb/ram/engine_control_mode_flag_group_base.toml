@@ -13,14 +13,6 @@ fields = ["semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "hysterical-agouti/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "idle_air_periodic_map_lookup/fn"
 type = "reader"
 end = "owner"
@@ -38,6 +30,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "ignition_signed_branch_correction_builder/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "ignition_transition_gate_flags_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -103,13 +103,6 @@ at = "7mfk:0005231e"
 
 [[link]]
 type = "reader"
-to = "hysterical-agouti/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "idle_air_periodic_map_lookup/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -125,6 +118,13 @@ supports = "identity"
 [[link]]
 type = "reader"
 to = "ignition_signed_branch_correction_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "ignition_transition_gate_flags_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,7 +1,10 @@
 summary = """
-Unsigned scaling-coefficient table. For interpolated byte g, code calculates \
-s=min(floor(uint8[ffff2015]*g/128),128), then q=min(2*(128-s),255), and \
-passes q as the input to map 00012a02 at site 00062d22."""
+Forward spark-offset-to-torque-efficiency Q0.7 curve in 00062c68 (called by \
+ignition_retard_request_builder 00062e10). Indexed by clamp_u8(4*D) where D \
+= max(0, s8[ffff2365] - s8[ffff2378]) is the current spark offset; \
+interpolated factor g (32..128 = 0.25..1.00) scales Q0.7 ratio ffff2015 via \
+s = min(128, floor(u8[ffff2015]*g/128)) and feeds q = min(2*(128-s), 255) \
+into inverse retard curve 00012a02 at 00062d22."""
 note = [
     """
 Code proves only operational coefficient semantics, not the physical purpose \

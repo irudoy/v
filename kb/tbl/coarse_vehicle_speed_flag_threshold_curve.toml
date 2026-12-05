@@ -1,9 +1,11 @@
 summary = """
-Unsigned eight-point threshold calibration for byte ffff110e. The lookup \
-result is written to ffff140f. On the direct branch, bit 3 of ffff247b is \
-set if and only if ffff110e > ffff140f. On another branch, ffff110e, \
-threshold ffff140f, parameter 2, and the previous state of bit 3 are passed \
-to 000259be, and the low bit of the result updates bit 3 of ffff247b."""
+Unsigned eight-point coarse vehicle-speed threshold calibration for byte \
+ffff110e inside ignition-transition gate builder 000638b4 (called by \
+ignition_transition_state_coordinator 00065434). The lookup result is \
+written to ffff140f; on the stock ROM8[0x870c].bit7-clear branch 000259be \
+compares ffff110e against ffff140f with hysteresis 2 to update \
+ffff247b.bit3, and on the bit7-set branch sets ffff247b.bit3 iff ffff110e > \
+ffff140f."""
 note = [
     """
 All 8 cells equal 0, so in this ROM the threshold is raw 0 for every input. \
@@ -33,7 +35,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "hysterical-agouti/fn"
+to = "ignition_transition_gate_flags_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -65,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "feathered-jellyfish/ram"
+to = "ignition_transition_speed_and_rpm_flags/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -73,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "outrageous-cat/ram"
+to = "ignition_transition_speed_threshold_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -170,7 +172,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "hysterical-agouti/fn"
+to = "ignition_transition_gate_flags_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
