@@ -1,15 +1,15 @@
 summary = """
-Interpolated uint16 M is a multiplier for Q = \
-low16(floor((u16(RAM[ffff1026]) * u16(RAM[ffff22e6])) / 0x00020202)). The \
-consumer calculates Y = min(0xffff, floor((M * Q) / 64)) and writes Y to \
-ffff8c72."""
+Channel-2 spark-retard Q6 multiplier (indexed by |s8[ffff11d4] - \
+s8[ffff2365]| over axis 0x13C38) in crank-event post-start exhaust-heat \
+integrator 0006062c. Scales Q = low16(floor((u16[ffff1026] * u16[ffff22e6]) \
+/ 0x20202)) via min(0xffff, floor(M*Q/64)) into ffff8c72 before RPM divisor \
+0x14F52 and integration toward ffff2892 and ffff423e.bit5."""
 note = [
     """
-The claim is limited to computational semantics. The physical meanings of Q, \
-the RAM fields in the input difference, and ffff8c72 are unknown. The shift \
-by 6 applies to product M*Q after reading the map and does not define a \
-separate physical scale for M, so the map scale remains raw. Result \
-disposition: consumer.""",
+Result disposition: consumer. Stock values [255..379] rise monotonically \
+with spark retard inside post-start warmup integrator 0006062c \
+(fuel_closed_loop/block). Shifting right by 6 is a fixed-point Q6 \
+multiply.""",
 ]
 level = "code"
 role = "table"

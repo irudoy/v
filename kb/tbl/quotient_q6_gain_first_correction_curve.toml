@@ -1,15 +1,16 @@
 summary = """
-Multiplicative correction: interpolated uint16 M from ffff402a multiplies a \
-quotient in an internal calculation; the product is saturated to 0xffff or \
-divided by 64 and written to ffff8c74."""
+Channel-1 spark-retard Q6 multiplier (indexed by |s8[ffff11d4] - \
+s8[ffff2365]| over axis 0x13C38) in crank-event post-start exhaust-heat \
+integrator 0006062c. Scales the BFS*fuel_multiplier energy quotient via \
+min(0xffff, floor(M*Q/64)) into ffff8c74 before RPM divisor 0x14F42 and \
+integration toward ffff2891 (snapshot ffff2887 -> 00060fb4/0006205c)."""
 note = [
     """
-Result disposition: consumer. No physical quantity is asserted beyond narrow \
-operational semantics. Code confirms the operational role but not the \
-physical purpose of input RAM registers and ffff8c74. Shifting the result by \
-6 after multiplication applies to a product with a multiplier of unknown \
-scale and does not define a separate map scale, so raw identity is retained. \
-Map 0001454a and sink ffff402c belong to an adjacent independent path.""",
+Result disposition: consumer. Stock values [255..342] rise monotonically \
+with spark retard inside post-start warmup integrator 0006062c \
+(fuel_closed_loop/block). Shifting the saturated product right by 6 is a \
+fixed-point Q6 multiply; no physical unit is asserted beyond the \
+dimensionless Q6 factor.""",
 ]
 level = "code"
 role = "table"

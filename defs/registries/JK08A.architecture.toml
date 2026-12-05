@@ -465,9 +465,9 @@ name = "Closed-loop fuel"
 stage = "control"
 summary = """
 Wideband A/F sensor conditioning and conversion, dual-layer catalyst \
-oxygen-storage estimation, closed-loop nominal target A/F and feedback \
-baseline builders, short-term correction, and the learned long-term \
-fuel-trim grid of each bank."""
+oxygen-storage estimation, post-start exhaust-heat warmup integration, \
+closed-loop nominal target A/F and feedback baseline builders, short-term \
+correction, and the learned long-term fuel-trim grid of each bank."""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 functions = [
     "0003edb4",
@@ -502,6 +502,7 @@ functions = [
     "0005fac0",
     "0005fdb0",
     "000602f2",
+    "0006062c",
     "00060fb4",
     "000617ea",
     "0006205c",
@@ -1678,7 +1679,7 @@ name = "Unattributed components"
 stage = "unattributed"
 summary = """
 Reviewed accessors whose functional role the ledgers do not yet establish."""
-functions = ["0006062c"]
+functions = []
 maps = []
 signals = []
 

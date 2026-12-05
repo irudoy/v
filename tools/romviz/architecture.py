@@ -1026,8 +1026,12 @@ class Architecture:
                 "`uv run python tools/romviz/architecture.py suggest` ranks candidate blocks"
             )
         for block in self.blocks:
-            if not block.functions and not any(
-                endpoint.block == block.id for endpoint in self.endpoints
+            if (
+                block.stage != UNATTRIBUTED_STAGE
+                and not block.functions
+                and not any(
+                    endpoint.block == block.id for endpoint in self.endpoints
+                )
             ):
                 self._error(f"block {block.id} has neither functions nor endpoints")
 

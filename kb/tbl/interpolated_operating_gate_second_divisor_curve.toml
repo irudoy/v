@@ -1,18 +1,14 @@
 summary = """
-Unidentified 1D calibration; the interpolated uint16 value is used inside \
-0006062c as divisor r0 of unsigned division 00021ce0."""
+Channel-2 RPM-indexed divisor (indexed by u16[ffff11f4] RPM/12.5 over axis \
+0x13C58) in crank-event post-start exhaust-heat integrator 0006062c. Divides \
+the channel-2 spark-retard-scaled combustion energy increment (00021ce0) \
+before accumulation toward ffff2892 and ffff423e.bit5."""
 note = [
     """
-The map contains 8 uint16 values 140, 170, 201, 232, 255, 337, 463, 590. The \
-interpolation result is written to ffff4036 at 00060678 and read only inside \
-the same accessor at 000607aa. There is no direct inline comparison, \
-returned value, external reader, or proven unreachable branch. Under \
-register contract 00021ce0, the value is an unsigned 32/32 divisor, but the \
-map's physical meaning is unknown. Result disposition: consumer. Blocking \
-condition: At 000607aa, after loading ffff4036 into r0, the trace reaches \
-the divisor input of 00021ce0, but the artifact has no physically named \
-consumer of the division result; contract 00021ce0 proves the operation \
-rather than map semantics.""",
+Result disposition: consumer. Stock uint16 values [140, 170, 201, 232, 255, \
+337, 463, 590]; stored to ffff4036 and loaded into r0 as the unsigned 32/32 \
+divisor of 00021ce0 at 000607aa in post-start warmup integrator 0006062c \
+(fuel_closed_loop/block).""",
 ]
 level = "candidate"
 role = "table"

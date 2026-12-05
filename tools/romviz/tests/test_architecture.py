@@ -444,7 +444,6 @@ def test_command_line_reports_the_model(capsys, tracked):
         for node in tracked.nodes.values()
         if node.kind == "map" and node.block in pending
     ]
-    assert open_maps
     assert (
         f"maps without a functional role: {len(open_maps)} in stage unattributed"
         in printed

@@ -1,17 +1,25 @@
 summary = """
-Composite accessor for internal multipliers. Maps 0x1453A and 0x1454A form \
-min(0xffff, floor(M*Q/64)). When initial states are zero, 0x15002 forms \
-255*M and derived min(255, floor((255*M)/20000)), while 0x15012 forms \
-initial uint16 M through an exact multiplication and division pair with \
-divisor 1071."""
+Crank-event post-start exhaust-heat / catalyst-warmup progress integrator \
+(event slot 0x021b80). On each combustion event after the START SIGNAL \
+(ffff4185.bit6) falling edge, scales BFS*fuel_multiplier (ffff1026*ffff22e6 \
+/ 0x20202) along two channels using spark-retard Q6 multipliers \
+0x1453A/0x1454A (|s8[ffff11d4]-s8[ffff2365]| over 0x13C38) and RPM divisors \
+0x14F42/0x14F52 (u16[ffff11f4] over 0x13C58). Seeds zero accumulators from \
+coolant-indexed 0x15002 (255*M) and 0x15012 (1071*M) over ffff1076, \
+normalizes against ROM16[0x93e8]=20000 and ROM16[0x93ec]=437 into remaining \
+warmup complements ffff2891 (snapshot ffff2887 consumed by closed-loop \
+nominal target coordinator 00060fb4 -> 0006205c) and ffff2892, and updates \
+completion flags ffff423e.bit1/5/6."""
 note = [
     """
-The physical quantities of the results are unresolved. Scale x*0.000488 BFS \
-for 0x15012 remains candidate based on the catalog.""",
+Supplies post-start warmup complement ffff2891 -> snapshot ffff2887 directly \
+to closed_loop_nominal_target_coordinator (00060fb4 -> 0006205c) and shares \
+axes 0x13C38, 0x13C58, and 0x13BD8 with sibling cold-start heat model \
+0009b8aa. Candidate BFS scale on 0x15012 remains catalog-only.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"

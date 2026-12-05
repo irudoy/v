@@ -1,19 +1,15 @@
 summary = """
-Conditional source of an initial raw value: when state is zero, interpolated \
-uint16 M is multiplied by 1071, divided exactly by 1071, and written \
-unchanged to ffff4064; the product is also stored in ffff8c54."""
+Channel-2 coolant-indexed initial heat seed (u8[ffff1076] over axis 0x13BE8) \
+in crank-event post-start exhaust-heat integrator 0006062c. When channel-2 \
+accumulator state is zero, seeds ffff8c54 with 1071*M (and ffff4064 with M) \
+before normalization by ROM16[0x93ec]=437 into remaining warmup complement \
+ffff2892 and ffff423e.bit5."""
 note = [
     """
-Code confirms the operational role as a conditional initial-value source, \
-but the physical quantity is unknown. On the target branch, the uint16 \
-result is multiplied by 0x042f; the product is written to ffff8c54 at \
-00060944. At 0006095a, 00021ce0 divides the same product by 0x042f. Over \
-range 0..4000, the product fits uint32 and divides without remainder, so the \
-original interpolated uint16 is written to ffff4064 at 00060964. Name and \
-scale are catalog candidates only. Round trips for the pair on observed \
-values: 4000 -> 1.952 -> 4000; 10 -> 0.00488 -> 10. Result disposition: \
-writes. No physical quantity is asserted beyond narrow operational \
-semantics.""",
+Read on the zero-accumulator branch of post-start warmup integrator 0006062c \
+(fuel_closed_loop/block); writes 0x042f*M to ffff8c54 at 00060944 and M to \
+ffff4064 at 00060964. Round trips for catalog candidate BFS scale: 4000 -> \
+1.952 -> 4000; 10 -> 0.00488 -> 10. Result disposition: writes.""",
 ]
 level = "code"
 role = "table"

@@ -1,18 +1,16 @@
 summary = """
-Conditional source of an internal ratio: when initial r6 == 0, interpolated \
-uint16 M is converted to 255*M, written to ffff405c, and used to calculate \
-min(255, floor((255*M)/20000))."""
+Channel-1 coolant-indexed initial heat seed (u8[ffff1076] over axis 0x13BD8) \
+in crank-event post-start exhaust-heat integrator 0006062c. When accumulator \
+state is zero, seeds ffff405c with 255*M before normalization by \
+ROM16[0x93e8]=20000 into remaining warmup complement ffff2891 (snapshot \
+ffff2887 -> 00060fb4/0006205c) and ffff423e.bit6."""
 note = [
     """
-The map is called only on the branch with initial r6 == 0. The result is \
-extended as uint16 and converted to 255*x before a 32-bit write to ffff405c. \
-In the common accessor tail, a register copy passes through division \
-00021ce0 and comparison 000608cc, but this is not a read of ffff405c and \
-reveals no physical semantics. FUN_0006062c returns void; branch \
-unreachability is unproven. Eight zero cells do not make the map dead. Scale \
-x*255 describes only the sink's internal raw value, not physical units. \
-Result disposition: consumer. No physical quantity is asserted beyond narrow \
-operational semantics.""",
+Read only on the zero-accumulator branch of 0006062c \
+(fuel_closed_loop/block); all eight cells are 0 in stock JK08A (full \
+post-start warmup required). Shares axis 0x13BD8 with sibling seed curve \
+0x14FF2 in cold-start monitor 0009b1b4/0009b8aa. Scale x*255 describes the \
+internal accumulator representation. Result disposition: consumer.""",
 ]
 level = "code"
 role = "table"
