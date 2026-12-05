@@ -1,10 +1,14 @@
 summary = """
-Scaled transient threshold byte written by 0007b650 and consumed by 0007b7c0 \
-as 32*value in a hysteresis comparison."""
+Temperature-scaled alternator charging-current threshold byte written by \
+0007b650 and compared as 32*value against battery current \
+max(u16[ffff10a6]-0x8000,0) in 0007b7c0."""
 note = [
-    "Code does not establish this byte as an applied ignition-retard amount.",
+    """
+Output of 0007b650 inside alternator charging controller 0007b534; compared \
+against battery current estimate snapshot ffff10a6 in 0007b7c0.""",
 ]
 level = "code"
+block = "alternator_charging/block"
 unit = "threshold count"
 
 [[ledger]]

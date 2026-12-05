@@ -1,0 +1,26 @@
+summary = """
+Scheduler snapshot (copied from ffff1126 by coherent_snapshot 00020dfe) of \
+the offset-binary battery current estimate (A + 0x8000, derived from \
+filtered BAT CUR SEN ffff112a in 00039be2 and forced to 0x8000 under \
+P1550..P1554 fault predicates). Consumed by alternator charging hysteresis \
+updater 0007b7c0 and electrical-load helpers 00043bf4 and 00045d92."""
+level = "code"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10a6"
+former = ["married-chowchow/ram/7mfk-ffff10a6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043c0c"
+
+[[link]]
+type = "reader"
+to = "transient_hysteresis_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

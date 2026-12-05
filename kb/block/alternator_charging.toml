@@ -1,0 +1,10 @@
+title = "Alternator charging"
+stage = "control/stage"
+summary = """
+Power-generation voltage variable control (PGVVC): cold-soak battery \
+temperature estimate, voltage- and temperature-compensated charging-current \
+threshold 0x11F6A, battery-current hysteresis state machine, target charging \
+voltage, and alternator regulator duty 0xFFFF23BE / 0xFFFF2332 (DID 0x117B \
+ALT DUTY, CAN 0x1F9)."""
+home = "7mfk"
+order = 49

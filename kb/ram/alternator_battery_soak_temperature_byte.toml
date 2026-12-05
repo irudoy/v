@@ -1,0 +1,25 @@
+summary = """
+Cold-soak battery/ambient temperature byte (degC + 50) initialized at \
+startup (0002c440) and updated by 0007b588 from coolant ffff1071 and intake \
+air ffff2733; clamped to 55..85 (5..35 degC) in 0007b650 to scale the \
+alternator charging-current threshold."""
+level = "code"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff479e"
+former = ["awesome-coua/ram/7mfk-ffff479e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c440"
+
+[[link]]
+type = "reader"
+to = "transient_threshold_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

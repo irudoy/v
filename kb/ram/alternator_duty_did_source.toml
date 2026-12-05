@@ -1,3 +1,6 @@
+level = "code"
+block = "alternator_charging/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff2332"

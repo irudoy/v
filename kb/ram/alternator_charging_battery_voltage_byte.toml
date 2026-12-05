@@ -1,0 +1,24 @@
+summary = """
+Offset-adjusted battery voltage byte (sat_u8(u8[ffff1108] + ROM8[0x8d4b]), \
+0.08 V/count) written by 0007b622 and read by alternator charging-current \
+threshold builder 0007b650 (16*x - 2704 spans 13.52..14.80 V)."""
+level = "code"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1a58"
+former = ["artichoke-groundhog/ram/7mfk-ffff1a58"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b646"
+
+[[link]]
+type = "reader"
+to = "transient_threshold_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

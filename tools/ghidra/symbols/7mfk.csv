@@ -120,8 +120,8 @@ addr,name,note
 0004e162,engine_event_timing_dispatch,Run the ordered engine-event timing command stages
 0004e1c0,cold_hot_timing_map_selector,Select and blend cold and hot timing maps into two runtime samples
 00063f30,nonlinear_transition_controller,Update the bounded Q8 transition state through reciprocal curves
-0007b650,transient_threshold_builder,Scale the transient calibration lookup into the runtime threshold byte
-0007b7c0,transient_hysteresis_state_update,Apply the scaled transient threshold and hysteresis to the state bit
+0007b650,transient_threshold_builder,Scale alternator charging-current threshold curve by battery voltage and soak temperature
+0007b7c0,transient_hysteresis_state_update,Compare battery charging current against scaled threshold with hysteresis
 00099a48,position_diagnostic_apc_mode_update,Update the P0335 P0340 P0345 fallback mode used by APC schedulers
 0004f282,main_rpm_fuel_cut_state_machine,Apply calibrated activation and release thresholds to the main full fuel-cut state
 0004f324,stationary_rpm_fuel_cut_state_machine,Accumulate stationary readiness and apply the low-speed full fuel-cut hysteresis

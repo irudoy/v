@@ -1,18 +1,25 @@
-title = "Scale the transient calibration lookup into the runtime threshold byte"
+title = """
+Scale alternator charging-current threshold curve by battery voltage and \
+soak temperature"""
 summary = """
-Transient threshold builder. It uses x=clamp_u8(16*u8(ffff1a58)-2704) to \
-look up 0x11f6a into ffff1394. With c=clamp(u8(ffff479e),55,85)-50 it writes \
-ffff1393=min(255,floor(2*(ffff1394*c+25)/25)), then updates a separate mode \
-bit."""
+Alternator charging-current threshold builder called by PGVVC coordinator \
+0007b534 (which drives alternator regulator duty ffff23be -> snapshot \
+ffff2332 = DID 0x117B ALT DUTY). Uses x=clamp_u8(16*u8(ffff1a58)-2704) over \
+offset-adjusted battery voltage ffff1a58 (13.52..14.80 V at 0.08 V/count) to \
+look up 0x11f6a into ffff1394, scales by cold-soak battery/ambient \
+temperature c=clamp(u8(ffff479e),55,85)-50 (5..35 degC) into \
+ffff1393=min(255,floor(2*(ffff1394*c+25)/25)), and updates the charging mode \
+flag."""
 note = [
     """
-Code establishes a scaled state threshold. Catalog matches place 0x11f6a in \
-the Initial Retard Quantity family but do not identify which transient mode \
-or prove that ffff1393 is an applied retard amount.""",
+Called by alternator charging controller 0007b534 between voltage \
+conditioning 0007b622 and battery-current hysteresis evaluator 0007b7c0; \
+prior A2L catalog matches to Initial Retard Quantity do not apply to this \
+alternator control path.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "alternator_charging/block"
 
 [[ledger]]
 registry = "curated"
@@ -55,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-groundhog/ram"
+to = "alternator_battery_soak_temperature_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -64,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "awesome-coua/ram"
+to = "alternator_charging_battery_voltage_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -1,16 +1,19 @@
 summary = """
-Multipurpose transient-state byte. FUN 0007b7c0 maintains bit 6 through a \
-hysteresis comparison using scaled threshold ffff1393. Bit 4 is the cancel \
-latch of the standstill exhaust override in FUN 000bfe88: set at 000c01c8 \
-when ffff24d3 bit 4 is set while ffff246c bit 1 requests the override, \
-cleared at 000c018c while ffff248b bit 2 is clear; while the latch is set \
-the conditioner writes 128 during the predicate and then holds the previous \
-ffff137e instead of the map target, so the override is a single stroke per \
-pedal application. Service 0x31 routine 0x0c clears the latch at 000340cc."""
+Multipurpose state flags byte. FUN 0007b7c0 (alternator charging controller \
+0007b534) maintains bit 6 through a battery-current hysteresis comparison \
+against scaled threshold ffff1393 for target charging voltage selection in \
+0007bb5e. Bit 4 is the cancel latch of the standstill exhaust override in \
+FUN 000bfe88: set at 000c01c8 when ffff24d3 bit 4 is set while ffff246c bit \
+1 requests the override, cleared at 000c018c while ffff248b bit 2 is clear; \
+while the latch is set the conditioner writes 128 during the predicate and \
+then holds the previous ffff137e instead of the map target, so the override \
+is a single stroke per pedal application. Service 0x31 routine 0x0c clears \
+the latch at 000340cc."""
 note = [
     """
-No direct connection from bit 6 to the final timing coordinate or APC \
-registers is established. Other consumers may use different bits.""",
+Bit 6 belongs to alternator charging current hysteresis in 0007b7c0 \
+(0007b534 -> ffff23be/ffff2332); bit 4 belongs to standstill exhaust VTC \
+override in 000bfe88.""",
 ]
 level = "code"
 unit = "bitfield"

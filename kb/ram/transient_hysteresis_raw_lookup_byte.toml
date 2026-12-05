@@ -1,7 +1,8 @@
 summary = """
-Raw interpolated output of transient table 0x11f6a before runtime scaling in \
-0007b650."""
+Raw interpolated output of alternator charging-current threshold curve \
+0x11f6a before soak-temperature scaling into ffff1393 in 0007b650."""
 level = "code"
+block = "alternator_charging/block"
 unit = "raw table value"
 
 [[ledger]]

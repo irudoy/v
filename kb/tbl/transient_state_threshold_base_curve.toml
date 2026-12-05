@@ -1,17 +1,19 @@
 summary = """
-Transient state-threshold base. FUN 0007b650 looks it up by \
-x=clamp_u8(16*u8(ffff1a58)-2704), scales the raw result into ffff1393, and \
-FUN 0007b7c0 compares a runtime word against 32*ffff1393 with calibrated \
-hysteresis while maintaining ffff2478 bit 6."""
+Alternator charging-current threshold base curve (4-point uint8, stock [21, \
+39, 56, 73]) read by 0007b650 inside PGVVC controller 0007b534. Indexed by \
+x=clamp_u8(16*u8(ffff1a58)-2704) across 13.52..14.80 V (0.08 V/count), \
+scaled by soak temperature ffff479e (5..35 degC) into ffff1393, and compared \
+as 32*ffff1393 against battery current max(u16(ffff10a6)-0x8000,0) with \
+hysteresis 32*ROM8[0x8383] in 0007b7c0 to govern ffff2478.bit6 and target \
+alternator voltage."""
 note = [
     """
-The exact scale is \
-ffff1393=min(255,floor(2*(raw*(clamp(u8(ffff479e),55,85)-50)+25)/25)). This \
-arithmetic and the downstream comparison prove a transient threshold role. \
-The five catalog matches do not distinguish Fuel Cut, Lock-Up, combined, or \
-Stepping on from Idle variants. No direct path from ffff2478.bit6 to \
-ffff11d4 or APC compares is established, so an applied retard quantity and \
-degree scale are not claimed. Result disposition: hysteresis threshold.""",
+Exact scale in 0007b650 is \
+ffff1393=min(255,floor(2*(raw*(clamp(u8(ffff479e),55,85)-50)+25)/25)), \
+feeding 32*ffff1393 battery-current hysteresis comparison in 0007b7c0 under \
+alternator controller 0007b534 (ffff23be -> ffff2332, DID 0x117B ALT DUTY). \
+Legacy A2L catalog matches to Initial Retard Quantity are unrelated to this \
+code path. Result disposition: hysteresis threshold.""",
 ]
 level = "code"
 role = "table"
@@ -67,7 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-groundhog/ram"
+to = "alternator_charging_battery_voltage_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -250,7 +252,7 @@ engineering conversions are not assertions about the JK78C image."""
 
 [[link]]
 type = "index"
-to = "artichoke-groundhog/ram"
+to = "alternator_charging_battery_voltage_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

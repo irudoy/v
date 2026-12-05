@@ -137,7 +137,7 @@ functions = [
     "000671d8",
 ]
 maps = []
-signals = ["ffff1108", "ffff1188"]
+signals = ["ffff10a6", "ffff1108", "ffff1188"]
 
 [[block]]
 id = "discrete-inputs"
@@ -1672,11 +1672,23 @@ functions = [
     "00060fb4",
     "000617ea",
     "0006205c",
-    "0007b650",
-    "0007b7c0",
 ]
 maps = []
 signals = []
+
+[[block]]
+id = "alternator-charging"
+name = "Alternator charging"
+stage = "control"
+summary = """
+Power-generation voltage variable control (PGVVC): cold-soak battery \
+temperature estimate, voltage- and temperature-compensated charging-current \
+threshold 0x11F6A, battery-current hysteresis state machine, target charging \
+voltage, and alternator regulator duty 0xFFFF23BE / 0xFFFF2332 (DID 0x117B \
+ALT DUTY, CAN 0x1F9)."""
+functions = ["0007b650", "0007b7c0"]
+maps = []
+signals = ["ffff1393", "ffff1394", "ffff1a58", "ffff2332", "ffff479e"]
 
 [[endpoint]]
 id = "crank-sensor"
