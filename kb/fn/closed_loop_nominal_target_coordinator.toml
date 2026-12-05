@@ -1,7 +1,15 @@
-summary = "Component where ffff8cb4 carries the comparison result for map 0x12362."
+summary = """
+Closed-loop nominal target A/F coordinator (scheduler slot 0x021a40, between \
+OSC estimator 0005f8bc and feedback baseline builder 0005e278). Runs \
+00060a58, reads catalyst oxygen-storage states, post-start warmup complement \
+snapshot ffff2887, and upper-threshold comparison 0x12362 (ffff8cb4), calls \
+Q12 target-AFR ramp/override coordinator 0006205c and paired gain/counter \
+stage 000617ea, and writes closed_loop_feedback_nominal_b1/b2 \
+(ffff28b8/ffff28ba, 0.002 AFR) consumed by 0005e278, 0005cbec, 00058740, and \
+0005911c."""
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"
@@ -27,7 +35,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00060fb4"
-name = "banana-marten"
+former = ["banana-marten/fn/7mfk-00060fb4"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -37,8 +45,8 @@ at = "7mfk:00060fb4"
 [[symbol]]
 layout = "jk78c"
 address = "0007e7e8"
-name = "feathered-gecko"
 level = "code"
+former = ["feathered-gecko/fn/jk78c-0007e7e8"]
 note = """
 The root calls the paired controllers corresponding to 000617ea and 0006205c \
 and preserves the explicit byte-curve comparison against a nonnegative word \

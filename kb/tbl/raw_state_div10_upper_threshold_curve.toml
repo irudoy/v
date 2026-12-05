@@ -189,7 +189,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "banana-marten/fn"
+to = "closed_loop_nominal_target_coordinator/fn"
 layouts = ["7mfk", "jk78c"]
 reverse_relies = "structure"
 reverse_supports = "identity"

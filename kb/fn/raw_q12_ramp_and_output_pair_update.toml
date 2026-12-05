@@ -1,16 +1,22 @@
 summary = """
-Raw-state and paired-output coordinator. Maps 0x13182, 0x131a2, 0x131c2, and \
-0x133d2 maintain Q12 accumulator ffff33a8; 0x1459a and 0x145ca form a \
-normalized lower bound for ffff33a4 through coefficient 0x1495a; 0x14de2 and \
-0x14e02 provide a mode-gated output pair."""
+Closed-loop nominal target A/F ramp, lower-bound, and override builder \
+called by 00060fb4 at 0006134c. Maintains Q12 target-AFR accumulator \
+ffff33a8 from target 0x13182, normal initializer 0x131A2 (stock 7350 = \
+14.700 AFR to 7290 = 14.580 AFR), alternate initializer 0x131C2 \
+(7385..7310), and step 0x133D2; applies mode-selected lower bound 0x1459A \
+(7385..7500..7310) or 0x145CA (7350..7290) normalized by 0x1495A into \
+ffff33a4; and supplies mode-gated paired overrides 0x14DE2/0x14E02 \
+(ffff2ffa/ffff2ffc) feeding ffff28b8/ffff28ba (0.002 AFR)."""
 note = [
     """
-The physical quantity, engineering scale, subsystem identity, and \
-caller-visible meaning of the output pair remain unresolved.""",
+Called by closed-loop nominal target coordinator 00060fb4 with post-start \
+warmup complement snapshot ffff2887 (from 0006062c); stock target values \
+7350/7385/7290/7500 lie directly in the 0.002 AFR count domain of \
+ffff28b8/ffff28ba.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"

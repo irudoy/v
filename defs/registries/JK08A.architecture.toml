@@ -464,10 +464,14 @@ id = "fuel-closed-loop"
 name = "Closed-loop fuel"
 stage = "control"
 summary = """
-A/F sensor words, short-term correction, and the learned long-term fuel-trim \
-grid of each bank."""
+Wideband A/F sensor conditioning and conversion, dual-layer catalyst \
+oxygen-storage estimation, closed-loop nominal target A/F and feedback \
+baseline builders, short-term correction, and the learned long-term \
+fuel-trim grid of each bank."""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 functions = [
+    "0003edb4",
+    "0003ef74",
     "00057900",
     "0005796c",
     "00057b26",
@@ -494,6 +498,13 @@ functions = [
     "0005dcfa",
     "0005ddc4",
     "0005df48",
+    "0005e278",
+    "0005fac0",
+    "0005fdb0",
+    "000602f2",
+    "00060fb4",
+    "000617ea",
+    "0006205c",
     "000a0ee8",
 ]
 maps = [
@@ -581,12 +592,15 @@ signals = [
     "ffff2b4d",
     "ffff2b54",
     "ffff2b56",
+    "ffff2b68",
     "ffff2c21",
     "ffff2f1c",
     "ffff2f1d",
     "ffff2f8e",
     "ffff2fd1",
     "ffff2fd2",
+    "ffff2ffa",
+    "ffff2ffc",
     "ffff302e",
     "ffff322c",
     "ffff322e",
@@ -595,6 +609,8 @@ signals = [
     "ffff32cf",
     "ffff334c",
     "ffff334d",
+    "ffff33a4",
+    "ffff33a8",
     "ffff3522",
     "ffff3523",
     "ffff41b5",
@@ -644,6 +660,7 @@ signals = [
     "ffff89db",
     "ffff89dc",
     "ffff89dd",
+    "ffff8cb4",
     "ffff9790",
     "ffff9794",
     "ffff9798",
@@ -1661,18 +1678,7 @@ name = "Unattributed components"
 stage = "unattributed"
 summary = """
 Reviewed accessors whose functional role the ledgers do not yet establish."""
-functions = [
-    "0003edb4",
-    "0003ef74",
-    "0005e278",
-    "0005fac0",
-    "0005fdb0",
-    "000602f2",
-    "0006062c",
-    "00060fb4",
-    "000617ea",
-    "0006205c",
-]
+functions = ["0006062c"]
 maps = []
 signals = []
 

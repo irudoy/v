@@ -1,13 +1,15 @@
 summary = """
-Published uint16 lower-bounded state from 0006205c. With A = min(ffff33a8 >> \
-12, 65535) and normalized floor Q from map 0x1459a or 0x145ca, the enabled \
-gate writes max(A, Q); the disabled gate writes A."""
+Lower-bounded target A/F count word (0.002 AFR domain) written by 0006205c \
+inside closed-loop nominal target coordinator 00060fb4. With A = \
+min(ffff33a8 >> 12, 65535) and normalized floor Q from 0x1459A or 0x145CA, \
+writes max(A, Q) when gated and A otherwise."""
 note = [
     """
-The output consumer, physical quantity, and subsystem identity are \
-unresolved.""",
+Intermediate nominal target A/F word of 0006205c inside 00060fb4 -> \
+closed_loop_feedback_nominal_b1/b2 (ffff28b8/ffff28ba).""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "raw"
 
 [[ledger]]

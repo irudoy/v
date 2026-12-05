@@ -1,18 +1,14 @@
 summary = """
-Intermediate 1D table of an unsigned multiplier for two branches of one \
-calculation: the interpolated uint16 result is multiplied by a separate \
-uint8 result and normalized by a right shift of 7; the multiplier's physical \
-quantity is unknown."""
+High-speed catalyst oxygen-storage (OSC) lean-adsorption gain curve in \
+0005fdb0 (under 0005fac0/0005f8bc). Indexed on offset-binary headroom axis \
+0x15D60 for nonnegative incoming O2 flux, multiplied by Q7 temperature curve \
+0x1221E, and shifted right by 7 to form the high-speed adsorption gain."""
 note = [
     """
-All eight cells equal 32768. After interpolation, code multiplies the result \
-by a separate quantity, applies conditional saturation, and shifts right by \
-7. This chain combines two maps and defines no separate invertible scale for \
-00014c9a, so raw identity is retained. Result disposition: writes. Blocking \
-condition: At 0005feae and 0005ff6c, only multiplication of the target-map \
-result by an anonymous uint8 result is proven. Direct RAM bindings at \
-0005fea4 and 0005ff62 lead to ffff8bee and ffff8bec, which have no external \
-readers. The physical consumer and quantity unit are unknown.""",
+All eight cells equal 32768 in stock JK08A. Multiplied by 0x1221E and \
+shifted right by 7 in high-speed OSC layer 0005fdb0 (called by 0005fac0 \
+under 0005f8bc); no separate invertible scale is claimed beyond the combined \
+product.""",
 ]
 level = "candidate"
 role = "table"
@@ -40,7 +36,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 [[symbol]]
 layout = "7mfk"
 address = "00014c9a"
-name = "lumpy-weasel"
+former = ["lumpy-weasel/tbl/7mfk-00014c9a"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -171,7 +167,7 @@ key = "linked"
 [[symbol]]
 layout = "jk00c"
 address = "0001708c"
-name = "cyan-firefly"
+former = ["cyan-firefly/tbl/jk00c-0001708c"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -187,7 +183,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000170ac"
-name = "daffodil-gharial"
+former = ["daffodil-gharial/tbl/jk00d-000170ac"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -203,7 +199,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00014c9a"
-name = "encouraging-fossa"
+former = ["encouraging-fossa/tbl/jl20a-00014c9a"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

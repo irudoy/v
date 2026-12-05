@@ -127,7 +127,7 @@ note = "The reader loads axis 00014f2c for its explicit 8-point lookup."
 
 [[link]]
 type = "reader"
-to = "nebulous-griffin/fn"
+to = "closed_loop_feedback_baseline_builder/fn"
 layouts = ["7mfk", "jk78c"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -1,5 +1,9 @@
-summary = "Result of comparing the output of map 0x12362 in 00060fb4."
+summary = """
+Comparison result word written by closed-loop nominal target coordinator \
+00060fb4 (at 0006162e) comparing uint16[ffff8c90]/10 against upper threshold \
+curve 0x12362."""
 level = "code"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "vars"
@@ -16,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "banana-marten/fn"
+to = "closed_loop_nominal_target_coordinator/fn"
 type = "writer"
 end = "owner"
 relies = "level"
@@ -43,7 +47,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "banana-marten/fn"
+to = "closed_loop_nominal_target_coordinator/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

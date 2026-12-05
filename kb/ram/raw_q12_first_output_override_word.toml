@@ -1,13 +1,13 @@
 summary = """
-First uint16 channel of the mode-gated paired override in 0006205c. Its \
-value comes directly from map 0x14de2 and reaches the first word of the \
-caller-provided output pair."""
+Bank-1 uint16 channel of the mode-gated target A/F override pair in 0006205c \
+(under 00060fb4), sourced from map 0x14DE2."""
 note = [
     """
-The map and its axis are flat zero in stock JK08A. The physical quantity is \
-unresolved.""",
+Map 0x14DE2 and its axis are flat zero in stock JK08A inside closed-loop \
+target A/F builder 0006205c.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "raw"
 
 [[ledger]]

@@ -1,13 +1,14 @@
 summary = """
-Interpolated uint16 normalization coefficient K from map 0x1495a. Function \
-0006205c calculates min(floor(U * K / 50000), 65535) for U from map 0x1459a \
-or 0x145ca."""
+Interpolated uint16 normalization coefficient K from map 0x1495A in 0006205c \
+(under 00060fb4), scaling lower-bound target A/F curve 0x1459A or 0x145CA \
+via min(floor(U * K / 50000), 65535)."""
 note = [
     """
 All map points equal 50000 in stock JK08A, so K is unity in the normalized \
 product.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "dimensionless coefficient"
 
 [[ledger]]

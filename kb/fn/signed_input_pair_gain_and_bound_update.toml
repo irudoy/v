@@ -1,17 +1,20 @@
 summary = """
-Dual-channel calculation branching on sign: 0x15306 is indexed by \
-offset-binary axis 0x15DA0 in nonnegative branches, while 0x153A0 is indexed \
-by axis 0x15DB0 in negative branches. Each uint16 M is multiplied by a \
-separate Q7 coefficient, after which the product is saturated or divided by \
-128."""
+Dual-bank low-speed catalyst oxygen-storage (OSC) layer updater called by \
+0005fac0 immediately after 0005fdb0. Consumes the overflow excess-O2 flux \
+from the high-speed layer: nonnegative (lean adsorption) indexes 0x15306 on \
+offset-binary axis 0x15DA0 scaled by Q7 curve 0x12A1A; negative (rich \
+desorption) indexes 0x153A0 on offset-binary axis 0x15DB0 scaled by Q7 curve \
+0x12A7A. Clamps and returns updated low-speed storage words to \
+0005fac0/0005f8bc."""
 note = [
     """
-Axes 0x15DA0 and 0x15DB0 have code-level x-32768 scaling. The physical \
-quantity of both channels is unresolved.""",
+Axes 0x15DA0 and 0x15DB0 have code-level x-32768 scaling. Low-speed layer of \
+the dual-layer catalyst oxygen-storage estimator under 0005f8bc feeding \
+closed-loop target A/F coordinator 00060fb4.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"

@@ -26,7 +26,7 @@ note = "The literal-pool load supplies this axis to the explicit lookup wrapper.
 
 [[link]]
 type = "reader"
-to = "banana-marten/fn"
+to = "closed_loop_nominal_target_coordinator/fn"
 layouts = ["jk78c"]
 
 [[link.evidence]]

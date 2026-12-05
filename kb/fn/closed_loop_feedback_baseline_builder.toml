@@ -1,17 +1,20 @@
 summary = """
-Paired accessor for 0x14FD2/0x14FE2. Value 0x14FD2 is limited to 10..5000 \
-and its low byte is written to ffff8b18. Value 0x14FE2 independently \
-participates in two local comparisons and is stored in a stack slot after \
-bound selection."""
+Closed-loop feedback baseline controller (scheduler slot 0x021a44, \
+immediately before STFT calculator 0005c910/0005cbec). Clamps dual-bank \
+measured A/F ffff29e2/ffff29e4 to 1500..20000 (3.0..40.0 AFR), compares \
+against nominal targets ffff28b8/ffff28ba, looks up paired curves 0x14FD2 \
+(clamped 10..5000, low byte written to ffff8b18) and 0x14FE2 over axis \
+0x13BC8, and writes closed_loop_feedback_baseline_b1/b2 (ffff2898/ffff289a) \
+and closed-loop status byte ffff22e2."""
 note = [
     """
-The physical purpose of both calibrations is unresolved. The semantics of \
-0x14FE2 remain candidate because downstream consumption of the stack value \
-is unresolved.""",
+Runs directly between nominal target coordinator 00060fb4 and STFT feedback \
+calculator 0005cbec; the exact local bound role of 0x14FE2 remains \
+candidate.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"
@@ -48,7 +51,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "0005e278"
-name = "nebulous-griffin"
+former = ["nebulous-griffin/fn/7mfk-0005e278"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -156,8 +159,8 @@ relies = "structure"
 [[symbol]]
 layout = "jk00c"
 address = "00060344"
-name = "mysterious-spaniel"
 level = "code"
+former = ["mysterious-spaniel/fn/jk00c-00060344"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -170,8 +173,8 @@ value = 148
 [[symbol]]
 layout = "jk00d"
 address = "00060340"
-name = "porcelain-lobster"
 level = "code"
+former = ["porcelain-lobster/fn/jk00d-00060340"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -184,8 +187,8 @@ value = 148
 [[symbol]]
 layout = "jk78c"
 address = "0007bbf8"
-name = "ambrosial-warthog"
 level = "code"
+former = ["ambrosial-warthog/fn/jk78c-0007bbf8"]
 note = """
 The paired word lookup sites and the surrounding bounded arithmetic \
 correspond to 7mfk 0005e278: the first result is bounded and stored as a \

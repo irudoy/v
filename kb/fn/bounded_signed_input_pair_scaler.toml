@@ -1,17 +1,21 @@
 summary = """
-Dual-channel interpolator with two distinct offset-binary branches: 0x14C9A \
-is indexed by axis 0x15D60 in nonnegative branches and forms \
-ffff8c08/ffff8c0a; 0x14CBA is indexed by axis 0x15D70 in negative branches \
-and forms ffff8c04/ffff8c06 after multiplication and limiting."""
+Dual-bank high-speed catalyst oxygen-storage (OSC) layer updater called by \
+0005fac0 (under 0005f8bc). Splits on signed incoming excess-O2 flux: \
+nonnegative (lean adsorption) indexes 0x14C9A on offset-binary headroom axis \
+0x15D60 scaled by Q7 curve 0x1221E; negative (rich desorption) indexes \
+0x14CBA on offset-binary storage axis 0x15D70 scaled by Q7 curve 0x122AA. \
+Clamps updated high-speed storage to capacity bounds and passes unstored \
+overflow O2 flux to low-speed layer 000602f2."""
 note = [
     """
-Axes 0x15D60 and 0x15D70 have code-level x-32768 scaling. Map 0x14CBA is \
-confirmed as the multiplier for negative branches; 0x14C9A retains candidate \
-semantics because no physically named consumer is present.""",
+Axes 0x15D60 and 0x15D70 have code-level x-32768 scaling. Part of the \
+dual-layer catalyst oxygen-storage estimator 0005f8bc -> 0005fac0 -> \
+0005fdb0/000602f2 -> 0006053e feeding closed-loop target A/F coordinator \
+00060fb4.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"
@@ -38,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "lumpy-weasel/tbl"
+to = "catalyst_osc_high_speed_adsorption_gain/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

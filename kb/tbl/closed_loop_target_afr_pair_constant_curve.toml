@@ -1,16 +1,12 @@
 summary = """
-Unidentified 1D calibration table with constant raw value 6250, calculated \
-for two channels and written through dynamic RAM sinks."""
+Two-channel constant calibration table (stock 6250) in closed-loop target \
+A/F shaping stage 000617ea (called by nominal target coordinator 00060fb4). \
+Evaluated for both banks and participates in a maximum selection at \
+00061df6."""
 note = [
     """
-The map is called for two channels. The first result also participates in \
-selecting a maximum at site:00061df6, but this operation does not establish \
-a physical quantity. The 1D-8 catalog contains 22 different classes and no \
-match for a documented default. Result disposition: writes. Blocking \
-condition: The trace stops at site:00061de6 and site:00061dee because the \
-final RAM address is in r2 and unresolved, and accessor writes have no \
-external readers. The physical consumer and quantity semantics are \
-unknown.""",
+Stock cells are flat 6250 across all eight points inside closed-loop target \
+A/F helper 000617ea (called by 00060fb4 -> ffff28b8/ffff28ba).""",
 ]
 level = "candidate"
 role = "table"
@@ -47,7 +43,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00014e82"
-name = "speedy-sheep"
+former = ["speedy-sheep/tbl/7mfk-00014e82"]
 
 [[symbol.evidence]]
 kind = "unbound-constant"

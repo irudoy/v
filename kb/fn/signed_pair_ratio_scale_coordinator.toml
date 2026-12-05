@@ -1,10 +1,14 @@
 summary = """
-Shared interpolator for three components (0005fdb0, 000602f2, and 000617ea). \
-Its body lies outside their boundaries, so the physical quantity of their \
-argument cannot be resolved internally."""
+Two-layer catalyst oxygen-storage (OSC) update coordinator called by \
+0005f8bc (scheduler slot 0x021a38, immediately after wideband A/F conversion \
+0003edb4). Computes storage ratios between the high-speed and low-speed \
+layers, calls high-speed layer updater 0005fdb0 (which passes overflow O2 \
+flux downstream), and calls low-speed layer updater 000602f2 before 0006053e \
+and 0005f8bc publish the two-bank storage states consumed by target A/F \
+coordinator 00060fb4."""
 level = "code"
 role = "service"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"

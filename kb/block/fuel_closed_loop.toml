@@ -1,8 +1,10 @@
 title = "Closed-loop fuel"
 stage = "control/stage"
 summary = """
-A/F sensor words, short-term correction, and the learned long-term fuel-trim \
-grid of each bank."""
+Wideband A/F sensor conditioning and conversion, dual-layer catalyst \
+oxygen-storage estimation, closed-loop nominal target A/F and feedback \
+baseline builders, short-term correction, and the learned long-term \
+fuel-trim grid of each bank."""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 home = "7mfk"
 order = 13

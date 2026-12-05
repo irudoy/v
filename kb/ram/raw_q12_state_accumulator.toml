@@ -1,15 +1,15 @@
 summary = """
-Unsigned Q12 accumulator maintained by 0006205c. The normal path initializes \
-it from map 0x131a2, adds or subtracts step 0x133d2 toward target 0x13182, \
-and clamps on target crossing; an alternate path directly assigns map \
-0x131c2 shifted left by 12."""
+Unsigned Q12 target-AFR ramp accumulator maintained by 0006205c inside \
+closed-loop nominal target coordinator 00060fb4. Initializes from 0x131A2, \
+steps by 0x133D2 toward target 0x13182 with crossing clamp, or directly \
+loads 0x131C2 << 12 on the alternate path."""
 note = [
     """
-Stock maps 0x13182 and 0x131a2 are byte-identical, and every cell of step \
-map 0x133d2 is zero. The physical quantity and update-period unit are \
-unresolved.""",
+Stock maps 0x13182 and 0x131A2 are byte-identical (7350..7290 = 14.70..14.58 \
+AFR at 0.002 AFR/count), and every cell of step map 0x133D2 is zero.""",
 ]
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "Q12 raw"
 
 [[ledger]]

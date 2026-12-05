@@ -23,7 +23,7 @@ int16(RAM16[0xffff2b54+2*B]); to = min(65535,max(0,Y+A+O+P-32768))""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"

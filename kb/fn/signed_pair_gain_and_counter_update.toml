@@ -1,16 +1,19 @@
 summary = """
-Component with three computational roles: 0x14FC2 defines the threshold for \
-an incremented counter in structure ffff9a28; 0x15580 and 0x15590 are Q12 \
-multipliers for two signed channels and form ffff33b2/ffff33b4. Map 0x14E82 \
-remains a separate offset-binary calibration in the component."""
+Paired bank target-A/F shaping and counter stage called by closed-loop \
+nominal target coordinator 00060fb4 at 000613a6. Evaluates per-bank counter \
+threshold 0x14FC2 in workspace ffff9a28, applies Q12 (/4096) bank \
+multipliers 0x15580 and 0x15590 over offset-binary axis 0x13A68 into \
+ffff33b2/ffff33b4, and evaluates two-channel constant calibration 0x14E82 \
+(stock 6250)."""
 note = [
     """
-Maps 0x15580 and 0x15590 have code-level x/4096 scaling. The physical \
-purpose of the counter and channels is unresolved.""",
+Maps 0x15580 and 0x15590 have code-level x/4096 scaling inside closed-loop \
+target A/F coordinator 00060fb4 -> closed_loop_feedback_nominal_b1/b2 \
+(ffff28b8/ffff28ba).""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[ledger]]
 registry = "funcs"
@@ -26,6 +29,14 @@ type = "depends"
 end = "owner"
 link_role = "consumer"
 relies = "contract"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
+to = "closed_loop_target_afr_pair_constant_curve/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -47,14 +58,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "from_map"
 to = "signed_pair_second_correction_q12_gain_curve/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "speedy-sheep/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
