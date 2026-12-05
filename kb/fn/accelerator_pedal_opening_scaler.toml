@@ -1,0 +1,77 @@
+summary = """
+Accelerator pedal opening scaler and threshold-switch updater. Subtracts \
+zero offset ROM16[0x9210]+6 from normalized pedal quantity ffff2672, caps by \
+0x071a (or ROM8[0x833a] when ffff24b7.bit7 is set), scales by \
+800/ROM16[0x8ff0] capped at 800 (or 1000 when ROM8[0x83c1].bit0 is set and \
+ffff4245.bit3 is clear) into ffff279c (CAN 0x180 pedal opening, 0..800), \
+rescales by 727/800 into ffff279a, and maintains two hysteresis switches in \
+ffff421f bits 3..0 using 800/ROM16[0x8fd0] and ROM16[0x8fd8]/ROM16[0x8fda] \
+([506, 484]; bit 1 feeds CAN 0x160 byte 4)."""
+note = [
+    """
+Called by 0006e8ec immediately after accelerator_pedal_pair_selector \
+(0006ec68). Stock ROM16[0x9210]=8, ROM16[0x8ff0]=727, ROM16[0x8fd0]=800, \
+ROM16[0x8fd8]=506, ROM16[0x8fda]=484, ROM8[0x833a]=182, ROM8[0x83c1]=0x2c \
+(bit 0 clear).""",
+]
+level = "code"
+role = "driver"
+block = "pedal/block"
+
+[[ledger]]
+registry = "funcs"
+order = 204
+fields = ["role", "semantics", "confidence"]
+notes = [0]
+identity = [0]
+
+[[symbol]]
+layout = "7mfk"
+address = "0006edbc"
+former = ["cute-ferret/fn/7mfk-0006edbc"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "identity"
+value = "00008fd8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006edbc"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006edbc"
+value = {named = ["0000833a", "000083c1", "00008fd0", "00008fd8", "00008fda", "00008ff0", "00009210", "00021ce0", "0006edbc", "ffff24b7", "ffff2672", "ffff279a", "ffff279c", "ffff3a6a", "ffff421f", "ffff4245"], span = 1}
+key = "body"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006edf0"
+value = {named = ["00009210", "ffff2672"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006ee70"
+value = {named = ["00008fd8", "00008ff0", "ffff279a", "ffff279c"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:0006eedc"
+value = {named = ["00008fd0", "00008fd8", "00008fda", "ffff421f", "ffff4245"], span = 1}
+key = "reference"
+
+[[link]]
+type = "depends"
+to = "unsigned_divide/fn"
+layouts = ["7mfk"]
+relies = "contract"
+supports = ["identity"]
+role = "consumer"

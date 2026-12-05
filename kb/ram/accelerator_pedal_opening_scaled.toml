@@ -1,0 +1,49 @@
+summary = """
+Normalized accelerator pedal opening word (0..800 stock = 0..100% at \
+0.125%/count, or 0..1000 when ROM8[0x83c1].bit0 is set) produced by 0006edbc \
+from ffff2672 and serialized into CAN 0x180 bytes 5..6 by 000c577a."""
+level = "code"
+block = "pedal/block"
+unit = "%"
+scale = "x*0.125"
+to_raw = "x*8"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff279c"
+former = ["idealistic-chicken/ram/7mfk-ffff279c"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006ee70"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "scale"
+at = "7mfk:0006ee46"
+value = {named = ["00008fd8", "00008ff0", "00021ce0", "ffff279c"], span = 1}
+key = "linked"
+
+[[symbol.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "800*0.125=100"
+
+[[link]]
+type = "reader"
+to = "can_180_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "accelerator_pedal_opening_scaler/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = ["identity"]

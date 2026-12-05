@@ -25,6 +25,15 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "accelerator_pedal_opening_scaled/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "can_180_actual_torque_word/ram"
 type = "reader"
 end = "to"
@@ -35,15 +44,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "can_180_pre_limiter_torque_request_word/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "idealistic-chicken/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

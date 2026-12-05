@@ -330,6 +330,7 @@ functions = [
     "00047a56",
     "0006e826",
     "0006ec68",
+    "0006edbc",
     "00072b68",
     "00075306",
     "00075396",
@@ -338,7 +339,7 @@ functions = [
     "00075590",
 ]
 maps = []
-signals = ["ffff2672", "ffff269e", "ffff26a2"]
+signals = ["ffff2672", "ffff269e", "ffff26a2", "ffff279c"]
 
 [[block]]
 id = "torque-model"
@@ -1671,7 +1672,6 @@ functions = [
     "0006205c",
     "00062c68",
     "000638b4",
-    "0006edbc",
     "0007b650",
     "0007b7c0",
 ]
