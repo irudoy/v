@@ -418,7 +418,9 @@ Fuel multiplier, commanded mixture 0xFFFF22E8, compensation and transient \
 terms, and the compensated six-channel injection-pulse words 0xFFFF23C8."""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 functions = [
+    "0002c59c",
     "0003bd74",
+    "0003c4a0",
     "0004e614",
     "0004e974",
     "0004ead4",
@@ -455,7 +457,7 @@ functions = [
     "000befb0",
 ]
 maps = ["0000893d", "00008940"]
-signals = ["ffff15dc", "ffff196a", "ffff24e9"]
+signals = ["ffff15dc", "ffff196a", "ffff1e54", "ffff1f24", "ffff24e9"]
 
 [[block]]
 id = "fuel-closed-loop"
@@ -1660,8 +1662,6 @@ stage = "unattributed"
 summary = """
 Reviewed accessors whose functional role the ledgers do not yet establish."""
 functions = [
-    "0002c59c",
-    "0003c4a0",
     "0003edb4",
     "0003ef74",
     "0005e278",

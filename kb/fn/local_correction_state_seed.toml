@@ -1,15 +1,22 @@
 summary = """
-Initialize the local-correction byte and its left-shifted word \
-representation from the coolant-indexed floor curve. On 7mfk, lookup \
-00012332 by u8[ffff1077] writes ffff1f24 and lookup<<8 to ffff1e54."""
+Startup seeder (called by startup_initializer 0002c648 before 0002c5c0) for \
+the coolant-bounded fuel-transient deficit filter feeding \
+fuel_quantity/block. Looks up 00012332 by coolant_index u8[ffff1077], writes \
+the raw floor byte to ffff1f24 and floor<<8 to word ffff1e54; 0002c5c0 then \
+computes initial deficit byte ffff113f = max(0, trunc0((0x8000 + \
+128*u8[ffff1077] - u16[ffff1e54]) / 128)), which coherent_snapshot \
+(00020dfe) publishes to ffff10bf for transient fuel builders 00051700, \
+0005185c, 000526a0, and 00054ee0."""
 note = [
     """
-The physical roles of states ffff1f24 and ffff1e54 are unresolved; x<<8 is \
-an internal representation rather than a map scale.""",
+Seeded floor byte ffff1f24 and shifted word ffff1e54 initialize the \
+fuel-deficit state updated by 0003c4a0 and consumed via snapshot ffff10bf in \
+fuel_quantity/block and injection_timing/block; x<<8 is an internal word \
+representation rather than a map scale.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_quantity/block"
 former = ["local_correction_state_initializer"]
 
 [[ledger]]
@@ -54,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "big-dodo/ram"
+to = "fuel_deficit_floor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -62,7 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "impartial-stork/ram"
+to = "fuel_deficit_state_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

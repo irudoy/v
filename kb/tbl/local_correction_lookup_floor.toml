@@ -1,13 +1,16 @@
 summary = """
-A 1D lookup defines a lower raw limit: the result indexed by u8[ffff1077] is \
-written to u8[ffff1f24], extended as x<<8, and participates in selecting the \
-maximum with value u16[ffff1e5c] inside the accessor."""
+Coolant-indexed lower-bound curve for fuel-deficit state word ffff1e54 in \
+seeder 0002c59c and periodic updater 0003c4a0 (fuel_quantity/block). Indexed \
+by coolant_index u8[ffff1077], stored raw to ffff1f24 and shifted left 8 \
+bits to set the startup value, cranking/DFCO decay target, and lower clamp \
+of ffff1e54 before publishing deficit byte ffff113f (snapshot ffff10bf) to \
+fuel builders 00051700, 0005185c, 000526a0, and 00054ee0."""
 note = [
     """
-The lookup by uint8 ffff1077 writes raw x to ffff1f24 and x<<8 to ffff1e54. \
-At 0003c4a0, value x<<8 forms a maximum with uint16 ffff1e5c, so the map \
-defines a lower raw boundary. The shift belongs to the state representation, \
-not the map scale; the implicit RAM axis is not emitted separately.""",
+The lookup by uint8 ffff1077 writes raw x to ffff1f24 and x<<8 to ffff1e54 \
+(startup seed in 0002c59c and cranking/DFCO target + lower clamp in \
+0003c4a0). The left shift belongs to the internal word representation, not \
+the map scale; the implicit RAM axis is not emitted separately.""",
 ]
 level = "code"
 role = "threshold"

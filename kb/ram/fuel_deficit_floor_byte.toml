@@ -1,7 +1,14 @@
+summary = """
+Coolant-indexed lower-bound byte from 00012332 written by 0002c59c and \
+0003c4a0; shifted left 8 bits to form the lower clamp and cranking/DFCO \
+decay floor for fuel-deficit state word ffff1e54."""
+level = "code"
+block = "fuel_quantity/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff1f24"
-name = "big-dodo"
+former = ["big-dodo/ram/7mfk-ffff1f24"]
 
 [[symbol.evidence]]
 kind = "l0"

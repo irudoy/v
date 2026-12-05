@@ -1,16 +1,27 @@
 summary = """
-Component enabled by master gate bit 7 of ffff84c0. On the r5>=r7 branch, \
-map 00012126 defines floor((r5-r7)*x/2048). Separately, lookup 00012332 by \
-uint8 ffff1077 defines a lower raw bound: code selects \
-max(lookup<<8,uint16[ffff1e5c])."""
+Periodic updater (enabled by master gate ffff84c0.bit7) of the \
+coolant-bounded exponential filter driving fuel-transient deficit byte \
+ffff113f (copied to ffff10bf by coherent_snapshot 00020dfe and read by fuel \
+builders 00051700, 0005185c, 000526a0, and 00054ee0). Updates word ffff1e54 \
+from its 000209d8-copied history ffff1e5c with /2048 step gain (0002251c): \
+while running with fuel (ffff2451.bit5==1, ffff4185.bit6==0, \
+ffff4185.bit7==1, ffff22e0!=0x3F), tracks upper bound 0x8000 + \
+128*u8[ffff1077] using gain 00012126(alpha_n_flow ffff1170); under full \
+6-cyl fuel cut (ffff22e0==0x3F) or stopped/cranking, refreshes floor \
+ffff1f24 = 00012332(ffff1077) and decays toward floor<<8 using \
+ROM8[0x85f8]=8 or ROM8[0x8550]=1. Clamps ffff1e54 to [floor<<8, upper] and \
+writes ffff113f = clamp_u8(trunc0((upper - ffff1e54) / 128))."""
 note = [
     """
-The physical purpose of both computed quantities is unresolved; shifting \
-lookup 00012332 by 8 bits is an internal representation.""",
+Both r5>=r7 and r5<r7 branches implement a /2048 first-order filter (r5 - \
+floor((r5-r7)*gain/2048) vs r7 - floor((r7-r5)*(2048-gain)/2048)); shifting \
+lookup 00012332 by 8 bits is an internal word representation. Downstream \
+consumers 00051700, 0005185c, 000526a0, and 00054ee0 read snapshot copy \
+ffff10bf as a transient fuel correction factor.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_quantity/block"
 former = ["local_correction_floor_builder"]
 
 [[ledger]]
@@ -64,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "big-dodo/ram"
+to = "fuel_deficit_floor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,16 +1,16 @@
 summary = """
-Unsigned local-correction coefficient: on branch r5>=r7, lookup result x in \
-r4 multiplies nonnegative difference r5-r7, after which 0002251c forms \
-floor((r5-r7)*x/2048)."""
+First-order /2048 exponential-filter gain curve indexed by alpha_n_flow byte \
+ffff1170 in fuel-deficit state updater 0003c4a0 (fuel_quantity/block). \
+Governs how fast state word ffff1e54 tracks upper bound 0x8000 + \
+128*u8[ffff1077] while running with fuel, decaying output byte ffff113f \
+(snapshot ffff10bf consumed by transient fuel builders 00051700, 0005185c, \
+000526a0, and 00054ee0) toward zero."""
 note = [
     """
-The physical name of the quantity is not proven. The formula is proven for \
-branch r5>=r7; the listing of the second branch is available only through \
-0003c56a, so the claim does not generalize it to r5<r7. Numeric scale round \
-trip: 5 -> 0.00244140625 -> 5; 12 -> 0.005859375 -> 12. Index: implicit \
-1D-8: r5=uint8[ffff1170]; for r5<224, adjacent uint8 cells are interpolated; \
-for r5>=224, cell 7 is returned. Result disposition: consumer (site \
-0003c556).""",
+Numeric scale round trip: 5 -> 0.00244140625 -> 5; 12 -> 0.005859375 -> 12. \
+Index: implicit 1D-8: r5=uint8[ffff1170]; for r5<224, adjacent uint8 cells \
+are interpolated; for r5>=224, cell 7 is returned. Both filter directions \
+use gain/2048 via 0002251c (site 0003c556).""",
 ]
 level = "code"
 role = "table"

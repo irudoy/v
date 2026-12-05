@@ -1,0 +1,24 @@
+summary = """
+16-bit exponential-filter state word seeded by 0002c59c and updated by \
+0003c4a0 (with 000209d8 history copy at ffff1e5c) between ffff1f24<<8 and \
+0x8000 + 128*u8[ffff1077]; its deficit (upper - ffff1e54)/128 publishes \
+ffff113f (snapshot ffff10bf) for fuel_quantity/block transient multipliers."""
+level = "code"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1e54"
+former = ["impartial-stork/ram/7mfk-ffff1e54"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c5b6"
+
+[[link]]
+type = "writer"
+to = "local_correction_state_seed/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
