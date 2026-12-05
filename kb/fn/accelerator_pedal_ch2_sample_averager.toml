@@ -1,0 +1,17 @@
+summary = """
+Accumulates 8 consecutive APP channel-2 samples from ffff27a6 into uint32 \
+ffff3a64, divides by 8 into ffff3a5e with floor ROM16[0x926e] (90), and sets \
+ready flag ffff421f.bit5."""
+level = "code"
+role = "consumer"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007280a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007280a"

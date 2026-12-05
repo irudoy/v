@@ -1,0 +1,19 @@
+summary = """
+Alternate configuration-gated builder for \
+signed_surface_inverse_blend_weight ffff3e72 (active when \
+!ROM8[0x8b3f].bit7, ROM8[0x870c].bit7, and ROM8[0x89fb].bit7 hold; inactive \
+in stock JK08A): takes max of ffff39e2, (0xffff - ffff2396)/257, \
+ffff2394/257, and optional ramp ffff3fcc."""
+level = "code"
+role = "consumer"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073da8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073da8"

@@ -1,8 +1,7 @@
 summary = """
-Upper segment of a piecewise-linear conversion of ffff1d10: for input >= \
-64512, 00018e46 is interpolated over axis 00018f96, and the result is \
-multiplied by 16 and written as a 32-bit value to ffff1ce4. The physical \
-quantity is unknown."""
+Validation copy of the upper inverse QH0-to-A/N curve (Q0.16 airflow \
+fraction >= 64512) over axis 00018f96, returning opening-area-per-speed \
+counts scaled by 16 into uint32 ffff1ce4."""
 note = [
     """
 The x16 operation is applied directly to interpolated uint16 before the \
@@ -13,7 +12,7 @@ are not exposed.""",
 level = "candidate"
 role = "table"
 access = "explicit"
-unit = "ffff1ce4 internal units"
+unit = "opening-area-per-speed counts (A/N)"
 scale = "x*16"
 to_raw = "x/16"
 scale_level = "code"
@@ -45,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "arboreal-cormorant/axis"
+to = "throttle_flow_frac_upper_validation_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -97,6 +96,7 @@ words equal JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00018e46"
+level = "code"
 former = ["dashing-mongrel/tbl/7mfk-00018e46"]
 
 [[symbol.evidence]]
@@ -293,7 +293,7 @@ masked words matching 7mfk:00073ac0), calling 00026710 at 00073670"""
 
 [[link]]
 type = "depends"
-to = "arboreal-cormorant/axis"
+to = "throttle_flow_frac_upper_validation_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

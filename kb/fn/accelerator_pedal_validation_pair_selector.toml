@@ -1,0 +1,19 @@
+summary = """
+Validation-path APP1/APP2 pair selector: takes zero-clamped minimum of \
+ffff27a0 and ffff27a4 with fault substitution from ffff24c8, caches backup \
+in ffff2798, and applies forced-zero override (ffff419f.bit2 / \
+ffff2451.bit7) and limp ramp ffff4016 (step ROM8[0x15f56]/0x15f57, ceiling \
+ROM16[0x15f94]/0x15f92) into ffff4012."""
+level = "code"
+role = "selector"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007295c"
+former = ["cocky-jacamar/fn/7mfk-0007295c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007295c"

@@ -36,14 +36,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "nano-rook/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "request_coordinate_coordinator/fn"
 type = "reader"
 end = "owner"
@@ -53,6 +45,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "sexy-agouti/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "validation_throttle_flow_coordinate_selector/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -366,13 +366,6 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "nano-rook/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "request_coordinate_coordinator/fn"
 layouts = ["7mfk", "jk00c", "jk00d"]
 relies = "structure"
@@ -396,6 +389,13 @@ at = "1me3b:000ac2aa"
 [[link]]
 type = "reader"
 to = "sexy-agouti/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "validation_throttle_flow_coordinate_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

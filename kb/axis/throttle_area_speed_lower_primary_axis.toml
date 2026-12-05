@@ -1,7 +1,14 @@
+summary = """
+Primary lower-segment A/N axis (shared with 00015500, 0..45187) indexing \
+throttle_piecewise_coordinate_lower_primary (00015690)."""
+unit = "opening-area-per-speed counts (A/N)"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "7mfk"
 address = "00015500"
-name = "sepia-crocodile"
+former = ["sepia-crocodile/axis/7mfk-00015500"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +18,7 @@ at = "7mfk:0003b58e"
 [[symbol]]
 layout = "jk00c"
 address = "00017a02"
-name = "optimal-guan"
+former = ["optimal-guan/axis/jk00c-00017a02"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +34,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00017a22"
-name = "noisy-peacock"
+former = ["noisy-peacock/axis/jk00d-00017a22"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +50,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00015500"
-name = "cinnamon-cougar"
+former = ["cinnamon-cougar/axis/jl20a-00015500"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

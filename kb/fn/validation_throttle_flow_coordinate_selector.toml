@@ -1,0 +1,17 @@
+summary = """
+Selects validation Q0.16 flow coordinate ffff1d10: takes primary \
+request_flow ffff1980 when ffff24d0.bit6 and ffff2488.bit2 are both set, \
+otherwise min_u16(ffff1d14, ffff1734)."""
+level = "code"
+role = "selector"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000737f0"
+former = ["nano-rook/fn/7mfk-000737f0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000737f0"

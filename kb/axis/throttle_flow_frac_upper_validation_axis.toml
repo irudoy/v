@@ -1,7 +1,15 @@
+summary = """
+Validation upper-segment Q0.16 airflow fraction axis (shared with 00018f96, \
+64512..65535) indexing throttle_piecewise_output_upper_validation \
+(00018e46)."""
+unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
+scale = "x/65536"
+to_raw = "x*65536"
+
 [[symbol]]
 layout = "7mfk"
 address = "00018f96"
-name = "arboreal-cormorant"
+former = ["arboreal-cormorant/axis/7mfk-00018f96"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +19,7 @@ at = "7mfk:00072f62"
 [[symbol]]
 layout = "jk00c"
 address = "0001bff4"
-name = "white-pheasant"
+former = ["white-pheasant/axis/jk00c-0001bff4"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +35,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "0001c016"
-name = "amusing-copperhead"
+former = ["amusing-copperhead/axis/jk00d-0001c016"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +51,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00018f96"
-name = "resolute-spoonbill"
+former = ["resolute-spoonbill/axis/jl20a-00018f96"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

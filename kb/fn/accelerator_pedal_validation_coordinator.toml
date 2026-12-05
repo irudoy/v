@@ -1,0 +1,17 @@
+summary = """
+Accelerator-pedal validation coordinator calling APP2 offset learner \
+(000726de), fail-safe zero gate (00072882), validation pair selector \
+(0007295c), and validation opening scaler (00072a68)."""
+level = "code"
+role = "dispatch"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000726cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000726cc"

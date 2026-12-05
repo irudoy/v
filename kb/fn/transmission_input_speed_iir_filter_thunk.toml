@@ -1,0 +1,14 @@
+summary = "Tail-branch thunk to transmission_input_speed_iir_filter (00073b40)."
+level = "code"
+role = "wrapper"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073bc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073bc6"

@@ -1,0 +1,18 @@
+summary = """
+First-order Q8 IIR filter (weight ROM8[0x8c6d]=57/256, init flag \
+ffff24b9.bit0) smoothing input_pulley_speed_did_source ffff1156 into \
+ffff1158; optionally derives ffff1156 = sat_u16(ffff11ee * 50 / 16) when \
+ROM8[0x8b3f].bit7 is set."""
+level = "code"
+role = "consumer"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073b40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073b40"

@@ -1,7 +1,7 @@
 summary = """
-Lower segment of a piecewise-linear conversion of ffff1d10: for input < \
-64512, 00018e86 is interpolated over axis 00018fd6 and written to ffff1ce4 \
-without an additional shift. The physical quantity is unknown."""
+Validation copy of the lower inverse QH0-to-A/N curve (Q0.16 airflow \
+fraction < 64512) over axis 00018fd6, returning unshifted \
+opening-area-per-speed counts into ffff1ce4."""
 note = [
     """
 The join with the upper branch is consistent in code: the lower maximum is \
@@ -11,6 +11,10 @@ Flow Potential\" and x*0.001525879 are not confirmed.""",
 level = "candidate"
 role = "table"
 access = "explicit"
+unit = "opening-area-per-speed counts (A/N)"
+scale = "x"
+to_raw = "x"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
@@ -30,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "xanthic-dogfish/axis"
+to = "throttle_flow_frac_lower_validation_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -82,6 +86,7 @@ of 5 at 000932da (inescapable-dachshund). Stock words equal JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00018e86"
+level = "code"
 former = ["passionate-junglefowl/tbl/7mfk-00018e86"]
 
 [[symbol.evidence]]
@@ -228,19 +233,31 @@ masked words matching 7mfk:0007adee), calling 00026710 at 0007a99e"""
 
 [[link]]
 type = "depends"
+to = "throttle_flow_frac_lower_validation_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "throttle_piecewise_output_and_baseline_update/fn"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1*1=1"
+
+[[link]]
+type = "depends"
 to = "throttle_piecewise_output_upper_validation/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
-
-[[link]]
-type = "depends"
-to = "xanthic-dogfish/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "reader"

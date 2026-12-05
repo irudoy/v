@@ -1,7 +1,14 @@
+summary = """
+Primary lower-segment Q0.16 airflow fraction axis (shared with 00015690) \
+indexing throttle_piecewise_output_lower_primary (00015500)."""
+unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
+scale = "x/65536"
+to_raw = "x*65536"
+
 [[symbol]]
 layout = "7mfk"
 address = "00015690"
-name = "gifted-turtle"
+former = ["gifted-turtle/axis/7mfk-00015690"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +18,7 @@ at = "7mfk:0003b58e"
 [[symbol]]
 layout = "jk00c"
 address = "00017b92"
-name = "arboreal-anteater"
+former = ["arboreal-anteater/axis/jk00c-00017b92"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +34,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00017bb2"
-name = "devout-crayfish"
+former = ["devout-crayfish/axis/jk00d-00017bb2"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +50,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00015690"
-name = "pristine-chicken"
+former = ["pristine-chicken/axis/jl20a-00015690"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

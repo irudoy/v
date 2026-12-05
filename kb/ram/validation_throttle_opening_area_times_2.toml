@@ -1,7 +1,17 @@
+summary = """
+Validation-path doubled throttle opening-area word written by \
+validation_throttle_area_compositor (00073040) and consumed by \
+validation_throttle_area_per_speed_builder (00072ee4), \
+validation_throttle_area_to_angle (0007240c), and \
+throttle_lookup_scaled_upper_bound (0007249e)."""
+level = "code"
+block = "throttle_target/block"
+unit = "doubled throttle opening-area counts"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff1d18"
-name = "magic-chamois"
+former = ["magic-chamois/ram/7mfk-ffff1d18"]
 
 [[symbol.evidence]]
 kind = "l0"

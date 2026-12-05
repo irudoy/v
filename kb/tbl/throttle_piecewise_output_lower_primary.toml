@@ -1,8 +1,7 @@
 summary = """
-Lower segment of a piecewise-linear conversion: for input < 64512, \
-interpolation of 00015500 over axis 00015690 forms a composite output \
-without an additional shift; the upper branch is formed by 00015540 with \
-x16. The physical quantity is unknown."""
+Lower segment (Q0.16 airflow fraction < 64512) of the inverse primary \
+QH0-to-A/N curve over axis 00015690, returning opening-area-per-speed counts \
+(0..45187) unshifted."""
 note = [
     """
 Three sites select 00015500 below the 64512 boundary and merge the result \
@@ -13,6 +12,10 @@ Catalog ETC names and scales are not selected.""",
 level = "candidate"
 role = "table"
 access = "explicit"
+unit = "opening-area-per-speed counts (A/N)"
+scale = "x"
+to_raw = "x"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
@@ -32,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "gifted-turtle/axis"
+to = "throttle_flow_frac_lower_primary_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -84,6 +87,7 @@ call 4 of 5 at 000931e2 (angelic-saluki). Stock words equal JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00015500"
+level = "code"
 former = ["snobbish-swan/tbl/7mfk-00015500"]
 
 [[symbol.evidence]]
@@ -253,7 +257,19 @@ masked words matching 7mfk:000732a2), calling 00026520 at 00072e54"""
 
 [[link]]
 type = "depends"
-to = "gifted-turtle/axis"
+to = "request_coordinate_coordinator/fn"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1*1=1"
+
+[[link]]
+type = "depends"
+to = "throttle_flow_frac_lower_primary_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

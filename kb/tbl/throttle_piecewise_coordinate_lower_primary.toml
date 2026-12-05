@@ -1,8 +1,8 @@
 summary = """
-Lower segment of an inverse piecewise-linear conversion: for input <= 45187, \
-interpolation of 00015690 over axis 00015500 forms a 16-bit coordinate; the \
-upper branch is formed by 000156d0 after dividing the input by 16. The \
-physical quantity is unknown."""
+Lower segment (A/N <= 45187) of the primary throttle opening-area-per-speed \
+to Q0.16 normalized airflow fraction (QH0) curve over axis 00015500. \
+Downstream 00072e5e multiplies the output by BFS_ref ROM16[0x9534] >> 16 to \
+form throttle-predicted BFS ffff34f8 -> ffff34f6."""
 note = [
     """
 The result is stored in ffff1980 or ffff3494; ffff1980 is conditionally \
@@ -12,6 +12,10 @@ copied to ffff1d10. Catalog names \"Target Throttle Valve Opening\" and \
 level = "candidate"
 role = "table"
 access = "explicit"
+unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
+scale = "x/65536"
+to_raw = "x*65536"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
@@ -31,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sepia-crocodile/axis"
+to = "throttle_area_speed_lower_primary_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -81,6 +85,7 @@ call 4 of 5 at 000931e2 (angelic-saluki). Stock words equal JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00015690"
+level = "code"
 former = ["arcane-jackrabbit/tbl/7mfk-00015690"]
 
 [[symbol.evidence]]
@@ -248,7 +253,19 @@ masked words matching 7mfk:00073292), calling 00026520 at 00072e54"""
 
 [[link]]
 type = "depends"
-to = "sepia-crocodile/axis"
+to = "airflow_coordinate_u16_product_high_update/fn"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/65536=0.0000152587890625"
+
+[[link]]
+type = "depends"
+to = "throttle_area_speed_lower_primary_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

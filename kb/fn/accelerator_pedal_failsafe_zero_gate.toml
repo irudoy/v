@@ -1,0 +1,17 @@
+summary = """
+Mirrors ffff24b9.bit3|bit4 into ffff2463.bit7 and sets forced-zero pedal \
+override bit ffff419f.bit2 from brake/DFCO gate (dfco_upstream_aux_gate) or \
+fault-selected status bit ffff4230.bit7 / ffff2463.bit7."""
+level = "code"
+role = "selector"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00072882"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072882"

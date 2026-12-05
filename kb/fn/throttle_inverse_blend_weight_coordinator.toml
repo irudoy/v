@@ -1,0 +1,16 @@
+summary = """
+Dispatches throttle_threshold_latch_update (00073bdc) followed by \
+throttle_inverse_blend_weight_alt_builder (00073da8) to update ffff3e72."""
+level = "code"
+role = "dispatch"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073ed4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073ed4"

@@ -159,7 +159,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sepia-crocodile/axis"
+to = "throttle_area_speed_lower_primary_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -487,19 +487,19 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "sepia-crocodile/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "signed_request_boundary/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
+
+[[link]]
+type = "depends"
+to = "throttle_area_speed_lower_primary_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "depends"

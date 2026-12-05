@@ -1,8 +1,8 @@
 summary = """
-Upper segment of an inverse piecewise-linear conversion: for input > 45187, \
-the input is divided by 16, then 000156d0 is interpolated over axis \
-00015540. The result is used as a dimensionless Q0.16 multiplier for \
-ffff1632 and as a coordinate for 2D interpolation of 0000e98e."""
+Upper segment (A/N > 45187, input >> 4) of the primary throttle \
+opening-area-per-speed to Q0.16 normalized airflow fraction (QH0) curve over \
+axis 00015540, spanning 64512..65535 (0.984375..1.0 of BFS_ref \
+ROM16[0x9534])."""
 note = [
     """
 Range 64512..65535 corresponds to 0.984375..0.9999847412109375. The path \
@@ -13,7 +13,7 @@ unknown.""",
 level = "candidate"
 role = "table"
 access = "explicit"
-unit = "1"
+unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
 scale = "x/65536"
 to_raw = "x*65536"
 scale_level = "code"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aloof-porcupine/axis"
+to = "throttle_area_speed_upper_primary_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -117,6 +117,7 @@ as MOV.L jk78c:000931dc loads 00016944 for call 4 of 5 at 000931e2 \
 [[symbol]]
 layout = "7mfk"
 address = "000156d0"
+level = "code"
 former = ["translucent-cormorant/tbl/7mfk-000156d0"]
 
 [[symbol.evidence]]
@@ -417,7 +418,7 @@ masked words matching 7mfk:000732b2), calling 00026520 at 00072e62"""
 
 [[link]]
 type = "depends"
-to = "aloof-porcupine/axis"
+to = "throttle_area_speed_upper_primary_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

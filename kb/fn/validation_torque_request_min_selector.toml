@@ -1,0 +1,17 @@
+summary = """
+Selects validation torque request ffff1d1c from ffff1d22 and ffff19c0: \
+passes ffff1d22 when ffff2490.bit1 is clear, ffff19c0 when ffff25d6 is \
+nonzero, otherwise min_s16(ffff1d22, ffff19c0)."""
+level = "code"
+role = "selector"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00072328"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072328"

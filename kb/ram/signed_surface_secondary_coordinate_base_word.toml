@@ -10,6 +10,7 @@ The operational coordinate role is exact. CONSULT-III Plus EV_147 defines \
 DID 0x121A (7mfk:ffff1152) as VEHICLE SPEED at x / 10 km/h.""",
 ]
 level = "code"
+block = "transmission/block"
 unit = "km/h"
 scale = "x/10"
 scale_level = "code"

@@ -1,0 +1,14 @@
+summary = "Tail-branch thunk to throttle_paired_lookup_bounded_sum (00072378)."
+level = "code"
+role = "wrapper"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000723e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000723e0"

@@ -1,0 +1,17 @@
+summary = """
+Validation-path coordinator invoking throttle_bank_offset_sum_limiter \
+(0007242e), validation_throttle_area_to_angle (0007240c), and \
+throttle_lookup_scaled_upper_bound (0007249e) for channels 0 and 1."""
+level = "code"
+role = "dispatch"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007268e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007268e"

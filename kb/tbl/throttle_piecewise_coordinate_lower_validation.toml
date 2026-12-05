@@ -1,8 +1,8 @@
 summary = """
-Lower segment of an inverse piecewise-linear conversion: for input <= 45187, \
-00018fd6 is interpolated over axis 00018e86. The result is stored as a \
-16-bit coordinate and passed to a downstream 2D interpolation. The physical \
-quantity is unknown."""
+Validation copy of the lower A/N-to-Q0.16 airflow fraction curve (input <= \
+45187) over axis 00018e86. Downstream 00072f74 multiplies the output \
+ffff1d12 by BFS_ref ROM16[0x9534] >> 16 into validation predicted BFS \
+ffff3618 -> ffff1d2a."""
 note = [
     """
 Paths 00072f1e and 00073a44 confirm the lower branch and the inverse pair \
@@ -12,6 +12,10 @@ QH0 and x*0.001525879 are not confirmed.""",
 level = "candidate"
 role = "table"
 access = "explicit"
+unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
+scale = "x/65536"
+to_raw = "x*65536"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
@@ -31,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ebony-polecat/axis"
+to = "throttle_area_speed_lower_validation_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -83,6 +87,7 @@ MOV.L jk78c:000932c4 loads 0001b30a over 0001b1aa for call 4 of 5 at \
 [[symbol]]
 layout = "7mfk"
 address = "00018fd6"
+level = "code"
 former = ["spicy-marmoset/tbl/7mfk-00018fd6"]
 
 [[symbol.evidence]]
@@ -278,7 +283,7 @@ masked words matching 7mfk:0007adec), calling 00026710 at 0007a99e"""
 
 [[link]]
 type = "depends"
-to = "ebony-polecat/axis"
+to = "throttle_area_speed_lower_validation_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -291,6 +296,18 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
+
+[[link]]
+type = "depends"
+to = "validation_throttle_predicted_bfs_builder/fn"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/65536=0.0000152587890625"
 
 [[link]]
 type = "reader"

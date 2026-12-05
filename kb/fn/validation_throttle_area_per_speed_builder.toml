@@ -1,0 +1,17 @@
+summary = """
+Validation-path A/N calculator: computes uint32 ffff1d08 = floor(4 * \
+floor(u16(ffff1d18) * 65536 / max(u16(ffff11b6), 0x20)) / ROM8[0x15f82]) \
+with ROM8[0x15f82] = 100, mirroring primary 00072d32."""
+level = "code"
+role = "consumer"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00072ee4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072ee4"

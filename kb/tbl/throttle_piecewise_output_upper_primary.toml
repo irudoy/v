@@ -1,7 +1,7 @@
 summary = """
-Upper segment of a piecewise-linear conversion: for input >= 64512, \
-interpolation of 00015540 over axis 000156d0 is multiplied by 16 before \
-merging with the lower 00015500 branch. The physical quantity is unknown."""
+Upper segment (Q0.16 airflow fraction >= 64512) of the inverse primary \
+QH0-to-A/N curve over axis 000156d0, returning opening-area-per-speed counts \
+shifted left by 4 (x*16, joining 2824*16 = 45184 to the lower segment)."""
 note = [
     """
 The x16 operation is applied on all three shown branches, but 0003b520 \
@@ -12,6 +12,10 @@ path-specific conversion remains part of the operational semantics.""",
 level = "candidate"
 role = "table"
 access = "explicit"
+unit = "opening-area-per-speed counts (A/N)"
+scale = "x*16"
+to_raw = "x/16"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
@@ -31,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "happy-anteater/axis"
+to = "throttle_flow_frac_upper_primary_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -81,6 +85,7 @@ MOV.L jk78c:000931de loads 00016784 for call 4 of 5 at 000931e2 \
 [[symbol]]
 layout = "7mfk"
 address = "00015540"
+level = "code"
 former = ["cunning-goldfish/tbl/7mfk-00015540"]
 
 [[symbol.evidence]]
@@ -276,7 +281,19 @@ masked words matching 7mfk:000732b0), calling 00026520 at 00072e62"""
 
 [[link]]
 type = "depends"
-to = "happy-anteater/axis"
+to = "request_coordinate_coordinator/fn"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "2824*16=45184"
+
+[[link]]
+type = "depends"
+to = "throttle_flow_frac_upper_primary_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

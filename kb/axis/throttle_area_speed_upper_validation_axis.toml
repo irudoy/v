@@ -1,7 +1,14 @@
+summary = """
+Validation upper-segment A/N axis (shared with 00018e46, x*16) indexing \
+throttle_piecewise_coordinate_upper_validation (00018f96)."""
+unit = "opening-area-per-speed counts (A/N)"
+scale = "x*16"
+to_raw = "x/16"
+
 [[symbol]]
 layout = "7mfk"
 address = "00018e46"
-name = "annoying-chimpanzee"
+former = ["annoying-chimpanzee/axis/7mfk-00018e46"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +18,7 @@ at = "7mfk:00072f62"
 [[symbol]]
 layout = "jk00c"
 address = "0001bea4"
-name = "juicy-grouse"
+former = ["juicy-grouse/axis/jk00c-0001bea4"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +34,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "0001bec6"
-name = "nocturnal-ringtail"
+former = ["nocturnal-ringtail/axis/jk00d-0001bec6"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +50,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00018e46"
-name = "debonair-gharial"
+former = ["debonair-gharial/axis/jl20a-00018e46"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

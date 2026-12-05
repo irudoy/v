@@ -1,0 +1,17 @@
+summary = """
+Limits the sum of signed two-bank throttle terms ffff1a14 and ffff1a16 to \
+ROM16[0x15f86] (284) while preserving their inter-bank difference (s1 - s2), \
+writing balanced outputs to ffff558e and ffff5590."""
+level = "code"
+role = "consumer"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007242e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007242e"

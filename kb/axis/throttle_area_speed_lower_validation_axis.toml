@@ -1,7 +1,14 @@
+summary = """
+Validation lower-segment A/N axis (shared with 00018e86, 0..45187) indexing \
+throttle_piecewise_coordinate_lower_validation (00018fd6)."""
+unit = "opening-area-per-speed counts (A/N)"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "7mfk"
 address = "00018e86"
-name = "ebony-polecat"
+former = ["ebony-polecat/axis/7mfk-00018e86"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +18,7 @@ at = "7mfk:00072f40"
 [[symbol]]
 layout = "jk00c"
 address = "0001bee4"
-name = "auburn-jaybird"
+former = ["auburn-jaybird/axis/jk00c-0001bee4"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +34,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "0001bf06"
-name = "tomato-poodle"
+former = ["tomato-poodle/axis/jk00d-0001bf06"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +50,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00018e86"
-name = "resourceful-muskox"
+former = ["resourceful-muskox/axis/jl20a-00018e86"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

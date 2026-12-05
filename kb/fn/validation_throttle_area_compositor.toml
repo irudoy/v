@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magic-chamois/ram"
+to = "validation_throttle_opening_area_times_2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

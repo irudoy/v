@@ -1,0 +1,16 @@
+summary = """
+Copies the Base Fuel Schedule reference word ROM16[0x9534] (0x6a5a = 27226) \
+into ffff1632 for airflow_coordinate_u16_product_high_update (00072e5e)."""
+level = "code"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00072e52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072e52"

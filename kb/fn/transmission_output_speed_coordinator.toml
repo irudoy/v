@@ -1,0 +1,16 @@
+summary = """
+Dispatches transmission_output_speed_iir_filter (00073ef0) followed by \
+transmission_output_speed_scaler (00073fd6) to publish ffff1152."""
+level = "code"
+role = "dispatch"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073ff6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073ff6"

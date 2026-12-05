@@ -1,0 +1,17 @@
+summary = """
+Denormalizes filtered transmission output speed ffff1fce by ROM16[0x92ba] \
+(20494) >> 16 into signed_surface_secondary_coordinate_base_word ffff1152 \
+(km/h)."""
+level = "code"
+role = "consumer"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073fd6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073fd6"

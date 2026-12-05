@@ -1,0 +1,18 @@
+summary = """
+Closed-position learning for APP channel-2 offset ffff55c2 and inverted \
+mirror ffff55ec (~ffff55c2): averages APP2 samples via 0007280a when \
+released in window ROM16[0x8ffc]..ROM16[0x8ff8] and slews downward by 0x18 \
+(timer ffff43d0) or upward by 1 (timer ffff43cf)."""
+level = "code"
+role = "consumer"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000726de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000726de"

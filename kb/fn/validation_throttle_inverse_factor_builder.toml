@@ -1,0 +1,17 @@
+summary = """
+Computes Q14 reciprocal factor ffff3602 = clamp(floor(0x10000000 / \
+u16(ffff18e0)), 0x4000, 0xffff) in the validation throttle predicted-BFS \
+coordinator."""
+level = "code"
+role = "consumer"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00072f94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072f94"

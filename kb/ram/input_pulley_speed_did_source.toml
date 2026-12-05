@@ -1,3 +1,5 @@
+block = "transmission/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff1156"

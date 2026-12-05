@@ -1,0 +1,18 @@
+summary = """
+Dual first-order Q8 IIR filter on transmission output-speed word ffff1166 \
+(weights ROM8[0x8c6d] -> ffff1168 and ROM8[0x8dc2] -> ffff1fce, init flag \
+ffff24bb.bit4); optionally computes ffff1166 = sat_u16(((s32(ffff354c) >> 5) \
+* 18) / ROM16[0x92ba]) when ROM8[0x8b3f].bit7 is set."""
+level = "code"
+role = "consumer"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073ef0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073ef0"

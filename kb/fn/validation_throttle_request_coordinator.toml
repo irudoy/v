@@ -1,0 +1,18 @@
+summary = """
+Validation throttle target coordinator calling \
+validation_torque_row_inverse_lookup (00073628), \
+validation_throttle_flow_coordinate_selector (000737f0), and \
+throttle_piecewise_output_and_baseline_update (00073824)."""
+level = "code"
+role = "dispatch"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00073930"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073930"

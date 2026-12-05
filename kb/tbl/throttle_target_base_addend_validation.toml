@@ -12,6 +12,7 @@ is live. The physical scale is unknown.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "throttle opening-area counts"
 
 [[ledger]]
 registry = "findings"

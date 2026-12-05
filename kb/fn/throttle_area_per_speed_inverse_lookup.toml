@@ -48,15 +48,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aloof-porcupine/axis"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "fabulous-stork/ram"
 type = "reader"
 end = "to"
@@ -66,7 +57,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sepia-crocodile/axis"
+to = "throttle_area_speed_lower_primary_axis/axis"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_area_speed_upper_primary_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -171,7 +171,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "aloof-porcupine/axis"
+to = "throttle_area_speed_lower_primary_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -179,7 +179,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "sepia-crocodile/axis"
+to = "throttle_area_speed_upper_primary_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

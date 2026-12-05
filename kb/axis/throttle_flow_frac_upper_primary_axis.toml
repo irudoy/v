@@ -1,7 +1,14 @@
+summary = """
+Primary upper-segment Q0.16 airflow fraction axis (shared with 000156d0, \
+64512..65535) indexing throttle_piecewise_output_upper_primary (00015540)."""
+unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
+scale = "x/65536"
+to_raw = "x*65536"
+
 [[symbol]]
 layout = "7mfk"
 address = "000156d0"
-name = "happy-anteater"
+former = ["happy-anteater/axis/7mfk-000156d0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +18,7 @@ at = "7mfk:0003b59c"
 [[symbol]]
 layout = "jk00c"
 address = "00017bd2"
-name = "resilient-fennec"
+former = ["resilient-fennec/axis/jk00c-00017bd2"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +34,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00017bf2"
-name = "practical-smilodon"
+former = ["practical-smilodon/axis/jk00d-00017bf2"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +50,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "000156d0"
-name = "glittering-marmoset"
+former = ["glittering-marmoset/axis/jl20a-000156d0"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
