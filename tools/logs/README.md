@@ -49,13 +49,15 @@ content is enabled, as described by the official
 
 ## Paired telemetry acceptance
 
-`telemetry_acceptance.py` reports the transport criteria of #27 from the TRC
-and MLG of one dashboard recording. Its target is the registered
-`schema2-profile9` endpoint in `patches/can-telemetry-history.toml`, independent
-of the identities that the host decoder accepts. It reports ordered pages,
-tick continuity, producer restarts, reconstructed stream pauses, the overrun
-and abort counters, CAN Warning/Error records, stock RX period distributions
-and bus-load bounds.
+`telemetry_acceptance.py` reports transport, map-selection, and dynamic-page
+acceptance from the TRC and MLG of one dashboard recording. By default
+(`--target current`), it verifies the stream against the active `tuning`
+profile in `--schema`; pass `--target <endpoint>` (for example
+`schema2-profile9`) to verify a historical recording against a frozen endpoint
+registered in `patches/can-telemetry-history.toml`, independent of `--schema`.
+It reports ordered pages, tick continuity, producer restarts, reconstructed
+stream pauses, the overrun and abort counters, CAN Warning/Error records,
+stock RX period distributions, and bus-load bounds.
 The report also correlates completed map-selection requests and reports
 dynamic-page configuration coverage.
 
@@ -65,7 +67,8 @@ uv run python tools/logs/telemetry_acceptance.py drive.trc drive.mlg \
 ```
 
 The map table joins completed SET/CANCEL gestures from `0x239`, feedback
-observations from the existing `MapTracker` on `0x551`, and fresh verified
+observations on `0x551` (both `MSCF v2` MIL lamp pulses in byte 3 bit 5 and
+legacy ASCD display state-4 pulses in byte 5), and fresh verified
 `active_map_index` fields. The dashboard's inferred map does not establish
 the ECU index. Rows distinguish a confirmed selection, an unchanged index
 without feedback, missing feedback, mismatched indices or pulses, and
@@ -80,9 +83,11 @@ only the cases confirmed by both observations. Unmatched index transitions
 are reported separately.
 
 The dynamic-page table counts snapshots for each configuration ID and group
-from the selector byte. DEFAULT and every observed configuration require all
-their schema-defined groups. Repeat `--expect-configuration ID` for planned
-configurations, including ones that a failed page command never selected:
+from the selector byte. Every observed configuration requires all of its
+schema-defined groups; when `--expect-configuration` is omitted, DEFAULT (ID 0)
+is expected. Repeat `--expect-configuration ID` to require an explicit set of
+planned configurations (including ones that a failed page command never
+selected, or a non-default configuration recorded alone):
 
 ```bash
 uv run python tools/logs/telemetry_acceptance.py drive.trc drive.mlg \
@@ -140,7 +145,9 @@ does not pass pairing.
 Without a cadence reference the command reports periods with
 `cadence=NOT_ASSESSED`. Supply a distinct `--baseline reference.trc` and an
 explicit `--cadence-tolerance-ms` to assess the absolute median drift and
-the increase of p99 and maximum periods of every observed stock RX ID.
+the increase of p99 and maximum periods of every observed periodic stock RX ID;
+non-periodic diagnostic CAN IDs (`0x700..0x7FF`) are excluded from cadence
+judging and listed under `excluded_diagnostic_ids`.
 The caller selects a reference recorded in comparable vehicle states and
 the acceptable comparison limit. A baseline ID with fewer than two frames
 in the recording fails cadence assessment. Unreferenced IDs remain unassessed.
@@ -241,8 +248,8 @@ interpolates a dropped snapshot.
 The cross-platform live dashboard in `../can_dashboard/` uses this same decoder. It
 retains the latest values from rotating contexts, exposes loss and queue health,
 and keeps candidate transforms visibly distinct from proven physical outputs.
-The generated schema also declares exact START and STOP control frames on
-`data_can_id + 1`. `can_telemetry_schema.py` validates their transport fields,
+The generated schema also declares exact START, STOP, AUTOSTART_ON, and
+AUTOSTART_OFF control frames on `data_can_id + 1`. `can_telemetry_schema.py` validates their transport fields,
 payload length, and CRC for the dashboard. Offline decoders and converters do
 not transmit CAN frames.
 
@@ -475,8 +482,8 @@ than assigned an implicit daylight-saving fold. Existing outputs are rejected
 unless `--force` is supplied, and the output path may never resolve to the
 source trace.
 
-The `tuning` output contains 88 fields: `Date`, `Elapsed`, schema state, every
-fixed and rotating telemetry value, and six stock-CAN context values. Missing
+The `tuning` output contains `Date`, `Elapsed`, schema state, every fixed,
+rotating, and dynamic telemetry value, and the stock-CAN context values. Missing
 rotating contexts use IEEE 754 `NaN`. Candidate engineering transforms carry
 `*` in the channel units, matching the dashboard.
 
@@ -522,7 +529,7 @@ stock CAN RPM as
 and the coordinate is `0xFFFF11EE >> 2`. The relations are:
 
 - the live intake-VTC duty pair against its scheduler latch, the duty
-  command pair;
+  command pair (when present in historical recordings);
 - intake and exhaust actual positions against a target unchanged for the
   selected number of records;
 - the published total-airflow word against `floor(105 * (A + B) / 256)` of
@@ -562,7 +569,8 @@ selector `FUN 0005796C` of the calibration image. It compares each bank's
 tag-0 learned cell and adjustment term with its tag-2 published word.
 Bank 1 uses `0xFFFF2306`, `0xFFFF5648`, and `0xFFFF2302`; bank 2 uses
 `0xFFFF2308`, `0xFFFF564A`, and `0xFFFF2304`. The
-tag phase is the tick residue on which front A/F word `0xFFFF2780` changes; a
+tag phase is the tick residue on which `measured_afr_b1_raw` (`0xFFFF29E2`, or
+front A/F word `0xFFFF2780` on profiles before 10) changes; a
 recording with more than one residue is refused. Brackets, learned pairs,
 cell visits, and intervals lie inside one running stream; the capture seconds
 include the recorded duration of stream pauses.
@@ -634,10 +642,10 @@ The output is one `key = value` line per statistic in TOML syntax.
 Every relation is evaluated in raw software units. The closed-loop proxy and
 the replayed cell are software constructions, not recorded ECU states.
 Profiles before 8 carry the bank 2 published word without its summands and
-none of the permit bytes. Profiles 8 and 9 carry the summands of both banks
+none of the permit bytes. Profiles 8 and later carry the summands of both banks
 but not the composite gate terms of `FUN 00058740`. Profile 8 carries the three
-control bytes on page 3 of every snapshot; profile 9 carries them only while
-its dynamic page 3 holds configuration 0.
+control bytes on page 3 of every snapshot; profiles 9 and later carry them only
+while dynamic page 3 holds configuration 0.
 
 ## JK08A Rolling Launch captures
 
@@ -798,8 +806,10 @@ regulation of the classified and the other `ACTIVE` snapshots: the range
 and mean of the error of the regulated quantity against its target and of
 the published q. The error is the published control error where a snapshot
 carries it; otherwise it is the `0x180` engine speed less the launch RPM of
-the map slot under the RPM regulator, or the `0x280` speed less the selected
-target of the run under the speed regulator. Configuration 5 carries no q,
+the map slot under the RPM regulator, or under the speed regulator the
+published `0x284` speed sample less the selected target whenever the run
+carries `speed_sample` (avoiding the `0x280` meter offset), else the `0x280`
+speed less the selected target. Configuration 5 carries no q,
 so the q of a classified snapshot reads `n/a`; configurations 4 and 6
 publish q for the other class.
 
@@ -871,7 +881,9 @@ its RMS.
   so its P5 bound is `Nt - p5_below_hard_rpm`.
 - The speed regulator: the percentiles of the speed and of the speed error,
   and the mean speed error. The error is the published control error or
-  speed error, otherwise the `0x280` speed less the selected target. The
+  speed error, otherwise the published `0x284` speed sample less the selected
+  target whenever the run carries `speed_sample`, else the `0x280` speed less
+  the selected target. The
   run passes when the absolute mean error <= `mean_error_kmh`, the speed
   width <= `speed_spread_kmh`, and the engine-speed width <= `rpm_spread_rpm`.
   A file without `rpm_spread_rpm` reports the engine-speed width and leaves
@@ -1189,8 +1201,9 @@ Channels are matched by name with the candidate marker removed, so a log
 written before the marker moved from names to units is still recognised. The
 rewritten file is validated before it atomically replaces the original.
 
-The decoder and `trc_to_mlg.py` verify only the current profile, so a capture
-of an earlier profile requires a repository revision whose generated schema
+The decoder and `trc_to_mlg.py` verify the current profile and any frozen
+historical profile bound in `patches/can-telemetry-history.toml`; a capture of
+an older unindexed profile requires a repository revision whose generated schema
 matches its recorded profile CRC. `mlg_relayout.py` carries a dashboard
 recording of an earlier profile into the current channel layout.
 

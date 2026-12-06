@@ -6,9 +6,9 @@ The tuning telemetry profile carries the published LTFT words
 and adjustment terms 0xFFFF5648/0xFFFF564A in context tag 0. Earlier profiles
 carry only the bank 1 summands. An MLG retains every context
 value between its refreshes and stores no tag, so the audit derives the
-refresh phase from the tick residue on which the tag-2 front A/F word
-0xFFFF2780 changes. A recording whose changes fall on more than one residue is
-refused.
+refresh phase from the tick residue on which tag-2 measured_afr_b1_raw
+(0xFFFF29E2, or front A/F word 0xFFFF2780 on profiles before 10) changes. A
+recording whose changes fall on more than one residue is refused.
 
 At each tag-2 refresh the audit brackets each published bank with the tag-0 refreshes
 two snapshots before and three snapshots after it. When both brackets hold the
@@ -43,9 +43,9 @@ record 0x129 behind that bit also resets the learned grid in FUN 0005796C and
 neutralizes the publication in FUN 00057B26.
 
 Profile 8 carries the permit bytes 0xFFFF1458 and 0xFFFF1457 and the
-neutralization byte 0xFFFF41B5 on page 3 of every snapshot. Profile 9 makes
-page 3 dynamic: only its default configuration 0 carries the three bytes, and
-a snapshot of another configuration leaves them unobserved. The audit treats
+neutralization byte 0xFFFF41B5 on page 3 of every snapshot. Profiles 9 and
+later make page 3 dynamic: only default configuration 0 carries the three
+bytes, and a snapshot of another configuration leaves them unobserved. The audit treats
 a missing byte as unknown, never as a clear bit: a missing byte ends a permit
 interval, and the figures that look for a set or a clear bit inside a window
 count a window without the byte separately. FUN 00057C78 sets the tick

@@ -34,19 +34,20 @@ reserved-zero value both configuration guards require. The host rejects a
 snapshot with nonzero reserved payload bytes.
 
 The endpoint is disabled by default. The complete software gate passes, and
-three road drives on 2026-08-26 accepted schema 2 transport and channel
-coverage. Those drives carried profile 1, the recording of 2026-09-17 carried
-profile 3, and the road session of 2026-09-21 in registry entry
-`can_telemetry.schema2_profile5_drive_2026_09_21` carried profile 5. The road
-session of 2026-09-22 in registry entry
-`can_telemetry.schema2_profile5_drive_2026_09_22` carried the same profile,
-and its TRC captures measure the whole-bus load of the stream. The current
-profile, whose ID and CRC16 the generated `can-telemetry-identity.h` states,
-sends the same eleven DLC-8 frames per snapshot and has no vehicle
-recording. The recorded
-schema 1 `wide54` result remains useful bus-capacity and mailbox evidence; it
-does not validate schema 2 and is intentionally not accepted by the current
-decoder.
+schema 2 transport and channel coverage have vehicle records in
+`patches/hardware-results.toml`: the 2026-08-26 drives carried profile 1, the
+2026-09-17 recording carried profile 3, the 2026-09-21 and 2026-09-22 road
+sessions (`can_telemetry.schema2_profile5_drive_2026_09_21`,
+`can_telemetry.schema2_profile5_drive_2026_09_22`, and
+`can_telemetry.schema2_transport_2026_09_22`) carried profile 5, and the
+2026-12-05 road session (`can_telemetry.schema2_profile10_vehicle_2026_12_05`
+on `23710-JK08A`) carried the current profile (`2/10/0xA61C`, stated by the
+generated `can-telemetry-identity.h`) across eleven paired recordings and a
+passive baseline capture, covering transport continuity, whole-bus load,
+periodic stock cadence, dynamic page configurations `0/3/4/5/6`, and EEPROM
+`AUTOSTART_ON`/`AUTOSTART_OFF`. The recorded schema 1 `wide54` result remains
+useful bus-capacity and mailbox evidence; it does not validate schema 2 and is
+intentionally not accepted by the current decoder.
 
 The objective is a coherent, loss-detectable tuning stream over stock HCAN1
 without diagnostic polling. Sampling occurs immediately after the stock
@@ -60,7 +61,7 @@ samples.
 ```text
 main-loop wrapper
   -> stock FUN_00020DFE and its periodic tasks
-  -> poll control mailbox 31 (22 on 1ME3B) for an exact START or STOP command
+  -> poll control mailbox 31 (22 on 1ME3B, 15 on JU66B) for control or dynamic-page commands
   -> coherent capture into inactive 88-byte bank
   -> atomic active/pending publication
   -> eleven DLC-8 frames on one standard CAN ID
@@ -356,9 +357,12 @@ An invalid producer configuration does not consume the mailbox and cannot
 change runtime state.
 
 The executable gate covers STOP, START, AUTOSTART_ON, AUTOSTART_OFF, EEPROM v2
-persistence, and the rejection of invalid control frames. On the vehicle they
-remain untested: registry entry `can_telemetry.schema2_transport_2026_09_22`
-records that no capture carries a control frame.
+persistence, and the rejection of invalid control frames. On the vehicle,
+registry entry `can_telemetry.schema2_profile10_vehicle_2026_12_05` verifies
+`AUTOSTART_ON`/`AUTOSTART_OFF` (`telemetry_status` `32 -> 48 -> 32`) and
+dynamic-page configuration switching (`0/3/4/5/6`); dedicated vehicle captures
+for `STOP`/`START` override priority, invalid control frame rejection, and
+mailbox-31 restoration after HCAN1 recovery remain unrecorded.
 
 ## Wire protocol
 
@@ -518,9 +522,10 @@ Context pages 9 and 10, bytes 2..7 after the tag in byte 1:
 
 ### Fixed pages
 
-The six injection words are calculated software values at `raw / 100 ms`, and
-word `i` belongs to cylinder `i + 1` by code. Equality to electrical
-injector-open duration is not measured at the injector terminals. The
+The two streamed injection words (`injection_0_raw` and `injection_1_raw`) are
+calculated software values at `raw / 100 ms`, and word `i` belongs to cylinder
+`i + 1` by code. Equality to electrical injector-open duration is not measured
+at the injector terminals. The
 end-of-injection angle word holds `2 * min(y, 209)` from `FUN_00056BD0`;
 `raw * 2` is the delay in crank degrees after the reference tooth of the
 scheduled cylinder, and the end of injection lies `raw * 2 - 590` degrees after
@@ -535,20 +540,18 @@ than an independent crank-referenced spark measurement.
 A non-count engineering scale string without the word `candidate` is fixed by code, by ROM constants
 against factory limits, or by the ECU's own J1979 declaration: MAF voltage and
 airflow, Base Fuel Schedule at `raw / 2048 ms`, the injection words, the
-end-of-injection angle, CVTC targets and positions, the intake duty command
-and the live duty pair it latches, the exhaust duty words, the four
-temperatures, battery voltage, absolute throttle, the pedal and throttle
-sensor voltages, the APC command at `110 - raw` degrees BTDC, both final
-channel throttle targets at `raw * 34285 / 1114112` percent of throttle opening
-above the learned closed position, and the front A/F sensor voltage at
-`raw / 200 V`. Engine torque state, the bounded throttle request, the shared
-throttle target area, and both column coordinates use `raw count`: a host
-storage view separate from a semantic engineering-scale claim. Their
-Nm, cm2, and catalog-percent hypotheses remain in the source meanings with
-their origins and limits. The gross and net torque states are distinct;
-the retained road evidence does not separate 0.08 from 0.1 Nm/count. The
-A/F adjustment states retain candidate conversions and occupy signed slots,
-because their producers are signed.
+end-of-injection angle, CVTC targets and positions, the live intake CVTC duty
+pair (`raw * 39 / 100 percent`), the four temperatures, battery voltage,
+absolute throttle, the pedal and throttle sensor voltages, the APC command at
+`110 - raw` degrees BTDC, both final channel throttle targets at
+`raw * 34285 / 1114112` percent of throttle opening above the learned closed
+position, and both measured AFR and A/F adjustment words at `raw * 0.002 AFR`.
+Engine torque state, the bounded throttle request, transmission reduction
+state, generated torque transition state, the shared throttle target area, and
+both column coordinates use `raw count`: a host storage view separate from a
+semantic engineering-scale claim. Their physical scale derivations and bounds
+remain in the source meanings with their origins and limits. The A/F
+adjustment states occupy signed slots because their producers are signed.
 
 The stock VQ37 images program the intake solenoids from 16-bit duty words,
 and their intake duty command cells and live duty bytes hold the high byte `x`
@@ -599,9 +602,14 @@ streamed.
 
 ### Rotating context pages
 
-Tag 1 carries the live intake duty pair on page 9 and the intake duty command
-pair, its scheduler latch, on page 10, so one capture pass samples both pairs
-and a recording compares them byte for byte.
+Tags 0 through 3 group slower context signals across pages 9 and 10: tag 0
+carries coolant and fuel temperatures, battery voltage, Rolling Launch abort
+reason, and both banks' LTFT learned and adjustment summands; tag 1 carries
+STFT, live intake CVTC duty, intake air and oil temperatures, the A/F state
+factor, and the end-of-injection angle; tag 2 carries published LTFT, active
+map index, the Fuel Compensation Main column coordinate, measured AFR, and
+bank 1 A/F adjustment; tag 3 carries wire health identity and counters,
+secondary throttle voltages, and bank 2 A/F adjustment.
 
 Tag 4 carries six signed words in evaluator units. Each word is the minimum of
 `threshold - metric` over the evaluations of its channel since the previous
@@ -722,9 +730,12 @@ MLVLG recorder, and TRC converter keep the fields of every configuration,
 including historical configurations.
 
 The dashboard verifies the current telemetry profile and reads the engine
-ECU's calibration identity through OBD service `09`, PID `04`. It selects the
-command document whose calibration IDs match the reply and checks the frame
-sequence against the schema before sending. Default also requires a matching
+ECU's calibration identity through OBD service `09`, PID `04`, falling back
+when OBD mode `09` is unsupported (as on JDM `JK08A`) to Nissan CAN
+`ReadDataByLocalIdentifier` `0x21 0x10` (opening extended diagnostic session
+`0x10 0xC0` and restoring `0x10 0x81` when required) and `0x1A 0x81`. It
+selects the command document whose calibration IDs match the reply and checks
+the frame sequence against the schema before sending. Default also requires a matching
 document. A missing, unknown, or ambiguous calibration identity leaves page
 control unavailable. A new connection or producer run requires verification
 again. The dashboard uses the dynamic page's configuration byte to confirm
@@ -796,6 +807,15 @@ baseline maximum. Every group that the capture end does not truncate arrives
 complete with a `tick16` step of 1, and page 10 follows page 0 after
 3.5..3.6 ms in the median and at most 8.8 ms.
 
+Registry entry `can_telemetry.schema2_profile10_vehicle_2026_12_05` confirms
+the same transport envelope for profile 10 (`2/10/0xA61C`) on `23710-JK08A`
+(`1JK08A-tune-v3-7e`): in paired capture `19-42-47` against the 26.7-minute
+passive baseline `20-56-31.trc`, 12,341 complete groups arrive with zero missed
+snapshots, zero ECU overruns/tx_aborts, and zero CAN warning or error records;
+whole-bus average load is `63.715%..77.380%`, the 100 ms peak is
+`65.444%..79.480%`, and all 43 periodic stock identifiers stay within
+`+-2.0 ms` of the passive baseline.
+
 ## Evidence and acceptance boundary
 
 The historical schema 1 target-vehicle capture used `0x6F0`, eight frames per
@@ -814,9 +834,15 @@ ineligible for normal vehicle use until a bounded target-vehicle capture shows:
 - no sustained incomplete groups, overrun, abort, CAN warning, or CAN error;
 - acceptable stock-frame cadence and whole-bus utilization.
 
-The TRC captures of registry entry `can_telemetry.schema2_transport_2026_09_22`
-measure the last criterion for profile 5 on the target vehicle; the current
-profile has no target-vehicle capture.
+Registry entry `can_telemetry.schema2_profile10_vehicle_2026_12_05` satisfies
+these criteria for profile 10 (`2/10/0xA61C`) on `23710-JK08A`, together with
+dynamic page configurations `0/3/4/5/6` and EEPROM `AUTOSTART_ON`/`AUTOSTART_OFF`.
+Open boundaries recorded alongside that result are sparse host-side USB read
+pauses on long macOS `libPCBUSB` captures (with ECU health counters at zero),
+final CONSULT-III Plus DTC readout, Windows X220i native qualification, and
+unrecorded dedicated vehicle captures for `STOP`/`START` override priority,
+invalid control frame rejection, and mailbox-31 restoration after HCAN1
+recovery.
 
 The acceptance run does not need a shutdown cycle, active diagnostic session,
 DTC comparison, or direct scheduler-slack measurement for this logging use.

@@ -21,16 +21,25 @@ EPOCH = trc_to_mlg.trace_start_epoch(
 HEADER = raw_log.header(EPOCH)
 
 
+def _active_identity(schema_path=can_telemetry.DEFAULT_SCHEMA):
+    document, profiles = can_telemetry.load_schema(schema_path)
+    profile = profiles["tuning"]
+    return [
+        document["protocol_version"],
+        profile["id"],
+        int(profile["crc16_ccitt_false"], 16),
+    ]
+
+
 def write_capture(root, *, ticks=range(1, 31), mutate=None, schema_path=None,
-                  pause_after=None, time_scale=1.0, mlg_mutate=None, epoch=EPOCH):
+                  decoder_schema_path=None, pause_after=None, time_scale=1.0,
+                  mlg_mutate=None, epoch=EPOCH):
     """Use the wire demo and the production recorder on one shared clock."""
     root.mkdir(parents=True, exist_ok=True)
-    endpoint = can_telemetry_history.endpoint(audit.TARGET_ENDPOINT)
-    schema = schema_path or (
-        can_telemetry_history.REGISTRY.parent / endpoint.host_schema
-    )
+    schema = schema_path or can_telemetry.DEFAULT_SCHEMA
+    host_schema = decoder_schema_path or schema_path or can_telemetry.DEFAULT_SCHEMA
     generator = model.DemoGenerator(schema_path=schema)
-    dashboard = model.DashboardModel(schema_path=schema_path or can_telemetry.DEFAULT_SCHEMA)
+    dashboard = model.DashboardModel(schema_path=host_schema)
     trc, mlg, baseline = (root / name for name in ("drive.trc", "drive.mlg", "baseline.trc"))
     rows, stock_rows = [HEADER], [HEADER]
     frames = []
@@ -51,7 +60,7 @@ def write_capture(root, *, ticks=range(1, 31), mutate=None, schema_path=None,
     trc.write_text("".join(rows), encoding="ascii")
     baseline.write_text("".join(stock_rows), encoding="ascii")
     writer = recording.TelemetryMlgRecorder(
-        mlg, "tuning", epoch, schema_path=schema_path or can_telemetry.DEFAULT_SCHEMA
+        mlg, "tuning", epoch, schema_path=host_schema
     )
     for frame in frames:
         snapshot = dashboard.process_frame(frame, now=frame.timestamp)
@@ -79,25 +88,49 @@ class TelemetryAcceptanceTest(unittest.TestCase):
                                    can_capture_evidence="Synthetic fixture captures CAN notifications")
 
     def test_registered_identity_and_paired_capture(self):
+        expected = _active_identity()
         report = self.qualified(self.capture())
         self.assertEqual(report["transport_status"], "PASS")
         self.assertEqual(report["status"], "INCOMPLETE")
-        self.assertEqual(report["target"]["identity"], [2, 9, 0x5DEF])
+        self.assertEqual(report["target"]["identity"], expected)
         self.assertEqual(report["groups"]["completed"], 30)
         self.assertEqual(set(report["groups"]["page_frames"]), set(range(11)))
         self.assertEqual(report["pairing"]["matched_snapshots"], 30)
         self.assertGreater(report["can"]["load"]["average_max_percent"], 0)
 
+    def test_historical_registered_endpoint_target(self):
+        endpoint = can_telemetry_history.endpoint("schema2-profile9")
+        schema = can_telemetry_history.REGISTRY.parent / endpoint.host_schema
+        trc, mlg, baseline = self.capture(
+            "profile9",
+            schema_path=schema,
+            decoder_schema_path=can_telemetry.DEFAULT_SCHEMA,
+        )
+        matched = audit.audit_capture(
+            trc, mlg, bitrate=500000, baseline=baseline, cadence_tolerance_ms=0.001,
+            can_capture_evidence="Synthetic fixture captures CAN notifications",
+            target_endpoint="schema2-profile9",
+        )
+        self.assertEqual(matched["transport_status"], "PASS")
+        self.assertEqual(matched["target"]["identity"], [2, 9, 0x5DEF])
+        self.assertIn("0x5DEF", audit.format_report(matched))
+        mismatched = self.qualified((trc, mlg, baseline))
+        self.assertGreater(mismatched["groups"]["verified"], 0)
+        self.assertEqual(mismatched["identity"]["status"], "FAIL")
+        self.assertEqual(mismatched["status"], "FAIL")
+
     def test_known_other_identity_does_not_pass_as_schema_verified(self):
         schema, _crc = test_can_telemetry.HistoricalSchemaTest.later_schema(self.root)
         trc, mlg, baseline = self.capture(schema_path=schema)
         report = audit.audit_capture(trc, mlg, schema_path=schema,
-                                     bitrate=500000, baseline=baseline, cadence_tolerance_ms=0.001)
+                                     bitrate=500000, baseline=baseline, cadence_tolerance_ms=0.001,
+                                     target_endpoint="schema2-profile9")
         self.assertGreater(report["groups"]["verified"], 0)
         self.assertEqual(report["identity"]["status"], "FAIL")
         self.assertEqual(report["status"], "FAIL")
 
     def test_unknown_identity_is_reported_even_when_decoder_rejects_health(self):
+        expected = _active_identity()
         def mutate(_tick, frames):
             result = []
             for frame in frames:
@@ -107,7 +140,7 @@ class TelemetryAcceptanceTest(unittest.TestCase):
                 result.append(replace(frame, data=bytes(data)))
             return result
         report = self.qualified(self.capture(mutate=mutate))
-        self.assertEqual(report["identity"]["observed"][0]["identity"], [2, 9, 0])
+        self.assertEqual(report["identity"]["observed"][0]["identity"], [expected[0], expected[1], 0])
         self.assertGreater(report["groups"]["schema_mismatches"], 0)
         self.assertEqual(report["status"], "FAIL")
 
@@ -275,8 +308,9 @@ class TelemetryAcceptanceTest(unittest.TestCase):
                                  "--can-capture-evidence", "Synthetic fixture captures CAN notifications"])
         self.assertEqual(status, 2)
         report = json.loads(output.getvalue())
+        expected_crc = f"0x{_active_identity()[2]:04X}"
         self.assertEqual(report["transport_status"], "PASS")
-        self.assertIn("0x5DEF", audit.format_report(report))
+        self.assertIn(expected_crc, audit.format_report(report))
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(audit.main([str(trc), str(mlg)]), 2)
             self.assertEqual(audit.main([str(trc), str(mlg) + ".missing", "--json"]), 2)
@@ -400,3 +434,30 @@ class TelemetryAcceptanceTest(unittest.TestCase):
         self.assertEqual(result["status"], "PASS")
         self.assertEqual([row["can_id"] for row in result["identifiers"]], [0x160])
         self.assertEqual(result["excluded_diagnostic_ids"], [0x745, 0x7E0, 0x7E8])
+
+    def test_explicit_expected_configuration_does_not_require_default(self):
+        _doc, profiles = can_telemetry.load_schema()
+        dynamic = profiles["tuning"]["_layout"].dynamic
+
+        def only_cfg5(tick, frames):
+            result = []
+            for frame in frames:
+                data = bytearray(frame.data)
+                if frame.arbitration_id == 0x6F0 and (data[0] & 15) == dynamic.page:
+                    data[1:dynamic.configuration_offset] = bytes(dynamic.configuration_offset - 1)
+                    data[dynamic.configuration_offset] = 5 | ((tick % 2) << 7)
+                result.append(replace(frame, data=bytes(data)))
+            return result
+
+        trc, mlg, baseline = self.capture("cfg5", mutate=only_cfg5)
+        omitted = self.qualified((trc, mlg, baseline))
+        self.assertEqual(omitted["dynamic_configurations"]["status"], "INCOMPLETE")
+        self.assertEqual(omitted["dynamic_configurations"]["missing_groups"], [[0, 0]])
+        explicit = audit.audit_capture(
+            trc, mlg, bitrate=500000, baseline=baseline, cadence_tolerance_ms=0.001,
+            can_capture_evidence="Synthetic fixture captures CAN notifications",
+            expected_configurations=[5],
+        )
+        self.assertEqual(explicit["dynamic_configurations"]["status"], "PASS")
+        self.assertEqual(explicit["dynamic_configurations"]["expected_configuration_ids"], [5])
+        self.assertEqual(explicit["transport_status"], "PASS")

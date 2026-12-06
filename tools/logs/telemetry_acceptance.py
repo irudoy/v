@@ -24,7 +24,7 @@ from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit, trc_to
 from tools.logs.map_selection_audit import MapSelectionAudit
 
 
-TARGET_ENDPOINT = "schema2-profile9"
+TARGET_ENDPOINT = "current"
 EXAMPLE_LIMIT = 8
 COUNTERS = ("snapshot_overrun_count", "tx_abort_count")
 
@@ -200,7 +200,7 @@ class DynamicCoverage:
             self.observed[(selector & 0x7F, selector >> 7)] += 1
 
     def result(self, expected):
-        expected = set(expected) | {0}
+        expected = set(expected) if expected else {0}
         if expected - self.counts.keys():
             raise ValueError("expected configuration is not defined by the host schema")
         selected = expected | {key for key, _group in self.observed}
@@ -524,7 +524,7 @@ def audit_capture(trc, mlg, *, bitrate=None, baseline=None, cadence_tolerance_ms
 def format_report(report):
     target = report["target"]["identity"]
     lines = [f"Transport acceptance: {report['status']}",
-             f"Registered target: {target[0]}/{target[1]}/0x{target[2]:04X}"]
+             f"Target: {report['target']['endpoint']} ({target[0]}/{target[1]}/0x{target[2]:04X})"]
     lines.append(f"Transport: {report['transport_status']}")
     for name in ("identity", "groups", "health_counters", "pairing", "can", "recording", "cadence",
                  "dynamic_configurations"):
@@ -559,11 +559,11 @@ def main(argv=None):
                         help="declare a separate PCAN-View capture when its headers omit the source")
     parser.add_argument("--schema", type=Path, default=can_telemetry.DEFAULT_SCHEMA)
     parser.add_argument("--target", default=TARGET_ENDPOINT,
-                        help="registered endpoint key or 'current' to verify against --schema")
+                        help="registered historical endpoint key or 'current' to verify against --schema (default: current)")
     parser.add_argument("--can-capture-evidence",
                         help="operator evidence that error/status notification capture was enabled and supported")
     parser.add_argument("--expect-configuration", action="append", type=int, default=[],
-                        help="planned dynamic configuration ID; repeat for each selected configuration")
+                        help="planned dynamic configuration ID; repeat for each selected configuration (defaults to 0 when omitted)")
     parser.add_argument("--expect-map", action="append", type=int, default=[],
                         help="map number whose confirmed selector gesture must be observed; repeat as needed")
     parser.add_argument("--json", action="store_true")
