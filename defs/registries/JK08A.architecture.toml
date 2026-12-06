@@ -597,7 +597,15 @@ functions = [
     "000befb0",
 ]
 maps = ["0000893d", "00008940"]
-signals = ["ffff15dc", "ffff196a", "ffff1e54", "ffff1f24", "ffff24e9"]
+signals = [
+    "ffff10b8",
+    "ffff15dc",
+    "ffff16ff",
+    "ffff196a",
+    "ffff1e54",
+    "ffff1f24",
+    "ffff24e9",
+]
 
 [[block]]
 id = "fuel-closed-loop"
@@ -749,6 +757,7 @@ signals = [
     "ffff14e9",
     "ffff1552",
     "ffff15fe",
+    "ffff161a",
     "ffff1620",
     "ffff1628",
     "ffff162a",
@@ -992,6 +1001,7 @@ maps = [
     "00012ba6",
 ]
 signals = [
+    "ffff1239",
     "ffff1380",
     "ffff1382",
     "ffff140f",

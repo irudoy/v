@@ -3,6 +3,7 @@ Signed load slope: the condition short[ffff10b8] < -byte[0x86AE] in 0005185c \
 detects throttle release. With byte[0x86AE]=0, the threshold is zero, so any \
 negative slope triggers detection."""
 level = "code"
+block = "fuel_quantity/block"
 
 [[ledger]]
 registry = "vars"

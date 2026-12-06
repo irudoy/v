@@ -1,5 +1,6 @@
 summary = "Gate enabling one term of the sum in 00054ee0."
 level = "code"
+block = "ignition_timing/block"
 unit = "bitfield"
 
 [[ledger]]

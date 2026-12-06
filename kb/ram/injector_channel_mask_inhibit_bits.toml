@@ -3,6 +3,7 @@ Six-channel inhibit mask read by stock-mode ffff1220 writer 00052034. A set \
 channel bit prevents the corresponding ffff1220 bit from being set."""
 note = ["The writer and physical origin of this mask are unresolved."]
 level = "code"
+block = "fuel_quantity/block"
 unit = "bitfield"
 
 [[ledger]]

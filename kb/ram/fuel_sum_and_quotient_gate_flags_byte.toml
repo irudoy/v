@@ -2,6 +2,7 @@ summary = """
 Bits 0/1 form the combined condition enabling a sum term in 00054ee0 (0x4000 \
 < ...)."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "bitfield"
 
 [[ledger]]
