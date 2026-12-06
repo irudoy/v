@@ -1,0 +1,19 @@
+summary = """
+8-point uint16 breakpoint array [0, 100, 160, 240, 390, 540, 650, 730] \
+shared as X-axis by signed_pair_first_correction_q12_gain_curve (00015580) \
+and signed_pair_second_correction_q12_gain_curve (00015590) in 000617ea."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "00015d50"
+level = "code"
+former = ["pragmatic-hare/tbl/7mfk-00015d50"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006194a"

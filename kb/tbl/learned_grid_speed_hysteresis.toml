@@ -1,6 +1,10 @@
 summary = """
 Unsigned byte whose floor division by four supplies speed-index hysteresis."""
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "RPM"
+scale = "x*12.5"
+to_raw = "x/12.5"
 
 [[symbol]]
 layout = "7mfk"

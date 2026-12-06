@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lilac-ocelot/tbl"
+to = "raw_state_div10_threshold_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -181,7 +181,7 @@ note = "The reader loads axis 00014360 for its explicit 8-point lookup."
 
 [[link]]
 type = "depends"
-to = "lilac-ocelot/tbl"
+to = "raw_state_div10_threshold_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

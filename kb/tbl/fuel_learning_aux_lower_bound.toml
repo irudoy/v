@@ -1,7 +1,11 @@
 summary = """
 Unsigned byte lower bound of the auxiliary-cell retention interval, scaled \
 by 256."""
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "%"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "7mfk"

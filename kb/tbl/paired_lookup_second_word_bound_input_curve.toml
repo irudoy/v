@@ -1,6 +1,8 @@
 summary = """
-Physically unidentified 1D calibration; the interpolated uint16 result is an \
-operand of local limiting by two ROM bounds."""
+Second channel of the paired 8-point uint16 bounded lookup [10, 10, 10, 13, \
+20, 19, 19, 20] in closed_loop_feedback_baseline_builder (0005e278) over \
+shared axis 00013bc8 (paired with 00014fd2), clamped between ROM limits 10 \
+and 5000."""
 note = [
     """
 Code associates result 00014fe2 specifically with r2 and two local \
@@ -12,10 +14,10 @@ selected after comparisons to a temporary stack slot; the exact binding of \
 the subsequent RAM write and its reader are absent, so physical semantics \
 and scale cannot be established.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "counts"
 scale = "x"
 to_raw = "x"
 
@@ -29,6 +31,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 [[symbol]]
 layout = "7mfk"
 address = "00014fe2"
+level = "code"
 former = ["obedient-terrier/tbl/7mfk-00014fe2"]
 
 [[symbol.evidence]]

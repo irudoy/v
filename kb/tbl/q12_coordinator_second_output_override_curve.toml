@@ -15,6 +15,9 @@ disposition: writes. Result target: ffff2ffc and output pair word 1.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "AFR"
+scale = "x*0.002"
+to_raw = "x*500"
 
 [[ledger]]
 registry = "findings"

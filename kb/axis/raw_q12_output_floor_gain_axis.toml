@@ -1,6 +1,16 @@
+summary = """
+16-point uint16 axis (stock all 255) of \
+raw_q12_output_floor_normalization_gain (0001495a) in \
+raw_q12_ramp_and_output_pair_update (0006205c)."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "7mfk"
 address = "00013a98"
+level = "code"
 former = ["cyber-bat/axis/7mfk-00013a98"]
 
 [[symbol.evidence]]

@@ -1,5 +1,9 @@
 summary = "Eight byte thresholds of the learned-grid speed-byte search."
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
 
 [[symbol]]
 layout = "7mfk"

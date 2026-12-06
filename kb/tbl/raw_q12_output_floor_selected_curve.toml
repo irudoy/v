@@ -15,6 +15,9 @@ disposition: inline_comparison. Result target: lower bound of ffff33a4.""",
 level = "code"
 role = "threshold"
 access = "explicit"
+unit = "AFR"
+scale = "x*0.002"
+to_raw = "x*500"
 
 [[ledger]]
 registry = "findings"

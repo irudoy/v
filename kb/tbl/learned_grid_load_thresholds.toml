@@ -1,7 +1,11 @@
 summary = """
 Eight byte thresholds of the unsigned learned-grid load search, scaled by \
 256."""
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "ms"
+scale = "x/8"
+to_raw = "x*8"
 
 [[symbol]]
 layout = "7mfk"

@@ -1,6 +1,8 @@
 summary = """
-Conditionally selected 1D table of a raw decrement step for two bounded RAM \
-updates; the physical quantity is unknown."""
+Dual-bank mode-2 downward integration step curve [1, 1, 1, 2, 5, 15, 0, 0] \
+in af_adjustment_step_integrator (000a0ee8) over axis 00015d10, paired with \
+upward curve 0001462a to step signed A/F adjustment states ffff45a0/ffff45a2 \
+bounded to -500..+500."""
 note = [
     """
 In selector=2 state, interpolated uint16 is written to ffff97a0 or ffff97a2; \
@@ -20,11 +22,11 @@ register, frame and memory expectations. The independent raw software domain \
 does not establish physical units, source producers, permission, cadence or \
 engine reachability.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 block = "fuel_closed_loop/block"
 access = "explicit"
-unit = "raw"
+unit = "AFR counts"
 scale = "x"
 to_raw = "x"
 
@@ -89,6 +91,7 @@ position where MOV.L jk78c:000c4fce loads 00015a02 for call 3 of 4 at \
 [[symbol]]
 layout = "7mfk"
 address = "0001463a"
+level = "code"
 former = ["topaz-chameleon/tbl/7mfk-0001463a"]
 
 [[symbol.evidence]]

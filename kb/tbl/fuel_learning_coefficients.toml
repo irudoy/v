@@ -1,7 +1,11 @@
 summary = """
 Four unsigned byte learning coefficients selected by first-break absolute \
 displacement search."""
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
 
 [[symbol]]
 layout = "7mfk"

@@ -1,7 +1,17 @@
+summary = """
+8-point catalyst thermal/mode index axis [0, 50, 100, 150, 200, 250, 253, \
+255] of signed_input_pair_nonnegative_q7_gain_curve (00012a1a) in low-speed \
+OSC updater 000602f2."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "7mfk"
 address = "00012ff6"
-name = "bold-tamarin"
+level = "code"
+former = ["bold-tamarin/axis/7mfk-00012ff6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +21,7 @@ at = "7mfk:00060316"
 [[symbol]]
 layout = "jk00c"
 address = "00015387"
-name = "vengeful-degu"
+former = ["vengeful-degu/axis/jk00c-00015387"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +37,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000153a7"
-name = "authentic-basilisk"
+former = ["authentic-basilisk/axis/jk00d-000153a7"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +53,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00012ff6"
-name = "turquoise-urchin"
+former = ["turquoise-urchin/axis/jl20a-00012ff6"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

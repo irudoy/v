@@ -5,7 +5,11 @@ The explicit raw software invocation does not establish physical units, \
 upstream producers, permission, cadence, full ECU scheduling or engine \
 reachability.""",
 ]
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "AFR"
+scale = "x*0.002"
+to_raw = "x*500"
 
 [[symbol]]
 layout = "7mfk"

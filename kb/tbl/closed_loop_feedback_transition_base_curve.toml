@@ -1,6 +1,9 @@
 summary = """
-Unidentified raw uint8 parameter of FUN_0005d66c, selected by 1D \
-interpolation over (read_u16_be(ffff11bc) >> 1) & 0xff."""
+8-point RPM-indexed base transition count curve [20, 10, 5, 3, 3, 2, 2, 1] \
+over axis 0002374a (rpm/25) in closed_loop_fuel_correction_calculator \
+(0005cbec): writes closed_loop_feedback_curve_result (ffff8947), multiplied \
+by closed_loop_feedback_transition_factor (0x8822) in \
+closed_loop_feedback_transition (0005ca8c)."""
 note = [
     """
 The unsigned eight-point curve result over uint8(floor(RAM16[ffff11bc]/2)) \
@@ -11,15 +14,15 @@ catalog ambiguity remain unresolved. The explicit raw software invocation \
 does not establish physical units, upstream producers, permission, cadence, \
 full ECU scheduling or engine reachability.""",
     """
-Its X axis is the const [[copper-ringtail/const]], which the interpolation \
-census gives as the axis of this table. An axis link joins a table to an \
-axis meaning only, so this table records the axis through its indexed_by \
-dependency.""",
+Its X axis is the const [[closed_loop_feedback_transition_rpm_axis/const]], \
+which the interpolation census gives as the axis of this table. An axis link \
+joins a table to an axis meaning only, so this table records the axis \
+through its indexed_by dependency.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "counts"
 scale = "x"
 to_raw = "x"
 
@@ -32,7 +35,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "copper-ringtail/const"
+to = "closed_loop_feedback_transition_rpm_axis/const"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -42,7 +45,8 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00023752"
-name = "modest-catfish"
+level = "code"
+former = ["modest-catfish/tbl/7mfk-00023752"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -154,7 +158,7 @@ key = "Bounded feedback"
 
 [[link]]
 type = "depends"
-to = "copper-ringtail/const"
+to = "closed_loop_feedback_transition_rpm_axis/const"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

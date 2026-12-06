@@ -1,7 +1,8 @@
 title = "Operating gate word coordinate axis"
 summary = """
-Explicit eight-word axis for factor 000160ea, indexed by uint16[ffff11e0]. \
-Physical quantity and conversion remain unresolved."""
+8-point uint16 RPM/12.5 axis [0, 48, 64, 80, 96, 112, 128, 480] (0, \
+600..1600, 6000 RPM at x*12.5 via rpm_div_12p5_source_word ffff11f4) shared \
+by divisor curves 00014f42 and 00014f52 in 0006062c."""
 note = [
     """
 Known BFS, coolant, battery-voltage and final-timing inputs retain their \
@@ -21,6 +22,9 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint16"
+unit = "RPM"
+scale = "x*12.5"
+to_raw = "x/12.5"
 
 [editor]
 emit = false

@@ -1,5 +1,9 @@
 summary = "Unsigned learned-cell lower-bound byte, scaled by 256."
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "%"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "7mfk"

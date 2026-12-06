@@ -1,3 +1,7 @@
+summary = """
+8-point uint16 BFS axis [6144..30720] (3.0..15.0 ms at x/2048 via \
+bfs_scheduler_snapshot_word ffff1024) of paired AFR correction maps \
+0000c10e/0000c18e in 0003edb4."""
 note = [
     """
 The complete bounded conversion executes both channels with exact bytes and \
@@ -7,7 +11,11 @@ independent software domain and reader interpretation do not establish \
 source producers, physical units, engine reachability, permission or \
 cadence.""",
 ]
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "ms"
+scale = "x/2048"
+to_raw = "x*2048"
 
 [[symbol]]
 layout = "1me3b"
@@ -50,6 +58,7 @@ register-offset argument. Its 16 stock bytes equal JK78C on 1ND0A and \
 [[symbol]]
 layout = "7mfk"
 address = "00013d94"
+level = "code"
 former = ["truthful-chupacabra/tbl/7mfk-00013d94"]
 
 [[symbol.evidence]]

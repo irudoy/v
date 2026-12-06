@@ -109,7 +109,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eminent-piculet/tbl"
+to = "post_start_heat_seed_ch1_coolant_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fragrant-malkoha/tbl"
+to = "post_start_heat_seed_ch2_coolant_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "funny-rook/tbl"
+to = "post_start_heat_spark_retard_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -338,7 +338,7 @@ ROM16[000093e8]=20000. The two raw initializers remain distinct."""
 
 [[link]]
 type = "depends"
-to = "eminent-piculet/tbl"
+to = "post_start_heat_seed_ch1_coolant_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -346,7 +346,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "fragrant-malkoha/tbl"
+to = "post_start_heat_seed_ch2_coolant_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -354,7 +354,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "funny-rook/tbl"
+to = "post_start_heat_spark_retard_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

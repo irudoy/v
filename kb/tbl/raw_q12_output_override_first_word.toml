@@ -15,6 +15,9 @@ target: ffff2ffa and output pair word 0.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "AFR"
+scale = "x*0.002"
+to_raw = "x*500"
 
 [[ledger]]
 registry = "findings"

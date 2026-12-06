@@ -1,3 +1,7 @@
+summary = """
+8-point uint16 coordinate thresholds [0, 150, 160, 170, 180, 200, 201, 400] \
+of closed_loop_integrator_down_mode2_curve (0001463a) in \
+af_adjustment_step_integrator (000a0ee8)."""
 note = [
     """
 The complete bounded adjustment entry executes both channels and four real \
@@ -13,7 +17,11 @@ an axis link joins a table to an axis meaning only, so no axis link reaches \
 it. [[closed_loop_integrator_down_mode2_curve/tbl]] records it through an \
 indexed_by dependency.""",
 ]
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "counts"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"
@@ -40,6 +48,7 @@ at = "1nd:000e5898"
 [[symbol]]
 layout = "7mfk"
 address = "00015d10"
+level = "code"
 former = ["astonishing-leech/tbl/7mfk-00015d10"]
 
 [[symbol.evidence]]

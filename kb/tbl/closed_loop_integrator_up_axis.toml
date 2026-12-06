@@ -11,7 +11,11 @@ The interpolation census gives this datum as the X axis of \
 axis link joins a table to an axis meaning only, so no axis link reaches \
 it.""",
 ]
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "counts"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

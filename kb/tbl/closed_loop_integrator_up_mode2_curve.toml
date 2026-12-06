@@ -33,6 +33,9 @@ level = "code"
 role = "table"
 block = "fuel_closed_loop/block"
 access = "explicit"
+unit = "AFR counts"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"

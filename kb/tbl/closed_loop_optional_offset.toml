@@ -7,7 +7,11 @@ The independent software domain and reader interpretation do not establish \
 source producers, physical units, engine reachability, permission or \
 cadence.""",
 ]
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "AFR"
+scale = "x*0.002"
+to_raw = "x*500"
 
 [[symbol]]
 layout = "1me3b"

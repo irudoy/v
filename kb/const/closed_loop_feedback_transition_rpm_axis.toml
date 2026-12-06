@@ -1,0 +1,23 @@
+summary = """
+8-point RPM/25 axis [0, 24, 48, 72, 96, 120, 144, 240] (0..6000 RPM at x*25 \
+via rpm >> 1) of closed_loop_feedback_transition_base_curve (00023752) in \
+0005cbec."""
+note = [
+    """
+The interpolation census gives this datum as the X axis of \
+[[closed_loop_feedback_transition_base_curve/tbl]]. The meaning is a const, \
+and an axis link joins a table to an axis meaning only, so the table records \
+this axis through its indexed_by dependency.""",
+]
+level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002374a"
+level = "code"
+former = ["copper-ringtail/const/7mfk-0002374a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005cc1c"

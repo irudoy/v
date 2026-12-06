@@ -89,7 +89,7 @@ scale = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "funny-rook/tbl"
+to = "post_start_heat_seed_ch1_coolant_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -470,7 +470,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "funny-rook/tbl"
+to = "post_start_heat_seed_ch1_coolant_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

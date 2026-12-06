@@ -11,10 +11,10 @@ unsigned 32/32 divisor of 00021ce0 at 00060700 in post-start warmup \
 integrator 0006062c (fuel_closed_loop/block); shares axis 0x13C58 with \
 sibling cold-start model 0009b8aa (0x14F32).""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "counts"
 scale = "x"
 to_raw = "x"
 
@@ -36,6 +36,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00014f42"
+level = "code"
 former = ["rare-groundhog/tbl/7mfk-00014f42"]
 
 [[symbol.evidence]]

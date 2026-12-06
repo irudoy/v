@@ -1,7 +1,17 @@
+summary = """
+16-point start_latched_coolant_raw_snapshot (ffff106e) axis [10..160] \
+(-40..+110 deg C at x-50) of closed_loop_after_start_enable_timer (0005d6ae) \
+and closed_loop_function_monitor_enable_test (00088bba)."""
+level = "code"
+unit = "deg C"
+scale = "x-50"
+to_raw = "x+50"
+
 [[symbol]]
 layout = "7mfk"
 address = "00012f9e"
-name = "lurking-pronghorn"
+level = "code"
+former = ["lurking-pronghorn/axis/7mfk-00012f9e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +21,7 @@ at = "7mfk:0005d758"
 [[symbol]]
 layout = "jk00c"
 address = "0001532f"
-name = "sweet-catfish"
+former = ["sweet-catfish/axis/jk00c-0001532f"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +37,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "0001534f"
-name = "thick-chital"
+former = ["thick-chital/axis/jk00d-0001534f"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +53,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00012f9e"
-name = "sassy-pronghorn"
+former = ["sassy-pronghorn/axis/jl20a-00012f9e"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

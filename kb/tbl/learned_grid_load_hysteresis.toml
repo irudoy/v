@@ -1,7 +1,11 @@
 summary = """
 Unsigned byte hysteresis added to or subtracted from the prior load \
 threshold before scaling by 256."""
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "ms"
+scale = "x/8"
+to_raw = "x*8"
 
 [[symbol]]
 layout = "7mfk"

@@ -65,6 +65,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "closed_loop_target_pair_lookup_breakpoints/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "paired_signed_correction_offset_binary_axis/axis"
 type = "depends"
 end = "owner"
@@ -74,16 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "pragmatic-hare/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "valiant-okapi/tbl"
+to = "signed_pair_correction_q12_gain_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -205,6 +205,14 @@ coefficient operands are distinct."""
 
 [[link]]
 type = "depends"
+to = "closed_loop_target_pair_lookup_breakpoints/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "optimistic-woodlouse/fn"
 layouts = ["7mfk"]
 relies = "contract"
@@ -221,15 +229,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "pragmatic-hare/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
-to = "valiant-okapi/tbl"
+to = "signed_pair_correction_q12_gain_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

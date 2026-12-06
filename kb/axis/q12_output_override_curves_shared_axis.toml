@@ -1,6 +1,16 @@
+summary = """
+16-point uint16 axis (stock all 0) shared by \
+raw_q12_output_override_first_word (00014de2) and \
+q12_coordinator_second_output_override_curve (00014e02) in 0006205c."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "7mfk"
 address = "00013b98"
+level = "code"
 former = ["hallowed-cicada/axis/7mfk-00013b98"]
 
 [[symbol.evidence]]

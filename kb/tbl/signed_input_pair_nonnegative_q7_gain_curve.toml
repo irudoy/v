@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "bold-tamarin/axis"
+to = "catalyst_osc_lo_adsorp_temp_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -779,7 +779,7 @@ masked words matching 7mfk:0006030e), calling 00026470 at 00060262"""
 
 [[link]]
 type = "depends"
-to = "bold-tamarin/axis"
+to = "catalyst_osc_lo_adsorp_temp_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

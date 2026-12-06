@@ -1,6 +1,16 @@
+summary = """
+16-point uint16 coolant axis [10..160] (-40..+110 deg C at x-50) shared by \
+nominal target-AFR ramp and floor curves (00013182, 000131a2, 000131c2, \
+000133d2, 0001459a, 000145ca) in 0006205c."""
+level = "code"
+unit = "deg C"
+scale = "x-50"
+to_raw = "x+50"
+
 [[symbol]]
 layout = "7mfk"
 address = "00015ce0"
+level = "code"
 former = ["tan-toucan/axis/7mfk-00015ce0"]
 
 [[symbol.evidence]]

@@ -1,4 +1,9 @@
-summary = "AFR Correction Map (Bank 2), candidate"
+summary = """
+Second channel (Bank 2) of the paired 8x8 uint16 offset-binary AFR \
+correction addend surface in closed_loop_paired_input_conversion (0003edb4) \
+over shared axes 00013d54 (RPM) and 00013d94 (BFS); sums with 000148fa, \
+signed A/F adjustment ffff45a2, and optional offset ffff2b56 minus 32768 to \
+publish ffff29e4."""
 note = [
     """
 The candidate for a second-bank AFR correction map is based on the second of \
@@ -19,7 +24,7 @@ independent software domain and reader interpretation do not establish \
 source producers, physical units, engine reachability, permission or \
 cadence.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 block = "fuel_closed_loop/block"
 access = "explicit"
@@ -103,6 +108,7 @@ MOV.L jk78c:0004411e loads 0000c64e for the call at jk78c:00044128 \
 [[symbol]]
 layout = "7mfk"
 address = "0000c18e"
+level = "code"
 former = ["optimal-wolf/tbl/7mfk-0000c18e"]
 
 [[symbol.evidence]]

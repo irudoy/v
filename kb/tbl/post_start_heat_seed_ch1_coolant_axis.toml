@@ -1,0 +1,20 @@
+summary = """
+8-point uint16 start_latched_coolant_raw_byte (ffff1076) axis [50, 55, 60, \
+65, 70, 75, 80, 90] (0..+40 deg C at x-50) for \
+zero_state_initial_ratio_numerator_curve (00015002) and \
+zero_state_reserve_seed_curve (00014ff2) in 0006062c and 0009b8aa."""
+level = "code"
+unit = "deg C"
+scale = "x-50"
+to_raw = "x+50"
+
+[[symbol]]
+layout = "7mfk"
+address = "00013bd8"
+level = "code"
+former = ["funny-rook/tbl/7mfk-00013bd8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000608a6"

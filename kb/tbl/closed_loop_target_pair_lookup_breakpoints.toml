@@ -1,0 +1,19 @@
+summary = """
+16-point uint16 breakpoint array [0..28558] used as lookup axis at 00061ee6 \
+in closed-loop target A/F shaping stage signed_pair_gain_and_counter_update \
+(000617ea)."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "00013ab8"
+level = "code"
+former = ["valiant-okapi/tbl/7mfk-00013ab8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00061ee6"

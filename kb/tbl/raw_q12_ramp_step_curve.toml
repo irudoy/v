@@ -14,6 +14,9 @@ target: arithmetic sites 0006273e and 00062750.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "AFR/tick"
+scale = "x*0.002"
+to_raw = "x*500"
 
 [[ledger]]
 registry = "findings"

@@ -10,10 +10,10 @@ Result disposition: consumer. Stock uint16 values [140, 170, 201, 232, 255, \
 divisor of 00021ce0 at 000607aa in post-start warmup integrator 0006062c \
 (fuel_closed_loop/block).""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "counts"
 scale = "x"
 to_raw = "x"
 
@@ -35,6 +35,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00014f52"
+level = "code"
 former = ["ochre-tuna/tbl/7mfk-00014f52"]
 
 [[symbol.evidence]]

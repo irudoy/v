@@ -1,7 +1,17 @@
+summary = """
+8-point catalyst thermal/mode index axis [0, 25, 50, 75, 100, 125, 150, 175] \
+of the negative-branch Q7 gain lookup at 00060324 in low-speed OSC updater \
+000602f2."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "7mfk"
 address = "00012ffe"
-name = "tomato-hippo"
+level = "code"
+former = ["tomato-hippo/axis/7mfk-00012ffe"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +21,7 @@ at = "7mfk:00060324"
 [[symbol]]
 layout = "jk00c"
 address = "0001538f"
-name = "majestic-chinchilla"
+former = ["majestic-chinchilla/axis/jk00c-0001538f"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +37,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000153af"
-name = "loutish-jaybird"
+former = ["loutish-jaybird/axis/jk00d-000153af"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +53,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00012ffe"
-name = "shiny-kangaroo"
+former = ["shiny-kangaroo/axis/jl20a-00012ffe"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

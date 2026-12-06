@@ -14,6 +14,9 @@ are not assigned. Result disposition: writes. Result target: ffff33a8 at \
 level = "code"
 role = "table"
 access = "explicit"
+unit = "AFR"
+scale = "x*0.002"
+to_raw = "x*500"
 
 [[ledger]]
 registry = "findings"

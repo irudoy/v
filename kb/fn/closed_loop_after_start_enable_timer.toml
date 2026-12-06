@@ -95,18 +95,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "coolant_raw_scheduler_snapshot/ram"
-type = "reader"
-end = "to"
+to = "closed_loop_after_start_coolant_axis/axis"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lurking-pronghorn/axis"
-type = "depends"
-end = "owner"
+to = "coolant_raw_scheduler_snapshot/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -462,19 +462,19 @@ value = "exact"
 
 [[link]]
 type = "depends"
+to = "closed_loop_after_start_coolant_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "closed_loop_fuel_correction_calculator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "lurking-pronghorn/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "selector"

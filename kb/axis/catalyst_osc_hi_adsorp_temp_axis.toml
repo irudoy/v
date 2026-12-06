@@ -1,7 +1,17 @@
+summary = """
+8-point catalyst thermal/mode index axis [0, 25, 50, 75, 100, 125, 150, 175] \
+of bounded_signed_pair_nonnegative_q7_gain_curve (0001221e) in high-speed \
+OSC updater 0005fdb0."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "7mfk"
 address = "00012fce"
-name = "agile-seal"
+level = "code"
+former = ["agile-seal/axis/7mfk-00012fce"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +21,7 @@ at = "7mfk:0005fe44"
 [[symbol]]
 layout = "jk00c"
 address = "0001535f"
-name = "dynamic-gibbon"
+former = ["dynamic-gibbon/axis/jk00c-0001535f"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +37,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "0001537f"
-name = "thick-unicorn"
+former = ["thick-unicorn/axis/jk00d-0001537f"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +53,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00012fce"
-name = "tungsten-parrot"
+former = ["tungsten-parrot/axis/jl20a-00012fce"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

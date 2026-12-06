@@ -37,7 +37,7 @@ key = "Bounded feedback"
 
 [[link]]
 type = "lookup"
-to = "modest-catfish/tbl"
+to = "closed_loop_feedback_transition_base_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

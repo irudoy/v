@@ -1,0 +1,19 @@
+summary = """
+8-point uint8 axis [50..50] indexed by u8[ffff2773] for \
+raw_state_div10_upper_threshold_curve (00012362) in \
+closed_loop_nominal_target_coordinator (00060fb4)."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "00012fde"
+level = "code"
+former = ["lilac-ocelot/tbl/7mfk-00012fde"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006161a"

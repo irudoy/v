@@ -4,7 +4,11 @@ note = [
 The bounded software interpretation does not establish physical units, \
 source producers, permission, cadence or engine reachability.""",
 ]
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "AFR counts"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "7mfk"

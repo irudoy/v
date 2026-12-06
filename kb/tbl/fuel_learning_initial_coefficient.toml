@@ -1,7 +1,11 @@
 summary = """
 Unsigned byte coefficient selected when the addressed auxiliary cell is \
 zero."""
+level = "code"
 block = "fuel_closed_loop/block"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
 
 [[symbol]]
 layout = "7mfk"

@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lurking-pronghorn/axis"
+to = "closed_loop_after_start_coolant_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -445,19 +445,19 @@ relies = "structure"
 
 [[link]]
 type = "depends"
+to = "closed_loop_after_start_coolant_axis/axis"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "invaluable-hamster/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "lurking-pronghorn/axis"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "selector"

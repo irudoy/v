@@ -1,10 +1,14 @@
 summary = """
 7mfk scalar byte supplying the upper raw-word limit in the bounded LTFT \
 publisher."""
+level = "code"
 block = "fuel_closed_loop/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "%"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "7mfk"

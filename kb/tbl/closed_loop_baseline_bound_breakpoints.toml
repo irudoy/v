@@ -1,0 +1,20 @@
+summary = """
+8-point uint16 breakpoint array [0, 170, 210, 350, 700, 900, 1150, 1500] \
+shared as X-axis by bounded_low_byte_publication_curve (00014fd2) and \
+paired_lookup_second_word_bound_input_curve (00014fe2) in \
+closed_loop_feedback_baseline_builder (0005e278)."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "00013bc8"
+level = "code"
+former = ["bulky-penguin/tbl/7mfk-00013bc8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005e756"

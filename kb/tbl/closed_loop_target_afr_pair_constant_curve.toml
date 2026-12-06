@@ -8,10 +8,10 @@ note = [
 Stock cells are flat 6250 across all eight points inside closed-loop target \
 A/F helper 000617ea (called by 00060fb4 -> ffff28b8/ffff28ba).""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "AFR counts"
 scale = "x"
 to_raw = "x"
 
@@ -43,6 +43,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00014e82"
+level = "code"
 former = ["speedy-sheep/tbl/7mfk-00014e82"]
 
 [[symbol.evidence]]

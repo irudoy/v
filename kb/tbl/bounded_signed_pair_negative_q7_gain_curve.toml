@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "horned-shark/axis"
+to = "catalyst_osc_hi_desorp_temp_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -352,7 +352,7 @@ role = "from_map"
 
 [[link]]
 type = "depends"
-to = "horned-shark/axis"
+to = "catalyst_osc_hi_desorp_temp_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

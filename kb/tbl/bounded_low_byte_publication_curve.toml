@@ -54,7 +54,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "bulky-penguin/tbl"
+to = "closed_loop_baseline_bound_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -275,7 +275,7 @@ note = "The reader loads axis 00014f2c for its explicit 8-point lookup."
 
 [[link]]
 type = "depends"
-to = "bulky-penguin/tbl"
+to = "closed_loop_baseline_bound_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

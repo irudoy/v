@@ -1,0 +1,19 @@
+summary = """
+8-point uint16 start_latched_coolant_raw_byte (ffff1076) axis [10, 30, 50, \
+70, 90, 110, 130, 150] (-40..+100 deg C at x-50) for channel-2 initial heat \
+seed zero_state_initial_word_curve (00015012) in 0006062c."""
+level = "code"
+unit = "deg C"
+scale = "x-50"
+to_raw = "x+50"
+
+[[symbol]]
+layout = "7mfk"
+address = "00013be8"
+level = "code"
+former = ["fragrant-malkoha/tbl/7mfk-00013be8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00060934"

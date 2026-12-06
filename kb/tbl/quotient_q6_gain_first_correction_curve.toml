@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eminent-piculet/tbl"
+to = "post_start_heat_spark_retard_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -406,7 +406,7 @@ note = "The reader loads axis 00014f8c for its explicit 8-point lookup."
 
 [[link]]
 type = "depends"
-to = "eminent-piculet/tbl"
+to = "post_start_heat_spark_retard_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
