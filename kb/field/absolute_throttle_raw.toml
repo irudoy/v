@@ -3,16 +3,15 @@ source = "absolute_throttle/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 5
-offset = 0x7
+frame = 1
+offset = 0x4
 
 [dashboard]
 label = "Absolute throttle"
 digits = 1
 group = "Throttle"
 panel = "Ignition, throttle, and CVTC"
-order = 60
+order = 50
 description = """
 Absolute throttle position as J1979 PID 0x11 reports it, in percent of the \
 byte range."""

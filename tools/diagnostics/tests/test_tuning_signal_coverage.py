@@ -20,15 +20,14 @@ def test_catalog_covers_every_current_tuning_field():
     assert owners["intake_cvtc_target_raw"] == "common_cvtc_targets"
     assert owners["exhaust_cvtc_target_raw"] == "common_cvtc_targets"
     assert owners["knock_count_latched"] == "knock_event_latches"
-    assert owners["ltft_learned_b2_raw"] == "long_fuel_trim_terms"
-    assert owners["ltft_adjustment_b2_raw"] == "long_fuel_trim_terms"
-    assert owners["fuel_learning_permit_a_raw"] == "fuel_learning_controls"
-    assert owners["fuel_learning_permit_b_raw"] == "fuel_learning_controls"
-    assert owners["ltft_publication_neutral_control_raw"] == "fuel_learning_controls"
-    assert owners["knock_state_snapshot_raw"] == "knock_branch_controls"
-    assert owners["knock_branch_state_raw"] == "knock_branch_controls"
-    assert owners["transmission_reduction_state_raw"] == "torque_request_states"
-    assert owners["torque_transition_state_raw"] == "torque_request_states"
+    assert owners["stft_b1_raw"] == "fuel_trims"
+    assert owners["stft_b2_raw"] == "fuel_trims"
+    assert owners["ltft_b1_raw"] == "fuel_trims"
+    assert owners["ltft_b2_raw"] == "fuel_trims"
+    assert owners["measured_afr_b1_raw"] == "measured_afr"
+    assert owners["measured_afr_b2_raw"] == "measured_afr"
+    assert owners["intake_cvtc_duty_b1_raw"] == "intake_cvtc_duty_bytes"
+    assert owners["exhaust_cvtc_actual_b1_raw"] == "exhaust_cvtc_actual"
 
 
 def test_catalog_separates_stream_coverage_from_external_measurement():
@@ -39,13 +38,13 @@ def test_catalog_separates_stream_coverage_from_external_measurement():
     assert catalog.by_id["commanded_mixture"].coverage == "rotating"
     assert catalog.by_id["knock_margin"].coverage == "rotating"
     assert catalog.by_id["knock_margin"].current_fields == tuple(
-        f"knock_margin_min_ch{channel}_raw" for channel in range(1, 7)
+        f"knock_margin_min_ch{channel}_raw" for channel in (1, 2, 4, 6)
     )
     assert catalog.by_id["physical_spark_angle"].coverage == "external"
-    assert catalog.by_id["injection_end_angle"].coverage == "rotating"
-    assert catalog.by_id["fuel_learning_controls"].coverage == "fixed"
-    assert catalog.by_id["knock_branch_controls"].coverage == "fixed"
-    assert catalog.by_id["torque_request_states"].coverage == "fixed"
+    assert catalog.by_id["injection_end_angle"].coverage == "watch"
+    assert catalog.by_id["fuel_learning_controls"].coverage == "watch"
+    assert catalog.by_id["knock_branch_controls"].coverage == "watch"
+    assert catalog.by_id["torque_request_states"].coverage == "stock-can"
     assert catalog.by_id["intake_cvtc_duty_command"].coverage == "absent"
     assert catalog.by_id["high_resolution_cvtc_duty"].coverage == "absent"
 
@@ -53,9 +52,7 @@ def test_catalog_separates_stream_coverage_from_external_measurement():
 def test_catalog_signals_outside_the_stream_share_no_source_with_it():
     catalog = tuning_signal_coverage.load_catalog()
     manifest = can_telemetry_profile.load_manifest()
-    streamed = {field.source for field in manifest.fields} | {
-        field.source for context in manifest.contexts for field in context.fields
-    }
+    streamed = {field.source for field in manifest.fields}
     for signal_id, coverage in (
         ("engine_speed", "stock-can"),
         ("ignition_control_state", "absent"),
@@ -81,11 +78,11 @@ def test_catalog_did_bindings_include_high_value_gaps():
 def test_summary_groups_a_controlled_catalog_and_reports_only_its_gaps():
     catalog = tuning_signal_coverage.load_catalog()
     selected = replace(catalog, signals=tuple(catalog.by_id[name] for name in (
-        "fuel_learning_controls", "knock_branch_controls", "injection_end_angle",
+        "throttle_request_path", "normalized_load", "commanded_mixture",
         "physical_spark_angle")))
     report = tuning_signal_coverage.summary(selected)
     assert report["signal_count"] == 4
-    assert report["rotating_rate_hz"] == 19.53125
+    assert report["rotating_rate_hz"] == 12.20703125
     assert report["coverage"] == {
         "external": 1,
         "fixed": 2,

@@ -286,7 +286,28 @@ class HoldAuditTest(unittest.TestCase):
         self.assertIn(samples[index].tick, failed_ticks(run))
 
     def test_the_configuration_byte_selects_the_current_slots(self):
-        page = audit.DynamicPage.of(can_telemetry.load_schema()[1]["tuning"])
+        legacy_profile = {
+            "dynamic_page": {"configuration_field": "telemetry_page_configuration"},
+            "configurations": [
+                {"id": 0, "groups": [[]]},
+                {"id": 1, "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in LAUNCH_LAW[0][1]]]},
+                {"id": 2, "groups": [
+                    [k for k, v in audit.HOLD_SOURCES.items() if v in LAUNCH_LAW_INTEGRATOR[0][1]],
+                    [k for k, v in audit.HOLD_SOURCES.items() if v in LAUNCH_LAW_INTEGRATOR[1][1]],
+                ]},
+                {"id": 3, "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in RL6_LAW[0][1]]]},
+                {"id": 4, "groups": [
+                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_ACTUATION[0][1]],
+                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_ACTUATION[1][1]],
+                ]},
+                {"id": 5, "groups": [
+                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_INPUTS[0][1]],
+                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_INPUTS[1][1]],
+                ]},
+                {"id": 6, "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in RL6_RELEASE[0][1]]]},
+            ],
+        }
+        page = audit.DynamicPage.of(legacy_profile)
         self.assertEqual(page.field, "telemetry_page_configuration")
         values = {
             name: 7 for name in (*audit.TELEMETRY_SOURCES, *audit.HOLD_SOURCES)
@@ -1459,32 +1480,51 @@ class EndpointCalibrationTest(unittest.TestCase):
 DEMO_TICKS = 215
 
 
-def demo_trc(directory, configuration_id):
-    """A TRC of the demo source whose page commands select a configuration
-    from tick 20, one frame per tick, or none for None."""
+def demo_trc(directory, preset_id):
+    """A TRC of the v3 demo source whose Dynamic Watch selects a preset
+    from tick 10, one control frame per tick, or none for None."""
     generator = dashboard.DemoGenerator()
+    session = None
     commands = ()
-    if configuration_id is not None:
-        frames = json.loads(can_telemetry.DEFAULT_CONFIGURATION_FRAMES.read_text())["targets"]["JK08A"]
-        _can_id, commands = can_telemetry_schema.configuration_commands(
-            frames, generator.profile, generator.can_id, configuration_id
+    if preset_id is not None:
+        catalog = json.loads(can_telemetry.DEFAULT_WATCH_CATALOG.read_text(encoding="utf-8"))
+        params = {row["name"]: row for row in catalog["parameters"]}
+        preset = next(p for p in catalog["presets"] if p["id"] == preset_id)
+        specs = tuple(
+            can_telemetry_schema.WatchSlotSpec(
+                name=params[name]["name"],
+                address=int(params[name]["address"], 16),
+                width=int(params[name]["width"]),
+                signed=bool(params[name]["signed"]),
+                scale=str(params[name].get("scale", "raw count")),
+            )
+            for name in preset["slots"]
         )
-    pending = [payload for _command, payload in commands]
-    path = Path(directory) / f"demo-{configuration_id}.trc"
+        groups = can_telemetry_schema.pack_watch_slots(specs)
+        session = can_telemetry.WatchSession(
+            generation=1, divider=int(preset["divider"]), groups=groups
+        )
+        _ctrl_id, commands = can_telemetry_schema.watch_commands(
+            generator.can_id, session.generation, groups, divider=session.divider
+        )
+    pending = [payload for _name, payload in commands]
+    path = Path(directory) / f"demo-{preset_id}.trc"
     number = 0
     with path.open("w", encoding="ascii") as trc:
         trc.write(raw_log.header(1_776_000_000))
         for tick in range(1, DEMO_TICKS + 1):
-            if tick >= 20 and pending:
+            if tick >= 10 and pending:
                 generator.control(pending.pop(0))
             elapsed = tick * dashboard.BASE_TICK_SECONDS
             context = (
                 generator.stock_context(tick, elapsed, bus_detail=True)
-                if tick % 10 == 0 else ()
+                if tick == 1 or tick % 10 == 0 else ()
             )
-            for frame in (*generator.group(tick, elapsed), *context):
+            for frame in (*context, *generator.group(tick, elapsed)):
                 number += 1
                 trc.write(raw_log.row(number, elapsed, frame))
+    if session is not None:
+        can_telemetry.save_watch_sidecar(path, session)
     return path
 
 
@@ -1492,15 +1532,14 @@ class DemoRecordingTest(unittest.TestCase):
     def test_a_selected_hold_configuration_leaves_no_coverage_gap(self):
         settings = current_calibration()
         with tempfile.TemporaryDirectory() as directory:
-            for configuration_id in (None, 3, 4, 5, 6):
-                with self.subTest(configuration=configuration_id):
-                    capture = audit.read_trc(demo_trc(directory, configuration_id))
+            for preset_id in (None, "rl_regulator", "rl_inputs"):
+                with self.subTest(preset=preset_id):
+                    capture = audit.read_trc(demo_trc(directory, preset_id))
                     (run,) = audit.audit_hold(
                         capture.samples, settings, timing=capture.timing
                     )
-                    if configuration_id is None:
-                        # The demo page stays on the default configuration.
-                        self.assertEqual(run.gap.configurations, (0,))
+                    if preset_id is None:
+                        self.assertIsNotNone(run.gap)
                     else:
                         self.assertIsNone(run.gap)
                         self.assertGreater(run.checked_ticks, 0)

@@ -43,6 +43,7 @@ from patches import byte_diff
 from patches import can_telemetry
 from patches import can_telemetry_compose
 from patches import can_telemetry_layout
+from patches import can_telemetry_profile
 from patches import jk08a_checksums as canonical_checksums
 from patches import jk08a_runtime_reservations
 from patches import map_switching_compose
@@ -147,7 +148,7 @@ MODE_NAMES = {
     "hold": rolling_launch.Mode.HOLD,
 }
 TELEMETRY_PROFILE_KEYS = frozenset(
-    ("enabled", "can_id", "profile", "tick_divisor")
+    ("enabled", "can_id", "tick_divisor")
 )
 ROTATIONAL_IDLE_INTEGER_KEYS = (
     "q_max",
@@ -520,21 +521,15 @@ def parse_profile(raw_bytes, path):
             f"{path} [can_telemetry]",
         )
         enabled = telemetry_values["enabled"]
-        profile_name = telemetry_values["profile"]
         if type(enabled) is not bool:
             raise BuildError(
                 f"{path}: can_telemetry.enabled must be a boolean"
-            )
-        if not isinstance(profile_name, str):
-            raise BuildError(
-                f"{path}: can_telemetry.profile must be a string"
             )
         telemetry = can_telemetry.Configuration(
             enabled=enabled,
             can_id=_require_integer(
                 telemetry_values["can_id"], "can_telemetry.can_id"
             ),
-            profile=profile_name,
             tick_divisor=_require_integer(
                 telemetry_values["tick_divisor"],
                 "can_telemetry.tick_divisor",
@@ -816,7 +811,6 @@ def profile_text(
             "[can_telemetry]",
             f"enabled = {str(telemetry.enabled).lower()}",
             f"can_id = 0x{telemetry.can_id:03X}",
-            f"profile = {json.dumps(telemetry.profile)}",
             f"tick_divisor = {telemetry.tick_divisor}",
         ]
     default_cf = map_switching_cruise_free.CruiseFreeConfig()
@@ -895,7 +889,6 @@ def _range_offsets(ranges):
 def _component_ranges(
     map_layout, launch_layout, telemetry_layout=None, ri_layout=None
 ):
-    telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
     return (
         map_switching_compose.composition_write_ranges(map_layout)
         + (
@@ -903,7 +896,11 @@ def _component_ranges(
             if launch_layout is None
             else rolling_launch_compose.composition_write_ranges(launch_layout)
         )
-        + can_telemetry_compose.composition_write_ranges(telemetry_layout)
+        + (
+            ()
+            if telemetry_layout is None
+            else can_telemetry_compose.composition_write_ranges(telemetry_layout)
+        )
         + (
             ()
             if ri_layout is None
@@ -1174,19 +1171,23 @@ def build_image(
             rolling_stage = launch_result.data
         else:
             rolling_stage = map_stage
-        telemetry_result = apply_can_telemetry.patch_image(
-            rolling_stage,
-            configuration=profile.telemetry,
-            telemetry_layout=telemetry_layout,
-            telemetry_payloads=telemetry_payloads,
-            launch_layout=launch_layout,
-            launch_payloads=launch_payloads,
-            source_name=f"{source_name} complete lower runtime stage",
-            expected_source_sha256=sha256(rolling_stage),
-            checksum_layout=checksum_layout,
-            require_rolling_endpoint=launch_layout is not None,
-        )
-        telemetry_stage = telemetry_result.data
+        telemetry_result = None
+        if telemetry_layout is not None:
+            telemetry_result = apply_can_telemetry.patch_image(
+                rolling_stage,
+                configuration=profile.telemetry,
+                telemetry_layout=telemetry_layout,
+                telemetry_payloads=telemetry_payloads,
+                launch_layout=launch_layout,
+                launch_payloads=launch_payloads,
+                source_name=f"{source_name} complete lower runtime stage",
+                expected_source_sha256=sha256(rolling_stage),
+                checksum_layout=checksum_layout,
+                require_rolling_endpoint=launch_layout is not None,
+            )
+            telemetry_stage = telemetry_result.data
+        else:
+            telemetry_stage = rolling_stage
         ri_result = None
         if ri_layout is not None:
             ri_result = apply_rotational_idle.patch_image(
@@ -1235,8 +1236,12 @@ def build_image(
         configuration=(
             b"" if launch_result is None else launch_result.configuration
         ),
-        telemetry_configuration=telemetry_result.configuration,
-        telemetry_mailbox_record=telemetry_result.mailbox_record,
+        telemetry_configuration=(
+            b"" if telemetry_result is None else telemetry_result.configuration
+        ),
+        telemetry_mailbox_record=(
+            b"" if telemetry_result is None else telemetry_result.mailbox_record
+        ),
         source_sha256=sha256(source),
         map_stage_sha256=sha256(map_stage),
         rolling_stage_sha256=sha256(rolling_stage),
@@ -1258,8 +1263,12 @@ def build_image(
         rolling_code_entry_count=(
             0 if launch_result is None else launch_result.code_entry_count
         ),
-        telemetry_instruction_count=telemetry_result.instruction_count,
-        telemetry_code_entry_count=telemetry_result.code_entry_count,
+        telemetry_instruction_count=(
+            0 if telemetry_result is None else telemetry_result.instruction_count
+        ),
+        telemetry_code_entry_count=(
+            0 if telemetry_result is None else telemetry_result.code_entry_count
+        ),
         diagnostic_count=(
             0 if launch_result is None else launch_result.diagnostic_count
         ),
@@ -1476,9 +1485,10 @@ def manifest_data(result, input_path, output_path):
             ],
             "configuration_hex": result.configuration.hex(),
             "can_telemetry": {
+                "supported": result.telemetry_instruction_count > 0,
                 "enabled": result.profile.telemetry.enabled,
                 "can_id": result.profile.telemetry.can_id,
-                "wire_profile": result.profile.telemetry.profile,
+                "schema_crc16": can_telemetry_profile.load_manifest().schema_crc16,
                 "tick_divisor": result.profile.telemetry.tick_divisor,
                 "configuration_hex": result.telemetry_configuration.hex(),
                 "mailbox_record_hex": result.telemetry_mailbox_record.hex(),
@@ -1658,7 +1668,7 @@ def main(argv=None):
     print(
         f"can_telemetry_enabled={str(telemetry.enabled).lower()} "
         f"can_id={telemetry.can_id:#05x} "
-        f"wire_profile={telemetry.profile} "
+        f"schema_crc16={can_telemetry_profile.load_manifest().schema_crc16:#06x} "
         f"tick_divisor={telemetry.tick_divisor} "
         f"configuration={result.telemetry_configuration.hex()} "
         f"mailbox_record={result.telemetry_mailbox_record.hex()}"

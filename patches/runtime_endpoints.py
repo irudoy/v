@@ -19,7 +19,6 @@ import hashlib
 import struct
 
 from patches import can_telemetry
-from patches import can_telemetry_history
 from patches import jk08a_checksums as canonical_checksums
 from patches import map_switching_compose
 from patches import map_switching_cruise_free
@@ -1118,7 +1117,9 @@ def require_coherent_rolling_endpoint(
 def require_coherent_telemetry_endpoint(
     source, layout, payloads, context, launch_layout=None, rom=None
 ):
-    """Accept an absent, current, or exactly registered historical endpoint."""
+    """Accept an absent or current CAN telemetry endpoint."""
+    if layout is None:
+        return "absent"
     expected_units = set(layout.assembly_unit_by_key)
     if set(payloads) != expected_units:
         raise EndpointError(
@@ -1195,58 +1196,18 @@ def require_coherent_telemetry_endpoint(
     )):
         return "current"
 
-    # A historical endpoint matches at its own addresses; every part of the
-    # current layout outside it holds the bytes below the telemetry layer.
-    erased_offsets = {
-        offset
-        for span in (
-            *(unit.span for unit in layout.assembly_units),
-            layout.configuration,
-            layout.reserved_rom,
-        )
-        for offset in range(span.start, span.end)
-    }
-    # Each current hook word and the mailbox record, and whether it holds
-    # the value below the telemetry layer.
-    lower_words = [
-        (hook.address, hook.address + hook.width, hook_is_lower(hook))
-        for hook in layout.hooks
-    ]
-    lower_words.append(
-        (record_start, record_start + 4, mailbox_record == stock_mailbox_record)
-    )
-    for endpoint in can_telemetry_history.endpoints():
-        if (rom or layout.rom) not in endpoint.roms or not endpoint.matches(source):
-            continue
-        own = endpoint.write_offsets()
-        if all(
-            source[offset] == 0xFF for offset in erased_offsets - own
-        ) and all(
-            own.issuperset(range(start, end))
-            or (own.isdisjoint(range(start, end)) and lower)
-            for start, end, lower in lower_words
-        ):
-            return endpoint.key
-
     raise EndpointError(f"{context}: partial or unknown CAN telemetry state")
 
 
 def strip_telemetry_endpoint(
     source, layout, state, checksum_layout=None
 ):
-    """Restore the exact lower-layer bytes used by endpoint validation: those
-    of the current layout, or of a historical endpoint at its own
-    addresses."""
-    if state == "absent":
+    """Restore the exact lower-layer bytes used by endpoint validation."""
+    if state == "absent" or layout is None:
         return bytes(source)
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     if state != "current":
-        historical = can_telemetry_history.endpoint(state)
-        if historical is None:
-            raise EndpointError(f"unsupported CAN telemetry endpoint {state!r}")
-        return bytes(
-            rom_checksums.recalculate(historical.strip(source), checksum_layout)
-        )
+        raise EndpointError(f"unsupported CAN telemetry endpoint {state!r}")
     data = bytearray(source)
     for unit in layout.assembly_units:
         data[unit.span.start : unit.span.end] = (
@@ -1623,11 +1584,8 @@ def _historical_rolling_offsets(rom):
 
 def historical_write_offsets(rom):
     """Return every offset that a registered historical Rolling Launch
-    endpoint of the ROM writes or keeps erased, or that a registered
-    historical CAN telemetry endpoint writes."""
-    return _historical_rolling_offsets(rom) | can_telemetry_history.write_offsets(
-        rom
-    )
+    endpoint of the ROM writes or keeps erased."""
+    return _historical_rolling_offsets(rom)
 
 
 def _current_write_offsets(layout):
@@ -1690,10 +1648,8 @@ def _require_stock_outside_history(
         covered = set(_layout_stock_bytes(layout))
         if state != "absent":
             covered |= historical_endpoint(state).write_offsets()
-    covered |= _telemetry_layout_offsets(target.telemetry_layout)
-    telemetry = can_telemetry_history.endpoint(telemetry_state)
-    if telemetry is not None:
-        covered |= telemetry.write_offsets()
+    if target.telemetry_layout is not None:
+        covered |= _telemetry_layout_offsets(target.telemetry_layout)
     # Below the Rolling Launch layer a hook word that Map Switching shares
     # holds the Map Switching replacement; every other byte is stock.
     below = bytearray(target.stock_image.data)
@@ -1702,12 +1658,11 @@ def _require_stock_outside_history(
         below[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
             hook.width, map_layout.byte_order
         )
-    for layer, offsets in (
-        ("Rolling Launch", _historical_rolling_offsets(target.rom)),
-        ("CAN telemetry", can_telemetry_history.write_offsets(target.rom)),
+    if any(
+        source[offset] != below[offset]
+        for offset in _historical_rolling_offsets(target.rom) - covered
     ):
-        if any(source[offset] != below[offset] for offset in offsets - covered):
-            raise EndpointError(f"{context}: partial or unknown {layer} state")
+        raise EndpointError(f"{context}: partial or unknown Rolling Launch state")
 
 
 def classify_runtime(source, target, context):

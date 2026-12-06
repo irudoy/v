@@ -7,8 +7,8 @@ scale = """
 threshold minus metric in evaluator units, minimum since the previous \
 capture of this context; 32767 without an evaluation or for a margin of \
 32767 or more"""
-context = "knock_margin_channels_1_to_3"
-position = 1
+frame = 4
+offset = 0x2
 
 [dashboard]
 label = "Knock margin ch 2"

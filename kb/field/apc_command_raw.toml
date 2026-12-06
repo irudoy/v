@@ -3,9 +3,8 @@ source = "apc_output/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 0
-offset = 0x6
+frame = 0
+offset = 0x4
 
 [dashboard]
 label = "APC command"

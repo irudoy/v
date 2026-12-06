@@ -1,7 +1,7 @@
 title = "Knock timing branch inputs and state"
 domain = "ignition"
 priority = "high"
-coverage = "fixed"
+coverage = "watch"
 basis = "exact-code"
 observes = [
     "ignition_mode_flags_snapshot_byte/ram",

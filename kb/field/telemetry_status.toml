@@ -3,11 +3,13 @@ origin = "telemetry_state"
 width = 1
 signed = false
 scale = "bit mask"
-profiles = ["tuning"]
-page = 7
-offset = 0x7
+frame = 8
+offset = 0x3
 
 [dashboard]
 label = "Telemetry status"
 digits = 0
+hexadecimal = true
 group = "Transport"
+panel = "Protocol and diagnostics"
+order = 30

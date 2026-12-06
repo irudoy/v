@@ -1,7 +1,7 @@
 title = "Bank MAF sensor words"
 domain = "air"
 priority = "core"
-coverage = "fixed"
+coverage = "rotating"
 basis = "exact-code"
 observes = ["maf_b1/ram", "maf_b2/ram"]
 note = """

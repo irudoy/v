@@ -32,9 +32,7 @@ def _rows():
 
 def _canonical_telemetry_keys():
     manifest = can_telemetry_profile.load_manifest()
-    fields = list(manifest.fields)
-    fields.extend(field for context in manifest.contexts for field in context.fields)
-    return {field.name for field in fields if field.kind == "ecu_ram"}
+    return {field.name for field in manifest.fields if field.kind == "ecu_ram"}
 
 
 def test_1nd_runtime_correspondence_is_strict_and_unique():

@@ -3,8 +3,8 @@ source = "ltft_b2/ram"
 origin = "ecu_ram"
 width = 2
 signed = true
-context = "long_fuel_trim_map_index_flow"
-position = 1
+frame = 7
+offset = 0x6
 
 [dashboard]
 label = "LTFT bank 2"

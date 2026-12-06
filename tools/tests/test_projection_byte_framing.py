@@ -39,22 +39,34 @@ def projection(request, tmp_path, monkeypatch):
         manifest = object()
         monkeypatch.setattr(profile, 'load_manifest', lambda source=None: manifest)
         monkeypatch.setattr(profile, 'render_tables', lambda actual: content)
-        monkeypatch.setattr(profile, 'render_schema', lambda actual, catalog: 'schema fixture\n')
+        monkeypatch.setattr(profile, 'render_schema', lambda actual: 'schema fixture\n')
         monkeypatch.setattr(profile, 'render_identity', lambda actual: 'identity fixture\n')
-        monkeypatch.setattr(profile.can_telemetry_configurations, 'render_frames', lambda catalog: 'frames fixture\n')
-        schema, identity, frames = (
+        monkeypatch.setattr(
+            profile.can_telemetry_watch_catalog, 'render_catalog', lambda: 'watch fixture\n'
+        )
+        monkeypatch.setattr(profile, 'render_specification', lambda actual: 'spec fixture\n')
+        schema, identity, watch_catalog, specification = (
             tmp_path / 'schema.json',
             tmp_path / 'identity.h',
-            tmp_path / 'frames.json',
+            tmp_path / 'watch.json',
+            tmp_path / 'spec.md',
         )
         schema.write_bytes(b'schema fixture\n')
         identity.write_bytes(b'identity fixture\n')
-        frames.write_bytes(b'frames fixture\n')
+        watch_catalog.write_bytes(b'watch fixture\n')
+        specification.write_bytes(
+            b'<!-- telemetry-slots:begin -->\nspec fixture\n<!-- telemetry-slots:end -->\n'
+        )
 
         def check():
             try:
                 profile.generate(
-                    tables=path, schema=schema, identity=identity, frames=frames, check=True
+                    tables=path,
+                    schema=schema,
+                    identity=identity,
+                    watch_catalog=watch_catalog,
+                    specification=specification,
+                    check=True,
                 )
             except ValueError:
                 return 1

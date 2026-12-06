@@ -1,7 +1,7 @@
 title = "Accepted transmission reduction and generated transition state"
 domain = "ignition"
 priority = "high"
-coverage = "fixed"
+coverage = "stock-can"
 basis = "exact-code"
 observes = [
     "transmission_reduction_state/ram",

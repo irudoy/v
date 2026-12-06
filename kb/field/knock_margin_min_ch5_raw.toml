@@ -1,3 +1,4 @@
+retired = true
 signal = "knock_margin/signal"
 source = "can_telemetry.knock_margin_min_ch5"
 origin = "telemetry_state"

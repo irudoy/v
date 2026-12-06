@@ -317,10 +317,23 @@ LEGACY_CHANNEL_SOURCES = {
     # earlier labels. The channels hold the same raw words under another
     # label and header scale.
     "Engine torque state": "engine_torque_state_raw",
+    "Gross torque-model count": "engine_torque_state_raw",
     "Bounded throttle request": "throttle_request_bounded_raw",
     "Shared throttle target": "throttle_target_shared_raw",
     "QH0 flow potential": "request_flow_raw",
     "QH0 flow quantity": "alpha_n_flow_raw",
+    "Telemetry tick": "tick16",
+    "Calculated load": "calculated_load_raw",
+    "Coolant temp raw": "coolant_raw",
+    "LTFT learned B1": "ltft_learned_b1_raw",
+    "LTFT adjustment B1": "ltft_adjustment_b1_raw",
+    "LTFT learned B2": "ltft_learned_b2_raw",
+    "LTFT adjustment B2": "ltft_adjustment_b2_raw",
+    "Fuel learning permit A": "fuel_learning_permit_a_raw",
+    "Fuel learning permit B": "fuel_learning_permit_b_raw",
+    "LTFT publication neutral control": "ltft_publication_neutral_control_raw",
+    "A/F adjustment B1": "af_adjustment_b1_raw",
+    "A/F adjustment B2": "af_adjustment_b2_raw",
 }
 
 
@@ -328,7 +341,7 @@ def _source_by_channel_name() -> dict[str, str]:
     return {
         **LEGACY_CHANNEL_SOURCES,
         **{binding.spec.name: binding.source
-           for binding in recording.build_bindings("tuning")},
+           for binding in recording.build_bindings()},
     }
 
 
@@ -341,7 +354,7 @@ def missing_channels(recording_: Recording, sources) -> list[str]:
     labels = {source: name for name, source in LEGACY_CHANNEL_SOURCES.items()}
     labels.update(
         (binding.source, binding.spec.name)
-        for binding in recording.build_bindings("tuning")
+        for binding in recording.build_bindings()
     )
     return [
         f'{source} (channel "{labels[source]}")' if source in labels else source
@@ -350,7 +363,7 @@ def missing_channels(recording_: Recording, sources) -> list[str]:
     ]
 
 
-def read_recording(path: Path) -> Recording:
+def read_recording(path: Path, *, extra_sources: dict[str, str] | None = None) -> Recording:
     """Decode every data block of one MLVLG file into raw columns by source."""
     path = Path(path)
     mlvlg.validate_mlg(path)
@@ -364,6 +377,8 @@ def read_recording(path: Path) -> Recording:
     )
     columns: dict[str, list[float]] = {}
     source_names = _source_by_channel_name()
+    if extra_sources:
+        source_names.update(extra_sources)
     sources = []
     for field in fields:
         source = source_names.get(field.name.replace("*", ""))

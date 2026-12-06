@@ -37,12 +37,8 @@ class IntakeDutyLatchTest(unittest.TestCase):
         with VARS.open(newline="", encoding="utf-8") as source:
             cls.vars = {row["addr"]: row for row in csv.DictReader(source)}
         with PROFILE.open("rb") as source:
-            contexts = tomllib.load(source)["context"]
-        cls.fields = {
-            field["name"]: dict(field, page=context["page"], tag=context["tag"])
-            for context in contexts
-            for field in context["field"]
-        }
+            fields = tomllib.load(source)["field"]
+        cls.fields = {field["name"]: dict(field) for field in fields}
         with HARDWARE.open("rb") as source:
             cls.hardware = tomllib.load(source)
 
@@ -88,8 +84,7 @@ class IntakeDutyLatchTest(unittest.TestCase):
                 field = self.fields[name]
                 self.assertEqual(field["source"], source)
                 self.assertEqual(field["scale"], "raw * 39 / 100 percent")
-        self.assertEqual({self.fields[name]["tag"] for name, _ in pairs}, {1})
-        self.assertEqual({self.fields[name]["page"] for name, _ in pairs}, {9})
+        self.assertEqual({self.fields[name]["frame"] for name, _ in pairs}, {5})
         for bank in (1, 2):
             self.assertNotIn(f"intake_cvtc_duty_command_b{bank}_raw", self.fields)
 

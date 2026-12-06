@@ -3,9 +3,8 @@ source = "knock_surface_state/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 4
-offset = 0x5
+frame = 2
+offset = 0x6
 
 [dashboard]
 label = "Knock surface state"

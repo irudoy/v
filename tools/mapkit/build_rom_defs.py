@@ -86,10 +86,9 @@ def _normalize_category(raw: str | None) -> str:
 
 
 def _logparam_to_channel_map() -> dict[str, str]:
-    _document, profiles = can_telemetry.load_schema(TELEMETRY_SCHEMA_PATH)
-    profile = profiles["tuning"]
+    schema = can_telemetry.load_schema(TELEMETRY_SCHEMA_PATH)
     mapping: dict[str, str] = {}
-    for ch in live_feed.feed_channels(profile):
+    for ch in live_feed.feed_channels(schema):
         mapping[ch.logger_id] = ch.source
     return mapping
 

@@ -3,16 +3,15 @@ source = "exhaust_cvtc_actual_b2/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 8
+frame = 5
 offset = 0x7
 
 [dashboard]
 label = "Exhaust CVTC actual B2"
 digits = 1
 group = "CVTC"
-panel = "CVTC detail"
-order = 20
+panel = "Ignition, throttle, and CVTC"
+order = 140
 description = """
 Measured exhaust camshaft position of bank 2 in crank degrees, from the \
 phase of the cam sensor edges."""

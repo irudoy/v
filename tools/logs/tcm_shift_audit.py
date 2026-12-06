@@ -60,7 +60,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 from pathlib import Path
 import statistics
@@ -75,6 +75,7 @@ from tools.can_dashboard.model import (  # noqa: E402
     FrameRecord,
     RPM_PER_COUNT,
 )
+from tools.logs import can_telemetry  # noqa: E402
 from tools.logs import mlg_relation_audit  # noqa: E402
 from tools.logs import peak_trc_audit  # noqa: E402
 from tools.logs.torque_scale_audit import FULL_PEDAL_APP1, RE5R05A_RATIOS  # noqa: E402
@@ -563,31 +564,43 @@ def shift_code_index(byte5: int) -> int:
 
 
 def read_trc(
-    path: Path, *, profile: str = "tuning", can_id: int = TELEMETRY_ID, tick_divisor: int = 1
+    path: Path,
+    *,
+    profile: str = "tuning",
+    can_id: int = TELEMETRY_ID,
+    tick_divisor: int = 1,
+    watch_session=None,
 ) -> Capture:
     """Replay a PEAK TRC into snapshots, TCM groups, and joined passes."""
     path = Path(path)
     trace = peak_trc_audit.load_trace(path)
-    model = DashboardModel(profile, can_id, tick_divisor)
+    if watch_session is None:
+        watch_session = can_telemetry.load_watch_sidecar(path)
+    model = DashboardModel(
+        can_id=can_id, tick_divisor=tick_divisor, watch_session=watch_session
+    )
     snapshots: list[Snapshot] = []
     tcm: list[TcmFrame] = []
     selector_frames: list[tuple[float, int]] = []
     ecu: dict[int, list[tuple[float, bytes]]] = {ACTUAL_ID: [], LIMITED_ID: []}
     group_start = None
     selector = None
+    pedal_180 = None
     pending: dict[int, tuple[float, bytes]] = {}
     run = None
     for frame in trace.frames:
         seconds = frame.offset_ms / 1000.0
         standard = not frame.extended and not frame.remote
         data = bytes(frame.data)
-        if standard and frame.can_id == can_id and len(data) == 8 and not data[0] & 0x0F:
+        if standard and frame.can_id == can_id and len(data) == 8:
             group_start = seconds
         elif standard and frame.can_id == SELECTOR_ID and data:
             selector = data[0]
             selector_frames.append((seconds, selector))
         elif standard and frame.can_id in ecu and len(data) >= 5:
             ecu[frame.can_id].append((seconds, data))
+            if frame.can_id == ACTUAL_ID and len(data) >= 7:
+                pedal_180 = (data[5] << 2) | (data[6] >> 6)
         elif standard and frame.can_id in (GEAR_ID, SPEED_ID, PHASE_ID):
             if len(data) < 6:
                 raise ValueError(f"{path}: short TCM frame 0x{frame.can_id:03X} at {seconds:.3f} s")
@@ -625,7 +638,14 @@ def read_trc(
         )
         if snapshot is None or not model.schema_verified or group_start is None:
             continue
-        if any(name not in model.raw for name in SNAPSHOT_FIELDS):
+        raw = {**model.raw, **model.watch_raw}
+        if "app1_raw" not in raw and pedal_180 is not None:
+            raw["app1_raw"] = pedal_180
+        if "engine_torque_state_raw" not in raw and "request_flow_raw" in raw:
+            raw["engine_torque_state_raw"] = raw["request_flow_raw"]
+        if "throttle_target_shared_raw" not in raw and "throttle_target_channel_0_raw" in raw:
+            raw["throttle_target_shared_raw"] = raw["throttle_target_channel_0_raw"]
+        if any(name not in raw for name in SNAPSHOT_FIELDS):
             continue
         rpm_raw = model.engine_speed_counts
         if rpm_raw is None:
@@ -634,7 +654,11 @@ def read_trc(
             run = snapshot.run
         elif snapshot.run != run:
             raise ValueError(f"{path}: the capture spans more than one producer run")
-        raw = model.raw
+        transition_source = (
+            snapshot.watch_fields
+            if watch_session is not None and any(s.name == TRANSITION_FIELD for s in watch_session.slots)
+            else raw
+        )
         snapshots.append(
             Snapshot(
                 tick=snapshot.unwrapped_tick,
@@ -647,17 +671,29 @@ def read_trc(
                 timing_raw=int(raw["final_timing_raw"]),
                 fuel_inhibit_mask=int(raw["fuel_inhibit_mask"]),
                 reduction_raw=_optional(raw, REDUCTION_FIELD),
-                transition_raw=_optional(raw, TRANSITION_FIELD),
+                transition_raw=_optional(transition_source, TRANSITION_FIELD),
             )
         )
     if not snapshots:
         raise ValueError(f"{path}: no verified snapshot of telemetry profile {profile!r}")
+    passes = join_passes(snapshots, ecu)
+    if "app1_raw" not in model.raw and "app1_raw" not in model.watch_raw:
+        pedal_by_tick = {
+            item.snapshot.tick: item.pedal_word
+            for item in passes
+            if item.pedal_word is not None
+        }
+        snapshots = [
+            replace(snap, app1_raw=pedal_by_tick.get(snap.tick, snap.app1_raw))
+            for snap in snapshots
+        ]
+        passes = join_passes(snapshots, ecu)
     return Capture(
         path,
         sha256_file(path),
         tuple(snapshots),
         tuple(tcm),
-        join_passes(snapshots, ecu),
+        passes,
         tuple(selector_frames),
     )
 

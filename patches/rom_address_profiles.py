@@ -851,9 +851,7 @@ def _ignition_state_storage(row, context):
 
 def _telemetry_source_keys():
     manifest = can_telemetry_profile.load_manifest()
-    fields = list(manifest.fields)
-    fields.extend(field for item in manifest.contexts for field in item.fields)
-    return frozenset(field.name for field in fields if field.kind == "ecu_ram")
+    return frozenset(field.name for field in manifest.fields if field.kind == "ecu_ram")
 
 
 def _cruise_free_profile(row, context):
@@ -982,7 +980,7 @@ def _eeprom_persistence_profile(row, context):
     return result
 
 
-def _profile_fields(capabilities, map_variant, telemetry_unavailable):
+def _profile_fields(capabilities, map_variant, telemetry_unavailable, row=None):
     expected = set(PROFILE_BASE_FIELDS)
     if capabilities.map_switching:
         expected.update(
@@ -1000,15 +998,17 @@ def _profile_fields(capabilities, map_variant, telemetry_unavailable):
         )
     if capabilities.map_switching or capabilities.can_telemetry:
         expected.add("can_symbols")
-    if capabilities.can_telemetry:
-        expected.update({"can_hooks", "telemetry_sources"})
+    if capabilities.can_telemetry or (row is not None and "can_hooks" in row):
+        expected.add("can_hooks")
+    if capabilities.can_telemetry or (row is not None and "telemetry_sources" in row):
+        expected.add("telemetry_sources")
     if map_variant == "dual-cvtc":
         expected.add("extra_cvtc_storage")
     if map_variant in IGNITION_STATE_MAP_VARIANTS:
         expected.add("ignition_state_storage")
     if map_variant == "sh7059-1me3b":
         expected.add("ignition_unreferenced_routine")
-    if telemetry_unavailable:
+    if telemetry_unavailable or (row is not None and "telemetry_zero_source" in row):
         expected.add("telemetry_zero_source")
     return frozenset(expected)
 
@@ -1060,7 +1060,7 @@ def _parse_profile(rom, row, context):
         )
     _require_table(
         row,
-        _profile_fields(capabilities, map_variant, unavailable),
+        _profile_fields(capabilities, map_variant, unavailable, row),
         context,
     )
     scalar_ints = {
@@ -1191,7 +1191,7 @@ def _parse_profile(rom, row, context):
                 f"{context}.can_hooks",
                 chained=True,
             )
-            if capabilities.can_telemetry
+            if "can_hooks" in row
             else ()
         ),
         can_symbols=(
@@ -1209,7 +1209,7 @@ def _parse_profile(rom, row, context):
                 telemetry_keys - set(unavailable),
                 f"{context}.telemetry_sources",
             )
-            if capabilities.can_telemetry
+            if "telemetry_sources" in row
             else ()
         ),
         telemetry_unavailable=unavailable,
@@ -1218,7 +1218,7 @@ def _parse_profile(rom, row, context):
                 row["telemetry_zero_source"],
                 f"{context}.telemetry_zero_source",
             )
-            if unavailable
+            if "telemetry_zero_source" in row
             else None
         ),
         extra_cvtc_storage=(
@@ -1520,47 +1520,48 @@ def _validate_map_bindings(profile, map_layout):
 
 
 def _validate_can_bindings(profile, telemetry_layout):
-    if not profile.capabilities.can_telemetry:
+    if profile.capabilities.can_telemetry:
+        rom_delta = profile.rom_delta
+        telemetry_code = telemetry_layout.code_region_by_key
+        expected = {
+            "coherent_snapshot_call": _rebased(
+                telemetry_code["main_wrapper"].entry, rom_delta
+            ),
+            "knock_interval_latch": _rebased(
+                telemetry_code["knock_wrapper"].entry, rom_delta
+            ),
+            "knock_margin_latch": _rebased(
+                telemetry_code["knock_margin_wrapper"].entry, rom_delta
+            ),
+            "startup_state_clear": _rebased(
+                telemetry_code["startup_wrapper"].entry, rom_delta
+            ),
+            "hcan1_sle1_vector": _rebased(
+                telemetry_code["sle1_isr"].entry, rom_delta
+            ),
+            "hcan1_primary_init": _rebased(
+                telemetry_code["hcan1_init_wrapper"].entry, rom_delta
+            ),
+            "hcan1_recovery_init": _rebased(
+                telemetry_code["hcan1_init_wrapper"].entry, rom_delta
+            ),
+        }
+        hooks = profile.can_hook_by_key
+        for key, replacement in expected.items():
+            if hooks[key].replacement != replacement:
+                raise AddressProfileError(
+                    f"{profile.rom}.{key}: CAN replacement differs"
+                )
+        startup_base = profile.map_hook_by_key["startup_initializer"].replacement
+        if hooks["startup_state_clear"].base != startup_base:
+            raise AddressProfileError(f"{profile.rom}: CAN startup hook chain is open")
+        for key in CAN_HOOK_KEYS - {"startup_state_clear"}:
+            if hooks[key].base != hooks[key].stock:
+                raise AddressProfileError(
+                    f"{profile.rom}.{key}: unexpected CAN base hook"
+                )
+    if not profile.can_symbols:
         return
-    rom_delta = profile.rom_delta
-    telemetry_code = telemetry_layout.code_region_by_key
-    expected = {
-        "coherent_snapshot_call": _rebased(
-            telemetry_code["main_wrapper"].entry, rom_delta
-        ),
-        "knock_interval_latch": _rebased(
-            telemetry_code["knock_wrapper"].entry, rom_delta
-        ),
-        "knock_margin_latch": _rebased(
-            telemetry_code["knock_margin_wrapper"].entry, rom_delta
-        ),
-        "startup_state_clear": _rebased(
-            telemetry_code["startup_wrapper"].entry, rom_delta
-        ),
-        "hcan1_sle1_vector": _rebased(
-            telemetry_code["sle1_isr"].entry, rom_delta
-        ),
-        "hcan1_primary_init": _rebased(
-            telemetry_code["hcan1_init_wrapper"].entry, rom_delta
-        ),
-        "hcan1_recovery_init": _rebased(
-            telemetry_code["hcan1_init_wrapper"].entry, rom_delta
-        ),
-    }
-    hooks = profile.can_hook_by_key
-    for key, replacement in expected.items():
-        if hooks[key].replacement != replacement:
-            raise AddressProfileError(
-                f"{profile.rom}.{key}: CAN replacement differs"
-            )
-    startup_base = profile.map_hook_by_key["startup_initializer"].replacement
-    if hooks["startup_state_clear"].base != startup_base:
-        raise AddressProfileError(f"{profile.rom}: CAN startup hook chain is open")
-    for key in CAN_HOOK_KEYS - {"startup_state_clear"}:
-        if hooks[key].base != hooks[key].stock:
-            raise AddressProfileError(
-                f"{profile.rom}.{key}: unexpected CAN base hook"
-            )
 
     symbols = profile.can_symbol_by_key
     if profile.telemetry_completion_variant != "mailbox26-tail-chain":
@@ -1577,14 +1578,15 @@ def _validate_can_bindings(profile, telemetry_layout):
             f"{profile.rom}: telemetry mailbox_index {mailbox_index} must be "
             "a non-diagnostic mailbox in HCAN1 group 16..31"
         )
-    control_mailbox = dict(telemetry_layout.control_mailbox_overrides).get(
-        profile.rom, telemetry_layout.control_mailbox
-    )
-    if mailbox_index == control_mailbox:
-        raise AddressProfileError(
-            f"{profile.rom}: telemetry mailbox_index {mailbox_index} "
-            "conflicts with control mailbox"
+    if profile.capabilities.can_telemetry:
+        control_mailbox = dict(telemetry_layout.control_mailbox_overrides).get(
+            profile.rom, telemetry_layout.control_mailbox
         )
+        if mailbox_index == control_mailbox:
+            raise AddressProfileError(
+                f"{profile.rom}: telemetry mailbox_index {mailbox_index} "
+                "conflicts with control mailbox"
+            )
     mailbox_data = 0xFFFFD900 + mailbox_index * 0x20 + 8
     mailbox_mask = 1 << (mailbox_index - 16)
     feedback_record = (
@@ -1610,13 +1612,13 @@ def _validate_can_bindings(profile, telemetry_layout):
     ):
         raise AddressProfileError(f"{profile.rom}: feedback status binding differs")
 
+    if not profile.capabilities.can_telemetry:
+        return
+
     manifest = can_telemetry_profile.load_manifest()
     widths = {
         field.name: field.width
-        for field in tuple(manifest.fields)
-        + tuple(
-            field for context in manifest.contexts for field in context.fields
-        )
+        for field in manifest.fields
         if field.kind == "ecu_ram"
     }
     telemetry = profile.telemetry_source_by_name
@@ -1652,7 +1654,7 @@ def _validate_can_bindings(profile, telemetry_layout):
                 f"{profile.rom}: unavailable telemetry zero source is not "
                 "cleared runtime RAM"
             )
-    elif profile.telemetry_zero_source is not None:
+    elif profile.telemetry_zero_source is not None and profile.capabilities.can_telemetry:
         raise AddressProfileError(
             f"{profile.rom}: unexpected telemetry zero source"
         )
@@ -1664,31 +1666,31 @@ def _validate_structure(profile):
             "sh7058_8mfk",
             0x100000,
             "mailbox26-tail-chain",
-            Capabilities(True, False, True),
+            Capabilities(True, False, False),
         ),
         "sh7059-1nd": (
             "sh7059_1nd",
             0x180000,
             "mailbox26-tail-chain",
-            Capabilities(True, False, True),
+            Capabilities(True, False, False),
         ),
         "sh7059-1me3b": (
             "sh7059_1me3b",
             0x180000,
             "mailbox26-tail-chain",
-            Capabilities(True, False, True),
+            Capabilities(True, False, False),
         ),
         "sh7059-1ek7a": (
             "sh7059_1ek7a",
             0x180000,
             "mailbox26-tail-chain",
-            Capabilities(True, False, True),
+            Capabilities(True, False, False),
         ),
         "sh7058-jk78": (
             "sh7058_jk78c",
             0x100000,
             "mailbox26-tail-chain",
-            Capabilities(True, False, True),
+            Capabilities(True, False, False),
         ),
     }
     family, rom_size, can_variant, capabilities = contracts[profile.map_variant]
@@ -1710,7 +1712,11 @@ def _validate_structure(profile):
     map_layout = map_switching_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
     expected_rom_start = map_layout.free_rom.start + profile.rom_delta
-    active_rom_end = telemetry_layout.reserved_rom.start + profile.rom_delta
+    active_rom_end = (
+        telemetry_layout.reserved_rom.start + profile.rom_delta
+        if profile.capabilities.can_telemetry
+        else telemetry_layout.owned_rom.start + profile.rom_delta
+    )
     maximum_rom_end = telemetry_layout.owned_rom.end + profile.rom_delta
     expected_ram = AddressRange(
         map_layout.ram.reservation.start + profile.ram_delta,

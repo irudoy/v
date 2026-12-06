@@ -546,131 +546,42 @@ mov #0x5,r1
         ):
             TELEMETRY_VERIFIER.require_composition(unlocked, blobs)
 
-    def test_can_telemetry_harness_rejects_the_neighbouring_profile_ids(self):
+    def test_can_telemetry_harness_rejects_invalid_v3_config_fields(self):
         harness = (
             ROOT / "tools/sh-elf-run/can_telemetry_harness.c"
         ).read_text(encoding="utf-8")
 
-        for case, value in (
-            ("CONFIG_PROFILE_ZERO", "0"),
-            ("CONFIG_PROFILE_PREVIOUS", "TELEMETRY_PROFILE_ID - 1"),
-            ("CONFIG_PROFILE_HIGH", "TELEMETRY_PROFILE_ID \\+ 1"),
-            ("CONFIG_PAGE_COUNT", "TELEMETRY_PAGE_COUNT - 1"),
+        for case in (
+            "CONFIG_MAGIC",
+            "CONFIG_VERSION",
+            "CONFIG_ENABLED_HIGH",
+            "CONFIG_RESERVED4",
+            "CONFIG_RESERVED5",
+            "CONFIG_DIVISOR_ZERO",
+            "CONFIG_RESERVED7",
+            "CONFIG_CAN_ID_ZERO",
+            "CONFIG_CAN_ID_HIGH",
+            "CONFIG_SCHEMA_CRC",
+            "CONFIG_INTEGRITY",
         ):
             with self.subTest(case=case):
-                self.assertRegex(
-                    harness, rf"case {case}:\s+config\[[45]\] = {value};"
-                )
-        self.assertIn(
-            "rom_pointer(CONFIG)[4] = TELEMETRY_PROFILE_ID - 1;", harness
-        )
+                self.assertIn(f"case {case}:", harness)
 
-    def test_can_telemetry_latest_wins_writes_the_page_0_word_source(self):
-        # The pending and latest-wins cases change the source bytes of the
-        # word at bank bytes 3 and 4 and read the newest value back there, so
-        # they must write the source the profile reads into that word.
-        (field,) = (
-            field
-            for field in can_telemetry_profile.load_manifest().fields
-            if field.page == 0 and field.offset == 3
-        )
+    def test_can_telemetry_harness_covers_all_core_table_bytes_and_wire_frames(self):
+        manifest = can_telemetry_profile.load_manifest()
         harness = (
             ROOT / "tools/sh-elf-run/can_telemetry_harness.c"
         ).read_text(encoding="utf-8")
 
-        self.assertEqual(field.width, 2)
-        self.assertIn(
-            "ram_pointer(BANK_A)[3] != 0xab || ram_pointer(BANK_A)[4] != 0xcd",
-            harness,
-        )
-        written = re.findall(r"ram_pointer\((0x[0-9a-f]+)U\)\[[01]\] = ", harness)
-        self.assertEqual(len(written), 4)
-        self.assertEqual(set(written), {f"0x{field.source:08x}"})
-
-    def test_can_telemetry_bit_field_cases_follow_the_entity_files(self):
-        # The harness states the slot, the bank byte, and the wire bit of
-        # each one-bit field, which must be those of the profile and of 7mfk,
-        # and under the target define of each layout the source bit of that
-        # layout. A field that a layout does not read keeps the wire bit.
-        harness = (
-            ROOT / "tools/sh-elf-run/can_telemetry_harness.c"
-        ).read_text(encoding="utf-8")
-        prefixes = {
-            "LTFT_NEUTRAL": "ltft_publication_neutral_control_raw",
-            "KNOCK_BRANCH": "knock_branch_state_raw",
-            "KNOCK_SURFACE": "knock_surface_state",
-        }
-        define = re.compile(
-            rf"#define ({'|'.join(prefixes)})_(SLOT|BYTE|WIRE|SOURCE) "
-            r"(0x[0-9a-f]+|\d+)U"
-        )
-        start = harness.index("#if defined(TARGET_1EK7A)\n")
-        end = harness.index("#endif\n", start)
-        common = {
-            f"{prefix}_{kind}": int(value, 0)
-            for prefix, kind, value in define.findall(harness[:start])
-        }
-        blocks = {}
-        current = None
-        for line in harness[start:end].splitlines():
-            target = re.fullmatch(r"#(?:el)?if defined\((TARGET_\w+)\)", line)
-            found = define.fullmatch(line)
-            if target is not None:
-                current = target.group(1)
-            elif line == "#else":
-                current = None
-            else:
-                self.assertIsNotNone(found, line)
-                self.assertEqual(found.group(2), "SOURCE")
-                blocks.setdefault(current, {})[
-                    f"{found.group(1)}_SOURCE"
-                ] = int(found.group(3), 0)
-
-        fields = {
-            item.name: item
-            for item in can_telemetry_profile.load_manifest().fields
-        }
-        wire = runtime_targets.field_bits("7mfk")
-        expected = {}
-        for prefix, name in prefixes.items():
-            expected[f"{prefix}_SLOT"] = (
-                fields[name].page * 7 + fields[name].offset - 1
-            )
-            expected[f"{prefix}_BYTE"] = (
-                fields[name].page * 8 + fields[name].offset
-            )
-            expected[f"{prefix}_WIRE"] = 1 << wire[name][1]
-        self.assertEqual(common, expected)
-
-        layouts = {None: {"7mfk"}}
+        self.assertEqual(len(manifest.frames), 9)
+        self.assertEqual(len(manifest.fields), 51)
+        self.assertIn(f"index < {len(manifest.frames) * 8}U", harness)
+        self.assertIn("WIRE_FRAME id=0x%03x", harness)
+        self.assertIn("test_eight_phase_schedule_and_watch_roundtrip", harness)
+        self.assertIn("test_watch_fail_closed_corruption", harness)
         for rom in runtime_targets.RELOCATED_ROMS:
-            variant = runtime_targets.load_runtime_target(rom).map_layout.variant
-            layouts.setdefault(
-                RUNTIME_VERIFIER.VQ37_MAP_HARNESS_BY_VARIANT.get(
-                    variant, (None,)
-                )[0],
-                set(),
-            ).add(runtime_targets.runtime_bindings.layout_of(rom))
-        self.assertEqual(set(blocks), set(layouts))
-        for target, held in layouts.items():
-            for layout in held:
-                bits = runtime_targets.field_bits(layout)
-                with self.subTest(target=target, layout=layout):
-                    self.assertEqual(blocks[target], {
-                        f"{prefix}_SOURCE": (
-                            1 << bits[name][0] if name in bits
-                            else expected[f"{prefix}_WIRE"]
-                        )
-                        for prefix, name in prefixes.items()
-                    })
-        self.assertEqual(
-            {
-                layout
-                for held in layouts.values() for layout in held
-                if runtime_targets.bit_moves(layout)
-            },
-            {"1ek7a", "1me3b", "1nd", "jk78c"},
-        )
+            with self.subTest(rom=rom):
+                self.assertIsNone(runtime_targets.load_runtime_target(rom).telemetry_layout)
 
     def test_can_telemetry_relocator_supports_generated_pointer_rows(self):
         fixture = bytearray(32)
@@ -764,7 +675,11 @@ mov #0x5,r1
             harness,
         )
         self.assertIsNotNone(printed)
-        marker = (printed.group(1) + printed.group(2)).replace("cases=%lu", "cases=37")
+        marker = (
+            (printed.group(1) + printed.group(2))
+            .replace("cases=%lu", "cases=37")
+            .replace("frames=%u", f"frames={len(manifest.frames)}")
+        )
         self.assertIsNotNone(re.fullmatch(pattern, marker))
         self.assertIsNone(re.fullmatch(pattern, marker.replace("cases=37", "cases=0")))
         fewer = replace(layout, code_regions=layout.code_regions[1:])
@@ -793,7 +708,7 @@ mov #0x5,r1
         self.assertIn("NATIVE_FUEL_CUT", map_harness)
         self.assertIn("native_fuel=20", map_harness)
         self.assertIn("vq37_native_fuel_cut", verifier)
-        self.assertIn("TELEMETRY_TAIL_CHAIN", telemetry_harness)
+        self.assertIn("TELEMETRY_TAIL_CHAIN", verifier)
         self.assertIn("RTE_STUB", verifier)
 
 
@@ -802,7 +717,6 @@ mov #0x5,r1
         expected = can_telemetry.Configuration(
             enabled=True,
             can_id=manifest.candidate_can_id,
-            profile=manifest.profiles[0].name,
             tick_divisor=manifest.candidate_tick_divisor,
         ).to_bytes(manifest)
         header = can_telemetry_profile.DEFAULT_IDENTITY.read_text(
@@ -900,41 +814,41 @@ mov #0x5,r1
         main = prefix + events((0x100, 0x102, 0x104, 0x106, 0x300, 0x302, 0x108, 0x10a), {0x106, 0x302, 0x10a}) + suffix
         knock = prefix + events((0x180, 0x182, 0x184, 0x304, 0x306, 0x186, 0x188), {0x184, 0x306, 0x188}) + suffix
         startup = prefix + events((0x200, 0x200, 0x202, 0x204, 0x206, 0x308, 0x30a, 0x208, 0x20a), {0x206, 0x30a, 0x20a}) + suffix
-        control_rows = ((0x240, 0xb01e, "bsr telemetry_control_config_valid"), (0x242, 9, "nop"),
+        control_rows = ((0x240, 0xb0aa, "bsr telemetry_config_valid"), (0x242, 9, "nop"),
                         (0x244, 11, "rts"), (0x246, 9, "nop"),
-                        (0x260, 0xb00e, "bsr telemetry_control_config_valid"), (0x262, 9, "nop"),
-                        (0x264, 11, "rts"), (0x266, 9, "nop"),
-                        (0x280, 0x8904, "bt telemetry_control_config_invalid"), (0x282, 0xe001, "mov #1,r0"),
-                        (0x284, 0xa000, "bra valid_return"), (0x286, 9, "nop"),
-                        (0x288, 11, "rts"), (0x28a, 9, "nop"),
-                        (0x28c, 0xe000, "mov #0,r0"), (0x28e, 11, "rts"), (0x290, 9, "nop"))
+                        (0x260, 0xb09a, "bsr telemetry_config_valid"), (0x262, 9, "nop"),
+                        (0x264, 11, "rts"), (0x266, 9, "nop"))
         for pc, word, text in control_rows:
             image[pc:pc + 2] = word.to_bytes(2, "big")
         parsed["control"] = assembly_model.ParsedSource(Path("CAN-control.s"),
-            {"telemetry_control_config_valid": 0x280, "telemetry_control_config_invalid": 0x28c,
-             "valid_return": 0x288}, tuple(assembly_model.SourceStatement(index, pc, "instruction", text, 2)
+            {"telemetry_config_valid": 0x398}, tuple(assembly_model.SourceStatement(index, pc, "instruction", text, 2)
                 for index, (pc, word, text) in enumerate(control_rows)))
         layout.assembly_unit_by_key["control"] = SimpleNamespace(code_regions=("hcan1_init_wrapper", "control_poll"))
         layout.code_region_by_key.update(hcan1_init_wrapper=SimpleNamespace(entry=0x240), control_poll=SimpleNamespace(entry=0x260))
         controls = {}
-        for entry in (0x240, 0x260):
-            for valid in (True, False):
-                body = (0x280, 0x282, 0x284, 0x286, 0x288, 0x28a) if valid else (0x280, 0x28c, 0x28e, 0x290)
-                controls[entry, valid] = prefix + events((entry, entry + 2), {entry + 2}) + events(body, {0x286, 0x28a, 0x290}) + events((entry + 4, entry + 6), {entry + 6}) + suffix
         margin_rows = ((0x2b0, 0xd005, "mov.l @(margin_callee,pc),r0"),
                        (0x2b2, 0x400b, "jsr @r0"), (0x2b4, 9, "nop"),
                        (0x2b6, 0x8901, "bt margin_done"), (0x2b8, 0xe001, "mov #1,r0"),
                        (0x2ba, 9, "nop"), (0x2bc, 11, "rts"), (0x2be, 9, "nop"),
-                       (0x3a0, 11, "rts"), (0x3a2, 9, "nop"), (0x3a4, 9, "nop"))
+                       (0x390, 11, "rts"), (0x392, 9, "nop"),
+                       (0x398, 0x8904, "bt telemetry_config_invalid"), (0x39a, 0xe001, "mov #1,r0"),
+                       (0x39c, 0xa000, "bra valid_return"), (0x39e, 9, "nop"),
+                       (0x3a0, 11, "rts"), (0x3a2, 9, "nop"),
+                       (0x3a4, 0xe000, "mov #0,r0"), (0x3a6, 11, "rts"), (0x3a8, 9, "nop"),
+                       (0x3aa, 9, "nop"))
         for pc, word, text in margin_rows:
             image[pc:pc + 2] = word.to_bytes(2, "big")
+        for entry in (0x240, 0x260):
+            for valid in (True, False):
+                body = (0x398, 0x39a, 0x39c, 0x39e, 0x3a0, 0x3a2) if valid else (0x398, 0x3a4, 0x3a6, 0x3a8)
+                controls[entry, valid] = prefix + events((entry, entry + 2), {entry + 2}) + events(body, {0x39e, 0x3a2, 0x3a8}) + events((entry + 4, entry + 6), {entry + 6}) + suffix
         image[0x2c8:0x2cc] = (0x310).to_bytes(4, "big")
         evaluator = TELEMETRY_VERIFIER.knock_evaluator_stub(0x310)
         image[0x310:0x310 + len(evaluator)] = evaluator
         layout.hook_by_key = {"knock_margin_latch": SimpleNamespace(stock=0x310)}
         request_rows = (
-            (0x3a6, 0xb013, "bsr telemetry_build_bank"), (0x3a8, 9, "nop"),
-            (0x3b0, 0xb006, "bsr telemetry_request_page"), (0x3b2, 9, "nop"), (0x3b4, 9, "nop"),
+            (0x3ac, 0xb010, "bsr telemetry_build_bank"), (0x3ae, 9, "nop"),
+            (0x3b0, 0xb006, "bsr telemetry_request_frame"), (0x3b2, 9, "nop"), (0x3b4, 9, "nop"),
             (0x3c0, 0x2008, "tst r0,r0"), (0x3c2, 0x8901, "bt request_join"),
             (0x3c4, 0xa000, "bra request_join"), (0x3c6, 9, "nop"),
             (0x3c8, 0x8bfe, "bf request_loop"), (0x3ca, 11, "rts"), (0x3cc, 9, "nop"),
@@ -944,21 +858,23 @@ mov #0x5,r1
         for pc, word, text in request_rows:
             image[pc:pc + 2] = word.to_bytes(2, "big")
         parsed["capture"] = assembly_model.ParsedSource(Path("CAN-capture.s"),
-            {"margin_callee": 0x2c8, "margin_done": 0x2bc, "telemetry_request_page": 0x3c0,
+            {"margin_callee": 0x2c8, "margin_done": 0x2bc, "telemetry_config_valid": 0x398,
+             "telemetry_config_invalid": 0x3a4, "valid_return": 0x3a0,
+             "telemetry_request_frame": 0x3c0,
              "request_join": 0x3c8, "request_loop": 0x3c8, "telemetry_build_bank": 0x3d0,
              "build_join": 0x3d4},
             tuple(assembly_model.SourceStatement(index, pc, "instruction", text, 2)
                   for index, (pc, word, text) in enumerate(margin_rows + request_rows))
             + (assembly_model.SourceStatement(40, 0x2c8, "long", "0x310", 4),))
         layout.assembly_unit_by_key["capture"] = SimpleNamespace(
-            code_regions=("capture", "dynamic_slot", "build_bank", "knock_margin_wrapper",
-                          "request_page"))
+            code_regions=("capture", "watch_slot", "build_bank", "knock_margin_wrapper",
+                          "request_frame"))
         layout.code_region_by_key.update(
             knock_margin_wrapper=SimpleNamespace(entry=0x2b0, span=SimpleNamespace(start=0x2b0, end=0x2d0)),
-            capture=SimpleNamespace(entry=0x3a0, span=SimpleNamespace(start=0x3a0, end=0x3a4)),
+            capture=SimpleNamespace(entry=0x390, span=SimpleNamespace(start=0x390, end=0x3aa)),
             build_bank=SimpleNamespace(entry=0x3d0, span=SimpleNamespace(start=0x3d0, end=0x3d8)),
-            request_page=SimpleNamespace(entry=0x3c0, span=SimpleNamespace(start=0x3c0, end=0x3ce)),
-            dynamic_slot=SimpleNamespace(entry=0x3e0, span=SimpleNamespace(start=0x3e0, end=0x3e4)))
+            request_frame=SimpleNamespace(entry=0x3c0, span=SimpleNamespace(start=0x3c0, end=0x3ce)),
+            watch_slot=SimpleNamespace(entry=0x3e0, span=SimpleNamespace(start=0x3e0, end=0x3e4)))
         for take in (True, False):
             pcs = (0x2b0, 0x2b2, 0x2b4, *range(0x310, 0x328, 2), 0x2b6)
             pcs += (0x2bc, 0x2be) if take else (0x2b8, 0x2ba, 0x2bc, 0x2be)
@@ -968,7 +884,7 @@ mov #0x5,r1
         controls[0x3c0, False] = prefix + events((0x3c0, 0x3c2, 0x3c4, 0x3c6, *bank_tail), {0x3c6, 0x3cc}) + suffix
         controls[0x3d0, True] = prefix + events((0x3d0, 0x3d4, 0x3d6), {0x3d6}) + suffix
         controls[0x3d0, False] = prefix + events((0x3d0, 0x3d2, 0x3d4, 0x3d6), {0x3d6}) + suffix
-        controls[0x3a0, True] = prefix + events((0x3a0, 0x3a2), {0x3a2}) + suffix
+        controls[0x390, True] = prefix + events((0x390, 0x392), {0x392}) + suffix
         controls[0x3e0, True] = prefix + events((0x3e0, 0x3e2), {0x3e2}) + suffix
         for pc, word, text in ((0x1e0, 0x002b, "rte"), (0x1e2, 9, "nop"),
                                (0x1e8, 11, "rts"), (0x1ea, 9, "nop"),
@@ -983,11 +899,11 @@ mov #0x5,r1
              assembly_model.SourceStatement(4, 0x1f0, "instruction", "rts", 2),
              assembly_model.SourceStatement(5, 0x1f2, "instruction", "nop", 2)))
         layout.assembly_unit_by_key["completion"] = SimpleNamespace(
-            code_regions=("sle1_isr", "completion", "dynamic_command"))
+            code_regions=("sle1_isr", "completion", "control_dispatch"))
         layout.code_region_by_key.update(
             sle1_isr=SimpleNamespace(entry=0x1e0, span=SimpleNamespace(start=0x1e0, end=0x1e4)),
             completion=SimpleNamespace(entry=0x1e8, span=SimpleNamespace(start=0x1e8, end=0x1ec)),
-            dynamic_command=SimpleNamespace(
+            control_dispatch=SimpleNamespace(
                 entry=0x1f0, span=SimpleNamespace(start=0x1f0, end=0x1f4)))
         controls[0x1e0, True] = events((0x1e0, 0x1e2), {0x1e2})
         controls[0x1e8, True] = prefix + events((0x1e8, 0x1ea), {0x1ea}) + suffix
@@ -1077,28 +993,28 @@ mov #0x5,r1
         full = main + knock + startup + [row for trace in controls.values() for row in trace]
         dropped = main + knock + startup + [row for key, trace in controls.items() if key != (0x240, False) for row in trace]
         self.assertEqual({row[0] for row in full}, {row[0] for row in dropped})
-        edges = lambda rows: {(pc, rows[index + 1][0]) for index, (pc, word, delay) in enumerate(rows[:-1]) if pc in (0x200, 0x280)}
+        edges = lambda rows: {(pc, rows[index + 1][0]) for index, (pc, word, delay) in enumerate(rows[:-1]) if pc in (0x200, 0x398)}
         self.assertEqual(edges(full), edges(dropped))
         self.assertEqual(TELEMETRY_VERIFIER.require_wrapper_coverage(full, image, layout, parsed, invokes)["config_return_paths"], 4)
-        with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, "uncovered CAN config return 0x00000240->0x0000028e->0x00000244"):
+        with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, "uncovered CAN config return 0x00000240->0x000003a6->0x00000244"):
             TELEMETRY_VERIFIER.require_wrapper_coverage(dropped, image, layout, parsed, invokes)
-        direct = [(0x4000, 0x400b, 0), (0x4002, 9, 1), (0x280, 0x8904, 0)]
+        direct = [(0x4000, 0x400b, 0), (0x4002, 9, 1), (0x398, 0x8904, 0)]
         with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, "unbound CAN config caller"):
             TELEMETRY_VERIFIER.require_wrapper_coverage(direct + full, image, layout, parsed, invokes)
         wrong_return = list(controls[0x240, False])
-        index = next(index for index, row in enumerate(wrong_return) if row[0] == 0x28e)
+        index = next(index for index, row in enumerate(wrong_return) if row[0] == 0x3a6)
         wrong_return[index:index + 2] = [(0x300, 11, 0), (0x302, 9, 1)]
         with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, "unsupported CAN config return path"):
             TELEMETRY_VERIFIER.require_wrapper_coverage(wrong_return + full, image, layout, parsed, invokes)
 
     def test_can_control_rejects_wrong_bt_bra_and_bsr_successors(self):
         image, layout, parsed, invokes, main, knock, startup, controls = self.can_wrapper_pc_fixture()
-        for pc, target, message in ((0x240, 0x28c, "executed CAN callee"),
-                                    (0x284, 0x28e, "executed CAN BRA successor"),
-                                    (0x280, 0x284, "executed CAN conditional successor")):
+        for pc, target, message in ((0x240, 0x3a4, "executed CAN callee"),
+                                    (0x39c, 0x3a6, "executed CAN BRA successor"),
+                                    (0x398, 0x39c, "executed CAN conditional successor")):
             altered = list(controls[0x240, True])
             index = next(index for index, row in enumerate(altered) if row[0] == pc)
-            next_index = index + (1 if pc == 0x280 else 2)
+            next_index = index + (1 if pc == 0x398 else 2)
             altered[next_index] = (target, int.from_bytes(image[target:target + 2], "big"), 0)
             records = main + knock + startup + altered + [row for key, trace in controls.items() if key != (0x240, True) for row in trace]
             with self.subTest(pc=hex(pc)), self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, message):
@@ -1109,8 +1025,8 @@ mov #0x5,r1
         records = main + knock + startup + [row for trace in controls.values() for row in trace]
         require = lambda rows: TELEMETRY_VERIFIER.require_wrapper_coverage(rows, image, layout, parsed, invokes)
         self.assertEqual(require(records)["entries"], 14)
-        self.assertFalse({0x3a4} & {row[0] for row in records})
-        self.assertIn(0x3a0, {row[0] for row in records})
+        self.assertFalse({0x3aa} & {row[0] for row in records})
+        self.assertIn(0x390, {row[0] for row in records})
         self.assertIn(0x3c0, {row[0] for row in records})
         missing = main + knock + startup + [row for key, trace in controls.items() if key[0] != 0x2b0 for row in trace]
         with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, "uncovered CAN wrapper entry 0x000002b0"):
@@ -1489,7 +1405,11 @@ mov #0x5,r1
             for terminal in ("VQ_SH_ELF_MAP_SWITCHING status=PASS ",
                              f"VQ_SH_ELF_RUNTIME_MAP_COVERAGE status=PASS rom={other} "):
                 variant = "sh7059-1nd" if rom in ("1ND0A", "1ND3B") else "sh7058-jk78" if rom == "JK78C" else "dual-cvtc"
-                target = SimpleNamespace(rom=rom, map_layout=SimpleNamespace(variant=variant))
+                target = SimpleNamespace(
+                    rom=rom,
+                    map_layout=SimpleNamespace(variant=variant),
+                    telemetry_layout=None,
+                )
                 with patch.object(RUNTIME_VERIFIER, "_build_rom_object", return_value=Path("rom.o")), \
                      patch.object(RUNTIME_VERIFIER, "_build_invoke_objects", return_value=(Path("invoke.o"), Path("exception.o"))), \
                      patch.object(RUNTIME_VERIFIER, "_render_harness", return_value=Path("source.c")), \

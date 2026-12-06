@@ -3,10 +3,12 @@ origin = "telemetry_state"
 width = 1
 signed = false
 scale = "saturating count"
-context = "health"
-position = 4
+frame = 8
+offset = 0x5
 
 [dashboard]
 label = "TX abort count"
 digits = 0
 group = "Transport"
+panel = "Protocol and diagnostics"
+order = 40

@@ -110,13 +110,22 @@ def write_synthetic_log(
     bindings=None,
 ):
     if bindings is None:
-        bindings = list(recording.build_bindings("tuning"))
+        bindings = list(recording.build_bindings())
         present = {binding.source for binding in bindings}
         for bank in (1, 2):
             source = f"intake_cvtc_duty_command_b{bank}_raw"
             if source not in present:
                 bindings.append(recording.FieldBinding(
                     mlvlg.FieldSpec(f"Intake CVTC duty command B{bank}", "%", "CVTC"),
+                    source,
+                ))
+        for source, name, unit, cat in (
+            ("calculated_load_raw", "Calculated load", "%", "Air & Load"),
+            ("coolant_raw", "Coolant temp raw", "raw", "Temperatures"),
+        ):
+            if source not in present:
+                bindings.append(recording.FieldBinding(
+                    mlvlg.FieldSpec(name, unit, cat),
                     source,
                 ))
     specs = [binding.spec for binding in bindings]
@@ -356,7 +365,9 @@ class MlgRelationAuditTest(unittest.TestCase):
                 for index in range(3):
                     writer.write((1_789_600_000, *values.values()), index / 100)
             decoded = mlg_relation_audit.read_recording(log)
-        current = {binding.source for binding in recording.build_bindings("tuning")}
+        current = {binding.source for binding in recording.build_bindings()} | set(
+            mlg_relation_audit.LEGACY_CHANNEL_SOURCES.values()
+        )
         for name, value in values.items():
             source = mlg_relation_audit.LEGACY_CHANNEL_SOURCES[name]
             with self.subTest(name=name):

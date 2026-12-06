@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validated ROM, RAM, hook, and reserve model for telemetry targets."""
+"""Validated ROM, RAM, hook, and reserve model for CAN Telemetry v3 targets."""
 
 from __future__ import annotations
 
@@ -33,9 +33,7 @@ class RamLayout:
     state: common.AddressRange
     bank_a: common.AddressRange
     bank_b: common.AddressRange
-    event: common.AddressRange
-    active_reserved: common.AddressRange
-    dynamic: common.AddressRange
+    watch: common.AddressRange
 
 
 @dataclass(frozen=True)
@@ -90,12 +88,32 @@ class Layout:
         return dict(self.source_texts)
 
     @property
+    def mailbox_address(self):
+        return 0xFFFFD900 + self.mailbox_index * 0x20
+
+    @property
     def mailbox_data_address(self):
-        return 0xFFFFD900 + self.mailbox_index * 0x20 + 8
+        return self.mailbox_address + 8
 
     @property
     def mailbox_mask(self):
-        return 1 << (self.mailbox_index - 16)
+        return 1 << (self.mailbox_index & 15)
+
+    @property
+    def mailbox_register_offset(self):
+        return 0 if self.mailbox_index >= 16 else 2
+
+    @property
+    def txpr_address(self):
+        return 0xFFFFD820 + self.mailbox_register_offset
+
+    @property
+    def txack_address(self):
+        return 0xFFFFD830 + self.mailbox_register_offset
+
+    @property
+    def aback_address(self):
+        return 0xFFFFD838 + self.mailbox_register_offset
 
     @property
     def control_mailbox_address(self):
@@ -193,8 +211,7 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
             "reservation_start", "reservation_end", "active_start",
             "active_end", "future_start", "future_end", "state_start",
             "state_size", "bank_a_start", "bank_size", "bank_b_start",
-            "event_start", "event_size", "active_reserved_start",
-            "active_reserved_size", "dynamic_start", "dynamic_size",
+            "watch_start", "watch_size",
         ),
         f"{path.name} [ram]",
     )
@@ -207,17 +224,7 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
         state=common.AddressRange(ram_raw["state_start"], ram_raw["state_start"] + ram_raw["state_size"], "ram.state"),
         bank_a=common.AddressRange(ram_raw["bank_a_start"], ram_raw["bank_a_start"] + ram_raw["bank_size"], "ram.bank_a"),
         bank_b=common.AddressRange(ram_raw["bank_b_start"], ram_raw["bank_b_start"] + ram_raw["bank_size"], "ram.bank_b"),
-        event=common.AddressRange(ram_raw["event_start"], ram_raw["event_start"] + ram_raw["event_size"], "ram.event"),
-        active_reserved=common.AddressRange(
-            ram_raw["active_reserved_start"],
-            ram_raw["active_reserved_start"] + ram_raw["active_reserved_size"],
-            "ram.active_reserved",
-        ),
-        dynamic=common.AddressRange(
-            ram_raw["dynamic_start"],
-            ram_raw["dynamic_start"] + ram_raw["dynamic_size"],
-            "ram.dynamic",
-        ),
+        watch=common.AddressRange(ram_raw["watch_start"], ram_raw["watch_start"] + ram_raw["watch_size"], "ram.watch"),
     )
     code_regions = tuple(
         common.CodeRegion(
@@ -275,44 +282,31 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
 def validate_structure(layout):
     if (
         type(layout.mailbox_index) is not int
-        or not 16 <= layout.mailbox_index <= 31
+        or not 1 <= layout.mailbox_index <= 31
         or layout.mailbox_index in {27, 28, 29, 30}
     ):
-        raise ValueError("telemetry mailbox must be a non-diagnostic mailbox in HCAN1 group 16..31")
+        raise ValueError("telemetry transmit mailbox must be a non-diagnostic HCAN1 mailbox in 1..31")
     for mailbox in (
         layout.control_mailbox,
         *(value for _rom, value in layout.control_mailbox_overrides),
     ):
         if (
             type(mailbox) is not int
-            or not 2 <= mailbox <= 31
+            or not 0 <= mailbox <= 31
             or mailbox in {27, 28, 29, 30}
         ):
-            raise ValueError("control mailbox must be a non-diagnostic HCAN1 mailbox in 2..31")
+            raise ValueError("control mailbox must be a non-diagnostic HCAN1 mailbox in 0..31")
     if layout.mailbox_index == layout.control_mailbox:
         raise ValueError("telemetry transmit and control mailboxes must differ")
-    if layout.schema_version != 2:
+    if layout.schema_version != 3:
         raise ValueError(f"unsupported CAN telemetry layout schema {layout.schema_version}")
     if (
         layout.byte_order != "big"
-        or (
-            layout.variant == "combined-mailbox26"
-            and layout.rom != "JK08A"
-        )
-        or (
-            layout.variant == "mailbox26-tail-chain"
-            and layout.rom not in {
-                "1EK7A", "1ME3B", "1ND0A", "1ND3B", "JK00C", "JK00D", "JK78C", "JU66B"
-            }
-        )
-        or layout.variant not in {
-            "combined-mailbox26",
-            "mailbox26-tail-chain",
-        }
+        or layout.variant != "combined-mailbox26"
+        or layout.rom != "JK08A"
     ):
         raise ValueError(
-            f"unsupported CAN telemetry target {layout.rom!r} "
-            f"variant={layout.variant!r}"
+            f"unsupported CAN telemetry target {layout.rom!r} variant={layout.variant!r}"
         )
     _sha(layout.source_sha256, "source_sha256")
     _sha(layout.base_composition_sha256, "base_composition_sha256")
@@ -325,25 +319,17 @@ def validate_structure(layout):
         raise ValueError("configuration size differs from the runtime contract")
     if not layout.owned_rom.contains(layout.configuration):
         raise ValueError("configuration lies outside owned ROM")
-    if layout.variant == "combined-mailbox26":
-        if (
-            layout.owned_rom.start != 0x000D4280
-            or layout.owned_rom.end != 0x000D6000
-            or layout.configuration.start != 0x000D4E00
-            or layout.configuration.end != 0x000D4E10
-            or layout.reserved_rom.start != 0x000D5000
-            or layout.reserved_rom.end != layout.owned_rom.end
-            or layout.mailbox_record_address != 0x000097BE
-            or layout.mailbox_record_stock != 0x05000000
-        ):
-            raise ValueError("fixed canonical ROM ownership differs")
-    elif (
-        layout.configuration.size != 16
+    if (
+        layout.owned_rom.start != 0x000D4280
+        or layout.owned_rom.end != 0x000D6000
+        or layout.configuration.start != 0x000D4E00
+        or layout.configuration.end != 0x000D4E10
+        or layout.reserved_rom.start != 0x000D5000
         or layout.reserved_rom.end != layout.owned_rom.end
-        or layout.mailbox_record_address % 2
+        or layout.mailbox_record_address != 0x000097BE
         or layout.mailbox_record_stock != 0x05000000
     ):
-        raise ValueError("relocated ROM ownership contract differs")
+        raise ValueError("fixed canonical ROM ownership differs")
 
     _unique(layout.code_regions, lambda item: item.key, "code regions")
     _unique(layout.code_regions, lambda item: item.entry, "code entries")
@@ -388,12 +374,7 @@ def validate_structure(layout):
     for left, right in zip(active_spans, active_spans[1:]):
         if left.end != right.start:
             raise ValueError("active ROM spans are not contiguous")
-    if active_spans[-1].end > layout.reserved_rom.start:
-        raise ValueError("active ROM overlaps the reserve boundary")
-    if (
-        layout.variant == "combined-mailbox26"
-        and active_spans[-1].end != layout.reserved_rom.start
-    ):
+    if active_spans[-1].end != layout.reserved_rom.start:
         raise ValueError("canonical active ROM does not end at the reserve")
 
     required_hooks = {
@@ -419,12 +400,7 @@ def validate_structure(layout):
             or hook.width != 4
             or hook.replacement not in entries
             or not hook.purpose
-        ):
-            raise ValueError(f"{hook.key}: hook contract differs")
-        if (
-            layout.variant == "combined-mailbox26"
-            and (hook.address, hook.stock, hook.replacement)
-            != canonical_hooks[hook.key]
+            or (hook.address, hook.stock, hook.replacement) != canonical_hooks[hook.key]
         ):
             raise ValueError(f"{hook.key}: canonical hook binding differs")
 
@@ -434,44 +410,32 @@ def validate_structure(layout):
     if ram.lower_runtime_end > ram.reservation.start:
         raise ValueError("telemetry RAM overlaps the lower runtime")
     if (
-        ram.active.start != ram.reservation.start
+        ram.reservation.start != 0xFFFF5E00
+        or ram.reservation.end != 0xFFFF6000
+        or ram.active.start != ram.reservation.start
         or ram.active.end != ram.future.start
         or ram.future.end != ram.reservation.end
-        or ram.active.size != 0x190
-        or ram.future.size != 0x70
+        or ram.active.size != 0x1A0
+        or ram.future.size != 0x60
     ):
         raise ValueError("telemetry RAM budget differs")
-    if (
-        layout.variant == "combined-mailbox26"
-        and (
-            ram.reservation.start != 0xFFFF5E00
-            or ram.reservation.end != 0xFFFF6000
-        )
-    ):
-        raise ValueError("canonical telemetry RAM reservation differs")
-    partitions = (
-        ram.state, ram.bank_a, ram.bank_b, ram.event, ram.active_reserved,
-        ram.dynamic,
-    )
+    partitions = (ram.state, ram.bank_a, ram.bank_b, ram.watch)
     if partitions[0].start != ram.active.start or partitions[-1].end != ram.active.end:
         raise ValueError("active RAM partition boundaries differ")
     for left, right in zip(partitions, partitions[1:]):
         if left.end != right.start:
             raise ValueError("active RAM partitions are not contiguous")
-    if tuple(item.size for item in partitions) != (32, 88, 88, 16, 32, 0x90):
+    if tuple(item.size for item in partitions) != (32, 72, 72, 0xF0):
         raise ValueError("active RAM partition sizes differ")
 
-    if layout.variant == "combined-mailbox26":
-        profile = can_telemetry_profile.load_manifest()
-        if (
-            profile.table_address
-            != layout.assembly_unit_by_key["tables"].span.start
-            or profile.table_end
-            != layout.assembly_unit_by_key["tables"].span.end
-            or profile.configuration_address != layout.configuration.start
-            or profile.state_address != ram.state.start
-        ):
-            raise ValueError("wire profile addresses differ from the layout")
+    profile = can_telemetry_profile.load_manifest()
+    if (
+        profile.table_address != layout.assembly_unit_by_key["tables"].span.start
+        or profile.table_end != layout.assembly_unit_by_key["tables"].span.end
+        or profile.configuration_address != layout.configuration.start
+        or profile.state_address != ram.state.start
+    ):
+        raise ValueError("wire profile addresses differ from the layout")
 
 
 def validate_base_composition(layout, data):

@@ -1,11 +1,12 @@
+retired = true
 signal = "fuel_learning_controls/signal"
 source = "fuel_learning_permit_a/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 3
 offset = 0x2
+page = 3
+profiles = ["tuning"]
 
 [dashboard]
 label = "LTFT stability permit"

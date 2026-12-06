@@ -149,7 +149,7 @@ def _error_summary(errors: list[int]) -> ErrorSummary:
 
 
 def _samples(trace, profile: str, can_id: int, tick_divisor: int):
-    model = DashboardModel(profile, can_id, tick_divisor)
+    model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor)
     samples = []
     for frame in trace.frames:
         timestamp = frame.offset_ms / 1000.0

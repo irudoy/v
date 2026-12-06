@@ -38,6 +38,7 @@ if str(ROOT) not in sys.path:
 from patches import apply_calibration
 from patches import build_rom
 from patches import byte_diff
+from patches import can_telemetry
 from patches import extract_calibration
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
@@ -87,8 +88,13 @@ def _rebuild(stock, target, extraction):
         for element in calibration.elements:
             data[element.address : element.end] = element.data
         return bytes(rom_checksums.recalculate(data, target.checksum_layout)), "absent"
+    valid_telemetry = (
+        ("current",)
+        if target.telemetry_layout is not None
+        else ("current", extract_calibration.ABSENT)
+    )
     if states["rolling_launch"] not in ("current", extract_calibration.ABSENT) or (
-        states["can_telemetry"] != "current"
+        states["can_telemetry"] not in valid_telemetry
     ):
         raise PreflashError(
             "image carries a historical runtime endpoint "
@@ -99,7 +105,7 @@ def _rebuild(stock, target, extraction):
         name="image settings",
         rom=target.rom,
         calibration=extraction.rolling or rolling_launch.Calibration(),
-        telemetry=extraction.telemetry,
+        telemetry=extraction.telemetry or can_telemetry.Configuration(),
         source="image",
         sha256=None,
         map_switching=(

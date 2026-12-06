@@ -1,8 +1,5 @@
-// Combined HCAN1 SLE1 handler and bounded telemetry queue for exact JK08A.
-//
-// The vector target handles mailbox 26 and then reproduces the complete stock
-// mailbox-28 behavior before RTE. All interrupted general registers and PR are
-// preserved. Queue corruption disables only custom transmission.
+// Combined HCAN1 SLE1 handler, Multi-ID completion queue, and Dynamic Watch
+// control command handler for exact JK08A CAN Telemetry v3.
 
 .org 0x000D4800
 telemetry_sle1_isr:
@@ -80,7 +77,7 @@ telemetry_mailbox28_mask:
 telemetry_mailbox_empty_mask:
 .word 0x0100
 
-.org 0x000D4900
+.org 0x000D4880
 telemetry_handle_completion:
 sts.l pr,@-r15
 mov.l @(telemetry_completion_txack1,pc),r4
@@ -96,17 +93,13 @@ mov.w r0,@r4
 mov.l @(telemetry_completion_state,pc),r3
 mov.b @(0x2,r3),r0
 cmp/eq 0x1,r0
-bt telemetry_completion_busy_valid
-bra telemetry_completion_return
-nop
-telemetry_completion_busy_valid:
+bf telemetry_completion_return
 bsr telemetry_validate_queue
 nop
 tst r0,r0
-bf telemetry_completion_queue_valid
-bra telemetry_completion_return
-nop
-telemetry_completion_queue_valid:
+bt telemetry_completion_return
+
+// r2 holds active bank frame count (1..7) returned by telemetry_validate_queue.
 mov.b @(0x1,r3),r0
 tst r0,r0
 bt telemetry_completion_ack_advance
@@ -114,8 +107,6 @@ bt telemetry_completion_ack_advance
 mov.b @(0x3,r3),r0
 extu.b r0,r1
 add 0x1,r1
-mov.b @(0x4,r3),r0
-extu.b r0,r2
 cmp/hs r2,r1
 bt telemetry_completion_ack_switch
 mov.b @(0x7,r3),r0
@@ -127,7 +118,7 @@ nop
 mov #0x0,r0
 mov.b r0,@(0x1,r3)
 mov.b r0,@(0x3,r3)
-mov.l @(telemetry_completion_request_page,pc),r0
+mov.l @(telemetry_completion_request_frame,pc),r0
 jsr @r0
 nop
 bra telemetry_completion_return
@@ -137,13 +128,11 @@ telemetry_completion_ack_advance:
 mov.b @(0x3,r3),r0
 extu.b r0,r1
 add 0x1,r1
-mov.b @(0x4,r3),r0
-extu.b r0,r2
 cmp/hs r2,r1
 bt telemetry_completion_group_done
 mov r1,r0
 mov.b r0,@(0x3,r3)
-mov.l @(telemetry_completion_request_page,pc),r0
+mov.l @(telemetry_completion_request_frame,pc),r0
 jsr @r0
 nop
 bra telemetry_completion_return
@@ -153,21 +142,30 @@ telemetry_completion_group_done:
 mov #0x0,r0
 mov.b r0,@(0x2,r3)
 mov.b r0,@(0x3,r3)
+// Clear only the latched fault bits (0..3) delivered in 0x6F8 by this bank.
 mov.b @r3,r0
 tst r0,r0
-bt telemetry_completion_status_bank_a
-mov.l @(telemetry_completion_bank_b,pc),r4
-bra telemetry_completion_status_bank
-nop
-telemetry_completion_status_bank_a:
-mov.l @(telemetry_completion_bank_a,pc),r4
-// The transmitted telemetry_status byte is byte 7 of page 7. Clear only the
-// latched fault bits (0..3) that were delivered; keep persistent bits (4..7).
-telemetry_completion_status_bank:
-add 0x3F,r4
-mov.b @r4,r0
+bf telemetry_completion_mask_b
+mov.b @(0x6,r3),r0
 and 0x0F,r0
+tst r0,r0
+bt telemetry_completion_return
 not r0,r1
+mov #0x0,r0
+mov.b r0,@(0x6,r3)
+bra telemetry_completion_apply_mask
+nop
+telemetry_completion_mask_b:
+mov r3,r2
+add 0x1C,r2
+mov.b @r2,r0
+and 0x0F,r0
+tst r0,r0
+bt telemetry_completion_return
+not r0,r1
+mov #0x0,r0
+mov.b r0,@r2
+telemetry_completion_apply_mask:
 mov.b @(0x7,r3),r0
 and r1,r0
 mov.b r0,@(0x7,r3)
@@ -211,7 +209,7 @@ mov.b r0,@(0x1,r3)
 mov.b r0,@(0x3,r3)
 mov #0x1,r0
 mov.b r0,@(0x2,r3)
-mov.l @(telemetry_completion_request_page,pc),r0
+mov.l @(telemetry_completion_request_frame,pc),r0
 jsr @r0
 nop
 bra telemetry_completion_return
@@ -220,9 +218,14 @@ telemetry_completion_abort_idle:
 mov #0x0,r0
 mov.b r0,@(0x2,r3)
 mov.b r0,@(0x3,r3)
-bra telemetry_completion_return
+
+telemetry_completion_return:
+lds.l @r15+,pr
+rts
 nop
 
+// Validate active_bank, pending_valid, bank_count (1..7), and tx_index < bank_count.
+// Out: r0 = 1 if valid (r2 = bank_count), else 0 (fail-closed reset).
 telemetry_validate_queue:
 mov.b @r3,r0
 extu.b r0,r1
@@ -230,14 +233,23 @@ mov #0x2,r2
 cmp/hs r2,r1
 bt telemetry_queue_corrupt
 mov.b @(0x1,r3),r0
-extu.b r0,r1
-cmp/hs r2,r1
+extu.b r0,r0
+cmp/hs r2,r0
 bt telemetry_queue_corrupt
+tst r1,r1
+bf telemetry_validate_cnt_b
 mov.b @(0x4,r3),r0
+bra telemetry_validate_cnt_chk
+nop
+telemetry_validate_cnt_b:
+mov.b @(0x5,r3),r0
+telemetry_validate_cnt_chk:
 extu.b r0,r2
-cmp/eq 0xB,r0
-bf telemetry_queue_corrupt
-telemetry_queue_page_count_valid:
+tst r2,r2
+bt telemetry_queue_corrupt
+mov #0x7,r1
+cmp/hi r1,r2
+bt telemetry_queue_corrupt
 mov.b @(0x3,r3),r0
 extu.b r0,r1
 cmp/hs r2,r1
@@ -267,11 +279,6 @@ mov.b r0,@r3
 rts
 nop
 
-telemetry_completion_return:
-lds.l @r15+,pr
-rts
-nop
-
 .align 4
 telemetry_completion_state:
 .long 0xFFFF5E00
@@ -281,64 +288,296 @@ telemetry_completion_aback1:
 .long 0xFFFFD838
 telemetry_completion_irr1:
 .long 0xFFFFD808
-telemetry_completion_request_page:
-.long 0x000D4700
-telemetry_completion_bank_a:
-.long 0xFFFF5E20
-telemetry_completion_bank_b:
-.long 0xFFFF5E78
+telemetry_completion_request_frame:
+.long 0x000D46D0
 telemetry_completion_mailbox26_mask:
 .word 0x0400
 telemetry_completion_mailbox_empty_mask:
 .word 0x0100
 
-.org 0x000D4A70
-// Dynamic page commands of the telemetry control frame. The control poll
-// enters with r4 = bytes 0..3 and r5 = bytes 4..7 of a frame that lacks the
-// TEL2 magic; bytes 6..7 carry CRC-16/CCITT-FALSE of bytes 0..5.
-// DEFAULT C0 00 00 00 00 00 installs the default configuration.
-// SET C1 id d a2 a1 a0 stages slot (d >> 4) & 7, below six, of group d >> 7,
-// of width d & 0xF at 0xFF000000 + a2a1a0, for configuration ID 1..127; a new
-// ID restarts the staging.
-// COMMIT C2 id g n0 n1 00 installs the staged ID with group 0 of n0 slots and,
-// for g = 2, group 1 of n1 slots, when the staging holds exactly those slots
-// and each group fits six bytes.
-// Any other frame clears the staging and advances the saturating reject
-// counter; the active configuration stays unchanged.
-telemetry_dynamic_command:
+.org 0x000D49F0
+// Dynamic Watch command handler (0x10 WATCH_CLEAR, 0x11 WATCH_SLOT, 0x12 WATCH_COMMIT).
+// Entered from telemetry_control_poll after CRC-16 has already been verified.
+// In: r4 = bytes 0..3, r5 = bytes 4..7.
+// Out: r0 = status error code (0=OK, 2=OPCODE, 3=ARG, 4=SLOT, 5=COMMIT).
+telemetry_control_dispatch:
 sts.l pr,@-r15
 mov.l r8,@-r15
 mov.l r9,@-r15
 mov.l r10,@-r15
 mov.l r11,@-r15
-mov.l @(telemetry_dynamic_command_state,pc),r8
-mov.l @(telemetry_dynamic_command_crc,pc),r0
-jsr @r0
-nop
-extu.w r5,r1
-cmp/eq r1,r0
-bf telemetry_dynamic_reject
+mov.l r12,@-r15
+mov.l @(telemetry_cmd_watch_ram,pc),r8
+
 mov r4,r0
 shlr16 r0
 shlr8 r0
-exts.b r0,r0
-cmp/eq -0x40,r0
-bt telemetry_dynamic_default
-cmp/eq -0x3F,r0
-bt telemetry_dynamic_set
-cmp/eq -0x3E,r0
-bt telemetry_dynamic_commit
-telemetry_dynamic_reject:
-mov.b @(0x3,r8),r0
-cmp/eq -0x1,r0
-bt telemetry_dynamic_clear
-add 0x1,r0
-mov.b r0,@(0x3,r8)
-telemetry_dynamic_clear:
+extu.b r0,r0
+cmp/eq 0x11,r0
+bt telemetry_cmd_watch_slot
+cmp/eq 0x12,r0
+bt telemetry_cmd_watch_commit_jump
+mov #0x2,r0
+bra telemetry_cmd_fail
+nop
+
+telemetry_cmd_watch_commit_jump:
+bra telemetry_cmd_watch_commit
+nop
+
+// WATCH_SLOT: 11 <gen:1..63> <grp:2|idx:3|w:3> <a2> <a1> <a0> <crc16>
+telemetry_cmd_watch_slot:
+mov r4,r0
+shlr16 r0
+extu.b r0,r9
+tst r9,r9
+bt telemetry_cmd_slot_err
+mov #0x3F,r1
+cmp/hi r1,r9
+bt telemetry_cmd_slot_err
+mov r4,r0
+shlr8 r0
+extu.b r0,r10
+mov r10,r0
+shlr2 r0
+shlr r0
+mov r0,r11
+and 0x7,r0
+mov r0,r12
+shlr2 r11
+shlr r11
+mov #0x6,r1
+cmp/hi r1,r12
+bt telemetry_cmd_slot_err
+mov r10,r0
+and 0x7,r0
+shll16 r0
+shll8 r0
+mov r0,r7
+mov r4,r0
+extu.b r0,r0
+shll16 r0
+or r0,r7
+mov r5,r0
+shlr16 r0
+or r0,r7
+mov r7,r1
+mov.l @(telemetry_cmd_slot_check,pc),r0
+jsr @r0
+nop
+tst r0,r0
+bt telemetry_cmd_slot_err
+
+mov.b @(0x6,r8),r0
+extu.b r0,r0
+cmp/eq r9,r0
+bt telemetry_cmd_slot_store
+bsr telemetry_cmd_clear_staging
+nop
+mov r9,r0
+mov.b r0,@(0x6,r8)
+
+telemetry_cmd_slot_store:
+mov r11,r1
+shll2 r1
+shll r1
+sub r11,r1
+add r12,r1
+shll2 r1
+mov r8,r2
+add 0x7F,r2
+add 0x1,r2
+add r1,r2
+mov.l r7,@r2
+mov #0x1,r2
+mov r12,r1
+tst r1,r1
+bt telemetry_cmd_slot_mask
+telemetry_cmd_slot_bit:
+shll r2
+dt r1
+bf telemetry_cmd_slot_bit
+telemetry_cmd_slot_mask:
+mov r8,r1
+add 0xC,r1
+add r11,r1
+mov.b @r1,r0
+or r2,r0
+mov.b r0,@r1
 mov #0x0,r0
-mov.w r0,@(0x6,r8)
-mov.b r0,@(0x8,r8)
-telemetry_dynamic_return:
+bra telemetry_cmd_return
+nop
+
+telemetry_cmd_slot_err:
+mov #0x4,r0
+bra telemetry_cmd_fail
+nop
+
+telemetry_cmd_commit_err:
+mov #0x5,r0
+bra telemetry_cmd_fail
+nop
+
+// WATCH_COMMIT: 12 <gen:1..63> <div_pow2:4|groups:4> <n0:4|n1:4> <n2:4|n3:4> 00 <crc16>
+telemetry_cmd_watch_commit:
+mov r4,r0
+shlr16 r0
+extu.b r0,r9
+tst r9,r9
+bt telemetry_cmd_commit_err
+mov.b @(0x6,r8),r0
+extu.b r0,r0
+cmp/eq r9,r0
+bf telemetry_cmd_commit_err
+mov r5,r0
+shlr16 r0
+tst 0xFF,r0
+bf telemetry_cmd_commit_err
+mov r4,r0
+shlr8 r0
+extu.b r0,r1
+mov r1,r10
+shlr2 r10
+shlr2 r10
+mov #0x3,r2
+cmp/hi r2,r10
+bt telemetry_cmd_commit_err
+mov r1,r0
+and 0x0F,r0
+mov r0,r11
+tst r11,r11
+bt telemetry_cmd_commit_err
+mov #0x4,r2
+cmp/hi r2,r11
+bt telemetry_cmd_commit_err
+
+// Put nibbles n0..n3 in top 16 bits of r7: [n0:4|n1:4|n2:4|n3:4|0..0].
+mov r4,r0
+extu.b r0,r0
+shll16 r0
+shll8 r0
+mov r0,r7
+mov r5,r0
+shlr16 r0
+shlr8 r0
+shll16 r0
+or r0,r7
+
+mov #0x0,r6
+mov #0x0,r12
+telemetry_cmd_commit_loop:
+mov r7,r0
+shlr16 r0
+shlr8 r0
+shlr2 r0
+shlr2 r0
+mov r0,r2
+shll2 r7
+shll2 r7
+shll8 r12
+or r2,r12
+mov r8,r1
+add 0xC,r1
+add r6,r1
+mov.b @r1,r0
+extu.b r0,r3
+cmp/hs r11,r6
+bt telemetry_cmd_commit_unused
+tst r2,r2
+bt telemetry_cmd_commit_err
+mov #0x7,r1
+cmp/hi r1,r2
+bt telemetry_cmd_commit_err
+mov #0x0,r4
+mov #0x7,r5
+mov r6,r1
+shll2 r1
+shll r1
+sub r6,r1
+shll2 r1
+add r8,r1
+add 0x7F,r1
+add 0x1,r1
+telemetry_cmd_commit_slot:
+shll r4
+add 0x1,r4
+mov.l @r1+,r0
+shlr16 r0
+shlr8 r0
+and 0xF,r0
+sub r0,r5
+dt r2
+bf telemetry_cmd_commit_slot
+cmp/pz r5
+bf telemetry_cmd_commit_err
+cmp/eq r4,r3
+bf telemetry_cmd_commit_err
+bra telemetry_cmd_commit_next
+nop
+
+telemetry_cmd_commit_unused:
+tst r2,r2
+bf telemetry_cmd_commit_err
+tst r3,r3
+bf telemetry_cmd_commit_err
+
+telemetry_cmd_commit_next:
+add 0x1,r6
+mov #0x4,r0
+cmp/eq r0,r6
+bf telemetry_cmd_commit_loop
+
+// Atomically copy 28 staging longs -> active slots.
+mov r8,r1
+add 0x7F,r1
+add 0x1,r1
+mov r8,r2
+add 0x10,r2
+mov #0x1C,r3
+telemetry_cmd_commit_copy:
+mov.l @r1+,r0
+mov.l r0,@r2
+add 0x4,r2
+dt r3
+bf telemetry_cmd_commit_copy
+
+mov.l r12,@(0x8,r8)
+mov #0x1,r0
+tst r10,r10
+bt telemetry_cmd_div_done
+telemetry_cmd_div_loop:
+shll r0
+dt r10
+bf telemetry_cmd_div_loop
+telemetry_cmd_div_done:
+add -0x1,r0
+mov.b r0,@(0x4,r8)
+mov r11,r0
+mov.b r0,@(0x3,r8)
+mov #0x0,r0
+mov.b r0,@(0x5,r8)
+mov r9,r0
+mov.b r0,@(0x2,r8)
+mov r11,r0
+add -0x1,r0
+shll2 r0
+shll2 r0
+shll2 r0
+or r9,r0
+mov.b r0,@r8
+bsr telemetry_cmd_clear_staging
+nop
+mov #0x0,r0
+bra telemetry_cmd_return
+nop
+
+telemetry_cmd_fail:
+mov r0,r6
+bsr telemetry_cmd_clear_staging
+nop
+mov r6,r0
+telemetry_cmd_return:
+mov.l @r15+,r12
 mov.l @r15+,r11
 mov.l @r15+,r10
 mov.l @r15+,r9
@@ -347,183 +586,15 @@ lds.l @r15+,pr
 rts
 nop
 
-telemetry_dynamic_default:
-mov r4,r0
-shll8 r0
-tst r0,r0
-bf telemetry_dynamic_reject
-mov r5,r0
-shlr16 r0
-tst r0,r0
-bf telemetry_dynamic_reject
+telemetry_cmd_clear_staging:
 mov #0x0,r0
-mov.b r0,@r8
-bra telemetry_dynamic_clear
-nop
-
-telemetry_dynamic_set:
-mov r4,r0
-shlr16 r0
-exts.b r0,r9
-cmp/pl r9
-bf telemetry_dynamic_reject
-mov r4,r7
-shll16 r7
-mov r5,r0
-shlr16 r0
-or r0,r7
-mov r7,r0
-shlr16 r0
-shlr8 r0
-shlr2 r0
-shlr2 r0
-mov r0,r10
-and 0x7,r0
-mov #0x6,r1
-cmp/hs r1,r0
-bt telemetry_dynamic_reject
-mov r7,r1
-mov.l @(telemetry_dynamic_command_slot,pc),r0
-jsr @r0
-nop
-tst r0,r0
-bt telemetry_dynamic_reject
-mov.b @(0x8,r8),r0
-cmp/eq r9,r0
-bt telemetry_dynamic_set_store
-mov r9,r0
-mov.b r0,@(0x8,r8)
-mov #0x0,r0
-mov.w r0,@(0x6,r8)
-telemetry_dynamic_set_store:
-mov r10,r1
-shll2 r1
-add r8,r1
-add 0x50,r1
-mov.l r7,@r1
-mov #0x1,r2
-telemetry_dynamic_set_bit:
-tst r10,r10
-bt telemetry_dynamic_set_mask
-shll r2
-add -0x1,r10
-bra telemetry_dynamic_set_bit
-nop
-telemetry_dynamic_set_mask:
-mov.w @(0x6,r8),r0
-or r2,r0
-mov.w r0,@(0x6,r8)
-bra telemetry_dynamic_return
-nop
-
-telemetry_dynamic_commit:
-mov r4,r0
-shlr16 r0
-extu.b r0,r9
-tst r9,r9
-bt telemetry_dynamic_reject
-mov.b @(0x8,r8),r0
-cmp/eq r9,r0
-bf telemetry_dynamic_reject
-mov r5,r0
-shlr16 r0
-tst 0xFF,r0
-bf telemetry_dynamic_reject
-mov r4,r0
-extu.b r0,r0
-mov r8,r2
-add 0x50,r2
-bsr telemetry_dynamic_group
-nop
-tst r0,r0
-bt telemetry_dynamic_reject
-mov r0,r10
-mov #0x1,r11
-mov r5,r0
-shlr16 r0
-shlr8 r0
-tst r0,r0
-bt telemetry_dynamic_commit_groups
-mov r8,r2
-add 0x70,r2
-bsr telemetry_dynamic_group
-nop
-tst r0,r0
-bt telemetry_dynamic_reject
-shll8 r0
-or r0,r10
-mov #0x2,r11
-telemetry_dynamic_commit_groups:
-mov r4,r0
-shlr8 r0
-extu.b r0,r0
-cmp/eq r11,r0
-bf telemetry_dynamic_reject
-mov.w @(0x6,r8),r0
-cmp/eq r10,r0
-bf telemetry_dynamic_reject
-mov r8,r1
-add 0x50,r1
-mov r8,r2
-add 0x10,r2
-mov #0x10,r3
-telemetry_dynamic_commit_copy:
-mov.l @r1+,r0
-mov.l r0,@r2
-add 0x4,r2
-dt r3
-bf telemetry_dynamic_commit_copy
-mov r4,r0
-mov.b r0,@(0x4,r8)
-mov r5,r0
-shlr16 r0
-shlr8 r0
-mov.b r0,@(0x5,r8)
-mov r11,r0
-mov.b r0,@(0x1,r8)
-mov #0x0,r0
-mov.b r0,@(0x2,r8)
-mov r9,r0
-mov.b r0,@r8
-bra telemetry_dynamic_clear
-nop
-
-// In: r0 = the slot count of a group, r2 = its first staged slot. Out:
-// r0 = the mask of the staged slots that the count requires, or 0 when the
-// count is outside 1..6 or the slots are wider than six bytes in all.
-// Clobbers r1, r2, r3, r6 and r7.
-telemetry_dynamic_group:
-mov r0,r3
-mov #0x0,r6
-mov #0x6,r7
-tst r3,r3
-bt telemetry_dynamic_group_fail
-cmp/hi r7,r3
-bt telemetry_dynamic_group_fail
-telemetry_dynamic_group_slot:
-shll r6
-add 0x1,r6
-mov.l @r2+,r0
-shlr16 r0
-shlr8 r0
-and 0xF,r0
-sub r0,r7
-dt r3
-bf telemetry_dynamic_group_slot
-cmp/pz r7
-bf telemetry_dynamic_group_fail
-mov r6,r0
-rts
-nop
-telemetry_dynamic_group_fail:
-mov #0x0,r0
+mov.b r0,@(0x6,r8)
+mov.l r0,@(0xC,r8)
 rts
 nop
 
 .align 4
-telemetry_dynamic_command_state:
-.long 0xFFFF5F00
-telemetry_dynamic_command_crc:
-.long 0x000D44B0
-telemetry_dynamic_command_slot:
-.long 0x000D4460
+telemetry_cmd_watch_ram:
+.long 0xFFFF5EB0
+telemetry_cmd_slot_check:
+.long 0x000D4470

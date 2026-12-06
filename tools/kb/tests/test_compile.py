@@ -1282,8 +1282,8 @@ class SignalAdapterTest(unittest.TestCase):
     def test_the_catalog_constants_are_keys_of_can_telemetry(self):
         props = model().entities[("feature", "can_telemetry")].props
         self.assertEqual({key: props[key] for key in signals.FEATURE_KEYS},
-                         {"telemetry_profile": "tuning", "full_rate_hz": 97.65625,
-                          "rotating_divisor": 5})
+                         {"telemetry_profile": "v3", "full_rate_hz": 97.65625,
+                          "rotating_divisor": 8})
 
     def test_the_catalog_is_the_projection_of_the_signal_files(self):
         m = model()
@@ -1303,11 +1303,10 @@ class SignalAdapterTest(unittest.TestCase):
                           items["ignition_control_state"]["dids"]),
                          ([0xFFFF2023, 0xFFFF564C], [0x1162, 0x112D]))
         self.assertEqual(items["temperatures"]["current_fields"],
-                         ["coolant_raw", "iat_raw", "fuel_temperature_did_source_raw",
-                          "oil_temperature_did_source_raw"])
+                         ["iat_raw", "oil_temperature_did_source_raw"])
         self.assertEqual((items["knock_margin"]["current_fields"],
                           items["knock_margin"]["sources"], items["knock_margin"]["widths"]),
-                         ([f"knock_margin_min_ch{index}_raw" for index in range(1, 7)],
+                         ([f"knock_margin_min_ch{index}_raw" for index in (1, 2, 4, 6)],
                           list(range(0xFFFF5E10, 0xFFFF5E1C, 2)), [2] * 6))
         ranks = vocab.ENTITY_VOCABULARY["signal"]["priority"]
         order = [(item["domain"], ranks.index(item["priority"]), item["id"])
@@ -1375,15 +1374,20 @@ class SignalAdapterTest(unittest.TestCase):
                           ("probe/signal", "priority 'urgent'")])
 
 
-def _telemetry(fields, contexts=()):
-    """A telemetry profile of JK08A with the given stream fields and contexts."""
-    return {"schema_version": 2, "rom": "JK08A", "mailbox": 26, "field": fields,
-            "context": list(contexts)}
+def _telemetry(fields):
+    """A telemetry v3 profile of JK08A with the given stream fields."""
+    return {
+        "schema_version": 3,
+        "rom": "JK08A",
+        "mailbox": 26,
+        "frame": [{"frame": 0, "name": "core_fast_0", "rate_div": 1, "phase": 0}],
+        "field": fields,
+    }
 
 
 def _field(**keys):
-    item = {"name": "probe_raw", "page": 0, "offset": 1, "width": 2, "source": 0xFFFF11F4,
-            "profiles": ["tuning"], "kind": "ecu_ram", "signed": False, "scale": "raw / 4 V"}
+    item = {"name": "probe_raw", "frame": 0, "offset": 1, "width": 2, "source": 0xFFFF11F4,
+            "kind": "ecu_ram", "signed": False, "scale": "raw / 4 V"}
     item.update(keys)
     return item
 
@@ -1402,17 +1406,6 @@ def _declare_telemetry(document, owners):
 
 
 class TelemetryAdapterTest(unittest.TestCase):
-    def test_reserved_wire_bytes_have_a_native_configuration_allocation(self):
-        document = _telemetry([])
-        document.update(padding=[{"page": 3, "offset": 4, "width": 3}],
-                        padding_source=0x000D4E07)
-        builder = _declare_telemetry(document, {})
-        feature = builder.entities[("feature", "can_telemetry")]
-        self.assertEqual(feature.props["padding"], document["padding"])
-        self.assertEqual(feature.props["padding_source"], "can_telemetry.configuration_reserved")
-        self.assertEqual(builder.targets[("can_telemetry", "7mfk")].props["allocations"],
-                         {"configuration_reserved": {"address": "000d4e07", "width": 1}})
-
     def test_a_scale_splits_into_arithmetic_unit_level_and_prose(self):
         units = frozenset(repo.config()["vocab"]["unit"])
         cases = {
@@ -1444,15 +1437,14 @@ class TelemetryAdapterTest(unittest.TestCase):
         field = m.entities[("field", "maf_b1_raw")]
         self.assertEqual((field.refs["source"], field.refs["signal"]),
                          ([SymbolKey("7mfk", "ram", 0xFFFF101C)], [("signal", "airflow_banks")]))
-        self.assertEqual({key: field.props[key] for key in ("origin", "width", "page", "offset")},
-                         {"origin": "ecu_ram", "width": 2, "page": 1, "offset": 1})
+        self.assertEqual({key: field.props[key] for key in ("origin", "width", "frame", "offset")},
+                         {"origin": "ecu_ram", "width": 2, "frame": 6, "offset": 0})
         self.assertNotIn("scale", field.props)
         meaning = m.meaning_of(SymbolKey("7mfk", "ram", 0xFFFF101C))
         self.assertEqual((meaning.key, meaning.props["scale"], meaning.props["unit"]),
                          ("maf_b1/ram", "x/200", "V"))
-        context = m.entities[("field", "stft_b1_raw")].props
-        self.assertEqual((context["context"], context["position"]),
-                         ("short_fuel_trim_cvtc_duty", 0))
+        stft = m.entities[("field", "stft_b1_raw")].props
+        self.assertEqual((stft["frame"], stft["offset"]), (6, 4))
 
     def test_the_unit_of_a_telemetry_scale_wins_over_the_ledger_units(self):
         m = model()
@@ -1502,7 +1494,7 @@ class TelemetryAdapterTest(unittest.TestCase):
 
     def test_another_field_names_an_allocation_of_the_feature_that_owns_its_source(self):
         m = model()
-        cases = {"tick16": ("can_telemetry", "tick16", "ffff5e08", 2),
+        cases = {"seq8": ("can_telemetry", "seq8", "ffff5e09", 1),
                  "protocol_version": ("can_telemetry", "protocol_version", "000d4e02", 1),
                  "knock_margin_min_ch1_raw": ("can_telemetry", "knock_margin_min_ch1",
                                               "ffff5e10", 2),
@@ -1525,15 +1517,12 @@ class TelemetryAdapterTest(unittest.TestCase):
         feature = m.entities[("feature", "can_telemetry")].props
         self.assertEqual({name: feature[name] for name in telemetry.WIRE_KEYS},
                          {name: document[name] for name in telemetry.WIRE_KEYS})
-        self.assertEqual(feature["profiles"], document["profile"])
-        self.assertEqual([context["name"] for context in feature["contexts"]],
-                         [context["name"] for context in document["context"]])
+        self.assertEqual(feature["frames"], document["frame"])
         target = m.targets[("can_telemetry", "7mfk")].props
         self.assertEqual({name: int(target[name], 16) for name in telemetry.ADDRESS_KEYS},
                          {name: document[name] for name in telemetry.ADDRESS_KEYS})
         self.assertEqual(target["mailbox_index"], document["mailbox"])
-        fields = [item["name"] for item in document["field"]] + [
-            item["name"] for context in document["context"] for item in context["field"]]
+        fields = [item["name"] for item in document["field"]]
         self.assertEqual(sorted(slug for kind, slug in m.entities if kind == "field"),
                          sorted(fields))
 

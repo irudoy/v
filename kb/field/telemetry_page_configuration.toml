@@ -1,11 +1,12 @@
+retired = true
 source = "can_telemetry.telemetry_page_configuration"
 origin = "telemetry_state"
 width = 1
 signed = false
 scale = "ID in bits 0 through 6, group in bit 7"
-profiles = ["tuning"]
-page = 3
 offset = 0x7
+page = 3
+profiles = ["tuning"]
 
 [dashboard]
 label = "Page 3 configuration"

@@ -1,11 +1,12 @@
+retired = true
 signal = "throttle_request_path/signal"
 source = "throttle_target_shared/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-profiles = ["tuning"]
-page = 8
 offset = 0x1
+page = 8
+profiles = ["tuning"]
 
 [dashboard]
 label = "Shared area-domain count"

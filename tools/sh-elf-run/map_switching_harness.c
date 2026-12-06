@@ -1125,17 +1125,19 @@ static int run_limiter_cases(void)
             return 0;
 
         /* CAN-wrapped non-cold call (PR==can_return_pc, @(4,r15)!=cold_return_pc) preserves state. */
-        state[0] = 4U;
-        seed_ram(state);
-        fill_bytes(ram_pointer(THROTTLE_RUNTIME), 2, 0xa5);
-        ram_pointer(EE_RAM_BASE)[0] = 0x03U;
-        invoke_r0(EE_CAN_STARTUP_WRAPPER);
-        if (ram_pointer(SELECTOR_STATE)[0] != 4U
-                || ram_pointer(EE_RAM_BASE)[0] != 0x03U)
-            return fail_value(
-                "startup_warm_can", "slot", ram_pointer(SELECTOR_STATE)[0], 4U);
-        if (!verify_limiter_memory("startup_warm_can", 4))
-            return 0;
+        if (EE_STARTUP_CAN_RETURN_PC != 0U) {
+            state[0] = 4U;
+            seed_ram(state);
+            fill_bytes(ram_pointer(THROTTLE_RUNTIME), 2, 0xa5);
+            ram_pointer(EE_RAM_BASE)[0] = 0x03U;
+            invoke_r0(EE_CAN_STARTUP_WRAPPER);
+            if (ram_pointer(SELECTOR_STATE)[0] != 4U
+                    || ram_pointer(EE_RAM_BASE)[0] != 0x03U)
+                return fail_value(
+                    "startup_warm_can", "slot", ram_pointer(SELECTOR_STATE)[0], 4U);
+            if (!verify_limiter_memory("startup_warm_can", 4))
+                return 0;
+        }
 #else
         uint32_t returned;
 

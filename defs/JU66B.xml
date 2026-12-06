@@ -1623,7 +1623,7 @@
       <scaling units="ratio" expression="x/128" to_byte="x*128" format="0.000"
                fineincrement="0.0078125" coarseincrement="0.0625"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13640"
-             sizex="8" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="8" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>

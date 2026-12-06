@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Convert schema-described PEAK PCAN-View telemetry to MLVLG v2."""
+"""Convert CAN Telemetry v3 PEAK PCAN-View TRC captures to MLVLG v2."""
 
 from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+import json
 import math
 import os
 from pathlib import Path
@@ -17,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.can_dashboard.model import DashboardModel, FrameRecord
-from tools.can_dashboard.recording import TelemetryMlgRecorder
+from tools.can_dashboard.recording import TelemetryMlgRecorder, load_watch_sidecar
 from tools.logs import can_telemetry
 from tools.logs import peak_trc_audit
 
@@ -51,9 +52,7 @@ def trace_start_epoch(trace, timezone_name: str) -> float:
             raise ConversionError(f"{trace.path}: invalid Unix start seconds")
         return unix_start
     if trace.start_time is None:
-        raise ConversionError(
-            f"{trace.path}: TRC does not declare $STARTTIME"
-        )
+        raise ConversionError(f"{trace.path}: TRC does not declare $STARTTIME")
     try:
         ole_days = float(trace.start_time)
     except ValueError as error:
@@ -74,9 +73,7 @@ def trace_start_epoch(trace, timezone_name: str) -> float:
         for fold in (0, 1):
             aware = local_start.replace(tzinfo=zone, fold=fold)
             candidate = aware.timestamp()
-            round_trip = datetime.fromtimestamp(candidate, zone).replace(
-                tzinfo=None
-            )
+            round_trip = datetime.fromtimestamp(candidate, zone).replace(tzinfo=None)
             if round_trip == local_start:
                 candidates.add(candidate)
     except (OverflowError, OSError, ValueError) as error:
@@ -109,10 +106,11 @@ def convert_trace(
     source: Path,
     output: Path,
     *,
-    profile: str = "tuning",
     can_id: int = 0x6F0,
     tick_divisor: int = 1,
     schema_path: Path = can_telemetry.DEFAULT_SCHEMA,
+    watch_session: can_telemetry.WatchSession | None = None,
+    watch_manifest: Path | None = None,
     timezone_name: str = "Asia/Vladivostok",
     force: bool = False,
 ) -> ConversionSummary:
@@ -124,12 +122,20 @@ def convert_trace(
         raise ConversionError(
             f"{output}: output already exists; use --force to replace it"
         )
+    if watch_session is None:
+        if watch_manifest is not None:
+            raw_watch = json.loads(Path(watch_manifest).read_text(encoding="utf-8"))
+            watch_session = can_telemetry.WatchSession.from_dict(raw_watch)
+        else:
+            watch_session = load_watch_sidecar(source)
     try:
         header = peak_trc_audit.read_header(source)
     except peak_trc_audit.TraceError as error:
         raise ConversionError(str(error)) from error
     start_epoch = trace_start_epoch(header, timezone_name)
-    model = DashboardModel(profile, can_id, tick_divisor, schema_path)
+    model = DashboardModel(
+        can_id, tick_divisor, schema_path, watch_session=watch_session
+    )
     recorder = None
     first_snapshot_seconds = None
     source_frames = 0
@@ -141,7 +147,7 @@ def convert_trace(
                 continue
             source_frames += 1
             timestamp = frame.offset_ms / 1000.0
-            if frame.can_id == can_id and not frame.extended:
+            if not frame.extended and model.is_telemetry_id(frame.can_id):
                 telemetry_frames += 1
             snapshot = model.process_frame(
                 FrameRecord(
@@ -160,19 +166,19 @@ def convert_trace(
                 first_snapshot_seconds = timestamp
                 recorder = TelemetryMlgRecorder(
                     output,
-                    profile,
                     start_epoch + first_snapshot_seconds,
                     force=force,
                     schema_path=schema_path,
+                    watch_session=watch_session,
                 )
             recorder.append(model, timestamp - first_snapshot_seconds)
 
         if recorder is None or first_snapshot_seconds is None:
             raise ConversionError(
                 f"{source}: no complete telemetry snapshots for CAN ID "
-                f"0x{can_id:03X}"
+                f"0x{can_id:03X}..0x{can_id + 9:03X}"
             )
-        recording = recorder.close()
+        rec = recorder.close()
         recorder = None
     except peak_trc_audit.TraceError as error:
         if recorder is not None:
@@ -189,104 +195,50 @@ def convert_trace(
         source_frames=source_frames,
         telemetry_frames=telemetry_frames,
         complete_snapshots=model.decoder.completed_groups,
-        mlg_fields=recording.fields,
-        mlg_records=recording.event_records,
-        bridge_records=recording.bridge_records,
-        first_snapshot_offset_ms=first_snapshot_seconds * 1000,
-        output_size=recording.output_size,
+        mlg_fields=rec.fields,
+        mlg_records=rec.event_records,
+        bridge_records=rec.bridge_records,
+        first_snapshot_offset_ms=first_snapshot_seconds * 1000.0,
+        output_size=rec.output_size,
     )
 
 
-def _output_path(
-    source: Path,
-    explicit_output: Path | None,
-    output_directory: Path | None,
-) -> Path:
-    if explicit_output is not None:
-        return explicit_output
-    if output_directory is not None:
-        return output_directory / source.with_suffix(".mlg").name
-    return source.with_suffix(".mlg")
+def _output_path(source: Path, output: Path | None) -> Path:
+    return source.with_suffix(".mlg") if output is None else output
 
 
-def _format_size(size: int) -> str:
-    value = float(size)
-    for unit in ("B", "KiB", "MiB", "GiB"):
-        if value < 1024 or unit == "GiB":
-            return f"{value:.1f} {unit}"
-        value /= 1024
-    raise AssertionError("unreachable")
-
-
-def main(argv: list[str] | None = None) -> int:
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("inputs", nargs="+", type=Path)
-    parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        help="output path; valid only with one input",
-    )
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        help="write every MLVLG file to this directory",
-    )
-    parser.add_argument(
-        "--schema",
-        type=Path,
-        default=can_telemetry.DEFAULT_SCHEMA,
-        help="ROM-neutral telemetry wire-schema JSON",
-    )
-    parser.add_argument("--profile", default="tuning")
-    parser.add_argument(
-        "--can-id", type=lambda value: int(value, 0), default=0x6F0
-    )
+    parser.add_argument("source", type=Path, help="input PEAK PCAN-View .trc")
+    parser.add_argument("-o", "--output", type=Path, help="output .mlg file")
+    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
     parser.add_argument("--tick-divisor", type=int, default=1)
-    parser.add_argument(
-        "--timezone",
-        default="Asia/Vladivostok",
-        help="IANA timezone used to interpret PEAK local $STARTTIME",
-    )
-    parser.add_argument(
-        "--force", action="store_true", help="replace existing output files"
-    )
+    parser.add_argument("--schema", type=Path, default=can_telemetry.DEFAULT_SCHEMA)
+    parser.add_argument("--watch-manifest", type=Path, default=None)
+    parser.add_argument("--timezone", default="Asia/Vladivostok")
+    parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
-
-    if args.output is not None and len(args.inputs) != 1:
-        parser.error("--output requires exactly one input")
-    if args.output is not None and args.output_dir is not None:
-        parser.error("--output and --output-dir are mutually exclusive")
-    if not 1 <= args.can_id <= 0x7FF:
-        parser.error("CAN ID must be in 0x001..0x7FF")
-    if not 1 <= args.tick_divisor <= 0xFF:
-        parser.error("tick divisor must be in 1..255")
-
+    output = _output_path(args.source, args.output)
     try:
-        for source in args.inputs:
-            output = _output_path(source, args.output, args.output_dir)
-            summary = convert_trace(
-                source,
-                output,
-                profile=args.profile,
-                can_id=args.can_id,
-                tick_divisor=args.tick_divisor,
-                schema_path=args.schema,
-                timezone_name=args.timezone,
-                force=args.force,
-            )
-            print(
-                f"{summary.source} -> {summary.output}: "
-                f"{summary.source_frames} source frames, "
-                f"{summary.telemetry_frames} telemetry frames, "
-                f"{summary.mlg_records} snapshots, "
-                f"{summary.mlg_fields} fields, "
-                f"{summary.bridge_records} bridge records, "
-                f"{_format_size(summary.output_size)}"
-            )
-    except (ConversionError, OSError, ValueError) as error:
+        summary = convert_trace(
+            args.source,
+            output,
+            can_id=args.can_id,
+            tick_divisor=args.tick_divisor,
+            schema_path=args.schema,
+            watch_manifest=args.watch_manifest,
+            timezone_name=args.timezone,
+            force=args.force,
+        )
+    except (ConversionError, ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
+    print(
+        f"converted {summary.source} -> {summary.output} "
+        f"(snapshots={summary.complete_snapshots}, mlg_fields={summary.mlg_fields}, "
+        f"records={summary.mlg_records}, bridges={summary.bridge_records}, "
+        f"bytes={summary.output_size})"
+    )
     return 0
 
 

@@ -1,3 +1,4 @@
+retired = true
 signal = "injection_end_angle/signal"
 source = "injection_end_angle/ram"
 origin = "ecu_ram"

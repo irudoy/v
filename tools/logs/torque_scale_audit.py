@@ -271,7 +271,10 @@ def new_tick_records(ticks, times=None):
             if tick == previous:
                 continue
             step = can_telemetry.tick_step(
-                previous, tick, can_telemetry.receive_gap(previous_time, time)
+                previous,
+                tick,
+                can_telemetry.receive_gap(previous_time, time),
+                modulus=TICK_MODULUS,
             )
             if step is can_telemetry.TickStep.RESTART:
                 run += 1
@@ -351,18 +354,20 @@ def request_torque_word(data: bytes) -> int:
 def read_trc(path: Path, *, profile="tuning", can_id=0x6F0, tick_divisor=1) -> Capture:
     """Replay a PEAK TRC into snapshots with the latest 0x180 actual-torque word."""
     path = Path(path)
-    model = DashboardModel(profile, can_id, tick_divisor)
-    names = ("app1_raw", "final_timing_raw", "engine_torque_state_raw", "bfs_raw",
-             "fuel_inhibit_mask")
+    model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor)
+    core_names = ("final_timing_raw", "bfs_raw", "fuel_inhibit_mask")
     rows = []
     word = None
     request = None
+    pedal_180 = None
     for frame in peak_trc_audit.iter_records(path):
         if isinstance(frame, peak_trc_audit.StatusRecord):
             continue
         if frame.can_id == ACTUAL_TORQUE_ID and not frame.remote and len(frame.data) >= 4:
             word = actual_torque_word(bytes(frame.data))
             request = request_torque_word(bytes(frame.data)) if len(frame.data) >= 5 else None
+            if len(frame.data) >= 7:
+                pedal_180 = (frame.data[5] << 2) | (frame.data[6] >> 6)
         timestamp = frame.offset_ms / 1000.0
         snapshot = model.process_frame(
             FrameRecord(
@@ -377,7 +382,17 @@ def read_trc(path: Path, *, profile="tuning", can_id=0x6F0, tick_divisor=1) -> C
         )
         if snapshot is None or not model.schema_verified:
             continue
-        if any(name not in model.raw for name in names):
+        if any(name not in model.raw for name in core_names):
+            continue
+        app1_raw = model.raw.get("app1_raw", model.watch_raw.get("app1_raw", pedal_180))
+        torque_raw = model.raw.get(
+            "engine_torque_state_raw",
+            model.watch_raw.get(
+                "engine_torque_state_raw",
+                model.raw.get("request_flow_raw"),
+            ),
+        )
+        if app1_raw is None or torque_raw is None:
             continue
         rpm_raw = model.engine_speed_counts
         if rpm_raw is None:
@@ -386,9 +401,9 @@ def read_trc(path: Path, *, profile="tuning", can_id=0x6F0, tick_divisor=1) -> C
             speed_kmh=model.vehicle_speed_kmh,
             stock_rpm=model.stock_rpm,
             rpm_raw=rpm_raw,
-            app1_raw=int(model.raw["app1_raw"]),
+            app1_raw=int(app1_raw),
             timing_raw=int(model.raw["final_timing_raw"]),
-            torque_raw=int(model.raw["engine_torque_state_raw"]),
+            torque_raw=int(torque_raw),
             bfs_raw=int(model.raw["bfs_raw"]),
             selector=model.gear_raw,
             actual_word=word,

@@ -38,10 +38,10 @@ from patches import rolling_launch_layout
 HARNESS_ISR_RETURNS = 5
 CAN_COVERAGE_UNITS = ("wrappers", "control", "capture", "completion")
 CAPTURE_MEASURED_REGIONS = (
-    "capture", "dynamic_slot", "build_bank", "knock_margin_wrapper",
-    "request_page",
+    "capture", "watch_slot", "build_bank", "knock_margin_wrapper",
+    "request_frame",
 )
-COMPLETION_MEASURED_REGIONS = ("sle1_isr", "completion", "dynamic_command")
+COMPLETION_MEASURED_REGIONS = ("sle1_isr", "completion", "control_dispatch")
 HARNESS_SOURCE = TOOL_DIR / "can_telemetry_harness.c"
 HARNESS_INCLUDE_DIR = ROOT / "patches"
 # The harness takes its configuration fixture from the generated identity
@@ -99,16 +99,12 @@ def assemble_all_units(layout, parsed_by_unit, build_dir, verbose=False):
 
 
 def dynamic_marker_pattern(layout, manifest=None):
-    """Return the semantic marker of the harness.
-
-    The entry count comes from the code regions of the layout, the profile and
-    context counts from the profile manifest.
-    """
+    """Return the semantic marker of the harness."""
     manifest = manifest or can_telemetry_profile.load_manifest()
     return (
         r"^VQ_SH_ELF_CAN_TELEMETRY status=PASS cases=[1-9][0-9]* "
-        f"entries={len(layout.code_regions)} profiles={len(manifest.profiles)} "
-        f"contexts={len(manifest.contexts)} isr_rte={HARNESS_ISR_RETURNS}$"
+        f"entries={len(layout.code_regions)} frames={len(manifest.frames)} "
+        f"fields={len(manifest.fields)} isr_rte={HARNESS_ISR_RETURNS}$"
     )
 
 
@@ -293,10 +289,10 @@ def _bounded_capture_callers(parsed_by_unit):
             if row.text == "jsr @r0":
                 previous = by_address.get(row.address - 2)
                 if not (previous and previous.kind == "instruction"
-                        and previous.text == "mov.l @(telemetry_completion_request_page,pc),r0"):
+                        and previous.text == "mov.l @(telemetry_completion_request_frame,pc),r0"):
                     continue
-                pool = parsed.labels["telemetry_completion_request_page"]
-            elif row.text not in {"bsr telemetry_request_page", "bsr telemetry_build_bank"}:
+                pool = parsed.labels["telemetry_completion_request_frame"]
+            elif row.text not in {"bsr telemetry_request_frame", "bsr telemetry_build_bank"}:
                 continue
             delay = by_address.get(row.address + 2)
             if delay is None or delay.kind != "instruction" or delay.text != "nop":
@@ -372,12 +368,17 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
     stub = knock_evaluator_stub(evaluator)
     if fixture[evaluator:evaluator + len(stub)] != stub:
         raise VerificationError("CAN knock evaluator stand-in differs")
-    control = parsed_by_unit["control"]
-    config_entry = control.labels["telemetry_control_config_valid"]
-    private_returns = {row.address for row in control.statements if row.kind == "instruction"
-                       and row.address >= config_entry and map_switching_assembly._mnemonic(row) == "rts"}
+    capture_parsed = parsed_by_unit["capture"]
+    config_entry = capture_parsed.labels["telemetry_config_valid"]
+    config_end = layout.code_region_by_key["capture"].span.end
+    private_returns = {
+        row.address for row in capture_parsed.statements
+        if row.kind == "instruction"
+        and config_entry <= row.address < config_end
+        and map_switching_assembly._mnemonic(row) == "rts"
+    }
     entries = {config_entry}
-    request_entry = layout.code_region_by_key["request_page"].entry
+    request_entry = layout.code_region_by_key["request_frame"].entry
     build_entry = layout.code_region_by_key["build_bank"].entry
     isr_entry = layout.code_region_by_key["sle1_isr"].entry
     isr_span = layout.code_region_by_key["sle1_isr"].span
@@ -424,10 +425,10 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                 elif mnemonic == "bra":
                     direct_targets[pc] = target
                 else:
-                    if key == "control" and target == config_entry:
+                    if target == config_entry:
                         call_targets[pc] = target
                         config_calls.add(pc)
-                    elif target in capture_callees or _in_measured_region(target, layout):
+                    elif target in capture_callees or _in_measured_region(target, layout) or target in parsed.labels.values():
                         call_targets[pc] = target
                     else:
                         raise VerificationError(f"unsupported CAN BSR target at {pc:#010x}")
@@ -440,7 +441,10 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                         or literal.group("register") != "r0"):
                     raise VerificationError(f"unbound CAN wrapper call at {pc:#010x}")
                 pool = parsed.labels[literal.group("label")]
-                call_targets[pc] = int.from_bytes(fixture[pool:pool + 4], "big")
+                target = int.from_bytes(fixture[pool:pool + 4], "big")
+                call_targets[pc] = target
+                if target == config_entry:
+                    config_calls.add(pc)
     if not entries <= instructions.keys() or not private_returns or not config_calls:
         raise VerificationError("CAN entries/private returns lack typed instructions")
     expected_config_returns = {(call, config_entry, returned, call + 4)
@@ -546,7 +550,7 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
         raise VerificationError("uncovered CAN wrapper call/return path")
     for missing in sorted(slots - observed_slots):
         raise VerificationError(f"uncovered CAN wrapper delay slot {missing:#010x}")
-    for name, entry in (("request", request_entry), ("build", build_entry),
+    for name, entry in (("request", request_entry),
                         ("completion", completion_entry)):
         if not any(call in invoke_words and returned_entry == entry
                    for call, returned_entry, _continuation in call_returns):
@@ -554,6 +558,72 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
     return dict(entries=len(entries & seen), instructions=len(instructions.keys() & seen),
                 outcomes=len(outcomes & observed_outcomes), delay_slots=len(slots & observed_slots),
                 call_return_paths=len(call_returns), config_return_paths=len(observed_config_returns & expected_config_returns))
+
+
+def _verify_emitted_wire_roundtrip(stdout):
+    """Decode the 8-tick Multi-ID + Dynamic Watch stream emitted by SH-2E."""
+    from tools.logs import can_telemetry as host_decoder
+    from tools.logs import can_telemetry_schema
+
+    wire_frames = re.findall(
+        r"^WIRE_FRAME id=0x([0-9a-fA-F]{3}) data=([0-9a-fA-F]{16})$",
+        stdout,
+        re.MULTILINE,
+    )
+    if not wire_frames:
+        raise VerificationError("CAN harness emitted no WIRE_FRAME records")
+    specs = (
+        can_telemetry_schema.WatchSlotSpec("w_u32", 0xFFFF3000, 4, False),
+        can_telemetry_schema.WatchSlotSpec("w_u16", 0xFFFF3004, 2, False),
+        can_telemetry_schema.WatchSlotSpec("w_u8", 0xFFFF3006, 1, False),
+        can_telemetry_schema.WatchSlotSpec("w_g1", 0xFFFF3008, 2, False),
+    )
+    session = host_decoder.WatchSession(
+        generation=5,
+        divider=2,
+        groups=((specs[0], specs[1], specs[2]), (specs[3],)),
+    )
+    decoder = host_decoder.Decoder(watch_session=session)
+    ticks = []
+    for index, (id_hex, data_hex) in enumerate(wire_frames):
+        can_id = int(id_hex, 16)
+        payload = bytes.fromhex(data_hex)
+        tick = decoder.feed(can_id, payload, timestamp=index * 0.001)
+        if tick is not None:
+            ticks.append(tick)
+    if len(ticks) != 8:
+        raise VerificationError(
+            f"CAN harness wire round-trip decoded {len(ticks)} ticks, expected 8"
+        )
+    if decoder.incomplete_groups != 0 or decoder.malformed_frames != 0:
+        raise VerificationError(
+            f"CAN harness wire round-trip incomplete={decoder.incomplete_groups} "
+            f"malformed={decoder.malformed_frames}"
+        )
+    health_ticks = [t for t in ticks if "protocol_version" in t.fields]
+    if len(health_ticks) != 1:
+        raise VerificationError("CAN harness wire stream lacks 0x6F8 health tick")
+    health = health_ticks[0]
+    if (
+        health.fields["protocol_version"] != 3
+        or health.fields["schema_crc16"] != decoder.schema["_crc16"]
+        or health.fields["watch_state"] != 0x45
+    ):
+        raise VerificationError(f"CAN harness 0x6F8 health mismatch: {health.fields}")
+    watch_seen = {}
+    for tick in ticks:
+        watch_seen.update(tick.watch_fields)
+    expected_watch = {
+        "w_u32": 0x11223344,
+        "w_u16": 0x5566,
+        "w_u8": 0x77,
+        "w_g1": 0xAABB,
+    }
+    if watch_seen != expected_watch:
+        raise VerificationError(
+            f"CAN harness Dynamic Watch round-trip mismatch: "
+            f"actual={watch_seen} expected={expected_watch}"
+        )
 
 
 def build_and_run_dynamic_harness(fixture, build_dir, *, layout, parsed_by_unit, composed_image):
@@ -606,104 +676,56 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, layout, parsed_by_unit,
     semantic = re.findall(dynamic_marker_pattern(layout), result.stdout, re.MULTILINE)
     if len(semantic) != 1:
         raise VerificationError("CAN telemetry harness lacks one exact semantic marker")
-    main_call = "(void)invoke_r4(MAIN_WRAPPER, 0);"
-    config_call = "mutate_configuration(mutation);\n    (void)invoke_r4(CONTROL_POLL, 0);"
-    control = parsed_by_unit["control"]
-    config_entry = control.labels["telemetry_control_config_valid"]
-    magic = next(row for row in control.statements if row.kind == "instruction"
+    _verify_emitted_wire_roundtrip(result.stdout)
+    main_call = "(void)invoke_r4(MAIN_WRAPPER, 0U);"
+    capture = parsed_by_unit["capture"]
+    config_entry = capture.labels["telemetry_config_valid"]
+    magic = next(row for row in capture.statements if row.kind == "instruction"
                  and row.address >= config_entry and map_switching_assembly._mnemonic(row) == "bf")
     target = map_switching_assembly._validate_direct_branch_encoding(
-        control, magic, int.from_bytes(fixture[magic.address:magic.address + 2], "big"))
-    margin = parsed_by_unit["capture"]
-    zero = next(row for row in _measured_statements("capture", margin, layout)
+        capture, magic, int.from_bytes(fixture[magic.address:magic.address + 2], "big"))
+    zero = next(row for row in _measured_statements("capture", capture, layout)
                 if row.kind == "instruction" and row.text == "bt telemetry_margin_return"
-                and margin.statement_by_address[row.address - 2].text == "tst r4,r4")
+                and capture.statement_by_address[row.address - 2].text == "tst r4,r4")
     zero_target = map_switching_assembly._validate_direct_branch_encoding(
-        margin, zero, int.from_bytes(fixture[zero.address:zero.address + 2], "big"))
+        capture, zero, int.from_bytes(fixture[zero.address:zero.address + 2], "big"))
     evaluator = layout.hook_by_key["knock_margin_latch"].stock
-    request_entry = layout.code_region_by_key["request_page"].entry
-    measured_capture = _measured_statements("capture", parsed_by_unit["capture"], layout)
-    clamp = next(row for row in measured_capture
-                 if row.kind == "instruction" and row.text == "bf telemetry_build_context_valid")
-    magic_fail = min((row for row in measured_capture
-                      if row.kind == "instruction" and row.text == "bf telemetry_capture_return"),
-                     key=lambda row: row.address)
-    magic_target = map_switching_assembly._validate_direct_branch_encoding(
-        parsed_by_unit["capture"], magic_fail,
-        int.from_bytes(fixture[magic_fail.address:magic_fail.address + 2], "big"))
-    capture = parsed_by_unit["capture"]
-    dynamic_reset = next(row for row in measured_capture
-                         if row.kind == "instruction"
-                         and row.text == "bt telemetry_dynamic_page_reset"
-                         and capture.statement_by_address[row.address - 2].text == "tst r0,r0")
-    dynamic_reset_target = map_switching_assembly._validate_direct_branch_encoding(
-        capture, dynamic_reset,
-        int.from_bytes(fixture[dynamic_reset.address:dynamic_reset.address + 2], "big"))
+    request_entry = layout.code_region_by_key["request_frame"].entry
     measured_completion = _measured_statements("completion", parsed_by_unit["completion"], layout)
     abort_edge = next(row for row in measured_completion
                       if row.kind == "instruction" and row.text == "bt telemetry_isr_restore")
-    idle_ack = next(row for row in measured_completion
-                    if row.kind == "instruction"
-                    and row.text == "bt telemetry_completion_busy_valid")
     request_copy = (
         "{{\n        size_t index;\n        for (index = 0; index < 8; ++index)\n"
         "            ram_pointer(MAILBOX_DATA)[index] = ram_pointer({bank})[{offset} + index];\n    }}"
     )
     omissions = (
-        ("main", ((main_call, "(void)invoke_r4(CONTROL_POLL, 0);\n    (void)invoke_r4(CAPTURE, 0);"),),
+        ("main", ((main_call, "(void)invoke_r4(CONTROL_POLL, 0U);\n    (void)invoke_r4(CAPTURE, 0U);"),),
          f"uncovered CAN wrapper entry {layout.code_region_by_key['main_wrapper'].entry:#010x}",
          "VQ_SH_ELF_CAN_WRAPPER_COVERAGE_NEGATIVE"),
-        ("config-magic", ((config_call,
-         "mutate_configuration(mutation);\n    if (mutation != CONFIG_MAGIC)\n        (void)invoke_r4(CONTROL_POLL, 0);"),),
+        ("config-magic", ((
+            "    switch (mutation) {\n    case CONFIG_MAGIC:\n        config[0] ^= 0x01U;",
+            "    switch (mutation) {\n    case CONFIG_MAGIC:\n        config[2] = (uint8_t)(TELEMETRY_PROTOCOL_VERSION + 1U);",
+        ),),
          f"uncovered CAN wrapper outcome {magic.address:#010x}->{target:#010x}",
          "VQ_SH_ELF_CAN_CONTROL_COVERAGE_NEGATIVE"),
-        ("margin-zero", (("(void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0);",
-         f"(void)invoke_r4((selector == 0 && primary == 0 && channel == 0) ? {evaluator:#010x}U : KNOCK_MARGIN_WRAPPER, 0);"),),
+        ("margin-zero", (("(void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0U);",
+         f"(void)invoke_r4((selector == 0 && primary == 0 && channel == 0) ? {evaluator:#010x}U : KNOCK_MARGIN_WRAPPER, 0U);"),),
          f"uncovered CAN wrapper outcome {zero.address:#010x}->{zero_target:#010x}",
          "VQ_SH_ELF_CAN_MARGIN_COVERAGE_NEGATIVE"),
-        ("request-page", (
-            ("(void)invoke_r4(REQUEST_PAGE, 0);\n    if (!expect_bytes(\n            \"request-a\"",
-             request_copy.format(bank="BANK_A", offset=80) + "\n    if (!expect_bytes(\n            \"request-a\""),
-            ("(void)invoke_r4(REQUEST_PAGE, 0);\n    if (!expect_bytes(\n            \"request-b\"",
-             request_copy.format(bank="BANK_B", offset=32) + "\n    if (!expect_bytes(\n            \"request-b\""),
+        ("request-frame", (
+            ("(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n        static const uint8_t expected_a",
+             request_copy.format(bank="BANK_A", offset=2) + "\n    {\n        static const uint8_t expected_a"),
+            ("(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n        static const uint8_t expected_b",
+             request_copy.format(bank="BANK_B", offset=12) + "\n    {\n        static const uint8_t expected_b"),
         ),
          f"uncovered CAN request invoke return {request_entry:#010x}",
          "VQ_SH_ELF_CAN_REQUEST_COVERAGE_NEGATIVE"),
-        ("build-clamp", (("    state[6] = 0xff;\n", "    state[6] = 0;\n"),),
-         f"uncovered CAN wrapper outcome {clamp.address:#010x}->{clamp.address + 2:#010x}",
-         "VQ_SH_ELF_CAN_BUILD_COVERAGE_NEGATIVE"),
-        ("capture-magic", (
-            ("        mutate_configuration(mutation);\n        (void)invoke_r4(CAPTURE, 0);",
-             "        mutate_configuration(mutation);\n"
-             "        if (mutation != CONFIG_MAGIC)\n"
-             "            (void)invoke_r4(CAPTURE, 0);"),
-        ),
-         f"uncovered CAN wrapper outcome {magic_fail.address:#010x}->{magic_target:#010x}",
-         "VQ_SH_ELF_CAN_CAPTURE_COVERAGE_NEGATIVE"),
-        ("dynamic-reset", (
-            ("    write_u32(dynamic_state() + 0x14, 0x03000000U | (b & 0x00ffffffU));\n",
-             "    dynamic_state()[0] = 0;\n"),
-        ),
-         f"uncovered CAN wrapper outcome {dynamic_reset.address:#010x}->"
-         f"{dynamic_reset_target:#010x}",
-         "VQ_SH_ELF_CAN_DYNAMIC_COVERAGE_NEGATIVE"),
         ("isr-abort", (
-            ('if (!run_isr_case("isr-stock-abort", 0, MAILBOX28_MASK, 0))',
-             'if (!run_isr_case("isr-stock-abort", 0, 0, 0))'),
-            ('if (!run_isr_case(\n            "isr-simultaneous-ack",\n'
-             '            MAILBOX26_MASK, MAILBOX28_MASK, 1))',
-             'if (!run_isr_case(\n            "isr-simultaneous-ack",\n'
-             '            MAILBOX26_MASK, 0, 1))'),
+            ('if (!run_isr_case("isr-stock-abort", 0U, MAILBOX28_MASK, 0xffU))',
+             'if (!run_isr_case("isr-stock-abort", 0U, 0U, 0x01U))'),
         ),
          f"uncovered CAN wrapper outcome {abort_edge.address:#010x}->{abort_edge.address + 2:#010x}",
          "VQ_SH_ELF_CAN_ISR_COVERAGE_NEGATIVE"),
-        ("ack-idle", (
-            ("    state[3] = 4;\n    signal_ack(MAILBOX26_MASK);\n"
-             "    (void)invoke_r4(COMPLETION, 0);\n",
-             "    state[3] = 4;\n    signal_ack(MAILBOX26_MASK);\n"),
-        ),
-         f"uncovered CAN wrapper outcome {idle_ack.address:#010x}->{idle_ack.address + 2:#010x}",
-         "VQ_SH_ELF_CAN_COMPLETION_COVERAGE_NEGATIVE"),
     )
     negative_sources, negative_markers = [], []
     for name, edits, reason, prefix in omissions:

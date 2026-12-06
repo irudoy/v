@@ -3,8 +3,8 @@ source = "af_state_factor/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-context = "air_oil_temperature_and_af_state"
-position = 2
+frame = 3
+offset = 0x4
 
 [dashboard]
 label = "A/F state factor"

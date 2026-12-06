@@ -309,22 +309,22 @@ class PlanTest(unittest.TestCase):
     def test_a_status_of_a_registry_refuses_a_symbol_on_its_layout(self):
         # The compiler with the adapter of the address profiles, whose
         # correspondence rows state the statuses of the telemetry sources.
-        # The 1ME3B row states that the knock branch inhibit is absent.
+        # The 1ME3B row states that the knock timing state is absent.
         order = tuple(adapter for adapter in adapters.ORDER
                       if adapter not in adapters.CONVERTED or adapter is profiles)
         with mock.patch.object(adapters, "ADAPTERS", order):
             base = compile.build(repo.ROOT)
             meaning = next(meaning for meaning in base.meanings
-                           if meaning.key == "knock_direct_difference_inhibit_shared_flags/ram")
+                           if meaning.key == "knock_timing_state/ram")
             self.assertEqual(meaning.statuses["1me3b"].state, "absent")
             with self.assertRaises(KbError) as caught:
-                write.plan([bind("knock_direct_difference_inhibit_shared_flags/ram", "1me3b:fffec000", evidence=[
+                write.plan([bind("knock_timing_state/ram", "1me3b:fffec000", evidence=[
                     {"kind": "registry", "path": "patches/rom-address-profiles.toml"}])],
                     base, write.model_resolver(base))
         self.assertEqual(caught.exception.code, 3, str(caught.exception))
         message = str(caught.exception)
         self.assertIn("symbols: patches/1me3b-runtime-correspondence.csv: "
-                      "knock_direct_difference_inhibit_shared_flags/ram: "
+                      "knock_timing_state/ram: "
                       "status absent on 1me3b, where the meaning has 1me3b-fffec000/ram", message)
 
     def test_operations_refuse_what_the_model_contradicts(self):
@@ -1310,11 +1310,19 @@ class LinkTest(unittest.TestCase):
 
     @pytest.mark.slow
     def test_a_write_refuses_an_evidence_index_that_its_ledger_still_selects(self):
-        with self.assertRaises(KbError) as caught:
-            self.plan(assign(self.RPM, {"evidence": [SPEC]}, layout="7mfk"))
-        self.assertEqual(caught.exception.code, 3)
-        self.assertIn("ledgers:", str(caught.exception))
-        self.assertIn("invalid evidence selection", str(caught.exception))
+        # Updating 7mfk symbol evidence via set resynchronizes ledger evidence indices.
+        _, texts, _ = self.plan(assign(self.RPM, {"evidence": [SPEC]}, layout="7mfk"))
+        updated = tomllib.loads(texts[self.RPM_FILE])
+        self.assertEqual(updated["ledger"][0]["identity"], [0])
+        # A raw ledger marker that still selects an out-of-range evidence index is refused.
+        broken = copy.deepcopy(updated)
+        broken["ledger"][0]["identity"] = [0, 1]
+        invalid = compile.build(
+            repo.ROOT, {self.RPM_FILE: store.render("ram", broken)}
+        )
+        issues = checks.ledgers_check(invalid)
+        self.assertTrue(issues)
+        self.assertIn("invalid evidence selection", issues[0].message)
 
     @pytest.mark.slow
     def test_unlink_can_remove_a_word_base_relation_to_its_own_group(self):

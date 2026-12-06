@@ -1345,7 +1345,7 @@
       <scaling units="ratio" expression="x/128" to_byte="x*128" format="0.000"
                fineincrement="0.0078125" coarseincrement="0.0625"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x137FC"
-             sizex="8" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="8" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -2008,7 +2008,7 @@
       </table>
     </table>
 
-    <!-- 0x14C52  32 uint16  map [candidate]
+    <!-- 0x14C52  32 uint16  map [code]
          scaling x Stored count; axis 0x178AE raw [code]
          The 32 values are monotonic and byte-identical to trustful table 00018766; axis
          000155a0 is byte-identical to trustful axis 000190d0. This exact duplicated pair
@@ -2031,7 +2031,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Axis (raw)" storagetype="uint16" storageaddress="0x178AE"
-             sizex="32" endian="big" logparam="X_VQ_Throttle_Target">
+             sizex="32" endian="big">
         <scaling units="Throttle Valve Opening [%]" expression="x*34285/1114112"
                  to_byte="x*1114112/34285" format="0.0"/>
       </table>
@@ -2499,7 +2499,7 @@
       <description>Offset-binary Engine Torque surface. FUN 00065928 indexes rows by current rotational-speed coordinate ffff11b6 and columns by q=min(65535,trunc(u16[ffff1024]*40960/ROM16[00009534])), then writes signed result lookup-32768 to ffff18ca. FUN 000659ae adds ffff2408 to the signed map result, applies two calibrated multipliers, saturates to int16, and writes ffff18cc; FUN 000655b4 and FUN 00065b08 consume that state in two nonlinear channels. Stock ROM8[000087ee]=0 and flat-zero map 0001245a make both multipliers unity, so stock ffff18cc=sat_s16(ffff2408+ffff18ca). The column axis is copied from ROM 0002378c to a stack buffer before interpolation. Multiplying its runtime coordinate by 100/40960 gives the exact normalized ratio 100*BFS/ROM16[00009534]; stored points 0..0xf000 therefore represent 0..150 percent of the fixed BFS reference. The VQ35HR JK00D homolog uses the byte-identical function shape with map 00012922, row axis 00016f3c, column axis 00023884, and scaler 000095f6; its larger scaler and torque range provide independent family evidence. The Cylinder Filling physical name and x*0.1 Nm output scale match the HR A2L Engine Torque Map and require hardware validation; the normalized column scale itself is code-proven. Result disposition: consumer. Definition address projected from JK08A 00010b8e through JK08A-1EK7A.definition-addresses.csv: The target operand 00012064 at site 0009bd44 corresponds to the 1ME3B definition operand 00011bfc. The engine model at 0009BBEA indexes its surface with current RPM and min(65535, trunc(BFS*40960/reference)), centers the returned unsigned word by 32768 and writes FFFE88C4. FUN_0009B5D4 reads that centered term, combines it with FFFE93F0 and the bounded model factors, then writes signed torque state FFFE88C6. These stock calculations establish the internal count coordinate and its zero. They do not fix the Nm multiplier.</description>
       <scaling units="Centered Torque Count" expression="x-32768" to_byte="x+32768" format="0.0"
                fineincrement="1" coarseincrement="10"/>
-      <table type="Static X Axis" name="Engine Load (Normalized BFS [%])" logparam="X_VQ_Engine_Load" sizex="16">
+      <table type="Static X Axis" name="Engine Load (Normalized BFS [%])" sizex="16">
         <data>0</data><data>10</data><data>20</data><data>30</data>
         <data>40</data><data>50</data><data>60</data><data>70</data>
         <data>80</data><data>90</data><data>100</data><data>110</data>
@@ -2913,7 +2913,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -2938,7 +2938,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -2963,7 +2963,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -2988,7 +2988,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3013,7 +3013,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3038,7 +3038,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3063,7 +3063,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3088,7 +3088,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3365,7 +3365,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3390,7 +3390,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3415,7 +3415,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -3440,7 +3440,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -4621,7 +4621,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -4648,7 +4648,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -5132,7 +5132,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -5160,7 +5160,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -5654,7 +5654,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -5682,7 +5682,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -6176,7 +6176,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -6204,7 +6204,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -6698,7 +6698,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>
@@ -6726,7 +6726,7 @@
       <scaling units="Stored count" expression="x" to_byte="x" format="0" fineincrement="1"
                coarseincrement="10"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x13BC6"
-             sizex="16" endian="big" logparam="X_VQ_Engine_Load">
+             sizex="16" endian="big">
         <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
                  format="0"/>
       </table>

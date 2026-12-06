@@ -157,13 +157,11 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
     assert target.map_layout.variant == "dual-cvtc"
     assert target.rolling_layout is None
     assert not target.rolling_payloads
-    assert target.telemetry_layout.variant == "mailbox26-tail-chain"
+    assert target.telemetry_layout is None
+    assert not target.telemetry_payloads
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {
         unit.key for unit in target.map_layout.assembly_units
-    }
-    assert set(target.telemetry_payloads) == {
-        unit.key for unit in target.telemetry_layout.assembly_units
     }
 
     exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]
@@ -172,16 +170,12 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
     ]
     assert exhaust.copies == profile.extra_cvtc_storage.copies
     assert exhaust.pointer_table == profile.extra_cvtc_storage.pointer_table
-    assert target.telemetry_layout.mailbox_record_address == (
-        profile.can_symbol_by_key["mailbox_record_address"]
-    )
 
 
 @pytest.mark.parametrize("rom", runtime_targets.RELOCATED_8MFK_ROMS)
-def test_relocated_8mfk_sources_cover_alignment_and_tail_chain_variants(rom):
+def test_relocated_8mfk_sources_cover_alignment_variants(rom):
     target = runtime_targets.load_runtime_target(rom)
     limiter = target.map_layout.source_text_by_unit["limiter_commit"]
-    completion = target.telemetry_layout.source_text_by_unit["completion"]
     fuel_tail = (
         target.map_layout.family_by_key["rev_limit_fuel_cut"]
         .canonical_address
@@ -191,20 +185,13 @@ def test_relocated_8mfk_sources_cover_alignment_and_tail_chain_variants(rom):
     assert "mov #0xE,r1\nthrottle_copy_loop:\nmov.w @r5+,r2" in limiter
     assert "throttle_copy_loop:\nmov.l @r5+,r2" not in limiter
     assert f".long 0x{fuel_tail:08X}" in limiter
-    assert "jmp @r0\nmov.l @r15+,r0" in completion
 
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
     )
-    telemetry_parsed = can_telemetry_assembly.validate_assembly_sources(
-        target.telemetry_layout
-    )
     assert map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, target.map_payloads
-    ).instructions == 2220
-    assert can_telemetry_assembly.validate_instruction_semantics(
-        target.telemetry_layout, telemetry_parsed, target.telemetry_payloads
-    ).instructions == 1059
+    ).instructions == 2216
 
 
 @pytest.mark.parametrize("rom", runtime_targets.VQ37_RUNTIME_ROMS)
@@ -225,13 +212,11 @@ def test_vq37_target_has_complete_target_specific_runtime(rom):
     assert (target.family, target.map_layout.variant) == expected
     assert target.rolling_layout is None
     assert not target.rolling_payloads
-    assert target.telemetry_layout.variant == "mailbox26-tail-chain"
+    assert target.telemetry_layout is None
+    assert not target.telemetry_payloads
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
     assert set(target.map_payloads) == {
         unit.key for unit in target.map_layout.assembly_units
-    }
-    assert set(target.telemetry_payloads) == {
-        unit.key for unit in target.telemetry_layout.assembly_units
     }
     assert target.map_layout.family_by_key[
         "fuel_compensation_main_alternate"
@@ -268,8 +253,6 @@ def test_vq37_sources_encode_target_variants(rom):
     profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
     limiter = target.map_layout.source_text_by_unit["limiter_commit"]
     adapters = target.map_layout.source_text_by_unit["lookup_adapters"]
-    completion = target.telemetry_layout.source_text_by_unit["completion"]
-    tables = target.telemetry_layout.source_text_by_unit["tables"]
 
     assert "fuel_cap_copy_loop" in limiter
     assert "fuel_curve_copy_loop" in limiter
@@ -279,34 +262,17 @@ def test_vq37_sources_encode_target_variants(rom):
         assert f".long 0x{profile.injected_ram.start + offset:08X}" in limiter
     assert "fuel_compensation_alternate_base" in adapters
     assert "idle_ignition_pool_2_adapter" in adapters
-    assert "jmp @r0\nmov.l @r15+,r0" in completion
-    pointers = {int(word, 16) for word in re.findall(r"0x[0-9A-F]{8}", tables)}
-    assert set(profile.telemetry_source_by_name.values()) <= pointers
-    zero = profile.telemetry_zero_source
-    assert (zero is None) == (not profile.telemetry_unavailable)
-    assert zero is None or zero in pointers
 
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
     )
-    telemetry_parsed = can_telemetry_assembly.validate_assembly_sources(
-        target.telemetry_layout
-    )
-    # The SH7059 layouts add the 30-instruction state-code ignition adapter.
     has_state_adapter = rom in SH7059_ROMS
     assert (
         "ignition_state_adapter" in target.map_layout.source_text_by_unit
     ) == has_state_adapter
     assert map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, target.map_payloads
-    ).instructions == (2234 if has_state_adapter else 2204)
-    # The capture adds the instructions that move the one-bit fields into
-    # their wire bits: two that set the base register, three that test the
-    # dynamic page configuration, and per move a load, a mask, the shifts,
-    # and a store.
-    assert can_telemetry_assembly.validate_instruction_semantics(
-        target.telemetry_layout, telemetry_parsed, target.telemetry_payloads
-    ).instructions == 1059 + {"1ME3B": 13, "1EK7A": 15, "JK78C": 15}.get(rom, 16)
+    ).instructions == (2230 if has_state_adapter else 2200)
 
 
 def test_exact_code_1nd_targets_share_payloads_but_not_stage_hashes():
@@ -316,35 +282,12 @@ def test_exact_code_1nd_targets_share_payloads_but_not_stage_hashes():
 
     assert zero.map_payloads == three.map_payloads
     assert not zero.rolling_payloads and not three.rolling_payloads
-    assert zero.telemetry_payloads == three.telemetry_payloads
+    assert not zero.telemetry_payloads and not three.telemetry_payloads
     assert zero.map_stage_sha256 != three.map_stage_sha256
     assert zero.rolling_stage_sha256 == zero.map_stage_sha256
     assert three.rolling_stage_sha256 == three.map_stage_sha256
-    assert zero.telemetry_stage_sha256 != three.telemetry_stage_sha256
-
-
-@pytest.mark.parametrize(
-    ("rom", "reserve_start", "owned_end"),
-    (
-        ("JK78C", 0x0001FA80, 0x00020000),
-        ("1ND0A", 0x00135580, 0x00136000),
-        ("1ND3B", 0x00135580, 0x00136000),
-        ("1ME3B", 0x0013E580, 0x0013F000),
-        ("1EK7A", 0x00165580, 0x00166000),
-    ),
-)
-def test_vq37_reserve_starts_after_the_last_injected_block(
-    rom, reserve_start, owned_end
-):
-    target = runtime_targets.load_runtime_target(rom)
-
-    assert target.telemetry_layout.owned_rom.end == owned_end
-    assert target.telemetry_layout.reserved_rom.start == reserve_start
-    assert target.telemetry_layout.reserved_rom.end == owned_end
-    assert all(
-        unit.span.end <= target.telemetry_layout.reserved_rom.start
-        for unit in target.telemetry_layout.assembly_units
-    )
+    assert zero.telemetry_stage_sha256 == zero.map_stage_sha256
+    assert three.telemetry_stage_sha256 == three.map_stage_sha256
 
 
 @pytest.mark.slow
@@ -564,9 +507,6 @@ def test_sh7059_state_code_ignition_families_use_their_own_adapter(rom):
         runtime_targets.rom_address_profiles.IGNITION_STATE_ADAPTER_CANONICAL
         + profile.rom_delta
     )
-    assert target.telemetry_layout.reserved_rom.start == max(
-        item.end for item in storage.ranges
-    )
     runtime_targets._validate_ignition_state_pool(target, profile)
 
 
@@ -717,92 +657,4 @@ def test_the_sources_test_the_ascd_main_bit_of_the_target(rom, mask):
         f"mov.b @r1,r0\ntst 0x{mask:02X},r0\nbt host_call_menu\n"
     ) == 1
 
-
-LTFT_NEUTRAL = "ltft_publication_neutral_control_raw"
-
-
-@pytest.mark.parametrize(
-    ("rom", "moves"),
-    (
-        ("JK08A", ()),
-        ("JK00C", ()),
-        ("JK00D", ()),
-        ("JK78C", ((LTFT_NEUTRAL, 27, 6, 0, 31),
-                   ("knock_branch_state_raw", 34, 6, 7, None))),
-        ("1ND0A", ((LTFT_NEUTRAL, 27, 7, 0, 31),
-                   ("knock_branch_state_raw", 34, 6, 7, None))),
-        ("1ND3B", ((LTFT_NEUTRAL, 27, 7, 0, 31),
-                   ("knock_branch_state_raw", 34, 6, 7, None))),
-        ("1ME3B", ((LTFT_NEUTRAL, 27, 2, 0, 31),
-                   ("knock_surface_state", 37, 7, 6, None))),
-        ("1EK7A", ((LTFT_NEUTRAL, 27, 5, 0, 31),
-                   ("knock_surface_state", 37, 7, 6, None))),
-    ),
-)
-def test_the_capture_moves_the_one_bit_fields_of_the_target(rom, moves):
-    # The wire carries the bit of 7mfk of each one-bit field: bank byte 27 of
-    # the dynamic page default row, guarded by configuration byte 31, and
-    # bank bytes 34 and 37 of fixed page 4.
-    found = runtime_targets.bit_moves(
-        runtime_targets.runtime_bindings.layout_of(rom)
-    )
-    assert tuple(
-        (move.field, move.byte, move.source, move.wire, move.configuration)
-        for move in found
-    ) == moves
-
-
-def test_the_capture_moves_the_bits_once_the_fixed_pages_are_copied():
-    # The fixed page loop leaves r4 at bank byte 72; the moves follow it and
-    # precede the context pages. A dynamic page field moves only while the
-    # configuration byte is 0.
-    loop_end = runtime_targets.FIXED_PAGE_LOOP_END
-    after = "\nmov.b @(0x9,r3),r0\n"
-    canonical = (
-        runtime_targets.ROOT / "patches" / "can-telemetry-capture.s"
-    ).read_text(encoding="utf-8")
-    moves = (
-        "// Move the bits of the one-bit fields into their wire bits.\n"
-        "mov r4,r1\nadd -0x2D,r1\n"
-        f"// Move bit 2 of {LTFT_NEUTRAL} into wire bit 0 while the dynamic "
-        "page carries its default row.\n"
-        "mov.b @(0x4,r1),r0\ntst r0,r0\n"
-        f"bf telemetry_bit_move_{LTFT_NEUTRAL}_done\n"
-        "mov.b @(0x0,r1),r0\nand 0x04,r0\nshlr2 r0\nmov.b r0,@(0x0,r1)\n"
-        f"telemetry_bit_move_{LTFT_NEUTRAL}_done:\n"
-        "// Move bit 7 of knock_surface_state into wire bit 6.\n"
-        "mov.b @(0xA,r1),r0\nand 0x80,r0\nshlr r0\nmov.b r0,@(0xA,r1)\n"
-    )
-
-    assert canonical.count(loop_end + after) == 1
-    capture = runtime_targets.load_runtime_target(
-        "1ME3B"
-    ).telemetry_layout.source_text_by_unit["capture"]
-    assert capture.count(loop_end + moves + after) == 1
-    unmoved = runtime_targets.load_runtime_target(
-        "JK00C"
-    ).telemetry_layout.source_text_by_unit["capture"]
-    assert unmoved.count(loop_end + after) == 1
-    assert "telemetry_bit_move" not in unmoved
-    for rom in ("JK78C", "1ND0A"):
-        capture = runtime_targets.load_runtime_target(
-            rom
-        ).telemetry_layout.source_text_by_unit["capture"]
-        assert capture.count(
-            loop_end + "// Move the bits of the one-bit fields"
-        ) == 1
-        assert capture.count("shll r0\nmov.b r0,@(0x7,r1)\n" + after) == 1
-
-
-def test_a_bit_move_out_of_reach_of_the_base_register_is_refused(monkeypatch):
-    far = runtime_targets.BitMove("far", 2, 7, 6, None)
-    near = runtime_targets.BitMove("near", 37, 7, 6, None)
-    monkeypatch.setattr(
-        runtime_targets, "bit_moves", lambda layout: (far, near)
-    )
-    profile = runtime_targets.rom_address_profiles.profile_for_rom("1ME3B")
-    with pytest.raises(runtime_targets.RuntimeTargetError, match="out of reach"):
-        runtime_targets._move_field_bits(
-            runtime_targets.FIXED_PAGE_LOOP_END, profile
-        )
 

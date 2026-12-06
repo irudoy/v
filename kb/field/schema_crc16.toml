@@ -1,0 +1,19 @@
+source = "can_telemetry.schema_crc16"
+origin = "rom_configuration"
+width = 2
+signed = false
+scale = "CRC-16/CCITT-FALSE"
+frame = 8
+offset = 0x1
+
+[dashboard]
+label = "Schema CRC16"
+digits = 0
+hexadecimal = true
+group = "Transport"
+panel = "Protocol and diagnostics"
+order = 20
+description = """
+CRC-16/CCITT-FALSE of the canonical v3 Multi-ID wire layout reported in \
+frame 0x6F8. Engineering values are converted only when it matches the \
+bundled v3 schema."""

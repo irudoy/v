@@ -1,12 +1,13 @@
+retired = true
 signal = "torque_request_states/signal"
 source = "transmission_reduction_state/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
 scale = "raw count"
-profiles = ["tuning"]
-page = 7
 offset = 0x5
+page = 7
+profiles = ["tuning"]
 
 [dashboard]
 label = "Accepted TCM reduction state"

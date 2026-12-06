@@ -6,7 +6,7 @@ This specification defines the runtime observation set used to interpret JK08A
 calibration behavior. The machine-readable authority is the `signal` entities
 of `kb` under `kb/signal/`, which `JK08A.tuning-signals.toml` projects;
 `tools/diagnostics/tuning_signal_coverage.py` validates the catalog against the
-exact service-0x22 publisher and custom CAN schema 2.
+exact service-0x22 publisher and custom CAN Telemetry v3.
 
 The catalog distinguishes:
 
@@ -20,58 +20,42 @@ The catalog distinguishes:
 Service 0x22 is an address and semantic cross-check. Its request-response
 transport is not the high-rate logging path.
 
-## Custom CAN profile
+## Custom CAN v3 Multi-ID core and Dynamic Watch
 
-The single `tuning` profile sends eleven DLC-8 frames per snapshot. Pages 0
-through 8 refresh at the `97.65625 Hz` scheduler cadence with divisor 1. Pages
-9 and 10 are transmitted at the same rate and rotate a shared five-value tag,
-so each tagged field set refreshes at `19.53125 Hz`.
+CAN Telemetry v3 (`protocol_version = 3`, `schema_version = 3`, `schema_crc16 =
+0x94E7`) transmits nine staggered DLC-8 core frames on `base_can_id + 0..8`
+(`0x6F0..0x6F8`, 51 fields, 72/72 data bytes, zero padding) plus an optional
+on-the-fly configurable Dynamic Watch frame on `base_can_id + 9` (`0x6F9`, up
+to 4 sub-groups x 7 bytes = 28 bytes of arbitrary on-chip RAM).
 
-The fixed pages provide:
+The staggered core schedule separates signals by physical bandwidth:
 
-- both MAF sensor words, combined airflow, base fuel schedule, normalized
-  load, and calculated load;
-- final ignition coordinate, APC command, ignition state, knock state, and
-  latched knock interval count and channel mask;
-- all six calculated injection words, the end-of-injection angle word, and the
-  final fuel-output inhibit mask;
-- both accelerator channels, primary throttle feedback, absolute throttle,
-  bounded request, shared target, and both final channel targets;
-- engine torque state and the column coordinate `FFFF1980` of
-  requested-torque surface `0xE98E`;
-- intake and exhaust CVTC targets plus both-bank actual intake and exhaust
-  positions;
-- the Rolling Launch phase.
+- **97.66 Hz (`0x6F0..0x6F2`, every tick):** `seq8`, Base Fuel Schedule,
+  normalized load, APC command, final ignition timing, knock timing state,
+  combined MAF, final throttle target channel 0, absolute throttle, cylinder
+  fuel-inhibit mask, latched knock count and channel mask, cylinder 1 & 2
+  injection pulsewidths, requested-torque flow coordinate `FFFF1980`,
+  high-detonation surface state, and Rolling Launch phase.
+- **48.83 Hz (`0x6F3..0x6F6`, alternating phases 0 and 1):** bank 1/2 measured
+  AFR, commanded Q14 A/F factor, Alpha-N fuel column coordinate `FFFF1170`,
+  active map index, minimum knock threshold margins for the four active
+  evaluator channels (`ch 1, 2, 4, 6`), intake and exhaust CVTC targets and
+  actual positions, live intake CVTC solenoid duty B1/B2, MAF B1/B2 sensor
+  voltages, and STFT B1/B2.
+- **12.21 Hz (`0x6F7..0x6F8`, phases 3 and 7):** IAT, oil temperature source,
+  battery voltage, Rolling Launch abort reason, LTFT B1/B2, and transport
+  health (`protocol_version`, `schema_crc16`, `telemetry_status`, overrun and
+  TX abort counters, `watch_state`, `cmd_status`).
 
-The rotating contexts provide:
-
-- coolant, intake-air, fuel, and oil temperature sources;
-- the upstream Q14 fuel multiplier, STFT, and LTFT;
-- the bank 1 long-term trim learned and adjustment summands;
-- intake CVTC solenoid duty commands and the live intake duty pair they
-  latch under one tag, so both pairs come from the same scheduler pass, and
-  high-resolution exhaust duty;
-- the Rolling Launch abort reason and battery voltage;
-- higher-resolution front A/F sensor words and both adjustment integrators;
-- secondary throttle feedback for both banks;
-- the minimum knock threshold margin of each of the six evaluator channels
-  since the previous capture of its tag;
-- the active map index, the Fuel Compensation Main column coordinate
-  `FFFF1170`, and the in-band transport identity and counters.
-
-The front heated-oxygen-sensor bytes `FFFF22C4/22C5` and timing state
-`FFFF2023` have no producer on this engine, the atmospheric-pressure byte
-`FFFF4544` reads the default 207 of the disabled barometric input, and the
-work-support ignition-timing adjustment `FFFF564C` changes only through its
-service-0x3B adjustment and reads 0 in every recording, so the profile streams
-none of them.
-
-Stock CAN provides engine speed, vehicle speed, selector position, ASCD input,
-and dashboard state. Frame `0x180` carries `sat_u16(FFFF11EE * 25)`, and
-`FUN_000384FE` writes the RPM/12.5 coordinate `FFFF11F4` as `FFFF11EE >> 2` in
-the same pass, so the host derives the coordinate from the frame and the
-profile does not stream it. The dashboard and MLVLG recorder retain those
-values without consuming custom payload capacity.
+Stock CAN provides engine speed (`0x180`), 10-bit accelerator pedal (`0x180`),
+coolant temperature (`0x551`), vehicle speed (`0x280`), four individual wheel
+speeds (`0x284`/`0x285`), steering angle (`0x002`), lateral G and yaw rate
+(`0x2A0`), brake pressure (`0x2B4`), VDC status (`0x354`), transmission gear
+(`0x174`), selector position (`0x421`), ASCD switches (`0x239`), and dashboard
+state (`0x551`). Additional diagnostic or subsystem variables (such as Rolling
+Launch regulator internals, bank 1 LTFT summands, secondary TPS, or per-channel
+knock diagnostics) are attached on demand via Dynamic Watch presets in
+`patches/can-telemetry-watch-catalog.json`.
 
 ## Closed control-loop coverage
 
@@ -182,35 +166,22 @@ in JK08A, reads zero, and is not streamed.
 
 ## Transport boundary
 
-Schema 2 uses protocol version 2, the profile ID and CRC16 of the generated
+CAN Telemetry v3 uses `protocol_version = 3`, `schema_version = 3`, and
+`schema_crc16 = 0x94E7` from the generated
 [`../../../patches/can-telemetry-identity.h`](../../../patches/can-telemetry-identity.h),
-one build-selected standard data CAN ID on physical mailbox 26, and the adjacent
-control ID on polled receive mailbox 31. The CRC covers the wire layout alone:
-protocol version, profile ID, page count, and the placement, width, and
-signedness of every slot. Field names and scale strings are outside it, and a
-slot that carries a different quantity takes a new profile ID. The data ID range is `0x001..0x7FE`;
-the control ID is always `data_can_id + 1`.
+transmitting staggered Multi-ID frames `base + 0..8` (`0x6F0..0x6F8`) and
+optional Dynamic Watch `base + 9` (`0x6F9`) through physical mailbox 26 while
+receiving unified CRC-16 control commands on `base + 0x0F` (`0x6FF`) through
+polled mailbox 31. The base ID range is `0x001..0x6F0`.
 
 Startup streaming persistence is stored in the shared two-copy ping-pong
-EEPROM record (`0x0680`/`0x0700`, record version 2) and controlled on the
-derived control CAN ID via DLC-8 `AUTOSTART_ON` (`54454C3202039670`) and
-`AUTOSTART_OFF` (`54454C3202028651`) commands; `telemetry_status` bits 4 and 5
-report the desired and EEPROM-committed state. ROM configuration byte
-`0x000D4E03` stays `0x00` by default and is not exposed in editor definitions.
-Exact DLC-8 `START` and `STOP` commands on the control ID override streaming
-for the current session until reset, and `START` activates telemetry even when
-EEPROM autostart is off. The dashboard can send these commands only through an
-active/ACK PCAN connection.
+EEPROM record (`0x0680`/`0x0700`, record version 2) and controlled on `0x6FF`
+via `AUTOSTART_ON` (`0301000000004786`) and `AUTOSTART_OFF` (`03000000000066A7`);
+`telemetry_status` bits 4 and 5 report the desired and EEPROM-committed state.
+`START` (`01000000000032F4`) and `STOP` (`0200000000005796`) override streaming
+until reset.
 
-The dashboard, strict decoder, TRC converter, and MLVLG recorder implement only
-this current schema. A capture of an earlier profile or of schema 1 requires
-the decoder revision whose generated schema matches its recorded identity, and
-`tools/logs/mlg_relayout.py` carries a dashboard recording of an earlier
-profile into the current channel layout.
-
-The firmware and executable SH-2E gate are complete. Three road drives on
-2026-08-26 with profile 1 and a road session on 2026-09-21 with profile 5
-carried the eleven-frame stream with the overrun and abort counters at zero;
-[`../../../patches/hardware-results.toml`](../../../patches/hardware-results.toml)
-records the captures. The current profile has no vehicle recording, and
-physical validation of mailbox-31 START/STOP remains required.
+The dashboard, strict decoder, TRC converter, and MLVLG recorder implement v3
+exclusively. The SH-2E firmware and executable gate pass completely; bounded
+vehicle validation of v3 on `23710-JK08A` is pending before porting v3 to the
+relocated non-`7mfk` targets (`planned`).

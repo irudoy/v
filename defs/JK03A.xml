@@ -1464,7 +1464,7 @@
       </table>
     </table>
 
-    <!-- 0x13202  32 uint16  map [candidate]; entry 0x26524 (explicit, core 0x26984)
+    <!-- 0x13202  32 uint16  map [code]; entry 0x26524 (explicit, core 0x26984)
          accessor 0x3B520, 0x3E548, 0x3E63C, 0x72C3C, 0x72D32, 0x73948, 0x8152A, 0x81D74; r4
          operand: pool, slice
          scaling x*0.0008 Throttle Opening Area [cm^2] [candidate]; axis 0x155A0 raw [code]

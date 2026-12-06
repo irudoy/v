@@ -4,8 +4,7 @@ origin = "telemetry_state"
 width = 1
 signed = false
 scale = "six-position bit mask; bit c - 1 is knock channel c"
-profiles = ["tuning"]
-page = 4
+frame = 1
 offset = 0x7
 
 [dashboard]

@@ -3,9 +3,8 @@ source = "fuel_inhibit_mask/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 0
-offset = 0x7
+frame = 1
+offset = 0x5
 
 [dashboard]
 label = "Fuel inhibit mask"

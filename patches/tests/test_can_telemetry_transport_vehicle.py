@@ -49,11 +49,7 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         cls.result = _entry(cls.registry, KEY)
         cls.captures = _entry(cls.registry, cls.session["capture_registry"])
         cls.by_name = {row["capture_name"]: row for row in cls.captures}
-        schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-        (cls.current_profile,) = (
-            row for row in schema["profiles"] if row["name"] == "tuning"
-        )
-        cls.current_profile_id = cls.current_profile["id"]
+        cls.schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
 
     def test_session_carries_the_tuning_profile_of_the_same_image(self):
         session = self.session
@@ -199,11 +195,12 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
             self.assertEqual(row["error_record_count"], 0)
             self.assertEqual(row["warning_record_count"], 0)
 
-    def test_current_tuning_profile_has_vehicle_record(self):
-        self.assertIn(self.current_profile_id, _recorded_profile_ids(self.registry))
+    def test_schema2_profile10_vehicle_record_is_complete(self):
+        self.assertEqual(self.schema["protocol_version"], 3)
+        self.assertIn(10, _recorded_profile_ids(self.registry))
         record = _entry(self.registry, CURRENT_SESSION_KEY)
-        self.assertEqual(record["profile_id"], self.current_profile_id)
-        self.assertEqual(record["page_count"], self.current_profile["page_count"])
+        self.assertEqual(record["profile_id"], 10)
+        self.assertEqual(record["page_count"], 11)
         self.assertEqual(record["protocol_version"], 2)
         self.assertEqual(record["profile_crc16"], 0xA61C)
         self.assertTrue((ROOT / record["audit_tool"]).is_file())

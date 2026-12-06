@@ -1,10 +1,9 @@
-// HCAN1 mailbox-31 initialization and polled telemetry control for exact JK08A.
+// HCAN1 mailbox-31 initialization and polled unified control receiver for JK08A v3.
 //
-// Both stock HCAN1 initialization paths call the wrapper. The stock routine
-// leaves mailbox 31 inactive and its activity interrupt masked. The wrapper
-// validates the producer configuration, clears stale receive flags, programs
-// the derived control ID, and changes MBC to receive only after every other
-// mailbox field is complete.
+// Receives all v3 control commands on base_can_id + 0x0F (default 0x6FF).
+// Verifies CRC-16/CCITT-FALSE, handles START (0x01), STOP (0x02), and
+// AUTOSTART (0x03) locally, forwards WATCH_* (0x10..0x12) to
+// telemetry_control_dispatch (0x000D49F0), and updates cmd_status (0xFFFF5EB1).
 
 .include "can-telemetry-identity.h"
 
@@ -15,14 +14,14 @@ mov.l @(telemetry_control_stock_hcan1_init,pc),r0
 jsr @r0
 nop
 mov.l r0,@-r15
-bsr telemetry_control_config_valid
+mov.l @(telemetry_control_config_valid_init,pc),r0
+jsr @r0
 nop
 tst r0,r0
 bt telemetry_control_init_return
 
-mov.l @(telemetry_control_config,pc),r4
 mov.w @(0x8,r4),r0
-add 0x1,r0
+add TELEMETRY_CONTROL_CAN_ID_OFFSET,r0
 shll2 r0
 shll2 r0
 mov.l @(telemetry_control_mailbox31,pc),r1
@@ -57,8 +56,8 @@ nop
 .align 4
 telemetry_control_stock_hcan1_init:
 .long 0x000C338A
-telemetry_control_config:
-.long 0x000D4E00
+telemetry_control_config_valid_init:
+.long 0x000D4400
 telemetry_control_mailbox31:
 .long 0xFFFFDCE0
 telemetry_control_rxpr1:
@@ -74,10 +73,11 @@ telemetry_control_mailbox31_mask:
 telemetry_control_receive_dlc8:
 .word 0x0208
 
-.org 0x000D4EA0
+.org 0x000D4E80
 telemetry_control_poll:
 sts.l pr,@-r15
-bsr telemetry_control_config_valid
+mov.l @(telemetry_control_config_valid_poll,pc),r0
+jsr @r0
 nop
 tst r0,r0
 bt telemetry_control_poll_return
@@ -90,8 +90,19 @@ bf telemetry_control_poll_data
 mov.l @(telemetry_control_rfpr1_poll,pc),r3
 mov.w @r3,r0
 tst r2,r0
-bf telemetry_control_poll_clear
-bra telemetry_control_poll_return
+bt telemetry_control_poll_return
+
+telemetry_control_poll_clear:
+mov.l @(telemetry_control_rxpr1_poll,pc),r3
+mov.w r2,@r3
+mov.l @(telemetry_control_rfpr1_poll,pc),r3
+mov.w r2,@r3
+mov.l @(telemetry_control_umsr1_poll,pc),r3
+mov.w r2,@r3
+
+telemetry_control_poll_return:
+lds.l @r15+,pr
+rts
 nop
 
 telemetry_control_poll_data:
@@ -112,45 +123,42 @@ mov.w r2,@r3
 mov.l @(telemetry_control_umsr1_poll,pc),r3
 mov.w r2,@r3
 
-mov.l @(telemetry_control_command_magic,pc),r2
-cmp/eq r2,r0
-bf telemetry_control_poll_dynamic
-mov.l @(telemetry_control_start_tail,pc),r2
-cmp/eq r2,r1
-bt telemetry_control_start
-mov.l @(telemetry_control_stop_tail,pc),r2
-cmp/eq r2,r1
-bt telemetry_control_stop
-mov.l @(telemetry_control_autostart_on_tail,pc),r2
-cmp/eq r2,r1
-bt telemetry_control_autostart_on
-mov.l @(telemetry_control_autostart_off_tail,pc),r2
-cmp/eq r2,r1
-bt telemetry_control_autostart_off
-bra telemetry_control_poll_return
-nop
-
-// A frame without the TEL2 magic is a dynamic page command.
-telemetry_control_poll_dynamic:
 mov r0,r4
 mov r1,r5
-mov.l @(telemetry_control_dynamic_command,pc),r0
+mov.l @(telemetry_control_crc_entry,pc),r0
 jsr @r0
 nop
-bra telemetry_control_poll_return
+extu.w r5,r1
+cmp/eq r1,r0
+bt telemetry_control_crc_ok
+mov #0x1,r0
+bra telemetry_control_record_status
 nop
 
-telemetry_control_poll_clear:
-mov.l @(telemetry_control_rxpr1_poll,pc),r3
-mov.w r2,@r3
-mov.l @(telemetry_control_rfpr1_poll,pc),r3
-mov.w r2,@r3
-mov.l @(telemetry_control_umsr1_poll,pc),r3
-mov.w r2,@r3
-bra telemetry_control_poll_return
+telemetry_control_crc_ok:
+mov r4,r0
+shlr16 r0
+shlr8 r0
+extu.b r0,r0
+cmp/eq 0x01,r0
+bt telemetry_control_start
+cmp/eq 0x02,r0
+bt telemetry_control_stop
+cmp/eq 0x03,r0
+bt telemetry_control_autostart
+cmp/eq 0x10,r0
+bt telemetry_control_watch_clear
+mov.l @(telemetry_control_dispatch_entry,pc),r0
+jsr @r0
+nop
+bra telemetry_control_record_status
 nop
 
 telemetry_control_start:
+bsr telemetry_control_args_zero
+nop
+tst r0,r0
+bt telemetry_control_arg_err
 mov.l @(telemetry_control_state,pc),r3
 mov #0x1,r0
 mov.b r0,@(0xB,r3)
@@ -158,87 +166,108 @@ mov.l @(telemetry_control_config_poll,pc),r4
 mov.b @(0x6,r4),r0
 add -0x1,r0
 mov.b r0,@(0xA,r3)
-bra telemetry_control_poll_return
+mov #0x0,r0
+bra telemetry_control_record_status
 nop
 
 telemetry_control_stop:
+bsr telemetry_control_args_zero
+nop
+tst r0,r0
+bt telemetry_control_arg_err
 mov.l @(telemetry_control_state,pc),r3
 mov #0x2,r0
 mov.b r0,@(0xB,r3)
 mov #0x0,r0
 mov.b r0,@(0x1,r3)
 mov.b r0,@(0xA,r3)
-bra telemetry_control_poll_return
+bra telemetry_control_record_status
 nop
 
-telemetry_control_autostart_on:
-mov.l @(telemetry_control_state,pc),r3
-mov.b @(0x7,r3),r0
-and 0xCF,r0
-or 0x10,r0
-mov.b r0,@(0x7,r3)
-bra telemetry_control_poll_return
-nop
-
-telemetry_control_autostart_off:
-mov.l @(telemetry_control_state,pc),r3
-mov.b @(0x7,r3),r0
-and 0xCF,r0
-mov.b r0,@(0x7,r3)
-
-telemetry_control_poll_return:
-lds.l @r15+,pr
-rts
-nop
-
-telemetry_control_config_valid:
-mov.l @(telemetry_control_config_poll,pc),r4
-mov.w @r4,r0
-mov.w @(telemetry_control_config_magic,pc),r1
-cmp/eq r1,r0
-bf telemetry_control_config_invalid
-mov.b @(0x2,r4),r0
-cmp/eq 0x2,r0
-bf telemetry_control_config_invalid
-mov.b @(0x3,r4),r0
-extu.b r0,r0
-mov #0x1,r1
-cmp/hi r1,r0
-bt telemetry_control_config_invalid
-mov.b @(0x4,r4),r0
-cmp/eq TELEMETRY_PROFILE_ID,r0
-bf telemetry_control_config_invalid
-mov.b @(0x5,r4),r0
-cmp/eq TELEMETRY_PAGE_COUNT,r0
-bf telemetry_control_config_invalid
-mov.b @(0x6,r4),r0
-tst r0,r0
-bt telemetry_control_config_invalid
-mov.b @(0x7,r4),r0
-tst r0,r0
-bf telemetry_control_config_invalid
-mov.w @(0x8,r4),r0
+telemetry_control_autostart:
+mov r4,r0
 extu.w r0,r0
 tst r0,r0
-bt telemetry_control_config_invalid
-mov.w @(telemetry_control_data_can_id_max,pc),r1
-cmp/hi r1,r0
-bt telemetry_control_config_invalid
-mov.w @(0xA,r4),r0
-mov.w @(telemetry_control_profile_crc,pc),r1
-cmp/eq r1,r0
-bf telemetry_control_config_invalid
-mov.l @(0xC,r4),r0
-mov.l @(telemetry_control_config_integrity,pc),r1
-cmp/eq r1,r0
-bf telemetry_control_config_invalid
+bf telemetry_control_arg_err
+mov r5,r0
+shlr16 r0
+tst r0,r0
+bf telemetry_control_arg_err
+mov r4,r0
+shlr16 r0
+extu.b r0,r1
+mov #0x1,r2
+cmp/hi r2,r1
+bt telemetry_control_arg_err
+mov.l @(telemetry_control_state,pc),r3
+mov.b @(0x7,r3),r0
+and 0xCF,r0
+tst r1,r1
+bt telemetry_control_autostart_store
+or 0x10,r0
+telemetry_control_autostart_store:
+mov.b r0,@(0x7,r3)
+mov #0x0,r0
+bra telemetry_control_record_status
+nop
+
+telemetry_control_watch_clear:
+bsr telemetry_control_args_zero
+nop
+tst r0,r0
+bt telemetry_control_arg_err
+mov.l @(telemetry_control_watch_ram,pc),r3
+mov #0x0,r0
+mov.b r0,@r3
+mov.b r0,@(0x2,r3)
+mov.b r0,@(0x6,r3)
+mov.l r0,@(0xC,r3)
+bra telemetry_control_record_status
+nop
+
+telemetry_control_args_zero:
+mov r4,r0
+shll8 r0
+tst r0,r0
+bf telemetry_control_args_nz
+mov r5,r0
+shlr16 r0
+tst r0,r0
+bf telemetry_control_args_nz
 mov #0x1,r0
 rts
 nop
-
-telemetry_control_config_invalid:
+telemetry_control_args_nz:
 mov #0x0,r0
 rts
+nop
+
+telemetry_control_arg_err:
+mov #0x3,r0
+
+// Record r0 (0=OK, 1..5=ERR) into cmd_status (0xFFFF5EB1); on error clear
+// staging and bump high-nibble reject counter.
+telemetry_control_record_status:
+mov.l @(telemetry_control_watch_ram,pc),r3
+tst r0,r0
+bt telemetry_control_status_ok
+mov r0,r2
+mov #0x0,r0
+mov.b r0,@(0x6,r3)
+mov.l r0,@(0xC,r3)
+mov.b @(0x1,r3),r0
+and 0xF0,r0
+add 0x10,r0
+or r2,r0
+mov.b r0,@(0x1,r3)
+bra telemetry_control_poll_return
+nop
+
+telemetry_control_status_ok:
+mov.b @(0x1,r3),r0
+and 0xF0,r0
+mov.b r0,@(0x1,r3)
+bra telemetry_control_poll_return
 nop
 
 .align 4
@@ -252,27 +281,15 @@ telemetry_control_mailbox31_poll:
 .long 0xFFFFDCE0
 telemetry_control_state:
 .long 0xFFFF5E00
+telemetry_control_watch_ram:
+.long 0xFFFF5EB0
 telemetry_control_config_poll:
 .long 0x000D4E00
-telemetry_control_command_magic:
-.long 0x54454C32
-telemetry_control_start_tail:
-.long 0x0201B632
-telemetry_control_stop_tail:
-.long 0x0200A613
-telemetry_control_autostart_on_tail:
-.long 0x02039670
-telemetry_control_autostart_off_tail:
-.long 0x02028651
-telemetry_control_dynamic_command:
-.long 0x000D4A70
-telemetry_control_config_integrity:
-.long 0x54454C32
+telemetry_control_config_valid_poll:
+.long 0x000D4400
+telemetry_control_crc_entry:
+.long 0x000D44C0
+telemetry_control_dispatch_entry:
+.long 0x000D49F0
 telemetry_control_mailbox31_mask_poll:
 .word 0x8000
-telemetry_control_config_magic:
-.word 0x4354
-telemetry_control_data_can_id_max:
-.word 0x07FE
-telemetry_control_profile_crc:
-.word TELEMETRY_PROFILE_CRC

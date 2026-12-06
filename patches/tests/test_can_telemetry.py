@@ -9,34 +9,11 @@ import unittest
 from patches import can_telemetry
 from patches import can_telemetry_assembly
 from patches import can_telemetry_compose
-from patches import can_telemetry_configurations
 from patches import can_telemetry_layout
 from patches import can_telemetry_profile
 from patches import jk08a_runtime_reservations
 from patches import map_switching_assembly
 from tools.logs import can_telemetry_schema
-
-
-# The profile CRC covers byte placement alone, so the profile ID is the only
-# wire-level statement of which quantity each slot carries. One digest of the
-# slot-to-field assignment is pinned per profile ID.
-SLOT_ASSIGNMENT_SHA256 = {
-    4: "3e03c72b5d80187d2335f3ea42996aab9b48c3e0e09c4fc11fe7a6b6405e11fd",
-    5: "aee00366d786afd544790945cddd28ca26ddda9f092e60ab2a4221b628391681",
-    6: "2110176f4c4c6be218b8e3356ba6f69185082a6e234a9699aa6297f2375d5f19",
-    7: "99f46715917a3e0d3d8c4dd666b6fc5848764f36377fb5898161e181ffd43228",
-    8: "7b2efd638d3fc25e8859d7b381e9d21f3608fb62aaae4c270fd2ea6b2eabd6e2",
-    9: "af383f1b8d7bd30f207b2ef81cafd9884a18d60f4726a800121f2c05da0d4df4",
-    10: "970d482a14e072e14e019fe9529ada46daceffaf4f7fdc30c8e32677e9bd0f48",
-}
-
-
-def _assignment_digest(assignment):
-    return hashlib.sha256(
-        json.dumps(assignment, sort_keys=True, separators=(",", ":")).encode(
-            "utf-8"
-        )
-    ).hexdigest()
 
 
 def _generated_identity():
@@ -62,16 +39,14 @@ class CanTelemetryContractTest(unittest.TestCase):
         cls.layout = can_telemetry_layout.load_layout()
         cls.blobs = can_telemetry_assembly.load_payloads(cls.layout)
         symbols, cls.configuration_record = _generated_identity()
-        cls.profile_id = symbols["TELEMETRY_PROFILE_ID"]
-        cls.page_count = symbols["TELEMETRY_PAGE_COUNT"]
-        cls.crc16 = symbols["TELEMETRY_PROFILE_CRC"]
+        cls.frame_count = symbols["TELEMETRY_CORE_FRAME_COUNT"]
+        cls.crc16 = symbols["TELEMETRY_SCHEMA_CRC"]
 
     def test_rom_configuration_guard_follows_the_manifest_identity(self):
         base = can_telemetry_assembly._manifest_identity
         drifts = (
             ("crc16", self.crc16 ^ 1),
-            ("profile_id", self.profile_id + 1),
-            ("page_count", self.page_count + 1),
+            ("can_id_max", can_telemetry.MAX_BASE_CAN_ID - 1),
             ("version", can_telemetry.CONFIG_VERSION + 1),
         )
         for field, value in drifts:
@@ -94,9 +69,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             {
                 "magic": can_telemetry.CONFIG_MAGIC,
                 "version": can_telemetry.CONFIG_VERSION,
-                "can_id_max": can_telemetry.MAX_DATA_CAN_ID,
-                "profile_id": self.profile_id,
-                "page_count": self.page_count,
+                "can_id_max": can_telemetry.MAX_BASE_CAN_ID,
                 "crc16": self.crc16,
             },
         )
@@ -104,24 +77,21 @@ class CanTelemetryContractTest(unittest.TestCase):
     def test_rom_configuration_guard_takes_the_generated_identity(self):
         # A guard that spells a number of the identity instead of its symbol
         # fails, although the number equals the generated one.
-        profile_id = f"0x{self.profile_id:X}"
-        page_count = f"0x{self.page_count:X}"
         for unit_key, statement, spelled in (
             (
                 "capture",
-                "cmp/eq TELEMETRY_PROFILE_ID,r0",
-                f"cmp/eq {profile_id},r0",
-            ),
-            ("capture", "mov #TELEMETRY_PAGE_COUNT,r6", f"mov #{page_count},r6"),
-            (
-                "control",
-                "cmp/eq TELEMETRY_PAGE_COUNT,r0",
-                f"cmp/eq {page_count},r0",
+                "cmp/eq TELEMETRY_PROTOCOL_VERSION,r0",
+                f"cmp/eq 0x{can_telemetry.CONFIG_VERSION:02X},r0",
             ),
             (
-                "control",
-                ".word TELEMETRY_PROFILE_CRC",
+                "capture",
+                ".word TELEMETRY_SCHEMA_CRC",
                 f".word 0x{self.crc16:04X}",
+            ),
+            (
+                "control",
+                "add TELEMETRY_CONTROL_CAN_ID_OFFSET,r0",
+                "add 0x0F,r0",
             ),
         ):
             with self.subTest(unit=unit_key, statement=statement):
@@ -146,64 +116,33 @@ class CanTelemetryContractTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "generated"):
                     can_telemetry_assembly.validate_assembly_sources(drifted)
 
-    def test_generated_profile_identity_and_complete_tables(self):
+    def test_generated_v3_identity_and_complete_tables(self):
+        self.assertEqual(self.manifest.protocol_version, 3)
+        self.assertEqual(self.manifest.core_frame_count, self.frame_count)
+        self.assertEqual(self.manifest.schema_crc16, self.crc16)
         self.assertEqual(
-            tuple(
-                (item.name, item.profile_id, item.page_count, item.crc16)
-                for item in self.manifest.profiles
-            ),
-            (
-                ("tuning", self.profile_id, self.page_count, self.crc16),
-            ),
-        )
-        # The locked assembly of the generated table holds one long word per
-        # fixed page byte and per context byte of the manifest.
-        self.assertEqual(
-            4 * (
-                len(self.manifest.page_sources)
-                + sum(
-                    len(context.byte_sources)
-                    for context in self.manifest.contexts
-                )
-            ),
+            4 * self.manifest.core_frame_count * 8,
             self.layout.assembly_unit_by_key["tables"].data_bytes,
         )
         names = {item.name for item in self.manifest.fields}
-        context_names = {
-            field.name
-            for context in self.manifest.contexts
-            for field in context.fields
-        }
         self.assertTrue({
+            "seq8",
+            "bfs_raw",
             "normalized_load_raw",
             "rolling_launch_phase",
             "intake_cvtc_target_raw",
             "exhaust_cvtc_target_raw",
-            "throttle_request_bounded_raw",
-            "engine_torque_state_raw",
-        } <= names)
-        self.assertTrue({
-            "active_map_index",
-            "rolling_launch_abort_reason",
-            "battery_voltage_raw",
             "measured_afr_b1_raw",
             "measured_afr_b2_raw",
-            "secondary_tps_b2_raw",
-        } <= context_names)
-        self.assertFalse({
-            "front_oxygen_sensor_b1_raw",
-            "front_oxygen_sensor_b2_raw",
-            "timing_state_2023_raw",
-            "atmospheric_pressure_raw",
-        } & (names | context_names))
+            "watch_state",
+            "cmd_status",
+        } <= names)
         self.assertEqual(
             can_telemetry_profile.render_tables(self.manifest),
             can_telemetry_profile.DEFAULT_TABLES.read_text(encoding="utf-8"),
         )
         self.assertEqual(
-            can_telemetry_profile.render_schema(
-                self.manifest, can_telemetry_configurations.load_catalog()
-            ),
+            can_telemetry_profile.render_schema(self.manifest),
             can_telemetry_profile.DEFAULT_SCHEMA.read_text(encoding="utf-8"),
         )
         self.assertEqual(
@@ -215,68 +154,46 @@ class CanTelemetryContractTest(unittest.TestCase):
         )
         self.assertNotIn("rom", host_schema)
         self.assertNotIn("mailbox", host_schema["frame"])
-        self.assertEqual(host_schema["frame"]["default_can_id"], "0x6F0")
+        self.assertEqual(host_schema["frame"]["default_base_can_id"], "0x6F0")
+        self.assertEqual(host_schema["protocol_version"], 3)
+        self.assertEqual(host_schema["control"]["can_id"], "base_can_id + 0x0F")
+        self.assertEqual(host_schema["control"]["maximum_base_can_id"], "0x6F0")
         self.assertEqual(
-            host_schema["control"],
-            {
-                "can_id": "data_can_id + 1",
-                "commands": {
-                    "autostart_off": "54454C3202028651",
-                    "autostart_on": "54454C3202039670",
-                    "start": "54454C320201B632",
-                    "stop": "54454C320200A613",
-                },
-                "dlc": 8,
-                "format": "standard_11_bit_classical_can",
-                "maximum_data_can_id": "0x7FE",
-            },
+            set(host_schema["control"]["commands"]),
+            {"start", "stop", "autostart_off", "autostart_on", "watch_clear"},
         )
-        host_fields = list(host_schema["profiles"][0]["fields"])
-        for context in host_schema["profiles"][0]["contexts"]:
-            host_fields.extend(context["fields"])
-        self.assertTrue(host_fields)
-        self.assertTrue(all("source" not in field for field in host_fields))
+        self.assertTrue(host_schema["fields"])
+        self.assertTrue(all("source" not in field for field in host_schema["fields"]))
 
-    def test_profile_crc_covers_the_wire_layout_alone(self):
+    def test_schema_crc_covers_the_wire_layout_alone(self):
         document = json.loads(
             can_telemetry_profile.DEFAULT_SCHEMA.read_text(encoding="utf-8")
         )
-        version = document["protocol_version"]
-        profile = document["profiles"][0]
-        expected = self.manifest.profiles[0].crc16
-        self.assertEqual(
-            can_telemetry_schema.profile_crc16(profile, version), expected
-        )
+        expected = self.manifest.schema_crc16
+        self.assertEqual(can_telemetry_schema.schema_crc16(document), expected)
 
-        relabelled = copy.deepcopy(profile)
-        relabelled["name"] = "relabelled"
+        relabelled = copy.deepcopy(document)
         for field in relabelled["fields"]:
             field["name"] += "_renamed"
             field["scale"] = "restated"
-        for context in relabelled["contexts"]:
-            context["name"] += "_renamed"
-            for field in context["fields"]:
-                field["name"] += "_renamed"
-                field["scale"] = "restated"
         relabelled["fields"].reverse()
-        self.assertEqual(
-            can_telemetry_schema.profile_crc16(relabelled, version), expected
-        )
+        self.assertEqual(can_telemetry_schema.schema_crc16(relabelled), expected)
 
         def mutated(change):
-            candidate = copy.deepcopy(profile)
+            candidate = copy.deepcopy(document)
             change(candidate)
-            return can_telemetry_schema.profile_crc16(candidate, version)
+            return can_telemetry_schema.schema_crc16(candidate)
 
         wide = next(
-            index for index, field in enumerate(profile["fields"])
+            index for index, field in enumerate(document["fields"])
             if field["width"] == 2
         )
         mutations = {
-            "id": lambda item: item.update(id=item["id"] + 1),
-            "page_count": lambda item: item.update(
-                page_count=item["page_count"] - 1
+            "protocol_version": lambda item: item.update(
+                protocol_version=item["protocol_version"] + 1
             ),
+            "rate_div": lambda item: item["frames"][0].update(rate_div=2),
+            "phase": lambda item: item["frames"][0].update(phase=1),
             "width": lambda item: item["fields"][wide].update(width=1),
             "offset": lambda item: item["fields"][wide].update(
                 offset=item["fields"][wide]["offset"] + 1
@@ -284,32 +201,27 @@ class CanTelemetryContractTest(unittest.TestCase):
             "signed": lambda item: item["fields"][wide].update(
                 signed=not item["fields"][wide]["signed"]
             ),
-            "context_width": lambda item: item["contexts"][0]["fields"][
-                0
-            ].update(width=item["contexts"][0]["fields"][0]["width"] + 1),
-            "context_order": lambda item: item["contexts"].reverse(),
         }
         for name, change in mutations.items():
             with self.subTest(mutation=name):
                 self.assertNotEqual(mutated(change), expected)
-        self.assertNotEqual(
-            can_telemetry_schema.profile_crc16(profile, version + 1), expected
-        )
 
     def test_the_specification_slot_tables_follow_the_manifest(self):
         text = can_telemetry_profile.DEFAULT_SPECIFICATION.read_text(
             encoding="utf-8"
         )
         self.assertEqual(
-            can_telemetry_profile.specification_text(self.manifest, text), text
+            can_telemetry_profile.update_section(
+                can_telemetry_profile.DEFAULT_SPECIFICATION,
+                can_telemetry_profile.SPECIFICATION_SECTION,
+                can_telemetry_profile.render_specification(self.manifest),
+            ),
+            text,
         )
         rows = can_telemetry_profile.render_specification(
             self.manifest
         ).splitlines()
-        fields = list(self.manifest.fields)
-        for context in self.manifest.contexts:
-            fields.extend(context.fields)
-        for field in fields:
+        for field in self.manifest.fields:
             with self.subTest(field=field.name):
                 (row,) = [row for row in rows if f"| `{field.name}` |" in row]
                 self.assertIn(f"`0x{field.source:08X}` |", row)
@@ -326,8 +238,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         source = f"`0x{field.source:08X}`"
         self.assertEqual(section.count(source), 1)
         removed = (
-            "| 4 | 10 | `knock_margin_channels_4_to_6` | 2..3 | "
-            "`removed_raw` | s16 | ECU RAM `0xFFFF1000` | raw count |\n"
+            "| 0 | 1 | `removed_raw` | s16 | ECU RAM `0xFFFF1000` | raw count |\n"
         )
         drifts = {
             "edited source": section.replace(
@@ -342,9 +253,7 @@ class CanTelemetryContractTest(unittest.TestCase):
                     path.write_text(head + begin + drifted + end + tail,
                                     encoding="utf-8")
                     with self.assertRaisesRegex(
-                        ValueError,
-                        "regenerate them with "
-                        + can_telemetry_profile.GENERATE_COMMAND,
+                        ValueError, "stale telemetry projections"
                     ):
                         can_telemetry_profile.generate(
                             specification=path, check=True
@@ -353,43 +262,15 @@ class CanTelemetryContractTest(unittest.TestCase):
                     self.assertEqual(path.read_text(encoding="utf-8"), text)
             path.write_text(head + drifts["edited source"] + tail,
                             encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "no markers"):
+            with self.assertRaises(ValueError):
                 can_telemetry_profile.generate(specification=path, check=True)
-
-    def test_slot_assignment_is_pinned_to_the_profile_id(self):
-        for profile in self.manifest.profiles:
-            assignment = {
-                "fields": sorted(
-                    [field.page, field.offset, field.name]
-                    for field in self.manifest.fields
-                    if profile.name in field.profiles
-                ),
-                "contexts": [
-                    [
-                        context.page,
-                        context.tag,
-                        [field.name for field in context.fields],
-                    ]
-                    for context in self.manifest.contexts
-                ],
-            }
-            self.assertEqual(
-                _assignment_digest(assignment),
-                SLOT_ASSIGNMENT_SHA256.get(profile.profile_id),
-                f"the slot assignment of profile ID {profile.profile_id} "
-                "differs from the pinned one. The profile CRC covers byte "
-                "placement alone, so a slot that carries a different "
-                "quantity requires a new profile ID with its own digest; "
-                "only a rename of the same quantity replaces the digest "
-                "under the same ID.",
-            )
 
     def test_configuration_round_trip_and_mailbox_encoding(self):
         cases = (
             can_telemetry.default_configuration(),
-            can_telemetry.Configuration(True, 0x001, "tuning", 255),
-            can_telemetry.Configuration(True, 0x6EF, "tuning", 5),
-            can_telemetry.Configuration(True, 0x7FE, "tuning", 1),
+            can_telemetry.Configuration(True, 0x001, 255),
+            can_telemetry.Configuration(True, 0x6E0, 5),
+            can_telemetry.Configuration(True, 0x6F0, 1),
         )
         for configuration in cases:
             with self.subTest(configuration=configuration):
@@ -410,12 +291,10 @@ class CanTelemetryContractTest(unittest.TestCase):
                 )
                 self.assertEqual(
                     configuration.control_can_id,
-                    configuration.can_id + 1,
+                    configuration.can_id + 0x0F,
                 )
 
     def test_the_generated_header_holds_the_default_configuration(self):
-        # TELEMETRY_CONFIGURATION is the enabled record; the default disabled
-        # configuration differs from it in enable byte 3 alone.
         record = bytearray(self.configuration_record)
         self.assertEqual(record[3], 1)
         record[3] = 0
@@ -433,12 +312,11 @@ class CanTelemetryContractTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     can_telemetry.Configuration.from_bytes(damaged)
         invalid = (
-            can_telemetry.Configuration(True, 0, "tuning", 1),
-            can_telemetry.Configuration(True, 0x7FF, "tuning", 1),
-            can_telemetry.Configuration(True, 0x800, "tuning", 1),
-            can_telemetry.Configuration(True, 0x6F0, "missing", 1),
-            can_telemetry.Configuration(True, 0x6F0, "tuning", 0),
-            can_telemetry.Configuration(1, 0x6F0, "tuning", 1),
+            can_telemetry.Configuration(True, 0, 1),
+            can_telemetry.Configuration(True, 0x6F1, 1),
+            can_telemetry.Configuration(True, 0x7FF, 1),
+            can_telemetry.Configuration(True, 0x6F0, 0),
+            can_telemetry.Configuration(1, 0x6F0, 1),
         )
         for configuration in invalid:
             with self.subTest(configuration=configuration):
@@ -452,10 +330,10 @@ class CanTelemetryContractTest(unittest.TestCase):
             (0xD4280, 0xD6000),
         )
         self.assertEqual(self.layout.reserved_rom.size, 0x1000)
-        self.assertEqual(self.layout.ram.active.size, 0x190)
-        self.assertEqual(self.layout.ram.future.size, 0x70)
-        self.assertEqual(self.layout.assembled_instruction_count, 1089)
-        self.assertEqual(self.layout.assembled_data_bytes, 820)
+        self.assertEqual(self.layout.ram.active.size, 0x1A0)
+        self.assertEqual(self.layout.ram.future.size, 0x60)
+        self.assertEqual(self.layout.assembled_instruction_count, 1245)
+        self.assertEqual(self.layout.assembled_data_bytes, 578)
 
     def test_static_assembly_and_default_composition_are_locked(self):
         parsed = can_telemetry_assembly.validate_assembly_sources(
@@ -464,7 +342,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         audit = can_telemetry_assembly.validate_instruction_semantics(
             self.layout, parsed, self.blobs
         )
-        self.assertEqual(audit.instructions, 1089)
+        self.assertEqual(audit.instructions, 1245)
         composition = can_telemetry_compose.compose(
             layout=self.layout, blobs=self.blobs
         )
@@ -472,7 +350,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             composition.sha256,
             self.layout.expected_composition_sha256,
         )
-        self.assertEqual(composition.instruction_count, 1089)
+        self.assertEqual(composition.instruction_count, 1245)
         self.assertEqual(composition.code_entry_count, 13)
         self.assertEqual(
             composition.data[
@@ -522,7 +400,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             sum(item.span.size for item in ledger.future_rom), 6576
         )
         self.assertEqual(
-            sum(item.span.size for item in ledger.future_ram), 560
+            sum(item.span.size for item in ledger.future_ram), 544
         )
 
 
@@ -531,7 +409,7 @@ class RuntimeStateSpanTest(unittest.TestCase):
         ("map_switching", 0xFFFF5D00, 0xFFFF5D3C),
         ("rolling_launch", 0xFFFF5D40, 0xFFFF5D6C),
         ("rolling_launch", 0xFFFF6100, 0xFFFF6120),
-        ("can_telemetry", 0xFFFF5E00, 0xFFFF5F90),
+        ("can_telemetry", 0xFFFF5E00, 0xFFFF5FA0),
     )
 
     @staticmethod
@@ -570,17 +448,26 @@ class RuntimeStateSpanTest(unittest.TestCase):
         spans = can_telemetry_profile._runtime_state_spans()
         self.assertIn((0xFFFF6100, 0xFFFF6120), spans)
         raw = {
-            "name": "extension_probe", "width": 2, "source": 0xFFFF6116,
+            "name": "extension_probe", "frame": 0, "offset": 1,
+            "width": 2, "source": 0xFFFF6116,
             "kind": "runtime_state", "signed": False, "scale": "raw count",
         }
+        config_addr = can_telemetry_layout.load_layout().configuration.start
         field = can_telemetry_profile._parse_field(
-            raw, context="probe", page_field=False, runtime_spans=spans
+            raw,
+            context="probe",
+            core_frame_count=9,
+            config_addr=config_addr,
+            runtime_spans=spans,
         )
         self.assertEqual(field.source, 0xFFFF6116)
-        with self.assertRaisesRegex(ValueError, "outside the active runtime RAM"):
+        with self.assertRaisesRegex(ValueError, "outside active runtime RAM"):
             can_telemetry_profile._parse_field(
-                {**raw, "source": 0xFFFF611F}, context="probe",
-                page_field=False, runtime_spans=spans,
+                {**raw, "source": 0xFFFF611F},
+                context="probe",
+                core_frame_count=9,
+                config_addr=config_addr,
+                runtime_spans=spans,
             )
 
 

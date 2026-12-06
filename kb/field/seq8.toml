@@ -1,0 +1,12 @@
+source = "can_telemetry.seq8"
+origin = "telemetry_state"
+width = 1
+signed = false
+scale = "wrapping 8-bit base scheduler tick counter; low 3 bits select phase 0..7"
+frame = 0
+offset = 0x0
+
+[dashboard]
+label = "Sequence tick"
+digits = 0
+group = "Transport"

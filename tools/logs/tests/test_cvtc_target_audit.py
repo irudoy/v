@@ -37,6 +37,19 @@ class CvtcDemoGenerator(model.DemoGenerator):
         values["exhaust_cvtc_target_raw"] = 0x80 + (step * 3) % 41
         return values
 
+    def stock_context(self, tick, elapsed=None, **kwargs):
+        frames = list(super().stock_context(tick, elapsed, **kwargs))
+        step = round((0.0 if elapsed is None else elapsed) / model.BASE_TICK_SECONDS)
+        coolant_raw = 96 + (step * 7) % 48
+        updated = []
+        for frame in frames:
+            if frame.arbitration_id == 0x551:
+                data = bytearray(frame.data)
+                data[0] = coolant_raw
+                frame = dataclasses.replace(frame, data=bytes(data))
+            updated.append(frame)
+        return tuple(updated)
+
 
 def write_cvtc_trace(path, ticks, gap_after=None, gap_ms=1000.0):
     generator = CvtcDemoGenerator()

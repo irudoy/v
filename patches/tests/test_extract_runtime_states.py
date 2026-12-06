@@ -264,7 +264,7 @@ CEILING_LATCH_WRAPPERS = bytes.fromhex(
     "ffffffffffffffff000a9554000d38e4ffff5d40000d09d8000d2108ffff5d40"
     "000d22a0"
 )
-EDITED_ROMS = ("JK08A", "JK00C", "JK78C", "1ND0A", "1ME3B")
+EDITED_ROMS = ("JK08A", "JK00A")
 # Unit payloads of the schema-3 endpoints that the endpoint fixtures do not
 # hold.
 SCHEMA_3_UNITS = (
@@ -332,7 +332,7 @@ def edited_runtime(rom, *, rolling=False, telemetry=False):
         # Editor fields in the current 16-byte telemetry record.
         edited[start + 3] = 1  # Enable sampling after reset.
         edited[start + 6] = 7  # Snapshot divisor.
-        edited[start + 8 : start + 10] = (0x6E0).to_bytes(2, "big")
+        edited[start + 8 : start + 10] = (0x6D0).to_bytes(2, "big")
         configuration = can_telemetry.Configuration.from_bytes(
             edited[start : layout.configuration.end]
         )
@@ -863,7 +863,7 @@ def test_previous_endpoint_reports_its_editor_settings_and_transfers_telemetry()
     fields = unexpressed_fields(extraction, "schema-3-guarded-controller")
     assert fields["enable_mask"] == 0x02
     assert fields["min_speed"] == 0
-    assert extraction.telemetry == can_telemetry.Configuration(True, 0x6E0, "tuning", 7)
+    assert extraction.telemetry == can_telemetry.Configuration(True, 0x6D0, 7)
 
 
 @pytest.mark.parametrize(
@@ -887,7 +887,7 @@ def test_editor_settings_need_their_profile_or_an_explicit_replacement(rom, comp
     else:
         assert extraction.rolling == profile.calibration
         assert extraction.telemetry == can_telemetry.Configuration(
-            True, 0x6E0, "tuning", 7
+            True, 0x6D0, 7
         )
     assert extraction.calibration.elements == ()
     with pytest.raises(

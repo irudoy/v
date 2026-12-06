@@ -589,7 +589,7 @@ def _optional_error_summary(errors: list[int]) -> ErrorSummary | None:
 
 
 def _trace_samples(trace, profile: str, can_id: int, tick_divisor: int):
-    model = DashboardModel(profile, can_id, tick_divisor)
+    model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor)
     samples = []
     for frame in trace.frames:
         timestamp = frame.offset_ms / 1000.0
@@ -606,12 +606,19 @@ def _trace_samples(trace, profile: str, can_id: int, tick_divisor: int):
         )
         if snapshot is None or not model.schema_verified:
             continue
-        if not all(name in model.raw for name in CVTC_INPUT_FIELDS):
+        if not all(name in model.raw for name in CVTC_INPUT_FIELDS if name != "coolant_raw"):
+            continue
+        if "coolant_raw" in model.raw:
+            coolant_raw = model.raw["coolant_raw"]
+            coolant_updated = model.updated_at["coolant_raw"]
+        elif model.coolant_551_c is not None:
+            coolant_raw = int(round(model.coolant_551_c + 40.0))
+            coolant_updated = timestamp
+        else:
             continue
         rpm_raw = model.engine_speed_counts
         if rpm_raw is None:
             continue
-        coolant_updated = model.updated_at["coolant_raw"]
         samples.append(
             CvtcSample(
                 timestamp=timestamp,
@@ -619,7 +626,7 @@ def _trace_samples(trace, profile: str, can_id: int, tick_divisor: int):
                 tick=snapshot.unwrapped_tick,
                 bfs_raw=model.raw["bfs_raw"],
                 rpm_raw=rpm_raw,
-                coolant_raw=model.raw["coolant_raw"],
+                coolant_raw=coolant_raw,
                 coolant_age_ms=(timestamp - coolant_updated) * 1000,
                 knock_surface_state=model.raw["knock_surface_state"],
                 reference_a_raw=model.raw["intake_cvtc_target_raw"],
@@ -637,23 +644,18 @@ def is_mlg(path: Path) -> bool:
         return source.read(len(MLG_SIGNATURE)) == MLG_SIGNATURE
 
 
-def _raw_limits(profile: str) -> dict[str, tuple[int, int]]:
-    """Return the wire range of every field the profile carries."""
-    _document, profiles = can_telemetry.load_schema(can_telemetry.DEFAULT_SCHEMA)
-    try:
-        selected = profiles[profile]
-    except KeyError as error:
-        raise ValueError(f"unknown telemetry profile {profile!r}") from error
-    fields = list(selected["fields"])
-    for context in selected.get("contexts", ()):
-        fields.extend(context["fields"])
+def _raw_limits(profile: str = "") -> dict[str, tuple[int, int]]:
+    """Return the wire range of every field the v3 schema carries."""
+    schema = can_telemetry.load_schema(can_telemetry.DEFAULT_SCHEMA)
     limits = {}
-    for field in fields:
+    for field in schema["fields"]:
         bits = 8 * field["width"]
         if field["signed"]:
             limits[field["name"]] = (-(1 << (bits - 1)), (1 << (bits - 1)) - 1)
         else:
             limits[field["name"]] = (0, (1 << bits) - 1)
+    limits.setdefault("tick16", (0, 0xFFFF))
+    limits.setdefault("coolant_raw", (0, 0xFF))
     return limits
 
 
@@ -674,7 +676,14 @@ def _recording_samples(recording, profile: str):
     from the event records.
     """
     columns = recording.columns
-    required = ("elapsed", "schema_verified", "tick16", *CVTC_INPUT_FIELDS)
+    tick_key = "seq8" if "seq8" in columns else "tick16"
+    tick_modulus = 256 if tick_key == "seq8" else 65536
+    coolant_from_stock = "coolant_raw" not in columns and "coolant_551_c" in columns
+    required_inputs = tuple(
+        name for name in CVTC_INPUT_FIELDS
+        if not (coolant_from_stock and name == "coolant_raw")
+    )
+    required = ("elapsed", "schema_verified", tick_key, *required_inputs)
     missing = mlg_relation_audit.missing_channels(recording, required)
     rpm = mlg_relation_audit.engine_speed_counts(recording)
     if rpm is None:
@@ -705,7 +714,7 @@ def _recording_samples(recording, profile: str):
     run = 0
     tick = 0
     for index in range(recording.record_count):
-        tick16 = raw("tick16", index)
+        tick16 = raw(tick_key, index)
         if tick16 == last_tick16:
             if not all(
                 _same_record_value(columns[name][index], columns[name][index - 1])
@@ -722,10 +731,13 @@ def _recording_samples(recording, profile: str):
             tick = tick16
         else:
             step = can_telemetry.tick_step(
-                last_tick16, tick16, can_telemetry.receive_gap(last_time, time)
+                last_tick16,
+                tick16,
+                can_telemetry.receive_gap(last_time, time),
+                modulus=tick_modulus,
             )
             if step is can_telemetry.TickStep.FORWARD:
-                tick += (tick16 - last_tick16) & 0xFFFF
+                tick += (tick16 - last_tick16) & (tick_modulus - 1)
             elif step is can_telemetry.TickStep.RESTART:
                 run += 1
                 tick = tick16
@@ -739,11 +751,15 @@ def _recording_samples(recording, profile: str):
         event_records += 1
         if columns["schema_verified"][index] != 1.0:
             continue
-        if any(math.isnan(columns[name][index]) for name in CVTC_INPUT_FIELDS):
+        if any(math.isnan(columns[name][index]) for name in required_inputs):
+            continue
+        if coolant_from_stock and math.isnan(columns["coolant_551_c"][index]):
             continue
         if rpm[index] is None:
             continue
-        values = {name: raw(name, index) for name in CVTC_INPUT_FIELDS}
+        values = {name: raw(name, index) for name in required_inputs}
+        if coolant_from_stock:
+            values["coolant_raw"] = int(round(columns["coolant_551_c"][index] + 40.0))
         samples.append(
             CvtcSample(
                 timestamp=columns["elapsed"][index],

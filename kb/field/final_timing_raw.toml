@@ -3,8 +3,7 @@ source = "final_timing/ram"
 origin = "ecu_ram"
 width = 1
 signed = true
-profiles = ["tuning"]
-page = 0
+frame = 0
 offset = 0x5
 
 [dashboard]

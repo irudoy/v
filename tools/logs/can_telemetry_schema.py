@@ -1,31 +1,53 @@
-"""ROM-neutral CAN telemetry wire-schema identity and scale helpers."""
+"""ROM-neutral CAN Telemetry v3 wire-schema identity, control frames, and scales."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from fractions import Fraction
 import json
 import re
 
 
-CONTROL_CAN_ID_EXPRESSION = "data_can_id + 1"
-# A term of the arithmetic of a scale: the raw value, a decimal number, or an
-# operator.
+PROTOCOL_VERSION = 3
+SCHEMA_VERSION = 3
+MAX_BASE_CAN_ID = 0x6F0
+CONTROL_CAN_ID_OFFSET = 0x0F
+CONTROL_CAN_ID_EXPRESSION = "base_can_id + 0x0F"
+WATCH_FRAME_OFFSET = 9
+WATCH_MAX_GROUPS = 4
+WATCH_MAX_BYTES_PER_GROUP = 7
+WATCH_MAX_SLOTS_PER_GROUP = 7
+WATCH_ALLOWED_DIVIDERS = (1, 2, 4, 8)
+WATCH_DIVIDER_TO_POW2 = {1: 0, 2: 1, 4: 2, 8: 3}
+WATCH_ALLOWED_WIDTHS = (1, 2, 4)
+WATCH_MAX_GENERATION = 63
+
+OPCODE_START = 0x01
+OPCODE_STOP = 0x02
+OPCODE_AUTOSTART = 0x03
+OPCODE_WATCH_CLEAR = 0x10
+OPCODE_WATCH_SLOT = 0x11
+OPCODE_WATCH_COMMIT = 0x12
+
+CMD_ERR_NAMES = {
+    0: "OK",
+    1: "CRC",
+    2: "OPCODE",
+    3: "ARG",
+    4: "SLOT",
+    5: "COMMIT",
+}
+
 SCALE_TERM = re.compile(r"raw|\d+(?:\.\d+)?|[-+*/]")
 RAW_WORD = re.compile(r"\braw\b")
 CANDIDATE = "candidate "
-# The prefix of the named entries of an enumeration and of a bit list, the
-# schema key of the entries, and the key of the number of each entry.
 NAMED_SCALES = (
     ("enumeration: ", "values", "value"),
     ("bits: ", "bits", "bit"),
 )
 NAMED_ENTRY = re.compile(r"(\d+) ([A-Z][A-Z0-9_]*)")
-# A value in a run of bits with named bits beside it: the bit range, the
-# scale of the value, and the named bits.
 PACKED_SCALE = re.compile(r"field (\d+) through (\d+) ([^;]+); (bits: .+)")
 PACKED_BITS = 32
-# The commands of the dynamic page by opcode.
-PAGE_COMMANDS = {0xC0: "page-default", 0xC1: "page-set", 0xC2: "page-commit"}
 
 
 def crc16_ccitt_false(data):
@@ -41,86 +63,96 @@ def crc16_ccitt_false(data):
     return value
 
 
-def _field_contract(field, *, fixed):
-    result = {
-        "width": field["width"],
-        "signed": field["signed"],
-    }
-    if fixed:
-        result["page"] = field["page"]
-        result["offset"] = field["offset"]
-    return result
+def canonical_schema(document):
+    """Return the wire-layout identity document covered by ``schema_crc16``.
 
-
-def canonical_profile(profile, protocol_version):
-    """Return the wire-layout identity document covered by the profile CRC.
-
-    Field names, context names, and scale strings are outside the document:
-    the CRC identifies byte placement and the dynamic page, and the profile
-    ID identifies which quantity each slot carries.
+    Covers protocol_version, every core frame schedule entry (frame index,
+    rate_div, phase), and every core field placement (frame, offset, width,
+    signed). Field names, scales, and dashboard presentation stay outside.
     """
-    result = {
-        "protocol_version": protocol_version,
-        "id": profile["id"],
-        "page_count": profile["page_count"],
-        "fields": sorted(
-            (
-                _field_contract(field, fixed=True)
-                for field in profile["fields"]
-            ),
-            key=lambda item: (item["page"], item["offset"]),
-        ),
-        "contexts": [
+    frames = sorted(
+        (
             {
-                "page": context["page"],
-                "tag": context["tag"],
-                "fields": [
-                    _field_contract(field, fixed=False)
-                    for field in context["fields"]
-                ],
+                "frame": row["frame"],
+                "rate_div": row["rate_div"],
+                "phase": row["phase"],
             }
-            for context in profile["contexts"]
-        ],
+            for row in document["frames"]
+        ),
+        key=lambda row: row["frame"],
+    )
+    fields = sorted(
+        (
+            {
+                "frame": field["frame"],
+                "offset": field["offset"],
+                "width": field["width"],
+                "signed": field["signed"],
+            }
+            for field in document["fields"]
+        ),
+        key=lambda row: (row["frame"], row["offset"]),
+    )
+    return {
+        "protocol_version": document["protocol_version"],
+        "frames": frames,
+        "fields": fields,
     }
-    if profile.get("padding"):
-        result["padding"] = sorted(profile["padding"],
-                                   key=lambda row: (row["page"], row.get("tag", -1), row["offset"]))
-    if profile.get("dynamic"):
-        result["dynamic"] = dict(profile["dynamic"])
-    return result
 
 
-def profile_crc16(profile, protocol_version):
-    canonical = canonical_profile(profile, protocol_version)
+def schema_crc16(document):
+    canonical = canonical_schema(document)
     encoded = json.dumps(
         canonical, sort_keys=True, separators=(",", ":")
     ).encode("utf-8")
     return crc16_ccitt_false(encoded)
 
 
-def control_frame(document, data_can_id, command):
-    """Return one schema-declared telemetry control frame."""
-    if type(data_can_id) is not int or not 1 <= data_can_id <= 0x7FF:
-        raise ValueError("data CAN ID must be a nonzero standard 11-bit ID")
+def build_control_payload(opcode, arg0=0, arg1=0, arg2=0, arg3=0, arg4=0):
+    """Encode one 8-byte unified v3 control frame with CRC-16/CCITT-FALSE."""
+    body = bytes((opcode, arg0, arg1, arg2, arg3, arg4))
+    return body + crc16_ccitt_false(body).to_bytes(2, "big")
+
+
+def verify_control_payload(payload):
+    payload = bytes(payload)
+    if len(payload) != 8:
+        return False
+    return crc16_ccitt_false(payload[:6]) == int.from_bytes(payload[6:], "big")
+
+
+STATIC_CONTROL_PAYLOADS = {
+    "start": build_control_payload(OPCODE_START),
+    "stop": build_control_payload(OPCODE_STOP),
+    "autostart_off": build_control_payload(OPCODE_AUTOSTART, 0),
+    "autostart_on": build_control_payload(OPCODE_AUTOSTART, 1),
+    "watch_clear": build_control_payload(OPCODE_WATCH_CLEAR),
+}
+
+
+def control_frame(document, base_can_id, command):
+    """Return ``(control_can_id, payload)`` for one named static v3 control command."""
+    if type(base_can_id) is not int or not 1 <= base_can_id <= MAX_BASE_CAN_ID:
+        raise ValueError(f"base CAN ID must be in 0x001..0x{MAX_BASE_CAN_ID:03X}")
     control = document.get("control") if isinstance(document, dict) else None
     if not isinstance(control, dict):
         raise ValueError("telemetry schema has no control contract")
     try:
-        maximum = int(control.get("maximum_data_can_id"), 0)
+        maximum = int(control.get("maximum_base_can_id"), 0)
     except (TypeError, ValueError) as error:
-        raise ValueError("telemetry control maximum CAN ID is invalid") from error
+        raise ValueError("telemetry control maximum base CAN ID is invalid") from error
     commands = control.get("commands")
     if (
         control.get("format") != "standard_11_bit_classical_can"
         or control.get("dlc") != 8
         or control.get("can_id") != CONTROL_CAN_ID_EXPRESSION
-        or not 1 <= maximum <= 0x7FE
+        or not 1 <= maximum <= MAX_BASE_CAN_ID
         or not isinstance(commands, dict)
     ):
         raise ValueError("telemetry control transport contract differs")
-    if data_can_id > maximum:
+    if base_can_id > maximum:
         raise ValueError(
-            f"data CAN ID must be in 0x001..0x{maximum:03X} for control"
+            f"base CAN ID must be in 0x001..0x{maximum:03X} for control"
         )
     encoded = commands.get(command)
     if not isinstance(encoded, str):
@@ -131,139 +163,143 @@ def control_frame(document, data_can_id, command):
         raise ValueError(
             f"telemetry control command {command!r} is not hexadecimal"
         ) from error
-    if len(payload) != 8 or crc16_ccitt_false(payload[:6]) != int.from_bytes(
-        payload[6:], "big"
-    ):
+    if not verify_control_payload(payload):
         raise ValueError(
             f"telemetry control command {command!r} has an invalid payload"
         )
-    return data_can_id + 1, payload
+    return base_can_id + CONTROL_CAN_ID_OFFSET, payload
 
 
-def _page_payload(encoded, context):
-    try:
-        payload = bytes.fromhex(encoded)
-    except (TypeError, ValueError) as error:
-        raise ValueError(f"{context} is not hexadecimal") from error
-    if len(payload) != 8 or crc16_ccitt_false(payload[:6]) != int.from_bytes(
-        payload[6:], "big"
-    ):
-        raise ValueError(f"{context} has an invalid payload")
-    return payload
+@dataclass(frozen=True)
+class WatchSlotSpec:
+    """One RAM parameter packed into a Dynamic Watch sub-group."""
+
+    name: str
+    address: int
+    width: int
+    signed: bool
+    scale: str = "raw count"
+    label: str = ""
+    unit: str = ""
+    digits: int = 0
+    group: str = "Watch"
+    description: str = ""
 
 
-def configuration_target(document, rom):
-    """Select the exact ROM's command document from the frame catalog."""
-    if not isinstance(document, dict) or not isinstance(rom, str):
-        return None
-    version = document.get("schema_version")
-    if version == 2:
-        targets = document.get("targets")
-        document = targets.get(rom) if isinstance(targets, dict) else None
-    if (
-        isinstance(document, dict)
-        and document.get("schema_version") == 1
-        and document.get("rom") == rom
-        and isinstance(document.get("configurations"), list)
-    ):
-        return document
-    return None
+def pack_watch_slots(slots):
+    """Pack up to 28 bytes of ``WatchSlotSpec`` items into 1..4 groups of <= 7 bytes.
 
-
-def configuration_commands(frames, profile, data_can_id, configuration_id):
-    """Return the control CAN ID and the (command, payload) frames that
-    install one configuration of the dynamic page of a profile.
-
-    ``frames`` is the generated command document of one ROM. ID 0 installs
-    the default configuration. The frames of any other ID stage every slot
-    of the groups that the schema states, in order and at the width of its
-    field, under that ID, and end with the COMMIT of those slot counts.
+    Uses first-fit decreasing by width to minimize the number of sub-groups
+    (maximizing per-parameter refresh rate) while keeping deterministic order.
     """
-    if type(data_can_id) is not int or not 1 <= data_can_id <= 0x7FE:
-        raise ValueError("data CAN ID must be in 0x001..0x7FE for control")
-    if (
-        not isinstance(frames, dict)
-        or frames.get("schema_version") != 1
-        or frames.get("profile") != profile.get("name")
-        or frames.get("can_id") != CONTROL_CAN_ID_EXPRESSION
-        or profile.get("dynamic") is None
-    ):
-        raise ValueError("configuration frames do not match the selected profile")
-    if configuration_id == 0:
-        payload = _page_payload(frames.get("default"), "the DEFAULT frame")
-        if payload[:6] != bytes((0xC0, 0, 0, 0, 0, 0)):
-            raise ValueError("the DEFAULT frame differs from C0 00 00 00 00 00")
-        return data_can_id + 1, (("page-default", payload),)
-    groups = next(
-        (
-            row["groups"]
-            for row in profile.get("configurations", ())
-            if row["id"] == configuration_id
-        ),
-        None,
+    items = tuple(slots)
+    if not items:
+        raise ValueError("at least one watch slot is required")
+    seen = set()
+    for slot in items:
+        if slot.width not in WATCH_ALLOWED_WIDTHS:
+            raise ValueError(f"{slot.name}: invalid watch slot width {slot.width}")
+        if slot.address % slot.width:
+            raise ValueError(
+                f"{slot.name}: address 0x{slot.address:08X} is not aligned to {slot.width}"
+            )
+        if not 0xFF000000 <= slot.address <= 0xFFFFFFFF:
+            raise ValueError(
+                f"{slot.name}: address 0x{slot.address:08X} is outside 0xFFxxxxxx"
+            )
+        if slot.name in seen:
+            raise ValueError(f"duplicate watch slot name {slot.name!r}")
+        seen.add(slot.name)
+
+    ordered = sorted(items, key=lambda item: (-item.width, item.name))
+    groups: list[list[WatchSlotSpec]] = []
+    used: list[int] = []
+    for slot in ordered:
+        placed = False
+        for index, current in enumerate(groups):
+            if (
+                used[index] + slot.width <= WATCH_MAX_BYTES_PER_GROUP
+                and len(current) < WATCH_MAX_SLOTS_PER_GROUP
+            ):
+                current.append(slot)
+                used[index] += slot.width
+                placed = True
+                break
+        if not placed:
+            if len(groups) >= WATCH_MAX_GROUPS:
+                raise ValueError(
+                    "selected watch slots exceed 4 sub-groups x 7 bytes (28 bytes max)"
+                )
+            groups.append([slot])
+            used.append(slot.width)
+    return tuple(tuple(group) for group in groups)
+
+
+def watch_commands(base_can_id, generation, groups, divider=1):
+    """Encode ``WATCH_SLOT`` + ``WATCH_COMMIT`` control frames for a watch layout.
+
+    Returns ``(control_can_id, tuple_of_(command_name, payload_bytes))``.
+    """
+    if type(base_can_id) is not int or not 1 <= base_can_id <= MAX_BASE_CAN_ID:
+        raise ValueError(f"base CAN ID must be in 0x001..0x{MAX_BASE_CAN_ID:03X}")
+    if type(generation) is not int or not 1 <= generation <= WATCH_MAX_GENERATION:
+        raise ValueError(f"watch generation must be in 1..{WATCH_MAX_GENERATION}")
+    if divider not in WATCH_DIVIDER_TO_POW2:
+        raise ValueError(f"watch divider must be one of {WATCH_ALLOWED_DIVIDERS}")
+    groups = tuple(tuple(group) for group in groups)
+    if not 1 <= len(groups) <= WATCH_MAX_GROUPS:
+        raise ValueError(f"watch groups count must be in 1..{WATCH_MAX_GROUPS}")
+
+    frames = []
+    counts = [0, 0, 0, 0]
+    for grp_idx, group in enumerate(groups):
+        if not 1 <= len(group) <= WATCH_MAX_SLOTS_PER_GROUP:
+            raise ValueError(
+                f"watch group {grp_idx} must contain 1..{WATCH_MAX_SLOTS_PER_GROUP} slots"
+            )
+        total_bytes = 0
+        for slot_idx, slot in enumerate(group):
+            if slot.width not in WATCH_ALLOWED_WIDTHS:
+                raise ValueError(f"{slot.name}: invalid watch width {slot.width}")
+            if slot.address % slot.width:
+                raise ValueError(
+                    f"{slot.name}: address 0x{slot.address:08X} is unaligned"
+                )
+            if not 0xFF000000 <= slot.address <= 0xFFFFFFFF:
+                raise ValueError(
+                    f"{slot.name}: address 0x{slot.address:08X} is outside 0xFFxxxxxx"
+                )
+            total_bytes += slot.width
+            desc = (grp_idx << 6) | (slot_idx << 3) | slot.width
+            addr24 = slot.address & 0xFFFFFF
+            payload = build_control_payload(
+                OPCODE_WATCH_SLOT,
+                generation,
+                desc,
+                (addr24 >> 16) & 0xFF,
+                (addr24 >> 8) & 0xFF,
+                addr24 & 0xFF,
+            )
+            frames.append(("watch_slot", payload))
+        if total_bytes > WATCH_MAX_BYTES_PER_GROUP:
+            raise ValueError(
+                f"watch group {grp_idx} uses {total_bytes} bytes, max {WATCH_MAX_BYTES_PER_GROUP}"
+            )
+        counts[grp_idx] = len(group)
+
+    div_pow2 = WATCH_DIVIDER_TO_POW2[divider]
+    rate_grp = (div_pow2 << 4) | len(groups)
+    n0_n1 = (counts[0] << 4) | counts[1]
+    n2_n3 = (counts[2] << 4) | counts[3]
+    commit = build_control_payload(
+        OPCODE_WATCH_COMMIT, generation, rate_grp, n0_n1, n2_n3, 0
     )
-    row = next(
-        (
-            row
-            for row in frames.get("configurations", ())
-            if isinstance(row, dict) and row.get("id") == configuration_id
-        ),
-        None,
-    )
-    if groups is None or row is None or not isinstance(row.get("frames"), list):
-        raise ValueError(f"configuration {configuration_id} is undefined")
-    widths = {
-        field["name"]: field["width"]
-        for field in profile.get("dynamic_fields", ())
-    }
-    expected = [
-        bytes((
-            0xC1,
-            configuration_id,
-            group_index << 7 | slot_index << 4 | widths[name],
-        ))
-        for group_index, group in enumerate(groups)
-        for slot_index, name in enumerate(group)
-    ]
-    counts = [len(group) for group in groups] + [0] * (2 - len(groups))
-    expected.append(bytes((0xC2, configuration_id, len(groups), *counts, 0)))
-    payloads = [
-        _page_payload(encoded, f"configuration {configuration_id} frame {index}")
-        for index, encoded in enumerate(row["frames"])
-    ]
-    if len(payloads) != len(expected) or any(
-        payload[:len(prefix)] != prefix
-        for payload, prefix in zip(payloads, expected)
-    ):
-        raise ValueError(
-            f"configuration {configuration_id} frames differ from its schema groups"
-        )
-    return data_can_id + 1, tuple(
-        (PAGE_COMMANDS[payload[0]], payload) for payload in payloads
-    )
+    frames.append(("watch_commit", commit))
+    return base_can_id + CONTROL_CAN_ID_OFFSET, tuple(frames)
 
 
 def scale_terms(scale):
-    """Return what the scale string of a field states for a host.
-
-    Arithmetic in ``raw`` opens the scale, after ``candidate`` for a
-    candidate conversion: the terms ``raw`` and decimal numbers joined by
-    ``+``, ``-``, ``*``, and ``/`` with the usual precedence, each separated
-    by a space, then an optional unit, then an optional ``; note``. It gives
-    ``conversion``, the factor and offset of the affine value in ``raw``,
-    ``candidate``, and the ``unit`` it names. ``enumeration: <n> <NAME>,
-    ...`` gives ``values`` and ``bits: <n> <NAME>, ...`` gives ``bits``, each
-    entry with its number and name. ``field <low> through <high> <scale>;
-    bits: <n> <NAME>, ...`` packs a value into bits ``low`` through ``high``
-    beside named bits outside them: it gives ``field``, the bit range with
-    the arithmetic or enumeration terms of the value, and ``bits``. Any other
-    scale describes the value and gives nothing. A scale that names ``raw``
-    states arithmetic, so one that does not parse raises ValueError, as does
-    a named entry that is not ``<n> <NAME>`` or that repeats a number or a
-    name, and a packed scale whose value states nothing, whose named values
-    exceed its bit range, or whose bits leave the 32-bit word or meet the
-    value.
-    """
+    """Return what the scale string of a field states for a host."""
     packed = PACKED_SCALE.fullmatch(scale)
     if packed is not None:
         low, high = int(packed[1]), int(packed[2])

@@ -230,8 +230,7 @@ DESIGNED = {
     "signal": Table(_plain("title", "domain", "priority", "coverage", "basis", "observes",
                            "note")),
     "field": Table(_plain("signal", "source", "origin", "width", "signed", "scale",
-                          "profiles", "page") + (("offset", HEX),)
-                   + _plain("context", "position") + (("dashboard", DASHBOARD),)),
+                          "frame") + (("offset", HEX),) + (("dashboard", DASHBOARD),)),
     "feature": Table(_plain("title", "summary", "specs", "acceptance", "requires", "vendor",
                             "requirements_state")
                      + (("catalog", Array(CATALOG)), ("target", Array(TARGET)))),

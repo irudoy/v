@@ -180,7 +180,7 @@ class RuntimeTarget:
     checksum_layout: rom_checksums.ChecksumLayout
     map_layout: map_switching_layout.Layout
     rolling_layout: rolling_launch_layout.Layout | None
-    telemetry_layout: can_telemetry_layout.Layout
+    telemetry_layout: can_telemetry_layout.Layout | None
     map_payloads: dict[str, bytes]
     rolling_payloads: dict[str, bytes]
     telemetry_payloads: dict[str, bytes]
@@ -279,7 +279,9 @@ def load_payload_locks(path=DEFAULT_PAYLOADS):
                 allow_empty=True,
             ),
             telemetry_payloads=_decode_payloads(
-                row["telemetry_units"], f"{rom}.telemetry_units"
+                row["telemetry_units"],
+                f"{rom}.telemetry_units",
+                allow_empty=True,
             ),
         )
     return result
@@ -295,10 +297,7 @@ def _add_mapping(mapping, source, target, context):
 
 
 def _canonical_telemetry_fields():
-    manifest = can_telemetry_profile.load_manifest()
-    return tuple(manifest.fields) + tuple(
-        field for context in manifest.contexts for field in context.fields
-    )
+    return tuple(can_telemetry_profile.load_manifest().fields)
 
 
 def _address_mapping(profile):
@@ -751,17 +750,28 @@ def _render_startup_wrapper(
 ):
     ee = profile.eeprom_persistence
     stock_init = profile.map_hook_by_key["startup_initializer"].stock
+    can_check = (
+        "mov.l @(startup_can_pr,pc),r1\n"
+        "cmp/eq r1,r0\n"
+        "bf startup_check_cold\n"
+        "mov.l @(0x4,r15),r0\n"
+        "startup_check_cold:\n"
+        if can_return_pc
+        else ""
+    )
+    can_literal = (
+        "startup_can_pr:\n"
+        f".long 0x{can_return_pc:08X}\n"
+        if can_return_pc
+        else ""
+    )
     return (
         f"// Relocated startup wrapper for {profile.rom} (direct at 0x{sw_start:08X}, no thunk).\n"
         f".org 0x{sw_start:08X}\n"
         "startup_wrapper:\n"
         "sts.l pr,@-r15\n"
         "mov.l @r15,r0\n"
-        "mov.l @(startup_can_pr,pc),r1\n"
-        "cmp/eq r1,r0\n"
-        "bf startup_check_cold\n"
-        "mov.l @(0x4,r15),r0\n"
-        "startup_check_cold:\n"
+        f"{can_check}"
         "mov.l @(startup_cold_pr,pc),r1\n"
         "cmp/eq r1,r0\n"
         "bf startup_warm_reinit\n"
@@ -800,8 +810,7 @@ def _render_startup_wrapper(
         "nop\n"
         "\n"
         ".align 4\n"
-        "startup_can_pr:\n"
-        f".long 0x{can_return_pc:08X}\n"
+        f"{can_literal}"
         "startup_cold_pr:\n"
         f".long 0x{ee.startup_cold_return_pc:08X}\n"
         "startup_stock_initializer:\n"
@@ -1119,6 +1128,8 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
     limiter_commit = base.code_region_by_key["limiter_commit"].entry + delta
     can_return_pc = (
         can_base.code_region_by_key["startup_wrapper"].entry + delta + 0x24
+        if profile.capabilities.can_telemetry
+        else 0
     )
     custom_sources = {
         "selector_host": "map-switching-jk08a-selector-host.s",
@@ -1984,15 +1995,19 @@ def project_relocated_target(rom, locks=None):
         profile, stock_sha256, mapping, map_payloads
     )
     # A relocated target carries no Rolling Launch stage, and telemetry
-    # composes on the map stage.
-    telemetry_layout = _project_can(
-        profile,
-        stock_sha256,
-        mapping,
-        telemetry_payloads,
-        ZERO_SHA256 if locks is None else locks.map_stage_sha256,
-        ZERO_SHA256 if locks is None else locks.telemetry_stage_sha256,
-    )
+    # composes on the map stage only when capabilities.can_telemetry is True.
+    if profile.capabilities.can_telemetry:
+        telemetry_layout = _project_can(
+            profile,
+            stock_sha256,
+            mapping,
+            telemetry_payloads,
+            ZERO_SHA256 if locks is None else locks.map_stage_sha256,
+            ZERO_SHA256 if locks is None else locks.telemetry_stage_sha256,
+        )
+    else:
+        telemetry_layout = None
+        telemetry_payloads = {}
     return RuntimeTarget(
         rom=rom,
         family=profile.family,
@@ -2078,18 +2093,24 @@ def _validate_projected_bindings(target):
             f"{target.rom}: disabled Rolling Launch has runtime artifacts"
         )
 
-    actual_can_hooks = {
-        item.key: (item.address, item.stock, item.replacement)
-        for item in target.telemetry_layout.hooks
-    }
-    expected_can_hooks = {
-        item.key: (item.address, item.base, item.replacement)
-        for item in profile.can_hooks
-    }
-    if actual_can_hooks != expected_can_hooks:
-        raise RuntimeTargetError(
-            f"{target.rom}: projected CAN hooks differ"
-        )
+    if target.telemetry_layout is None:
+        if target.telemetry_payloads:
+            raise RuntimeTargetError(
+                f"{target.rom}: disabled CAN telemetry has runtime artifacts"
+            )
+    else:
+        actual_can_hooks = {
+            item.key: (item.address, item.stock, item.replacement)
+            for item in target.telemetry_layout.hooks
+        }
+        expected_can_hooks = {
+            item.key: (item.address, item.base, item.replacement)
+            for item in profile.can_hooks
+        }
+        if actual_can_hooks != expected_can_hooks:
+            raise RuntimeTargetError(
+                f"{target.rom}: projected CAN hooks differ"
+            )
 
     can_symbols = profile.can_symbol_by_key
     allocation_differs = any((
@@ -2098,10 +2119,16 @@ def _validate_projected_bindings(target):
         target.map_layout.claimed_rom.end != profile.injected_rom.end,
         target.map_layout.ram.reservation.start
         != profile.injected_ram.start,
-        target.telemetry_layout.mailbox_record_address
-        != can_symbols["mailbox_record_address"],
-        target.telemetry_layout.mailbox_record_stock
-        != can_symbols["mailbox_record_stock"],
+        *(
+            (
+                target.telemetry_layout.mailbox_record_address
+                != can_symbols["mailbox_record_address"],
+                target.telemetry_layout.mailbox_record_stock
+                != can_symbols["mailbox_record_stock"],
+            )
+            if target.telemetry_layout is not None
+            else ()
+        ),
     ))
     if profile.map_variant == "dual-cvtc":
         exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]
@@ -2284,7 +2311,8 @@ def validate_relocated_target(target, locks):
     map_switching_layout.validate_structure(target.map_layout)
     if target.rolling_layout is not None:
         rolling_launch_layout.validate_structure(target.rolling_layout)
-    can_telemetry_layout.validate_structure(target.telemetry_layout)
+    if target.telemetry_layout is not None:
+        can_telemetry_layout.validate_structure(target.telemetry_layout)
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
     )
@@ -2295,8 +2323,12 @@ def validate_relocated_target(target, locks):
         if target.rolling_layout is not None
         else None
     )
-    telemetry_parsed = can_telemetry_assembly.validate_assembly_sources(
-        target.telemetry_layout
+    telemetry_parsed = (
+        can_telemetry_assembly.validate_assembly_sources(
+            target.telemetry_layout
+        )
+        if target.telemetry_layout is not None
+        else None
     )
     map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, target.map_payloads
@@ -2305,11 +2337,12 @@ def validate_relocated_target(target, locks):
         rolling_launch_assembly.validate_instruction_semantics(
             target.rolling_layout, rolling_parsed, target.rolling_payloads
         )
-    can_telemetry_assembly.validate_instruction_semantics(
-        target.telemetry_layout,
-        telemetry_parsed,
-        target.telemetry_payloads,
-    )
+    if target.telemetry_layout is not None:
+        can_telemetry_assembly.validate_instruction_semantics(
+            target.telemetry_layout,
+            telemetry_parsed,
+            target.telemetry_payloads,
+        )
     map_result = map_switching_compose.compose(
         layout=target.map_layout,
         image=target.stock_image,
@@ -2327,19 +2360,28 @@ def validate_relocated_target(target, locks):
     telemetry_base = (
         rolling_result.data if rolling_result is not None else map_result.data
     )
-    telemetry_result = can_telemetry_compose.compose(
-        layout=target.telemetry_layout,
-        base=telemetry_base,
-        blobs=target.telemetry_payloads,
+    telemetry_base_sha256 = (
+        rolling_result.sha256
+        if rolling_result is not None
+        else map_result.sha256
+    )
+    telemetry_result = (
+        can_telemetry_compose.compose(
+            layout=target.telemetry_layout,
+            base=telemetry_base,
+            blobs=target.telemetry_payloads,
+        )
+        if target.telemetry_layout is not None
+        else None
     )
     actual = (
         map_result.sha256,
+        telemetry_base_sha256,
         (
-            rolling_result.sha256
-            if rolling_result is not None
-            else map_result.sha256
+            telemetry_result.sha256
+            if telemetry_result is not None
+            else telemetry_base_sha256
         ),
-        telemetry_result.sha256,
     )
     expected = (
         locks.map_stage_sha256,
@@ -2387,7 +2429,11 @@ def main(argv=None):
             if target.rolling_layout is None
             else target.rolling_layout.assembled_instruction_count
         )
-        + target.telemetry_layout.assembled_instruction_count
+        + (
+            0
+            if target.telemetry_layout is None
+            else target.telemetry_layout.assembled_instruction_count
+        )
         for target in targets.values()
     )
     print(

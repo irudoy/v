@@ -83,7 +83,7 @@ TARGET_STATUSES = ("supported", "planned", "unsupported")
 ENTITY_VOCABULARY = {
     "signal": {
         "priority": ("core", "high", "medium", "research"),
-        "coverage": ("fixed", "rotating", "latched", "stock-can", "external", "absent"),
+        "coverage": ("fixed", "rotating", "latched", "stock-can", "watch", "external", "absent"),
         "basis": ("exact-code", "exact-code+homologous-diagnostic", "measurement-requirement",
                   "passive-can", "patch-design"),
     },

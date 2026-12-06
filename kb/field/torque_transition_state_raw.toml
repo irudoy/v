@@ -1,12 +1,13 @@
+retired = true
 signal = "torque_request_states/signal"
 source = "ignition_transition_state_q8/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
 scale = "raw count"
-profiles = ["tuning"]
-page = 3
 offset = 0x4
+page = 3
+profiles = ["tuning"]
 
 [dashboard]
 label = "Generated torque transition state"

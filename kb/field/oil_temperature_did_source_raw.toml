@@ -3,8 +3,8 @@ source = "oil_temperature_did_source/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-context = "air_oil_temperature_and_af_state"
-position = 1
+frame = 7
+offset = 0x1
 
 [dashboard]
 label = "Oil temperature"

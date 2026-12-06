@@ -22,7 +22,7 @@ def _feedback_observed(event):
 
 
 class MapSelectionAudit:
-    def __init__(self, expected_identity, profile, tick_divisor):
+    def __init__(self, expected_identity, schema, tick_divisor):
         self.expected_identity = expected_identity
         self.events = []
         self.tracker = MapTracker(on_selection=self.events.append)
@@ -31,8 +31,16 @@ class MapSelectionAudit:
         self.indices = []
         self.displays = []
         self.mil_displays = []
-        context_count = 1 + max(context["tag"] for context in profile["contexts"])
-        self.refresh_seconds = context_count * BASE_TICK_SECONDS * tick_divisor
+        map_field = next(
+            (f for f in schema["fields"] if f["name"] == "active_map_index"),
+            None,
+        )
+        rate_div = (
+            schema["frames"][map_field["frame"]]["rate_div"]
+            if map_field is not None
+            else 2
+        )
+        self.refresh_seconds = rate_div * BASE_TICK_SECONDS * tick_divisor
         feedback = load_layout().feedback
         self.display_gap_limit = min(
             feedback.default_on_frames, feedback.default_off_frames
@@ -59,8 +67,8 @@ class MapSelectionAudit:
                 self.mil_displays.append((time, mil_state))
 
     def snapshot(self, snapshot, identity):
-        self.tracker.tick(snapshot.timestamp, snapshot.tick16)
-        self.mil_tracker.tick(snapshot.timestamp, snapshot.tick16)
+        self.tracker.tick(snapshot.timestamp, snapshot.seq8)
+        self.mil_tracker.tick(snapshot.timestamp, snapshot.seq8)
         if snapshot.schema_verified and identity == self.expected_identity:
             index = snapshot.fields.get("active_map_index")
             if index is not None:

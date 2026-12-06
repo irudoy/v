@@ -78,16 +78,17 @@ class TargetsTest(unittest.TestCase):
         self.assertEqual(missing.exception.code, 3)
 
     def test_a_field_reads_the_symbol_of_its_role_or_else_of_its_source(self):
-        source = "knock_branch_state_raw"
+        source = "alpha_n_flow_raw"
         role = targets.target("can_telemetry", "jk78c")["roles"][source]["symbol"]
-        self.assertEqual(role, "knock_direct_difference_inhibit_state/ram")
+        self.assertEqual(role, "fuel_compensation_column_coordinate_snapshot/ram")
         self.assertEqual(targets.field_meaning("can_telemetry", source, "jk78c"), role)
         self.assertEqual(targets.field_meaning("can_telemetry", source, "7mfk"),
                          targets.field_meaning("can_telemetry", source, "jk00c"))
         # A source without a symbol on the layout reads nothing there.
-        self.assertIsNone(targets.field_meaning("can_telemetry", source, "1me3b"))
         self.assertIsNone(targets.field_meaning(
-            "can_telemetry", "ltft_publication_neutral_control_raw", "jk00c"))
+            "can_telemetry", "exhaust_cvtc_actual_b1_raw", "1me3b"))
+        self.assertIsNone(targets.field_meaning(
+            "can_telemetry", "knock_timing_state_raw", "1me3b"))
 
     def test_an_image_has_the_layout_of_its_family(self):
         self.assertEqual(targets.layout_of("1ND3B"), "1nd")

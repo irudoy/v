@@ -107,8 +107,10 @@ def adcsr2_fields(value):
 AXIS = struct.unpack_from(f">{ROW_WORDS}H", ROM, SPEED_AXIS)
 # The record states engine speed as the coordinate 0xFFFF11F4.
 RPM_STEP = Fraction(RPM_PER_COUNT)
+# The 2026-09-21 recording used the historical 5-context telemetry schedule.
+HISTORICAL_CONTEXT_COUNT = 5
 INTERVAL = Fraction(
-    PROFILE["context_count"] * PROFILE["base_tick_numerator"], PROFILE["pphi_hz"]
+    HISTORICAL_CONTEXT_COUNT * PROFILE["base_tick_numerator"], PROFILE["pphi_hz"]
 )
 FULL_COVERAGE_RPM = SECONDS_PER_CYCLE_AT_ONE_RPM / INTERVAL
 

@@ -9,7 +9,6 @@ import pytest
 from patches import build_rom
 from patches import calibration_ranges
 from patches import can_telemetry
-from patches import can_telemetry_history
 from patches import extract_calibration
 from patches import map_switching_compose
 from patches import rom_checksums
@@ -214,32 +213,10 @@ def closed(data):
     return bytes(rom_checksums.recalculate(bytearray(data), target("JK08A").checksum_layout))
 
 
-def _with_historical_telemetry(source, current, endpoint_key):
-    """Install a frozen historical CAN telemetry endpoint onto a lower image."""
-    endpoint = can_telemetry_history.endpoint(endpoint_key)
-    data = bytearray(source)
-    for unit in endpoint.units:
-        data[unit.start : unit.end] = unit.payload
-    for hook in endpoint.hooks:
-        data[hook.address : hook.address + hook.width] = hook.value.to_bytes(
-            hook.width, "big"
-        )
-    protocol = can_telemetry_history.PROTOCOLS[endpoint.protocol_version]
-    configuration = build_rom.builtin_profile("JK08A").telemetry
-    data[
-        endpoint.configuration_address : endpoint.configuration_address + protocol.size
-    ] = protocol.encode(configuration, endpoint)
-    data[
-        endpoint.mailbox_record_address : endpoint.mailbox_record_address + 4
-    ] = protocol.mailbox_record(configuration.can_id)
-    return closed(data)
-
-
-def endpoint_image(key, *, record=None, lower=False, telemetry_endpoint=None):
-    """Return the current build with a flashed endpoint at its own addresses
-    in place of the current Rolling Launch layer; ``lower`` returns the bytes
-    below the CAN telemetry layer, and ``telemetry_endpoint`` installs that
-    frozen historical CAN telemetry endpoint instead of the current one."""
+def endpoint_image(key, *, record=None, lower=False):
+    """Return the current build with a flashed Rolling Launch endpoint at its
+    own addresses in place of the current Rolling Launch layer; ``lower``
+    returns the bytes below the CAN telemetry layer."""
     current = target("JK08A")
     source = closed(endpoint_images.with_endpoint(
         current,
@@ -247,24 +224,16 @@ def endpoint_image(key, *, record=None, lower=False, telemetry_endpoint=None):
         key,
         endpoint_images.record(key) if record is None else record,
     ))
-    if lower or telemetry_endpoint is not None:
+    if lower:
         source = runtime_endpoints.strip_telemetry_endpoint(
             source, current.telemetry_layout, "current", current.checksum_layout
         )
-    if telemetry_endpoint is not None:
-        source = _with_historical_telemetry(source, current, telemetry_endpoint)
     return source
 
 
-def changed_target(*, telemetry=False):
-    """Return the JK08A target with a different current ignition adapter;
-    ``telemetry`` also changes the current CAN telemetry capture unit."""
+def changed_target():
+    """Return the JK08A target with a different current ignition adapter."""
     current = target("JK08A")
-    if telemetry:
-        telemetry_payloads = dict(current.telemetry_payloads)
-        capture = telemetry_payloads["capture"]
-        telemetry_payloads["capture"] = bytes([capture[0] ^ 1]) + capture[1:]
-        current = replace(current, telemetry_payloads=telemetry_payloads)
     payloads = dict(current.rolling_payloads)
     blob = payloads["ignition_adapter"]
     payloads["ignition_adapter"] = blob[:-1] + bytes([blob[-1] ^ 0x5A])
@@ -289,30 +258,24 @@ def selected_target(monkeypatch):
     calibration_ranges.load.cache_clear()
 
 
-@pytest.mark.parametrize("telemetry", (False, True))
 @pytest.mark.parametrize("key", FLASHED_ENDPOINTS)
 def test_flashed_endpoint_survives_a_change_of_the_current_runtime(
-    selected_target, key, telemetry
+    selected_target, key
 ):
-    changed = changed_target(telemetry=telemetry)
-    telemetry_state = FLASHED_TELEMETRY if telemetry else "current"
-    source = bytearray(
-        endpoint_image(
-            key, telemetry_endpoint=FLASHED_TELEMETRY if telemetry else None
-        )
-    )
+    changed = changed_target()
+    source = bytearray(endpoint_image(key))
     family = changed.map_layout.families[0]
     source[family.canonical_address] ^= 1
     source = closed(source)
     selected_target["JK08A"] = changed
     classification = runtime_endpoints.classify_runtime(source, changed, "flashed")
     assert classification == runtime_endpoints.Classification(
-        telemetry=telemetry_state, rolling=key
+        telemetry="current", rolling=key
     )
     extraction = extract_calibration.extract(source, rom="JK08A")
     states = dict(extraction.calibration.source)
     assert states["rolling_launch"] == key
-    assert states["can_telemetry"] == telemetry_state
+    assert states["can_telemetry"] == "current"
     assert extraction.telemetry is not None
     assert any(
         element.address == family.canonical_address
@@ -401,135 +364,6 @@ SCHEMA_5_SLOTS = (
     "0002" "14" "78" "0338",
     "0000" "00" "00" "03e8",
 )
-
-
-# The CAN telemetry endpoint of both flashed images.
-FLASHED_TELEMETRY = "schema2-profile9"
-TELEMETRY_CHANGES = (
-    "unit-span", "configuration-span", "hook-value", "hook-address", "protocol"
-)
-
-
-def changed_telemetry(change, monkeypatch):
-    """Return ``changed_target()`` with one change of the current CAN
-    telemetry: the control unit or the configuration record moved into the
-    reserve, a hook word with a new value or at a new address, or a new
-    configuration protocol."""
-    current = changed_target()
-    layout = current.telemetry_layout
-    reserve = layout.reserved_rom
-    if change == "unit-span":
-        units = tuple(
-            replace(unit, span=replace(
-                unit.span, start=reserve.start, end=reserve.start + unit.span.size
-            )) if unit.key == "control" else unit
-            for unit in layout.assembly_units
-        )
-        layout = replace(
-            layout,
-            assembly_units=units,
-            reserved_rom=replace(reserve, start=reserve.start + 0x200),
-        )
-    elif change == "configuration-span":
-        size = layout.configuration.size
-        layout = replace(
-            layout,
-            configuration=replace(
-                layout.configuration, start=reserve.start, end=reserve.start + size
-            ),
-            reserved_rom=replace(reserve, start=reserve.start + size),
-        )
-    elif change == "hook-value":
-        layout = replace(layout, hooks=tuple(
-            replace(hook, replacement=hook.replacement + 4)
-            if hook.key == "knock_margin_latch" else hook
-            for hook in layout.hooks
-        ))
-    elif change == "hook-address":
-        stock = current.stock_image.data
-        moved = layout.hook_by_key["hcan1_recovery_init"]
-        address = moved.address + 4
-        assert not runtime_endpoints.historical_write_offsets("JK08A").intersection(
-            range(address, address + moved.width)
-        )
-        moved = replace(moved, address=address, stock=int.from_bytes(
-            stock[address : address + moved.width], layout.byte_order
-        ))
-        layout = replace(layout, hooks=tuple(
-            moved if hook.key == moved.key else hook for hook in layout.hooks
-        ))
-    else:
-        monkeypatch.setattr(can_telemetry, "CONFIG_VERSION", 3)
-        monkeypatch.setattr(can_telemetry, "CONFIG_INTEGRITY", 0x54454C33)
-    return replace(current, telemetry_layout=layout)
-
-
-@pytest.mark.parametrize("change", TELEMETRY_CHANGES)
-@pytest.mark.parametrize("key", FLASHED_ENDPOINTS)
-def test_flashed_telemetry_survives_a_change_of_the_current_telemetry(
-    selected_target, monkeypatch, key, change
-):
-    source = bytearray(
-        endpoint_image(key, telemetry_endpoint=FLASHED_TELEMETRY)
-    )
-    family = target("JK08A").map_layout.families[0]
-    source[family.canonical_address] ^= 1
-    source = closed(source)
-    changed = changed_telemetry(change, monkeypatch)
-    selected_target["JK08A"] = changed
-    assert runtime_endpoints.classify_runtime(
-        source, changed, "flashed"
-    ) == runtime_endpoints.Classification(telemetry=FLASHED_TELEMETRY, rolling=key)
-    extraction = extract_calibration.extract(source, rom="JK08A")
-    states = dict(extraction.calibration.source)
-    assert (states["rolling_launch"], states["can_telemetry"]) == (
-        key, FLASHED_TELEMETRY
-    )
-    assert extraction.telemetry == build_rom.builtin_profile("JK08A").telemetry
-
-
-@pytest.mark.parametrize("payload_changed", (False, True))
-def test_hook_value_at_both_addresses_is_refused(monkeypatch, payload_changed):
-    """With the current hook word moved, an image with the hook value at both
-    addresses is refused: as the current endpoint with a leftover word of the
-    historical endpoint, or, when the current payload differs, as the
-    historical endpoint with a current word outside it."""
-    changed = changed_telemetry("hook-address", monkeypatch)
-    if payload_changed:
-        payloads = dict(changed.telemetry_payloads)
-        capture = payloads["capture"]
-        payloads["capture"] = bytes([capture[0] ^ 1]) + capture[1:]
-        changed = replace(changed, telemetry_payloads=payloads)
-    hook = changed.telemetry_layout.hook_by_key["hcan1_recovery_init"]
-    source = bytearray(endpoint_image("schema-5-fixed-trim"))
-    source[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
-        hook.width, "big"
-    )
-    with pytest.raises(
-        runtime_endpoints.EndpointError, match="partial or unknown CAN telemetry state"
-    ):
-        runtime_endpoints.classify_runtime(closed(source), changed, "mixed")
-
-
-def test_leftover_historical_telemetry_unit_is_refused(monkeypatch):
-    """An image holds no byte of a historical telemetry endpoint outside the
-    telemetry layer that it classifies as."""
-    changed = changed_telemetry("unit-span", monkeypatch)
-    key = "schema-5-fixed-trim"
-    clean = endpoint_image(key, lower=True)
-    assert runtime_endpoints.classify_runtime(
-        clean, changed, "clean"
-    ) == runtime_endpoints.Classification(telemetry="absent", rolling=key)
-    control = next(
-        unit for unit in can_telemetry_history.endpoint(FLASHED_TELEMETRY).units
-        if unit.key == "control"
-    )
-    leftover = bytearray(clean)
-    leftover[control.start : control.end] = control.payload
-    with pytest.raises(
-        runtime_endpoints.EndpointError, match="partial or unknown CAN telemetry state"
-    ):
-        runtime_endpoints.classify_runtime(closed(leftover), changed, "leftover")
 
 
 def schema_5_record(*slots):

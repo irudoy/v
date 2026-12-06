@@ -1,11 +1,12 @@
+retired = true
 signal = "knock_branch_controls/signal"
 source = "knock_direct_difference_inhibit_shared_flags/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 4
 offset = 0x2
+page = 4
+profiles = ["tuning"]
 
 [dashboard]
 label = "Knock branch state"

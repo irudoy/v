@@ -182,6 +182,24 @@ HOLD_SOURCES = {
     "rolling_launch_speed_age_raw": "speed_age",
     "ignition_dwell_angle_raw": "dwell",
 }
+WATCH_HOLD_ALIASES = {
+    "rolling_launch_control_error_raw": "rl_control_error",
+    "rolling_launch_law_output_raw": "rl_law_output",
+    "rolling_launch_mode_trim": "rl_mode_trim",
+    "rolling_launch_consumed_q_sum_raw": "rl_consumed_q_sum",
+    "rolling_launch_cut_fraction_raw": "rl_cut_fraction",
+    "rolling_launch_cut_counter": "rl_cut_counter",
+    "rolling_launch_efficiency": "rl_efficiency",
+    "rolling_launch_speed_sample_raw": "rl_speed_sample",
+    "rolling_launch_selected_target_raw": "rl_selected_target",
+    "rolling_launch_status": "rl_status",
+    "rolling_launch_rpm_sample_raw": "rl_rpm_sample",
+    "rolling_launch_stock_command_raw": "rl_stock_timing",
+    "rolling_launch_effective_command_raw": "rl_effective_timing",
+    "rolling_launch_accepted_button_raw": "rl_accepted_button",
+    "rolling_launch_speed_age_raw": "rl_speed_age",
+    "ignition_dwell_angle_raw": "ignition_dwell_angle",
+}
 # The sample attributes of the schema 6 views of the current runtime.
 CURRENT_VIEWS = (
     "control_error", "law_output", "mode_trim", "consumed_q_sum",
@@ -329,9 +347,18 @@ class DynamicPage:
 
     @classmethod
     def of(cls, profile):
+        if not profile or "configurations" not in profile:
+            return cls(None, frozenset(), {})
+        field = profile.get("dynamic_page", {}).get("configuration_field")
+        dynamic = frozenset(
+            name
+            for row in profile.get("configurations", ())
+            for names in row["groups"]
+            for name in names
+        )
         return cls(
-            can_telemetry.configuration_field(profile),
-            can_telemetry.dynamic_field_names(profile),
+            field,
+            dynamic,
             {
                 row["id"] | index << 7: frozenset(names)
                 for row in profile.get("configurations", ())
@@ -451,7 +478,7 @@ def read_mlg(path: Path) -> Capture:
     if missing:
         raise ValueError(f"{path}: missing channels {', '.join(missing)}")
     ticks = mlg_retime.unwrap_ticks(columns["tick16"], columns.get("elapsed"))
-    page = DynamicPage.of(can_telemetry.load_schema()[1]["tuning"])
+    page = DynamicPage.of(can_telemetry.load_schema())
     samples = []
     previous = None
     for index, tick in enumerate(ticks):
@@ -480,13 +507,18 @@ def read_trc(
     profile: str = "tuning",
     can_id: int = 0x6F0,
     tick_divisor: int = 1,
+    watch_session=None,
 ) -> Capture:
     """Replay a PEAK TRC through the dashboard model into verified snapshots."""
     path = Path(path)
     digest = _sha256_file(path)
     trace = peak_trc_audit.load_trace(path)
-    model = DashboardModel(profile, can_id, tick_divisor)
-    page = DynamicPage.of(model.decoder.profile)
+    if watch_session is None:
+        watch_session = can_telemetry.load_watch_sidecar(path)
+    model = DashboardModel(
+        can_id=can_id, tick_divisor=tick_divisor, watch_session=watch_session
+    )
+    page = DynamicPage.of(model.decoder.schema)
     samples = []
     first_pages = []
     last_pages = []
@@ -494,16 +526,18 @@ def read_trc(
     dashboard = []
     bus = {can_id: [] for can_id in BUS_IDS}
     group_start = None
+    pedal_180 = None
     run = None
+    core_sources = tuple(s for s in TELEMETRY_SOURCES if s != "app1_raw")
     for frame in trace.frames:
         timestamp = frame.offset_ms / 1000.0
         standard = not frame.extended and not frame.remote
         if standard and frame.can_id in bus:
             bus[frame.can_id].append((frame.offset_ms, bytes(frame.data)))
+        if standard and frame.can_id == 0x180 and len(frame.data) >= 7:
+            pedal_180 = (frame.data[5] << 2) | (frame.data[6] >> 6)
         if standard and frame.can_id == can_id and len(frame.data) == 8:
-            # The low nibble of byte 0 is the page index of a group.
-            if not frame.data[0] & 0x0F:
-                group_start = frame.offset_ms
+            group_start = frame.offset_ms
         snapshot = model.process_frame(
             FrameRecord(
                 arbitration_id=frame.can_id,
@@ -521,9 +555,12 @@ def read_trc(
             standard and frame.can_id == DASHBOARD_STATE_ID and len(frame.data) >= 6
         ):
             dashboard.append((frame.offset_ms, model.dashboard_state_raw))
-        if snapshot is None or not model.schema_verified:
+        if snapshot is None or not model.schema_verified or group_start is None:
             continue
-        if any(name not in model.raw for name in TELEMETRY_SOURCES):
+        if any(name not in model.raw for name in core_sources):
+            continue
+        app1 = model.raw.get("app1_raw", model.watch_raw.get("app1_raw", pedal_180))
+        if app1 is None:
             continue
         rpm_raw = model.engine_speed_counts
         if rpm_raw is None:
@@ -534,8 +571,17 @@ def read_trc(
             raise ValueError(f"{path}: the capture spans more than one producer run")
 
         def value(name):
+            if name in snapshot.watch_fields:
+                return snapshot.watch_fields[name]
+            alias = WATCH_HOLD_ALIASES.get(name)
+            if alias and alias in snapshot.watch_fields:
+                return snapshot.watch_fields[alias]
             if name in model.raw:
                 return model.raw[name]
+            if name == "app1_raw":
+                return app1
+            if name == "coolant_raw" and model.coolant_551_c is not None:
+                return int(round(model.coolant_551_c + 40.0))
             return getattr(model, name, None)
 
         samples.append(_sample(snapshot.unwrapped_tick, value, rpm_raw, page))

@@ -3,15 +3,15 @@ origin = "rom_configuration"
 width = 1
 signed = false
 scale = "identity"
-context = "health"
-position = 0
+frame = 8
+offset = 0x0
 
 [dashboard]
 label = "Protocol version"
 digits = 0
 group = "Transport"
-panel = "Throttle sensors and protocol"
-order = 30
+panel = "Protocol and diagnostics"
+order = 10
 description = """
 Telemetry protocol version that the ECU reports in the health context. \
 Values are converted only when it matches the bundled schema."""

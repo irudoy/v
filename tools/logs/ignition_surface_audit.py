@@ -348,7 +348,7 @@ def _map_number_at(
 
 
 def _samples(trace, commits, profile: str, can_id: int, tick_divisor: int):
-    model = DashboardModel(profile, can_id, tick_divisor)
+    model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor)
     commit_times = tuple(commit.timestamp for commit in commits)
     samples = []
     required = (

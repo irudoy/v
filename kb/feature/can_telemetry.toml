@@ -1,31 +1,30 @@
 title = "CAN telemetry"
 summary = """
-Custom CAN telemetry, disabled by default: a firmware producer transmits the \
-fields of the telemetry profile in fixed and context pages under the \
-ROM-neutral schema 2 wire contract on a CAN mailbox of each layout, and the \
-host schema, decoder, dashboard, and recorder use the same profile \
-identity."""
+Custom CAN Telemetry v3 on JK08A, disabled by default: Multi-ID staggered \
+frames on base_can_id + 0..8 (97.66 / 48.83 / 12.21 Hz) over one TX mailbox, \
+optional on-the-fly Dynamic Watch on base_can_id + 9 (up to 4 groups x 7 \
+bytes), and unified CRC-protected control on base_can_id + 0x0F."""
 specs = ["patches/can-telemetry.md"]
 base_tick_numerator = 204800
 byte_order = "big"
 candidate_can_id = 1776
 candidate_tick_divisor = 1
-context_count = 5
-context_pages = [9, 10]
-fixed_page_count = 9
+control_can_id_offset = 15
+core_frame_count = 9
 full_rate_hz = 97.65625
-header_sequence_bits = 4
 pphi_hz = 20000000
-protocol_version = 2
-rotating_divisor = 5
-telemetry_profile = "tuning"
+protocol_version = 3
+rotating_divisor = 8
+telemetry_profile = "v3"
+watch_frame_offset = 9
+watch_max_bytes_per_group = 7
+watch_max_groups = 4
 
 [[target]]
 layout = "1ek7a"
-status = "supported"
+status = "planned"
 note = """
-HCAN1 mailbox 26 transmits and stock-inactive mailbox 31 receives control. \
-SLE1 completion tail-chains the stock handler."""
+CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
 feedback_payload_offset = 322
 mailbox_index = 26
 mailbox_mask = 1024
@@ -114,10 +113,9 @@ stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
 layout = "1me3b"
-status = "supported"
+status = "planned"
 note = """
-Mailbox 26 tail-chain type A3 feedback record and unavailable fields require \
-explicit variants"""
+CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
 feedback_payload_offset = 322
 mailbox_index = 26
 mailbox_mask = 1024
@@ -205,10 +203,9 @@ stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
 layout = "1nd"
-status = "supported"
+status = "planned"
 note = """
-Mailbox 26 tail-chain type A3 feedback record and unavailable fields require \
-explicit variants"""
+CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
 feedback_payload_offset = 322
 mailbox_index = 26
 mailbox_mask = 1024
@@ -276,13 +273,6 @@ recorded in diamond-macaque/ram. The JK08A byte-producer homolog, \
 alpha_n_flow/ram at fffe8164, indexes only 4x4 surface 00009ce0."""
 symbol = "fuel_compensation_column_coordinate_snapshot/ram"
 
-[target.roles.knock_branch_state_raw]
-note = """
-Coordinator 0006d948 keeps the direct-difference inhibit in bit 6 of \
-fffe948b, and function 000a254a updates bit 7 independently. The capture \
-moves bit 6 into wire bit 7 and clears the other bits of the wire byte."""
-symbol = "knock_direct_difference_inhibit_state/ram"
-
 [target.symbols]
 coherent_snapshot = "coherent_snapshot/fn"
 feedback_config_record_address = "feedback_config_record_address/tbl"
@@ -313,6 +303,10 @@ mailbox_mask = 1024
 state_address = "ffff5e00"
 table_address = "000d4c00"
 table_end = "000d4e00"
+
+[target.allocations.cmd_status]
+address = "ffff5eb1"
+width = 1
 
 [target.allocations.knock_channel_mask_latched]
 address = "ffff5e0d"
@@ -346,36 +340,32 @@ width = 2
 address = "ffff5e1a"
 width = 2
 
-[target.allocations.profile_crc16]
+[target.allocations.protocol_version]
+address = "000d4e02"
+width = 1
+
+[target.allocations.schema_crc16]
 address = "000d4e0a"
 width = 2
 
-[target.allocations.profile_id]
-address = "000d4e04"
-width = 1
-
-[target.allocations.protocol_version]
-address = "000d4e02"
+[target.allocations.seq8]
+address = "ffff5e09"
 width = 1
 
 [target.allocations.snapshot_overrun_count]
 address = "ffff5e0e"
 width = 1
 
-[target.allocations.telemetry_page_configuration]
-address = "ffff5f00"
-width = 1
-
 [target.allocations.telemetry_status]
 address = "ffff5e07"
 width = 1
 
-[target.allocations.tick16]
-address = "ffff5e08"
-width = 2
-
 [target.allocations.tx_abort_count]
 address = "ffff5e0f"
+width = 1
+
+[target.allocations.watch_state]
+address = "ffff5eb0"
 width = 1
 
 [target.symbols]
@@ -401,7 +391,9 @@ stock_sle1_isr = "stock_sle1_isr/fn"
 
 [[target]]
 layout = "jk00c"
-status = "supported"
+status = "planned"
+note = """
+CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
 feedback_payload_offset = 42
 mailbox_index = 26
 mailbox_mask = 1024
@@ -476,7 +468,9 @@ symbol = "ltft_publication_neutral_control/ram"
 
 [[target]]
 layout = "jk00d"
-status = "supported"
+status = "planned"
+note = """
+CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
 feedback_payload_offset = 42
 mailbox_index = 26
 mailbox_mask = 1024
@@ -552,10 +546,9 @@ symbol = "ltft_publication_neutral_control/ram"
 
 [[target]]
 layout = "jk78c"
-status = "supported"
+status = "planned"
 note = """
-Mailbox 26 tail-chain type 03 feedback record requires explicit target \
-bindings"""
+CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated."""
 feedback_payload_offset = 42
 mailbox_index = 26
 mailbox_mask = 1024
@@ -618,13 +611,6 @@ the target Fuel Compensation surfaces; diamond-macaque/ram holds the \
 evidence."""
 symbol = "fuel_compensation_column_coordinate_snapshot/ram"
 
-[target.roles.knock_branch_state_raw]
-note = """
-Coordinator 00062780 keeps the direct-difference inhibit in bit 6 of \
-ffff23c9, and function 00090790 updates bit 7 independently. The capture \
-moves bit 6 into wire bit 7 and clears the other bits of the wire byte."""
-symbol = "knock_direct_difference_inhibit_state/ram"
-
 [target.symbols]
 coherent_snapshot = "coherent_snapshot/fn"
 feedback_config_record_address = "feedback_config_record_address/tbl"
@@ -646,62 +632,56 @@ mailbox_record_address = "mailbox_record_address/tbl"
 occupied_mailbox_record_address = "occupied_mailbox_record_address/tbl"
 stock_sle1_isr = "stock_sle1_isr/fn"
 
-[[contexts]]
-name = "temperatures_and_b2_trim_terms"
-page = 9
-tag = 0
+[[frames]]
+frame = 0
+name = "fast_engine_timing"
+phase = 0
+rate_div = 1
 
-[[contexts]]
-name = "short_fuel_trim_cvtc_duty"
-page = 9
-tag = 1
+[[frames]]
+frame = 1
+name = "fast_air_throttle_knock"
+phase = 0
+rate_div = 1
 
-[[contexts]]
-name = "long_fuel_trim_map_index_flow"
-page = 9
-tag = 2
+[[frames]]
+frame = 2
+name = "fast_injection_flow_launch"
+phase = 0
+rate_div = 1
 
-[[contexts]]
+[[frames]]
+frame = 3
+name = "medium_afr_map"
+phase = 0
+rate_div = 2
+
+[[frames]]
+frame = 4
+name = "medium_knock_margins"
+phase = 1
+rate_div = 2
+
+[[frames]]
+frame = 5
+name = "medium_cvtc"
+phase = 0
+rate_div = 2
+
+[[frames]]
+frame = 6
+name = "medium_maf_stft"
+phase = 1
+rate_div = 2
+
+[[frames]]
+frame = 7
+name = "slow_temp_ltft_launch"
+phase = 3
+rate_div = 8
+
+[[frames]]
+frame = 8
 name = "health"
-page = 9
-tag = 3
-
-[[contexts]]
-name = "knock_margin_channels_1_to_3"
-page = 9
-tag = 4
-
-[[contexts]]
-name = "launch_abort_voltage_and_trim_terms"
-page = 10
-tag = 0
-
-[[contexts]]
-name = "air_oil_temperature_and_af_state"
-page = 10
-tag = 1
-
-[[contexts]]
-name = "measured_afr_and_adjustment_b1"
-page = 10
-tag = 2
-
-[[contexts]]
-name = "secondary_throttle_and_adjustment_b2"
-page = 10
-tag = 3
-
-[[contexts]]
-name = "knock_margin_channels_4_to_6"
-page = 10
-tag = 4
-
-[[profiles]]
-id = 10
-name = "tuning"
-page_count = 11
-
-[profiles.dynamic]
-configuration_offset = 7
-data_bytes = 6
-page = 3
+phase = 7
+rate_div = 8

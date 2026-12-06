@@ -73,9 +73,10 @@ def write_offsets(target):
         ranges += rolling_launch_compose.composition_write_ranges(
             target.rolling_layout
         )
-    ranges += can_telemetry_compose.composition_write_ranges(
-        target.telemetry_layout
-    )
+    if target.telemetry_layout is not None:
+        ranges += can_telemetry_compose.composition_write_ranges(
+            target.telemetry_layout
+        )
     if target.rotational_idle_layout is not None:
         ranges += rotational_idle_compose.composition_write_ranges(
             target.rotational_idle_layout
@@ -109,13 +110,14 @@ def stock_pinned_offsets(target):
         spans += [(item.address, item.width) for item in rolling.hooks]
         spans += [(item.pointer_address, 4) for item in rolling.diagnostics]
     telemetry = target.telemetry_layout
-    spans += [(item.span.start, item.span.size) for item in telemetry.assembly_units]
-    spans += [
-        (telemetry.configuration.start, telemetry.configuration.size),
-        (telemetry.reserved_rom.start, telemetry.reserved_rom.size),
-        (telemetry.mailbox_record_address, 4),
-    ]
-    spans += [(item.address, item.width) for item in telemetry.hooks]
+    if telemetry is not None:
+        spans += [(item.span.start, item.span.size) for item in telemetry.assembly_units]
+        spans += [
+            (telemetry.configuration.start, telemetry.configuration.size),
+            (telemetry.reserved_rom.start, telemetry.reserved_rom.size),
+            (telemetry.mailbox_record_address, 4),
+        ]
+        spans += [(item.address, item.width) for item in telemetry.hooks]
     ri = target.rotational_idle_layout
     if ri is not None:
         spans += [(item.span.start, item.span.size) for item in ri.assembly_units]

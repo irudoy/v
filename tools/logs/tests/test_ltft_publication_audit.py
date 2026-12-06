@@ -87,8 +87,26 @@ def write_log(path, pause_tick=None, pause_seconds=0.0, stall=None, omit_sources
     A stall (first tick, length) holds that many snapshots in the host queue
     until the next one arrives.
     """
-    bindings = [binding for binding in recording.build_bindings("tuning")
+    bindings = [binding for binding in recording.build_bindings()
                 if binding.source not in omit_sources]
+    present = {binding.source for binding in bindings}
+    for source, name in (
+        ("tick16", "Telemetry tick"),
+        ("coolant_raw", "Coolant temp raw"),
+        ("ltft_learned_b1_raw", "LTFT learned B1"),
+        ("ltft_adjustment_b1_raw", "LTFT adjustment B1"),
+        ("ltft_learned_b2_raw", "LTFT learned B2"),
+        ("ltft_adjustment_b2_raw", "LTFT adjustment B2"),
+        ("fuel_learning_permit_a_raw", "Fuel learning permit A"),
+        ("fuel_learning_permit_b_raw", "Fuel learning permit B"),
+        ("ltft_publication_neutral_control_raw", "LTFT publication neutral control"),
+        ("af_adjustment_b1_raw", "A/F adjustment B1"),
+        ("af_adjustment_b2_raw", "A/F adjustment B2"),
+    ):
+        if source not in present and source not in omit_sources:
+            bindings.append(recording.FieldBinding(
+                mlvlg.FieldSpec(name, "raw", "Telemetry"), source
+            ))
     specs = [binding.spec for binding in bindings]
     rows = [dict(synthetic_row(FIRST_TICK - 1), schema_verified=0)]
     for tick in range(FIRST_TICK, LAST_TICK + 1):

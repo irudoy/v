@@ -76,8 +76,10 @@ def md5(data):
 
 
 def _records(target, data):
-    telemetry = target.telemetry_layout.configuration
-    records = {"can_telemetry": bytes(data[telemetry.start : telemetry.end])}
+    records = {}
+    if target.telemetry_layout is not None:
+        telemetry = target.telemetry_layout.configuration
+        records["can_telemetry"] = bytes(data[telemetry.start : telemetry.end])
     if target.rolling_layout is not None:
         rolling = target.rolling_layout.configuration
         records["rolling_launch"] = bytes(data[rolling.start : rolling.end])
@@ -103,7 +105,11 @@ def _require_fresh_build(source, target, rom, source_name):
             if "rolling_launch" in records
             else rolling_launch.Calibration()
         )
-        telemetry = can_telemetry.Configuration.from_bytes(records["can_telemetry"])
+        telemetry = (
+            can_telemetry.Configuration.from_bytes(records["can_telemetry"])
+            if "can_telemetry" in records
+            else can_telemetry.Configuration()
+        )
         map_switching_cfg = (
             map_switching_cruise_free.CruiseFreeConfig.from_bytes(
                 records["map_switching"]
@@ -221,7 +227,10 @@ def apply(source, calibration, *, replace_settings=False, source_name="<memory>"
     settings = []
     differing = []
     for component, digest in calibration.settings:
-        if sha256(records[component]) == digest:
+        if component not in records:
+            differing.append(component)
+            settings.append((component, "replaced"))
+        elif sha256(records[component]) == digest:
             settings.append((component, "matched"))
         else:
             differing.append(component)

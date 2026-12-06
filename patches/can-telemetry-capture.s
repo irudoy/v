@@ -1,61 +1,19 @@
-// Coherent snapshot builder and mailbox submitter for exact JK08A.
+// Coherent Multi-ID snapshot builder, Dynamic Watch emitter, knock margin
+// wrapper, and single-TX-mailbox STDID-reconfiguring submitter for JK08A v3.
 //
-// The entry runs with interrupts already masked by FUN_00020DFE. It validates
-// the fail-closed ROM configuration, advances the base tick, applies the
-// configured divider, builds the inactive frame bank, and atomically publishes
-// either an active or replaceable pending snapshot.
+// Each bank holds up to 7 frames x 10 bytes: [u16 control0 (can_id << 4), u8 data[8]].
+// Bank A sits at 0xFFFF5E20..0xFFFF5E67 (72 B), Bank B at 0xFFFF5E68..0xFFFF5EAF (72 B).
+// Dynamic Watch state sits at 0xFFFF5EB0..0xFFFF5F9F (240 B).
 
 .include "can-telemetry-identity.h"
 
 .org 0x000D4340
 telemetry_capture:
 sts.l pr,@-r15
-mov.l @(telemetry_capture_config,pc),r4
-mov.w @r4,r0
-mov.w @(telemetry_config_magic,pc),r1
-cmp/eq r1,r0
-bf telemetry_capture_return
-mov.b @(0x2,r4),r0
-cmp/eq 0x2,r0
-bf telemetry_capture_return
-mov.b @(0x3,r4),r0
-extu.b r0,r0
-mov #0x1,r1
-cmp/hi r1,r0
-bt telemetry_capture_return
-mov.b @(0x4,r4),r0
-extu.b r0,r5
-cmp/eq TELEMETRY_PROFILE_ID,r0
-bf telemetry_capture_return
-mov #TELEMETRY_PAGE_COUNT,r6
-telemetry_capture_check_pages:
-mov.b @(0x5,r4),r0
-extu.b r0,r0
-cmp/eq r6,r0
-bf telemetry_capture_return
-mov.b @(0x6,r4),r0
-extu.b r0,r2
-tst r2,r2
-bt telemetry_capture_return
-mov.b @(0x7,r4),r0
-tst r0,r0
-bf telemetry_capture_return
-mov.w @(0x8,r4),r0
-extu.w r0,r0
+bsr telemetry_config_valid
+nop
 tst r0,r0
 bt telemetry_capture_return
-mov.w @(telemetry_config_can_id_max,pc),r1
-cmp/hi r1,r0
-bt telemetry_capture_return
-mov.w @(telemetry_config_crc,pc),r1
-telemetry_capture_check_crc:
-mov.w @(0xA,r4),r0
-cmp/eq r1,r0
-bf telemetry_capture_return
-mov.l @(0xC,r4),r0
-mov.l @(telemetry_config_integrity,pc),r1
-cmp/eq r1,r0
-bf telemetry_capture_return
 
 mov.l @(telemetry_capture_state,pc),r3
 mov.b @(0xB,r3),r0
@@ -71,10 +29,6 @@ cmp/eq 0x1,r0
 bf telemetry_capture_return
 
 telemetry_capture_enabled:
-mov r6,r0
-mov.b r0,@(0x4,r3)
-mov r5,r0
-mov.b r0,@(0x5,r3)
 mov.w @(0x8,r3),r0
 add 0x1,r0
 mov.w r0,@(0x8,r3)
@@ -95,6 +49,7 @@ mov.b @(0x2,r3),r0
 tst r0,r0
 bt telemetry_capture_idle
 
+// Transmitter busy: replace pending bank; record overrun if pending was occupied.
 mov.b @(0x1,r3),r0
 tst r0,r0
 bt telemetry_capture_busy_bank
@@ -112,10 +67,12 @@ mov.b @r3,r0
 tst r0,r0
 bt telemetry_capture_busy_bank_b
 mov.l @(telemetry_capture_bank_a,pc),r4
+mov #0x0,r5
 bra telemetry_capture_busy_build
 nop
 telemetry_capture_busy_bank_b:
 mov.l @(telemetry_capture_bank_b,pc),r4
+mov #0x1,r5
 telemetry_capture_busy_build:
 bsr telemetry_build_bank
 nop
@@ -129,10 +86,12 @@ mov.b @r3,r0
 tst r0,r0
 bt telemetry_capture_idle_bank_b
 mov.l @(telemetry_capture_bank_a,pc),r4
+mov #0x0,r5
 bra telemetry_capture_idle_build
 nop
 telemetry_capture_idle_bank_b:
 mov.l @(telemetry_capture_bank_b,pc),r4
+mov #0x1,r5
 telemetry_capture_idle_build:
 bsr telemetry_build_bank
 nop
@@ -151,7 +110,7 @@ mov.b r0,@(0x1,r3)
 mov.b r0,@(0x3,r3)
 mov #0x1,r0
 mov.b r0,@(0x2,r3)
-bsr telemetry_request_page
+bsr telemetry_request_frame
 nop
 
 telemetry_capture_return:
@@ -160,64 +119,113 @@ rts
 nop
 
 .align 4
-telemetry_capture_config:
-.long 0x000D4E00
 telemetry_capture_state:
 .long 0xFFFF5E00
 telemetry_capture_bank_a:
 .long 0xFFFF5E20
 telemetry_capture_bank_b:
-.long 0xFFFF5E78
+.long 0xFFFF5E68
+
+// Shared v3 ROM configuration validator (called by capture, hcan1_init, and control_poll).
+// Out: r0 = 1 if valid (r4 = config base 0x000D4E00, r2 = tick_divisor), else 0.
+.org 0x000D4400
+telemetry_config_valid:
+mov.l @(telemetry_capture_config,pc),r4
+mov.w @r4,r0
+mov.w @(telemetry_config_magic,pc),r1
+cmp/eq r1,r0
+bf telemetry_config_invalid
+mov.b @(0x2,r4),r0
+cmp/eq TELEMETRY_PROTOCOL_VERSION,r0
+bf telemetry_config_invalid
+mov.b @(0x3,r4),r0
+extu.b r0,r0
+mov #0x1,r1
+cmp/hi r1,r0
+bt telemetry_config_invalid
+mov.b @(0x4,r4),r0
+tst r0,r0
+bf telemetry_config_invalid
+mov.b @(0x5,r4),r0
+tst r0,r0
+bf telemetry_config_invalid
+mov.b @(0x6,r4),r0
+extu.b r0,r2
+tst r2,r2
+bt telemetry_config_invalid
+mov.b @(0x7,r4),r0
+tst r0,r0
+bf telemetry_config_invalid
+mov.w @(0x8,r4),r0
+extu.w r0,r0
+tst r0,r0
+bt telemetry_config_invalid
+mov.w @(telemetry_config_can_id_max,pc),r1
+cmp/hi r1,r0
+bt telemetry_config_invalid
+mov.w @(telemetry_config_crc,pc),r1
+mov.w @(0xA,r4),r0
+cmp/eq r1,r0
+bf telemetry_config_invalid
+mov.l @(0xC,r4),r0
+mov.l @(telemetry_config_integrity,pc),r1
+cmp/eq r1,r0
+bf telemetry_config_invalid
+mov #0x1,r0
+rts
+nop
+telemetry_config_invalid:
+mov #0x0,r0
+rts
+nop
+
+.align 4
+telemetry_capture_config:
+.long 0x000D4E00
 telemetry_config_integrity:
-.long 0x54454C32
+.long 0x54454C33
 telemetry_config_magic:
 .word 0x4354
 telemetry_config_can_id_max:
-.word 0x07FE
+.word TELEMETRY_MAX_BASE_CAN_ID
 telemetry_config_crc:
-.word TELEMETRY_PROFILE_CRC
+.word TELEMETRY_SCHEMA_CRC
 
-.org 0x000D4460
-// Slot check of the dynamic page, shared by the page build and the SET
-// command. In: r1 = the slot entry, whose bits 27..24 hold the width and
-// bits 23..0 the address above 0xFF000000. Out: r0 = the source pointer, or 0
-// when the width is not 1, 2 or 4, the address is not a multiple of the
-// width, or a byte of the slot falls outside the RAM window; r2 = the width.
-// Clobbers r1.
-telemetry_dynamic_slot:
+.org 0x000D4470
+// Dynamic Watch slot address/width validator shared by capture and control.
+// In: r1 = (width << 24) | addr24.
+// Out: r0 = source pointer (0 if invalid), r2 = width. Clobbers r1.
+telemetry_watch_slot:
 mov r1,r0
 shlr16 r0
 shlr8 r0
 and 0xF,r0
 mov r0,r2
 cmp/eq 0x1,r0
-bt telemetry_dynamic_slot_width
+bt telemetry_watch_slot_width
 cmp/eq 0x2,r0
-bt telemetry_dynamic_slot_width
+bt telemetry_watch_slot_width
 cmp/eq 0x4,r0
-bf telemetry_dynamic_slot_invalid
-telemetry_dynamic_slot_width:
+bf telemetry_watch_slot_invalid
+telemetry_watch_slot_width:
 add -0x1,r0
 and r1,r0
 tst r0,r0
-bf telemetry_dynamic_slot_invalid
+bf telemetry_watch_slot_invalid
 shll8 r1
 shlr8 r1
-mov.l @(telemetry_dynamic_window_start,pc),r0
+mov.l @(telemetry_watch_window_start,pc),r0
 cmp/hs r0,r1
-bf telemetry_dynamic_slot_invalid
-mov.l @(telemetry_dynamic_window_end,pc),r0
+bf telemetry_watch_slot_invalid
+mov.l @(telemetry_watch_window_end,pc),r0
 sub r2,r0
 cmp/hi r0,r1
-bt telemetry_dynamic_slot_invalid
-// Address bit 16 selects the page base 0xFFFF0000 and its absence the base
-// 0xFFFE0000. Both bases derive from RAM literals, so a relocation of the
-// RAM literals moves every slot pointer with them.
+bt telemetry_watch_slot_invalid
 mov.l r2,@-r15
-mov.l @(telemetry_dynamic_page_low,pc),r2
-mov.w @(telemetry_dynamic_page_low_bias,pc),r0
+mov.l @(telemetry_watch_page_low,pc),r2
+mov.w @(telemetry_watch_page_low_bias,pc),r0
 add r0,r2
-mov.l @(telemetry_dynamic_page_high,pc),r0
+mov.l @(telemetry_watch_page_high,pc),r0
 sub r2,r0
 and r1,r0
 add r2,r0
@@ -226,26 +234,26 @@ add r1,r0
 mov.l @r15+,r2
 rts
 nop
-telemetry_dynamic_slot_invalid:
+telemetry_watch_slot_invalid:
 mov #0x0,r0
 rts
 nop
 
-// CRC-16/CCITT-FALSE of command bytes 0..5. In: r4 = bytes 0..3, r5 =
-// bytes 4..7. Out: r0 = the CRC. Clobbers r1, r2, r3, r6 and r7. The register
-// holds the CRC in bits 31..16, so the shifted-out bit is the T bit.
-telemetry_dynamic_crc:
+// CRC-16/CCITT-FALSE of bytes 0..5. In: r4 = bytes 0..3, r5 = bytes 4..7.
+// Out: r0 = CRC-16. Clobbers r1, r2, r3, r6, r7.
+.org 0x000D44C0
+telemetry_crc16:
 mov #-0x1,r2
 shll16 r2
-mov.l @(telemetry_dynamic_crc_poly,pc),r7
+mov.l @(telemetry_crc_poly,pc),r7
 mov r4,r1
 mov #0x6,r6
-telemetry_dynamic_crc_byte:
+telemetry_crc_byte:
 mov r6,r0
 cmp/eq 0x2,r0
-bf telemetry_dynamic_crc_load
+bf telemetry_crc_load
 mov r5,r1
-telemetry_dynamic_crc_load:
+telemetry_crc_load:
 mov r1,r0
 shlr16 r0
 shlr8 r0
@@ -254,139 +262,102 @@ shll8 r0
 xor r0,r2
 shll8 r1
 mov #0x8,r3
-telemetry_dynamic_crc_bit:
+telemetry_crc_bit:
 shll r2
-bf telemetry_dynamic_crc_next
+bf telemetry_crc_next
 xor r7,r2
-telemetry_dynamic_crc_next:
+telemetry_crc_next:
 dt r3
-bf telemetry_dynamic_crc_bit
+bf telemetry_crc_bit
 dt r6
-bf telemetry_dynamic_crc_byte
+bf telemetry_crc_byte
 mov r2,r0
 shlr16 r0
 rts
 nop
 
 .align 4
-telemetry_dynamic_window_start:
+telemetry_watch_window_start:
 .long 0x00FF0000
-telemetry_dynamic_window_end:
+telemetry_watch_window_end:
 .long 0x00FFC000
-telemetry_dynamic_page_low:
+telemetry_watch_page_low:
 .long 0xFFFE8000
-telemetry_dynamic_page_high:
+telemetry_watch_page_high:
 .long 0xFFFF0000
-telemetry_dynamic_crc_poly:
+telemetry_crc_poly:
 .long 0x10210000
-telemetry_dynamic_page_low_bias:
+telemetry_watch_page_low_bias:
 .word 0x8000
 
-.org 0x000D4500
-// Always construct nine fixed pages and both rotating context pages.
+.org 0x000D4514
+// Build one staggered Multi-ID tick bank into r4 (bank index r5 = 0 or 1).
+// r3 = state base (0xFFFF5E00).
+// Order ensures 0x6F0 starts the tick, optional 0x6F9 Watch precedes the
+// phase terminator (0x6F5 on even, 0x6F6 on 1/5, 0x6F7 on 3, 0x6F8 on 7).
 telemetry_build_bank:
-mov.l @(telemetry_build_state,pc),r3
-mov.l @(telemetry_page_table,pc),r5
+sts.l pr,@-r15
+mov.l r8,@-r15
+mov.l r9,@-r15
+mov.l r10,@-r15
+mov.l r11,@-r15
+mov.l r12,@-r15
+mov r3,r8
+mov r4,r9
+mov #0x0,r10
+mov r5,r12
+mov.l @(telemetry_build_config,pc),r1
+mov.w @(0x8,r1),r0
+extu.w r0,r11
+// Clear delivered fault mask for target bank (0x06 for bank A, 0x1C for bank B).
+mov #0x0,r0
+tst r12,r12
+bf telemetry_build_clear_fb
+mov.b r0,@(0x6,r8)
+bra telemetry_build_fast
+nop
+telemetry_build_clear_fb:
+mov r8,r1
+add 0x1C,r1
+mov.b r0,@r1
+
+telemetry_build_fast:
 mov #0x0,r6
-telemetry_build_page_loop:
-mov.b @(0x9,r3),r0
-and 0x0F,r0
-shll2 r0
-shll2 r0
-or r6,r0
-mov.b r0,@r4
-add 0x1,r4
-mov #0x7,r2
-mov r6,r0
-cmp/eq 0x3,r0
-bf telemetry_build_byte_loop
-bra telemetry_build_dynamic_page
+bsr telemetry_emit_core_frame
 nop
-telemetry_build_byte_loop:
-mov.l @r5+,r1
-mov.b @r1,r0
-mov.b r0,@r4
-add 0x1,r4
-dt r2
-bf telemetry_build_byte_loop
-telemetry_build_page_next:
-add 0x1,r6
-mov r6,r0
-cmp/eq 0x9,r0
-bf telemetry_build_page_loop
-
-mov.b @(0x9,r3),r0
-and 0x0F,r0
-shll2 r0
-shll2 r0
-or 0x9,r0
-mov.b r0,@r4
-add 0x1,r4
-mov.b @(0x6,r3),r0
-extu.b r0,r6
-mov #0x5,r1
-cmp/hs r1,r6
-bf telemetry_build_context_valid
-mov #0x0,r6
-telemetry_build_context_valid:
-mov r6,r0
-mov.b r0,@r4
-add 0x1,r4
-mov.l @(telemetry_context_page_9_table,pc),r5
-mov r6,r1
-telemetry_build_context_page_9_seek:
-tst r1,r1
-bt telemetry_build_context_page_9_copy
-add 0x18,r5
-add -0x1,r1
-bra telemetry_build_context_page_9_seek
+mov #0x1,r6
+bsr telemetry_emit_core_frame
 nop
-telemetry_build_context_page_9_copy:
-mov #0x6,r2
-telemetry_build_context_page_9_byte_loop:
-mov.l @r5+,r1
-mov.b @r1,r0
-mov.b r0,@r4
-add 0x1,r4
-dt r2
-bf telemetry_build_context_page_9_byte_loop
-
-mov.b @(0x9,r3),r0
-and 0x0F,r0
-shll2 r0
-shll2 r0
-or 0xA,r0
-mov.b r0,@r4
-add 0x1,r4
-mov r6,r0
-mov.b r0,@r4
-add 0x1,r4
-mov.l @(telemetry_context_page_10_table,pc),r5
-mov r6,r1
-telemetry_build_context_page_10_seek:
-tst r1,r1
-bt telemetry_build_context_page_10_copy
-add 0x18,r5
-add -0x1,r1
-bra telemetry_build_context_page_10_seek
+mov #0x2,r6
+bsr telemetry_emit_core_frame
 nop
-telemetry_build_context_page_10_copy:
-mov #0x6,r2
-telemetry_build_context_page_10_byte_loop:
-mov.l @r5+,r1
-mov.b @r1,r0
-mov.b r0,@r4
-add 0x1,r4
-dt r2
-bf telemetry_build_context_page_10_byte_loop
 
-// Context 4 carries the knock margin minimums. Rearm all six latches right
-// after their copy; interrupts stay masked, so no evaluation falls between.
-mov r6,r0
-cmp/eq 0x4,r0
-bf telemetry_build_context_advance
+// Dispatch staggered Medium (div=2) and Slow (div=8) tiers by phase = seq8 & 7.
+mov.b @(0x9,r8),r0
+and 0x7,r0
+mov r0,r7
+tst 0x1,r0
+bf telemetry_build_odd
+
+// Even phases (0, 2, 4, 6): 0x6F3 -> [0x6F9] -> 0x6F5 (terminator).
+mov #0x3,r6
+bsr telemetry_emit_core_frame
+nop
+bsr telemetry_build_watch
+nop
+mov #0x5,r6
+bsr telemetry_emit_core_frame
+nop
+bra telemetry_build_finish
+nop
+
+telemetry_build_odd:
+// Odd phases (1, 3, 5, 7): emit 0x6F4 and atomically rearm all 6 knock latches.
+mov #0x4,r6
+bsr telemetry_emit_core_frame
+nop
 mov.w @(telemetry_build_margin_idle,pc),r1
-mov r3,r5
+mov r8,r5
 add 0x10,r5
 mov #0x6,r2
 telemetry_build_margin_rearm_loop:
@@ -394,39 +365,88 @@ mov.w r1,@r5
 add 0x2,r5
 dt r2
 bf telemetry_build_margin_rearm_loop
-telemetry_build_context_advance:
-add 0x1,r6
-mov #0x5,r1
-cmp/hs r1,r6
-bf telemetry_build_context_store
-mov #0x0,r6
-telemetry_build_context_store:
-mov r6,r0
-mov.b r0,@(0x6,r3)
+
+mov r7,r0
+cmp/eq 0x3,r0
+bt telemetry_build_phase3
+cmp/eq 0x7,r0
+bt telemetry_build_phase7
+
+// Phases 1, 5: [0x6F9] -> 0x6F6 (terminator).
+bsr telemetry_build_watch
+nop
+mov #0x6,r6
+bsr telemetry_emit_core_frame
+nop
+bra telemetry_build_finish
+nop
+
+telemetry_build_phase3:
+// Phase 3: 0x6F6 -> [0x6F9] -> 0x6F7 (terminator).
+mov #0x6,r6
+bsr telemetry_emit_core_frame
+nop
+bsr telemetry_build_watch
+nop
+mov #0x7,r6
+bsr telemetry_emit_core_frame
+nop
+bra telemetry_build_finish
+nop
+
+telemetry_build_phase7:
+// Phase 7: 0x6F6 -> [0x6F9] -> snapshot fault mask -> 0x6F8 (health terminator).
+mov #0x6,r6
+bsr telemetry_emit_core_frame
+nop
+bsr telemetry_build_watch
+nop
+mov.b @(0x7,r8),r0
+and 0x0F,r0
+tst r12,r12
+bf telemetry_build_store_fb
+mov.b r0,@(0x6,r8)
+bra telemetry_build_emit_health
+nop
+telemetry_build_store_fb:
+mov r8,r1
+add 0x1C,r1
+mov.b r0,@r1
+telemetry_build_emit_health:
+mov #0x8,r6
+bsr telemetry_emit_core_frame
+nop
+
+telemetry_build_finish:
+mov r10,r0
+tst r12,r12
+bf telemetry_build_count_b
+mov.b r0,@(0x4,r8)
+bra telemetry_build_epilogue
+nop
+telemetry_build_count_b:
+mov.b r0,@(0x5,r8)
+telemetry_build_epilogue:
+mov r8,r3
+mov.l @r15+,r12
+mov.l @r15+,r11
+mov.l @r15+,r10
+mov.l @r15+,r9
+mov.l @r15+,r8
+lds.l @r15+,pr
 rts
 nop
 
 .align 4
-telemetry_build_state:
-.long 0xFFFF5E00
-telemetry_page_table:
-.long 0x000D4C00
-telemetry_context_page_9_table:
-.long 0x000D4CFC
-telemetry_context_page_10_table:
-.long 0x000D4D74
+telemetry_build_config:
+.long 0x000D4E00
 telemetry_build_margin_idle:
 .word 0x7FFF
 
 .org 0x000D4600
 // Knock margin latch behind the only literal of the knock slice evaluator.
-// The stock evaluator runs first and leaves the offset-binary metric and the
-// threshold of the evaluated channel in RAM. The wrapper repeats the stock
-// comparison in biased unsigned form and keeps the per-channel minimum of
-// threshold minus metric as a signed word biased by 0x8000. An exceedance
-// saturates at -32768. A margin of 32767 or more never undercuts a latch, so
-// the idle value 0x7FFF also reports it. Channel 0 and channels above 6
-// leave the latches unchanged.
+// Identical silicon-proven behavior: latches per-channel min(threshold - metric)
+// for channels 1..6 at 0xFFFF5E10..0xFFFF5E1B.
 telemetry_knock_margin_wrapper:
 sts.l pr,@-r15
 mov.l @(telemetry_margin_stock,pc),r0
@@ -510,8 +530,40 @@ telemetry_margin_latch:
 telemetry_margin_idle:
 .word 0x7FFF
 
-.org 0x000D4700
-telemetry_request_page:
+// Emit one 10-byte bank slot for core frame r6 (0..8) at @r9, advancing r9 += 10, r10 += 1.
+telemetry_emit_core_frame:
+mov r11,r0
+add r6,r0
+shll2 r0
+shll2 r0
+mov.w r0,@r9
+add 0x2,r9
+mov r6,r5
+shll2 r5
+shll2 r5
+shll r5
+mov.l @(telemetry_frame_table,pc),r1
+add r1,r5
+mov #0x8,r2
+telemetry_emit_core_byte_loop:
+mov.l @r5+,r1
+mov.b @r1,r0
+mov.b r0,@r9
+add 0x1,r9
+dt r2
+bf telemetry_emit_core_byte_loop
+add 0x1,r10
+rts
+nop
+
+.align 4
+telemetry_frame_table:
+.long 0x000D4C00
+
+.org 0x000D46D0
+// Transmit bank slot tx_index (10 bytes: u16 control0, u8 data[8]) via mailbox 26.
+// Per SH7058S/SH7059 manual 17.7.6, STDID reconfiguration is valid whenever TXPR==0.
+telemetry_request_frame:
 mov.l @(telemetry_request_state,pc),r3
 mov.b @r3,r0
 tst r0,r0
@@ -524,10 +576,16 @@ mov.l @(telemetry_request_bank_a_literal,pc),r4
 telemetry_request_bank_selected:
 mov.b @(0x3,r3),r0
 extu.b r0,r1
+mov r1,r2
 shll2 r1
 shll r1
+shll r2
+add r2,r1
 add r1,r4
-mov.l @(telemetry_mailbox_data,pc),r5
+mov.l @(telemetry_mailbox_ctrl,pc),r5
+mov.w @r4+,r0
+mov.w r0,@r5
+add 0x8,r5
 mov #0x8,r2
 telemetry_request_copy_loop:
 mov.b @r4+,r0
@@ -547,110 +605,130 @@ telemetry_request_state:
 telemetry_request_bank_a_literal:
 .long 0xFFFF5E20
 telemetry_request_bank_b:
-.long 0xFFFF5E78
-telemetry_mailbox_data:
-.long 0xFFFFDC48
+.long 0xFFFF5E68
+telemetry_mailbox_ctrl:
+.long 0xFFFFDC40
 telemetry_txpr1:
 .long 0xFFFFD820
 telemetry_mailbox26_mask:
 .word 0x0400
 
-.org 0x000D4750
-// Page 3 of an installed dynamic configuration. The page loop enters with r3
-// at the telemetry state, r4 at the first data byte of the page, r5 at row 3
-// of the pointer table, r6 = 3 and r2 = 7. Configuration ID 0 returns to the
-// byte loop, which copies the default row. Otherwise the slots of the current
-// group fill bytes 1..6, padded with zero, byte 7 carries the ID with the
-// group in bit 7, and two groups alternate. A slot that fails the slot check,
-// or slots wider than six bytes in all, clear the ID, and the page restarts
-// from the default row.
-telemetry_build_dynamic_page:
-mov.l @(telemetry_dynamic_page_state,pc),r1
-mov.b @r1,r0
+// Emit optional Dynamic Watch frame (base+9, 0x6F9) if watch_gen != 0 and
+// (seq8 & active_div_mask) == 0. Preserves r7, r8, r11, r12; updates r9, r10.
+telemetry_build_watch:
+mov.l @(telemetry_watch_ram,pc),r6
+mov.b @(0x2,r6),r0
+extu.b r0,r1
+tst r1,r1
+bt telemetry_build_watch_ret
+mov.b @(0x4,r6),r0
+mov r0,r2
+mov.b @(0x9,r8),r0
+and r2,r0
 tst r0,r0
-bt telemetry_dynamic_page_default
+bf telemetry_build_watch_ret
+
 sts.l pr,@-r15
-mov.l r8,@-r15
-mov.l r9,@-r15
-mov.l r10,@-r15
-mov r1,r8
-mov.b @(0x2,r8),r0
-and 0x1,r0
-mov r8,r1
-add r0,r1
-neg r0,r0
-and 0x20,r0
-add r8,r0
-add 0x10,r0
-mov r0,r10
-mov.b @(0x4,r1),r0
-extu.b r0,r9
-mov #0x6,r7
-telemetry_dynamic_page_slot:
-mov.l @r10+,r1
-bsr telemetry_dynamic_slot
+mov.l r7,@-r15
+mov.l r13,@-r15
+mov.l r14,@-r15
+mov r9,r14
+mov.b @(0x3,r6),r0
+extu.b r0,r3
+mov.b @(0x5,r6),r0
+extu.b r0,r4
+cmp/hs r3,r4
+bt telemetry_build_watch_corrupt
+mov r6,r5
+add 0x8,r5
+add r4,r5
+mov.b @r5,r0
+extu.b r0,r13
+tst r13,r13
+bt telemetry_build_watch_corrupt
+mov #0x7,r7
+cmp/hi r7,r13
+bt telemetry_build_watch_corrupt
+
+// Write control0 = (base_can_id + 9) << 4 and header = (sub_group << 6) | gen.
+mov r11,r0
+add TELEMETRY_WATCH_FRAME_OFFSET,r0
+shll2 r0
+shll2 r0
+mov.w r0,@r9
+add 0x2,r9
+mov r4,r0
+shll2 r0
+shll2 r0
+shll2 r0
+or r1,r0
+mov.b r0,@r9
+add 0x1,r9
+
+// Slot table offset = watch_ram + 0x10 + sub_group * 28 (sub_group * 32 - sub_group * 4).
+mov r4,r5
+shll2 r5
+mov r5,r0
+shll2 r5
+shll r5
+sub r0,r5
+add r6,r5
+add 0x10,r5
+
+telemetry_build_watch_slot_loop:
+mov.l @r5+,r1
+bsr telemetry_watch_slot
 nop
 tst r0,r0
-bt telemetry_dynamic_page_reset
+bt telemetry_build_watch_corrupt
 cmp/hs r2,r7
-bf telemetry_dynamic_page_reset
+bf telemetry_build_watch_corrupt
 sub r2,r7
-telemetry_dynamic_page_byte:
+telemetry_build_watch_byte_loop:
 mov.b @r0+,r1
-mov.b r1,@r4
-add 0x1,r4
+mov.b r1,@r9
+add 0x1,r9
 dt r2
-bf telemetry_dynamic_page_byte
-dt r9
-bf telemetry_dynamic_page_slot
-telemetry_dynamic_page_pad:
+bf telemetry_build_watch_byte_loop
+dt r13
+bf telemetry_build_watch_slot_loop
+
 tst r7,r7
-bt telemetry_dynamic_page_id
+bt telemetry_build_watch_advance
 mov #0x0,r0
-mov.b r0,@r4
+telemetry_build_watch_pad:
+mov.b r0,@r9
+add 0x1,r9
+dt r7
+bf telemetry_build_watch_pad
+
+telemetry_build_watch_advance:
+add 0x1,r10
 add 0x1,r4
-add -0x1,r7
-bra telemetry_dynamic_page_pad
+cmp/hs r3,r4
+bf telemetry_build_watch_store_sub
+mov #0x0,r4
+telemetry_build_watch_store_sub:
+mov r4,r0
+mov.b r0,@(0x5,r6)
+bra telemetry_build_watch_done
 nop
-telemetry_dynamic_page_id:
-mov.b @(0x2,r8),r0
-and 0x1,r0
-shll8 r0
-shlr r0
-mov r0,r1
-mov.b @r8,r0
-or r1,r0
-mov.b r0,@r4
-add 0x1,r4
-add 0x1C,r5
-mov.b @(0x1,r8),r0
-shlr r0
-mov r0,r1
-mov.b @(0x2,r8),r0
-xor r1,r0
-mov.b r0,@(0x2,r8)
-// r2 is zero after a built page and 7 after a reset.
-telemetry_dynamic_page_return:
-mov.l @r15+,r10
-mov.l @r15+,r9
-mov.l @r15+,r8
+
+telemetry_build_watch_corrupt:
+mov r14,r9
+mov #0x0,r0
+mov.b r0,@r6
+mov.b r0,@(0x2,r6)
+
+telemetry_build_watch_done:
+mov.l @r15+,r14
+mov.l @r15+,r13
+mov.l @r15+,r7
 lds.l @r15+,pr
-tst r2,r2
-bf telemetry_dynamic_page_default
-bra telemetry_build_page_next
-nop
-telemetry_dynamic_page_default:
-bra telemetry_build_byte_loop
-nop
-telemetry_dynamic_page_reset:
-add -0x6,r4
-add r7,r4
-mov #0x0,r0
-mov.b r0,@r8
-mov #0x7,r2
-bra telemetry_dynamic_page_return
+telemetry_build_watch_ret:
+rts
 nop
 
 .align 4
-telemetry_dynamic_page_state:
-.long 0xFFFF5F00
+telemetry_watch_ram:
+.long 0xFFFF5EB0

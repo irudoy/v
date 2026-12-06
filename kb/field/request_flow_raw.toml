@@ -3,16 +3,15 @@ source = "request_flow/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-profiles = ["tuning"]
-page = 0
-offset = 0x3
+frame = 2
+offset = 0x4
 
 [dashboard]
 label = "Requested-torque column count"
 digits = 0
 group = "Throttle"
-panel = "Torque and requests"
-order = 30
+panel = "Air and fuel"
+order = 45
 description = """
 A uint16 forward-conversion column coordinate formed from raw \
 opening-area-domain counts divided by engine speed. Displayed in stored \

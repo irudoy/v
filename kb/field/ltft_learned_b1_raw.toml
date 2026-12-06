@@ -1,3 +1,4 @@
+retired = true
 signal = "long_fuel_trim_terms/signal"
 source = "ltft_learned_b1/ram"
 origin = "ecu_ram"

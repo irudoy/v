@@ -1,0 +1,20 @@
+source = "can_telemetry.cmd_status"
+origin = "telemetry_state"
+width = 1
+signed = false
+scale = """
+bits 0..3 last command error (0 OK, 1 CRC, 2 OPCODE, 3 ARG, 4 SLOT, 5 \
+COMMIT); bits 4..7 wrapping reject count"""
+frame = 8
+offset = 0x7
+
+[dashboard]
+label = "Command status"
+digits = 0
+hexadecimal = true
+group = "Transport"
+panel = "Protocol and diagnostics"
+order = 60
+description = """
+Unified 0x6FF control command parser status: last error code in low nibble \
+and wrapping rejected-frame count in high nibble."""

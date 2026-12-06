@@ -286,9 +286,10 @@ class BuildRomTest(unittest.TestCase):
 
     def test_exact_family_builds_preserve_each_target_identity_and_calibration(self):
         launch_layout = rolling_launch_layout.load_layout()
+        telemetry_layout = build_rom.can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         component_offsets = build_rom._component_offsets(
-            self.map_layout, launch_layout, ri_layout=ri_layout
+            self.map_layout, launch_layout, telemetry_layout, ri_layout=ri_layout
         )
         permitted = component_offsets | set(checksums.checksum_byte_offsets())
         output_hashes = set()
@@ -375,27 +376,20 @@ class BuildRomTest(unittest.TestCase):
                 # ignition adapter to the VQ37 map stage.
                 self.assertEqual(
                     result.map_instruction_count,
-                    2234
+                    2230
                     if rom in (
                         runtime_targets.SH7059_1ND_ROMS
                         + runtime_targets.SH7059_1ME3B_ROMS
                         + runtime_targets.SH7059_1EK7A_ROMS
                     )
-                    else 2204
+                    else 2200
                     if rom in runtime_targets.VQ37_RUNTIME_ROMS
-                    else 2220,
+                    else 2216,
                 )
                 self.assertIsNone(target.rolling_layout)
                 self.assertEqual(result.rolling_instruction_count, 0)
-                # The VQ37 captures add the instructions that move the
-                # one-bit fields into their wire bits.
-                self.assertEqual(
-                    result.telemetry_instruction_count,
-                    1059 + {
-                        "1ME3B": 13, "1EK7A": 15, "JK78C": 15,
-                        "1ND0A": 16, "1ND3B": 16, "JU66B": 16,
-                    }.get(rom, 0),
-                )
+                self.assertIsNone(target.telemetry_layout)
+                self.assertEqual(result.telemetry_instruction_count, 0)
                 self.assertEqual(
                     target.map_layout.variant,
                     (
@@ -411,16 +405,6 @@ class BuildRomTest(unittest.TestCase):
                         if rom in runtime_targets.VQ37_RUNTIME_ROMS
                         else "dual-cvtc"
                     ),
-                )
-                self.assertEqual(
-                    target.telemetry_layout.variant, "mailbox26-tail-chain"
-                )
-                self.assertEqual(
-                    result.data[
-                        target.telemetry_layout.mailbox_record_address :
-                        target.telemetry_layout.mailbox_record_address + 4
-                    ],
-                    result.telemetry_mailbox_record,
                 )
 
                 changed = {
@@ -503,9 +487,10 @@ class BuildRomTest(unittest.TestCase):
         self.assertTrue(checksums.verify(result.data).valid)
         map_layout = map_switching_layout.load_layout()
         launch_layout = rolling_launch_layout.load_layout()
+        telemetry_layout = build_rom.can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         permitted = build_rom._component_offsets(
-            map_layout, launch_layout, ri_layout=ri_layout
+            map_layout, launch_layout, telemetry_layout, ri_layout=ri_layout
         ) | set(checksums.checksum_byte_offsets())
         changed = {
             offset
@@ -525,8 +510,14 @@ class BuildRomTest(unittest.TestCase):
             calibrated = bytearray(target.stock_image.data)
             calibrated[target.map_layout.families[0].canonical_address] ^= 1
             corrupt = bytearray(result.data)
-            record = (target.rolling_layout or target.telemetry_layout).configuration
-            corrupt[record.start] ^= 0xA5
+            if target.rolling_layout is not None:
+                record = target.rolling_layout.configuration
+                corrupt[record.start] ^= 0xA5
+            elif target.telemetry_layout is not None:
+                record = target.telemetry_layout.configuration
+                corrupt[record.start] ^= 0xA5
+            else:
+                corrupt[target.map_layout.cruise_free.config.start] ^= 0xA5
             cases = {
                 "built image": result.data,
                 "calibrated stock": rom_checksums.recalculate(
@@ -595,8 +586,7 @@ class BuildRomTest(unittest.TestCase):
     def test_profile_can_enable_configurable_can_telemetry(self):
         telemetry_values = {
             "enabled": "true",
-            "can_id": "0x6EF",
-            "profile": '"tuning"',
+            "can_id": "0x6B0",
             "tick_divisor": "5",
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -608,7 +598,7 @@ class BuildRomTest(unittest.TestCase):
             profile = build_rom.load_profile(path)
         self.assertEqual(
             profile.telemetry,
-            can_telemetry.Configuration(True, 0x6EF, "tuning", 5),
+            can_telemetry.Configuration(True, 0x6B0, 5),
         )
         result = build_rom.build_image(self.stock, profile=profile)
         self.assertEqual(

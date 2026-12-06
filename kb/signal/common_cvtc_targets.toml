@@ -1,7 +1,7 @@
 title = "Common intake and exhaust CVTC targets"
 domain = "cvtc"
 priority = "core"
-coverage = "fixed"
+coverage = "rotating"
 basis = "exact-code"
 observes = ["intake_cvtc_target/ram", "exhaust_cvtc_target/ram"]
 note = """

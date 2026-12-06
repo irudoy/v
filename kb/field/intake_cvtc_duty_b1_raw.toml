@@ -3,8 +3,8 @@ source = "intake_cvtc_duty_b1/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-context = "short_fuel_trim_cvtc_duty"
-position = 2
+frame = 5
+offset = 0x3
 
 [dashboard]
 label = "CVTC duty B1"

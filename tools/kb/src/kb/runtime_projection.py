@@ -10,9 +10,7 @@ IGNITION_TEMPLATE_LAYOUT = "1nd"
 # The one-bit telemetry fields and their named bits. The wire carries the bit
 # of 7mfk; the capture of a layout that keeps the bit elsewhere moves it.
 MOVED_FIELD_BITS = (
-    ("knock_branch_state_raw", "direct_difference_inhibit"),
     ("knock_surface_state", "high_detonation"),
-    ("ltft_publication_neutral_control_raw", "neutralize_publication_and_reset_grid"),
 )
 
 

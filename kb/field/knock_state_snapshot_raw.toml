@@ -1,11 +1,12 @@
+retired = true
 signal = "knock_branch_controls/signal"
 source = "ignition_mode_flags_snapshot_byte/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 4
 offset = 0x1
+page = 4
+profiles = ["tuning"]
 
 [dashboard]
 label = "Knock input state"

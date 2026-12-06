@@ -3,17 +3,16 @@ source = "throttle_target_channel_0/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-profiles = ["tuning"]
-page = 8
-offset = 0x3
+frame = 1
+offset = 0x2
 
 [dashboard]
 label = "Throttle target channel 0"
 digits = 2
 group = "Throttle"
-panel = "Torque and requests"
+panel = "Ignition, throttle, and CVTC"
 panel_label = "Throttle target B1"
-order = 50
+order = 40
 description = """
 Bank 1 throttle target as throttle opening above the learned closed \
 position, on the percent scale the ECU publishes as J1979 absolute throttle. \

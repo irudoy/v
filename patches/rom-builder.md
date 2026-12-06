@@ -157,17 +157,11 @@ historical runtime endpoint of the selected ROM. It requires valid checksums
 and every difference from the stock image inside the calibration ranges, the
 builder write sets, or the checksum fields; any other difference is rejected
 by address. The builder write sets must hold no runtime or one complete
-runtime. The CAN telemetry layer must be wholly absent or match a complete
-current or registered historical payload, configuration, mailbox record, and
-hooks. `can-telemetry-history.toml` owns the exact schema-2 components of
-profile 7 of the 7mfk family and of profile 9 of JK08A. A historical telemetry
-endpoint places its unit payloads, hook words, configuration record, erased
-reserve and mailbox record by its own addresses and decodes the record under
-the frozen contract of its protocol; every part of the current telemetry
-layout outside it must hold the bytes below the telemetry layer. After
-removing a validated telemetry layer in memory, the Rolling Launch layer, when
-supported, must be wholly absent, match the exact current payload and configuration
-schema, or match one registered historical endpoint. An endpoint places its
+runtime. The CAN telemetry layer must be wholly absent or match the current v3 payload,
+configuration, mailbox record, and hooks. After removing a validated telemetry
+layer in memory, the Rolling Launch layer, when supported, must be wholly
+absent, match the exact current payload and configuration schema, or match one
+registered historical endpoint. An endpoint places its
 unit fingerprints, hook values, DID slots and record by its own addresses and
 validates the record against the frozen contract of its schema; every other
 offset of the current Rolling Launch layout and of the other registered
@@ -707,46 +701,28 @@ application also refuses a calibration that sets the misfire-latch byte
 `ROM8[0x00008C2E]` to the actuator marker `0x01`, and `make preflash` refuses
 such an image through its rebuild.
 
-## CAN telemetry profile
+## CAN telemetry v3 configuration
 
-The optional `[can_telemetry]` table is strict: all four fields are required
-when the table is present. Omitting it selects the same disabled default shown
-above. `profile` is the schema-2 `tuning` profile; `can_id` is in
-`0x001..0x7FE`; and `tick_divisor` is in `1..255` relative to the natural
-`FUN_00020DFE` snapshot cadence. The adjacent standard ID is reserved for
-runtime control.
+The optional `[can_telemetry]` table is strict: `enabled`, `can_id`
+(`0x001..0x6F0`, reserving the 16-ID block `can_id..can_id + 0x0F`), and
+`tick_divisor` (`1..255`). Omitting it selects the disabled default
+(`enabled = false`, `can_id = 0x6F0`, `tick_divisor = 1`). CAN Telemetry v3 is
+active on `7mfk` (`JK08A`, `JK00A`, `JK03A`, `JK03B`) and `planned` on the
+relocated non-`7mfk` targets until JK08A v3 road validation completes.
 
-Every profile changes the selected stock-inactive mailbox record from type 5
-to interrupt-enabled transmit type 4 and encodes the selected data ID as
-`STDID << 5`. The SH7058 exact-code family writes mailbox 26 at `0x000097BE`;
-JK78C writes mailbox 26 at `0x000094AE`; 1ND0A and 1ND3B write mailbox 26 at
-`0x0000974C`, while JU66B preserves ICC receive mailbox 26 (`0x1A5`) and writes
-mailbox 31 at `0x00009760` with polled control on mailbox 15 (`0x00009720` kept
-inactive); JK00C and JK00D write mailbox 26 at `0x00009882` and `0x00009892`;
-1ME3B and 1EK7A write mailbox 26 at `0x00009830` and `0x000099A8` respectively.
-The `mailbox_record_address/tbl` symbols and per-image mailbox overrides own
-these addresses and the `can_telemetry` targets project them to
-`rom-address-profiles.toml`; the 1ME3B control mailbox 22 and JU66B mailbox 31
-/ mailbox 15 allocations are specified in `can-telemetry.md`.
-`enabled` controls whether sampling starts
-after reset; an idle type-4 mailbox does not request CAN traffic. A validated
-START command on `can_id + 1` activates streaming until reset even when
-`enabled = false`, and STOP forces it off. The builder validates the exact
-mailbox record against the configuration and rejects a partial or mismatched
-endpoint.
+On `7mfk`, the builder configures stock-inactive mailbox 26 (`0x000097BE`) as
+interrupt-enabled transmit type 4 for `can_id` (reprogrammed per frame across
+`can_id + 0..9` at runtime) and configures mailbox 31 for polled CRC-16
+control on `can_id + 0x0F` (`0x6FF`). `enabled` controls ROM byte `0x000D4E03`
+(default `00`); persistent startup streaming is managed via EEPROM record v2
+(`AUTOSTART_ON`/`AUTOSTART_OFF`), and `START`/`STOP` override streaming until
+reset.
 
-A profile can start transmission automatically only after a passive
-whole-vehicle capture proves both adjacent IDs unused and a measured bus-load
-review selects the page profile and divisor. The generated XML/XDF switch edits
-the same target-specific startup flag: `0x000D4E03` for the exact SH7058
-family, `0x000E1503` for 8MFK, `0x0001F803` for JK78C, `0x00134E03` for
-1ND, `0x0013DE03` for 1ME3B, and `0x00164E03` for 1EK7A. The `can_telemetry` targets own these
-addresses; `runtime_targets.py` renders the selected configuration.
-
-The generated runtime configuration is 16 bytes and binds enable state,
-profile ID, page count, divisor, CAN ID, profile CRC16, and an integrity word.
-The firmware validates these fields before sampling. The current active and
-future allocations are listed in `runtime-reservations.md`.
+The 16-byte runtime configuration record binds magic `0x4354`, protocol
+version `3`, enable state, schema version `3`, core frame count `9`, divisor,
+base CAN ID, schema CRC-16 (`0x94E7`), and integrity word `0x54454C33`
+(`TEL3`). The current active and future allocations are listed in
+`runtime-reservations.md`.
 
 ## Output contract
 

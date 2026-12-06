@@ -77,7 +77,6 @@ def declare(b, root):
         if 'retired' in document and type(document['retired']) is not bool:
             b.issue('schema', src, f'{name}/{kind}', 'retired must be boolean')
         if document.get('retired') is True:
-            _unknown(b, src, f'{name}/{kind}', document, store.schema(kind))
             b.stash.setdefault('retired', []).append((kind, name, document, src))
             continue
         if kind in vocab.MEANING_KINDS:

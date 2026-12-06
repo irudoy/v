@@ -3,8 +3,8 @@ source = "closed_loop_corrected_conversion_output_b2/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-context = "measured_afr_and_adjustment_b1"
-position = 1
+frame = 3
+offset = 0x2
 
 [dashboard]
 label = "Measured AFR B2"

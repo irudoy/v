@@ -1,7 +1,7 @@
 title = "Fuel learning permission and neutralization"
 domain = "fuel"
 priority = "high"
-coverage = "fixed"
+coverage = "watch"
 basis = "exact-code"
 observes = [
     "fuel_learning_permit_a/ram",

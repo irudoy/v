@@ -3,9 +3,8 @@ source = "knock_timing_state/ram"
 origin = "ecu_ram"
 width = 2
 signed = true
-profiles = ["tuning"]
-page = 4
-offset = 0x3
+frame = 0
+offset = 0x6
 
 [dashboard]
 label = "Knock timing state"

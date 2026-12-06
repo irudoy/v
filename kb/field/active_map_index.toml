@@ -5,8 +5,8 @@ signed = false
 scale = """
 raw + 1; 0 through 4 select Maps 1 through 5, and any other value selects \
 Map 1"""
-context = "long_fuel_trim_map_index_flow"
-position = 2
+frame = 3
+offset = 0x7
 
 [dashboard]
 label = "Selected map"

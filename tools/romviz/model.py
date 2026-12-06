@@ -1872,60 +1872,61 @@ def _address_profile_objects(spec, rom_size):
                 )
 
         telemetry_layout = target.telemetry_layout
-        can_unit_by_region = {
-            region_key: unit
-            for unit in telemetry_layout.assembly_units
-            for region_key in unit.code_regions
-        }
-        for region in telemetry_layout.code_regions:
-            unit = can_unit_by_region.get(region.key)
+        if telemetry_layout is not None:
+            can_unit_by_region = {
+                region_key: unit
+                for unit in telemetry_layout.assembly_units
+                for region_key in unit.code_regions
+            }
+            for region in telemetry_layout.code_regions:
+                unit = can_unit_by_region.get(region.key)
+                add_sub(
+                    "can-telemetry",
+                    "CAN telemetry",
+                    "patch-code",
+                    region.key,
+                    region.span.start,
+                    region.span.end,
+                    f"CAN telemetry: {_humanize(region.key)}",
+                    meta=_meta(
+                        entry=_hex(region.entry),
+                        assembly=unit.source if unit else "",
+                        instructions=unit.instruction_count if unit else "",
+                        data_bytes=unit.data_bytes if unit else "",
+                    ),
+                )
+            for unit in telemetry_layout.assembly_units:
+                if unit.code_regions:
+                    continue
+                add_sub(
+                    "can-telemetry",
+                    "CAN telemetry",
+                    "patch-data",
+                    f"assembly-{unit.key}",
+                    unit.span.start,
+                    unit.span.end,
+                    f"CAN telemetry: {_humanize(unit.key)}",
+                    meta=_meta(assembly=unit.source, data_bytes=unit.data_bytes),
+                )
             add_sub(
                 "can-telemetry",
                 "CAN telemetry",
-                "patch-code",
-                region.key,
-                region.span.start,
-                region.span.end,
-                f"CAN telemetry: {_humanize(region.key)}",
-                meta=_meta(
-                    entry=_hex(region.entry),
-                    assembly=unit.source if unit else "",
-                    instructions=unit.instruction_count if unit else "",
-                    data_bytes=unit.data_bytes if unit else "",
-                ),
+                "patch-configuration",
+                "configuration",
+                telemetry_layout.configuration.start,
+                telemetry_layout.configuration.end,
+                "CAN telemetry configuration",
             )
-        for unit in telemetry_layout.assembly_units:
-            if unit.code_regions:
-                continue
             add_sub(
                 "can-telemetry",
                 "CAN telemetry",
-                "patch-data",
-                f"assembly-{unit.key}",
-                unit.span.start,
-                unit.span.end,
-                f"CAN telemetry: {_humanize(unit.key)}",
-                meta=_meta(assembly=unit.source, data_bytes=unit.data_bytes),
+                "patch-site",
+                "mailbox-record",
+                telemetry_layout.mailbox_record_address,
+                telemetry_layout.mailbox_record_address + 4,
+                "CAN telemetry mailbox record",
+                meta=_meta(stock=_hex(telemetry_layout.mailbox_record_stock)),
             )
-        add_sub(
-            "can-telemetry",
-            "CAN telemetry",
-            "patch-configuration",
-            "configuration",
-            telemetry_layout.configuration.start,
-            telemetry_layout.configuration.end,
-            "CAN telemetry configuration",
-        )
-        add_sub(
-            "can-telemetry",
-            "CAN telemetry",
-            "patch-site",
-            "mailbox-record",
-            telemetry_layout.mailbox_record_address,
-            telemetry_layout.mailbox_record_address + 4,
-            "CAN telemetry mailbox record",
-            meta=_meta(stock=_hex(telemetry_layout.mailbox_record_stock)),
-        )
     return objects
 
 

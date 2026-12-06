@@ -83,10 +83,13 @@ def origin_regions(telemetry, active):
     [(start, end, owner)] of the reservation ledger."""
     ram = telemetry["ram"]
     configuration = telemetry["configuration_address"]
-    # The state record and the state of the dynamic page hold the telemetry
-    # state that the wire carries.
+    # The state record and the Dynamic Watch header hold the telemetry state
+    # that the wire carries.
     state = [(ram["state_start"], ram["state_start"] + ram["state_size"], "can_telemetry")]
-    if "dynamic_start" in ram:
+    if "watch_start" in ram:
+        state.append((ram["watch_start"], ram["watch_start"] + ram["watch_size"],
+                      "can_telemetry"))
+    elif "dynamic_start" in ram:
         state.append((ram["dynamic_start"], ram["dynamic_start"] + ram["dynamic_size"],
                       "can_telemetry"))
     return {

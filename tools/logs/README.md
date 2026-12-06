@@ -49,17 +49,14 @@ content is enabled, as described by the official
 
 ## Paired telemetry acceptance
 
-`telemetry_acceptance.py` reports transport, map-selection, and dynamic-page
-acceptance from the TRC and MLG of one dashboard recording. By default
-(`--target current`), it verifies the stream against the active `tuning`
-profile in `--schema`; pass `--target <endpoint>` (for example
-`schema2-profile9`) to verify a historical recording against a frozen endpoint
-registered in `patches/can-telemetry-history.toml`, independent of `--schema`.
-It reports ordered pages, tick continuity, producer restarts, reconstructed
-stream pauses, the overrun and abort counters, CAN Warning/Error records,
-stock RX period distributions, and bus-load bounds.
-The report also correlates completed map-selection requests and reports
-dynamic-page configuration coverage.
+`telemetry_acceptance.py` reports transport, map-selection, and Dynamic Watch
+acceptance from the TRC and MLG of one CAN Telemetry v3 dashboard recording.
+It verifies the Multi-ID stream (`0x6F0..0x6F8`, optional Dynamic Watch
+`0x6F9` with companion `.watch.json` sidecar) against `--schema`
+(`patches/can-telemetry-schema.json`). It reports staggered frame schedule
+completeness, `seq8` continuity, producer restarts, reconstructed stream
+pauses, overrun and abort counters, CAN Warning/Error records, stock RX period
+distributions, and bus-load bounds.
 
 ```bash
 uv run python tools/logs/telemetry_acceptance.py drive.trc drive.mlg \
@@ -82,18 +79,9 @@ complete request the map section remains incomplete; `covered_maps` names
 only the cases confirmed by both observations. Unmatched index transitions
 are reported separately.
 
-The dynamic-page table counts snapshots for each configuration ID and group
-from the selector byte. Every observed configuration requires all of its
-schema-defined groups; when `--expect-configuration` is omitted, DEFAULT (ID 0)
-is expected. Repeat `--expect-configuration ID` to require an explicit set of
-planned configurations (including ones that a failed page command never
-selected, or a non-default configuration recorded alone):
-
-```bash
-uv run python tools/logs/telemetry_acceptance.py drive.trc drive.mlg \
-  --bitrate 500000 --expect-map 2 \
-  --expect-configuration 0 --expect-configuration 4 --json
-```
+The Dynamic Watch section tracks active `0x6F9` watch generations and
+sub-groups when a companion `.watch.json` sidecar (or `--watch-manifest`) is
+present, pairing decoded watch slots between TRC and MLG recordings.
 
 The transport result is available separately as `transport_status`. The
 overall status also requires the declared map cases and configuration

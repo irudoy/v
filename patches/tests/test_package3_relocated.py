@@ -63,9 +63,7 @@ def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
     assert hooks["startup_initializer"].address == hook_addr
     assert hooks["startup_initializer"].stock == hook_stock
     assert hooks["startup_initializer"].replacement == sw.entry
-    # CAN startup wrapper chains directly into the relocated startup_wrapper.
-    can_startup = target.telemetry_layout.hook_by_key["startup_state_clear"]
-    assert can_startup.stock == sw.entry
+    assert target.telemetry_layout is None
 
     assert hooks["stationary_rx_dispatch"].replacement == c_start + 0x40
     assert hooks["tach_180_serializer"].replacement == c_start + 0x4A0

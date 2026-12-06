@@ -79,13 +79,11 @@ def tracked_axes():
 
 
 def stream_fields():
-    """Return the fields of the telemetry profile, fixed pages and context tags."""
+    """Return the fields of the telemetry profile."""
     path = ROOT / "patches" / "can-telemetry-profile.toml"
     with path.open("rb") as stream:
         profile = tomllib.load(stream)
-    return list(profile["field"]) + [
-        field for context in profile["context"] for field in context["field"]
-    ]
+    return list(profile["field"])
 
 
 class AxisLogparamRuleTest(unittest.TestCase):
@@ -270,10 +268,8 @@ class LogparamDeclarationTest(unittest.TestCase):
             channel.logger_id: channel
             for channel in live_feed.default_channels()
         }
-        _document, profiles = can_telemetry.load_schema(
-            can_telemetry.DEFAULT_SCHEMA
-        )
-        calibrations = can_telemetry.calibrations(profiles["tuning"])
+        schema = can_telemetry.load_schema(can_telemetry.DEFAULT_SCHEMA)
+        calibrations = can_telemetry.calibrations(schema)
         checked = {}
         for row in tracked_axes().values():
             parameter = emit_def.axis_logparam(row, overrides)
@@ -545,30 +541,36 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
         cls.published = live_feed.published_fields()
 
     def test_a_parameter_from_an_unavailable_field_loses_its_operands(self):
-        self.assertEqual(
-            definition_projections.unpublished_operands(
-                "JK00C", self.overrides
-            ),
-            set(),
-        )
-        self.assertEqual(
-            definition_projections.unpublished_operands(
-                "JK78C", self.overrides
-            ),
-            set(),
-        )
-        self.assertEqual(
-            definition_projections.unpublished_operands(
-                "1ND0A", self.overrides
-            ),
-            set(),
-        )
+        # Relocated targets with planned CAN telemetry withhold every
+        # custom-telemetry operand while keeping stock-bus operands.
+        expected_telemetry_operands = {
+            operand
+            for operand, entry in self.overrides["logparam"].items()
+            if entry["id"] in self.published
+        }
+        for rom in ("JK00C", "JK78C", "1ND0A"):
+            with self.subTest(rom=rom):
+                self.assertEqual(
+                    definition_projections.unpublished_operands(
+                        rom, self.overrides
+                    ),
+                    expected_telemetry_operands,
+                )
         unavailable_fields = (
             "normalized_load_raw", "alpha_n_flow_raw", "request_flow_raw"
         )
         profile = self.profiles["1ND0A"]
-        unavailable = replace(
+        enabled = replace(
             profile,
+            capabilities=replace(profile.capabilities, can_telemetry=True),
+        )
+        with patch.object(rom_address_profiles, "profile_for_rom", return_value=enabled):
+            self.assertEqual(
+                definition_projections.unpublished_operands("1ND0A", self.overrides),
+                set(),
+            )
+        unavailable = replace(
+            enabled,
             telemetry_sources=tuple(
                 (name, address) for name, address in profile.telemetry_sources
                 if name not in unavailable_fields
@@ -599,22 +601,25 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
             definition_projections.unpublished_operands("1ME3B", self.overrides),
         )
 
-    def test_1ek7a_mixture_overlay_uses_load_and_engine_speed(self):
+    def test_1ek7a_mixture_overlay_keeps_stock_bus_engine_speed_while_telemetry_is_planned(self):
         root = ET.parse(ROOT / "defs" / "1EK7A.xml").getroot()
         mixture = root.find("./rom/table[@name='Target Mixture - Main']")
         axes = {axis.get("type"): axis.get("logparam") for axis in mixture.findall("table")}
-        self.assertEqual(axes["X Axis"], "X_VQ_Engine_Load")
+        self.assertIsNone(axes["X Axis"])
         self.assertEqual(axes["Y Axis"], "X_VQ_Engine_Speed")
 
     def test_no_projected_axis_names_an_unpublished_parameter(self):
         checked = 0
         for rom, profile in sorted(self.profiles.items()):
-            unavailable = set(profile.telemetry_unavailable)
-            missing = {
-                parameter
-                for parameter, field in self.published.items()
-                if field in unavailable
-            }
+            if profile.capabilities.can_telemetry:
+                unavailable = set(profile.telemetry_unavailable)
+                missing = {
+                    parameter
+                    for parameter, field in self.published.items()
+                    if field in unavailable
+                }
+            else:
+                missing = set(self.published)
             root = ET.parse(ROOT / "defs" / f"{rom}.xml").getroot()
             bound = {
                 element.get("logparam")

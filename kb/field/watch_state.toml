@@ -1,0 +1,20 @@
+source = "can_telemetry.watch_state"
+origin = "telemetry_state"
+width = 1
+signed = false
+scale = """
+bits 0..5 active watch generation (0=off, 1..63); bits 6..7 sub-group count \
+minus 1"""
+frame = 8
+offset = 0x6
+
+[dashboard]
+label = "Watch state"
+digits = 0
+hexadecimal = true
+group = "Transport"
+panel = "Protocol and diagnostics"
+order = 50
+description = """
+Active Dynamic Watch state: generation 1..63 in bits 0..5 (0 when off) and \
+sub-group count minus one in bits 6..7."""

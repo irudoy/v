@@ -432,9 +432,10 @@ def write_consult_trace(path):
         }
         offset_ms = 1000.0 + tick * TICK_MS
         request = word + REQUEST_GAP
-        frames = [(frame.arbitration_id, frame.data) for frame in generator.group(tick + 1)]
+        frames = [(frame.arbitration_id, frame.data) for frame in generator.group(tick + 7)]
         frames.append((audit.ACTUAL_TORQUE_ID, (rpm * 8).to_bytes(2, "big") + bytes([
-            word >> 4, (word & 0x0F) << 4 | request >> 8, request & 0xFF, 0, 0, 0])))
+            word >> 4, (word & 0x0F) << 4 | request >> 8, request & 0xFF,
+            app1 >> 2, (app1 & 0x03) << 6, 0])))
         for can_id, data in frames:
             payload = " ".join(f"{value:02X}" for value in data)
             lines.append(f"{number:7d}) {offset_ms:12.4f} Rx   {can_id:04X}  {len(data)}  {payload}")

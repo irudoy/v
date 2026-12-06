@@ -264,16 +264,21 @@ def _replace_files(contents):
 
 
 def build_locks(rom):
-    # A relocated target carries no Rolling Launch stage; its lock repeats the
-    # map stage digest, on which telemetry composes.
+    # A relocated target carries no Rolling Launch stage; telemetry composes on
+    # the map stage only when capabilities.can_telemetry is enabled.
     projected = runtime_targets.project_relocated_target(rom)
     map_switching_layout.validate_structure(projected.map_layout)
-    can_telemetry_layout.validate_structure(projected.telemetry_layout)
+    if projected.telemetry_layout is not None:
+        can_telemetry_layout.validate_structure(projected.telemetry_layout)
     map_parsed = map_switching_assembly.validate_assembly_sources(
         projected.map_layout
     )
-    telemetry_parsed = can_telemetry_assembly.validate_assembly_sources(
-        projected.telemetry_layout
+    telemetry_parsed = (
+        can_telemetry_assembly.validate_assembly_sources(
+            projected.telemetry_layout
+        )
+        if projected.telemetry_layout is not None
+        else None
     )
 
     with tempfile.TemporaryDirectory(
@@ -283,8 +288,10 @@ def build_locks(rom):
         map_payloads = _assemble(
             projected.map_layout, map_parsed, build_dir
         )
-        telemetry_payloads = _assemble(
-            projected.telemetry_layout, telemetry_parsed, build_dir
+        telemetry_payloads = (
+            _assemble(projected.telemetry_layout, telemetry_parsed, build_dir)
+            if projected.telemetry_layout is not None
+            else {}
         )
 
     provisional = runtime_targets.PayloadLocks(
@@ -301,39 +308,49 @@ def build_locks(rom):
     )
     target = runtime_targets.project_relocated_target(rom, provisional)
     map_switching_layout.validate_structure(target.map_layout)
-    can_telemetry_layout.validate_structure(target.telemetry_layout)
+    if target.telemetry_layout is not None:
+        can_telemetry_layout.validate_structure(target.telemetry_layout)
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
     )
-    telemetry_parsed = can_telemetry_assembly.validate_assembly_sources(
-        target.telemetry_layout
+    telemetry_parsed = (
+        can_telemetry_assembly.validate_assembly_sources(
+            target.telemetry_layout
+        )
+        if target.telemetry_layout is not None
+        else None
     )
     map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, map_payloads
     )
-    can_telemetry_assembly.validate_instruction_semantics(
-        target.telemetry_layout, telemetry_parsed, telemetry_payloads
-    )
+    if target.telemetry_layout is not None:
+        can_telemetry_assembly.validate_instruction_semantics(
+            target.telemetry_layout, telemetry_parsed, telemetry_payloads
+        )
 
     map_result = map_switching_compose.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=map_payloads,
     )
-    telemetry_layout = replace(
-        target.telemetry_layout,
-        base_composition_sha256=map_result.sha256,
-    )
-    telemetry_result = can_telemetry_compose.compose(
-        layout=telemetry_layout,
-        base=map_result.data,
-        blobs=telemetry_payloads,
-    )
+    if target.telemetry_layout is not None:
+        telemetry_layout = replace(
+            target.telemetry_layout,
+            base_composition_sha256=map_result.sha256,
+        )
+        telemetry_result = can_telemetry_compose.compose(
+            layout=telemetry_layout,
+            base=map_result.data,
+            blobs=telemetry_payloads,
+        )
+        telemetry_stage_sha256 = telemetry_result.sha256
+    else:
+        telemetry_stage_sha256 = map_result.sha256
     return replace(
         provisional,
         map_stage_sha256=map_result.sha256,
         rolling_stage_sha256=map_result.sha256,
-        telemetry_stage_sha256=telemetry_result.sha256,
+        telemetry_stage_sha256=telemetry_stage_sha256,
     )
 
 

@@ -1,3 +1,4 @@
+retired = true
 signal = "temperatures/signal"
 source = "fuel_temperature_did_source/ram"
 origin = "ecu_ram"

@@ -109,13 +109,12 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
     assert one.injected_ram == rom_address_profiles.AddressRange(
         0xFFFF0C00, 0xFFFF0F00
     )
-    assert one.enabled_capabilities == {"map_switching", "can_telemetry"}
+    assert one.enabled_capabilities == {"map_switching"}
     assert one.rolling_hooks == ()
     assert one.rolling_diagnostics == ()
     assert one.rolling_symbols == ()
     manifest = can_telemetry_profile.load_manifest()
-    fields = (*manifest.fields, *(field for context in manifest.contexts for field in context.fields))
-    expected = {field.name for field in fields if field.kind == "ecu_ram"}
+    expected = {field.name for field in manifest.fields if field.kind == "ecu_ram"}
     mapped = set(one.telemetry_source_by_name)
     unavailable = set(one.telemetry_unavailable)
     assert mapped.isdisjoint(unavailable)

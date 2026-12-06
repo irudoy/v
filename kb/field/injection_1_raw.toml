@@ -3,9 +3,8 @@ source = "injection_1/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-profiles = ["tuning"]
-page = 2
-offset = 0x6
+frame = 2
+offset = 0x2
 
 [dashboard]
 label = "Injection calc 1"

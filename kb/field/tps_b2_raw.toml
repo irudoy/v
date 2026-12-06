@@ -1,11 +1,12 @@
+retired = true
 signal = "primary_throttle_feedback/signal"
 source = "tps_b2/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-profiles = ["tuning"]
-page = 6
 offset = 0x1
+page = 6
+profiles = ["tuning"]
 
 [dashboard]
 label = "TPS bank 2"

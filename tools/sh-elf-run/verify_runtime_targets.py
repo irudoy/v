@@ -200,12 +200,17 @@ def _compose_and_lock(target, locks, map_blobs, can_blobs):
         image=target.stock_image,
         blobs=map_blobs,
     )
-    can_result = can_telemetry_compose.compose(
-        layout=target.telemetry_layout,
-        base=map_result.data,
-        blobs=can_blobs,
-    )
-    actual = (map_result.sha256, map_result.sha256, can_result.sha256)
+    if target.telemetry_layout is not None:
+        can_result = can_telemetry_compose.compose(
+            layout=target.telemetry_layout,
+            base=map_result.data,
+            blobs=can_blobs,
+        )
+        can_sha = can_result.sha256
+    else:
+        can_result = map_result
+        can_sha = map_result.sha256
+    actual = (map_result.sha256, map_result.sha256, can_sha)
     expected = (
         locks.map_stage_sha256,
         locks.rolling_stage_sha256,
@@ -226,8 +231,12 @@ def _stock_warm_binding(target, composed_image, map_image=None):
         return None
     stock = target.stock_image.data
     hook = next(item for item in target.map_layout.hooks if item.key == "startup_initializer")
-    can_wrap = target.telemetry_layout.code_region_by_key["startup_wrapper"].entry
     map_wrap = target.map_layout.code_region_by_key["startup_wrapper"].entry
+    can_wrap = (
+        target.telemetry_layout.code_region_by_key["startup_wrapper"].entry
+        if target.telemetry_layout is not None
+        else map_wrap
+    )
     warm_return = ee.startup_warm_return_pc
     warm_call = warm_return - 4
     if stock[warm_return : warm_return + len(POP_PR_RETURN_STUB)] != composed_image[warm_return : warm_return + len(POP_PR_RETURN_STUB)]:
@@ -374,14 +383,14 @@ def _require_stock_warm_trace(records, target, warm):
                     f"{target.rom}: stock warm window called limiter_commit before stock initializer"
                 )
             after_tramp = pcs[5]
-            if after_tramp == can_wrap:
+            if can_wrap != map_wrap and after_tramp == can_wrap:
                 if pcs.count(can_wrap) != 1 or pcs.count(map_wrap) != 1 or pcs.index(can_wrap) >= pcs.index(map_wrap):
                     raise VerificationError(
                         f"{target.rom}: CAN-wrapped warm window did not chain once CAN -> Map startup"
                     )
                 saw_can = True
             elif after_tramp == map_wrap:
-                if can_wrap in pcs or pcs.count(map_wrap) != 1:
+                if (can_wrap != map_wrap and can_wrap in pcs) or pcs.count(map_wrap) != 1:
                     raise VerificationError(
                         f"{target.rom}: direct warm window unexpectedly entered CAN wrapper or repeated map wrapper"
                     )
@@ -390,9 +399,14 @@ def _require_stock_warm_trace(records, target, warm):
                 raise VerificationError(
                     f"{target.rom}: stock warm trampoline jumped to unexpected target {after_tramp:#010x}"
                 )
-        if not (saw_can and saw_direct):
+        if can_wrap != map_wrap:
+            if not (saw_can and saw_direct):
+                raise VerificationError(
+                    f"{target.rom}: stock warm trace missing route (can={saw_can}, direct={saw_direct})"
+                )
+        elif not saw_direct:
             raise VerificationError(
-                f"{target.rom}: stock warm trace missing route (can={saw_can}, direct={saw_direct})"
+                f"{target.rom}: stock warm trace missing direct route"
             )
     else:
         if len(windows) != 1:
@@ -421,7 +435,11 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
     """Install only target-specific unchanged stock-call simulator stubs."""
     profiles = runtime_targets.rom_address_profiles
     map_hooks = {hook.key: hook for hook in target.map_layout.hooks}
-    can_hooks = target.telemetry_layout.hook_by_key
+    can_hooks = (
+        target.telemetry_layout.hook_by_key
+        if target.telemetry_layout is not None
+        else None
+    )
     if target.map_layout.variant in runtime_targets.VQ37_MAP_VARIANTS:
         map_keys = {
             "selector_host_call",
@@ -482,14 +500,15 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
             stubs[ee.startup_cold_return_pc] = POP_PR_RETURN_STUB
         if dual_bank_mmio and ee.startup_warm_return_pc:
             stubs[ee.startup_warm_return_pc] = POP_PR_RETURN_STUB
-    stubs.update({
-        can_hooks["coherent_snapshot_call"].stock: RETURN_STUB,
-        can_hooks["knock_interval_latch"].stock: RETURN_STUB,
-    })
-    for key in ("hcan1_primary_init", "hcan1_recovery_init"):
-        stubs[can_hooks[key].stock] = RETURN_ONE_STUB
-    evaluator = can_hooks["knock_margin_latch"].stock
-    stubs[evaluator] = can_verifier.knock_evaluator_stub(evaluator)
+    if can_hooks is not None:
+        stubs.update({
+            can_hooks["coherent_snapshot_call"].stock: RETURN_STUB,
+            can_hooks["knock_interval_latch"].stock: RETURN_STUB,
+        })
+        for key in ("hcan1_primary_init", "hcan1_recovery_init"):
+            stubs[can_hooks[key].stock] = RETURN_ONE_STUB
+        evaluator = can_hooks["knock_margin_latch"].stock
+        stubs[evaluator] = can_verifier.knock_evaluator_stub(evaluator)
 
     serializer = map_hooks["cruise_feedback_serializer"].stock
     status_target = (
@@ -500,8 +519,9 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
         )
     )
     stubs[serializer] = _feedback_serializer_stub(serializer, status_target)
-    stock_isr = can_hooks["hcan1_sle1_vector"].stock
-    stubs[stock_isr] = RTE_STUB
+    if can_hooks is not None:
+        stock_isr = can_hooks["hcan1_sle1_vector"].stock
+        stubs[stock_isr] = RTE_STUB
 
     for address, stub in stubs.items():
         end = address + len(stub)
@@ -566,19 +586,22 @@ def _build_dynamic_fixture(
                 base_verifier.alias_high_ram(actual).to_bytes(4, "big")
             )
             map_relocated += 1
-    can_relocated = can_verifier.relocate_telemetry_ram_literals(
-        fixture, can_parsed
+    can_relocated = (
+        can_verifier.relocate_telemetry_ram_literals(fixture, can_parsed)
+        if can_parsed is not None
+        else 0
     )
     differentiated = base_verifier.differentiate_map_copies(
         fixture, target.map_layout
     )
     stubs = _install_stock_stubs(fixture, target)
-    fixture[
-        can_verifier.TRAPA_VECTOR_ADDRESS:
-        can_verifier.TRAPA_VECTOR_ADDRESS + 4
-    ] = target.telemetry_layout.code_region_by_key[
-        "sle1_isr"
-    ].entry.to_bytes(4, "big")
+    if target.telemetry_layout is not None:
+        fixture[
+            can_verifier.TRAPA_VECTOR_ADDRESS:
+            can_verifier.TRAPA_VECTOR_ADDRESS + 4
+        ] = target.telemetry_layout.code_region_by_key[
+            "sle1_isr"
+        ].entry.to_bytes(4, "big")
     return (
         bytes(fixture),
         map_relocated,
@@ -902,7 +925,11 @@ def _write_p3_bindings_header(target, build_dir, warm_binding=None):
     ee = layout.eeprom_persistence
     code = layout.code_region_by_key
     hook = next(item for item in layout.hooks if item.key == "startup_initializer")
-    can_wrap = target.telemetry_layout.code_region_by_key["startup_wrapper"].entry
+    can_wrap = (
+        target.telemetry_layout.code_region_by_key["startup_wrapper"].entry
+        if target.telemetry_layout is not None
+        else code["startup_wrapper"].entry
+    )
     warm_entry = (
         warm_binding["entry"]
         if warm_binding is not None
@@ -1226,8 +1253,10 @@ def _run_harnesses(
     map_source = _render_harness(
         target, "map_switching_harness.c", build_dir
     )
-    can_source = _render_harness(
-        target, "can_telemetry_harness.c", build_dir
+    can_source = (
+        _render_harness(target, "can_telemetry_harness.c", build_dir)
+        if target.telemetry_layout is not None
+        else None
     )
     if target.map_layout.variant == "dual-cvtc":
         map_marker = (
@@ -1293,6 +1322,8 @@ def _run_harnesses(
     if (target.rom in MEASURED_MAP_ROMS
             and f"VQ_SH_ELF_RUNTIME_MAP_COVERAGE status=PASS rom={target.rom} " not in markers[0]):
         raise VerificationError(f"{target.rom} map lacks its measured coverage terminal")
+    if target.telemetry_layout is None:
+        return tuple(markers)
     can_defines = (
         ("TELEMETRY_TAIL_CHAIN",)
         if target.telemetry_layout.variant.endswith("-tail-chain")
@@ -1343,8 +1374,12 @@ def verify_target(rom, locks, verbose=False, *, emit=True):
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
     )
-    can_parsed = can_telemetry_assembly.validate_assembly_sources(
-        target.telemetry_layout
+    can_parsed = (
+        can_telemetry_assembly.validate_assembly_sources(
+            target.telemetry_layout
+        )
+        if target.telemetry_layout is not None
+        else None
     )
     lines = []
     with tempfile.TemporaryDirectory(
@@ -1355,15 +1390,23 @@ def verify_target(rom, locks, verbose=False, *, emit=True):
             "map", target.map_layout, map_parsed,
             target.map_payloads, build_dir, verbose, lines=lines,
         )
-        can_blobs = _assemble_stage(
-            "telemetry", target.telemetry_layout, can_parsed,
-            target.telemetry_payloads, build_dir, verbose, lines=lines,
+        can_blobs = (
+            _assemble_stage(
+                "telemetry", target.telemetry_layout, can_parsed,
+                target.telemetry_payloads, build_dir, verbose, lines=lines,
+            )
+            if target.telemetry_layout is not None
+            else {}
         )
         map_audit = map_switching_assembly.validate_instruction_semantics(
             target.map_layout, map_parsed, map_blobs
         )
-        can_audit = can_telemetry_assembly.validate_instruction_semantics(
-            target.telemetry_layout, can_parsed, can_blobs
+        can_audit = (
+            can_telemetry_assembly.validate_instruction_semantics(
+                target.telemetry_layout, can_parsed, can_blobs
+            )
+            if target.telemetry_layout is not None
+            else None
         )
         map_composition, composition = _compose_and_lock(
             target, locks, map_blobs, can_blobs
@@ -1397,7 +1440,9 @@ def verify_target(rom, locks, verbose=False, *, emit=True):
                 target, map_fixture, composition.data, build_dir
             ))
     lines.extend(markers)
-    instructions = map_audit.instructions + can_audit.instructions
+    instructions = map_audit.instructions + (
+        0 if can_audit is None else can_audit.instructions
+    )
     dynamic_cases = sum(
         _marker_cases(marker) for marker in markers
     )

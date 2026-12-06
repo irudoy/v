@@ -27,8 +27,6 @@ if str(ROOT) not in sys.path:
 from tools.can_dashboard import recording
 from tools.logs import mlvlg
 
-DEFAULT_PROFILE = "tuning"
-
 
 @dataclass(frozen=True)
 class FieldChange:
@@ -59,24 +57,23 @@ def match_key(name: str) -> str:
 
 
 def current_bindings(
-    profile: str = DEFAULT_PROFILE, schema_path: Path = recording.DEFAULT_SCHEMA
+    schema_path: Path = recording.DEFAULT_SCHEMA,
 ) -> dict[str, recording.FieldBinding]:
     return {
         match_key(binding.spec.name): binding
-        for binding in recording.build_bindings(profile, schema_path)
+        for binding in recording.build_bindings(schema_path)
     }
 
 
 def restamp(
     path: Path,
     *,
-    profile: str = DEFAULT_PROFILE,
     schema_path: Path = recording.DEFAULT_SCHEMA,
     dry_run: bool = False,
 ) -> RestampSummary:
     path = Path(path)
     mlvlg.validate_mlg(path)
-    bindings = current_bindings(profile, schema_path)
+    bindings = current_bindings(schema_path)
     data = bytearray(path.read_bytes())
     field_count = struct.unpack(
         ">H", data[22 : mlvlg.MLG_HEADER_SIZE]
@@ -165,11 +162,6 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", type=Path, help="MLVLG files")
     parser.add_argument(
-        "--profile",
-        default=DEFAULT_PROFILE,
-        help="telemetry profile that declares the field table",
-    )
-    parser.add_argument(
         "--schema",
         type=Path,
         default=recording.DEFAULT_SCHEMA,
@@ -186,7 +178,6 @@ def main(argv=None) -> int:
         for source in args.logs:
             summary = restamp(
                 source,
-                profile=args.profile,
                 schema_path=args.schema,
                 dry_run=args.dry_run,
             )

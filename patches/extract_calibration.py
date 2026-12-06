@@ -39,7 +39,6 @@ from patches import byte_diff
 from patches import calibration_file
 from patches import calibration_ranges
 from patches import can_telemetry
-from patches import can_telemetry_history
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import rolling_launch
@@ -202,21 +201,15 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         # binds its exact bytes, which no current build reproduces.
         settings.append(("rolling_launch", sha256(record)))
     telemetry = None
-    if telemetry_state != ABSENT:
-        historical = can_telemetry_history.endpoint(telemetry_state)
-        if historical is not None:
-            # Transfer logical settings through the current profile format;
-            # the historical wire identity is not a calibration setting.
-            telemetry = historical.configuration(historical.record(source))
-        else:
-            layout = target.telemetry_layout
-            record = source[layout.configuration.start : layout.configuration.end]
-            telemetry = can_telemetry.Configuration.from_bytes(record)
-            if telemetry.to_bytes() != record:
-                raise ExtractionError(
-                    f"{source_name}: CAN telemetry record does not round trip"
-                )
-            settings.append(("can_telemetry", sha256(record)))
+    if telemetry_state != ABSENT and target.telemetry_layout is not None:
+        layout = target.telemetry_layout
+        record = source[layout.configuration.start : layout.configuration.end]
+        telemetry = can_telemetry.Configuration.from_bytes(record)
+        if telemetry.to_bytes() != record:
+            raise ExtractionError(
+                f"{source_name}: CAN telemetry record does not round trip"
+            )
+        settings.append(("can_telemetry", sha256(record)))
 
     map_switching_cfg = None
     if map_state != ABSENT and target.map_layout.cruise_free is not None:

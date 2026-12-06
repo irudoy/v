@@ -1,14 +1,12 @@
 // Generated from can-telemetry-profile.toml. Do not edit.
-// Wire identity of the tuning profile. The configuration guards of
-// can-telemetry-capture.s and can-telemetry-control.s compare the ROM
-// configuration record with the integer symbols, and the executable
-// harness installs TELEMETRY_CONFIGURATION, the enabled record of the
-// candidate CAN ID and tick divisor.
+// Wire identity of CAN Telemetry v3. Capture and control guards compare
+// the ROM configuration record against these symbols, and the SH-2E
+// harness installs TELEMETRY_CONFIGURATION.
 
-#define TELEMETRY_PROFILE_ID 0x0A
-#define TELEMETRY_PAGE_COUNT 0x0B
-#define TELEMETRY_PROFILE_CRC 0xA61C
-#define TELEMETRY_DYNAMIC_PAGE 3U
-#define TELEMETRY_DYNAMIC_DATA_BYTES 6U
-#define TELEMETRY_DYNAMIC_CONFIGURATION_OFFSET 7U
-#define TELEMETRY_CONFIGURATION { 0x43, 0x54, 0x02, 0x01, 0x0A, 0x0B, 0x01, 0x00, 0x06, 0xF0, 0xA6, 0x1C, 0x54, 0x45, 0x4C, 0x32 }
+#define TELEMETRY_PROTOCOL_VERSION 0x03
+#define TELEMETRY_CORE_FRAME_COUNT 0x09
+#define TELEMETRY_WATCH_FRAME_OFFSET 0x09
+#define TELEMETRY_SCHEMA_CRC 0x94E7
+#define TELEMETRY_MAX_BASE_CAN_ID 0x06F0
+#define TELEMETRY_CONTROL_CAN_ID_OFFSET 0x0F
+#define TELEMETRY_CONFIGURATION { 0x43, 0x54, 0x03, 0x01, 0x00, 0x00, 0x01, 0x00, 0x06, 0xF0, 0x94, 0xE7, 0x54, 0x45, 0x4C, 0x33 }

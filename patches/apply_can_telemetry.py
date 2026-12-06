@@ -250,9 +250,6 @@ def main(argv=None):
     parser.add_argument(
         "--can-id", type=lambda value: int(value, 0), default=0x6F0
     )
-    parser.add_argument(
-        "--profile", choices=("tuning",), default="tuning"
-    )
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument(
         "--verify-only",
@@ -263,7 +260,6 @@ def main(argv=None):
     configuration = can_telemetry.Configuration(
         enabled=args.enabled,
         can_id=args.can_id,
-        profile=args.profile,
         tick_divisor=args.tick_divisor,
     )
     try:
@@ -284,7 +280,6 @@ def main(argv=None):
     print(
         f"enabled={str(configuration.enabled).lower()} "
         f"can_id={configuration.can_id:#05x} "
-        f"profile={configuration.profile} "
         f"tick_divisor={configuration.tick_divisor} "
         f"configuration={result.configuration.hex()} "
         f"mailbox_record={result.mailbox_record.hex()}"

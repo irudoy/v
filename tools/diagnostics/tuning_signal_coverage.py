@@ -28,6 +28,7 @@ ALLOWED_COVERAGE = {
     "rotating",
     "latched",
     "stock-can",
+    "watch",
     "absent",
     "unresolved",
     "instrumentation",
@@ -174,11 +175,16 @@ def _parse_signal(raw, index):
 
 
 def _validate_profile_coverage(catalog, manifest):
-    fixed = {field.name: field for field in manifest.fields}
+    by_frame = manifest.frame_by_index
+    fixed = {
+        field.name: field
+        for field in manifest.fields
+        if by_frame[field.frame].rate_div == 1
+    }
     rotating = {
         field.name: field
-        for context in manifest.contexts
-        for field in context.fields
+        for field in manifest.fields
+        if by_frame[field.frame].rate_div > 1
     }
     all_fields = fixed | rotating
     owners = {}
@@ -202,19 +208,14 @@ def _validate_profile_coverage(catalog, manifest):
             if signal.coverage in {"fixed", "latched"} and name not in fixed:
                 raise ValueError(f"{signal.signal_id}: {name!r} is not fixed-rate")
             if signal.coverage == "rotating" and name not in rotating:
-                raise ValueError(f"{signal.signal_id}: {name!r} is not rotating")
+                raise ValueError(f"{signal.signal_id}: {name!r} is not sub-rate")
 
     tuning_fields = {
         field.name
         for field in manifest.fields
         if field.kind == "ecu_ram"
-    } | {
-        field.name
-        for context in manifest.contexts
-        for field in context.fields
-        if field.kind == "ecu_ram"
     } | {"knock_count_latched", "knock_channel_mask_latched"} | {
-        f"knock_margin_min_ch{channel}_raw" for channel in range(1, 7)
+        f"knock_margin_min_ch{channel}_raw" for channel in (1, 2, 4, 6)
     }
     missing = sorted(tuning_fields - set(owners))
     if missing:
@@ -281,9 +282,9 @@ def load_catalog(path=DEFAULT_SOURCE):
     if (
         raw["schema_version"] != 1
         or raw["rom"] != "JK08A"
-        or raw["telemetry_profile"] != "tuning"
+        or raw["telemetry_profile"] != "v3"
         or raw["full_rate_hz"] != 97.65625
-        or raw["rotating_divisor"] != 5
+        or raw["rotating_divisor"] != 8
     ):
         raise ValueError(f"{path.name}: fixed catalog contract differs")
     signals = tuple(

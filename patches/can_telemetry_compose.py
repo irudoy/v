@@ -78,7 +78,9 @@ def _validated_blobs(layout, blobs):
 
 
 def _validate_can_ids(layout, base, model):
-    identifiers = (("data", model.can_id), ("control", model.control_can_id))
+    identifiers = [
+        (f"frame{offset}", model.can_id + offset) for offset in range(10)
+    ] + [("control", model.control_can_id)]
     for role, identifier in identifiers:
         if identifier >= 0x700:
             raise ValueError(

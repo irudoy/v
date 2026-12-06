@@ -38,7 +38,7 @@ def stale_specs():
     """
 
     specs = []
-    for binding in recording.build_bindings("tuning"):
+    for binding in recording.build_bindings():
         spec = binding.spec
         if "*" in spec.units:
             spec = replace(
@@ -87,7 +87,7 @@ class MlgRestampTest(unittest.TestCase):
             self.assertEqual(summary.fields, len(specs))
             self.assertEqual(summary.unmatched, ("gps_lat",))
             changed = {item.after.name for item in summary.changed}
-            self.assertTrue({"MAF bank 1", "Injection calc 0", "Injection calc 1",
+            self.assertTrue({"MAF bank 1", "Base fuel schedule",
                              "Intake CVTC actual B1"} <= changed)
 
             fields = mlvlg.read_fields(log)
@@ -99,7 +99,7 @@ class MlgRestampTest(unittest.TestCase):
             self.assertIn("gps_lat", names)
             cvtc = {
                 binding.spec.name
-                for binding in recording.build_bindings("tuning")
+                for binding in recording.build_bindings()
                 if binding.spec.transform == CVTC_TRANSFORM
             }
             self.assertTrue(cvtc)

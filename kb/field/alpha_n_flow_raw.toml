@@ -3,8 +3,8 @@ source = "alpha_n_flow/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-context = "long_fuel_trim_map_index_flow"
-position = 3
+frame = 3
+offset = 0x6
 
 [dashboard]
 label = "Fuel-compensation column count"

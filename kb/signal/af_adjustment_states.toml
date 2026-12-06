@@ -1,7 +1,7 @@
 title = "A/F adjustment integrator states"
 domain = "fuel"
 priority = "high"
-coverage = "rotating"
+coverage = "watch"
 basis = "exact-code+homologous-diagnostic"
 observes = ["af_adjustment_b1/ram", "af_adjustment_b2/ram"]
 note = """

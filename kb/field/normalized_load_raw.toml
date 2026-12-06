@@ -3,9 +3,8 @@ source = "normalized_load/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 1
-offset = 0x7
+frame = 0
+offset = 0x3
 
 [dashboard]
 label = "Engine load"

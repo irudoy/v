@@ -1,3 +1,4 @@
+retired = true
 source = "can_telemetry.profile_crc16"
 origin = "rom_configuration"
 width = 2

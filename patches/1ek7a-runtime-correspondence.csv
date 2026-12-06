@@ -112,65 +112,38 @@ can_symbol,mailbox_mask,00000400,00000400,,,mapped,HCAN1 mailbox 26 pending mask
 can_symbol,mailbox_record_address,000097be,000099a8,05000000,,target-specific,The stock mailbox 26 record is inactive in the 36-record application HCAN1 table at 0x9944.
 can_symbol,occupied_mailbox_record_address,000097c6,000099b0,04000000,,target-specific,The stock mailbox 28 record remains an active type 4.
 can_symbol,stock_sle1_isr,000c7914,00148084,,,target-specific,The stock HCAN1 SLE1 vector selects the 178-byte interrupt handler that terminates with RTE.
-telemetry,request_flow_raw,ffff1980,fffe899e,,,target-specific,"R13 is FFFE8280 and the indexed store adds 0x71E, publishing the curve-pair result to FFFE899E. The 0xB01DC literal independently selects this word for the following load."
-telemetry,final_timing_raw,ffff11d4,fffe81d8,,,target-specific,The operand corresponding to 00041e14 in 1ME3B is FFFE81D8 here (exact-bytes).
-telemetry,apc_command_raw,ffff2022,fffe81e7,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE81E7 on 1EK7A."
-telemetry,fuel_inhibit_mask,ffff22e0,fffe92ac,,,target-specific,The operand corresponding to 0007a4ea in 1ME3B is FFFE92AC here (exact-bytes).
-telemetry,maf_b1_raw,ffff101c,fffe8028,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE8028 on 1EK7A."
-telemetry,maf_b2_raw,ffff101e,fffe802a,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE802A on 1EK7A."
-telemetry,maf_total_raw,ffff3852,fffeb186,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFEB186 on 1EK7A."
-telemetry,normalized_load_raw,ffff102c,fffe8050,,,target-specific,The operand corresponding to 0007f0d8 in 1ME3B is FFFE8050 here (exact-bytes).
 telemetry,bfs_raw,ffff1026,fffe8032,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE8032 on 1EK7A."
+telemetry,normalized_load_raw,ffff102c,fffe8050,,,target-specific,The operand corresponding to 0007f0d8 in 1ME3B is FFFE8050 here (exact-bytes).
+telemetry,apc_command_raw,ffff2022,fffe81e7,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE81E7 on 1EK7A."
+telemetry,final_timing_raw,ffff11d4,fffe81d8,,,target-specific,The operand corresponding to 00041e14 in 1ME3B is FFFE81D8 here (exact-bytes).
+telemetry,knock_timing_state_raw,ffff121a,,,,unsupported,"Knock coordinator 0x73348 selects ignition knock surfaces via the detonation byte and accumulated state. The direct Q8 timing-map difference, its inhibit-history update and separate signed Q8 timing state are absent."
+telemetry,maf_total_raw,ffff3852,fffeb186,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFEB186 on 1EK7A."
+telemetry,throttle_target_channel_0_raw,ffff28bc,fffebb80,,,target-specific,The operand corresponding to 000a5b56 in 1ME3B is FFFEBB80 here (exact-bytes).
+telemetry,absolute_throttle_raw,ffff1075,fffe80a9,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE80A9 on 1EK7A."
+telemetry,fuel_inhibit_mask,ffff22e0,fffe92ac,,,target-specific,The operand corresponding to 0007a4ea in 1ME3B is FFFE92AC here (exact-bytes).
 telemetry,injection_0_raw,ffff23c8,fffe93aa,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE93AA on 1EK7A."
 telemetry,injection_1_raw,ffff23ca,fffe93ac,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE93AC on 1EK7A."
-telemetry,fuel_learning_permit_b_raw,ffff1457,fffe846e,,,target-specific,The operand corresponding to 0008563c in 1ME3B is FFFE846E here (normalized-shape).
-telemetry,fuel_learning_permit_a_raw,ffff1458,fffe846f,,,target-specific,The operand corresponding to 0008562a in 1ME3B is FFFE846F here (normalized-shape).
-telemetry,ltft_publication_neutral_control_raw,ffff41b5,fffebd23,,,target-specific,The request setter uses OR #0x20 and writes GBR + 0x17 (FFFEBD23); its 1ME3B counterpart uses bit 2.
-telemetry,torque_transition_state_raw,ffff23c2,fffe93a4,,,target-specific,The target transition controller stores FFFE93A4 here and revises it through its bounded decrement at 0x9979C.
-telemetry,exhaust_cvtc_actual_b1_raw,ffff2324,,,,unsupported,Stock DTC descriptors lack P0014 and P0024. DIDs 0x1164 to 0x1166 have legacy addresses but no active exhaust CVTC publisher. The only recovered writes to FFFE9442 set 0x80.
-telemetry,knock_state_snapshot_raw,ffff2467,,,,unsupported,"Periodic state copier 0x21274 transfers FFFE9463 to FFFE9462 and FFFE9464 to FFFE9465, but does not snapshot the distinct knock surface byte FFFE9467."
-telemetry,knock_branch_state_raw,ffff2469,,,,unsupported,"Knock coordinator 0x73348 selects ignition knock surfaces via the detonation byte and accumulated state. The direct Q8 timing-map difference, its inhibit-history update and separate signed Q8 timing state are absent."
-telemetry,knock_timing_state_raw,ffff121a,,,,unsupported,"Knock coordinator 0x73348 selects ignition knock surfaces via the detonation byte and accumulated state. The direct Q8 timing-map difference, its inhibit-history update and separate signed Q8 timing state are absent."
+telemetry,request_flow_raw,ffff1980,fffe899e,,,target-specific,"R13 is FFFE8280 and the indexed store adds 0x71E, publishing the curve-pair result to FFFE899E. The 0xB01DC literal independently selects this word for the following load."
 telemetry,knock_surface_state,ffff2466,fffe9467,,,target-specific,The target controller reads FFFE9467 and tests bit 7 at 0xAC3DC.
-telemetry,app1_raw,ffff269e,fffe96f8,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE96F8 on 1EK7A."
-telemetry,app2_raw,ffff26a2,fffe96fc,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE96FC on 1EK7A."
-telemetry,tps_b1_raw,ffff2756,fffe981c,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE981C on 1EK7A."
-telemetry,absolute_throttle_raw,ffff1075,fffe80a9,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE80A9 on 1EK7A."
-telemetry,tps_b2_raw,ffff285c,fffe9996,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9996 on 1EK7A."
-telemetry,intake_cvtc_actual_b1_raw,ffff2442,fffe9439,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9439 on 1EK7A."
-telemetry,intake_cvtc_actual_b2_raw,ffff2443,fffe943a,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE943A on 1EK7A."
-telemetry,intake_cvtc_target_raw,ffff2326,fffe92f0,,,target-specific,The 16-bit stock access at 0x217C8 covers the first byte that telemetry reads.
-telemetry,exhaust_cvtc_target_raw,ffff2327,,,,unsupported,Stock DTC descriptors lack P0014 and P0024. DIDs 0x1164 to 0x1166 have legacy addresses but no active exhaust CVTC publisher. The only recovered writes to FFFE9442 set 0x80.
-telemetry,calculated_load_raw,ffff413e,fffebc80,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFEBC80 on 1EK7A."
-telemetry,throttle_request_bounded_raw,ffff19c6,fffe9428,,,target-specific,The operand corresponding to 000a85c2 in 1ME3B is FFFE9428 here (normalized-shape).
-telemetry,engine_torque_state_raw,ffff18cc,fffe88c6,,,target-specific,The operand corresponding to 00097c20 in 1ME3B is FFFE88C6 here (exact-bytes).
-telemetry,transmission_reduction_state_raw,ffff1866,fffe8860,,,target-specific,The reduction controller assigns the unsigned effective state FFFE8860 through the same shifted-request and bounded-update pathways as 1ME3B.
-telemetry,throttle_target_shared_raw,ffff19b2,fffead60,,,target-specific,"Both initialization alternatives store 0x0B5C to the FFFEAD60 word, at 0xA8924 and 0xA89A4."
-telemetry,throttle_target_channel_0_raw,ffff28bc,fffebb80,,,target-specific,The operand corresponding to 000a5b56 in 1ME3B is FFFEBB80 here (exact-bytes).
-telemetry,throttle_target_channel_1_raw,ffff28be,fffebb82,,,target-specific,The operand corresponding to 000a5b58 in 1ME3B is FFFEBB82 here (exact-bytes).
-telemetry,exhaust_cvtc_actual_b2_raw,ffff2325,,,,unsupported,Stock DTC descriptors lack P0014 and P0024. DIDs 0x1164 to 0x1166 have legacy addresses but no active exhaust CVTC publisher. The only recovered writes to FFFE9442 set 0x80.
-telemetry,coolant_raw,ffff1079,fffe809d,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE809D on 1EK7A."
-telemetry,fuel_temperature_did_source_raw,ffff1074,fffe8099,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE8099 on 1EK7A."
-telemetry,ltft_learned_b2_raw,ffff2308,fffe92ce,,,target-specific,The bank-2 initializer independently writes FFFE92CE; the bank selector uses FFFE92CC + 2 * bank.
-telemetry,ltft_adjustment_b2_raw,ffff564a,fffed66e,,,target-specific,The operand corresponding to 000d1e8e in 1ME3B is FFFED66E here (normalized-shape).
-telemetry,stft_b1_raw,ffff22dc,fffe92a8,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92A8 on 1EK7A."
-telemetry,stft_b2_raw,ffff22de,fffe92aa,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92AA on 1EK7A."
-telemetry,intake_cvtc_duty_b1_raw,ffff2440,fffe9437,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9437 on 1EK7A."
-telemetry,intake_cvtc_duty_b2_raw,ffff2441,fffe9438,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9438 on 1EK7A."
-telemetry,ltft_b1_raw,ffff2302,fffe92c8,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92C8 on 1EK7A."
-telemetry,ltft_b2_raw,ffff2304,fffe92ca,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92CA on 1EK7A."
-telemetry,alpha_n_flow_raw,ffff1170,fffe937a,,,target-specific,The Fuel Compensation caller at 0x49D1E uses the high byte of FFFE937A as its column. The stock word publisher remains unresolved.
-telemetry,battery_voltage_raw,ffff1188,fffe818a,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE818A on 1EK7A."
-telemetry,ltft_learned_b1_raw,ffff2306,fffe92cc,,,target-specific,The operand corresponding to 000857a4 in 1ME3B is FFFE92CC here (normalized-shape).
-telemetry,ltft_adjustment_b1_raw,ffff5648,fffed66c,,,target-specific,The operand corresponding to 000d1e8a in 1ME3B is FFFED66C here (normalized-shape).
-telemetry,iat_raw,ffff2837,fffe9972,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9972 on 1EK7A."
-telemetry,oil_temperature_did_source_raw,ffff2876,fffe8187,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE8187 on 1EK7A."
-telemetry,af_state_factor_raw,ffff22e8,fffe92de,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92DE on 1EK7A."
-telemetry,injection_end_angle_raw,ffff192e,fffe8956,,,target-specific,"The terminal injection-angle path caps the coordinate at 209, doubles it and stores it through the FFFE8956 literal at 0x85D70."
 telemetry,measured_afr_b1_raw,ffff29e2,fffebc42,,,target-specific,Reader 0008d9be loads bank-1 word fffebc42 alongside sibling bank-2 word fffebc44; the paired conversion routine loads literal fffebc42 from 0004e59c.
 telemetry,measured_afr_b2_raw,ffff29e4,fffebc44,,,target-specific,Reader 0008d9be loads bank-2 word fffebc44 alongside sibling bank-1 word fffebc42.
-telemetry,af_adjustment_b1_raw,ffff45a0,fffec1da,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFEC1DA on 1EK7A."
-telemetry,secondary_tps_b1_raw,ffff275e,fffe9824,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9824 on 1EK7A."
-telemetry,secondary_tps_b2_raw,ffff2864,fffe999e,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE999E on 1EK7A."
-telemetry,af_adjustment_b2_raw,ffff45a2,fffec1dc,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFEC1DC on 1EK7A."
-capability,can_telemetry,,,,,target-specific,HCAN1 mailbox 26 transmits and stock-inactive mailbox 31 receives control. SLE1 completion tail-chains the stock handler.
+telemetry,af_state_factor_raw,ffff22e8,fffe92de,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92DE on 1EK7A."
+telemetry,alpha_n_flow_raw,ffff1170,fffe937a,,,target-specific,The Fuel Compensation caller at 0x49D1E uses the high byte of FFFE937A as its column. The stock word publisher remains unresolved.
+telemetry,intake_cvtc_target_raw,ffff2326,fffe92f0,,,target-specific,The 16-bit stock access at 0x217C8 covers the first byte that telemetry reads.
+telemetry,intake_cvtc_actual_b1_raw,ffff2442,fffe9439,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9439 on 1EK7A."
+telemetry,intake_cvtc_actual_b2_raw,ffff2443,fffe943a,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE943A on 1EK7A."
+telemetry,intake_cvtc_duty_b1_raw,ffff2440,fffe9437,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9437 on 1EK7A."
+telemetry,intake_cvtc_duty_b2_raw,ffff2441,fffe9438,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9438 on 1EK7A."
+telemetry,exhaust_cvtc_target_raw,ffff2327,,,,unsupported,Stock DTC descriptors lack P0014 and P0024. DIDs 0x1164 to 0x1166 have legacy addresses but no active exhaust CVTC publisher. The only recovered writes to FFFE9442 set 0x80.
+telemetry,exhaust_cvtc_actual_b1_raw,ffff2324,,,,unsupported,Stock DTC descriptors lack P0014 and P0024. DIDs 0x1164 to 0x1166 have legacy addresses but no active exhaust CVTC publisher. The only recovered writes to FFFE9442 set 0x80.
+telemetry,exhaust_cvtc_actual_b2_raw,ffff2325,,,,unsupported,Stock DTC descriptors lack P0014 and P0024. DIDs 0x1164 to 0x1166 have legacy addresses but no active exhaust CVTC publisher. The only recovered writes to FFFE9442 set 0x80.
+telemetry,maf_b1_raw,ffff101c,fffe8028,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE8028 on 1EK7A."
+telemetry,maf_b2_raw,ffff101e,fffe802a,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE802A on 1EK7A."
+telemetry,stft_b1_raw,ffff22dc,fffe92a8,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92A8 on 1EK7A."
+telemetry,stft_b2_raw,ffff22de,fffe92aa,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92AA on 1EK7A."
+telemetry,iat_raw,ffff2837,fffe9972,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE9972 on 1EK7A."
+telemetry,oil_temperature_did_source_raw,ffff2876,fffe8187,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE8187 on 1EK7A."
+telemetry,battery_voltage_raw,ffff1188,fffe818a,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE818A on 1EK7A."
+telemetry,ltft_b1_raw,ffff2302,fffe92c8,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92C8 on 1EK7A."
+telemetry,ltft_b2_raw,ffff2304,fffe92ca,,,target-specific,"The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, from FFFE92CA on 1EK7A."
+capability,can_telemetry,,,,,target-specific,CAN Telemetry v3 porting is deferred until JK08A v3 is vehicle-validated.

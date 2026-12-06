@@ -1,7 +1,7 @@
 title = "Engine torque state"
 domain = "torque"
 priority = "core"
-coverage = "fixed"
+coverage = "stock-can"
 basis = "exact-code"
 observes = ["engine_torque_state/ram"]
 note = """

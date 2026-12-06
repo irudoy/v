@@ -179,10 +179,7 @@ def test_omitted_manifest_patch_is_auto_discovered(tmp_path, architecture_cache)
     rom = model.build_rom_model(manifest, architecture_cache)
     layer = rom["patchLayer"]
     assert layer["defaultProfile"] == "composed"
-    assert {patch["id"] for patch in layer["patches"]} == {
-        "map-switching",
-        "can-telemetry",
-    }
+    assert {patch["id"] for patch in layer["patches"]} == {"map-switching"}
 
 
 @pytest.mark.slow
@@ -198,10 +195,7 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
 
     assert layer["defaultProfile"] == "composed"
     assert [profile["id"] for profile in layer["profiles"]] == ["stock", "composed"]
-    assert {patch["id"] for patch in layer["patches"]} == {
-        "map-switching",
-        "can-telemetry",
-    }
+    assert {patch["id"] for patch in layer["patches"]} == {"map-switching"}
 
     hook_id = "patch:runtime-address-profile:patch-hook:map-selector_host_call"
     assert hook_id in by_node
@@ -227,7 +221,6 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
 
     assert any(edge["role"] == "bank-copy-of" for edge in layer["edges"])
     assert any(edge["role"] == "indexes-copy" for edge in layer["edges"])
-    assert any(
-        node["patch"] == "can-telemetry" and node["kind"] == "patch-code"
-        for node in layer["nodes"]
+    assert not any(
+        node["patch"] == "can-telemetry" for node in layer["nodes"]
     )

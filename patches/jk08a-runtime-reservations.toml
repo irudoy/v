@@ -38,8 +38,8 @@ purpose = "Rolling Launch controller inputs, actuation diagnostics, and event in
 [[active_ram]]
 owner = "can_telemetry"
 start = 0xFFFF5E00
-end = 0xFFFF5F90
-purpose = "Queue state, two snapshot banks, event data, active slack, and the dynamic page configuration."
+end = 0xFFFF5FA0
+purpose = "Queue state, two Multi-ID snapshot banks, and Dynamic Watch active and staging tables."
 
 [[active_ram]]
 owner = "rotational_idle"
@@ -79,9 +79,9 @@ purpose = "Rotational Idle executable and configuration expansion."
 
 [[future_ram]]
 owner = "can_telemetry"
-start = 0xFFFF5F90
+start = 0xFFFF5FA0
 end = 0xFFFF6000
-purpose = "CAN telemetry queue or signal expansion."
+purpose = "CAN telemetry queue or Dynamic Watch expansion."
 
 [[future_ram]]
 owner = "map_switching"

@@ -33,9 +33,7 @@ def _rows():
 
 def _canonical_telemetry_keys():
     manifest = can_telemetry_profile.load_manifest()
-    fields = list(manifest.fields)
-    fields.extend(field for context in manifest.contexts for field in context.fields)
-    return {field.name for field in fields if field.kind == "ecu_ram"}
+    return {field.name for field in manifest.fields if field.kind == "ecu_ram"}
 
 
 def test_1me3b_runtime_correspondence_is_strict_and_unique():
@@ -64,8 +62,6 @@ def test_1me3b_telemetry_correspondence_covers_the_complete_schema():
         "exhaust_cvtc_actual_b1_raw",
         "exhaust_cvtc_actual_b2_raw",
         "exhaust_cvtc_target_raw",
-        "knock_state_snapshot_raw",
-        "knock_branch_state_raw",
         "knock_timing_state_raw",
     }
     for row in rows:

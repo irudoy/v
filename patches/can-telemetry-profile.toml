@@ -1,278 +1,105 @@
-# Authoritative wire schema and exact JK08A producer binding.
+# Authoritative CAN Telemetry v3 wire schema and exact JK08A producer binding.
 #
-# The generator expands every multi-byte field to byte-source pointers used by
-# the SH-2E capture loop and emits a ROM-neutral host decoder schema. Producer
-# addresses, mailbox ownership, and ROM identity are not part of the host
-# contract. The profile CRC covers the wire layout alone: protocol version,
-# profile ID, page count, the placement, width, and signedness of every slot,
-# and the dynamic page. Names, scale strings, and the host presentation of
-# [field.dashboard] are outside it, and a slot that carries a different
-# quantity takes a new profile ID. The host decodes the current profile ID
-# alone. Under a nonzero configuration ID, the data bytes of the dynamic page
-# of a profile carry the RAM slots of a host configuration; the fields of the
-# page are its default configuration, ID 0.
+# Multi-ID staggered framing over base_can_id + 0..8 (72/72 data bytes, zero
+# padding) plus optional Dynamic Watch on base_can_id + 9 and unified control
+# on base_can_id + 0x0F. The generator expands every core frame into 8 byte-
+# source pointers for the SH-2E capture loop and emits a ROM-neutral host
+# schema and auto-generated Dynamic Watch RAM catalog.
 
-schema_version = 2
+schema_version = 3
 rom = "JK08A"
-protocol_version = 2
-byte_order = "big"
 mailbox = 26
+protocol_version = 3
+byte_order = "big"
 candidate_can_id = 0x6F0
+control_can_id_offset = 0xF
 candidate_tick_divisor = 1
 base_tick_numerator = 204800
 pphi_hz = 20000000
-fixed_page_count = 9
-context_pages = [9, 10]
-context_count = 5
-header_sequence_bits = 4
+core_frame_count = 9
+watch_frame_offset = 9
+watch_max_groups = 4
+watch_max_bytes_per_group = 7
 table_address = 0x000D4C00
 table_end = 0x000D4E00
 configuration_address = 0x000D4E00
 state_address = 0xFFFF5E00
 
-[[profile]]
-name = "tuning"
-id = 10
-page_count = 11
+[[frame]]
+frame = 0
+name = "fast_engine_timing"
+rate_div = 1
+phase = 0
 
-[profile.dynamic]
-page = 3
-data_bytes = 6
-configuration_offset = 7
+[[frame]]
+frame = 1
+name = "fast_air_throttle_knock"
+rate_div = 1
+phase = 0
+
+[[frame]]
+frame = 2
+name = "fast_injection_flow_launch"
+rate_div = 1
+phase = 0
+
+[[frame]]
+frame = 3
+name = "medium_afr_map"
+rate_div = 2
+phase = 0
+
+[[frame]]
+frame = 4
+name = "medium_knock_margins"
+rate_div = 2
+phase = 1
+
+[[frame]]
+frame = 5
+name = "medium_cvtc"
+rate_div = 2
+phase = 0
+
+[[frame]]
+frame = 6
+name = "medium_maf_stft"
+rate_div = 2
+phase = 1
+
+[[frame]]
+frame = 7
+name = "slow_temp_ltft_launch"
+rate_div = 8
+phase = 3
+
+[[frame]]
+frame = 8
+name = "health"
+rate_div = 8
+phase = 7
 
 [[field]]
-name = "tick16"
-page = 0
-offset = 1
-width = 2
-source = 0xFFFF5E08
-profiles = ["tuning"]
+name = "seq8"
+frame = 0
+offset = 0
+width = 1
+source = 0xFFFF5E09
 kind = "telemetry_state"
 signed = false
-scale = "base scheduler ticks"
+scale = "wrapping 8-bit base scheduler tick counter; low 3 bits select phase 0..7"
 
 [field.dashboard]
-label = "Telemetry tick"
+label = "Sequence tick"
 digits = 0
 group = "Transport"
 
 [[field]]
-name = "request_flow_raw"
-page = 0
-offset = 3
-width = 2
-source = 0xFFFF1980
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw count"
-
-[field.dashboard]
-label = "Requested-torque column count"
-digits = 0
-group = "Throttle"
-panel = "Torque and requests"
-order = 30
-description = """
-A uint16 forward-conversion column coordinate formed from raw \
-opening-area-domain counts divided by engine speed. Displayed in stored \
-counts. Catalog QH0 Flow Potential at x*0.00152588 percent. The percentage \
-remains candidate coordinate presentation and does not claim a measured \
-physical flow or a bound source on an unresolved layout."""
-
-[field.dashboard.feed]
-key = "request_flow_count"
-name = "VQ QH0 Flow Potential"
-format = "0"
-minimum = 0
-maximum = 65535
-step = 4096
-
-[[field]]
-name = "final_timing_raw"
-page = 0
-offset = 5
-width = 1
-source = 0xFFFF11D4
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = true
-scale = "raw degBTDC"
-
-[field.dashboard]
-label = "Timing command"
-digits = 0
-group = "Ignition"
-description = """
-Final ignition timing coordinate in degrees before TDC. A software command, \
-not a measured spark angle. During the late override of a historical Rolling \
-Launch endpoint it is the upstream stock coordinate, and APC command carries \
-the effective value."""
-
-[field.dashboard.feed]
-key = "timing_deg"
-name = "VQ Timing Command"
-format = "0"
-minimum = -20
-maximum = 60
-step = 10
-
-[[field]]
-name = "apc_command_raw"
-page = 0
-offset = 6
-width = 1
-source = 0xFFFF2022
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "110 - raw degBTDC"
-
-[field.dashboard]
-label = "APC command"
-digits = 0
-group = "Ignition"
-panel = "Ignition, throttle, and CVTC"
-order = 10
-description = """
-Effective ignition timing command in degrees before TDC, as J1979 PID 0x0E \
-reports it: 110 minus the APC byte. It follows the late override of a \
-historical Rolling Launch endpoint and the stock modes that move the command \
-away from the timing coordinate. A software command, not a measured spark \
-angle."""
-
-[[field]]
-name = "fuel_inhibit_mask"
-page = 0
-offset = 7
-width = 1
-source = 0xFFFF22E0
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = """
-bits: 0 CYLINDER_1, 1 CYLINDER_2, 2 CYLINDER_3, 3 CYLINDER_4, 4 CYLINDER_5, \
-5 CYLINDER_6"""
-
-[field.dashboard]
-label = "Fuel inhibit mask"
-digits = 0
-group = "Injection"
-panel = "Injection and knock"
-panel_label = "Fuel inhibit"
-order = 70
-description = """
-Cylinders whose injection the ECU cuts at this moment: none, all for a \
-complete fuel cut, or the list of cut cylinders."""
-
-[[field]]
-name = "maf_b1_raw"
-page = 1
-offset = 1
-width = 2
-source = 0xFFFF101C
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[field.dashboard]
-label = "MAF bank 1"
-digits = 3
-group = "Air"
-panel = "Air and fuel"
-order = 10
-description = """
-Mass airflow sensor signal of bank 1 in volts, the ten-bit ADC count after a \
-unit-nominal trim. The ECU converts it to airflow through its sensor table."""
-
-[[field]]
-name = "maf_b2_raw"
-page = 1
-offset = 3
-width = 2
-source = 0xFFFF101E
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[field.dashboard]
-label = "MAF bank 2"
-digits = 3
-group = "Air"
-panel = "Air and fuel"
-order = 20
-description = """
-Mass airflow sensor signal of bank 2 in volts, the ten-bit ADC count after a \
-unit-nominal trim. The ECU converts it to airflow through its sensor table."""
-
-[[field]]
-name = "maf_total_raw"
-page = 1
-offset = 5
-width = 2
-source = 0xFFFF3852
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 100 g/s"
-
-[field.dashboard]
-label = "Total airflow"
-digits = 2
-group = "Air"
-description = """
-Total intake airflow of both banks in g/s from the ECU airflow model, the \
-value J1979 PID 0x10 reports. A model output, not a direct sensor reading."""
-
-[field.dashboard.feed]
-key = "maf_g_s"
-name = "VQ Total Airflow"
-format = "0.00"
-minimum = 0
-maximum = 400
-step = 50
-
-[[field]]
-name = "normalized_load_raw"
-page = 1
-offset = 7
-width = 1
-source = 0xFFFF102C
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw * 100 / 128 percent"
-
-[field.dashboard]
-label = "Engine load"
-digits = 1
-group = "Engine"
-panel = "Air and fuel"
-order = 40
-description = """
-Engine load that indexes the ignition and CVTC target maps: the Base Fuel \
-Schedule as a ratio to the reference constant of the ROM in steps of 1/128, \
-as the ECU computes it for the snapshot. 100 percent is the reference \
-schedule, and the value saturates at 199.2 percent. The live value feed \
-sends it as VQ Engine Load."""
-
-[field.dashboard.feed]
-key = "load"
-name = "VQ Engine Load"
-format = "0.00"
-minimum = 0
-maximum = 200
-step = 20
-
-[[field]]
 name = "bfs_raw"
-page = 2
+frame = 0
 offset = 1
 width = 2
 source = 0xFFFF1026
-profiles = ["tuning"]
 kind = "ecu_ram"
 signed = false
 scale = "raw / 2048 ms"
@@ -299,12 +126,355 @@ maximum = 20
 step = 2
 
 [[field]]
-name = "rolling_launch_phase"
-page = 2
+name = "normalized_load_raw"
+frame = 0
 offset = 3
 width = 1
+source = 0xFFFF102C
+kind = "ecu_ram"
+signed = false
+scale = "raw * 100 / 128 percent"
+
+[field.dashboard]
+label = "Engine load"
+digits = 1
+group = "Engine"
+panel = "Air and fuel"
+order = 40
+description = """
+Engine load that indexes the ignition and CVTC target maps: the Base Fuel \
+Schedule as a ratio to the reference constant of the ROM in steps of 1/128, \
+as the ECU computes it for the snapshot. 100 percent is the reference \
+schedule, and the value saturates at 199.2 percent. The live value feed \
+sends it as VQ Engine Load."""
+
+[field.dashboard.feed]
+key = "load"
+name = "VQ Engine Load"
+format = "0.00"
+minimum = 0
+maximum = 200
+step = 20
+
+[[field]]
+name = "apc_command_raw"
+frame = 0
+offset = 4
+width = 1
+source = 0xFFFF2022
+kind = "ecu_ram"
+signed = false
+scale = "110 - raw degBTDC"
+
+[field.dashboard]
+label = "APC command"
+digits = 0
+group = "Ignition"
+panel = "Ignition, throttle, and CVTC"
+order = 10
+description = """
+Effective ignition timing command in degrees before TDC, as J1979 PID 0x0E \
+reports it: 110 minus the APC byte. It follows the late override of a \
+historical Rolling Launch endpoint and the stock modes that move the command \
+away from the timing coordinate. A software command, not a measured spark \
+angle."""
+
+[[field]]
+name = "final_timing_raw"
+frame = 0
+offset = 5
+width = 1
+source = 0xFFFF11D4
+kind = "ecu_ram"
+signed = true
+scale = "raw degBTDC"
+
+[field.dashboard]
+label = "Timing command"
+digits = 0
+group = "Ignition"
+description = """
+Final ignition timing coordinate in degrees before TDC. A software command, \
+not a measured spark angle. During the late override of a historical Rolling \
+Launch endpoint it is the upstream stock coordinate, and APC command carries \
+the effective value."""
+
+[field.dashboard.feed]
+key = "timing_deg"
+name = "VQ Timing Command"
+format = "0"
+minimum = -20
+maximum = 60
+step = 10
+
+[[field]]
+name = "knock_timing_state_raw"
+frame = 0
+offset = 6
+width = 2
+source = 0xFFFF121A
+kind = "ecu_ram"
+signed = true
+scale = "raw / 256 deg"
+
+[field.dashboard]
+label = "Knock timing state"
+digits = 3
+group = "Knock"
+panel = "Injection and knock"
+order = 80
+description = """
+Signed timing state of the knock and high-detonation coordinator in 1/256 \
+degree; its whole-number part enters the engine-event timing correction."""
+
+[[field]]
+name = "maf_total_raw"
+frame = 1
+offset = 0
+width = 2
+source = 0xFFFF3852
+kind = "ecu_ram"
+signed = false
+scale = "raw / 100 g/s"
+
+[field.dashboard]
+label = "Total airflow"
+digits = 2
+group = "Air"
+description = """
+Total intake airflow of both banks in g/s from the ECU airflow model, the \
+value J1979 PID 0x10 reports. A model output, not a direct sensor reading."""
+
+[field.dashboard.feed]
+key = "maf_g_s"
+name = "VQ Total Airflow"
+format = "0.00"
+minimum = 0
+maximum = 400
+step = 50
+
+[[field]]
+name = "throttle_target_channel_0_raw"
+frame = 1
+offset = 2
+width = 2
+source = 0xFFFF28BC
+kind = "ecu_ram"
+signed = false
+scale = "raw * 34285 / 1114112 percent"
+
+[field.dashboard]
+label = "Throttle target channel 0"
+digits = 2
+group = "Throttle"
+panel = "Ignition, throttle, and CVTC"
+panel_label = "Throttle target B1"
+order = 40
+description = """
+Bank 1 throttle target as throttle opening above the learned closed \
+position, on the percent scale the ECU publishes as J1979 absolute throttle. \
+It is the coordinate of the throttle opening tables, and the live value feed \
+publishes it for RomRaider Overlay Log."""
+
+[field.dashboard.feed]
+key = "throttle_target_pct"
+name = "VQ Throttle Target"
+format = "0.00"
+minimum = 0
+maximum = 100
+step = 10
+
+[[field]]
+name = "absolute_throttle_raw"
+frame = 1
+offset = 4
+width = 1
+source = 0xFFFF1075
+kind = "ecu_ram"
+signed = false
+scale = "raw * 100 / 255 percent"
+
+[field.dashboard]
+label = "Absolute throttle"
+digits = 1
+group = "Throttle"
+panel = "Ignition, throttle, and CVTC"
+order = 50
+description = """
+Absolute throttle position as J1979 PID 0x11 reports it, in percent of the \
+byte range."""
+
+[field.dashboard.feed]
+key = "throttle_pct"
+name = "VQ Absolute Throttle"
+format = "0.0"
+minimum = 0
+maximum = 100
+step = 10
+
+[[field]]
+name = "fuel_inhibit_mask"
+frame = 1
+offset = 5
+width = 1
+source = 0xFFFF22E0
+kind = "ecu_ram"
+signed = false
+scale = """
+bits: 0 CYLINDER_1, 1 CYLINDER_2, 2 CYLINDER_3, 3 CYLINDER_4, 4 CYLINDER_5, \
+5 CYLINDER_6"""
+
+[field.dashboard]
+label = "Fuel inhibit mask"
+digits = 0
+group = "Injection"
+panel = "Injection and knock"
+panel_label = "Fuel inhibit"
+order = 70
+description = """
+Cylinders whose injection the ECU cuts at this moment: none, all for a \
+complete fuel cut, or the list of cut cylinders."""
+
+[[field]]
+name = "knock_count_latched"
+frame = 1
+offset = 6
+width = 1
+source = 0xFFFF5E0C
+kind = "telemetry_state"
+signed = false
+scale = "saturating event count"
+
+[field.dashboard]
+label = "Knock interval count"
+digits = 0
+group = "Knock"
+panel = "Injection and knock"
+order = 100
+description = """
+Knock exceedances that the evaluator counted between two snapshots, \
+saturating."""
+
+[[field]]
+name = "knock_channel_mask_latched"
+frame = 1
+offset = 7
+width = 1
+source = 0xFFFF5E0D
+kind = "telemetry_state"
+signed = false
+scale = "six-position bit mask; bit c - 1 is knock channel c"
+
+[field.dashboard]
+label = "Knock channel mask"
+digits = 0
+group = "Knock"
+panel = "Injection and knock"
+panel_label = "Knock channels"
+order = 110
+description = "Knock channels that had an exceedance between two snapshots."
+
+[[field]]
+name = "injection_0_raw"
+frame = 2
+offset = 0
+width = 2
+source = 0xFFFF23C8
+kind = "ecu_ram"
+signed = false
+scale = "raw / 100 ms"
+
+[field.dashboard]
+label = "Injection calc 0"
+digits = 2
+group = "Injection"
+panel = "Injection and knock"
+order = 10
+description = """
+Calculated injection pulse of channel 0, which drives cylinder 1 by the \
+diagnostic Power Balance order: the compensated software command in ms at 10 \
+us per count, not a measured injector-open time."""
+
+[[field]]
+name = "injection_1_raw"
+frame = 2
+offset = 2
+width = 2
+source = 0xFFFF23CA
+kind = "ecu_ram"
+signed = false
+scale = "raw / 100 ms"
+
+[field.dashboard]
+label = "Injection calc 1"
+digits = 2
+group = "Injection"
+panel = "Injection and knock"
+order = 20
+description = """
+Calculated injection pulse of channel 1, which drives cylinder 2 by the \
+diagnostic Power Balance order: the compensated software command in ms at 10 \
+us per count, not a measured injector-open time."""
+
+[[field]]
+name = "request_flow_raw"
+frame = 2
+offset = 4
+width = 2
+source = 0xFFFF1980
+kind = "ecu_ram"
+signed = false
+scale = "raw count"
+
+[field.dashboard]
+label = "Requested-torque column count"
+digits = 0
+group = "Throttle"
+panel = "Air and fuel"
+order = 45
+description = """
+A uint16 forward-conversion column coordinate formed from raw \
+opening-area-domain counts divided by engine speed. Displayed in stored \
+counts. Catalog QH0 Flow Potential at x*0.00152588 percent. The percentage \
+remains candidate coordinate presentation and does not claim a measured \
+physical flow or a bound source on an unresolved layout."""
+
+[field.dashboard.feed]
+key = "request_flow_count"
+name = "VQ QH0 Flow Potential"
+format = "0"
+minimum = 0
+maximum = 65535
+step = 4096
+
+[[field]]
+name = "knock_surface_state"
+frame = 2
+offset = 6
+width = 1
+source = 0xFFFF2466
+kind = "ecu_ram"
+signed = false
+scale = "bits: 6 HIGH_DETONATION"
+
+[field.dashboard]
+label = "Knock surface state"
+digits = 0
+group = "Knock"
+panel = "Injection and knock"
+panel_label = "Active hot surface"
+order = 90
+description = """
+Hot ignition surface in use: HIGH OCTANE or HIGH DETONATION. The knock \
+coordinator selects it through several gates, one of them a hysteresis on a \
+knock state, and the same bit scales the target mixture."""
+
+[[field]]
+name = "rolling_launch_phase"
+frame = 2
+offset = 7
+width = 1
 source = 0xFFFF5D40
-profiles = ["tuning"]
 kind = "runtime_state"
 signed = false
 scale = "enumeration: 0 IDLE, 1 ACTIVE, 2 COOLDOWN"
@@ -323,439 +493,257 @@ RPM-ceiling fuel cut, and COOLDOWN after a run ends, until the buttons stay \
 released for the rearm period."""
 
 [[field]]
-name = "injection_0_raw"
-page = 2
-offset = 4
+name = "measured_afr_b1_raw"
+frame = 3
+offset = 0
 width = 2
-source = 0xFFFF23C8
-profiles = ["tuning"]
+source = 0xFFFF29E2
 kind = "ecu_ram"
 signed = false
-scale = "raw / 100 ms"
+scale = "raw * 0.002 AFR"
 
 [field.dashboard]
-label = "Injection calc 0"
+label = "Measured AFR B1"
 digits = 2
-group = "Injection"
-panel = "Injection and knock"
-order = 10
-description = """
-Calculated injection pulse of channel 0, which drives cylinder 1 by the \
-diagnostic Power Balance order: the compensated software command in ms at 10 \
-us per count, not a measured injector-open time."""
-
-[[field]]
-name = "injection_1_raw"
-page = 2
-offset = 6
-width = 2
-source = 0xFFFF23CA
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 100 ms"
-
-[field.dashboard]
-label = "Injection calc 1"
-digits = 2
-group = "Injection"
-panel = "Injection and knock"
-order = 20
-description = """
-Calculated injection pulse of channel 1, which drives cylinder 2 by the \
-diagnostic Power Balance order: the compensated software command in ms at 10 \
-us per count, not a measured injector-open time."""
-
-[[field]]
-name = "fuel_learning_permit_b_raw"
-page = 3
-offset = 1
-width = 1
-source = 0xFFFF1457
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "bits: 0 BANK_1_COMPOSITE_PERMIT, 1 BANK_2_COMPOSITE_PERMIT"
-
-[field.dashboard]
-label = "LTFT composite permit"
-digits = 0
-hexadecimal = true
 group = "Fuel"
-panel = "Learning and knock state"
-order = 10
+panel = "Air and fuel"
+order = 60
 description = """
-Bank bits 0 and 1 of the composite learning gate written by FUN 00058740. \
-Learning also requires the corresponding stability-permit bit. The physical \
-meaning of every contributing condition is unreviewed."""
+ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA \
+plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = \
+14.70 AFR)."""
 
 [[field]]
-name = "fuel_learning_permit_a_raw"
-page = 3
+name = "measured_afr_b2_raw"
+frame = 3
 offset = 2
-width = 1
-source = 0xFFFF1458
-profiles = ["tuning"]
+width = 2
+source = 0xFFFF29E4
 kind = "ecu_ram"
 signed = false
-scale = "bits: 0 BANK_1_STABILITY_PERMIT, 1 BANK_2_STABILITY_PERMIT"
+scale = "raw * 0.002 AFR"
 
 [field.dashboard]
-label = "LTFT stability permit"
-digits = 0
-hexadecimal = true
+label = "Measured AFR B2"
+digits = 2
 group = "Fuel"
-panel = "Learning and knock state"
-order = 20
+panel = "Air and fuel"
+order = 70
 description = """
-Bank bits 0 and 1 written by FUN 00058740 from bounded signal-change and \
-derivative checks after the per-bank eligibility counters. Both permit bytes \
-are required by the learned-grid update. Raw signal identities and physical \
-learning permission remain unreviewed."""
+ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA \
+plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = \
+14.70 AFR)."""
 
 [[field]]
-name = "ltft_publication_neutral_control_raw"
-page = 3
-offset = 3
-width = 1
-source = 0xFFFF41B5
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "bits: 0 NEUTRALIZE_PUBLICATION_AND_RESET_GRID"
-
-[field.dashboard]
-label = "LTFT neutralization state"
-digits = 0
-hexadecimal = true
-group = "Fuel"
-panel = "Learning and knock state"
-order = 30
-description = """
-Bit 0 participates in learned-grid reset and neutral LTFT publication. FUN \
-00057900 produces it as an edge pulse from request FFFF99D8.bit5 and latch \
-FFFF4201.bit6. The exact diagnostic request and other control bits are \
-unreviewed."""
-
-[[field]]
-name = "torque_transition_state_raw"
-page = 3
+name = "af_state_factor_raw"
+frame = 3
 offset = 4
 width = 2
-source = 0xFFFF23C2
-profiles = ["tuning"]
+source = 0xFFFF22E8
+kind = "ecu_ram"
+signed = false
+scale = "raw / 16384 ratio"
+
+[field.dashboard]
+label = "A/F state factor"
+digits = 4
+group = "Fuel"
+panel = "Air and fuel"
+order = 80
+description = """
+Commanded fuel multiplier against the stoichiometric base schedule. 1.0000 \
+is the closed-loop stoichiometric target, and a larger value commands \
+enrichment: the target map supplies 1.00..1.16. The commanded lambda is 1 / \
+factor."""
+
+[[field]]
+name = "alpha_n_flow_raw"
+frame = 3
+offset = 6
+width = 1
+source = 0xFFFF1170
 kind = "ecu_ram"
 signed = false
 scale = "raw count"
 
 [field.dashboard]
-label = "Generated torque transition state"
+label = "Fuel-compensation column count"
 digits = 0
-group = "Torque"
-panel = "Torque and requests"
-order = 72
+group = "Fuel"
+panel = "Air and fuel"
+order = 50
 description = """
-Raw 16-bit storage view of the generated Q8 transition state. The event \
-timing stage consumes its unsigned high byte on the reviewed path; other \
-modes use a separate latched path. Physical units and producer signedness \
-remain unresolved, and the state is not exclusive to TCM requests."""
+A byte curve-result coordinate derived from opening-area-domain counts \
+divided by engine speed, used by the identified map consumer. Displayed in \
+stored counts. Catalog QH0 Flow Quantity at x*0.390625 percent. The \
+expression equals 100*x/256 numerically, but the physical quantity and \
+reference are not established. The candidate percentage describes the \
+retained catalog coordinate presentation, not a physical measurement or a \
+universal target-layout consumer identity."""
+
+[field.dashboard.feed]
+key = "alpha_n_flow_count"
+name = "VQ QH0 Flow Quantity"
+format = "0"
+minimum = 0
+maximum = 255
+step = 16
 
 [[field]]
-name = "exhaust_cvtc_actual_b1_raw"
-page = 3
-offset = 6
+name = "active_map_index"
+frame = 3
+offset = 7
 width = 1
-source = 0xFFFF2324
-profiles = ["tuning"]
+source = 0xFFFF5D00
+kind = "runtime_state"
+signed = false
+scale = """
+raw + 1; 0 through 4 select Maps 1 through 5, and any other value selects \
+Map 1"""
+
+[field.dashboard]
+label = "Selected map"
+digits = 0
+group = "Context"
+
+[[field]]
+name = "knock_margin_min_ch1_raw"
+frame = 4
+offset = 0
+width = 2
+source = 0xFFFF5E10
+kind = "telemetry_state"
+signed = true
+scale = """
+threshold minus metric in evaluator units, minimum since the previous \
+capture of this context; 32767 without an evaluation or for a margin of \
+32767 or more"""
+
+[field.dashboard]
+label = "Knock margin ch 1"
+digits = 0
+unit = "cnt"
+group = "Knock"
+panel = "Injection and knock"
+order = 120
+description = """
+Smallest knock margin of evaluator channel 1 since the previous capture of \
+its context: the knock threshold minus the knock metric, in evaluator counts \
+without a physical unit. A positive value is headroom below the threshold, \
+and a negative value is an evaluation that the ECU counts as knock. The \
+channel number is the cylinder number of the event that opens the knock \
+window."""
+
+[[field]]
+name = "knock_margin_min_ch2_raw"
+frame = 4
+offset = 2
+width = 2
+source = 0xFFFF5E12
+kind = "telemetry_state"
+signed = true
+scale = """
+threshold minus metric in evaluator units, minimum since the previous \
+capture of this context; 32767 without an evaluation or for a margin of \
+32767 or more"""
+
+[field.dashboard]
+label = "Knock margin ch 2"
+digits = 0
+unit = "cnt"
+group = "Knock"
+panel = "Injection and knock"
+order = 130
+description = """
+Smallest knock margin of evaluator channel 2 since the previous capture of \
+its context: the knock threshold minus the knock metric, in evaluator counts \
+without a physical unit. A positive value is headroom below the threshold, \
+and a negative value is an evaluation that the ECU counts as knock. The \
+channel number is the cylinder number of the event that opens the knock \
+window."""
+
+[[field]]
+name = "knock_margin_min_ch4_raw"
+frame = 4
+offset = 4
+width = 2
+source = 0xFFFF5E16
+kind = "telemetry_state"
+signed = true
+scale = """
+threshold minus metric in evaluator units, minimum since the previous \
+capture of this context; 32767 without an evaluation or for a margin of \
+32767 or more"""
+
+[field.dashboard]
+label = "Knock margin ch 4"
+digits = 0
+unit = "cnt"
+group = "Knock"
+panel = "Injection and knock"
+order = 150
+description = """
+Smallest knock margin of evaluator channel 4 since the previous capture of \
+its context: the knock threshold minus the knock metric, in evaluator counts \
+without a physical unit. A positive value is headroom below the threshold, \
+and a negative value is an evaluation that the ECU counts as knock. The \
+channel number is the cylinder number of the event that opens the knock \
+window."""
+
+[[field]]
+name = "knock_margin_min_ch6_raw"
+frame = 4
+offset = 6
+width = 2
+source = 0xFFFF5E1A
+kind = "telemetry_state"
+signed = true
+scale = """
+threshold minus metric in evaluator units, minimum since the previous \
+capture of this context; 32767 without an evaluation or for a margin of \
+32767 or more"""
+
+[field.dashboard]
+label = "Knock margin ch 6"
+digits = 0
+unit = "cnt"
+group = "Knock"
+panel = "Injection and knock"
+order = 170
+description = """
+Smallest knock margin of evaluator channel 6 since the previous capture of \
+its context: the knock threshold minus the knock metric, in evaluator counts \
+without a physical unit. A positive value is headroom below the threshold, \
+and a negative value is an evaluation that the ECU counts as knock. The \
+channel number is the cylinder number of the event that opens the knock \
+window."""
+
+[[field]]
+name = "intake_cvtc_target_raw"
+frame = 5
+offset = 0
+width = 1
+source = 0xFFFF2326
 kind = "ecu_ram"
 signed = false
 scale = "raw * 0.5 - 64 degCA"
 
 [field.dashboard]
-label = "Exhaust CVTC actual B1"
+label = "Intake CVTC target"
 digits = 1
 group = "CVTC"
-panel = "CVTC detail"
-order = 10
-description = """
-Measured exhaust camshaft position of bank 1 in crank degrees, from the \
-phase of the cam sensor edges."""
-
-[[field]]
-name = "telemetry_page_configuration"
-page = 3
-offset = 7
-width = 1
-source = 0xFFFF5F00
-profiles = ["tuning"]
-kind = "telemetry_state"
-signed = false
-scale = "ID in bits 0 through 6, group in bit 7"
-
-[field.dashboard]
-label = "Page 3 configuration"
-digits = 0
-group = "Transport"
-description = """
-The dynamic configuration that page 3 carries: its ID in bits 0 through 6 \
-and the group of the frame in bit 7. ID 0 is the default configuration, \
-whose fields the profile names."""
-
-[[field]]
-name = "knock_state_snapshot_raw"
-page = 4
-offset = 1
-width = 1
-source = 0xFFFF2467
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "bits: 6 DIRECT_DIFFERENCE_ENABLE"
-
-[field.dashboard]
-label = "Knock input state"
-digits = 0
-hexadecimal = true
-group = "Knock"
-panel = "Learning and knock state"
-order = 40
-description = """
-Scheduler input-state snapshot taken before periodic tasks. Bit 6 permits \
-the direct high-octane minus high-detonation map-difference branch when the \
-prior coordinator inhibit flag is clear. Other bits and the physical \
-producer of the switching state remain unreviewed."""
-
-[[field]]
-name = "knock_branch_state_raw"
-page = 4
-offset = 2
-width = 1
-source = 0xFFFF2469
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "bits: 7 DIRECT_DIFFERENCE_INHIBIT"
-
-[field.dashboard]
-label = "Knock branch state"
-digits = 0
-hexadecimal = true
-group = "Knock"
-panel = "Learning and knock state"
-order = 50
-description = """
-Coordinator state captured after FUN 000493E8. Bit 7 inhibits the direct \
-map-difference branch at the next evaluation. Use the previous contiguous \
-snapshot to recover that input for the current pass. Other bits and their \
-physical causes remain unreviewed."""
-
-[[field]]
-name = "knock_timing_state_raw"
-page = 4
-offset = 3
-width = 2
-source = 0xFFFF121A
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = true
-scale = "raw / 256 deg"
-
-[field.dashboard]
-label = "Knock timing state"
-digits = 3
-group = "Knock"
-panel = "Injection and knock"
-order = 80
-description = """
-Signed timing state of the knock and high-detonation coordinator in 1/256 \
-degree; its whole-number part enters the engine-event timing correction."""
-
-[[field]]
-name = "knock_surface_state"
-page = 4
-offset = 5
-width = 1
-source = 0xFFFF2466
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "bits: 6 HIGH_DETONATION"
-
-[field.dashboard]
-label = "Knock surface state"
-digits = 0
-group = "Knock"
-panel = "Injection and knock"
-panel_label = "Active hot surface"
+panel = "Ignition, throttle, and CVTC"
 order = 90
 description = """
-Hot ignition surface in use: HIGH OCTANE or HIGH DETONATION. The knock \
-coordinator selects it through several gates, one of them a hysteresis on a \
-knock state, and the same bit scales the target mixture."""
-
-[[field]]
-name = "knock_count_latched"
-page = 4
-offset = 6
-width = 1
-source = 0xFFFF5E0C
-profiles = ["tuning"]
-kind = "telemetry_state"
-signed = false
-scale = "saturating event count"
-
-[field.dashboard]
-label = "Knock interval count"
-digits = 0
-group = "Knock"
-panel = "Injection and knock"
-order = 100
-description = """
-Knock exceedances that the evaluator counted between two snapshots, \
-saturating."""
-
-[[field]]
-name = "knock_channel_mask_latched"
-page = 4
-offset = 7
-width = 1
-source = 0xFFFF5E0D
-profiles = ["tuning"]
-kind = "telemetry_state"
-signed = false
-scale = "six-position bit mask; bit c - 1 is knock channel c"
-
-[field.dashboard]
-label = "Knock channel mask"
-digits = 0
-group = "Knock"
-panel = "Injection and knock"
-panel_label = "Knock channels"
-order = 110
-description = "Knock channels that had an exceedance between two snapshots."
-
-[[field]]
-name = "app1_raw"
-page = 5
-offset = 1
-width = 2
-source = 0xFFFF269E
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[field.dashboard]
-label = "APP 1"
-digits = 3
-group = "Throttle"
-panel = "Ignition, throttle, and CVTC"
-order = 20
-description = """
-Accelerator pedal position sensor 1 in volts; it rises with pedal travel. \
-Factory bands: 0.5..1.0 V released and 4.2..4.8 V fully depressed."""
-
-[[field]]
-name = "app2_raw"
-page = 5
-offset = 3
-width = 2
-source = 0xFFFF26A2
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[field.dashboard]
-label = "APP 2"
-digits = 3
-group = "Throttle"
-panel = "Ignition, throttle, and CVTC"
-order = 30
-description = """
-Accelerator pedal position sensor 2 in volts, the second track that the ECU \
-checks against sensor 1; it rises with pedal travel."""
-
-[[field]]
-name = "tps_b1_raw"
-page = 5
-offset = 5
-width = 2
-source = 0xFFFF2756
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[field.dashboard]
-label = "TPS bank 1"
-digits = 3
-group = "Throttle"
-panel = "Ignition, throttle, and CVTC"
-order = 40
-description = """
-Throttle position sensor 1 of the bank 1 electric throttle body in volts; it \
-rises with opening. Factory criteria: above 0.36 V released and below 4.75 V \
-fully depressed."""
-
-[[field]]
-name = "absolute_throttle_raw"
-page = 5
-offset = 7
-width = 1
-source = 0xFFFF1075
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw * 100 / 255 percent"
-
-[field.dashboard]
-label = "Absolute throttle"
-digits = 1
-group = "Throttle"
-panel = "Ignition, throttle, and CVTC"
-order = 60
-description = """
-Absolute throttle position as J1979 PID 0x11 reports it, in percent of the \
-byte range."""
-
-[field.dashboard.feed]
-key = "throttle_pct"
-name = "VQ Absolute Throttle"
-format = "0.0"
-minimum = 0
-maximum = 100
-step = 10
-
-[[field]]
-name = "tps_b2_raw"
-page = 6
-offset = 1
-width = 2
-source = 0xFFFF285C
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[field.dashboard]
-label = "TPS bank 2"
-digits = 3
-group = "Throttle"
-panel = "Ignition, throttle, and CVTC"
-order = 50
-description = """
-Throttle position sensor 1 of the bank 2 electric throttle body in volts; it \
-rises with opening. Factory criteria: above 0.36 V released and below 4.75 V \
-fully depressed."""
+Intake camshaft advance target common to both banks, in crank degrees. The \
+CVTC controller drives the measured positions toward it."""
 
 [[field]]
 name = "intake_cvtc_actual_b1_raw"
-page = 6
-offset = 3
+frame = 5
+offset = 1
 width = 1
 source = 0xFFFF2442
-profiles = ["tuning"]
 kind = "ecu_ram"
 signed = false
 scale = "raw * 0.5 - 64 degCA"
@@ -780,11 +768,10 @@ step = 16
 
 [[field]]
 name = "intake_cvtc_actual_b2_raw"
-page = 6
-offset = 4
+frame = 5
+offset = 2
 width = 1
 source = 0xFFFF2443
-profiles = ["tuning"]
 kind = "ecu_ram"
 signed = false
 scale = "raw * 0.5 - 64 degCA"
@@ -808,33 +795,53 @@ maximum = 64
 step = 16
 
 [[field]]
-name = "intake_cvtc_target_raw"
-page = 6
-offset = 5
+name = "intake_cvtc_duty_b1_raw"
+frame = 5
+offset = 3
 width = 1
-source = 0xFFFF2326
-profiles = ["tuning"]
+source = 0xFFFF2440
 kind = "ecu_ram"
 signed = false
-scale = "raw * 0.5 - 64 degCA"
+scale = "raw * 39 / 100 percent"
 
 [field.dashboard]
-label = "Intake CVTC target"
+label = "CVTC duty B1"
 digits = 1
 group = "CVTC"
 panel = "Ignition, throttle, and CVTC"
-order = 90
+order = 110
 description = """
-Intake camshaft advance target common to both banks, in crank degrees. The \
-CVTC controller drives the measured positions toward it."""
+Duty of the bank 1 intake valve timing solenoid, in percent of its PWM \
+period; the output that moves the camshaft. A larger duty advances the \
+camshaft."""
+
+[[field]]
+name = "intake_cvtc_duty_b2_raw"
+frame = 5
+offset = 4
+width = 1
+source = 0xFFFF2441
+kind = "ecu_ram"
+signed = false
+scale = "raw * 39 / 100 percent"
+
+[field.dashboard]
+label = "CVTC duty B2"
+digits = 1
+group = "CVTC"
+panel = "Ignition, throttle, and CVTC"
+order = 120
+description = """
+Duty of the bank 2 intake valve timing solenoid, in percent of its PWM \
+period; the output that moves the camshaft. A larger duty advances the \
+camshaft."""
 
 [[field]]
 name = "exhaust_cvtc_target_raw"
-page = 6
-offset = 6
+frame = 5
+offset = 5
 width = 1
 source = 0xFFFF2327
-profiles = ["tuning"]
 kind = "ecu_ram"
 signed = false
 scale = "raw * 0.5 - 64 degCA"
@@ -848,200 +855,31 @@ order = 100
 description = "Exhaust camshaft target common to both banks, in crank degrees."
 
 [[field]]
-name = "calculated_load_raw"
-page = 6
-offset = 7
+name = "exhaust_cvtc_actual_b1_raw"
+frame = 5
+offset = 6
 width = 1
-source = 0xFFFF413E
-profiles = ["tuning"]
+source = 0xFFFF2324
 kind = "ecu_ram"
 signed = false
-scale = "raw * 100 / 255 percent"
+scale = "raw * 0.5 - 64 degCA"
 
 [field.dashboard]
-label = "Calculated load"
+label = "Exhaust CVTC actual B1"
 digits = 1
-group = "Engine"
+group = "CVTC"
+panel = "Ignition, throttle, and CVTC"
+order = 130
 description = """
-Calculated load value of J1979 PID 0x04: the current airflow divided by the \
-peak airflow. It is not the normalized Base Fuel Schedule that indexes the \
-ignition and CVTC maps; Engine load carries that coordinate."""
-
-[[field]]
-name = "throttle_request_bounded_raw"
-page = 7
-offset = 1
-width = 2
-source = 0xFFFF19C6
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = true
-scale = "raw count"
-
-[field.dashboard]
-label = "Bounded request count"
-digits = 0
-group = "Throttle"
-panel = "Torque and requests"
-panel_label = "Torque request"
-order = 20
-description = """
-A final bounded signed internal request used as the inverse torque-surface \
-input. Displayed in stored counts. Candidate requested torque at x*0.1 Nm, \
-dependent on the unresolved physical conversion of the internal torque \
-domain. Requested torque is not actual torque. The hardware actuator and \
-bank boundaries remain explicit."""
-
-[[field]]
-name = "engine_torque_state_raw"
-page = 7
-offset = 3
-width = 2
-source = 0xFFFF18CC
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = true
-scale = "raw count"
-
-[field.dashboard]
-label = "Gross torque-model count"
-digits = 0
-group = "Engine"
-panel = "Torque and requests"
-order = 10
-description = """
-A signed gross state in the ECU torque-model raw domain, before the recorded \
-net-state deductions. Displayed in stored counts. Candidate x*0.1 Nm for the \
-internal modeled state, with x*0.08 still compatible for the evaluated net \
-torque chain. A candidate modeled-torque label is not measured flywheel \
-torque. The gross and net terms remain distinct."""
-
-[[field]]
-name = "transmission_reduction_state_raw"
-page = 7
-offset = 5
-width = 2
-source = 0xFFFF1866
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw count"
-
-[field.dashboard]
-label = "Accepted TCM reduction state"
-digits = 0
-group = "Torque"
-panel = "Torque and requests"
-order = 71
-description = """
-Unsigned effective TCM reduction state after enable, shift, and inhibit \
-handling. The enabled direct path uses the request byte shifted left by \
-eight; other branches retain, limit, rebuild, decrease, or clear it. Raw \
-stored counts without a physical torque conversion."""
-
-[[field]]
-name = "telemetry_status"
-page = 7
-offset = 7
-width = 1
-source = 0xFFFF5E07
-profiles = ["tuning"]
-kind = "telemetry_state"
-signed = false
-scale = "bit mask"
-
-[field.dashboard]
-label = "Telemetry status"
-digits = 0
-group = "Transport"
-
-[[field]]
-name = "throttle_target_shared_raw"
-page = 8
-offset = 1
-width = 2
-source = 0xFFFF19B2
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw count"
-
-[field.dashboard]
-label = "Shared area-domain count"
-digits = 0
-group = "Throttle"
-panel = "Torque and requests"
-panel_label = "Throttle area request"
-order = 40
-description = """
-A shared unsigned area-domain target count used by the two channel-target \
-conversions. Displayed in stored counts. Candidate physical target opening \
-area at x*0.0008 cm2 for the shared throttle-body model. The count-domain \
-role is established. The proposed geometric coefficient and physical \
-aggregation remain unresolved rather than silently removed."""
-
-[[field]]
-name = "throttle_target_channel_0_raw"
-page = 8
-offset = 3
-width = 2
-source = 0xFFFF28BC
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw * 34285 / 1114112 percent"
-
-[field.dashboard]
-label = "Throttle target channel 0"
-digits = 2
-group = "Throttle"
-panel = "Torque and requests"
-panel_label = "Throttle target B1"
-order = 50
-description = """
-Bank 1 throttle target as throttle opening above the learned closed \
-position, on the percent scale the ECU publishes as J1979 absolute throttle. \
-It is the coordinate of the throttle opening tables, and the live value feed \
-publishes it for RomRaider Overlay Log."""
-
-[field.dashboard.feed]
-key = "throttle_target_pct"
-name = "VQ Throttle Target"
-format = "0.00"
-minimum = 0
-maximum = 100
-step = 10
-
-[[field]]
-name = "throttle_target_channel_1_raw"
-page = 8
-offset = 5
-width = 2
-source = 0xFFFF28BE
-profiles = ["tuning"]
-kind = "ecu_ram"
-signed = false
-scale = "raw * 34285 / 1114112 percent"
-
-[field.dashboard]
-label = "Throttle target channel 1"
-digits = 2
-group = "Throttle"
-panel = "Torque and requests"
-panel_label = "Throttle target B2"
-order = 60
-description = """
-Bank 2 throttle target as throttle opening above the learned closed \
-position, on the percent scale the ECU publishes as J1979 absolute \
-throttle."""
+Measured exhaust camshaft position of bank 1 in crank degrees, from the \
+phase of the cam sensor edges."""
 
 [[field]]
 name = "exhaust_cvtc_actual_b2_raw"
-page = 8
+frame = 5
 offset = 7
 width = 1
 source = 0xFFFF2325
-profiles = ["tuning"]
 kind = "ecu_ram"
 signed = false
 scale = "raw * 0.5 - 64 degCA"
@@ -1050,104 +888,63 @@ scale = "raw * 0.5 - 64 degCA"
 label = "Exhaust CVTC actual B2"
 digits = 1
 group = "CVTC"
-panel = "CVTC detail"
-order = 20
+panel = "Ignition, throttle, and CVTC"
+order = 140
 description = """
 Measured exhaust camshaft position of bank 2 in crank degrees, from the \
 phase of the cam sensor edges."""
 
-[[context]]
-page = 9
-tag = 0
-name = "temperatures_and_b2_trim_terms"
-
-[[context.field]]
-name = "coolant_raw"
-width = 1
-source = 0xFFFF1079
-kind = "ecu_ram"
-signed = false
-scale = "raw - 50 degC"
-
-[context.field.dashboard]
-label = "Coolant"
-digits = 0
-group = "Temperature"
-description = "Engine coolant temperature."
-
-[context.field.dashboard.feed]
-key = "coolant_c"
-name = "VQ Coolant Temperature"
-format = "0"
-minimum = -40
-maximum = 140
-step = 20
-
-[[context.field]]
-name = "fuel_temperature_did_source_raw"
-width = 1
-source = 0xFFFF1074
-kind = "ecu_ram"
-signed = false
-scale = "raw - 50 degC"
-
-[context.field.dashboard]
-label = "Fuel temperature"
-digits = 0
-group = "Temperature"
-panel = "Temperatures and context"
-order = 20
-description = "Fuel temperature from the fuel tank temperature sensor."
-
-[[context.field]]
-name = "ltft_learned_b2_raw"
+[[field]]
+name = "maf_b1_raw"
+frame = 6
+offset = 0
 width = 2
-source = 0xFFFF2308
+source = 0xFFFF101C
 kind = "ecu_ram"
 signed = false
-scale = "raw / 256 - 100 percent"
+scale = "raw / 200 V"
 
-[context.field.dashboard]
-label = "LTFT learned bank 2"
-digits = 2
-group = "Fuel"
-panel = "Trims and supply"
-order = 11
+[field.dashboard]
+label = "MAF bank 1"
+digits = 3
+group = "Air"
+panel = "Air and fuel"
+order = 10
 description = """
-Selected learned trim cell of bank 2, in percent. The publisher combines \
-this cell with the running adjustment minus 100 percent before its \
-conditional clamps and neutralization."""
+Mass airflow sensor signal of bank 1 in volts, the ten-bit ADC count after a \
+unit-nominal trim. The ECU converts it to airflow through its sensor table."""
 
-[[context.field]]
-name = "ltft_adjustment_b2_raw"
+[[field]]
+name = "maf_b2_raw"
+frame = 6
+offset = 2
 width = 2
-source = 0xFFFF564A
+source = 0xFFFF101E
 kind = "ecu_ram"
 signed = false
-scale = "raw / 256 - 100 percent"
+scale = "raw / 200 V"
 
-[context.field.dashboard]
-label = "LTFT adjustment bank 2"
-digits = 2
-group = "Fuel"
-panel = "Trims and supply"
-order = 21
-description = "Running adjustment of the bank 2 long-term trim, in percent."
+[field.dashboard]
+label = "MAF bank 2"
+digits = 3
+group = "Air"
+panel = "Air and fuel"
+order = 20
+description = """
+Mass airflow sensor signal of bank 2 in volts, the ten-bit ADC count after a \
+unit-nominal trim. The ECU converts it to airflow through its sensor table."""
 
-[[context]]
-page = 9
-tag = 1
-name = "short_fuel_trim_cvtc_duty"
-
-[[context.field]]
+[[field]]
 name = "stft_b1_raw"
+frame = 6
+offset = 4
 width = 2
 source = 0xFFFF22DC
 kind = "ecu_ram"
 signed = true
 scale = "raw / 256 - 100 percent"
 
-[context.field.dashboard]
+[field.dashboard]
 label = "STFT bank 1"
 digits = 2
 group = "Fuel"
@@ -1157,7 +954,7 @@ description = """
 Short-term fuel trim of bank 1: the fast closed-loop correction from the A/F \
 sensor, in percent. A positive value adds fuel."""
 
-[context.field.dashboard.feed]
+[field.dashboard.feed]
 key = "stft_b1_pct"
 name = "VQ STFT B1"
 format = "0.00"
@@ -1165,15 +962,17 @@ minimum = -25
 maximum = 25
 step = 5
 
-[[context.field]]
+[[field]]
 name = "stft_b2_raw"
+frame = 6
+offset = 6
 width = 2
 source = 0xFFFF22DE
 kind = "ecu_ram"
 signed = true
 scale = "raw / 256 - 100 percent"
 
-[context.field.dashboard]
+[field.dashboard]
 label = "STFT bank 2"
 digits = 2
 group = "Fuel"
@@ -1183,7 +982,7 @@ description = """
 Short-term fuel trim of bank 2: the fast closed-loop correction from the A/F \
 sensor, in percent. A positive value adds fuel."""
 
-[context.field.dashboard.feed]
+[field.dashboard.feed]
 key = "stft_b2_pct"
 name = "VQ STFT B2"
 format = "0.00"
@@ -1191,322 +990,80 @@ minimum = -25
 maximum = 25
 step = 5
 
-[[context.field]]
-name = "intake_cvtc_duty_b1_raw"
+[[field]]
+name = "iat_raw"
+frame = 7
+offset = 0
 width = 1
-source = 0xFFFF2440
+source = 0xFFFF2837
 kind = "ecu_ram"
 signed = false
-scale = "raw * 39 / 100 percent"
+scale = "raw - 50 degC"
 
-[context.field.dashboard]
-label = "CVTC duty B1"
-digits = 1
-group = "CVTC"
-panel = "Ignition, throttle, and CVTC"
-order = 110
-description = """
-Duty of the bank 1 intake valve timing solenoid, in percent of its PWM \
-period; the output that moves the camshaft. A larger duty advances the \
-camshaft."""
-
-[[context.field]]
-name = "intake_cvtc_duty_b2_raw"
-width = 1
-source = 0xFFFF2441
-kind = "ecu_ram"
-signed = false
-scale = "raw * 39 / 100 percent"
-
-[context.field.dashboard]
-label = "CVTC duty B2"
-digits = 1
-group = "CVTC"
-panel = "Ignition, throttle, and CVTC"
-order = 120
-description = """
-Duty of the bank 2 intake valve timing solenoid, in percent of its PWM \
-period; the output that moves the camshaft. A larger duty advances the \
-camshaft."""
-
-[[context]]
-page = 9
-tag = 2
-name = "long_fuel_trim_map_index_flow"
-
-[[context.field]]
-name = "ltft_b1_raw"
-width = 2
-source = 0xFFFF2302
-kind = "ecu_ram"
-signed = true
-scale = "raw / 256 - 100 percent"
-
-[context.field.dashboard]
-label = "LTFT bank 1"
-digits = 2
-group = "Fuel"
-panel = "Air and fuel"
-order = 110
-description = """
-Long-term fuel trim of bank 1 as diagnostics report it: the learned cell of \
-the operating region plus the running adjustment, in percent. A positive \
-value adds fuel."""
-
-[context.field.dashboard.feed]
-key = "ltft_b1_pct"
-name = "VQ LTFT B1"
-format = "0.00"
-minimum = -25
-maximum = 25
-step = 5
-
-[[context.field]]
-name = "ltft_b2_raw"
-width = 2
-source = 0xFFFF2304
-kind = "ecu_ram"
-signed = true
-scale = "raw / 256 - 100 percent"
-
-[context.field.dashboard]
-label = "LTFT bank 2"
-digits = 2
-group = "Fuel"
-panel = "Air and fuel"
-order = 120
-description = """
-Long-term fuel trim of bank 2 as diagnostics report it: the learned cell of \
-the operating region plus the running adjustment, in percent. A positive \
-value adds fuel."""
-
-[context.field.dashboard.feed]
-key = "ltft_b2_pct"
-name = "VQ LTFT B2"
-format = "0.00"
-minimum = -25
-maximum = 25
-step = 5
-
-[[context.field]]
-name = "active_map_index"
-width = 1
-source = 0xFFFF5D00
-kind = "runtime_state"
-signed = false
-scale = """
-raw + 1; 0 through 4 select Maps 1 through 5, and any other value selects \
-Map 1"""
-
-[context.field.dashboard]
-label = "Selected map"
+[field.dashboard]
+label = "Intake air"
 digits = 0
-group = "Context"
+group = "Temperature"
+panel = "Temperatures and context"
+order = 10
+description = "Intake air temperature."
 
-[[context.field]]
-name = "alpha_n_flow_raw"
-width = 1
-source = 0xFFFF1170
-kind = "ecu_ram"
-signed = false
-scale = "raw count"
-
-[context.field.dashboard]
-label = "Fuel-compensation column count"
-digits = 0
-group = "Fuel"
-panel = "Air and fuel"
-order = 50
-description = """
-A byte curve-result coordinate derived from opening-area-domain counts \
-divided by engine speed, used by the identified map consumer. Displayed in \
-stored counts. Catalog QH0 Flow Quantity at x*0.390625 percent. The \
-expression equals 100*x/256 numerically, but the physical quantity and \
-reference are not established. The candidate percentage describes the \
-retained catalog coordinate presentation, not a physical measurement or a \
-universal target-layout consumer identity."""
-
-[context.field.dashboard.feed]
-key = "alpha_n_flow_count"
-name = "VQ QH0 Flow Quantity"
+[field.dashboard.feed]
+key = "iat_c"
+name = "VQ Intake Air Temperature"
 format = "0"
-minimum = 0
-maximum = 255
-step = 16
+minimum = -40
+maximum = 140
+step = 20
 
-[[context]]
-page = 9
-tag = 3
-name = "health"
-
-[[context.field]]
-name = "protocol_version"
+[[field]]
+name = "oil_temperature_did_source_raw"
+frame = 7
+offset = 1
 width = 1
-source = 0x000D4E02
-kind = "rom_configuration"
+source = 0xFFFF2876
+kind = "ecu_ram"
 signed = false
-scale = "identity"
+scale = "raw - 50 degC"
 
-[context.field.dashboard]
-label = "Protocol version"
+[field.dashboard]
+label = "Oil temperature"
 digits = 0
-group = "Transport"
-panel = "Throttle sensors and protocol"
+group = "Temperature"
+panel = "Temperatures and context"
 order = 30
-description = """
-Telemetry protocol version that the ECU reports in the health context. \
-Values are converted only when it matches the bundled schema."""
+description = "Engine oil temperature."
 
-[[context.field]]
-name = "profile_id"
+[[field]]
+name = "battery_voltage_raw"
+frame = 7
+offset = 2
 width = 1
-source = 0x000D4E04
-kind = "rom_configuration"
+source = 0xFFFF1188
+kind = "ecu_ram"
 signed = false
-scale = "identity"
+scale = "raw * 0.08 V"
 
-[context.field.dashboard]
-label = "Profile ID"
-digits = 0
-group = "Transport"
+[field.dashboard]
+label = "Battery voltage"
+digits = 2
+group = "Context"
+panel = "Temperatures and context"
+order = 35
+description = "Battery voltage at the ECU supply."
 
-[[context.field]]
-name = "profile_crc16"
-width = 2
-source = 0x000D4E0A
-kind = "rom_configuration"
-signed = false
-scale = "CRC-16/CCITT-FALSE"
+[field.dashboard.feed]
+key = "battery_v"
+name = "VQ Battery Voltage"
+format = "0.00"
+minimum = 8
+maximum = 16
+step = 1
 
-[context.field.dashboard]
-label = "Profile CRC16"
-digits = 0
-hexadecimal = true
-group = "Transport"
-panel = "Throttle sensors and protocol"
-order = 40
-description = """
-CRC16 of the wire layout that the ECU reports in the health context. Values \
-are converted only when it equals the CRC of the bundled profile, because \
-another layout carries other quantities in the same slots."""
-
-[[context.field]]
-name = "snapshot_overrun_count"
-width = 1
-source = 0xFFFF5E0E
-kind = "telemetry_state"
-signed = false
-scale = "saturating count"
-
-[context.field.dashboard]
-label = "Snapshot overrun count"
-digits = 0
-group = "Transport"
-
-[[context.field]]
-name = "tx_abort_count"
-width = 1
-source = 0xFFFF5E0F
-kind = "telemetry_state"
-signed = false
-scale = "saturating count"
-
-[context.field.dashboard]
-label = "TX abort count"
-digits = 0
-group = "Transport"
-
-[[context]]
-page = 9
-tag = 4
-name = "knock_margin_channels_1_to_3"
-
-[[context.field]]
-name = "knock_margin_min_ch1_raw"
-width = 2
-source = 0xFFFF5E10
-kind = "telemetry_state"
-signed = true
-scale = """
-threshold minus metric in evaluator units, minimum since the previous \
-capture of this context; 32767 without an evaluation or for a margin of \
-32767 or more"""
-
-[context.field.dashboard]
-label = "Knock margin ch 1"
-digits = 0
-unit = "cnt"
-group = "Knock"
-panel = "Injection and knock"
-order = 120
-description = """
-Smallest knock margin of evaluator channel 1 since the previous capture of \
-its context: the knock threshold minus the knock metric, in evaluator counts \
-without a physical unit. A positive value is headroom below the threshold, \
-and a negative value is an evaluation that the ECU counts as knock. The \
-channel number is the cylinder number of the event that opens the knock \
-window."""
-
-[[context.field]]
-name = "knock_margin_min_ch2_raw"
-width = 2
-source = 0xFFFF5E12
-kind = "telemetry_state"
-signed = true
-scale = """
-threshold minus metric in evaluator units, minimum since the previous \
-capture of this context; 32767 without an evaluation or for a margin of \
-32767 or more"""
-
-[context.field.dashboard]
-label = "Knock margin ch 2"
-digits = 0
-unit = "cnt"
-group = "Knock"
-panel = "Injection and knock"
-order = 130
-description = """
-Smallest knock margin of evaluator channel 2 since the previous capture of \
-its context: the knock threshold minus the knock metric, in evaluator counts \
-without a physical unit. A positive value is headroom below the threshold, \
-and a negative value is an evaluation that the ECU counts as knock. The \
-channel number is the cylinder number of the event that opens the knock \
-window."""
-
-[[context.field]]
-name = "knock_margin_min_ch3_raw"
-width = 2
-source = 0xFFFF5E14
-kind = "telemetry_state"
-signed = true
-scale = """
-threshold minus metric in evaluator units, minimum since the previous \
-capture of this context; 32767 without an evaluation or for a margin of \
-32767 or more"""
-
-[context.field.dashboard]
-label = "Knock margin ch 3"
-digits = 0
-unit = "cnt"
-group = "Knock"
-panel = "Injection and knock"
-order = 140
-description = """
-Smallest knock margin of evaluator channel 3 since the previous capture of \
-its context: the knock threshold minus the knock metric, in evaluator counts \
-without a physical unit. A positive value is headroom below the threshold, \
-and a negative value is an evaluation that the ECU counts as knock. The \
-channel number is the cylinder number of the event that opens the knock \
-window. The stock threshold row of this channel holds 0xFFFF, so it reads -- \
-unless the metric exceeds 32768."""
-
-[[context]]
-page = 10
-tag = 0
-name = "launch_abort_voltage_and_trim_terms"
-
-[[context.field]]
+[[field]]
 name = "rolling_launch_abort_reason"
+frame = 7
+offset = 3
 width = 1
 source = 0xFFFF5D41
 kind = "runtime_state"
@@ -1520,7 +1077,7 @@ MAP_CHANGED, 18 MODE_CHANGED, 19 SPEED_HIGH, 20 SPEED_ABOVE_WINDOW, 21 \
 SPEED_BELOW_WINDOW, 22 SPEED_VALUE_INVALID, 23 SPEED_SOURCE_NOT_READY, 24 \
 RPM_INPUT_INVALID, 25 CANCEL_CAPTURE_INVALID"""
 
-[context.field.dashboard]
+[field.dashboard]
 label = "Rolling Launch reason"
 digits = 0
 group = "Context"
@@ -1533,355 +1090,200 @@ Launch or BUTTON INVALID while CANCEL is not held. ACTIVE reads NONE, and \
 COOLDOWN keeps the reason that ended the run, such as SPEED BELOW WINDOW, \
 SPEED FRAME STALE, or TIMEOUT."""
 
-[[context.field]]
-name = "battery_voltage_raw"
-width = 1
-source = 0xFFFF1188
+[[field]]
+name = "ltft_b1_raw"
+frame = 7
+offset = 4
+width = 2
+source = 0xFFFF2302
 kind = "ecu_ram"
-signed = false
-scale = "raw * 0.08 V"
+signed = true
+scale = "raw / 256 - 100 percent"
 
-[context.field.dashboard]
-label = "Battery voltage"
+[field.dashboard]
+label = "LTFT bank 1"
 digits = 2
-group = "Context"
-panel = "Trims and supply"
-order = 50
-description = "Battery voltage at the ECU supply."
+group = "Fuel"
+panel = "Air and fuel"
+order = 110
+description = """
+Long-term fuel trim of bank 1 as diagnostics report it: the learned cell of \
+the operating region plus the running adjustment, in percent. A positive \
+value adds fuel."""
 
-[context.field.dashboard.feed]
-key = "battery_v"
-name = "VQ Battery Voltage"
+[field.dashboard.feed]
+key = "ltft_b1_pct"
+name = "VQ LTFT B1"
 format = "0.00"
-minimum = 8
-maximum = 16
-step = 1
+minimum = -25
+maximum = 25
+step = 5
 
-[[context.field]]
-name = "ltft_learned_b1_raw"
+[[field]]
+name = "ltft_b2_raw"
+frame = 7
+offset = 6
 width = 2
-source = 0xFFFF2306
+source = 0xFFFF2304
 kind = "ecu_ram"
-signed = false
+signed = true
 scale = "raw / 256 - 100 percent"
 
-[context.field.dashboard]
-label = "LTFT learned bank 1"
+[field.dashboard]
+label = "LTFT bank 2"
 digits = 2
 group = "Fuel"
-panel = "Trims and supply"
+panel = "Air and fuel"
+order = 120
+description = """
+Long-term fuel trim of bank 2 as diagnostics report it: the learned cell of \
+the operating region plus the running adjustment, in percent. A positive \
+value adds fuel."""
+
+[field.dashboard.feed]
+key = "ltft_b2_pct"
+name = "VQ LTFT B2"
+format = "0.00"
+minimum = -25
+maximum = 25
+step = 5
+
+[[field]]
+name = "protocol_version"
+frame = 8
+offset = 0
+width = 1
+source = 0x000D4E02
+kind = "rom_configuration"
+signed = false
+scale = "identity"
+
+[field.dashboard]
+label = "Protocol version"
+digits = 0
+group = "Transport"
+panel = "Protocol and diagnostics"
 order = 10
 description = """
-Selected learned trim cell of bank 1, in percent. The publisher combines \
-this cell with the running adjustment minus 100 percent before its \
-conditional clamps and neutralization."""
+Telemetry protocol version that the ECU reports in the health context. \
+Values are converted only when it matches the bundled schema."""
 
-[[context.field]]
-name = "ltft_adjustment_b1_raw"
+[[field]]
+name = "schema_crc16"
+frame = 8
+offset = 1
 width = 2
-source = 0xFFFF5648
-kind = "ecu_ram"
+source = 0x000D4E0A
+kind = "rom_configuration"
 signed = false
-scale = "raw / 256 - 100 percent"
+scale = "CRC-16/CCITT-FALSE"
 
-[context.field.dashboard]
-label = "LTFT adjustment bank 1"
-digits = 2
-group = "Fuel"
-panel = "Trims and supply"
+[field.dashboard]
+label = "Schema CRC16"
+digits = 0
+hexadecimal = true
+group = "Transport"
+panel = "Protocol and diagnostics"
 order = 20
-description = "Running adjustment of the bank 1 long-term trim, in percent."
+description = """
+CRC-16/CCITT-FALSE of the canonical v3 Multi-ID wire layout reported in \
+frame 0x6F8. Engineering values are converted only when it matches the \
+bundled v3 schema."""
 
-[[context]]
-page = 10
-tag = 1
-name = "air_oil_temperature_and_af_state"
-
-[[context.field]]
-name = "iat_raw"
+[[field]]
+name = "telemetry_status"
+frame = 8
+offset = 3
 width = 1
-source = 0xFFFF2837
-kind = "ecu_ram"
+source = 0xFFFF5E07
+kind = "telemetry_state"
 signed = false
-scale = "raw - 50 degC"
+scale = "bit mask"
 
-[context.field.dashboard]
-label = "Intake air"
+[field.dashboard]
+label = "Telemetry status"
 digits = 0
-group = "Temperature"
-panel = "Temperatures and context"
-order = 10
-description = "Intake air temperature."
-
-[context.field.dashboard.feed]
-key = "iat_c"
-name = "VQ Intake Air Temperature"
-format = "0"
-minimum = -40
-maximum = 140
-step = 20
-
-[[context.field]]
-name = "oil_temperature_did_source_raw"
-width = 1
-source = 0xFFFF2876
-kind = "ecu_ram"
-signed = false
-scale = "raw - 50 degC"
-
-[context.field.dashboard]
-label = "Oil temperature"
-digits = 0
-group = "Temperature"
-panel = "Temperatures and context"
+hexadecimal = true
+group = "Transport"
+panel = "Protocol and diagnostics"
 order = 30
-description = "Engine oil temperature."
 
-[[context.field]]
-name = "af_state_factor_raw"
-width = 2
-source = 0xFFFF22E8
-kind = "ecu_ram"
+[[field]]
+name = "snapshot_overrun_count"
+frame = 8
+offset = 4
+width = 1
+source = 0xFFFF5E0E
+kind = "telemetry_state"
 signed = false
-scale = "raw / 16384 ratio"
+scale = "saturating count"
 
-[context.field.dashboard]
-label = "A/F state factor"
-digits = 4
-group = "Fuel"
-panel = "Air and fuel"
-order = 80
-description = """
-Commanded fuel multiplier against the stoichiometric base schedule. 1.0000 \
-is the closed-loop stoichiometric target, and a larger value commands \
-enrichment: the target map supplies 1.00..1.16. The commanded lambda is 1 / \
-factor."""
-
-[[context.field]]
-name = "injection_end_angle_raw"
-width = 2
-source = 0xFFFF192E
-kind = "ecu_ram"
-signed = false
-scale = "raw * 2 - 590 degCA"
-
-[context.field.dashboard]
-label = "End of injection after intake TDC"
+[field.dashboard]
+label = "Snapshot overrun count"
 digits = 0
-group = "Injection"
-panel = "Torque and requests"
-order = 70
-description = """
-End of injection in crank degrees after intake TDC of the injected cylinder. \
-A firmware coordinate from the injection-end tables, not a measured injector \
-event."""
+group = "Transport"
+panel = "Protocol and diagnostics"
+order = 35
 
-[[context]]
-page = 10
-tag = 2
-name = "measured_afr_and_adjustment_b1"
-
-[[context.field]]
-name = "measured_afr_b1_raw"
-width = 2
-source = 0xFFFF29E2
-kind = "ecu_ram"
+[[field]]
+name = "tx_abort_count"
+frame = 8
+offset = 5
+width = 1
+source = 0xFFFF5E0F
+kind = "telemetry_state"
 signed = false
-scale = "raw * 0.002 AFR"
+scale = "saturating count"
 
-[context.field.dashboard]
-label = "Measured AFR B1"
-digits = 2
-group = "Fuel"
-panel = "Air and fuel"
+[field.dashboard]
+label = "TX abort count"
+digits = 0
+group = "Transport"
+panel = "Protocol and diagnostics"
+order = 40
+
+[[field]]
+name = "watch_state"
+frame = 8
+offset = 6
+width = 1
+source = 0xFFFF5EB0
+kind = "telemetry_state"
+signed = false
+scale = """
+bits 0..5 active watch generation (0=off, 1..63); bits 6..7 sub-group count \
+minus 1"""
+
+[field.dashboard]
+label = "Watch state"
+digits = 0
+hexadecimal = true
+group = "Transport"
+panel = "Protocol and diagnostics"
+order = 50
+description = """
+Active Dynamic Watch state: generation 1..63 in bits 0..5 (0 when off) and \
+sub-group count minus one in bits 6..7."""
+
+[[field]]
+name = "cmd_status"
+frame = 8
+offset = 7
+width = 1
+source = 0xFFFF5EB1
+kind = "telemetry_state"
+signed = false
+scale = """
+bits 0..3 last command error (0 OK, 1 CRC, 2 OPCODE, 3 ARG, 4 SLOT, 5 \
+COMMIT); bits 4..7 wrapping reject count"""
+
+[field.dashboard]
+label = "Command status"
+digits = 0
+hexadecimal = true
+group = "Transport"
+panel = "Protocol and diagnostics"
 order = 60
 description = """
-ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA \
-plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = \
-14.70 AFR)."""
-
-[[context.field]]
-name = "measured_afr_b2_raw"
-width = 2
-source = 0xFFFF29E4
-kind = "ecu_ram"
-signed = false
-scale = "raw * 0.002 AFR"
-
-[context.field.dashboard]
-label = "Measured AFR B2"
-digits = 2
-group = "Fuel"
-panel = "Air and fuel"
-order = 70
-description = """
-ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA \
-plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = \
-14.70 AFR)."""
-
-[[context.field]]
-name = "af_adjustment_b1_raw"
-width = 2
-source = 0xFFFF45A0
-kind = "ecu_ram"
-signed = true
-scale = "raw * 0.002 AFR"
-
-[context.field.dashboard]
-label = "A/F adjustment B1"
-digits = 3
-group = "Fuel"
-panel = "Trims and supply"
-panel_label = "A/F ADJ B1"
-order = 30
-description = """
-A/F adjustment of bank 1: the signed AFR offset that the ECU integrates into \
-the bank-1 measured AFR conversion, bounded to -500..500 counts \
-(-1.000..1.000 AFR at 0.002 AFR per count; factory running range \
--0.330..0.330 AFR). Every recording so far reads 0."""
-
-[[context]]
-page = 10
-tag = 3
-name = "secondary_throttle_and_adjustment_b2"
-
-[[context.field]]
-name = "secondary_tps_b1_raw"
-width = 2
-source = 0xFFFF275E
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[context.field.dashboard]
-label = "Secondary TPS B1"
-digits = 3
-group = "Throttle"
-panel = "Throttle sensors and protocol"
-order = 10
-description = """
-Throttle position sensor 2 of the bank 1 throttle body in volts, the second \
-track that the ECU checks against sensor 1; it rises with opening."""
-
-[[context.field]]
-name = "secondary_tps_b2_raw"
-width = 2
-source = 0xFFFF2864
-kind = "ecu_ram"
-signed = false
-scale = "raw / 200 V"
-
-[context.field.dashboard]
-label = "Secondary TPS B2"
-digits = 3
-group = "Throttle"
-panel = "Throttle sensors and protocol"
-order = 20
-description = """
-Throttle position sensor 2 of the bank 2 throttle body in volts, the second \
-track that the ECU checks against sensor 1; it rises with opening."""
-
-[[context.field]]
-name = "af_adjustment_b2_raw"
-width = 2
-source = 0xFFFF45A2
-kind = "ecu_ram"
-signed = true
-scale = "raw * 0.002 AFR"
-
-[context.field.dashboard]
-label = "A/F adjustment B2"
-digits = 3
-group = "Fuel"
-panel = "Trims and supply"
-panel_label = "A/F ADJ B2"
-order = 40
-description = """
-A/F adjustment of bank 2: the signed AFR offset that the ECU integrates into \
-the bank-2 measured AFR conversion, bounded to -500..500 counts \
-(-1.000..1.000 AFR at 0.002 AFR per count; factory running range \
--0.330..0.330 AFR). Every recording so far reads 0."""
-
-[[context]]
-page = 10
-tag = 4
-name = "knock_margin_channels_4_to_6"
-
-[[context.field]]
-name = "knock_margin_min_ch4_raw"
-width = 2
-source = 0xFFFF5E16
-kind = "telemetry_state"
-signed = true
-scale = """
-threshold minus metric in evaluator units, minimum since the previous \
-capture of this context; 32767 without an evaluation or for a margin of \
-32767 or more"""
-
-[context.field.dashboard]
-label = "Knock margin ch 4"
-digits = 0
-unit = "cnt"
-group = "Knock"
-panel = "Injection and knock"
-order = 150
-description = """
-Smallest knock margin of evaluator channel 4 since the previous capture of \
-its context: the knock threshold minus the knock metric, in evaluator counts \
-without a physical unit. A positive value is headroom below the threshold, \
-and a negative value is an evaluation that the ECU counts as knock. The \
-channel number is the cylinder number of the event that opens the knock \
-window."""
-
-[[context.field]]
-name = "knock_margin_min_ch5_raw"
-width = 2
-source = 0xFFFF5E18
-kind = "telemetry_state"
-signed = true
-scale = """
-threshold minus metric in evaluator units, minimum since the previous \
-capture of this context; 32767 without an evaluation or for a margin of \
-32767 or more"""
-
-[context.field.dashboard]
-label = "Knock margin ch 5"
-digits = 0
-unit = "cnt"
-group = "Knock"
-panel = "Injection and knock"
-order = 160
-description = """
-Smallest knock margin of evaluator channel 5 since the previous capture of \
-its context: the knock threshold minus the knock metric, in evaluator counts \
-without a physical unit. A positive value is headroom below the threshold, \
-and a negative value is an evaluation that the ECU counts as knock. The \
-channel number is the cylinder number of the event that opens the knock \
-window. The stock threshold row of this channel holds 0xFFFF, so it reads -- \
-unless the metric exceeds 32768."""
-
-[[context.field]]
-name = "knock_margin_min_ch6_raw"
-width = 2
-source = 0xFFFF5E1A
-kind = "telemetry_state"
-signed = true
-scale = """
-threshold minus metric in evaluator units, minimum since the previous \
-capture of this context; 32767 without an evaluation or for a margin of \
-32767 or more"""
-
-[context.field.dashboard]
-label = "Knock margin ch 6"
-digits = 0
-unit = "cnt"
-group = "Knock"
-panel = "Injection and knock"
-order = 170
-description = """
-Smallest knock margin of evaluator channel 6 since the previous capture of \
-its context: the knock threshold minus the knock metric, in evaluator counts \
-without a physical unit. A positive value is headroom below the threshold, \
-and a negative value is an evaluation that the ECU counts as knock. The \
-channel number is the cylinder number of the event that opens the knock \
-window."""
+Unified 0x6FF control command parser status: last error code in low nibble \
+and wrapping rejected-frame count in high nibble."""

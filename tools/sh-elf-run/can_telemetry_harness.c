@@ -6,28 +6,29 @@
 
 #define TEST_RAM_BASE 0x01000000U
 #define TELEMETRY_STATE 0xffff5e00U
-#define TELEMETRY_ACTIVE_SIZE 0x190U
-#define DYNAMIC_STATE 0xffff5f00U
-#define DYNAMIC_WINDOW_START 0x00ff0000U
-#define DYNAMIC_WINDOW_END 0x00ffc000U
+#define TELEMETRY_ACTIVE_SIZE 0x1a0U
 #define BANK_A 0xffff5e20U
-#define BANK_B 0xffff5e78U
+#define BANK_B 0xffff5e68U
+#define BANK_STRIDE 10U
+#define WATCH_STATE 0xffff5eb0U
 #define CONFIG 0x000d4e00U
 #define TABLE 0x000d4c00U
 #define MAIN_WRAPPER 0x000d4280U
 #define KNOCK_WRAPPER 0x000d42b0U
 #define STARTUP_WRAPPER 0x000d42f0U
-/* The Map Switching selector state, which the Map Switching startup wrapper
-   at the base of the startup chain clears. */
 #define MAP_SELECTOR_STATE 0xffff5d00U
 #define CAPTURE 0x000d4340U
-#define BUILD_BANK 0x000d4500U
+#define WATCH_SLOT 0x000d4470U
+#define CRC16_ENTRY 0x000d44c0U
+#define BUILD_BANK 0x000d4514U
 #define KNOCK_MARGIN_WRAPPER 0x000d4600U
-#define REQUEST_PAGE 0x000d4700U
+#define REQUEST_FRAME 0x000d46d0U
 #define SLE1_ISR 0x000d4800U
-#define COMPLETION 0x000d4900U
+#define COMPLETION 0x000d4880U
+#define CONTROL_DISPATCH 0x000d49f0U
 #define HCAN1_INIT_WRAPPER 0x000d4e10U
-#define CONTROL_POLL 0x000d4ea0U
+#define CONTROL_POLL 0x000d4e80U
+
 #define KNOCK_COUNT 0xffff2142U
 #define KNOCK_MASK 0xffff2150U
 #define KNOCK_SELECTOR 0x00008b3dU
@@ -35,108 +36,34 @@
 #define KNOCK_CHANNEL_ALTERNATE 0xffff2143U
 #define KNOCK_METRIC 0xffff21d8U
 #define KNOCK_THRESHOLD 0xffff2144U
-#define KNOCK_MARGIN_STATE 16U
+#define KNOCK_MARGIN_OFFSET 16U
 #define KNOCK_MARGIN_IDLE 32767U
 #define EVALUATOR_STAGE 0x0100ff00U
+
 #define TXPR1 0xffffd820U
 #define TXACK1 0xffffd830U
 #define ABACK1 0xffffd838U
 #define IRR1 0xffffd808U
-#ifdef TARGET_JU66B
-/* JU66B allocates polled control to group-0 mailbox 15 and telemetry TX to
-   mailbox 31 so stock ICC RX mailbox 26 (0x1A5) stays untouched. */
-#define RXPR1 0xffffd842U
-#define RFPR1 0xffffd84aU
-#define MBIMR1 0xffffd852U
-#define UMSR1 0xffffd85aU
-#else
 #define RXPR1 0xffffd840U
 #define RFPR1 0xffffd848U
 #define MBIMR1 0xffffd850U
 #define UMSR1 0xffffd858U
-#endif
+#define MAILBOX_CTRL 0xffffdc40U
 #define MAILBOX_DATA 0xffffdc48U
-#ifdef TARGET_1ME3B
-#define CONTROL_MAILBOX 0xffffdbc0U
-#define CONTROL_MAILBOX_DATA 0xffffdbc8U
-#define CONTROL_MAILBOX_MASK 0x0040U
-#elif defined(TARGET_JU66B)
-#define CONTROL_MAILBOX 0xffffdae0U
-#define CONTROL_MAILBOX_DATA 0xffffdae8U
-#define CONTROL_MAILBOX_MASK 0x8000U
-#else
 #define CONTROL_MAILBOX 0xffffdce0U
 #define CONTROL_MAILBOX_DATA 0xffffdce8U
 #define CONTROL_MAILBOX_MASK 0x8000U
-#endif
 #define STOCK_ACTIVITY 0xffffa56fU
-#ifdef TARGET_JU66B
-#define MAILBOX26_MASK 0x8000U
-#else
 #define MAILBOX26_MASK 0x0400U
-#endif
 #define MAILBOX28_MASK 0x1000U
-/* The one-bit fields: their table slot, bank byte, and wire bit, which the
-   hosts decode, and the source bit of the layout. The capture of a layout
-   that keeps the bit elsewhere moves it into the wire bit and clears the
-   other bits of the wire byte. The LTFT neutral control field lies on the
-   dynamic page and moves only while the page carries its default row. */
-#define LTFT_NEUTRAL_SLOT 23U
-#define LTFT_NEUTRAL_BYTE 27U
-#define LTFT_NEUTRAL_WIRE 0x01U
-#define KNOCK_BRANCH_SLOT 29U
-#define KNOCK_BRANCH_BYTE 34U
-#define KNOCK_BRANCH_WIRE 0x80U
-#define KNOCK_SURFACE_SLOT 32U
-#define KNOCK_SURFACE_BYTE 37U
-#define KNOCK_SURFACE_WIRE 0x40U
-#if defined(TARGET_1EK7A)
-#define LTFT_NEUTRAL_SOURCE 0x20U
-#define KNOCK_BRANCH_SOURCE 0x80U
-#define KNOCK_SURFACE_SOURCE 0x80U
-#elif defined(TARGET_1ME3B)
-#define LTFT_NEUTRAL_SOURCE 0x04U
-#define KNOCK_BRANCH_SOURCE 0x80U
-#define KNOCK_SURFACE_SOURCE 0x80U
-#elif defined(TARGET_1ND)
-#define LTFT_NEUTRAL_SOURCE 0x80U
-#define KNOCK_BRANCH_SOURCE 0x40U
-#define KNOCK_SURFACE_SOURCE 0x40U
-#elif defined(TARGET_JK78)
-#define LTFT_NEUTRAL_SOURCE 0x40U
-#define KNOCK_BRANCH_SOURCE 0x40U
-#define KNOCK_SURFACE_SOURCE 0x40U
-#else
-#define LTFT_NEUTRAL_SOURCE 0x01U
-#define KNOCK_BRANCH_SOURCE 0x80U
-#define KNOCK_SURFACE_SOURCE 0x40U
-#endif
 
-static const uint8_t start_command[8] = {
-    0x54, 0x45, 0x4c, 0x32, 0x02, 0x01, 0xb6, 0x32,
-};
-
-static const uint8_t stop_command[8] = {
-    0x54, 0x45, 0x4c, 0x32, 0x02, 0x00, 0xa6, 0x13,
-};
-
-static const uint8_t autostart_off_command[8] = {
-    0x54, 0x45, 0x4c, 0x32, 0x02, 0x02, 0x86, 0x51,
-};
-
-static const uint8_t autostart_on_command[8] = {
-    0x54, 0x45, 0x4c, 0x32, 0x02, 0x03, 0x96, 0x70,
-};
+#define BASE_CAN_ID 0x06f0U
 
 extern uint32_t invoke_r4(uint32_t entry, uint32_t argument);
 extern uint32_t invoke_r0(uint32_t entry);
 extern void invoke_exception_probe(uint32_t *registers);
 
 static size_t case_count;
-static uint8_t margin_snapshot[12];
-/* Expected bytes 1..7 of the dynamic page under a dynamic configuration. */
-static const uint8_t *dynamic_page;
-
 static const uint8_t configuration[16] = TELEMETRY_CONFIGURATION;
 
 static volatile uint8_t *ram_pointer(uint32_t original)
@@ -158,15 +85,6 @@ static void fill_bytes(volatile uint8_t *target, size_t size, uint8_t value)
         target[index] = value;
 }
 
-static void copy_bytes(
-    volatile uint8_t *target, const uint8_t *source, size_t size)
-{
-    size_t index;
-
-    for (index = 0; index < size; ++index)
-        target[index] = source[index];
-}
-
 static uint16_t read_u16(const volatile uint8_t *source)
 {
     return (uint16_t)(((uint16_t)source[0] << 8) | source[1]);
@@ -174,2079 +92,1157 @@ static uint16_t read_u16(const volatile uint8_t *source)
 
 static uint32_t read_u32(const volatile uint8_t *source)
 {
-    return ((uint32_t)source[0] << 24)
-        | ((uint32_t)source[1] << 16)
-        | ((uint32_t)source[2] << 8)
-        | source[3];
+    return ((uint32_t)source[0] << 24) | ((uint32_t)source[1] << 16)
+        | ((uint32_t)source[2] << 8) | source[3];
 }
 
 static void write_u16(volatile uint8_t *target, uint16_t value)
 {
     target[0] = (uint8_t)(value >> 8);
-    target[1] = (uint8_t)value;
+    target[1] = (uint8_t)(value & 0xffU);
 }
 
 static void write_u32(volatile uint8_t *target, uint32_t value)
 {
     target[0] = (uint8_t)(value >> 24);
-    target[1] = (uint8_t)(value >> 16);
-    target[2] = (uint8_t)(value >> 8);
-    target[3] = (uint8_t)value;
+    target[1] = (uint8_t)((value >> 16) & 0xffU);
+    target[2] = (uint8_t)((value >> 8) & 0xffU);
+    target[3] = (uint8_t)(value & 0xffU);
 }
 
-static int fail_value(
-    const char *name, const char *field, uint32_t actual, uint32_t expected)
+static uint16_t crc16_ccitt(const uint8_t *data, size_t length)
+{
+    uint16_t crc = 0xffffU;
+    size_t i;
+    int bit;
+
+    for (i = 0; i < length; ++i) {
+        crc ^= (uint16_t)((uint16_t)data[i] << 8);
+        for (bit = 0; bit < 8; ++bit) {
+            if (crc & 0x8000U)
+                crc = (uint16_t)((crc << 1) ^ 0x1021U);
+            else
+                crc = (uint16_t)(crc << 1);
+        }
+    }
+    return crc;
+}
+
+static void make_cmd(
+    uint8_t out[8],
+    uint8_t op,
+    uint8_t b1,
+    uint8_t b2,
+    uint8_t b3,
+    uint8_t b4,
+    uint8_t b5)
+{
+    uint16_t crc;
+
+    out[0] = op;
+    out[1] = b1;
+    out[2] = b2;
+    out[3] = b3;
+    out[4] = b4;
+    out[5] = b5;
+    crc = crc16_ccitt(out, 6);
+    out[6] = (uint8_t)(crc >> 8);
+    out[7] = (uint8_t)(crc & 0xffU);
+}
+
+static int fail(const char *label, uint32_t actual, uint32_t expected)
 {
     printf(
-        "VQ_SH_ELF_CAN_TELEMETRY status=FAIL case=%s field=%s "
-        "actual=%08lx expected=%08lx\n",
-        name, field, (unsigned long)actual, (unsigned long)expected);
+        "VQ_SH_ELF_CAN_TELEMETRY status=FAIL case=%s actual=0x%08lx "
+        "expected=0x%08lx\n",
+        label,
+        (unsigned long)actual,
+        (unsigned long)expected);
     return 0;
 }
 
+static int expect_u32(const char *label, uint32_t actual, uint32_t expected)
+{
+    if (actual != expected)
+        return fail(label, actual, expected);
+    ++case_count;
+    return 1;
+}
+
 static int expect_bytes(
-    const char *name,
-    const char *field,
+    const char *label,
     const volatile uint8_t *actual,
-    const volatile uint8_t *expected,
+    const uint8_t *expected,
     size_t size)
 {
     size_t index;
 
     for (index = 0; index < size; ++index) {
-        if (actual[index] != expected[index]) {
-            printf(
-                "VQ_SH_ELF_CAN_TELEMETRY status=FAIL case=%s field=%s "
-                "offset=%lu actual=%02x expected=%02x\n",
-                name, field, (unsigned long)index,
-                (unsigned int)actual[index],
-                (unsigned int)expected[index]);
-            return 0;
-        }
+        if (actual[index] != expected[index])
+            return fail(label, actual[index], expected[index]);
     }
-    return 1;
-}
-
-static void count_case(void)
-{
     ++case_count;
-}
-
-static void seed_sources(void)
-{
-    size_t index;
-
-    for (index = 0; index < 123; ++index) {
-        uint32_t address = read_u32(rom_pointer(TABLE + index * 4));
-        volatile uint8_t *target =
-            (volatile uint8_t *)(uintptr_t)address;
-        target[0] = (uint8_t)(0x31U + index * 37U);
-    }
-}
-
-static void set_configuration(void)
-{
-    copy_bytes(
-        rom_pointer(CONFIG),
-        configuration,
-        sizeof(configuration));
-}
-
-static void reset_case(void)
-{
-    seed_sources();
-    fill_bytes(ram_pointer(TELEMETRY_STATE), TELEMETRY_ACTIVE_SIZE, 0);
-    fill_bytes(ram_pointer(BANK_A), 88, 0xa5);
-    fill_bytes(ram_pointer(BANK_B), 88, 0xa5);
-    set_configuration();
-    write_u16(ram_pointer(TXPR1), 0);
-    write_u16(ram_pointer(TXACK1), 0);
-    write_u16(ram_pointer(ABACK1), 0);
-    write_u16(ram_pointer(IRR1), 0);
-    write_u16(ram_pointer(RXPR1), 0);
-    write_u16(ram_pointer(RFPR1), 0);
-    write_u16(ram_pointer(MBIMR1), CONTROL_MAILBOX_MASK);
-    write_u16(ram_pointer(UMSR1), 0);
-    fill_bytes(ram_pointer(MAILBOX_DATA), 8, 0);
-    fill_bytes(ram_pointer(CONTROL_MAILBOX), 0x14, 0);
-    write_u16(ram_pointer(CONTROL_MAILBOX) + 4, 0x0700);
-    ram_pointer(STOCK_ACTIVITY)[0] = 0;
-}
-
-static void seed_control_command(const uint8_t *payload, uint8_t dlc)
-{
-    copy_bytes(ram_pointer(CONTROL_MAILBOX_DATA), payload, 8);
-    ram_pointer(CONTROL_MAILBOX)[5] = dlc;
-    write_u16(ram_pointer(RXPR1), CONTROL_MAILBOX_MASK);
-}
-
-#ifdef TARGET_1ME3B
-static int run_stock_receive_preservation_cases(void)
-{
-    static const uint8_t stock_mailbox31[0x14] = {
-        0x29, 0x20, 0x00, 0x00, 0x02, 0x08, 0x00, 0x00,
-        0x91, 0x82, 0x73, 0x64, 0x55, 0x46, 0x37, 0x28,
-        0x00, 0x00, 0x00, 0x00,
-    };
-    /* This stock address is independent of the control mailbox allocation. */
-    volatile uint8_t *stock = ram_pointer(0xffffdce0U);
-
-    count_case();
-    reset_case();
-    copy_bytes(stock, stock_mailbox31, sizeof(stock_mailbox31));
-    write_u16(ram_pointer(MBIMR1), 0x8000U);
-    (void)invoke_r0(HCAN1_INIT_WRAPPER);
-    if (!expect_bytes("stock-rx-init", "mailbox31", stock,
-            stock_mailbox31, sizeof(stock_mailbox31)))
-        return 0;
-    if (read_u16(ram_pointer(MBIMR1)) != 0x8040U)
-        return fail_value("stock-rx-init", "interrupt_mask",
-            read_u16(ram_pointer(MBIMR1)), 0x8040U);
-
-    count_case();
-    seed_control_command(start_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 1)
-        return fail_value("stock-rx-start", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 1);
-    if (!expect_bytes("stock-rx-start", "mailbox31", stock,
-            stock_mailbox31, sizeof(stock_mailbox31)))
-        return 0;
-
-    count_case();
-    seed_control_command(stop_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 2)
-        return fail_value("stock-rx-stop", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 2);
-    if (!expect_bytes("stock-rx-stop", "mailbox31", stock,
-            stock_mailbox31, sizeof(stock_mailbox31)))
-        return 0;
-
-    count_case();
-    seed_control_command(start_command, 7);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 2)
-        return fail_value("stock-rx-invalid", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 2);
-    if (!expect_bytes("stock-rx-invalid", "mailbox31", stock,
-            stock_mailbox31, sizeof(stock_mailbox31)))
-        return 0;
-    if (read_u16(ram_pointer(RXPR1)) != 0x0040U
-            || read_u16(ram_pointer(RFPR1)) != 0x0040U
-            || read_u16(ram_pointer(UMSR1)) != 0x0040U)
-        return fail_value("stock-rx-invalid", "control_ack", 0, 1);
-
-    count_case();
-    seed_control_command(start_command, 8);
-    write_u16(ram_pointer(RXPR1), 0x8000U);
-    /* Model the previous write-one-to-clear acknowledgment in plain memory. */
-    write_u16(ram_pointer(RFPR1), 0);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 2)
-        return fail_value("stock-rx-pending", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 2);
-    if (read_u16(ram_pointer(RXPR1)) != 0x8000U)
-        return fail_value("stock-rx-pending", "receive_pending",
-            read_u16(ram_pointer(RXPR1)), 0x8000U);
-    if (read_u16(ram_pointer(RFPR1)) != 0)
-        return fail_value("stock-rx-pending", "remote_pending",
-            read_u16(ram_pointer(RFPR1)), 0);
-    if (!expect_bytes("stock-rx-pending", "mailbox31", stock,
-            stock_mailbox31, sizeof(stock_mailbox31)))
-        return 0;
-
-    count_case();
-    write_u16(ram_pointer(CONTROL_MAILBOX) + 4, 0x0700);
-    (void)invoke_r0(HCAN1_INIT_WRAPPER);
-    if (read_u16(ram_pointer(CONTROL_MAILBOX)) != 0x6f10
-            || read_u16(ram_pointer(CONTROL_MAILBOX) + 4) != 0x0208)
-        return fail_value("stock-rx-recovery", "control_restore", 0, 1);
-    return expect_bytes("stock-rx-recovery", "mailbox31", stock,
-        stock_mailbox31, sizeof(stock_mailbox31));
-}
-#endif
-
-#ifdef TARGET_JU66B
-static int run_ju66b_icc_preservation_cases(void)
-{
-    /* Stock JU66B HCAN1 mailbox 26 receives ICC 0x1A5 (DLC 5, MBC 2). */
-    static const uint8_t stock_mailbox26[0x14] = {
-        0x1a, 0x50, 0x00, 0x00, 0x02, 0x05, 0x00, 0x00,
-        0xa1, 0xb2, 0xc3, 0xd4, 0xe5, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00,
-    };
-    volatile uint8_t *stock = ram_pointer(0xffffdc40U);
-
-    count_case();
-    reset_case();
-    copy_bytes(stock, stock_mailbox26, sizeof(stock_mailbox26));
-    write_u16(ram_pointer(0xffffd840U), 0x0400U);
-    write_u16(ram_pointer(0xffffd848U), 0x0000U);
-    write_u16(ram_pointer(0xffffd850U), 0x0400U);
-    write_u16(ram_pointer(0xffffd858U), 0x0400U);
-    (void)invoke_r0(HCAN1_INIT_WRAPPER);
-    if (!expect_bytes("ju66b-icc-init", "mailbox26", stock,
-            stock_mailbox26, sizeof(stock_mailbox26)))
-        return 0;
-    if (read_u16(ram_pointer(0xffffd840U)) != 0x0400U
-            || read_u16(ram_pointer(0xffffd850U)) != 0x0400U
-            || read_u16(ram_pointer(0xffffd858U)) != 0x0400U)
-        return fail_value("ju66b-icc-init", "group1_regs", 0, 1);
-
-    count_case();
-    seed_control_command(start_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 1)
-        return fail_value("ju66b-icc-start", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 1);
-    if (!expect_bytes("ju66b-icc-start", "mailbox26", stock,
-            stock_mailbox26, sizeof(stock_mailbox26)))
-        return 0;
-    if (read_u16(ram_pointer(0xffffd840U)) != 0x0400U
-            || read_u16(ram_pointer(0xffffd850U)) != 0x0400U
-            || read_u16(ram_pointer(0xffffd858U)) != 0x0400U)
-        return fail_value("ju66b-icc-start", "group1_regs", 0, 1);
-
-    count_case();
-    (void)invoke_r4(CAPTURE, 0);
-    if (read_u16(ram_pointer(TXPR1)) != MAILBOX26_MASK)
-        return fail_value("ju66b-icc-tx", "txpr1",
-            read_u16(ram_pointer(TXPR1)), MAILBOX26_MASK);
-    if (!expect_bytes("ju66b-icc-tx", "mailbox26", stock,
-            stock_mailbox26, sizeof(stock_mailbox26)))
-        return 0;
     return 1;
 }
-#endif
 
-static const struct {
-    const char *bit_case;
-    const char *other_case;
-    size_t slot;
-    size_t byte;
-    uint8_t source;
-    uint8_t wire;
-} bit_fields[] = {
-    {
-        "ltft-neutral-bit", "ltft-neutral-other-bits",
-        LTFT_NEUTRAL_SLOT, LTFT_NEUTRAL_BYTE,
-        LTFT_NEUTRAL_SOURCE, LTFT_NEUTRAL_WIRE,
-    },
-    {
-        "knock-branch-inhibit", "knock-branch-other-bits",
-        KNOCK_BRANCH_SLOT, KNOCK_BRANCH_BYTE,
-        KNOCK_BRANCH_SOURCE, KNOCK_BRANCH_WIRE,
-    },
-    {
-        "knock-surface-high-detonation", "knock-surface-other-bits",
-        KNOCK_SURFACE_SLOT, KNOCK_SURFACE_BYTE,
-        KNOCK_SURFACE_SOURCE, KNOCK_SURFACE_WIRE,
-    },
-};
-
-/* The wire byte of a fixed page slot whose source byte the capture read. */
-static uint8_t wire_byte(size_t slot, uint8_t source)
+static void restore_configuration(void)
 {
     size_t index;
+    volatile uint8_t *config = rom_pointer(CONFIG);
 
-    for (index = 0; index < sizeof(bit_fields) / sizeof(bit_fields[0]);
-            ++index) {
-        if (bit_fields[index].slot != slot
-                || bit_fields[index].source == bit_fields[index].wire)
-            continue;
-        return (source & bit_fields[index].source) != 0
-            ? bit_fields[index].wire
-            : 0U;
-    }
-    return source;
+    for (index = 0; index < sizeof(configuration); ++index)
+        config[index] = configuration[index];
 }
 
-static int verify_bank(const char *name, uint32_t bank, uint8_t context)
+static void reset_environment(void)
 {
-    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
-    volatile uint8_t *actual = ram_pointer(bank);
-    uint16_t tick = read_u16(state + 8);
-    size_t page;
-    size_t offset;
+    fill_bytes((volatile uint8_t *)(uintptr_t)TEST_RAM_BASE, 65536U, 0x00U);
+    restore_configuration();
+}
 
-    for (page = 0; page < 9; ++page) {
-        uint8_t header = (uint8_t)(((tick & 0x0fU) << 4) | page);
-        if (actual[page * 8] != header)
-            return fail_value(
-                name, "page_header", actual[page * 8], header);
-        for (offset = 0; offset < 7; ++offset) {
-            uint32_t source = read_u32(
-                rom_pointer(TABLE + (page * 7 + offset) * 4));
-            uint8_t expected = wire_byte(
-                page * 7 + offset,
-                ((volatile uint8_t *)(uintptr_t)source)[0]);
-            if (page == TELEMETRY_DYNAMIC_PAGE && dynamic_page != NULL)
-                expected = dynamic_page[offset];
-            if (actual[page * 8 + offset + 1] != expected)
-                return fail_value(
-                    name, "page_source",
-                    actual[page * 8 + offset + 1], expected);
+static void seed_telemetry_sources(void)
+{
+    size_t index;
+    const volatile uint8_t *table = rom_pointer(TABLE);
+
+    for (index = 0; index < 72U; ++index) {
+        uint32_t pointer = read_u32(table + index * 4U);
+        if (pointer >= TEST_RAM_BASE && pointer < TEST_RAM_BASE + 65536U) {
+            uint32_t offset = pointer - TEST_RAM_BASE;
+            if (offset >= (TELEMETRY_STATE & 0xffffU)
+                && offset < ((TELEMETRY_STATE & 0xffffU) + TELEMETRY_ACTIVE_SIZE))
+                continue;
+            *(volatile uint8_t *)(uintptr_t)pointer = (uint8_t)(0x21U + index);
         }
     }
-    if (actual[72] != (uint8_t)(((tick & 0x0fU) << 4) | 9U))
-        return fail_value(name, "context_9_header", actual[72], 9);
-    if (actual[73] != context)
-        return fail_value(name, "context_9_tag", actual[73], context);
-    for (offset = 0; offset < 6; ++offset) {
-        uint32_t source = read_u32(
-            rom_pointer(TABLE + (63 + context * 6 + offset) * 4));
-        uint8_t expected = context == 4
-            ? margin_snapshot[offset]
-            : ((volatile uint8_t *)(uintptr_t)source)[0];
-        if (actual[74 + offset] != expected)
-            return fail_value(
-                name, "context_9_source", actual[74 + offset], expected);
-    }
-    if (actual[80] != (uint8_t)(((tick & 0x0fU) << 4) | 10U))
-        return fail_value(name, "context_10_header", actual[80], 10);
-    if (actual[81] != context)
-        return fail_value(name, "context_10_tag", actual[81], context);
-    for (offset = 0; offset < 6; ++offset) {
-        uint32_t source = read_u32(
-            rom_pointer(TABLE + (93 + context * 6 + offset) * 4));
-        uint8_t expected = context == 4
-            ? margin_snapshot[6 + offset]
-            : ((volatile uint8_t *)(uintptr_t)source)[0];
-        if (actual[82 + offset] != expected)
-            return fail_value(
-                name, "context_10_source", actual[82 + offset], expected);
-    }
-    /* The default configuration carries configuration byte 0, independent
-       of the source-pointer table used by the generic capture comparison. */
-    if (dynamic_page == NULL
-            && actual[TELEMETRY_DYNAMIC_PAGE * 8
-                + TELEMETRY_DYNAMIC_CONFIGURATION_OFFSET] != 0)
-        return fail_value(name, "default_configuration",
-            actual[TELEMETRY_DYNAMIC_PAGE * 8
-                + TELEMETRY_DYNAMIC_CONFIGURATION_OFFSET], 0);
-    return 1;
 }
 
-static int verify_started(
-    const char *name, uint8_t active, uint8_t pages, uint32_t bank)
+static void arm_control_frame(uint16_t control0, uint8_t dlc, const uint8_t payload[8])
 {
-    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    size_t i;
+    volatile uint8_t *mb = ram_pointer(CONTROL_MAILBOX);
 
-    if (state[0] != active)
-        return fail_value(name, "active_bank", state[0], active);
-    if (state[1] != 0)
-        return fail_value(name, "pending", state[1], 0);
-    if (state[2] != 1)
-        return fail_value(name, "busy", state[2], 1);
-    if (state[3] != 0)
-        return fail_value(name, "page", state[3], 0);
-    if (state[4] != pages)
-        return fail_value(name, "page_count", state[4], pages);
-    if (read_u16(ram_pointer(TXPR1)) != MAILBOX26_MASK)
-        return fail_value(
-            name, "txpr", read_u16(ram_pointer(TXPR1)), MAILBOX26_MASK);
-    return expect_bytes(
-        name, "mailbox_page0", ram_pointer(MAILBOX_DATA),
-        ram_pointer(bank), 8);
+    write_u16(mb, control0);
+    mb[5] = dlc;
+    for (i = 0; i < 8; ++i)
+        ram_pointer(CONTROL_MAILBOX_DATA)[i] = payload[i];
+    write_u16(ram_pointer(RXPR1), CONTROL_MAILBOX_MASK);
+    write_u16(ram_pointer(RFPR1), 0U);
+    write_u16(ram_pointer(UMSR1), 0U);
 }
 
-static int run_wrapper_cases(void)
+static void signal_ack(uint16_t mask)
 {
-    size_t index;
+    write_u16(ram_pointer(TXACK1), mask);
+    write_u16(ram_pointer(ABACK1), 0U);
+    write_u16(ram_pointer(IRR1), 0U);
+}
 
-    count_case();
-    reset_case();
-    if (invoke_r0(HCAN1_INIT_WRAPPER) != 1)
-        return fail_value("hcan1-init", "stock_result", 0, 1);
-    if (read_u16(ram_pointer(CONTROL_MAILBOX)) != 0x6f10)
-        return fail_value(
-            "hcan1-init", "control_id",
-            read_u16(ram_pointer(CONTROL_MAILBOX)), 0x6f10);
-    if (read_u16(ram_pointer(CONTROL_MAILBOX) + 4) != 0x0208)
-        return fail_value(
-            "hcan1-init", "mailbox_control",
-            read_u16(ram_pointer(CONTROL_MAILBOX) + 4), 0x0208);
-    if ((read_u16(ram_pointer(MBIMR1)) & CONTROL_MAILBOX_MASK) == 0)
-        return fail_value("hcan1-init", "interrupt_mask", 0, 1);
-    if (
-        read_u16(ram_pointer(RXPR1)) != CONTROL_MAILBOX_MASK
-        || read_u16(ram_pointer(RFPR1)) != CONTROL_MAILBOX_MASK
-        || read_u16(ram_pointer(UMSR1)) != CONTROL_MAILBOX_MASK)
-        return fail_value("hcan1-init", "receive_flag_clear", 0, 1);
+static void signal_abort(uint16_t mask)
+{
+    write_u16(ram_pointer(TXACK1), 0U);
+    write_u16(ram_pointer(ABACK1), mask);
+    write_u16(ram_pointer(IRR1), 0U);
+}
 
-    count_case();
-    reset_case();
-    write_u16(rom_pointer(CONFIG) + 8, 0x07fe);
-    if (invoke_r0(HCAN1_INIT_WRAPPER) != 1)
-        return fail_value("hcan1-init-high-id", "stock_result", 0, 1);
-    if (read_u16(ram_pointer(CONTROL_MAILBOX)) != 0x7ff0)
-        return fail_value(
-            "hcan1-init-high-id", "control_id",
-            read_u16(ram_pointer(CONTROL_MAILBOX)), 0x7ff0);
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[10] ^= 1;
-    if (invoke_r0(HCAN1_INIT_WRAPPER) != 1)
-        return fail_value("hcan1-init-invalid", "stock_result", 0, 1);
-    if (read_u16(ram_pointer(CONTROL_MAILBOX) + 4) != 0x0700)
-        return fail_value(
-            "hcan1-init-invalid", "mailbox_control",
-            read_u16(ram_pointer(CONTROL_MAILBOX) + 4), 0x0700);
-
-    count_case();
-    reset_case();
-    fill_bytes(ram_pointer(0xffff5df0U), 0x1b0, 0xa5);
-    ram_pointer(MAP_SELECTOR_STATE)[0] = 0xa5;
-    (void)invoke_r4(STARTUP_WRAPPER, 0);
-    if (ram_pointer(MAP_SELECTOR_STATE)[0] != 0)
-        return fail_value(
-            "startup", "map_selector_clear",
-            ram_pointer(MAP_SELECTOR_STATE)[0], 0);
-    for (index = 0; index < TELEMETRY_ACTIVE_SIZE; ++index) {
-        uint8_t expected = 0;
-
-        if (index >= KNOCK_MARGIN_STATE && index < KNOCK_MARGIN_STATE + 12)
-            expected = (index & 1U) ? 0xff : 0x7f;
-        if (ram_pointer(TELEMETRY_STATE)[index] != expected)
-            return fail_value(
-                "startup", "active_clear",
-                ram_pointer(TELEMETRY_STATE)[index], expected);
-    }
-    for (index = 0; index < 16; ++index) {
-        if (ram_pointer(0xffff5df0U)[index] != 0xa5)
-            return fail_value("startup", "lower_guard", index, 0);
-        if (ram_pointer(0xffff5f90U)[index] != 0xa5)
-            return fail_value("startup", "upper_guard", index, 0);
-    }
-
-    count_case();
-    reset_case();
-    ram_pointer(KNOCK_COUNT)[0] = 0xfe;
-    ram_pointer(KNOCK_MASK)[0] = 0x2d;
-    (void)invoke_r4(KNOCK_WRAPPER, 0);
-    if (ram_pointer(TELEMETRY_STATE)[12] != 0xfe)
-        return fail_value(
-            "knock", "count", ram_pointer(TELEMETRY_STATE)[12], 0xfe);
-    if (ram_pointer(TELEMETRY_STATE)[13] != 0x2d)
-        return fail_value(
-            "knock", "mask", ram_pointer(TELEMETRY_STATE)[13], 0x2d);
-
-    count_case();
-    reset_case();
-    (void)invoke_r4(MAIN_WRAPPER, 0);
-    if (!verify_started("main-wrapper", 1, TELEMETRY_PAGE_COUNT, BANK_B))
-        return 0;
-    return 1;
+static void emit_wire_frame_line(uint16_t can_id, const volatile uint8_t *data)
+{
+    printf(
+        "WIRE_FRAME id=0x%03x data=%02x%02x%02x%02x%02x%02x%02x%02x\n",
+        (unsigned)can_id,
+        (unsigned)data[0], (unsigned)data[1], (unsigned)data[2], (unsigned)data[3],
+        (unsigned)data[4], (unsigned)data[5], (unsigned)data[6], (unsigned)data[7]);
 }
 
 enum config_mutation {
-    CONFIG_MAGIC,
-    CONFIG_VERSION,
-    CONFIG_DISABLED,
-    CONFIG_ENABLE_INVALID,
-    CONFIG_PROFILE_ZERO,
-    CONFIG_PROFILE_PREVIOUS,
-    CONFIG_PROFILE_HIGH,
-    CONFIG_PAGE_COUNT,
-    CONFIG_DIVISOR,
-    CONFIG_RESERVED,
-    CONFIG_CAN_ID_ZERO,
-    CONFIG_CAN_ID_HIGH,
-    CONFIG_CRC,
-    CONFIG_INTEGRITY,
+    CONFIG_MAGIC = 0,
+    CONFIG_VERSION = 1,
+    CONFIG_ENABLED_HIGH = 2,
+    CONFIG_RESERVED4 = 3,
+    CONFIG_RESERVED5 = 4,
+    CONFIG_DIVISOR_ZERO = 5,
+    CONFIG_RESERVED7 = 6,
+    CONFIG_CAN_ID_ZERO = 7,
+    CONFIG_CAN_ID_HIGH = 8,
+    CONFIG_SCHEMA_CRC = 9,
+    CONFIG_INTEGRITY = 10,
+    CONFIG_MUTATION_COUNT = 11,
 };
 
 static void mutate_configuration(enum config_mutation mutation)
 {
     volatile uint8_t *config = rom_pointer(CONFIG);
 
+    restore_configuration();
     switch (mutation) {
     case CONFIG_MAGIC:
-        config[0] = 0;
+        config[0] ^= 0x01U;
         break;
     case CONFIG_VERSION:
-        config[2] = 1;
+        config[2] = (uint8_t)(TELEMETRY_PROTOCOL_VERSION + 1U);
         break;
-    case CONFIG_DISABLED:
-        config[3] = 0;
+    case CONFIG_ENABLED_HIGH:
+        config[3] = 2U;
         break;
-    case CONFIG_ENABLE_INVALID:
-        config[3] = 2;
+    case CONFIG_RESERVED4:
+        config[4] = 1U;
         break;
-    case CONFIG_PROFILE_ZERO:
-        config[4] = 0;
+    case CONFIG_RESERVED5:
+        config[5] = 1U;
         break;
-    case CONFIG_PROFILE_PREVIOUS:
-        config[4] = TELEMETRY_PROFILE_ID - 1;
+    case CONFIG_DIVISOR_ZERO:
+        config[6] = 0U;
         break;
-    case CONFIG_PROFILE_HIGH:
-        config[4] = TELEMETRY_PROFILE_ID + 1;
-        break;
-    case CONFIG_PAGE_COUNT:
-        config[5] = TELEMETRY_PAGE_COUNT - 1;
-        break;
-    case CONFIG_DIVISOR:
-        config[6] = 0;
-        break;
-    case CONFIG_RESERVED:
-        config[7] = 1;
+    case CONFIG_RESERVED7:
+        config[7] = 1U;
         break;
     case CONFIG_CAN_ID_ZERO:
-        write_u16(config + 8, 0);
+        write_u16(config + 8, 0U);
         break;
     case CONFIG_CAN_ID_HIGH:
-        write_u16(config + 8, 0x07ff);
+        write_u16(config + 8, (uint16_t)(TELEMETRY_MAX_BASE_CAN_ID + 1U));
         break;
-    case CONFIG_CRC:
-        config[10] ^= 1;
+    case CONFIG_SCHEMA_CRC:
+        config[10] ^= 0x01U;
         break;
     case CONFIG_INTEGRITY:
-        config[15] ^= 1;
+        config[15] ^= 0x01U;
+        break;
+    case CONFIG_MUTATION_COUNT:
         break;
     }
 }
 
-static int run_configuration_cases(void)
+static int test_startup_and_wrappers(void)
 {
-    enum config_mutation mutation;
+    size_t i;
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    volatile uint8_t *map_state = ram_pointer(MAP_SELECTOR_STATE);
 
-    for (mutation = CONFIG_MAGIC; mutation <= CONFIG_INTEGRITY; ++mutation) {
-        volatile uint8_t *state;
+    reset_environment();
+    fill_bytes(state, TELEMETRY_ACTIVE_SIZE, 0xa5U);
+    fill_bytes(map_state, 0x3cU, 0x5aU);
 
-        count_case();
-        reset_case();
-        mutate_configuration(mutation);
-        (void)invoke_r4(CAPTURE, 0);
-        state = ram_pointer(TELEMETRY_STATE);
-        if (read_u16(state + 8) != 0 || state[2] != 0)
-            return fail_value(
-                "config-guard", "state", read_u16(state + 8), 0);
-        if (read_u16(ram_pointer(TXPR1)) != 0)
-            return fail_value(
-                "config-guard", "txpr", read_u16(ram_pointer(TXPR1)), 0);
-    }
-    return 1;
-}
-
-static int run_control_cases(void)
-{
-    volatile uint8_t *state;
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[3] = 0;
-    seed_control_command(start_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    if (state[11] != 1 || state[10] != 0)
-        return fail_value("control-start-disabled", "override", state[11], 1);
-    (void)invoke_r4(CAPTURE, 0);
-    if (!verify_started(
-            "control-start-disabled", 1, TELEMETRY_PAGE_COUNT, BANK_B))
-        return 0;
-    if (read_u16(state + 8) != 1)
-        return fail_value(
-            "control-start-disabled", "tick", read_u16(state + 8), 1);
-
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[1] = 1;
-    state[10] = 0x7f;
-    seed_control_command(stop_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (state[11] != 2 || state[1] != 0 || state[10] != 0)
-        return fail_value("control-stop-enabled", "override", state[11], 2);
-    (void)invoke_r4(CAPTURE, 0);
-    if (
-        read_u16(state + 8) != 0
-        || state[2] != 0
-        || read_u16(ram_pointer(TXPR1)) != 0)
-        return fail_value(
-            "control-stop-enabled", "capture_state",
-            read_u16(state + 8), 0);
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[3] = 0;
-    rom_pointer(CONFIG)[6] = 4;
-    seed_control_command(start_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    if (state[10] != 3)
-        return fail_value("control-start-divider", "divider", state[10], 3);
-    (void)invoke_r4(CAPTURE, 0);
-    if (!verify_started(
-            "control-start-divider", 1, TELEMETRY_PAGE_COUNT, BANK_B))
-        return 0;
-    if (read_u16(state + 8) != 1 || state[10] != 0)
-        return fail_value(
-            "control-start-divider", "tick", read_u16(state + 8), 1);
-
-    count_case();
-    reset_case();
-    seed_control_command(start_command, 8);
-    ram_pointer(CONTROL_MAILBOX_DATA)[7] ^= 1;
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 0)
-        return fail_value(
-            "control-invalid-payload", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 0);
-
-    count_case();
-    reset_case();
-    seed_control_command(start_command, 8);
-    ram_pointer(CONTROL_MAILBOX_DATA)[0] ^= 1;
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 0)
-        return fail_value(
-            "control-invalid-magic", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 0);
-
-    count_case();
-    reset_case();
-    seed_control_command(start_command, 7);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 0)
-        return fail_value(
-            "control-invalid-dlc", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 0);
-
-    count_case();
-    reset_case();
-    write_u16(ram_pointer(RFPR1), CONTROL_MAILBOX_MASK);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 0)
-        return fail_value(
-            "control-remote-only", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 0);
-
-    count_case();
-    reset_case();
-    seed_control_command(start_command, 8);
-    write_u16(ram_pointer(RFPR1), CONTROL_MAILBOX_MASK);
-    write_u16(ram_pointer(CONTROL_MAILBOX), 0x6f18);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 0)
-        return fail_value(
-            "control-retained-remote", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 0);
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[10] ^= 1;
-    seed_control_command(start_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 0)
-        return fail_value(
-            "control-invalid-config", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 0);
-    if (read_u16(ram_pointer(RXPR1)) != CONTROL_MAILBOX_MASK)
-        return fail_value(
-            "control-invalid-config", "rxpr",
-            read_u16(ram_pointer(RXPR1)), CONTROL_MAILBOX_MASK);
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[4] = TELEMETRY_PROFILE_ID - 1;
-    seed_control_command(start_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 0)
-        return fail_value(
-            "control-previous-profile", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 0);
-    if (read_u16(ram_pointer(RXPR1)) != CONTROL_MAILBOX_MASK)
-        return fail_value(
-            "control-previous-profile", "rxpr",
-            read_u16(ram_pointer(RXPR1)), CONTROL_MAILBOX_MASK);
-
-    count_case();
-    reset_case();
-    (void)invoke_r4(CAPTURE, 0);
-    (void)invoke_r4(CAPTURE, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    if (state[2] != 1 || state[1] != 1)
-        return fail_value("control-stop-busy", "precondition", state[1], 1);
-    seed_control_command(stop_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (state[11] != 2 || state[1] != 0 || state[2] != 1)
-        return fail_value("control-stop-busy", "queue", state[1], 0);
-    write_u16(ram_pointer(TXACK1), MAILBOX26_MASK);
-    write_u16(ram_pointer(ABACK1), 0);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[2] != 1 || state[3] != 1)
-        return fail_value("control-stop-busy", "completion", state[3], 1);
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[3] = 0;
-    state = ram_pointer(TELEMETRY_STATE);
-    state[7] = 0x25;
-    seed_control_command(autostart_on_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (state[7] != 0x15 || state[11] != 0)
-        return fail_value("control-autostart-on", "status", state[7], 0x15);
-    (void)invoke_r4(CAPTURE, 0);
-    if (!verify_started(
-            "control-autostart-on", 1, TELEMETRY_PAGE_COUNT, BANK_B))
-        return 0;
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[3] = 0;
-    state = ram_pointer(TELEMETRY_STATE);
-    state[7] = 0x30;
-    seed_control_command(stop_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (state[11] != 2 || state[7] != 0x30)
-        return fail_value("control-autostart-stop", "status", state[7], 0x30);
-    (void)invoke_r4(CAPTURE, 0);
-    if (read_u16(state + 8) != 0 || state[2] != 0)
-        return fail_value("control-autostart-stop", "tick", read_u16(state + 8), 0);
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[3] = 0;
-    state = ram_pointer(TELEMETRY_STATE);
-    state[7] = 0x33;
-    seed_control_command(autostart_off_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (state[7] != 0x03 || state[11] != 0)
-        return fail_value("control-autostart-off", "status", state[7], 0x03);
-    (void)invoke_r4(CAPTURE, 0);
-    if (read_u16(state + 8) != 0 || state[2] != 0)
-        return fail_value("control-autostart-off", "tick", read_u16(state + 8), 0);
-
-    return 1;
-}
-
-#if defined(VERIFY_7MFK_CAN_CONTROL) || defined(MEASURE_CAN_TELEMETRY)
-#define CONTROL_STATE_GUARD (TELEMETRY_STATE - 4U)
-#define CONTROL_STATE_BYTES (TELEMETRY_ACTIVE_SIZE + 8U)
-#define CONTROL_BOX_GUARD (CONTROL_MAILBOX - 4U)
-#define CONTROL_BOX_BYTES 28U
-
-static void snapshot_control(uint8_t *target, const volatile uint8_t *source, size_t size)
-{
-    size_t index;
-    for (index = 0; index < size; ++index)
-        target[index] = source[index];
-}
-
-static void seed_control_probe(void)
-{
-    reset_case();
-    fill_bytes(ram_pointer(CONTROL_STATE_GUARD), CONTROL_STATE_BYTES, 0x6d);
-    fill_bytes(ram_pointer(CONTROL_BOX_GUARD), CONTROL_BOX_BYTES, 0xa7);
-    write_u16(ram_pointer(RXPR1), 0x8001U);
-    write_u16(ram_pointer(RFPR1), 0x8002U);
-    write_u16(ram_pointer(UMSR1), 0x4003U);
-    write_u16(ram_pointer(MBIMR1), 0x25a5U);
-}
-
-static int check_control_probe(const char *name, const uint8_t *state,
-    const uint8_t *mailbox, const uint16_t *flags, uint32_t before, uint32_t after)
-{
-    static const uint32_t addresses[] = {RXPR1, RFPR1, UMSR1, MBIMR1};
-    size_t index;
-    if (before != after)
-        return fail_value(name, "stack", after, before);
-    for (index = 0; index < 4; ++index)
-        if (read_u16(ram_pointer(addresses[index])) != flags[index])
-            return fail_value(name, "flag_write", read_u16(ram_pointer(addresses[index])), flags[index]);
-    return expect_bytes(name, "state_and_guards", ram_pointer(CONTROL_STATE_GUARD), state, CONTROL_STATE_BYTES)
-        && expect_bytes(name, "mailbox_and_guards", ram_pointer(CONTROL_BOX_GUARD), mailbox, CONTROL_BOX_BYTES);
-}
-
-static int run_control_config_probe(enum config_mutation mutation)
-{
-    uint8_t state[CONTROL_STATE_BYTES], mailbox[CONTROL_BOX_BYTES];
-    const uint16_t flags[] = {0x8001U, 0x8002U, 0x4003U, 0x25a5U};
-    uint32_t before, after;
-    count_case();
-    seed_control_probe();
-    seed_control_command(start_command, 8);
-    write_u16(ram_pointer(CONTROL_MAILBOX), 0x6f10U);
-    write_u16(ram_pointer(RXPR1), flags[0]);
-    snapshot_control(state, ram_pointer(CONTROL_STATE_GUARD), sizeof(state));
-    snapshot_control(mailbox, ram_pointer(CONTROL_BOX_GUARD), sizeof(mailbox));
-    __asm__ volatile ("mov r15,%0" : "=r" (before) : : "memory");
-    mutate_configuration(mutation);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    __asm__ volatile ("mov r15,%0" : "=r" (after) : : "memory");
-    return check_control_probe("control-config-reject", state, mailbox, flags, before, after);
-}
-
-#ifndef TARGET_1ME3B
-static int run_control_init_probe(uint16_t identifier, uint16_t expected_mailbox_id,
-    uint8_t enabled, int invalid)
-{
-    uint8_t state[CONTROL_STATE_BYTES], mailbox[CONTROL_BOX_BYTES];
-    uint16_t flags[] = {0x8001U, 0x8002U, 0x4003U, 0x25a5U};
-    uint32_t before, after, returned;
-    count_case();
-    seed_control_probe();
-    write_u16(rom_pointer(CONFIG) + 8, identifier);
-    rom_pointer(CONFIG)[3] = enabled;
-    if (invalid)
-        mutate_configuration(CONFIG_CRC);
-    snapshot_control(state, ram_pointer(CONTROL_STATE_GUARD), sizeof(state));
-    snapshot_control(mailbox, ram_pointer(CONTROL_BOX_GUARD), sizeof(mailbox));
-    if (!invalid) {
-        write_u16(mailbox + 4, expected_mailbox_id);
-        write_u16(mailbox + 6, 0);
-        write_u16(mailbox + 8, 0x0208U);
-        write_u16(mailbox + 10, 0);
-        write_u16(mailbox + 20, 0);
-        write_u16(mailbox + 22, 0);
-        flags[0] = flags[1] = flags[2] = CONTROL_MAILBOX_MASK;
-        flags[3] = 0xa5a5U;
-    }
-    __asm__ volatile ("mov r15,%0" : "=r" (before) : : "memory");
-    returned = invoke_r0(HCAN1_INIT_WRAPPER);
-    __asm__ volatile ("mov r15,%0" : "=r" (after) : : "memory");
-    if (returned != 1)
-        return fail_value("control-init-probe", "stock_result", returned, 1);
-    return check_control_probe("control-init-probe", state, mailbox, flags, before, after);
-}
-#endif
-
-#ifndef TARGET_1ME3B
-static int run_control_command_probe(unsigned mode, uint8_t divisor,
-    uint8_t expected_divider)
-{
-    uint8_t state[CONTROL_STATE_BYTES], mailbox[CONTROL_BOX_BYTES];
-    uint16_t flags[] = {0x8001U, 0x0002U, 0x4003U, 0x25a5U};
-    uint32_t before, after;
-    count_case();
-    seed_control_probe();
-    seed_control_command(mode == 8 ? stop_command : start_command, 8);
-    write_u16(ram_pointer(CONTROL_MAILBOX), mode == 2 ? 0x6f18U : 0x6f10U);
-    rom_pointer(CONFIG)[6] = divisor;
-    ram_pointer(TELEMETRY_STATE)[1] = 1;
-    ram_pointer(TELEMETRY_STATE)[2] = 1;
-    ram_pointer(TELEMETRY_STATE)[10] = 0x7f;
-    ram_pointer(TELEMETRY_STATE)[11] = 0;
-    if (mode == 0 || mode == 1)
-        flags[0] = 1;
-    if (mode == 1 || mode == 2 || mode == 9)
-        flags[1] = 0x8002U;
-    write_u16(ram_pointer(RXPR1), flags[0]);
-    write_u16(ram_pointer(RFPR1), flags[1]);
-    if (mode == 3 || mode == 4)
-        ram_pointer(CONTROL_MAILBOX)[5] = mode == 3 ? 7 : 9;
-    if (mode == 5)
-        ram_pointer(CONTROL_MAILBOX_DATA)[0] ^= 1;
-    if (mode == 6)
-        ram_pointer(CONTROL_MAILBOX_DATA)[7] ^= 1;
-    if (mode == 7 || mode == 9)
-        rom_pointer(CONFIG)[3] = 0;
-    snapshot_control(state, ram_pointer(CONTROL_STATE_GUARD), sizeof(state));
-    snapshot_control(mailbox, ram_pointer(CONTROL_BOX_GUARD), sizeof(mailbox));
-    if (mode != 0)
-        flags[0] = flags[1] = flags[2] = CONTROL_MAILBOX_MASK;
-    if (mode == 7 || mode == 9) {
-        state[4 + 11] = 1;
-        state[4 + 10] = expected_divider;
-    } else if (mode == 8) {
-        state[4 + 11] = 2;
-        state[4 + 10] = 0;
-        state[4 + 1] = 0;
-    } else if (mode == 5) {
-        /* Without the TEL2 magic the frame is a dynamic page command, and
-           its CRC fails: the reject counter advances and the staging clears. */
-        state[4 + 0x103] = 0x6e;
-        state[4 + 0x106] = 0;
-        state[4 + 0x107] = 0;
-        state[4 + 0x108] = 0;
-    }
-    __asm__ volatile ("mov r15,%0" : "=r" (before) : : "memory");
-    (void)invoke_r4(CONTROL_POLL, 0);
-    __asm__ volatile ("mov r15,%0" : "=r" (after) : : "memory");
-    return check_control_probe("control-command-probe", state, mailbox, flags, before, after);
-}
-#endif
-
-static int run_canonical_control_cases(void)
-{
-    enum config_mutation mutation;
-    for (mutation = CONFIG_MAGIC; mutation <= CONFIG_INTEGRITY; ++mutation)
-        if (mutation != CONFIG_DISABLED && !run_control_config_probe(mutation))
-            return 0;
-#ifndef TARGET_1ME3B
-    unsigned mode;
-    if (!run_control_init_probe(0x06f0U, 0x6f10U, 1, 0)
-        || !run_control_init_probe(1, 0x0020U, 1, 0)
-        || !run_control_init_probe(0x07feU, 0x7ff0U, 1, 0)
-        || !run_control_init_probe(0x06f0U, 0x6f10U, 0, 0)
-        || !run_control_init_probe(0x06f0U, 0x6f10U, 1, 1))
-        return 0;
-    for (mode = 0; mode < 10; ++mode)
-        if (!run_control_command_probe(mode, 1, 0))
-            return 0;
-    return run_control_command_probe(7, 0xffU, 0xfeU);
-#else
-    return 1;
-#endif
-}
-#endif
-
-static int run_capture_cases(void)
-{
-    volatile uint8_t *state;
-
-    count_case();
-    reset_case();
-    write_u16(rom_pointer(CONFIG) + 8, 1);
-    write_u16(ram_pointer(TELEMETRY_STATE) + 8, 0x121f);
-    (void)invoke_r4(CAPTURE, 0);
-    if (!verify_started("low-id", 1, TELEMETRY_PAGE_COUNT, BANK_B))
-        return 0;
-    if (!verify_bank("low-id", BANK_B, 0))
-        return 0;
-
-    count_case();
-    reset_case();
-    write_u16(rom_pointer(CONFIG) + 8, 0x07fe);
-    (void)invoke_r4(CAPTURE, 0);
-    if (!verify_started("high-id", 1, TELEMETRY_PAGE_COUNT, BANK_B))
-        return 0;
-    if (!verify_bank("high-id", BANK_B, 0))
-        return 0;
-
-    count_case();
-    reset_case();
-    rom_pointer(CONFIG)[6] = 3;
-    (void)invoke_r4(CAPTURE, 0);
-    (void)invoke_r4(CAPTURE, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    if (read_u16(state + 8) != 2 || state[10] != 2 || state[2] != 0)
-        return fail_value("divider-wait", "state", state[10], 2);
-
-    count_case();
-    (void)invoke_r4(CAPTURE, 0);
-    if (!verify_started("divider-due", 1, TELEMETRY_PAGE_COUNT, BANK_B))
-        return 0;
-    if (read_u16(state + 8) != 3 || state[10] != 0)
-        return fail_value("divider-due", "tick", read_u16(state + 8), 3);
-
-    count_case();
-    reset_case();
-    write_u16(ram_pointer(TELEMETRY_STATE) + 8, 0xffff);
-    (void)invoke_r4(CAPTURE, 0);
-    if (read_u16(ram_pointer(TELEMETRY_STATE) + 8) != 0)
-        return fail_value("tick-wrap", "tick", 1, 0);
-
-    count_case();
-    reset_case();
-    (void)invoke_r4(CAPTURE, 0);
-    ram_pointer(0xffff1980U)[0] = 0x12;
-    ram_pointer(0xffff1980U)[1] = 0x34;
-    (void)invoke_r4(CAPTURE, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    if (state[1] != 1 || state[0] != 1)
-        return fail_value("pending", "publication", state[1], 1);
-    if (!verify_bank("pending", BANK_A, 1))
-        return 0;
-
-    count_case();
-    ram_pointer(0xffff1980U)[0] = 0xab;
-    ram_pointer(0xffff1980U)[1] = 0xcd;
-    (void)invoke_r4(CAPTURE, 0);
-    if (state[7] != 1 || state[14] != 1)
-        return fail_value("latest-wins", "overrun", state[14], 1);
-    if (ram_pointer(BANK_A)[3] != 0xab || ram_pointer(BANK_A)[4] != 0xcd)
-        return fail_value("latest-wins", "newest", 0, 0xabcd);
-
-    count_case();
-    state[14] = 0xff;
-    (void)invoke_r4(CAPTURE, 0);
-    if (state[14] != 0xff)
-        return fail_value("overrun-saturates", "counter", state[14], 0xff);
-
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 1;
-    (void)invoke_r4(CAPTURE, 0);
-    if (!verify_started("idle-bank-a", 0, TELEMETRY_PAGE_COUNT, BANK_A))
-        return 0;
-
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 0;
-    state[2] = 1;
-    (void)invoke_r4(CAPTURE, 0);
-    if (state[1] != 1 || !verify_bank("busy-bank-b", BANK_B, 0))
-        return fail_value("busy-bank-b", "pending", state[1], 1);
-    return 1;
-}
-
-/* Each one-bit field with only its source bit set, then with every other bit
-   set, under the default row of the dynamic page. A moved field carries the
-   wire bit alone; a field that the layout keeps in the wire bit passes its
-   byte unchanged. */
-static int run_bit_field_cases(void)
-{
-    size_t index;
-    unsigned other;
-
-    for (index = 0; index < sizeof(bit_fields) / sizeof(bit_fields[0]);
-            ++index) {
-        uint32_t source =
-            read_u32(rom_pointer(TABLE + bit_fields[index].slot * 4));
-        uint8_t moved =
-            bit_fields[index].source != bit_fields[index].wire;
-
-        for (other = 0; other < 2; ++other) {
-            const char *name = other
-                ? bit_fields[index].other_case
-                : bit_fields[index].bit_case;
-            uint8_t value = other
-                ? (uint8_t)~bit_fields[index].source
-                : bit_fields[index].source;
-            uint8_t wire = !other
-                ? bit_fields[index].wire
-                : moved ? 0U : (uint8_t)~bit_fields[index].wire;
-
-            count_case();
-            reset_case();
-            ((volatile uint8_t *)(uintptr_t)source)[0] = value;
-            (void)invoke_r4(CAPTURE, 0);
-            if (!verify_started(name, 1, TELEMETRY_PAGE_COUNT, BANK_B))
+    (void)invoke_r4(STARTUP_WRAPPER, 0U);
+    for (i = 0; i < TELEMETRY_ACTIVE_SIZE; ++i) {
+        if (i >= KNOCK_MARGIN_OFFSET && i < KNOCK_MARGIN_OFFSET + 12U) {
+            uint8_t expected = ((i - KNOCK_MARGIN_OFFSET) & 1U) ? 0xffU : 0x7fU;
+            if (!expect_u32("startup-margin", state[i], expected))
                 return 0;
-            if (ram_pointer(BANK_B)[bit_fields[index].byte] != wire)
-                return fail_value(name, "wire_byte",
-                    ram_pointer(BANK_B)[bit_fields[index].byte], wire);
-            if (!verify_bank(name, BANK_B, 0))
+        } else {
+            if (!expect_u32("startup-clear", state[i], 0U))
                 return 0;
         }
     }
-    return 1;
-}
-
-static int run_direct_entry_cases(void)
-{
-    volatile uint8_t *state;
-    uint8_t context;
-
-    for (context = 0; context < 5; ++context) {
-        size_t index;
-
-        count_case();
-        reset_case();
-        state = ram_pointer(TELEMETRY_STATE);
-        state[6] = context;
-        write_u16(state + 8, (uint16_t)(0x1000U + context));
-        for (index = 0; index < 12; ++index) {
-            state[KNOCK_MARGIN_STATE + index] =
-                (uint8_t)(0x91U + index * 13U);
-            margin_snapshot[index] = state[KNOCK_MARGIN_STATE + index];
-        }
-        (void)invoke_r4(BUILD_BANK, (uint32_t)(uintptr_t)ram_pointer(BANK_A));
-        if (!verify_bank("direct-build", BANK_A, context))
-            return 0;
-        if (state[6] != (uint8_t)((context + 1) % 5))
-            return fail_value(
-                "direct-build", "context_next", state[6],
-                (uint8_t)((context + 1) % 5));
-        for (index = 0; index < 12; ++index) {
-            uint8_t expected = margin_snapshot[index];
-
-            if (context == 4)
-                expected = (index & 1U) ? 0xff : 0x7f;
-            if (state[KNOCK_MARGIN_STATE + index] != expected)
-                return fail_value(
-                    "direct-build", "margin_rearm",
-                    state[KNOCK_MARGIN_STATE + index], expected);
-        }
-        if (state[KNOCK_MARGIN_STATE - 1] != 0
-                || state[KNOCK_MARGIN_STATE + 12] != 0)
-            return fail_value("direct-build", "margin_guard", 1, 0);
-    }
-
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[6] = 0xff;
-    (void)invoke_r4(BUILD_BANK, (uint32_t)(uintptr_t)ram_pointer(BANK_A));
-    if (!verify_bank("direct-build-invalid-context", BANK_A, 0))
-        return 0;
-    if (state[6] != 1)
-        return fail_value(
-            "direct-build-invalid-context", "context_next", state[6], 1);
-
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 0;
-    state[3] = 10;
-    fill_bytes(ram_pointer(BANK_A), 88, 0x77);
-    (void)invoke_r4(REQUEST_PAGE, 0);
-    if (!expect_bytes(
-            "request-a", "mailbox", ram_pointer(MAILBOX_DATA),
-            ram_pointer(BANK_A) + 80, 8))
+    if (!expect_u32("startup-chains-map", map_state[0], 0U))
         return 0;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 1;
-    state[3] = 4;
-    fill_bytes(ram_pointer(BANK_B), 88, 0x44);
-    (void)invoke_r4(REQUEST_PAGE, 0);
-    if (!expect_bytes(
-            "request-b", "mailbox", ram_pointer(MAILBOX_DATA),
-            ram_pointer(BANK_B) + 32, 8))
+    /* Knock interval wrapper latches count & channel mask into state+0x0C/+0x0D. */
+    ram_pointer(KNOCK_COUNT)[0] = 0x07U;
+    ram_pointer(KNOCK_MASK)[0] = 0x2aU;
+    (void)invoke_r4(KNOCK_WRAPPER, 0U);
+    if (!expect_u32("knock-latch-count", state[0x0c], 0x07U))
+        return 0;
+    if (!expect_u32("knock-latch-mask", state[0x0d], 0x2aU))
+        return 0;
+
+    /* Main wrapper polls control and captures one snapshot. */
+    seed_telemetry_sources();
+    (void)invoke_r4(MAIN_WRAPPER, 0U);
+    if (!expect_u32("main-tx-busy", state[0x02], 1U))
+        return 0;
+    if (!expect_u32("main-txpr", read_u16(ram_pointer(TXPR1)), MAILBOX26_MASK))
+        return 0;
+    if (!expect_u32("main-mb-id", read_u16(ram_pointer(MAILBOX_CTRL)), (uint16_t)(BASE_CAN_ID << 4)))
         return 0;
     return 1;
 }
 
 static int run_margin_case(
-    const char *name,
-    int selector,
+    const char *label,
+    uint8_t selector,
     uint8_t primary,
     uint8_t alternate,
-    uint8_t channel,
-    uint16_t threshold,
-    uint32_t metric,
-    uint16_t before,
-    uint16_t expected)
+    uint32_t metric_u32,
+    uint16_t threshold_u16,
+    uint16_t expected_slot_value,
+    uint8_t expected_slot_index)
 {
-    volatile uint8_t *state;
     volatile uint8_t *stage = (volatile uint8_t *)(uintptr_t)EVALUATOR_STAGE;
-    uint8_t stock_selector = rom_pointer(KNOCK_SELECTOR)[0];
-    size_t index;
-#ifdef VERIFY_7MFK_CAN_MARGIN
-    uint8_t expected_state[TELEMETRY_ACTIVE_SIZE];
-    uint32_t before_sp, after_sp;
-#endif
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    uint8_t channel = (selector & 0x08U) ? alternate : primary;
+    uint32_t metric_addr = KNOCK_METRIC
+        + ((channel >= 1U && channel <= 6U) ? (uint32_t)(channel - 1U) * 4U : 0U);
+    uint32_t threshold_addr = KNOCK_THRESHOLD
+        + ((channel >= 1U && channel <= 6U) ? (uint32_t)(channel - 1U) * 2U : 0U);
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    for (index = 0; index < 6; ++index) {
-        write_u16(state + KNOCK_MARGIN_STATE + index * 2, before);
-        write_u16(ram_pointer(KNOCK_THRESHOLD) + index * 2, 0);
-        write_u32(ram_pointer(KNOCK_METRIC) + index * 4, 0xffffffffU);
-    }
-    if (selector >= 0)
-        rom_pointer(KNOCK_SELECTOR)[0] = (uint8_t)selector;
+    rom_pointer(KNOCK_SELECTOR)[0] = selector;
     ram_pointer(KNOCK_CHANNEL_PRIMARY)[0] = primary;
     ram_pointer(KNOCK_CHANNEL_ALTERNATE)[0] = alternate;
-    if (channel >= 1 && channel <= 6) {
-        write_u16(
-            ram_pointer(KNOCK_THRESHOLD) + (channel - 1U) * 2, threshold);
-        write_u32(
-            stage,
-            (uint32_t)(uintptr_t)(
-                ram_pointer(KNOCK_METRIC) + (channel - 1U) * 4));
-    } else {
-        write_u32(stage, EVALUATOR_STAGE + 12U);
-    }
-    write_u32(stage + 4, metric);
-    write_u32(stage + 8, 0);
-#ifdef VERIFY_7MFK_CAN_MARGIN
-    for (index = 0; index < sizeof(expected_state); ++index)
-        expected_state[index] = state[index];
-    if (channel >= 1 && channel <= 6)
-        write_u16(expected_state + KNOCK_MARGIN_STATE + (channel - 1U) * 2U, expected);
-    __asm__ volatile ("mov r15,%0" : "=r" (before_sp) : : "memory");
-#endif
-    (void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0);
-#ifdef VERIFY_7MFK_CAN_MARGIN
-    __asm__ volatile ("mov r15,%0" : "=r" (after_sp) : : "memory");
-    if (before_sp != after_sp)
-        return fail_value(name, "stack", after_sp, before_sp);
-    if (!expect_bytes(name, "allocated_state", state, expected_state, sizeof(expected_state)))
-        return 0;
-#endif
-    rom_pointer(KNOCK_SELECTOR)[0] = stock_selector;
-    if (read_u32(stage + 8) != 1)
-        return fail_value(name, "stock_calls", read_u32(stage + 8), 1);
-    for (index = 0; index < 6; ++index) {
-        uint16_t actual = read_u16(state + KNOCK_MARGIN_STATE + index * 2);
-        uint16_t wanted = index + 1U == channel ? expected : before;
+    write_u32(ram_pointer(metric_addr), 0x80000000U);
+    write_u16(ram_pointer(threshold_addr), threshold_u16);
+    write_u32(stage, (uint32_t)(uintptr_t)ram_pointer(metric_addr));
+    write_u32(stage + 4, metric_u32);
+    write_u32(stage + 8, 0U);
 
-        if (actual != wanted)
-            return fail_value(name, "latch", actual, wanted);
-    }
-    if (state[KNOCK_MARGIN_STATE - 1] != 0
-            || state[KNOCK_MARGIN_STATE + 12] != 0)
-        return fail_value(name, "guard", 1, 0);
-    return 1;
-}
-
-/*
- * The simulator-only evaluator stub stores the staged offset-binary metric
- * before it returns, so every expected latch proves that the wrapper reads
- * the channel state after the stock call. The stale metric seeded by the case
- * would otherwise saturate the latch at -32768.
- */
-static int run_knock_margin_cases(void)
-{
-    uint8_t stock_selector = rom_pointer(KNOCK_SELECTOR)[0];
-    uint8_t stock_primary = (stock_selector & 8U) ? 2 : 5;
-    uint8_t stock_alternate = (stock_selector & 8U) ? 5 : 2;
-
-    if (!run_margin_case(
-            "margin-channel-zero", 0, 0, 3, 0, 0, 0x80000000U,
-            KNOCK_MARGIN_IDLE, KNOCK_MARGIN_IDLE))
+    (void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0U);
+    if (!expect_u32(label, read_u32(stage + 8), 1U))
         return 0;
-    if (!run_margin_case(
-            "margin-channel-high", 0, 7, 3, 0, 0, 0x80000000U,
-            KNOCK_MARGIN_IDLE, KNOCK_MARGIN_IDLE))
-        return 0;
-    if (!run_margin_case(
-            "margin-primary-positive", 0, 1, 4, 1, 1000,
-            0x80000000U + 400U, KNOCK_MARGIN_IDLE, 600))
-        return 0;
-    if (!run_margin_case(
-            "margin-alternate-boundary", 8, 2, 6, 6, 5000,
-            0x80000000U + 5000U, KNOCK_MARGIN_IDLE, 0))
-        return 0;
-    if (!run_margin_case(
-            "margin-stock-selector", -1, stock_primary, stock_alternate, 5,
-            900, 0x80000000U - 100U, KNOCK_MARGIN_IDLE, 1000))
-        return 0;
-    if (!run_margin_case(
-            "margin-exceeded", 0, 3, 1, 3, 1000,
-            0x80000000U + 1500U, 600, (uint16_t)-500))
-        return 0;
-    if (!run_margin_case(
-            "margin-exceeded-saturated", 0, 4, 1, 4, 0,
-            0xffffffffU, (uint16_t)-500, (uint16_t)-32768))
-        return 0;
-    if (!run_margin_case(
-            "margin-exceeded-edge", 8, 1, 4, 4, 0,
-            0x80000000U + 32767U, (uint16_t)-500, (uint16_t)-32767))
-        return 0;
-    if (!run_margin_case(
-            "margin-keeps-lower", 0, 2, 1, 2, 1000,
-            0x80000000U + 400U, 100, 100))
-        return 0;
-    if (!run_margin_case(
-            "margin-takes-lower", 8, 1, 5, 5, 1000,
-            0x80000000U + 900U, 600, 100))
-        return 0;
-    if (!run_margin_case(
-            "margin-signed-keep", 0, 6, 1, 6, 1000,
-            0x80000000U + 400U, (uint16_t)-500, (uint16_t)-500))
-        return 0;
-    if (!run_margin_case(
-            "margin-signed-take", 0, 6, 1, 6, 1000,
-            0x80000000U + 2000U, (uint16_t)-500, (uint16_t)-1000))
-        return 0;
-    if (!run_margin_case(
-            "margin-wide-positive", 0, 1, 2, 1, 65535,
-            0U, 600, 600))
-        return 0;
-#if defined(VERIFY_7MFK_CAN_MARGIN) || defined(MEASURE_CAN_TELEMETRY)
-    if (!run_margin_case(
-            "margin-exceeded-limit", 0, 4, 1, 4, 0,
-            0x80008000U, (uint16_t)-500, 0x8000U))
-        return 0;
-    if (!run_margin_case(
-            "margin-equal-keeps", 0, 2, 1, 2, 1000,
-            0x80000190U, 600, 600))
-        return 0;
-#endif
-    return 1;
-}
-
-static void signal_ack(uint16_t mask)
-{
-    write_u16(ram_pointer(TXACK1), mask);
-    write_u16(ram_pointer(ABACK1), 0);
-}
-
-static void signal_abort(uint16_t mask)
-{
-    write_u16(ram_pointer(TXACK1), 0);
-    write_u16(ram_pointer(ABACK1), mask);
-}
-
-static int run_completion_cases(void)
-{
-    volatile uint8_t *state;
-    size_t page;
-
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[7] = 0x0f;
-    (void)invoke_r4(CAPTURE, 0);
-    for (page = 1; page < 11; ++page) {
-        signal_ack(MAILBOX26_MASK);
-        (void)invoke_r4(COMPLETION, 0);
-        if (state[3] != page)
-            return fail_value("ack-sequence", "page", state[3], page);
-        if (!expect_bytes(
-                "ack-sequence", "mailbox", ram_pointer(MAILBOX_DATA),
-                ram_pointer(BANK_B) + page * 8, 8))
+    if (channel >= 1U && channel <= 6U && expected_slot_index >= 1U) {
+        uint16_t actual = read_u16(state + KNOCK_MARGIN_OFFSET + (expected_slot_index - 1U) * 2U);
+        if (!expect_u32(label, actual, expected_slot_value))
             return 0;
     }
-    signal_ack(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[2] != 0 || state[3] != 0 || state[7] != 0)
-        return fail_value("ack-sequence", "done", state[7], 0);
+    return 1;
+}
 
-    count_case();
-    reset_case();
-    (void)invoke_r4(CAPTURE, 0);
-    (void)invoke_r4(CAPTURE, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    signal_ack(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[0] != 0 || state[1] != 0 || state[3] != 0 || state[7] != 8)
-        return fail_value("ack-preempt", "state", state[7], 8);
-    if (!expect_bytes(
-            "ack-preempt", "mailbox", ram_pointer(MAILBOX_DATA),
-            ram_pointer(BANK_A), 8))
+static int test_knock_margin_wrapper(void)
+{
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+
+    reset_environment();
+    (void)invoke_r4(STARTUP_WRAPPER, 0U);
+
+    /* Selector 0, channel 0 (invalid -> skip). */
+    if (!run_margin_case("margin-zero", 0U, 0U, 0U, 0x80000100U, 0x0200U, KNOCK_MARGIN_IDLE, 1U))
+        return 0;
+    /* Selector 0x08 (alternate), channel 7 (invalid > 6 -> skip). */
+    if (!run_margin_case("margin-high", 0x08U, 1U, 7U, 0x80000100U, 0x0200U, KNOCK_MARGIN_IDLE, 1U))
+        return 0;
+    /* Selector 0, channel 1: margin = 0x0200 - 0x0100 = +0x0100 < 0x7FFF -> latches. */
+    if (!run_margin_case("margin-ch1-pos", 0U, 1U, 2U, 0x80000100U, 0x0200U, 0x0100U, 1U))
+        return 0;
+    /* Higher margin +0x0180 does NOT replace +0x0100. */
+    if (!run_margin_case("margin-ch1-keep", 0U, 1U, 2U, 0x80000080U, 0x0200U, 0x0100U, 1U))
+        return 0;
+    /* Negative margin (knock! metric > threshold): 0x0100 - 0x0200 = -0x0100 = 0xFF00 < +0x0100. */
+    if (!run_margin_case("margin-ch1-neg", 0U, 1U, 2U, 0x80000200U, 0x0100U, 0xff00U, 1U))
+        return 0;
+    /* Selector 0x08 (alternate), channel 6: clamps negative overflow to -32768 (0x8000). */
+    if (!run_margin_case("margin-ch6-clamp-lo", 0x08U, 1U, 6U, 0x80020000U, 0x0000U, 0x8000U, 6U))
+        return 0;
+    if (!expect_u32("margin-ch2-idle", read_u16(state + KNOCK_MARGIN_OFFSET + 2U), KNOCK_MARGIN_IDLE))
+        return 0;
+    return 1;
+}
+
+static int test_config_validation_all_callers(void)
+{
+    enum config_mutation mutation;
+    uint8_t cmd[8];
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+
+    make_cmd(cmd, 0x01U, 0, 0, 0, 0, 0);
+
+    for (mutation = CONFIG_MAGIC; mutation < CONFIG_MUTATION_COUNT; ++mutation) {
+        /* 1. capture rejects invalid config. */
+        reset_environment();
+        mutate_configuration(mutation);
+        (void)invoke_r4(CAPTURE, 0U);
+        if (!expect_u32("cfg-capture-reject", state[0x02], 0U))
+            return 0;
+
+        /* 2. control_poll rejects invalid config. */
+        reset_environment();
+        arm_control_frame((uint16_t)((BASE_CAN_ID + TELEMETRY_CONTROL_CAN_ID_OFFSET) << 4), 8U, cmd);
+        mutate_configuration(mutation);
+        (void)invoke_r4(CONTROL_POLL, 0U);
+        if (!expect_u32("cfg-poll-reject", state[0x0b], 0U))
+            return 0;
+
+        /* 3. hcan1_init_wrapper rejects invalid config and preserves stock r0=1. */
+        reset_environment();
+        mutate_configuration(mutation);
+        if (!expect_u32("cfg-init-reject", invoke_r0(HCAN1_INIT_WRAPPER), 1U))
+            return 0;
+        if (!expect_u32("cfg-init-mb-unchanged", read_u16(ram_pointer(CONTROL_MAILBOX) + 4), 0U))
+            return 0;
+    }
+
+    /* Valid hcan1_init_wrapper configures mailbox 31 for 0x6FF, DLC=8, RX. */
+    reset_environment();
+    if (!expect_u32("init-valid-ret", invoke_r0(HCAN1_INIT_WRAPPER), 1U))
+        return 0;
+    if (!expect_u32(
+            "init-mb31-id",
+            read_u16(ram_pointer(CONTROL_MAILBOX)),
+            (uint16_t)((BASE_CAN_ID + TELEMETRY_CONTROL_CAN_ID_OFFSET) << 4)))
+        return 0;
+    if (!expect_u32("init-mb31-ctrl1", read_u16(ram_pointer(CONTROL_MAILBOX) + 4), 0x0208U))
+        return 0;
+    if (!expect_u32("init-mbimr1", read_u16(ram_pointer(MBIMR1)), CONTROL_MAILBOX_MASK))
+        return 0;
+    return 1;
+}
+
+static int test_capture_controls_and_overruns(void)
+{
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    volatile uint8_t *config = rom_pointer(CONFIG);
+
+    /* Disabled in ROM + autostart=0 + override=0 -> capture does nothing. */
+    reset_environment();
+    config[3] = 0U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-disabled", state[0x02], 0U))
         return 0;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 0;
-    state[1] = 1;
-    state[2] = 1;
-    state[3] = 10;
-    state[4] = 11;
-    signal_ack(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[0] != 1 || state[7] != 0)
-        return fail_value("ack-last-pending", "status", state[7], 0);
+    /* Autostart bit 4 enables capture even when ROM enabled=0. */
+    state[0x07] = 0x10U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-autostart", state[0x02], 1U))
+        return 0;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 0;
-    state[2] = 1;
-    state[3] = 10;
-    state[4] = 11;
-    ram_pointer(BANK_A)[63] = 0x03;
-    state[7] = 0x0f;
-    signal_ack(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[7] != 0x0c)
-        return fail_value("status-bank-a", "status", state[7], 0x0c);
+    /* Override=2 stops capture even when ROM enabled=1 & autostart=1. */
+    reset_environment();
+    state[0x07] = 0x10U;
+    state[0x0b] = 2U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-override-stop", state[0x02], 0U))
+        return 0;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 0;
-    state[2] = 1;
-    state[3] = 10;
-    state[4] = 11;
-    ram_pointer(BANK_A)[63] = 0x33;
-    state[7] = 0x3f;
-    signal_ack(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[7] != 0x3c)
-        return fail_value("status-preserves-autostart", "status", state[7], 0x3c);
+    /* Override=1 forces capture even when ROM enabled=0 & autostart=0. */
+    reset_environment();
+    config[3] = 0U;
+    state[0x0b] = 1U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-override-start", state[0x02], 1U))
+        return 0;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[2] = 1;
-    state[4] = 11;
-    signal_ack(0);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[2] != 1)
-        return fail_value("completion-no-flags", "busy", state[2], 1);
+    /* Tick divisor = 2 skips first tick, transmits on second. */
+    reset_environment();
+    config[6] = 2U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-div-skip-busy", state[0x02], 0U))
+        return 0;
+    if (!expect_u32("cap-div-skip-cnt", state[0x0a], 1U))
+        return 0;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-div-due-busy", state[0x02], 1U))
+        return 0;
+    if (!expect_u32("cap-div-due-cnt", state[0x0a], 0U))
+        return 0;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[2] = 0;
-    state[3] = 4;
-    signal_ack(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[2] != 0 || state[3] != 4)
-        return fail_value("ack-idle", "page", state[3], 4);
+    /* Idle builds into Bank A when active_bank==1 (publishes bank 0). */
+    reset_environment();
+    state[0x00] = 1U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-idle-bank-a", state[0x00], 0U))
+        return 0;
 
-    for (page = 0; page < 4; ++page) {
-        count_case();
-        reset_case();
-        state = ram_pointer(TELEMETRY_STATE);
-        state[2] = 1;
-        state[4] = 11;
-        if (page == 0)
-            state[0] = 2;
-        else if (page == 1)
-            state[1] = 2;
-        else if (page == 2)
-            state[4] = 10;
-        else
-            state[3] = 11;
+    /* Busy + pending=0 -> builds into Bank B (when active==0) without overrun. */
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-busy-pending-b", state[0x01], 1U))
+        return 0;
+    if (!expect_u32("cap-busy-no-ovr", state[0x0e], 0U))
+        return 0;
+
+    /* Busy + pending=1 -> overrun bit 0 + increment; also test saturation at 0xFF and active==1 -> Bank A. */
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-ovr-flag", state[0x07] & 1U, 1U))
+        return 0;
+    if (!expect_u32("cap-ovr-cnt-1", state[0x0e], 1U))
+        return 0;
+    state[0x00] = 1U;
+    state[0x0e] = 0xffU;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!expect_u32("cap-ovr-sat", state[0x0e], 0xffU))
+        return 0;
+    return 1;
+}
+
+static int test_control_commands_and_watch_protocol(void)
+{
+    uint8_t cmd[8];
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    volatile uint8_t *watch = ram_pointer(WATCH_STATE);
+    uint8_t reject_before;
+
+    reset_environment();
+    (void)invoke_r4(STARTUP_WRAPPER, 0U);
+
+    /* 1. No RXPR & no RFPR -> early return. */
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-idle", watch[0x01], 0U))
+        return 0;
+
+    /* 2. RFPR only -> clears RXPR/RFPR/UMSR without decoding. */
+    write_u16(ram_pointer(RFPR1), CONTROL_MAILBOX_MASK);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-rfpr-cleared", read_u16(ram_pointer(RFPR1)), CONTROL_MAILBOX_MASK))
+        return 0;
+
+    /* 3. Extended ID frame rejected cleanly. */
+    make_cmd(cmd, 0x01U, 0, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)(((BASE_CAN_ID + 0x0fU) << 4) | 0x0008U), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-ext-ignored", state[0x0b], 0U))
+        return 0;
+
+    /* 4. DLC != 8 rejected cleanly. */
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 7U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-dlc-ignored", state[0x0b], 0U))
+        return 0;
+
+    /* 5. Bad CRC -> error 1 (CRC), reject count bumps. */
+    cmd[7] ^= 0xffU;
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-bad-crc", watch[0x01], 0x11U))
+        return 0;
+
+    /* 6. Unknown opcode -> error 2 (OPCODE). */
+    make_cmd(cmd, 0x77U, 0, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-bad-op", watch[0x01], 0x22U))
+        return 0;
+
+    /* 7. START bad arg (byte 1 != 0 and byte 4 != 0) -> error 3 (ARG). */
+    make_cmd(cmd, 0x01U, 1, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-start-bad1", watch[0x01], 0x33U))
+        return 0;
+    make_cmd(cmd, 0x01U, 0, 0, 0, 1, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-start-bad4", watch[0x01], 0x43U))
+        return 0;
+
+    /* 8. START valid -> override=1, cmd_status low nibble cleared, reject count preserved. */
+    make_cmd(cmd, 0x01U, 0, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-start-ok-ov", state[0x0b], 1U))
+        return 0;
+    if (!expect_u32("ctrl-start-ok-st", watch[0x01], 0x40U))
+        return 0;
+
+    /* 9. STOP bad arg & valid. */
+    make_cmd(cmd, 0x02U, 0, 1, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-stop-bad", watch[0x01], 0x53U))
+        return 0;
+    state[0x01] = 1U;
+    state[0x0a] = 3U;
+    make_cmd(cmd, 0x02U, 0, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-stop-ok-ov", state[0x0b], 2U))
+        return 0;
+    if (!expect_u32("ctrl-stop-ok-pend", state[0x01], 0U))
+        return 0;
+
+    /* 10. AUTOSTART bad args (b2..3, b4..5, b1 > 1) & valid ON/OFF (preserves bits 0..3). */
+    make_cmd(cmd, 0x03U, 0, 1, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-auto-bad2", watch[0x01] & 0x0fU, 3U))
+        return 0;
+    make_cmd(cmd, 0x03U, 0, 0, 0, 0, 1);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-auto-bad5", watch[0x01] & 0x0fU, 3U))
+        return 0;
+    make_cmd(cmd, 0x03U, 2, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-auto-badval", watch[0x01] & 0x0fU, 3U))
+        return 0;
+    state[0x07] = 0x25U;
+    make_cmd(cmd, 0x03U, 1, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-auto-on", state[0x07], 0x15U))
+        return 0;
+    state[0x07] = 0x35U;
+    make_cmd(cmd, 0x03U, 0, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-auto-off", state[0x07], 0x05U))
+        return 0;
+
+    /* 11. WATCH_CLEAR bad arg & valid. */
+    make_cmd(cmd, 0x10U, 1, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-wclr-bad", watch[0x01] & 0x0fU, 3U))
+        return 0;
+    watch[0x00] = 0x42U;
+    watch[0x02] = 0x02U;
+    watch[0x06] = 0x03U;
+    watch[0x0c] = 0x01U;
+    make_cmd(cmd, 0x10U, 0, 0, 0, 0, 0);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ctrl-wclr-ok", watch[0x00], 0U))
+        return 0;
+    if (!expect_u32("ctrl-wclr-gen", watch[0x02], 0U))
+        return 0;
+
+    /* 12. WATCH_SLOT error branches (gen=0, gen>63, idx=7, bad width=3, unaligned, below/above window). */
+    make_cmd(cmd, 0x11U, 0x00U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-gen0", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    make_cmd(cmd, 0x11U, 0x40U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-gen64", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    make_cmd(cmd, 0x11U, 0x01U, (uint8_t)((7U << 3) | 1U), 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-idx7", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    make_cmd(cmd, 0x11U, 0x01U, 0x03U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-w3", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    make_cmd(cmd, 0x11U, 0x01U, 0x02U, 0xffU, 0x10U, 0x01U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-unalign2", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    make_cmd(cmd, 0x11U, 0x01U, 0x04U, 0xffU, 0x10U, 0x02U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-unalign4", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    make_cmd(cmd, 0x11U, 0x01U, 0x01U, 0xfeU, 0xffU, 0xffU);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-below", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    make_cmd(cmd, 0x11U, 0x01U, 0x04U, 0xffU, 0xc0U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wslot-above", watch[0x01] & 0x0fU, 4U))
+        return 0;
+
+    /* 13. WATCH_COMMIT error branches. */
+    /* gen==0 */
+    make_cmd(cmd, 0x12U, 0x00U, 0x01U, 0x10U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-gen0", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* gen != staged_gen */
+    make_cmd(cmd, 0x12U, 0x05U, 0x01U, 0x10U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-gen-mismatch", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* Stage 1 slot for gen=2, test byte5!=0, div_pow2>3, groups=0, groups>4, n0=0, n0>7, unused n!=0, unused mask!=0, mask mismatch, byte overflow. */
+    /* 13a. byte5 != 0 */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x01U, 0x10U, 0x00U, 0x01U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-b5", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13b. div_pow2 > 3 */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x41U, 0x10U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-div4", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13c. groups == 0 */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x00U, 0x10U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-grp0", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13d. groups == 5 */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x05U, 0x10U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-grp5", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13e. active group count n0 == 0 */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x01U, 0x00U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-n0-zero", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13f. active group count n0 > 7 */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x01U, 0x80U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-n0-8", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13g. byte sum > 7 (two 4-byte slots = 8 bytes). */
+    make_cmd(cmd, 0x11U, 0x02U, 0x04U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x02U, (uint8_t)((1U << 3) | 4U), 0xffU, 0x10U, 0x04U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x01U, 0x20U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-bytes8", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13h. slot mask mismatch (staged slot 1 only, committing n0=1 expects slot 0). */
+    make_cmd(cmd, 0x11U, 0x02U, (uint8_t)((1U << 3) | 1U), 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x01U, 0x10U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-mask-mismatch", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13i. unused group has non-zero count n1=1. */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x01U, 0x11U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-unused-n1", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 13j. unused group has staged slot in group 1 while committing groups=1. */
+    make_cmd(cmd, 0x11U, 0x02U, 0x01U, 0xffU, 0x10U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x02U, (uint8_t)((1U << 6) | 1U), 0xffU, 0x10U, 0x01U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x02U, 0x01U, 0x10U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-unused-mask", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* 14. Valid WATCH_COMMIT with div_pow2=0 (div=1), 1 group, exact 7 bytes (4+2+1). */
+    reject_before = (uint8_t)(watch[0x01] & 0xf0U);
+    make_cmd(cmd, 0x11U, 0x03U, (uint8_t)((0U << 6) | (0U << 3) | 4U), 0xffU, 0x30U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x03U, (uint8_t)((0U << 6) | (1U << 3) | 2U), 0xffU, 0x30U, 0x04U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x03U, (uint8_t)((0U << 6) | (2U << 3) | 1U), 0xffU, 0x30U, 0x06U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x03U, 0x01U, 0x30U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-div1-state", watch[0x00], 0x03U))
+        return 0;
+    if (!expect_u32("wcom-div1-mask", watch[0x04], 0x00U))
+        return 0;
+    if (!expect_u32("wcom-div1-cmdst", watch[0x01], reject_before))
+        return 0;
+
+    /* 15. Valid WATCH_COMMIT with div_pow2=2 (div=4, hits shift loop >1x), 2 groups (g0: 7B, g1: 2B padded). */
+    make_cmd(cmd, 0x11U, 0x04U, (uint8_t)((0U << 6) | (0U << 3) | 4U), 0xffU, 0x30U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x04U, (uint8_t)((0U << 6) | (1U << 3) | 2U), 0xffU, 0x30U, 0x04U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x04U, (uint8_t)((0U << 6) | (2U << 3) | 1U), 0xffU, 0x30U, 0x06U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x04U, (uint8_t)((1U << 6) | (0U << 3) | 2U), 0xffU, 0x30U, 0x08U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x04U, 0x22U, 0x31U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("wcom-div4-state", watch[0x00], 0x44U))
+        return 0;
+    if (!expect_u32("wcom-div4-mask", watch[0x04], 0x03U))
+        return 0;
+    return 1;
+}
+
+static int drain_active_bank_and_emit(int emit_wire)
+{
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    unsigned guard = 0U;
+
+    while (state[0x02] == 1U) {
+        uint16_t can_id = (uint16_t)(read_u16(ram_pointer(MAILBOX_CTRL)) >> 4);
+        if (emit_wire)
+            emit_wire_frame_line(can_id, ram_pointer(MAILBOX_DATA));
         signal_ack(MAILBOX26_MASK);
-        (void)invoke_r4(COMPLETION, 0);
-        if (state[1] != 0 || state[2] != 0 || state[3] != 0)
-            return fail_value("queue-corrupt", "busy", state[2], 0);
+        (void)invoke_r4(COMPLETION, 0U);
+        if (++guard > 16U)
+            return fail("drain-loop", guard, 16U);
     }
     return 1;
 }
 
-static int run_abort_cases(void)
+static int test_eight_phase_schedule_and_watch_roundtrip(void)
 {
-    volatile uint8_t *state;
+    uint8_t cmd[8];
+    unsigned tick;
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    volatile uint8_t *watch = ram_pointer(WATCH_STATE);
+    volatile uint8_t *bank_a = ram_pointer(BANK_A);
+    volatile uint8_t *bank_b = ram_pointer(BANK_B);
+    static const uint8_t watch_ram_values[10] = {
+        0x11U, 0x22U, 0x33U, 0x44U, 0x55U, 0x66U, 0x77U, 0x00U, 0xaaU, 0xbbU,
+    };
 
-    count_case();
-    reset_case();
-    (void)invoke_r4(CAPTURE, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    signal_abort(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[2] != 0 || state[7] != 2 || state[15] != 1)
-        return fail_value("abort-idle", "state", state[15], 1);
+    reset_environment();
+    (void)invoke_r4(STARTUP_WRAPPER, 0U);
+    seed_telemetry_sources();
 
-    count_case();
-    reset_case();
-    (void)invoke_r4(CAPTURE, 0);
-    (void)invoke_r4(CAPTURE, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    signal_abort(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[0] != 0 || state[1] != 0 || state[2] != 1 || state[3] != 0)
-        return fail_value("abort-pending", "busy", state[2], 1);
+    /* Seed Dynamic Watch RAM targets at 0xFFFF3000..0xFFFF3009. */
+    for (tick = 0; tick < sizeof(watch_ram_values); ++tick)
+        ram_pointer(0xffff3000U + tick)[0] = watch_ram_values[tick];
 
-    count_case();
-    reset_case();
-    (void)invoke_r4(CAPTURE, 0);
-    state = ram_pointer(TELEMETRY_STATE);
-    state[15] = 0xff;
-    signal_abort(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[15] != 0xff)
-        return fail_value("abort-saturates", "counter", state[15], 0xff);
+    /* Configure 2-group Dynamic Watch, gen=5, div=2 (fires on even seq8: 0,2,4,6):
+       sub_group 0: u32@0xFFFF3000 (4B), u16@0xFFFF3004 (2B), u8@0xFFFF3006 (1B) -> 7B
+       sub_group 1: u16@0xFFFF3008 (2B) -> 2B + 5B zero pad. */
+    make_cmd(cmd, 0x11U, 0x05U, (uint8_t)((0U << 6) | (0U << 3) | 4U), 0xffU, 0x30U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x05U, (uint8_t)((0U << 6) | (1U << 3) | 2U), 0xffU, 0x30U, 0x04U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x05U, (uint8_t)((0U << 6) | (2U << 3) | 1U), 0xffU, 0x30U, 0x06U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x11U, 0x05U, (uint8_t)((1U << 6) | (0U << 3) | 2U), 0xffU, 0x30U, 0x08U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    make_cmd(cmd, 0x12U, 0x05U, 0x12U, 0x31U, 0x00U, 0x00U);
+    arm_control_frame((uint16_t)((BASE_CAN_ID + 0x0fU) << 4), 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("sched-watch-armed", watch[0x00], 0x45U))
+        return 0;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[2] = 0;
-    state[3] = 3;
-    signal_abort(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[2] != 0 || state[3] != 3 || state[7] != 2 || state[15] != 1)
-        return fail_value("abort-not-busy", "counter", state[15], 1);
+    /* Run 16 ticks (two complete 8-phase cycles: phases 0..7 in both banks A and B). */
+    for (tick = 0; tick < 16U; ++tick) {
+        if (tick == 7U) {
+            /* Set overrun fault bit 0 before phase 7 on bank A (tick 7 -> seq8=8? wait:
+               tick 0 sets tick16=1 (seq8=1), so tick 6 sets tick16=7 (phase 7)!). */
+            state[0x07] |= 0x01U;
+        }
+        if (tick == 6U) {
+            state[0x07] |= 0x01U;
+            state[0x07] |= 0x10U; /* autostart bit 4 must survive phase-7 fault clear */
+        }
+        if (tick == 14U) {
+            /* Second phase 7 (seq8=15 -> odd bank!). */
+            state[0x07] |= 0x02U;
+        }
+        /* Arm a distinct knock margin on channel 1 before phase 1 so we verify atomic rearm. */
+        if (tick == 0U) {
+            write_u16(state + KNOCK_MARGIN_OFFSET, 0x0042U);
+        }
+        (void)invoke_r4(CAPTURE, 0U);
+        if (tick == 0U) {
+            /* Phase 1 (seq8=1) emitted 0x6F4 and rearmed all 6 knock latches to 0x7FFF. */
+            if (!expect_u32("sched-rearm-ch1", read_u16(state + KNOCK_MARGIN_OFFSET), KNOCK_MARGIN_IDLE))
+                return 0;
+        }
+        if (!drain_active_bank_and_emit(tick < 8U ? 1 : 0))
+            return 0;
+        if (tick == 6U) {
+            /* Phase 7 delivered fault bit 0 -> cleared on completion; bit 4 preserved. */
+            if (!expect_u32("sched-fault-cleared-a", state[0x07], 0x10U))
+                return 0;
+        }
+        if (tick == 14U) {
+            if (!expect_u32("sched-fault-cleared-b", state[0x07], 0x10U))
+                return 0;
+        }
+    }
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[0] = 2;
-    state[2] = 1;
-    state[4] = 11;
-    signal_abort(MAILBOX26_MASK);
-    (void)invoke_r4(COMPLETION, 0);
-    if (state[0] != 2 || state[2] != 0 || state[7] != 2 || state[15] != 1)
-        return fail_value("abort-corrupt", "busy", state[2], 0);
+    /* Phase 7 into Bank A (active_bank=1 -> builds Bank A, publishes Bank A, clears delivered fault mask A). */
+    state[0x00] = 1U;
+    state[0x09] = 6U;
+    state[0x07] = 0x11U;
+    (void)invoke_r4(CAPTURE, 0U);
+    if (!drain_active_bank_and_emit(0))
+        return 0;
+    if (!expect_u32("sched-fault-cleared-bank-a", state[0x07], 0x10U))
+        return 0;
+
+    /* Direct invoke of REQUEST_FRAME for both Bank A and Bank B. */
+    reset_environment();
+    (void)invoke_r4(STARTUP_WRAPPER, 0U);
+    seed_telemetry_sources();
+    /* Bank A frame 0..1 */
+    write_u16(bank_a, (uint16_t)(BASE_CAN_ID << 4));
+    bank_a[2] = 0xa1U; bank_a[3] = 0xa2U; bank_a[4] = 0xa3U; bank_a[5] = 0xa4U;
+    bank_a[6] = 0xa5U; bank_a[7] = 0xa6U; bank_a[8] = 0xa7U; bank_a[9] = 0xa8U;
+    state[0x00] = 0U;
+    state[0x03] = 0U;
+    (void)invoke_r4(REQUEST_FRAME, 0U);
+    {
+        static const uint8_t expected_a[8] = {0xa1U, 0xa2U, 0xa3U, 0xa4U, 0xa5U, 0xa6U, 0xa7U, 0xa8U};
+        if (!expect_bytes("request-a", ram_pointer(MAILBOX_DATA), expected_a, 8U))
+            return 0;
+    }
+    write_u16(bank_b + BANK_STRIDE, (uint16_t)((BASE_CAN_ID + 1U) << 4));
+    bank_b[BANK_STRIDE + 2] = 0xb1U; bank_b[BANK_STRIDE + 3] = 0xb2U;
+    bank_b[BANK_STRIDE + 4] = 0xb3U; bank_b[BANK_STRIDE + 5] = 0xb4U;
+    bank_b[BANK_STRIDE + 6] = 0xb5U; bank_b[BANK_STRIDE + 7] = 0xb6U;
+    bank_b[BANK_STRIDE + 8] = 0xb7U; bank_b[BANK_STRIDE + 9] = 0xb8U;
+    state[0x00] = 1U;
+    state[0x03] = 1U;
+    (void)invoke_r4(REQUEST_FRAME, 0U);
+    {
+        static const uint8_t expected_b[8] = {0xb1U, 0xb2U, 0xb3U, 0xb4U, 0xb5U, 0xb6U, 0xb7U, 0xb8U};
+        if (!expect_bytes("request-b", ram_pointer(MAILBOX_DATA), expected_b, 8U))
+            return 0;
+    }
     return 1;
 }
 
-static int verify_registers(const char *name, const uint32_t *registers)
+static int test_watch_fail_closed_corruption(void)
 {
-    size_t index;
+    volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
+    volatile uint8_t *watch = ram_pointer(WATCH_STATE);
+    unsigned idx;
 
-    for (index = 0; index < 8; ++index) {
-        if (registers[index] != index + 1)
-            return fail_value(
-                name, "register", registers[index], (uint32_t)index + 1);
+    for (idx = 0; idx < 6U; ++idx) {
+        reset_environment();
+        (void)invoke_r4(STARTUP_WRAPPER, 0U);
+        state[0x09] = 0x00U; /* seq8 -> increments to 1, set div_mask=0 so watch triggers */
+        watch[0x00] = 0x01U;
+        watch[0x02] = 0x01U; /* active_gen */
+        watch[0x03] = 0x01U; /* active_groups */
+        watch[0x04] = 0x00U; /* div_mask */
+        watch[0x05] = 0x00U; /* sub_group */
+        watch[0x08] = 0x01U; /* active_counts[0] */
+        write_u32(watch + 0x10U, 0x01ff3000U); /* valid slot 0: u8@0xFFFF3000 */
+
+        switch (idx) {
+        case 0: watch[0x03] = 0U; break;           /* active_groups == 0 (sub >= groups) */
+        case 1: watch[0x05] = 1U; break;           /* sub_group >= groups */
+        case 2: watch[0x08] = 0U; break;           /* active_counts[0] == 0 */
+        case 3: watch[0x08] = 8U; break;           /* active_counts[0] > 7 */
+        case 4: write_u32(watch + 0x10U, 0x03ff3000U); break; /* invalid slot width 3 */
+        case 5:                                    /* total slot bytes > 7 */
+            watch[0x08] = 2U;
+            write_u32(watch + 0x10U, 0x04ff3000U);
+            write_u32(watch + 0x14U, 0x04ff3004U);
+            break;
+        }
+        (void)invoke_r4(CAPTURE, 0U);
+        if (!expect_u32("watch-corrupt-reset", watch[0x00], 0U))
+            return 0;
+        if (!expect_u32("watch-corrupt-gen", watch[0x02], 0U))
+            return 0;
     }
     return 1;
 }
 
 static int run_isr_case(
-    const char *name, uint16_t txack, uint16_t aback, int busy)
+    const char *label,
+    uint16_t txack,
+    uint16_t aback,
+    uint8_t expect_stock_activity)
 {
-    uint32_t registers[8] = {0};
-    volatile uint8_t *state;
+    uint32_t regs[8];
+    size_t i;
 
-    count_case();
-    reset_case();
-    state = ram_pointer(TELEMETRY_STATE);
-    state[2] = (uint8_t)busy;
-    state[4] = 11;
+    for (i = 0; i < 8U; ++i)
+        regs[i] = 0U;
+    ram_pointer(STOCK_ACTIVITY)[0] = 0x01U;
     write_u16(ram_pointer(TXACK1), txack);
     write_u16(ram_pointer(ABACK1), aback);
-    invoke_exception_probe(registers);
-    if (!verify_registers(name, registers))
-        return 0;
-#ifndef TELEMETRY_TAIL_CHAIN
-    if ((txack | aback) & MAILBOX28_MASK) {
-        if (ram_pointer(STOCK_ACTIVITY)[0] != 0xff)
-            return fail_value(
-                name, "stock_activity", ram_pointer(STOCK_ACTIVITY)[0], 0xff);
+    write_u16(ram_pointer(IRR1), 0U);
+    invoke_exception_probe(regs);
+    for (i = 0; i < 8U; ++i) {
+        if (!expect_u32(label, regs[i], (uint32_t)(i + 1U)))
+            return 0;
     }
-#endif
-    if (((txack | aback) & MAILBOX26_MASK) != 0
-            && read_u16(ram_pointer(IRR1)) != 0x0100)
-        return fail_value(
-            name, "irr", read_u16(ram_pointer(IRR1)), 0x0100);
-    return 1;
-}
-
-static int run_isr_cases(void)
-{
-    if (!run_isr_case("isr-none", 0, 0, 0))
-        return 0;
-    if (!run_isr_case("isr-stock-ack", MAILBOX28_MASK, 0, 0))
-        return 0;
-    if (!run_isr_case("isr-stock-abort", 0, MAILBOX28_MASK, 0))
-        return 0;
-    if (!run_isr_case(
-            "isr-simultaneous-ack",
-            MAILBOX26_MASK, MAILBOX28_MASK, 1))
-        return 0;
-    if (!run_isr_case(
-            "isr-simultaneous-abort", MAILBOX28_MASK,
-            MAILBOX26_MASK, 1))
+    if (!expect_u32(label, ram_pointer(STOCK_ACTIVITY)[0], expect_stock_activity))
         return 0;
     return 1;
 }
 
-/* Dynamic page: commands on the control frame and page 3 of the capture. */
-static volatile uint8_t *dynamic_state(void)
-{
-    return ram_pointer(DYNAMIC_STATE);
-}
-
-static uint32_t window_start(uint32_t offset)
-{
-    return 0xff000000U | (DYNAMIC_WINDOW_START + offset);
-}
-
-static uint32_t window_end(uint32_t offset)
-{
-    return 0xff000000U | (DYNAMIC_WINDOW_END - offset);
-}
-
-static uint16_t dynamic_crc(const uint8_t *bytes)
-{
-    uint16_t crc = 0xffffU;
-    size_t index;
-    unsigned bit;
-
-    for (index = 0; index < 6; ++index) {
-        crc ^= (uint16_t)(bytes[index] << 8);
-        for (bit = 0; bit < 8; ++bit)
-            crc = (crc & 0x8000U)
-                ? (uint16_t)((crc << 1) ^ 0x1021U)
-                : (uint16_t)(crc << 1);
-    }
-    return crc;
-}
-
-static void send_dynamic(
-    uint8_t opcode, uint8_t b1, uint8_t b2, uint8_t b3, uint8_t b4,
-    uint8_t b5, int corrupt)
-{
-    uint8_t frame[8] = {opcode, b1, b2, b3, b4, b5, 0, 0};
-    uint16_t crc = dynamic_crc(frame);
-
-    if (corrupt)
-        crc ^= 1U;
-    frame[6] = (uint8_t)(crc >> 8);
-    frame[7] = (uint8_t)crc;
-    seed_control_command(frame, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-}
-
-static void send_set(
-    uint8_t id, unsigned group, unsigned slot, unsigned width,
-    uint32_t address)
-{
-    send_dynamic(0xc1, id, (uint8_t)((group << 7) | (slot << 4) | width),
-        (uint8_t)(address >> 16), (uint8_t)(address >> 8), (uint8_t)address,
-        0);
-}
-
-static void send_commit(uint8_t id, uint8_t groups, uint8_t n0, uint8_t n1)
-{
-    send_dynamic(0xc2, id, groups, n0, n1, 0, 0);
-}
-
-static int expect_dynamic(
-    const char *name, uint8_t active, uint8_t staging, uint16_t mask,
-    uint8_t rejects)
-{
-    volatile uint8_t *state = dynamic_state();
-
-    if (state[0] != active)
-        return fail_value(name, "active_id", state[0], active);
-    if (state[8] != staging)
-        return fail_value(name, "staging_id", state[8], staging);
-    if (read_u16(state + 6) != mask)
-        return fail_value(name, "staged_mask", read_u16(state + 6), mask);
-    if (state[3] != rejects)
-        return fail_value(name, "rejects", state[3], rejects);
-    return 1;
-}
-
-static void seed_slot(uint32_t address, unsigned width, uint8_t first)
-{
-    unsigned index;
-
-    for (index = 0; index < width; ++index)
-        ram_pointer(address + index)[0] = (uint8_t)(first + index * 13U);
-}
-
-/* Bytes 1..7 of the dynamic page: the slot bytes, zero padding, and the
-   configuration byte. */
-static void expect_page(
-    uint8_t *page, const uint32_t *addresses, const uint8_t *widths,
-    size_t count, uint8_t id_byte)
-{
-    size_t slot;
-    size_t out = 0;
-    unsigned index;
-
-    for (slot = 0; slot < count; ++slot)
-        for (index = 0; index < widths[slot]; ++index)
-            page[out++] = ram_pointer(addresses[slot] + index)[0];
-    while (out < TELEMETRY_DYNAMIC_DATA_BYTES)
-        page[out++] = 0;
-    page[TELEMETRY_DYNAMIC_DATA_BYTES] = id_byte;
-}
-
-/* Build one idle snapshot of context 0 and verify every page of it. */
-static int capture_dynamic(const char *name, const uint8_t *page)
+static int test_completion_and_isr_paths(void)
 {
     volatile uint8_t *state = ram_pointer(TELEMETRY_STATE);
-    uint32_t bank = state[0] ? BANK_A : BANK_B;
-    int result;
+    unsigned corrupt;
 
-    state[1] = 0;
-    state[2] = 0;
-    state[6] = 0;
-    dynamic_page = page;
-    (void)invoke_r4(CAPTURE, 0);
-    result = verify_bank(name, bank, 0);
-    dynamic_page = NULL;
-    return result;
-}
-
-static int run_dynamic_command_cases(void)
-{
-    uint32_t a = window_start(0x100);
-    volatile uint8_t *state;
-
-    count_case();
-    reset_case();
-    if (dynamic_crc(start_command) != 0xb632U
-            || dynamic_crc(stop_command) != 0xa613U)
-        return fail_value("dyn-crc-model", "crc", dynamic_crc(start_command),
-            0xb632U);
-    send_set(1, 0, 0, 1, a);
-    if (!expect_dynamic("dyn-set", 0, 1, 0x0001U, 0))
+    /* 1. Idle ACK / no ACK & no ABACK. */
+    reset_environment();
+    signal_ack(0U);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-none", state[0x02], 0U))
         return 0;
-    send_dynamic(0xc1, 1, 0x11, (uint8_t)(a >> 16), (uint8_t)(a >> 8),
-        (uint8_t)a, 1);
-    if (!expect_dynamic("dyn-crc", 0, 0, 0, 1))
+    signal_ack(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-idle-ack", state[0x02], 0U))
         return 0;
 
-    count_case();
-    send_set(1, 0, 0, 1, a);
-    send_dynamic(0xc3, 1, 0x01, 0, 0, 0, 0);
-    if (!expect_dynamic("dyn-opcode", 0, 0, 0, 2))
-        return 0;
-
-    count_case();
-    send_dynamic(0xc0, 1, 0, 0, 0, 0, 0);
-    if (!expect_dynamic("dyn-default-head", 0, 0, 0, 3))
-        return 0;
-
-    count_case();
-    send_dynamic(0xc0, 0, 0, 0, 0, 1, 0);
-    if (!expect_dynamic("dyn-default-tail", 0, 0, 0, 4))
-        return 0;
-
-    count_case();
-    send_set(0, 0, 0, 1, a);
-    if (!expect_dynamic("dyn-set-id-zero", 0, 0, 0, 5))
-        return 0;
-
-    count_case();
-    send_set(0x80, 0, 0, 1, a);
-    if (!expect_dynamic("dyn-set-id-high", 0, 0, 0, 6))
-        return 0;
-
-    count_case();
-    send_set(1, 0, TELEMETRY_DYNAMIC_DATA_BYTES, 1, a);
-    if (!expect_dynamic("dyn-set-slot", 0, 0, 0, 7))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 3, a);
-    if (!expect_dynamic("dyn-set-width", 0, 0, 0, 8))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 2, a + 1);
-    if (!expect_dynamic("dyn-set-word-align", 0, 0, 0, 9))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 4, a + 2);
-    if (!expect_dynamic("dyn-set-long-align", 0, 0, 0, 10))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 1, window_start(0) - 1);
-    if (!expect_dynamic("dyn-set-below-byte", 0, 0, 0, 11))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 2, window_start(0) - 2);
-    if (!expect_dynamic("dyn-set-below-word", 0, 0, 0, 12))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 1, window_end(0));
-    if (!expect_dynamic("dyn-set-above-byte", 0, 0, 0, 13))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 2, window_end(0));
-    if (!expect_dynamic("dyn-set-above-word", 0, 0, 0, 14))
-        return 0;
-
-    count_case();
-    send_set(1, 0, 0, 4, window_end(0));
-    if (!expect_dynamic("dyn-set-above-long", 0, 0, 0, 15))
-        return 0;
-
-    count_case();
-    send_set(2, 0, 0, 1, window_start(0));
-    send_set(2, 0, 1, 2, window_start(0));
-    send_set(2, 0, 2, 4, window_start(0));
-    send_set(2, 1, 0, 1, window_end(1));
-    send_set(2, 1, 1, 2, window_end(2));
-    send_set(2, 1, 5, 4, window_end(4));
-    if (!expect_dynamic("dyn-set-edges", 0, 2, 0x2307U, 15))
-        return 0;
-
-    count_case();
-    send_set(3, 0, 1, 1, a);
-    if (!expect_dynamic("dyn-set-restart", 0, 3, 0x0002U, 15))
-        return 0;
-
-    count_case();
-    state = dynamic_state();
-    state[3] = 0xff;
-    send_dynamic(0xc3, 0, 0, 0, 0, 0, 0);
-    if (!expect_dynamic("dyn-reject-saturates", 0, 0, 0, 0xff))
-        return 0;
-    state[3] = 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_commit(0, 1, 1, 0);
-    if (!expect_dynamic("dyn-commit-id-zero", 0, 0, 0, 1))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_commit(5, 1, 1, 0);
-    if (!expect_dynamic("dyn-commit-id-staging", 0, 0, 0, 2))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_dynamic(0xc2, 4, 1, 1, 0, 1, 0);
-    if (!expect_dynamic("dyn-commit-reserved", 0, 0, 0, 3))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_commit(4, 1, 0, 0);
-    if (!expect_dynamic("dyn-commit-count-zero", 0, 0, 0, 4))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_commit(4, 1, TELEMETRY_DYNAMIC_DATA_BYTES + 1, 0);
-    if (!expect_dynamic("dyn-commit-count-high", 0, 0, 0, 5))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 4, a);
-    send_set(4, 0, 1, 2, a + 4);
-    send_set(4, 0, 2, 1, a + 6);
-    send_commit(4, 1, 3, 0);
-    if (!expect_dynamic("dyn-commit-wide", 0, 0, 0, 6))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_commit(4, 2, 1, 0);
-    if (!expect_dynamic("dyn-commit-groups", 0, 0, 0, 7))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_set(4, 1, 0, 1, a);
-    send_commit(4, 2, 1, TELEMETRY_DYNAMIC_DATA_BYTES + 1);
-    if (!expect_dynamic("dyn-commit-group-1", 0, 0, 0, 8))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_set(4, 0, 1, 1, a);
-    send_set(4, 0, 2, 1, a);
-    send_commit(4, 1, 2, 0);
-    if (!expect_dynamic("dyn-commit-mask", 0, 0, 0, 9))
-        return 0;
-
-    count_case();
-    send_set(4, 0, 0, 1, a);
-    send_set(4, 1, 0, 1, a);
-    send_commit(4, 1, 1, 0);
-    if (!expect_dynamic("dyn-commit-extra-group", 0, 0, 0, 10))
-        return 0;
-    return 1;
-}
-
-static int run_dynamic_capture_cases(void)
-{
-    uint32_t a = window_start(0x101);
-    uint32_t b = window_start(0x106);
-    uint32_t c = window_start(0x108);
-    uint32_t d = window_start(0x10e);
-    uint32_t e = window_start(0x113);
-    uint8_t page[TELEMETRY_DYNAMIC_DATA_BYTES + 1];
-    volatile uint8_t *state;
-
-    count_case();
-    reset_case();
-    seed_slot(a, 1, 0x3c);
-    seed_slot(b, 2, 0x51);
-    send_set(7, 0, 0, 1, a);
-    send_set(7, 0, 1, 2, b);
-    send_commit(7, 1, 2, 0);
-    state = dynamic_state();
-    if (!expect_dynamic("dyn-one-group", 7, 0, 0, 0)
-            || state[1] != 1 || state[2] != 0 || state[4] != 2
-            || state[5] != 0)
-        return fail_value("dyn-one-group", "configuration", state[4], 2);
-    {
-        const uint32_t addresses[] = {a, b};
-        const uint8_t widths[] = {1, 2};
-
-        expect_page(page, addresses, widths, 2, 7);
-        if (!capture_dynamic("dyn-one-group-first", page))
-            return 0;
-        count_case();
-        if (!capture_dynamic("dyn-one-group-second", page))
-            return 0;
-    }
-
-    count_case();
-    seed_slot(c, 4, 0x92);
-    seed_slot(d, 2, 0x17);
-    seed_slot(e, 1, 0xe4);
-    send_set(9, 0, 0, 4, c);
-    send_set(9, 0, 1, 1, a);
-    send_set(9, 0, 2, 1, e);
-    send_set(9, 1, 0, 2, b);
-    send_set(9, 1, 1, 2, d);
-    send_set(9, 1, 2, 1, e);
-    send_commit(9, 2, 3, 3);
-    if (!expect_dynamic("dyn-two-groups", 9, 0, 0, 0)
-            || state[1] != 2 || state[4] != 3 || state[5] != 3)
-        return fail_value("dyn-two-groups", "configuration", state[5], 3);
-    {
-        const uint32_t first[] = {c, a, e};
-        const uint8_t first_widths[] = {4, 1, 1};
-        const uint32_t second[] = {b, d, e};
-        const uint8_t second_widths[] = {2, 2, 1};
-
-        expect_page(page, first, first_widths, 3, 9);
-        if (!capture_dynamic("dyn-two-groups-0", page))
-            return 0;
-        count_case();
-        expect_page(page, second, second_widths, 3, 0x89);
-        if (!capture_dynamic("dyn-two-groups-1", page))
-            return 0;
-        count_case();
-        expect_page(page, first, first_widths, 3, 9);
-        if (!capture_dynamic("dyn-two-groups-again", page))
-            return 0;
-    }
-
-    count_case();
-    seed_slot(window_start(0), 4, 0x21);
-    seed_slot(window_end(1), 1, 0xc7);
-    send_set(10, 0, 0, 4, window_start(0));
-    send_set(10, 0, 1, 1, window_end(1));
-    send_commit(10, 1, 2, 0);
-    {
-        const uint32_t addresses[] = {window_start(0), window_end(1)};
-        const uint8_t widths[] = {4, 1};
-
-        expect_page(page, addresses, widths, 2, 10);
-        if (!capture_dynamic("dyn-window-edges", page))
-            return 0;
-    }
-
-    count_case();
-    seed_slot(window_end(4), 4, 0x6b);
-    seed_slot(window_end(2), 2, 0x1d);
-    send_set(11, 0, 0, 4, window_end(4));
-    send_set(11, 1, 0, 2, window_end(2));
-    send_set(11, 1, 1, 2, window_start(0));
-    send_commit(11, 2, 1, 2);
-    {
-        const uint32_t first[] = {window_end(4)};
-        const uint8_t first_widths[] = {4};
-
-        expect_page(page, first, first_widths, 1, 11);
-        if (!capture_dynamic("dyn-window-end", page))
-            return 0;
-    }
-
-    count_case();
-    {
-        uint32_t addresses[TELEMETRY_DYNAMIC_DATA_BYTES];
-        uint8_t widths[TELEMETRY_DYNAMIC_DATA_BYTES];
-        unsigned slot;
-
-        for (slot = 0; slot < TELEMETRY_DYNAMIC_DATA_BYTES; ++slot) {
-            addresses[slot] = window_start(0x120 + slot);
-            widths[slot] = 1;
-            seed_slot(addresses[slot], 1, (uint8_t)(0x40 + slot * 7U));
-            send_set(15, 0, slot, 1, addresses[slot]);
+    /* 2. Queue validation corruption cases on ACK. */
+    for (corrupt = 0; corrupt < 5U; ++corrupt) {
+        reset_environment();
+        state[0x00] = 0U;
+        state[0x01] = 0U;
+        state[0x02] = 1U;
+        state[0x03] = 0U;
+        state[0x04] = 5U;
+        state[0x05] = 5U;
+        switch (corrupt) {
+        case 0: state[0x00] = 2U; break; /* active_bank >= 2 */
+        case 1: state[0x01] = 2U; break; /* pending_valid >= 2 */
+        case 2: state[0x04] = 0U; break; /* bank_a_count == 0 */
+        case 3: state[0x04] = 8U; break; /* bank_a_count > 7 */
+        case 4: state[0x03] = 5U; break; /* tx_index >= bank_count */
         }
-        send_commit(15, 1, TELEMETRY_DYNAMIC_DATA_BYTES, 0);
-        expect_page(page, addresses, widths, TELEMETRY_DYNAMIC_DATA_BYTES, 15);
-        if (!capture_dynamic("dyn-six-slots", page))
+        signal_ack(MAILBOX26_MASK);
+        (void)invoke_r4(COMPLETION, 0U);
+        if (!expect_u32("comp-corrupt-busy", state[0x02], 0U))
             return 0;
     }
 
-    count_case();
-    send_dynamic(0xc0, 0, 0, 0, 0, 0, 0);
-    if (!expect_dynamic("dyn-default", 0, 0, 0, 0))
+    /* 3. Pending preemption on ACK (active 0->1 and 1->0). */
+    reset_environment();
+    state[0x00] = 0U; state[0x01] = 1U; state[0x02] = 1U; state[0x03] = 1U; state[0x04] = 5U; state[0x05] = 5U;
+    signal_ack(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-preempt-b", state[0x00], 1U))
         return 0;
-    if (!capture_dynamic("dyn-default-page", NULL))
+    if (!expect_u32("comp-preempt-idx", state[0x03], 0U))
         return 0;
 
-    count_case();
-    send_set(12, 0, 0, 1, a);
-    send_set(12, 0, 1, 1, b);
-    send_commit(12, 1, 2, 0);
-    write_u32(dynamic_state() + 0x14, 0x03000000U | (b & 0x00ffffffU));
-    if (!capture_dynamic("dyn-corrupt-slot", NULL))
+    state[0x01] = 1U; state[0x03] = 4U; state[0x07] = 0U;
+    signal_ack(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-preempt-a", state[0x00], 0U))
         return 0;
-    if (dynamic_state()[0] != 0)
-        return fail_value("dyn-corrupt-slot", "active_id",
-            dynamic_state()[0], 0);
-
-    count_case();
-    send_set(13, 0, 0, 4, c);
-    send_commit(13, 1, 1, 0);
-    write_u32(dynamic_state() + 0x14, 0x04000000U | (c & 0x00ffffffU));
-    dynamic_state()[4] = 2;
-    if (!capture_dynamic("dyn-corrupt-budget", NULL))
+    if (!expect_u32("comp-handoff-notrunc", state[0x07], 0U))
         return 0;
-    if (dynamic_state()[0] != 0)
-        return fail_value("dyn-corrupt-budget", "active_id",
-            dynamic_state()[0], 0);
 
-    count_case();
-    send_set(14, 0, 0, 1, a);
-    send_commit(14, 1, 1, 0);
-    seed_control_command(start_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 1
-            || !expect_dynamic("dyn-start", 14, 0, 0, 0))
-        return fail_value("dyn-start", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 1);
-    seed_control_command(stop_command, 8);
-    (void)invoke_r4(CONTROL_POLL, 0);
-    if (ram_pointer(TELEMETRY_STATE)[11] != 2
-            || !expect_dynamic("dyn-stop", 14, 0, 0, 0))
-        return fail_value("dyn-stop", "override",
-            ram_pointer(TELEMETRY_STATE)[11], 2);
+    /* 4. Group done with delivered_fault_mask == 0 on both Bank A and Bank B. */
+    reset_environment();
+    state[0x00] = 0U; state[0x02] = 1U; state[0x03] = 4U; state[0x04] = 5U; state[0x06] = 0U; state[0x07] = 0x15U;
+    signal_ack(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-done-a-zero", state[0x07], 0x15U))
+        return 0;
+
+    reset_environment();
+    state[0x00] = 1U; state[0x02] = 1U; state[0x03] = 4U; state[0x05] = 5U; state[0x1c] = 0U; state[0x07] = 0x15U;
+    signal_ack(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-done-b-zero", state[0x07], 0x15U))
+        return 0;
+
+    /* 5. ABACK paths: idle abort, abort count saturation, busy corrupt, busy pending, busy no pending. */
+    reset_environment();
+    signal_abort(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-ab-idle-flag", state[0x07] & 2U, 2U))
+        return 0;
+    if (!expect_u32("comp-ab-idle-cnt", state[0x0f], 1U))
+        return 0;
+
+    state[0x0f] = 0xffU;
+    state[0x00] = 2U; /* corrupt queue */
+    state[0x02] = 1U;
+    signal_abort(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-ab-sat", state[0x0f], 0xffU))
+        return 0;
+    if (!expect_u32("comp-ab-corrupt", state[0x02], 0U))
+        return 0;
+
+    reset_environment();
+    state[0x00] = 0U; state[0x01] = 1U; state[0x02] = 1U; state[0x03] = 0U; state[0x04] = 5U; state[0x05] = 5U;
+    signal_abort(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-ab-pending-bank", state[0x00], 1U))
+        return 0;
+    if (!expect_u32("comp-ab-pending-busy", state[0x02], 1U))
+        return 0;
+
+    state[0x01] = 0U;
+    signal_abort(MAILBOX26_MASK);
+    (void)invoke_r4(COMPLETION, 0U);
+    if (!expect_u32("comp-ab-nopending-busy", state[0x02], 0U))
+        return 0;
+
+    /* 6. Exactly 5 SLE1 ISR RTE probes covering all ISR branches. */
+    reset_environment();
+    if (!run_isr_case("isr-none", 0U, 0U, 0x01U))
+        return 0;
+    if (!run_isr_case("isr-telemetry-ack", MAILBOX26_MASK, 0U, 0x01U))
+        return 0;
+    if (!run_isr_case("isr-telemetry-abort", 0U, MAILBOX26_MASK, 0x01U))
+        return 0;
+    if (!run_isr_case("isr-stock-abort", 0U, MAILBOX28_MASK, 0xffU))
+        return 0;
+    if (!run_isr_case("isr-simultaneous-ack", MAILBOX28_MASK, MAILBOX26_MASK, 0xffU))
+        return 0;
     return 1;
-}
-
-/* An installed configuration fills the bank byte of the LTFT neutral control
-   field with slot data, which the capture keeps as the slot reads it while
-   the default source holds its source bit. */
-static int run_bit_field_configuration_case(void)
-{
-    uint32_t addresses[TELEMETRY_DYNAMIC_DATA_BYTES];
-    uint8_t widths[TELEMETRY_DYNAMIC_DATA_BYTES];
-    uint8_t page[TELEMETRY_DYNAMIC_DATA_BYTES + 1];
-    uint32_t source = read_u32(rom_pointer(TABLE + LTFT_NEUTRAL_SLOT * 4));
-    size_t data = LTFT_NEUTRAL_BYTE - TELEMETRY_DYNAMIC_PAGE * 8U - 1U;
-    unsigned slot;
-
-    count_case();
-    reset_case();
-    ((volatile uint8_t *)(uintptr_t)source)[0] = LTFT_NEUTRAL_SOURCE;
-    for (slot = 0; slot < TELEMETRY_DYNAMIC_DATA_BYTES; ++slot) {
-        addresses[slot] = window_start(0x140 + slot);
-        widths[slot] = 1;
-        ram_pointer(addresses[slot])[0] = 0xffU;
-        send_set(16, 0, slot, 1, addresses[slot]);
-    }
-    send_commit(16, 1, TELEMETRY_DYNAMIC_DATA_BYTES, 0);
-    if (!expect_dynamic("ltft-neutral-configured", 16, 0, 0, 0))
-        return 0;
-    expect_page(page, addresses, widths, TELEMETRY_DYNAMIC_DATA_BYTES, 16);
-    if (page[data] != 0xffU)
-        return fail_value("ltft-neutral-configured", "slot_byte",
-            page[data], 0xff);
-    return capture_dynamic("ltft-neutral-configured", page);
 }
 
 int main(void)
 {
-#ifdef TARGET_1ME3B
-    if (!run_stock_receive_preservation_cases())
+    if (!test_startup_and_wrappers())
         return 1;
-#endif
-#ifdef TARGET_JU66B
-    if (!run_ju66b_icc_preservation_cases())
+    if (!test_knock_margin_wrapper())
         return 1;
-#endif
-    if (!run_wrapper_cases())
+    if (!test_config_validation_all_callers())
         return 1;
-    if (!run_configuration_cases())
+    if (!test_capture_controls_and_overruns())
         return 1;
-    if (!run_control_cases())
+    if (!test_control_commands_and_watch_protocol())
         return 1;
-    if (!run_dynamic_command_cases())
+    if (!test_eight_phase_schedule_and_watch_roundtrip())
         return 1;
-    if (!run_dynamic_capture_cases())
+    if (!test_watch_fail_closed_corruption())
         return 1;
-    if (!run_capture_cases())
+    if (!test_completion_and_isr_paths())
         return 1;
-    if (!run_bit_field_cases())
-        return 1;
-    if (!run_bit_field_configuration_case())
-        return 1;
-    if (!run_direct_entry_cases())
-        return 1;
-    if (!run_knock_margin_cases())
-        return 1;
-    if (!run_completion_cases())
-        return 1;
-    if (!run_abort_cases())
-        return 1;
-#if defined(VERIFY_7MFK_CAN_CONTROL) || defined(MEASURE_CAN_TELEMETRY)
-    if (!run_canonical_control_cases())
-        return 1;
-#endif
-    if (!run_isr_cases())
-        return 1;
+
     printf(
         "VQ_SH_ELF_CAN_TELEMETRY status=PASS cases=%lu entries=13 "
-        "profiles=1 contexts=10 isr_rte=5\n",
-        (unsigned long)case_count);
+        "frames=%u fields=51 isr_rte=5\n",
+        (unsigned long)case_count,
+        (unsigned)TELEMETRY_CORE_FRAME_COUNT);
     return 0;
 }

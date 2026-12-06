@@ -1,15 +1,15 @@
-# Authoritative storage and hook contract for exact JK08A CAN telemetry.
+# Authoritative storage and hook contract for exact JK08A CAN Telemetry v3.
 #
 # The active implementation occupies only the assembly and configuration
 # ranges. The remainder of the owned ROM and RAM budgets is a named future
 # reserve and must stay erased or unused in this schema version.
 
-schema_version = 2
+schema_version = 3
 rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 base_composition_sha256 = "ba132a05ccb1e7484c2ec403f02e16cd0b1cf72925d264b3054da4bb9ea9d221"
-expected_composition_sha256 = "793707177b620d789862a6dfad98d904f209f65ea2b86acf5deb36a0c0f41ae9"
+expected_composition_sha256 = "1965677e6508edb433464bf13f47725a79d2797ac78439d5a9069bd5f2a2fba0"
 free_rom_start = 0x000D4280
 free_rom_end = 0x000E1C2A
 owned_rom_start = 0x000D4280
@@ -21,7 +21,7 @@ configuration_size = 16
 mailbox_record_address = 0x000097BE
 mailbox_record_stock = 0x05000000
 control_mailbox = 31
-control_mailbox_overrides = { "1ME3B" = 22, "JU66B" = 15 }
+control_mailbox_overrides = {}
 
 [ram]
 proven_free_start = 0xFFFF5D00
@@ -30,20 +30,16 @@ lower_runtime_end = 0xFFFF5D6C
 reservation_start = 0xFFFF5E00
 reservation_end = 0xFFFF6000
 active_start = 0xFFFF5E00
-active_end = 0xFFFF5F90
-future_start = 0xFFFF5F90
+active_end = 0xFFFF5FA0
+future_start = 0xFFFF5FA0
 future_end = 0xFFFF6000
 state_start = 0xFFFF5E00
 state_size = 32
 bank_a_start = 0xFFFF5E20
-bank_size = 88
-bank_b_start = 0xFFFF5E78
-event_start = 0xFFFF5ED0
-event_size = 16
-active_reserved_start = 0xFFFF5EE0
-active_reserved_size = 32
-dynamic_start = 0xFFFF5F00
-dynamic_size = 0x90
+bank_size = 72
+bank_b_start = 0xFFFF5E68
+watch_start = 0xFFFF5EB0
+watch_size = 0xF0
 
 [[code_region]]
 key = "main_wrapper"
@@ -66,62 +62,62 @@ entry = 0x000D42F0
 [[code_region]]
 key = "capture"
 start = 0x000D4340
-end = 0x000D4460
+end = 0x000D4470
 entry = 0x000D4340
 
 [[code_region]]
-key = "dynamic_slot"
-start = 0x000D4460
-end = 0x000D4500
-entry = 0x000D4460
+key = "watch_slot"
+start = 0x000D4470
+end = 0x000D4514
+entry = 0x000D4470
 
 [[code_region]]
 key = "build_bank"
-start = 0x000D4500
+start = 0x000D4514
 end = 0x000D4600
-entry = 0x000D4500
+entry = 0x000D4514
 
 [[code_region]]
 key = "knock_margin_wrapper"
 start = 0x000D4600
-end = 0x000D4700
+end = 0x000D46D0
 entry = 0x000D4600
 
 [[code_region]]
-key = "request_page"
-start = 0x000D4700
+key = "request_frame"
+start = 0x000D46D0
 end = 0x000D4800
-entry = 0x000D4700
+entry = 0x000D46D0
 
 [[code_region]]
 key = "sle1_isr"
 start = 0x000D4800
-end = 0x000D4900
+end = 0x000D4880
 entry = 0x000D4800
 
 [[code_region]]
 key = "completion"
-start = 0x000D4900
-end = 0x000D4A70
-entry = 0x000D4900
+start = 0x000D4880
+end = 0x000D49F0
+entry = 0x000D4880
 
 [[code_region]]
-key = "dynamic_command"
-start = 0x000D4A70
+key = "control_dispatch"
+start = 0x000D49F0
 end = 0x000D4C00
-entry = 0x000D4A70
+entry = 0x000D49F0
 
 [[code_region]]
 key = "hcan1_init_wrapper"
 start = 0x000D4E10
-end = 0x000D4EA0
+end = 0x000D4E80
 entry = 0x000D4E10
 
 [[code_region]]
 key = "control_poll"
-start = 0x000D4EA0
+start = 0x000D4E80
 end = 0x000D5000
-entry = 0x000D4EA0
+entry = 0x000D4E80
 
 [[assembly_unit]]
 key = "wrappers"
@@ -130,7 +126,7 @@ start = 0x000D4280
 end = 0x000D4340
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "b6bd8b4ef65420cec74d2d516ff3841ddf77e135b417409e8042114046ef1787"
+expected_sha256 = "c236254dde3c8f35384c64d98beb31326d16712960a90f5a1421e99eb8001e6d"
 instruction_count = 48
 data_bytes = 42
 code_regions = ["main_wrapper", "knock_wrapper", "startup_wrapper"]
@@ -142,10 +138,10 @@ start = 0x000D4340
 end = 0x000D4800
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "c51dc6aaf59340d737d061e20540d0f55d1167b46de87eee11fea8e15e9db7e4"
-instruction_count = 456
-data_bytes = 126
-code_regions = ["capture", "dynamic_slot", "build_bank", "knock_margin_wrapper", "request_page"]
+expected_sha256 = "23a931b7cd58aee90e36c966c54fa819e8a745dcd8fa9830ff3b5aef51ee1e5b"
+instruction_count = 519
+data_bytes = 118
+code_regions = ["capture", "watch_slot", "build_bank", "knock_margin_wrapper", "request_frame"]
 
 [[assembly_unit]]
 key = "completion"
@@ -154,10 +150,10 @@ start = 0x000D4800
 end = 0x000D4C00
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "57864c73da07ca3676a0e57f74f5bacbf61bcff4e79872f3357a6cecd910cd4f"
-instruction_count = 407
-data_bytes = 68
-code_regions = ["sle1_isr", "completion", "dynamic_command"]
+expected_sha256 = "e33883114c017db749a5b63f771a6d3cac97103381ff4373a2486c706d648ff7"
+instruction_count = 477
+data_bytes = 56
+code_regions = ["sle1_isr", "completion", "control_dispatch"]
 
 [[assembly_unit]]
 key = "tables"
@@ -166,9 +162,9 @@ start = 0x000D4C00
 end = 0x000D4E00
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "2e324d8c1a6076f8e2b14957c60f224c8e9f1b236af32b2740176805c5dccb93"
+expected_sha256 = "3960056b77bebfa7c7c538326e2057518a6da3e5855ce8f90192e743f17d4bba"
 instruction_count = 0
-data_bytes = 492
+data_bytes = 288
 code_regions = []
 
 [[assembly_unit]]
@@ -178,9 +174,9 @@ start = 0x000D4E10
 end = 0x000D5000
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "dd65f0bd74ca6005bb7fcc50cf2fe5fc8899b780bca108fbadbeb46dd41dfc31"
-instruction_count = 178
-data_bytes = 92
+expected_sha256 = "476e62ca0a991ffcc19eb2dd8b642632c183469755dcec1090329e79d9b09fbd"
+instruction_count = 201
+data_bytes = 74
 code_regions = ["hcan1_init_wrapper", "control_poll"]
 
 [[hook]]
@@ -189,7 +185,7 @@ address = 0x00028090
 width = 4
 stock = 0x00020DFE
 replacement = 0x000D4280
-purpose = "Call stock FUN_00020DFE, poll the telemetry control mailbox, and capture one coherent telemetry snapshot before interrupts are re-enabled."
+purpose = "Call stock FUN_00020DFE, poll the telemetry control mailbox, and capture one coherent Multi-ID telemetry snapshot before interrupts are re-enabled."
 
 [[hook]]
 key = "knock_interval_latch"
@@ -221,7 +217,7 @@ address = 0x000203A0
 width = 4
 stock = 0x000C7914
 replacement = 0x000D4800
-purpose = "Handle mailbox 26 completion and preserve the complete stock mailbox-28 SLE1 behavior."
+purpose = "Handle mailbox 26 Multi-ID frame completion and preserve the complete stock mailbox-28 SLE1 behavior."
 
 [[hook]]
 key = "hcan1_primary_init"
@@ -229,7 +225,7 @@ address = 0x0002D7FC
 width = 4
 stock = 0x000C338A
 replacement = 0x000D4E10
-purpose = "Run the complete stock HCAN1 initialization and then configure inactive mailbox 31 as the masked telemetry-control receiver."
+purpose = "Run the complete stock HCAN1 initialization and then configure inactive mailbox 31 as the masked telemetry-control receiver on base_can_id + 0x0F."
 
 [[hook]]
 key = "hcan1_recovery_init"

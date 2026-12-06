@@ -7,7 +7,7 @@ import tomllib
 import unittest
 
 from tools.can_dashboard import model
-from tools.logs import tcm_shift_audit as audit
+from tools.logs import can_telemetry, can_telemetry_schema, tcm_shift_audit as audit
 from tools.logs.torque_scale_audit import RE5R05A_RATIOS
 
 TICK_MS = 10.24
@@ -152,13 +152,46 @@ def drive_row(tick):
     }
 
 
+TCM_WATCH_SESSION = can_telemetry.WatchSession(
+    generation=1,
+    divider=1,
+    groups=(
+        (
+            can_telemetry_schema.WatchSlotSpec("throttle_request_bounded_raw", 0xFFFF2434, 2, False),
+            can_telemetry_schema.WatchSlotSpec("transmission_reduction_state_raw", 0xFFFF1866, 2, False),
+            can_telemetry_schema.WatchSlotSpec("torque_transition_state_raw", 0xFFFF23C2, 2, False),
+        ),
+    ),
+)
+
+
 class Generator(model.DemoGenerator):
     def __init__(self):
         super().__init__()
         self.values = {}
 
     def _values(self, elapsed):
-        return {**super()._values(elapsed), **self.values}
+        merged = {**super()._values(elapsed), **self.values}
+        if "engine_torque_state_raw" in self.values:
+            merged["request_flow_raw"] = self.values["engine_torque_state_raw"]
+        if "throttle_target_shared_raw" in self.values:
+            merged["throttle_target_channel_0_raw"] = self.values["throttle_target_shared_raw"]
+        return merged
+
+
+def watch_frame(values):
+    """Build the 1-group v3 Dynamic Watch frame 0x6F9 for one pass."""
+    header = TCM_WATCH_SESSION.generation & 0x3F
+    if values.get("telemetry_page_configuration", 0) != 0:
+        # Simulate another watch generation / unobserved transition window.
+        header = (header + 1) & 0x3F
+    data = bytes([header]) + (
+        int(values["throttle_request_bounded_raw"]).to_bytes(2, "big")
+        + int(values["transmission_reduction_state_raw"]).to_bytes(2, "big")
+        + int(values["torque_transition_state_raw"]).to_bytes(2, "big")
+        + b"\x00"
+    )
+    return (0x6F9, data)
 
 
 def tcm_frames(tick, values):
@@ -200,21 +233,36 @@ def write_trace(path, *, mutate=None, rows=row, ticks=TICKS):
     for tick in range(ticks):
         values = rows(tick)
         generator.values = values
-        offset_ms = 1000.0 + tick * TICK_MS
-        frames = [(frame.arbitration_id, frame.data) for frame in generator.group(tick + 1)]
+        base_ms = 1000.0 + tick * TICK_MS
+        raw_group = [(frame.arbitration_id, frame.data) for frame in generator.group(tick + 5)]
+        # Insert Dynamic Watch 0x6F9 before the tick terminator frame.
+        telemetry_frames = [*raw_group[:-1], watch_frame(values), raw_group[-1]]
+        bus_frames = []
         if previous is not None:
-            frames.extend(ecu_frames(tick - 1, previous))
-        frames.append((audit.SELECTOR_ID, bytes([values["selector"], 0, 0, 0, 0, 0, 0, 0])))
-        frames.extend(tcm_frames(tick, values))
+            bus_frames.extend(ecu_frames(tick - 1, previous))
+        bus_frames.append((audit.SELECTOR_ID, bytes([values["selector"], 0, 0, 0, 0, 0, 0, 0])))
+        tcm = list(tcm_frames(tick, values))
+        all_frames = [*telemetry_frames, *bus_frames, *tcm]
         if mutate is not None:
-            frames = mutate(tick, frames)
-        for can_id, data in frames:
+            all_frames = mutate(tick, all_frames)
+            tcm_ids = {audit.GEAR_ID, audit.SPEED_ID, audit.PHASE_ID}
+        else:
+            tcm_ids = {audit.GEAR_ID, audit.SPEED_ID, audit.PHASE_ID}
+        offset_ms = base_ms
+        tcm_ms = base_ms + GROUP_OFFSET_MS
+        for can_id, data in all_frames:
+            if can_id in tcm_ids:
+                stamp = tcm_ms
+                tcm_ms += 0.1
+            else:
+                stamp = offset_ms
+                offset_ms += 0.1
             payload = " ".join(f"{value:02X}" for value in data)
-            lines.append(f"{number:7d}) {offset_ms:12.4f} Rx   {can_id:04X}  {len(data)}  {payload}")
+            lines.append(f"{number:7d}) {stamp:12.4f} Rx   {can_id:04X}  {len(data)}  {payload}")
             number += 1
-            offset_ms += 0.1
         previous = values
     Path(path).write_text("\n".join(lines) + "\n", encoding="ascii")
+    can_telemetry.save_watch_sidecar(Path(path), TCM_WATCH_SESSION)
 
 
 class PackingTest(unittest.TestCase):

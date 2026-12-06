@@ -3,9 +3,8 @@ source = "maf_b2/ram"
 origin = "ecu_ram"
 width = 2
 signed = false
-profiles = ["tuning"]
-page = 1
-offset = 0x3
+frame = 6
+offset = 0x2
 
 [dashboard]
 label = "MAF bank 2"

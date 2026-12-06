@@ -1,13 +1,12 @@
-// Entry wrappers for the exact JK08A CAN telemetry runtime.
+// Entry wrappers for exact JK08A CAN Telemetry v3.
 //
-// The main wrapper preserves the displaced FUN_00020DFE call and captures
-// after its coherent interrupt-disabled boundary. The knock wrapper latches
-// the completed interval before FUN_000493E8 clears its event count. This latch
-// is refreshed on every base tick, so a divisor greater than one can overwrite
-// an interval before publication. Startup clears only the active 400-byte
-// telemetry allocation, arms the six knock margin latches with the idle
-// value, and continues the existing Rolling Launch and map-switching
-// startup chain.
+// The main wrapper preserves the displaced FUN_00020DFE call, polls the
+// unified 0x6FF control mailbox, and captures one coherent Multi-ID telemetry
+// snapshot before interrupts are re-enabled. The knock wrapper latches the
+// completed interval before FUN_000493E8 clears its event count. Startup
+// clears the active 416-byte (0x1A0) telemetry allocation (0xFFFF5E00..0xFFFF5FA0),
+// arms the six knock margin latches with 0x7FFF, and continues the existing
+// Rolling Launch and map-switching startup chain.
 
 .org 0x000D4280
 telemetry_main_wrapper:
@@ -29,7 +28,7 @@ nop
 telemetry_main_stock:
 .long 0x00020DFE
 telemetry_control_poll_entry:
-.long 0x000D4EA0
+.long 0x000D4E80
 telemetry_capture_entry:
 .long 0x000D4340
 
@@ -64,7 +63,7 @@ telemetry_knock_stock:
 telemetry_startup_wrapper:
 sts.l pr,@-r15
 mov.l @(telemetry_startup_state,pc),r1
-mov #0x64,r2
+mov #0x68,r2
 mov #0x0,r0
 telemetry_startup_clear_loop:
 mov.l r0,@r1

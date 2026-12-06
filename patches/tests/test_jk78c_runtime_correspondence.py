@@ -40,9 +40,7 @@ def _rows():
 
 def _canonical_telemetry_keys():
     manifest = can_telemetry_profile.load_manifest()
-    fields = list(manifest.fields)
-    fields.extend(field for context in manifest.contexts for field in context.fields)
-    return {field.name for field in fields if field.kind == "ecu_ram"}
+    return {field.name for field in manifest.fields if field.kind == "ecu_ram"}
 
 
 def test_jk78c_runtime_correspondence_is_strict_and_unique():
@@ -135,9 +133,10 @@ def test_jk78c_native_fuel_cut_evidence_matches_the_exact_registry():
 def test_jk78c_erased_stock_references_remain_outside_runtime_writes():
     target = runtime_targets.project_relocated_target("JK78C")
     writes = map_switching_compose.composition_write_ranges(target.map_layout)
-    writes += can_telemetry_compose.composition_write_ranges(
-        target.telemetry_layout
-    )
+    if target.telemetry_layout is not None:
+        writes += can_telemetry_compose.composition_write_ranges(
+            target.telemetry_layout
+        )
     # 0x1E30C feeds CMP/HI at 0xDA35C and 0xDA468, not a ROM dereference.
     # Disjoint audit values remain candidates without assuming pointer semantics.
     protected_candidates = (0x0001FE00, 0x0001FFFE, 0x0001FFFF)
@@ -174,7 +173,8 @@ def test_jk78c_erased_envelope_extracts_stock_and_complete_runtime(jk78c_inputs,
 def test_jk78c_rejects_foreign_bytes_outside_runtime_writes(jk78c_inputs, state, address):
     target, images, _expected = jk78c_inputs
     writes = map_switching_compose.composition_write_ranges(target.map_layout)
-    writes += can_telemetry_compose.composition_write_ranges(target.telemetry_layout)
+    if target.telemetry_layout is not None:
+        writes += can_telemetry_compose.composition_write_ranges(target.telemetry_layout)
     assert target.map_layout.free_rom.start <= address < target.map_layout.free_rom.end
     assert not any(span.start <= address < span.end for span in writes)
     source = bytearray(images[state])

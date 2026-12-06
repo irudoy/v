@@ -1,11 +1,12 @@
+retired = true
 signal = "fuel_learning_controls/signal"
 source = "ltft_publication_neutral_control/ram"
 origin = "ecu_ram"
 width = 1
 signed = false
-profiles = ["tuning"]
-page = 3
 offset = 0x3
+page = 3
+profiles = ["tuning"]
 
 [dashboard]
 label = "LTFT neutralization state"
