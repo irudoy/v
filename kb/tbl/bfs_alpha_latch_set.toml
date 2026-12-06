@@ -2,10 +2,13 @@ summary = """
 Fixed-address unsigned scalar byte used as the upper alpha-N byte threshold \
 for the 7mfk BFS latch set arm. The arm also requires the previous unblended \
 word to be at least four times cached Q7."""
+level = "code"
 block = "airflow_load/block"
 access = "direct-scalar"
 storage = "uint8"
 unit = "raw_u8"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

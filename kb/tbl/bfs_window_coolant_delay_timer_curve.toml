@@ -1,7 +1,8 @@
 summary = """
-One-dimensional eight-element uint8 table with an implicit index from RAM \
-byte ffff1077; the lookup result is linearly interpolated and written as a \
-byte to ffff1f78. The physical purpose is unknown."""
+8-point coolant_index (ffff1077) delay timer curve loaded by \
+bfs_window_and_coolant_lookup_update (0003a750) into active countdown timer \
+ffff2542 (and mirror byte ffff1f78) on state 0->1 transition before enabling \
+the BFS window latch in state 2. Stock cells are all zero."""
 note = [
     """
 All eight cells equal 0, so the lookup result is 0 for every input, but flat \
@@ -19,10 +20,10 @@ is only written to ffff1f78; the artifact contains no read of ffff1f78, and \
 physical consumer is absent, so the purpose and physical units are not \
 established.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "ticks"
 scale = "x"
 to_raw = "x"
 
@@ -45,8 +46,8 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 [[symbol]]
 layout = "1me3b"
 address = "00014232"
-name = "alluring-cat"
 level = "candidate"
+former = ["alluring-cat/tbl/1me3b-00014232"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -68,8 +69,8 @@ four times the quarter-BFS word. Every stock cell is zero, as on JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "000143c6"
-name = "carmine-jackal"
 level = "candidate"
+former = ["carmine-jackal/tbl/1nd-000143c6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -91,7 +92,8 @@ four times the quarter-BFS word. Every stock cell is zero, as on JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00012a3a"
-name = "rapid-ocelot"
+level = "code"
+former = ["rapid-ocelot/tbl/7mfk-00012a3a"]
 
 [[symbol.evidence]]
 kind = "unbound-constant"
@@ -193,7 +195,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk78c"
 address = "00013f28"
-name = "witty-owl"
+former = ["witty-owl/tbl/jk78c-00013f28"]
 note = """
 Read by FUN_0003E1C0 through the literal-pool word loaded at 0x0003E1DC. \
 Every stock cell holds 0, as on JK08A."""

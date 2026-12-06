@@ -10,7 +10,7 @@ through ffff1988 calculates floor(ffff1632*map/65536); path 00073948 passes \
 the same raw code to the next interpolation. The physical subsystem is \
 unknown.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"

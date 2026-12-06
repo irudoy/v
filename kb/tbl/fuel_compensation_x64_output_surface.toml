@@ -1,6 +1,9 @@
 summary = """
-Unidentified 4x4 calibration table; its output is an interpolated unsigned \
-byte in an internal raw representation."""
+4x4 uint8 steady-state BFS compensation blend-weight surface in \
+fuel_compensation_coordinator (0003bd74) over RPM (00011a2d) and \
+alpha_n_flow (00011a31): shifted left by 6 (x*64 in Q15, 0x8000 = 1.0) into \
+ffff1efc, selected into bfs_selected_compensation_word (ffff115c) and its \
+Q15 complement (0x8000 - w) at ffff1f30."""
 note = [
     """
 The map's physical meaning is unknown. Code proves retrieval of an \
@@ -12,10 +15,10 @@ condition: At 0003bf58 the target-map trace reaches a write of x*64 to RAM \
 ffff1efc, but the artifact contains no reader of ffff1efc or other consumer \
 that establishes the quantity's physical semantics.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "Q15 counts"
 scale = "x*64"
 to_raw = "x/64"
 scale_level = "code"
@@ -99,6 +102,7 @@ position where MOV.L jk78c:00040ab4 loads 00009a1a for call 2 of 9 at \
 [[symbol]]
 layout = "7mfk"
 address = "00009cea"
+level = "code"
 former = ["tangerine-quokka/tbl/7mfk-00009cea"]
 
 [[symbol.evidence]]

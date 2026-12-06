@@ -1,14 +1,16 @@
 summary = """
-8x8 calibration conditionally selected when bit 0x80 in ffff24af is set. The \
-result is written to ffff1e52, conditionally duplicated in ffff1e5a, and \
-used as a multiplier in a local product."""
+8x8 uint8 transient BFS blend-weight surface paired with 00009e4a in \
+fuel_compensation_coordinator (0003bd74) over RPM (00011aaf) and \
+alpha_n_flow (00011ab7): selected when ffff24af bit 7 is set, scaled by rpm \
+* ROM8[0x8d90] * 0x37 >> 16 into ffff1f1e to feed \
+bfs_selected_compensation_word (ffff115c)."""
 note = [
     """
 The interpolation path passes through 00026740 without a listing or contract \
 in the artifact, so the full operational semantics remain candidate. Result \
 disposition: consumer.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -122,6 +124,7 @@ position where MOV.L jk78c:00040c14 loads 00009c2a for call 3 of 9 at \
 [[symbol]]
 layout = "7mfk"
 address = "00009e8a"
+level = "code"
 former = ["sophisticated-wrasse/tbl/7mfk-00009e8a"]
 
 [[symbol.evidence]]

@@ -1,6 +1,7 @@
 summary = """
 Primary lower-segment Q0.16 airflow fraction axis (shared with 00015690) \
 indexing throttle_piecewise_output_lower_primary (00015500)."""
+level = "code"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
 scale = "x/65536"
 to_raw = "x*65536"

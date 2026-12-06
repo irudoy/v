@@ -2,6 +2,7 @@ summary = """
 Fixed-address 7mfk first-bypass source selector byte. On the mode-A bit0 \
 arm, bit 1 selects the unsigned ROM scalar at 0000851a when set or unsigned \
 RAM byte ffff5625 when clear. The selected byte is clamped to 64..192."""
+level = "code"
 block = "airflow_load/block"
 access = "direct-scalar"
 storage = "uint8"

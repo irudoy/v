@@ -1,6 +1,8 @@
 summary = """
-Unidentified 1D uint8 table: an interpolated raw byte indexed by an \
-unidentified input quantity from ffff10ca and written to ffff15f1"""
+8-point implicit uint8 cranking-RPM fuel coefficient curve [255, 255, 255, \
+210, 182, 156, 128, 102] indexed by min(255, rpm_div_12p5_selected_word << \
+1) in fuel_coefficient_product_lookup_scaler (00056714) and stored to \
+ffff15f1 (also initialized in fuel_trim_init 000593ac)."""
 note = [
     """
 Shape, range 26..255, and decreasing profile confirm only a calibration \
@@ -13,7 +15,7 @@ readers, the value does not participate in an inline comparison after the \
 write, and FUN_00056714 returns void. The physical purpose therefore cannot \
 be established. Result disposition: writes.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -89,6 +91,7 @@ position where MOV.L jk78c:00072c1e loads 00013a80 for call 6 of 17 at \
 [[symbol]]
 layout = "7mfk"
 address = "000124e2"
+level = "code"
 former = ["quaint-platypus/tbl/7mfk-000124e2"]
 
 [[symbol.evidence]]

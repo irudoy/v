@@ -15,7 +15,7 @@ catalog degree scale x*0.0275 remains a candidate and requires hardware \
 validation. The stored values are byte-identical to trustful coordinate \
 table 000190d0.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Throttle Valve Opening [%]"
@@ -291,6 +291,7 @@ Direct stock-binary bin-reader match against 1nh0c:0003c6e4 (reader \
 [[symbol]]
 layout = "7mfk"
 address = "000155a0"
+level = "code"
 former = ["monumental-snake/tbl/7mfk-000155a0"]
 
 [[symbol.evidence]]

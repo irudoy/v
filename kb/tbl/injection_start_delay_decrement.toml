@@ -1,7 +1,11 @@
 summary = """
 7mfk unsigned scalar byte supplying the conditional decrement of the bounded \
 injection start-delay consumer."""
+level = "code"
 block = "injection_timing/block"
+unit = "deg CA"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "7mfk"

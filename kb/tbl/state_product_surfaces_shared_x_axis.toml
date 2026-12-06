@@ -1,11 +1,19 @@
+summary = """
+4-point RPM X-axis [8, 56, 88, 120] (400, 2800, 4400, 6000 RPM at x*50 via \
+row_x4 on rpm_div_12p5_source_word) shared by 00009e3a and 00009d2a."""
 note = [
     """
 The interpolation census gives this datum as the X axis of \
-[[interesting-coucal/tbl]] and \
+[[fuel_compensation_aux_4x4_surface/tbl]] and \
 [[state_byte_product_multiplier_surface/tbl]]. It is a table meaning, and an \
 axis link joins a table to an axis meaning only, so no axis link reaches it. \
-[[interesting-coucal/tbl]] records it through an indexed_by dependency.""",
+[[fuel_compensation_aux_4x4_surface/tbl]] records it through an indexed_by \
+dependency.""",
 ]
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
 
 [[symbol]]
 layout = "1me3b"
@@ -32,6 +40,7 @@ at = "1nd:00045490"
 [[symbol]]
 layout = "7mfk"
 address = "00011ac3"
+level = "code"
 former = ["rainbow-oarfish/tbl/7mfk-00011ac3"]
 
 [[symbol.evidence]]

@@ -2,10 +2,13 @@ summary = """
 Fixed-address unsigned scalar byte used as the lower alpha-N byte threshold \
 for the 7mfk BFS latch clear arm when its set arm is not selected. An \
 alpha-N byte at or above this lower threshold preserves the previous latch."""
+level = "code"
 block = "airflow_load/block"
 access = "direct-scalar"
 storage = "uint8"
 unit = "raw_u8"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

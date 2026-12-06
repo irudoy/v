@@ -1,7 +1,17 @@
+summary = """
+8-point uint8 axis [0, 5, 13, 18, 23, 25, 28, 100] of \
+maf_bank_state_q8_gain_curve (00012c4a) in \
+maf_bank_correction_factor_builder (0003aa12), indexed by high8(rate_lookup \
+* elapsed_ticks)."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "1me3b"
 address = "00013468"
-name = "mottled-rattlesnake"
+former = ["mottled-rattlesnake/axis/1me3b-00013468"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -16,7 +26,7 @@ call at 00046cd6, as MOV.L jk78c:0003f4ba loads 0001337a for the call at \
 [[symbol]]
 layout = "1nd"
 address = "00013714"
-name = "sexy-deer"
+former = ["sexy-deer/axis/1nd-00013714"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -31,7 +41,8 @@ call at 000436ba, as MOV.L jk78c:0003f4ba loads 0001337a for the call at \
 [[symbol]]
 layout = "7mfk"
 address = "00011bbb"
-name = "magnificent-jaybird"
+level = "code"
+former = ["magnificent-jaybird/axis/7mfk-00011bbb"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -41,7 +52,7 @@ at = "7mfk:0003ad5e"
 [[symbol]]
 layout = "jk00c"
 address = "00013e60"
-name = "modest-turkey"
+former = ["modest-turkey/axis/jk00c-00013e60"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -57,7 +68,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00013e70"
-name = "military-mouflon"
+former = ["military-mouflon/axis/jk00d-00013e70"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -73,7 +84,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "0001337a"
-name = "beige-pony"
+former = ["beige-pony/axis/jk78c-0001337a"]
 note = """
 Axis of 0x000140A0 in FUN_0003F17C, loaded at 0x0003F4BA. Stock bytes are \
 identical to JK08A 0x00011BBB."""
@@ -86,7 +97,7 @@ at = "jk78c:0003f4ba"
 [[symbol]]
 layout = "jl20a"
 address = "00011bbb"
-name = "invaluable-booby"
+former = ["invaluable-booby/axis/jl20a-00011bbb"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

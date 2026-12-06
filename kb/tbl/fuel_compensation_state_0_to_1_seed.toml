@@ -1,7 +1,8 @@
 summary = """
-Eight-point unsigned interpolated table of an initial byte value during \
-internal state transition 0 -> 1; the result is written to RAM ffff1f81, and \
-the physical quantity is unknown."""
+8-point start_latched_coolant_index_byte (ffff1078) delay timer curve [30, \
+30, 20, 14, 14, 10, 10, 10] loaded by fuel_compensation_coordinator \
+(0003bd74) into active countdown timer ffff2554 (and mirror byte ffff1f81) \
+on state 0->1 transition before advancing to state 2."""
 note = [
     """
 The map has eight uint8 cells 30,30,20,14,14,10,10,10. The lookup executes \
@@ -20,10 +21,10 @@ this sink. ffff1f81 is not read within 0003bd74, and there are no external \
 consumers, so the trace does not reach functional consumption of the \
 quantity.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
+unit = "ticks"
 scale = "x"
 to_raw = "x"
 
@@ -80,6 +81,7 @@ call position where MOV.L jk78c:0004099e loads 00013f78 for call 1 of 9 at \
 [[symbol]]
 layout = "7mfk"
 address = "00012ab2"
+level = "code"
 former = ["devious-kangaroo/tbl/7mfk-00012ab2"]
 
 [[symbol.evidence]]

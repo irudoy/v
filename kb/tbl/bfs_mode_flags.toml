@@ -14,6 +14,7 @@ specified timer, monitor, correction, blend, and limiting selectors. They do \
 not execute the complete producer, preceding state writers, scheduler, or \
 hardware behavior.""",
 ]
+level = "code"
 block = "airflow_load/block"
 access = "direct-scalar"
 storage = "uint8"

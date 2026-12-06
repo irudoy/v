@@ -9,7 +9,7 @@ with the 00015540 branch. After the merge, map-specific dependence is lost; \
 ffff3a76 and the downstream path cannot be attributed solely to 00015500. \
 Catalog ETC names and scales are not selected.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "opening-area-per-speed counts (A/N)"

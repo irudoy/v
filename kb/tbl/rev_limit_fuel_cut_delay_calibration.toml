@@ -1,7 +1,11 @@
+level = "code"
 block = "fuel_cut/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "ticks"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1bu4a"

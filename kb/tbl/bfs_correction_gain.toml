@@ -3,10 +3,13 @@ Fixed-address unsigned scalar byte multiplying the difference between \
 current and previous unblended BFS working words. The active signed \
 correction divides the product by 64 with floor rounding and caps it to a \
 signed word."""
+level = "code"
 block = "airflow_load/block"
 access = "direct-scalar"
 storage = "uint8"
 unit = "raw_u8"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

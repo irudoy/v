@@ -6,10 +6,12 @@ Only with LTFT flag bit1 clear, the bounded reader loads this byte through \
 ROM pointer 893d+3 at 0004eb0c and tests bit4. Clear selects ffff22e6; set \
 selects ffff22e8. Generic storage does not prescribe a stock byte, other \
 consumer semantics or a physical mode."""
+level = "code"
 block = "fuel_quantity/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "bitfield"
 
 [[symbol]]
 layout = "7mfk"

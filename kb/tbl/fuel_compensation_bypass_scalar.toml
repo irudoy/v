@@ -2,10 +2,13 @@ summary = """
 Unsigned 7mfk ROM byte used by the first compensation bypass when the \
 source-mode bit 1 is set. The coordinator clamps the selected byte to \
 64..192 and publishes ffff1160 without surface interpolation."""
+level = "code"
 block = "airflow_load/block"
 access = "direct-scalar"
 storage = "uint8"
 unit = "raw compensation byte"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

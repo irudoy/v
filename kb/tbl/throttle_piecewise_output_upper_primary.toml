@@ -9,7 +9,7 @@ additionally saturates the result to 0xffff, whereas 000730fc stores a \
 32-bit result. There is no single invertible map scale_expr; the \
 path-specific conversion remains part of the operational semantics.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "opening-area-per-speed counts (A/N)"

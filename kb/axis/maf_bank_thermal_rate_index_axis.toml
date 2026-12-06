@@ -1,7 +1,17 @@
+summary = """
+8-point uint8 axis [7, 31, 39, 46, 54, 62, 70, 200] of \
+maf_bank_thermal_rate_lookup_curve (00012d82) in \
+maf_bank_correction_factor_builder (0003aa12), indexed by per-bank \
+time-averaged 5*(Vbat-Vref)^2 accumulator."""
+level = "code"
+unit = "counts"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "1me3b"
 address = "00013478"
-name = "burgundy-corgi"
+former = ["burgundy-corgi/axis/1me3b-00013478"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -16,7 +26,7 @@ call at 00046bb6, as MOV.L jk78c:0003f41e loads 0001338a for the call at \
 [[symbol]]
 layout = "1nd"
 address = "00013724"
-name = "ambitious-bulldog"
+former = ["ambitious-bulldog/axis/1nd-00013724"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -31,7 +41,8 @@ call at 00043562, as MOV.L jk78c:0003f41e loads 0001338a for the call at \
 [[symbol]]
 layout = "7mfk"
 address = "00011bc3"
-name = "sapphire-fossa"
+level = "code"
+former = ["sapphire-fossa/axis/7mfk-00011bc3"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -41,7 +52,7 @@ at = "7mfk:0003acc0"
 [[symbol]]
 layout = "jk00c"
 address = "00013e70"
-name = "grumpy-booby"
+former = ["grumpy-booby/axis/jk00c-00013e70"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -57,7 +68,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00013e80"
-name = "amorphous-bull"
+former = ["amorphous-bull/axis/jk00d-00013e80"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -73,7 +84,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "0001338a"
-name = "fuzzy-cormorant"
+former = ["fuzzy-cormorant/axis/jk78c-0001338a"]
 note = """
 Axis of 0x00014198 in FUN_0003F17C, loaded at 0x0003F41E. Stock bytes are \
 identical to JK08A 0x00011BC3."""
@@ -86,7 +97,7 @@ at = "jk78c:0003f41e"
 [[symbol]]
 layout = "jl20a"
 address = "00011bc3"
-name = "airborne-seriema"
+former = ["airborne-seriema/axis/jl20a-00011bc3"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

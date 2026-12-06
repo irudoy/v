@@ -1,3 +1,7 @@
+summary = """
+8-point rpm_div_25_snapshot_byte (ffff11b3) axis (x*25 RPM) of \
+bfs_inhibit_latch_set_threshold (00012116) in \
+stock_inert_bfs_hysteresis_inhibit (0004f662); stock bytes are zero."""
 note = [
     """
 The interpolation census gives this datum as the X axis of \
@@ -6,6 +10,10 @@ link joins a table to an axis meaning only, so no axis link reaches it. \
 [[bfs_inhibit_latch_set_threshold/tbl]] records it through an indexed_by \
 dependency.""",
 ]
+level = "code"
+unit = "RPM"
+scale = "x*25"
+to_raw = "x/25"
 
 [[symbol]]
 layout = "1me3b"
@@ -32,6 +40,7 @@ at = "1nd:0007629a"
 [[symbol]]
 layout = "7mfk"
 address = "00011ce0"
+level = "code"
 former = ["nice-macaw/tbl/7mfk-00011ce0"]
 
 [[symbol.evidence]]

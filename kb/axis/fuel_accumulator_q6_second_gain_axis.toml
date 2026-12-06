@@ -1,3 +1,11 @@
+summary = """
+8-point rpm_div_25_snapshot_byte (ffff11b3) axis [0..224] (0..5600 RPM at \
+x*25) of fuel_accumulator_q6_second_gain (00012582) in 00054ee0."""
+level = "code"
+unit = "RPM"
+scale = "x*25"
+to_raw = "x/25"
+
 [[symbol]]
 layout = "1me3b"
 address = "000133fc"

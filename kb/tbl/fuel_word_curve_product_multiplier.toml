@@ -1,8 +1,10 @@
 summary = """
-8x8 uint8 table of an unsigned coefficient: the returned byte multiplies the \
-uint16 lookup result of map 00014ed2; the product is divided by 128 through \
-a logical shift, saturated to 0xffff, and written as a derived quantity to \
-ffff1652."""
+8x8 implicit-2d uint8 Q7 (x/128) wall-wetting equilibrium film mass surface \
+multiplier over (coolant_index_scheduler_snapshot, \
+alpha_n_flow_lookup_index_snapshot_byte) in \
+fuel_correction_surface_times_word_curve (00052576): scales word curve \
+00014ed2 by x/128 into ffff1652 consumed by fuel_film_target_mass_update \
+(000525d8) and injection_effective_pulse_scale_builder (0004e59c)."""
 note = [
     """
 ffff1652 receives floor(lookup_00014ed2*x/128), saturated to 0xffff, rather \
@@ -21,7 +23,7 @@ finisher returns the interpolation of the cells of 0000a8ea in r0 at \
 site:00052590, which the x/128 coefficient multiplies; the physical quantity \
 remains unresolved.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "implicit-2d"
 cols = 8
@@ -30,7 +32,7 @@ storage = "uint8"
 unit = "ratio"
 scale = "x/128"
 to_raw = "x*128"
-scale_level = "candidate"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
@@ -118,6 +120,7 @@ position where MOV.L jk78c:0006e50c loads 0000a34a for call 1 of 5 at \
 [[symbol]]
 layout = "7mfk"
 address = "0000a8ea"
+level = "code"
 former = ["artichoke-wapiti/tbl/7mfk-0000a8ea"]
 
 [[symbol.evidence]]

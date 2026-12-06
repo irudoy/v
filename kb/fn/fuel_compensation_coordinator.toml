@@ -68,6 +68,14 @@ identity = [
 
 [[ledger.dependency]]
 role = "from_map"
+to = "fuel_compensation_aux_4x4_surface/tbl"
+type = "reader"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "from_map"
 to = "fuel_compensation_main/tbl"
 type = "reader"
 end = "to"
@@ -85,14 +93,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "from_map"
 to = "fuel_compensation_x64_output_surface/tbl"
-type = "reader"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "from_map"
-to = "interesting-coucal/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

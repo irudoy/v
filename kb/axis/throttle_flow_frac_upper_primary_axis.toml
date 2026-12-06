@@ -1,6 +1,7 @@
 summary = """
 Primary upper-segment Q0.16 airflow fraction axis (shared with 000156d0, \
 64512..65535) indexing throttle_piecewise_output_upper_primary (00015540)."""
+level = "code"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"
 scale = "x/65536"
 to_raw = "x*65536"

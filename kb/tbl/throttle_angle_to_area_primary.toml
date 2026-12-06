@@ -13,7 +13,7 @@ Table entry. Exact DIDs and preprocessing bind the exposed source path to \
 paired throttle-position feedback. Physical units and scale require hardware \
 validation.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Throttle Opening Area [cm^2]"
@@ -415,6 +415,7 @@ Direct stock-binary bin-reader match against 1me3b:0005372a (reader \
 [[symbol]]
 layout = "7mfk"
 address = "00013202"
+level = "code"
 former = ["muscular-leech/tbl/7mfk-00013202"]
 
 [[symbol.evidence]]

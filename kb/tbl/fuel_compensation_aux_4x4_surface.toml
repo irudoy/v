@@ -1,7 +1,8 @@
 summary = """
-Unknown two-dimensional calibration quantity; only the result of \
-interpolating a 4x4 uint8 table along axes 00011ac3 and 00011abf is \
-confirmed."""
+4x4 uint8 surface in fuel_compensation_coordinator (0003bd74) over RPM axis \
+00011ac3 (x*50 RPM) and normalized_bfs_live axis 00011abf (x*100/128 %), \
+publishing its interpolated byte to ffff115b adjacent to \
+bfs_selected_compensation_word."""
 note = [
     """
 ROM values are 82..134. Code proves an interpolated table result and its \
@@ -14,7 +15,7 @@ from root void function 0003bd74. Code therefore does not connect the result \
 to physical semantics, and the seven catalog classes with 4x4 geometry do \
 not resolve it.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -49,8 +50,8 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "00009e54"
-name = "aquamarine-ferret"
 level = "code"
+former = ["aquamarine-ferret/tbl/1me3b-00009e54"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -66,8 +67,8 @@ position where MOV.L jk78c:00040efa loads 00009bda for call 7 of 9 at \
 [[symbol]]
 layout = "1nd"
 address = "00009ee0"
-name = "awesome-trout"
 level = "code"
+former = ["awesome-trout/tbl/1nd-00009ee0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -83,7 +84,8 @@ position where MOV.L jk78c:00040efa loads 00009bda for call 7 of 9 at \
 [[symbol]]
 layout = "7mfk"
 address = "00009e3a"
-name = "interesting-coucal"
+level = "code"
+former = ["interesting-coucal/tbl/7mfk-00009e3a"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -154,8 +156,8 @@ relies = "structure"
 [[symbol]]
 layout = "jk78c"
 address = "00009bda"
-name = "sexy-barnacle"
 level = "code"
+former = ["sexy-barnacle/tbl/jk78c-00009bda"]
 
 [[symbol.evidence]]
 kind = "l0"

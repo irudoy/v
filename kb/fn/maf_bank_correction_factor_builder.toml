@@ -112,7 +112,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "mighty-earthworm/tbl"
+to = "maf_bank_thermal_rate_lookup_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -147,7 +147,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "magnificent-jaybird/axis"
+to = "maf_bank_state_q8_gain_index_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -156,7 +156,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sapphire-fossa/axis"
+to = "maf_bank_thermal_rate_index_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -679,7 +679,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "magnificent-jaybird/axis"
+to = "maf_bank_state_q8_gain_index_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -687,7 +687,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "sapphire-fossa/axis"
+to = "maf_bank_thermal_rate_index_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

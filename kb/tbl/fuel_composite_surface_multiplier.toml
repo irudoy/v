@@ -1,6 +1,9 @@
 summary = """
-8x8 table whose zero-extended byte lookup result is used as a multiplicative \
-coefficient in 000526a0"""
+8x8 implicit-2d uint8 wall-wetting film transfer rate base surface over \
+(coolant_index_scheduler_snapshot, alpha_n_flow_lookup_index_snapshot_byte) \
+in fuel_correction_surface_with_centered_scaling (000526a0): scaled by \
+00012432 (>>7) and centered 0001242a (>>6) to produce ffff15de consumed by \
+fuel_film_transient_transfer_update (0005279c), 0004e59c, and 0004e614."""
 note = [
     """
 At site 000526c2, base 00009eda is passed together with r5 as unsigned byte \
@@ -21,7 +24,7 @@ Evidence boundary: the finisher returns the interpolation of the cells of \
 interrupted by the opaque call to 00026370 at site 000526ec before sts macl \
 at site 000526f0.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "implicit-2d"
 cols = 8
@@ -97,6 +100,7 @@ position where MOV.L jk78c:0006e708 loads 00009c7a for call 1 of 6 at \
 [[symbol]]
 layout = "7mfk"
 address = "00009eda"
+level = "code"
 former = ["meticulous-slug/tbl/7mfk-00009eda"]
 
 [[symbol.evidence]]

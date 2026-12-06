@@ -1,3 +1,7 @@
+summary = """
+4-point RPM X-axis [16, 24, 56, 88] (800, 1200, 2800, 4400 RPM at x*50 via \
+row_x4 on rpm_div_12p5_source_word) of fuel_compensation_x64_output_surface \
+(00009cea)."""
 note = [
     """
 The interpolation census gives this datum as the X axis of \
@@ -6,6 +10,10 @@ axis link joins a table to an axis meaning only, so no axis link reaches it. \
 [[fuel_compensation_x64_output_surface/tbl]] records it through an \
 indexed_by dependency.""",
 ]
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
 
 [[symbol]]
 layout = "1me3b"
@@ -32,6 +40,7 @@ at = "1nd:00045090"
 [[symbol]]
 layout = "7mfk"
 address = "00011a2d"
+level = "code"
 former = ["cerise-coot/tbl/7mfk-00011a2d"]
 
 [[symbol.evidence]]

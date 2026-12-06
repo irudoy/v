@@ -1,3 +1,12 @@
+summary = """
+8-point doubled normalized_load (min(255, ffff102c << 1)) axis [0..112] \
+(0..43.75 % at x*100/256) of fuel_accumulator_q6_first_gain (00012572) in \
+00054ee0."""
+level = "code"
+unit = "percent"
+scale = "x*100/256"
+to_raw = "x*256/100"
+
 [[symbol]]
 layout = "1me3b"
 address = "000133f4"

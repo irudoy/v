@@ -1,3 +1,12 @@
+summary = """
+8-point uint16 offset-binary axis [32768..32795] (0..+27 signed counts at \
+x-32768) of cranking_fuel_bounded_addend_curve (000154b0) in \
+conditional_cranking_fuel_term (000554f8)."""
+level = "code"
+unit = "signed counts"
+scale = "x-32768"
+to_raw = "x+32768"
+
 [[symbol]]
 layout = "1me3b"
 address = "00015236"

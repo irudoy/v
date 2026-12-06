@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "rapid-ocelot/tbl"
+to = "bfs_window_coolant_delay_timer_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

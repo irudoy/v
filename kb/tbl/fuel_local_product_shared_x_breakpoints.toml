@@ -1,3 +1,6 @@
+summary = """
+8-point RPM X-axis [16, 24, 40, 56, 80, 96, 112, 128] (800..6400 RPM at x*50 \
+via row_x4 on rpm_div_12p5_source_word) shared by 00009e4a and 00009e8a."""
 note = [
     """
 The interpolation census gives this datum as the X axis of \
@@ -8,6 +11,10 @@ link joins a table to an axis meaning only, so no axis link reaches it. \
 [[fuel_gated_local_product_surface/tbl]] record it through indexed_by \
 dependencies.""",
 ]
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
 
 [[symbol]]
 layout = "1me3b"
@@ -34,6 +41,7 @@ at = "1nd:000451d8"
 [[symbol]]
 layout = "7mfk"
 address = "00011aaf"
+level = "code"
 former = ["fractal-caiman/tbl/7mfk-00011aaf"]
 
 [[symbol.evidence]]

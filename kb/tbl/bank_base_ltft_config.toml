@@ -7,10 +7,12 @@ includes L regardless of control; clear delegates inclusion to the \
 separately selected unsigned control word. Other readers and unrelated bits \
 have no inferred role. Generic storage does not prescribe a stock byte or a \
 physical mode."""
+level = "code"
 block = "fuel_quantity/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "bitfield"
 
 [[symbol]]
 layout = "7mfk"

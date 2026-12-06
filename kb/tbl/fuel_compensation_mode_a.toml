@@ -3,6 +3,7 @@ Fixed-address 7mfk compensation selection byte. Bit 5 selects the main \
 surface directly. With bit 5 clear and the other mode byte bit 4 set, bit 0 \
 selects the first bounded bypass source; with bit 0 clear, the other mode \
 byte bit 1 selects the surface or the second bounded bypass source."""
+level = "code"
 block = "airflow_load/block"
 access = "direct-scalar"
 storage = "uint8"

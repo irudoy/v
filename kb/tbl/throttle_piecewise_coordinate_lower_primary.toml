@@ -9,7 +9,7 @@ The result is stored in ffff1980 or ffff3494; ffff1980 is conditionally \
 copied to ffff1d10. Catalog names \"Target Throttle Valve Opening\" and \
 \"Acc. Throttle Request\" do not establish physical identity or scale.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"

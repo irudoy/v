@@ -1,7 +1,9 @@
 summary = """
-Unidentified 1D calibration of an intermediate 8-bit value in FUN_0003aa12; \
-the interpolation result is stored per channel and participates in a \
-subsequent calculation, while the physical quantity is unknown."""
+8-point 1D lookup curve over axis 00011bc3 in \
+maf_bank_correction_factor_builder (0003aa12): indexed by per-bank \
+time-averaged squared battery-voltage delta (ffff3979+bank), stored to \
+ffff3995+bank, and multiplied by elapsed dwell ticks to form the high-byte \
+index for maf_bank_state_q8_gain_curve (00012c4a)."""
 note = [
     """
 Code proves only the role of an intermediate interpolated value. Range \
@@ -14,7 +16,7 @@ ffff3995 or ffff3996; the artifact contains no proven reader of this field \
 associated with the target map. Local mul.l at 0003acf4 does not reveal the \
 physical quantity.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -31,8 +33,8 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 [[symbol]]
 layout = "1me3b"
 address = "000144ca"
-name = "energetic-gharial"
 level = "candidate"
+former = ["energetic-gharial/tbl/1me3b-000144ca"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -50,8 +52,8 @@ before ffff3be5. Stock bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "0001463e"
-name = "jovial-markhor"
 level = "candidate"
+former = ["jovial-markhor/tbl/1nd-0001463e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -69,7 +71,8 @@ before ffff3be5. Stock bytes equal JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00012d82"
-name = "mighty-earthworm"
+level = "code"
+former = ["mighty-earthworm/tbl/7mfk-00012d82"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -127,7 +130,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk00c"
 address = "0001510f"
-name = "tiny-spaniel"
+former = ["tiny-spaniel/tbl/jk00c-0001510f"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -143,7 +146,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "0001512f"
-name = "stirring-oryx"
+former = ["stirring-oryx/tbl/jk00d-0001512f"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -159,7 +162,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "00014198"
-name = "realistic-harrier"
+former = ["realistic-harrier/tbl/jk78c-00014198"]
 note = """
 Read by FUN_0003F17C over axis 0x0001338A through the literal-pool word \
 loaded at 0x0003F41C. Stock bytes are identical to JK08A 0x00012D82."""
@@ -172,7 +175,7 @@ at = "jk78c:0003f41c"
 [[symbol]]
 layout = "jl20a"
 address = "00012d82"
-name = "mottled-pheasant"
+former = ["mottled-pheasant/tbl/jl20a-00012d82"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

@@ -6,10 +6,14 @@ note = [
 Physical units, counter production and cadence, ECU scheduling and engine \
 reachability require separate evidence.""",
 ]
+level = "code"
 block = "fuel_cut/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "km/h"
+scale = "x*2"
+to_raw = "x/2"
 
 [[symbol]]
 layout = "7mfk"

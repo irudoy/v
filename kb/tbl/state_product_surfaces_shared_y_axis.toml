@@ -1,11 +1,19 @@
+summary = """
+4-point normalized_bfs_live (ffff1048) Y-axis [16, 32, 64, 112] (12.5, 25, \
+50, 87.5 % at x*100/128) shared by 00009e3a and 00009d2a."""
 note = [
     """
 The interpolation census gives this datum as the Y axis of \
-[[interesting-coucal/tbl]] and \
+[[fuel_compensation_aux_4x4_surface/tbl]] and \
 [[state_byte_product_multiplier_surface/tbl]]. It is a table meaning, and an \
 axis link joins a table to an axis meaning only, so no axis link reaches it. \
-[[interesting-coucal/tbl]] records it through an indexed_by dependency.""",
+[[fuel_compensation_aux_4x4_surface/tbl]] records it through an indexed_by \
+dependency.""",
 ]
+level = "code"
+unit = "percent"
+scale = "x*100/128"
+to_raw = "x*128/100"
 
 [[symbol]]
 layout = "1me3b"
@@ -32,6 +40,7 @@ at = "1nd:0004548e"
 [[symbol]]
 layout = "7mfk"
 address = "00011abf"
+level = "code"
 former = ["sexy-walrus/tbl/7mfk-00011abf"]
 
 [[symbol.evidence]]
