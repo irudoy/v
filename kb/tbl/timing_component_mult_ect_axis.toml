@@ -1,0 +1,34 @@
+summary = """
+8-point uint8 normalized coolant temperature breakpoint axis [80, 88, 96, \
+104, 112, 128, 144, 160] (10..60 degC, x*0.625-40) indexed by \
+coolant_index_scheduler_snapshot (ffff106f) for \
+timing_component_byte_multiplier (00009d3a) in \
+timing_gated_multiplier_and_product_update 0004b790."""
+level = "code"
+unit = "degC"
+scale = "x*0.625-40"
+to_raw = "(x+40)/0.625"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011b3f"
+level = "code"
+former = ["ruby-caiman/tbl/7mfk-00011b3f"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b7b6"
+
+[[link]]
+type = "depends"
+to = "coolant_index_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "160*0.625-40=60"

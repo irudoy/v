@@ -1,0 +1,33 @@
+summary = """
+8-point uint8 RPM breakpoint axis [48, 56, 64, 76, 104, 132, 144, 164] \
+(600..2050 RPM, x*12.5) indexed by rpm_div_12p5_scheduler_snapshot_byte \
+(ffff11b2) for timing_component_byte_multiplier (00009d3a) in \
+timing_gated_multiplier_and_product_update 0004b790."""
+level = "code"
+unit = "RPM"
+scale = "x*12.5"
+to_raw = "x/12.5"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011b37"
+level = "code"
+former = ["peculiar-limpet/tbl/7mfk-00011b37"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b7b6"
+
+[[link]]
+type = "depends"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "164*12.5=2050"
