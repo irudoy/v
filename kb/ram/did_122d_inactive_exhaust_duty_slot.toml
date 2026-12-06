@@ -12,6 +12,7 @@ is ffff23b4/ffff23b5 and its diagnostic companion pair is \
 ffff2440/ffff2441.""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 width = 16
 unit = "unused"
 

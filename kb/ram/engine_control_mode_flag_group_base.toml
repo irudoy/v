@@ -5,6 +5,7 @@ slots across the ROM). The angle-calculation range 0x82c8a..0x84436 contains \
 none of these slots, ruling out a decel-gated branch in the angle \
 summation."""
 level = "code"
+block = "dfco/block"
 
 [[ledger]]
 registry = "vars"

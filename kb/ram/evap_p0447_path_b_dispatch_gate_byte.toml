@@ -8,6 +8,7 @@ The path-B P0447 entry is skipped in stock JK08A before this state is \
 evaluated because ROM8[0x18700].bit0 is clear.""",
 ]
 level = "code"
+block = "evap/block"
 unit = "countdown state"
 
 [[ledger]]

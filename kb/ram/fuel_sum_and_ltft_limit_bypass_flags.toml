@@ -1,5 +1,6 @@
 summary = "Bits 0/1 gate sum terms in 00054ee0."
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "bitfield"
 
 [[ledger]]

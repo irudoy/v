@@ -1,5 +1,6 @@
 summary = "Combined enable in 00071448."
 level = "code"
+block = "torque_request/block"
 unit = "bitfield"
 
 [[ledger]]

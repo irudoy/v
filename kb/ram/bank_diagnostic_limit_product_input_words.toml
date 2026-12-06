@@ -4,6 +4,7 @@ Base of a two-bank measured value for diagnostic monitor 00094f26: \
 result is compared with ROM threshold *(0x9070); exceeding it raises \
 per-bank fault flags and event 0xf4/0xf6."""
 level = "code"
+block = "dtc_manager/block"
 
 [[ledger]]
 registry = "vars"

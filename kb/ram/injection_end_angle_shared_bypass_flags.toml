@@ -1,5 +1,6 @@
 summary = "Bit 1 selects path 2 that bypasses maps in 00056bd0."
 level = "code"
+block = "aux_outputs/block"
 unit = "bitfield"
 
 [[ledger]]

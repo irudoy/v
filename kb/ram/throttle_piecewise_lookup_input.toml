@@ -8,6 +8,7 @@ their reciprocal role is confirmed by the trace, but the physical quantity \
 is not.""",
 ]
 level = "code"
+block = "throttle_target/block"
 
 [[ledger]]
 registry = "vars"

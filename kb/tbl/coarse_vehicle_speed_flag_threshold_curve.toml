@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "lime-kittiwake/fn"
+to = "signed_compare_with_additive_hysteresis/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -181,7 +181,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "lime-kittiwake/fn"
+to = "signed_compare_with_additive_hysteresis/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

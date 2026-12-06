@@ -9,6 +9,7 @@ The current-to-previous copy closes exact activation/release hysteresis. \
 This byte is not a rev-limit mode selector.""",
 ]
 level = "code"
+block = "pedal/block"
 unit = "bitfield"
 
 [[ledger]]

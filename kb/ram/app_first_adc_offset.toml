@@ -5,6 +5,7 @@ note = [
     "The writer and adaptation semantics of this offset are not resolved.",
 ]
 level = "code"
+block = "pedal/block"
 unit = "ADC counts"
 
 [[ledger]]

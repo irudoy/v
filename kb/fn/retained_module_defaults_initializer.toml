@@ -310,7 +310,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "zealous-buffalo/fn/7mfk"
+to = "throttle_servo_eeprom_limits_loader/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

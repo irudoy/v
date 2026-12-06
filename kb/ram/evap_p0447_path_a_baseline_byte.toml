@@ -8,6 +8,7 @@ The baseline producer, physical scale, and valve-state interpretation remain \
 unresolved.""",
 ]
 level = "code"
+block = "evap/block"
 unit = "diagnostic raw"
 
 [[ledger]]

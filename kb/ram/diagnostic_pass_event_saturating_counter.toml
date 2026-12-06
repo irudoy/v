@@ -1,6 +1,7 @@
 summary = """
 Saturating pass-event counter whose increment is enabled by ffff41da bit 4."""
 level = "code"
+block = "dtc_manager/block"
 unit = "count"
 
 [[ledger]]

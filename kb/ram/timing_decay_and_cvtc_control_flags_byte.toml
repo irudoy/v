@@ -3,6 +3,7 @@ Multipurpose state byte. Bit 4 gates the ffff1513 update in 0004afdc and its \
 one-count decay in 0004e112."""
 note = ["Code establishes the state gate, not an adaptive-learning meaning."]
 level = "code"
+block = "ignition_timing/block"
 unit = "bitfield"
 
 [[ledger]]

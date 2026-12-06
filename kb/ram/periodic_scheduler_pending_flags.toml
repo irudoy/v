@@ -10,6 +10,7 @@ The relative divisors are exact. The hardware interrupt source and base \
 frequency remain unresolved.""",
 ]
 level = "code"
+block = "scheduler/block"
 unit = "bitfield"
 
 [[ledger]]

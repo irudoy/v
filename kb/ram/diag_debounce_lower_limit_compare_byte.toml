@@ -3,6 +3,7 @@ Measured signal compared with the diagnostic lower limit (map 0x12870) in a \
 DTC monitor: while below the limit, debounce counter ffff1846 accumulates. \
 The physical quantity is unknown."""
 level = "code"
+block = "dtc_manager/block"
 
 [[ledger]]
 registry = "vars"

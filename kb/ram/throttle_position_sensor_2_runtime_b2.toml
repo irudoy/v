@@ -8,6 +8,7 @@ to P0228 and P0227, throttle-position sensor 2 bank 2 high and low input. \
 The word shares the count domain and the scale of ffff275e.""",
 ]
 level = "code"
+block = "throttle_sensing/block"
 unit = "V*200"
 
 [[ledger]]

@@ -8,6 +8,7 @@ to P2133 and P2132, throttle-position sensor 1 bank 2 high and low input. \
 The word shares the count domain and the scale of ffff2756.""",
 ]
 level = "code"
+block = "throttle_sensing/block"
 unit = "V*200"
 
 [[ledger]]

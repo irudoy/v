@@ -1,3 +1,11 @@
+title = "Serialize CAN 0x551 meter/display frame payload"
+summary = """
+Serializes CAN 0x551 (coolant snapshot ffff3fa4, fuel consumption byte \
+ffff13b0, ASCD display state ffff40d0 bits 4..6 in byte 5, and status bits) \
+into the HCAN1 software TX buffer."""
+role = "service"
+block = "can_network/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "001438e0"

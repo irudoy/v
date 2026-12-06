@@ -1,0 +1,18 @@
+title = "Evaluate throttle servo battery-voltage hysteresis and enable gate"
+summary = """
+Monitors battery voltage against three hysteresis thresholds (0xd9=17.36 V \
+overvoltage, 0x8a=11.04 V, 100=8.00 V), dual-channel throttle status, and \
+fault latches to publish throttle-servo enable bit +0x21.bit2."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cc94e"
+former = ["hypnotic-hummingbird/fn/7mfk-000cc94e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cc94e"

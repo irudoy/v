@@ -4,6 +4,7 @@ difference producer 0005727a; when the bit is clear, ffff1024 is selected \
 instead."""
 note = ["The physical quantity is unresolved."]
 level = "code"
+block = "injection_timing/block"
 
 [[ledger]]
 registry = "vars"

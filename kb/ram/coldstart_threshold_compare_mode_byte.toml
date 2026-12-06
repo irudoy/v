@@ -1,5 +1,6 @@
 summary = "Mode selector in 0009b816."
 level = "code"
+block = "thermostat_coldstart/block"
 unit = "bitfield"
 
 [[ledger]]

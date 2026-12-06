@@ -5,6 +5,7 @@ bank bit at 00090340 when rest-position byte ffff16ba+b is outside \
 FUN 0008f168 sets the stored fault of index 0xd2 or 0xd3 through 0008c2d2 \
 while the bit is set and clears it through 0008c348 otherwise."""
 level = "code"
+block = "vtc_monitors/block"
 unit = "bitfield"
 
 [[ledger]]

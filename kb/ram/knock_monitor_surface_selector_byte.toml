@@ -3,6 +3,7 @@ Sensor selector for the Knock Sensor Circuit Monitor Surface B/A mode pair: \
 condition byte[ffff3427] > byte[0x8796] with ROM threshold 0x5F=95."""
 note = ["The selector's physical quantity is unidentified."]
 level = "code"
+block = "knock/block"
 
 [[ledger]]
 registry = "vars"

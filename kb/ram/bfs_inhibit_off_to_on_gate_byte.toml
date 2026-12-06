@@ -1,5 +1,6 @@
 summary = "Full-byte gate for the OFF->ON transition in 0004f662."
 level = "code"
+block = "dfco/block"
 
 [[ledger]]
 registry = "vars"

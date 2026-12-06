@@ -10,6 +10,7 @@ and 5 are written by 000a40f4 and 000a454e, bit 6 by 000a2094, 000a2254, and \
 000a3ba8, and bit 7 by 000a3f96 and 000a407a.""",
 ]
 level = "code"
+block = "ignition_timing/block"
 unit = "bitfield"
 
 [[ledger]]

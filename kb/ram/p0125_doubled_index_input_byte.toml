@@ -10,6 +10,7 @@ layer rather than axes.csv. Flags from the same component failed refutation \
 and were downgraded to candidate.""",
 ]
 level = "code"
+block = "thermostat_coldstart/block"
 
 [[ledger]]
 registry = "vars"

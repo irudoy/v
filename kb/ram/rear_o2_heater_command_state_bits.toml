@@ -9,6 +9,7 @@ The MCU output driver and physical ECM terminal connection remain \
 unresolved.""",
 ]
 level = "code"
+block = "o2_catalyst/block"
 unit = "bitfield"
 
 [[ledger]]

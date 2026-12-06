@@ -4,6 +4,7 @@ P0327/P0328/P0332/P0333. Bit 3 is set in 000a5530 by comparing accumulator \
 ffff3334 with threshold ffff32ee; 000a45ec converts the state into DTC \
 indices 0xB3..0xB6."""
 level = "code"
+block = "knock/block"
 unit = "bitfield"
 
 [[diagnostic]]

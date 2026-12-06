@@ -2,6 +2,7 @@ summary = """
 Peripheral word to which flat 0x4c map 0x12d8a provides an additive \
 correction."""
 level = "code"
+block = "temperatures/block"
 
 [[ledger]]
 registry = "vars"

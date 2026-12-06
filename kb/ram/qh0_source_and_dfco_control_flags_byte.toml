@@ -2,6 +2,7 @@ summary = """
 Bit 6 selects the source written to ffff1e60 by FUN_0003b468: clear selects \
 ffff3a76, while set selects ROM word 0x916c."""
 level = "code"
+block = "airflow_load/block"
 unit = "bitfield"
 
 [[ledger]]

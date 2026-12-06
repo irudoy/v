@@ -7,6 +7,7 @@ The physical source, engineering conversion, and distinction from DID 0x112a \
 remain unresolved.""",
 ]
 level = "code"
+block = "analog_inputs/block"
 width = 8
 unit = "diagnostic raw"
 

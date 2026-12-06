@@ -3,6 +3,7 @@ Base of two uint32 previous-pass throttle-regulator state snapshots copied \
 from ffff2628/ffff262c and consumed by 000cb614."""
 note = ["Elements are ffff2630 and ffff2634."]
 level = "code"
+block = "throttle_servo/block"
 unit = "fixed-point state array"
 
 [[ledger]]

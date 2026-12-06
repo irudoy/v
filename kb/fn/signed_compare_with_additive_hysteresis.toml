@@ -1,0 +1,17 @@
+title = "Signed comparison with additive hysteresis when previous state is clear"
+summary = """
+Shared hysteresis comparator returning (param_4 ? param_1 : param_1 - \
+param_3) > param_2."""
+level = "code"
+role = "service"
+block = "library/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000259be"
+former = ["lime-kittiwake/fn/7mfk-000259be"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000259be"

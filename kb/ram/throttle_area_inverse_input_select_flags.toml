@@ -7,6 +7,7 @@ The selector role is established by code; the physical meaning of the \
 selection is candidate.""",
 ]
 level = "code"
+block = "throttle_target/block"
 unit = "bitfield"
 
 [[ledger]]

@@ -3,6 +3,7 @@ Saturating knock-sensor monitor accumulator: 000a5398 increases it by \
 ffff338a, and 000a5530 compares it with ffff32ee to set a diagnostic state \
 bit."""
 level = "code"
+block = "knock/block"
 unit = "raw"
 
 [[ledger]]

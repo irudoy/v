@@ -4,6 +4,7 @@ low two bits to equal the entry constant 1 before the path-B P0447 state can \
 advance."""
 note = ["The physical mode represented by value 1 remains unresolved."]
 level = "code"
+block = "evap/block"
 unit = "bitfield"
 
 [[ledger]]

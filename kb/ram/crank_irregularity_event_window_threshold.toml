@@ -3,6 +3,7 @@ Crankshaft speed irregularity monitor threshold-array channel; comparison \
 ffff3102 <= ffff3820 is one of two conjuncts that shift a low bit into event \
 window ffff36f4, with ffff314a != -0x80 as the other."""
 level = "code"
+block = "misfire/block"
 
 [[ledger]]
 registry = "vars"

@@ -6,6 +6,7 @@ note = [
     "Its upstream producer, physical quantity, and units remain unresolved.",
 ]
 level = "code"
+block = "evap/block"
 unit = "diagnostic raw"
 
 [[diagnostic]]

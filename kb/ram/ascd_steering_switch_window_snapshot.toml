@@ -13,6 +13,7 @@ table and accepts the one-hot result in ffff36d8 when two consecutive \
 decodes agree; the ADC channel and MCU pin behind ffff3630 are not traced.""",
 ]
 level = "code"
+block = "cruise/block"
 unit = "one-hot switch code"
 
 [[ledger]]

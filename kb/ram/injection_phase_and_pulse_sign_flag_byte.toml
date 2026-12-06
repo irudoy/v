@@ -1,5 +1,6 @@
 summary = "Bit 4 selects special path 0x1230a in 00056bd0."
 level = "code"
+block = "injection_timing/block"
 unit = "bitfield"
 
 [[ledger]]

@@ -8,6 +8,7 @@ front_oxygen_sensor_b1_raw; profile 6 does not stream it. Its physical \
 conversion remains unverified on JK08A.""",
 ]
 level = "code"
+block = "o2_catalyst/block"
 width = 8
 unit = "diagnostic raw"
 

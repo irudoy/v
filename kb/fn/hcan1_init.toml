@@ -1,4 +1,9 @@
-title = "HCAN1 controller init (MCR/BCR/mailbox)"
+title = "Initialize HCAN1 controller registers and mailboxes"
+summary = """
+Initializes SH7058 HCAN1 MCR/BCR timing registers and configures physical \
+mailboxes 1..30 from ROM table 0x975A plus mailbox 31."""
+role = "init"
+block = "can_network/block"
 
 [[symbol]]
 layout = "1ek7a"

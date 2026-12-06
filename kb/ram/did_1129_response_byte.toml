@@ -7,6 +7,7 @@ The physical source and engineering conversion remain target-validation \
 candidates.""",
 ]
 level = "code"
+block = "analog_inputs/block"
 width = 8
 unit = "diagnostic raw"
 

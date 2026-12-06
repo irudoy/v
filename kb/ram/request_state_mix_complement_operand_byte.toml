@@ -2,6 +2,7 @@ summary = """
 Second blended operand for 4x4 weight 0x9eca in 0007a090: \
 bVar9*RAM(ffff2c80) + (0x100-bVar9)*RAM(ffff2c7e) >>8."""
 level = "code"
+block = "torque_request/block"
 
 [[ledger]]
 registry = "vars"

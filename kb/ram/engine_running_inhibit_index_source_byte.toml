@@ -7,6 +7,7 @@ Both eight-byte halves of the stock table are zero, so the selected \
 threshold is always zero. Its producer is not assigned here.""",
 ]
 level = "code"
+block = "fuel_cut/block"
 unit = "selector index"
 
 [[ledger]]

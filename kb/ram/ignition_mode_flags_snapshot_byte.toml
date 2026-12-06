@@ -3,6 +3,7 @@ Multipurpose captured state byte. Bit 6 enables the direct Q8 timing-map \
 difference when the layout-specific coordinator inhibit is clear."""
 note = ["Other bits and consumers belong to separate calculations."]
 level = "code"
+block = "ignition_timing/block"
 width = 8
 signed = false
 unit = "bitfield"

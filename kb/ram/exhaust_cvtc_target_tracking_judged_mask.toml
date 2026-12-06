@@ -6,6 +6,7 @@ pass; FUN 0008f168 enables the helper only while the bit is clear and \
 ROM8[000186ff] bit 1 or 0 is set, and calls dispatcher 0007d8b8 with the \
 index while the bit is set. Reset helper FUN 0008fc6a clears it."""
 level = "code"
+block = "vtc_monitors/block"
 unit = "bitfield"
 
 [[ledger]]

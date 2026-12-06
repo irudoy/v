@@ -2,6 +2,7 @@ summary = """
 Participates in hysteresis comparators in 00071448 together with ffff24a1; \
 the trace does not distinguish whether it is the input or state."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "bitfield"
 
 [[ledger]]

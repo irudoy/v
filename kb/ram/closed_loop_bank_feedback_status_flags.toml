@@ -2,6 +2,7 @@ summary = """
 Bits 0 and 1 form the combined gate for compensation 0x11f1a in the angle \
 summation."""
 level = "code"
+block = "fuel_closed_loop/block"
 unit = "bitfield"
 
 [[ledger]]

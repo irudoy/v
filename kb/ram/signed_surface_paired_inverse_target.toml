@@ -10,6 +10,7 @@ physical quantity, and engineering unit remain unresolved. Stock \
 ROM8[000089fa].bit5 is clear.""",
 ]
 level = "code"
+block = "torque_request/block"
 unit = "signed raw target"
 
 [[ledger]]

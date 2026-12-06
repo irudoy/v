@@ -6,6 +6,7 @@ note = [
     "The producer, physical quantity, and unit of ffff2b73 remain unresolved.",
 ]
 level = "code"
+block = "misfire/block"
 unit = "raw"
 
 [[ledger]]

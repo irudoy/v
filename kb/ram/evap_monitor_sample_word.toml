@@ -9,6 +9,7 @@ The monitor topology and byte selection are exact. Physical pressure \
 conversion, sensor polarity, and units remain unresolved.""",
 ]
 level = "code"
+block = "evap/block"
 unit = "diagnostic raw"
 
 [[ledger]]

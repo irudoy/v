@@ -2,6 +2,7 @@ summary = """
 Bit 3 selects one of the byte-identical floor curves 0x12908/0x12918 in \
 00046938."""
 level = "code"
+block = "idle_air/block"
 unit = "bitfield"
 
 [[ledger]]

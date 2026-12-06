@@ -8,6 +8,7 @@ The offset is in the same count domain as the channel it corrects. The \
 writer of the learned value is outside the reviewed set.""",
 ]
 level = "code"
+block = "throttle_sensing/block"
 unit = "V*200"
 
 [[ledger]]

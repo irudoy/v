@@ -1,5 +1,6 @@
 summary = "Bit 3 enables the entire map block in 0007a090."
 level = "code"
+block = "torque_request/block"
 unit = "bitfield"
 
 [[ledger]]

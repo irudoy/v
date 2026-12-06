@@ -1,0 +1,17 @@
+title = "Test bit 1 of DTC runtime record byte 2"
+summary = """
+Returns true when DTC descriptor index param_1 != -1 and bit 1 of its 3-byte \
+runtime record byte 2 is set."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00025d02"
+former = ["congenial-ladybug/fn/7mfk-00025d02"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00025d02"

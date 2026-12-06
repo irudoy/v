@@ -10,6 +10,7 @@ The modulo-3 event relation corresponds to one crankshaft revolution on the \
 V6 and closes the physical cadence of FUN 000872d0.""",
 ]
 level = "code"
+block = "scheduler/block"
 unit = "bitfield"
 
 [[ledger]]

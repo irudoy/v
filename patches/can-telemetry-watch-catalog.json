@@ -117,6 +117,78 @@
       "width": 2
     },
     {
+      "address": "0xFFFF416C",
+      "candidate": false,
+      "conversion": {
+        "factor": 8.583101589590414e-07,
+        "offset": 0.0
+      },
+      "description": "Slew-rate-limited and IIR-filtered 32-bit vehicle speed (1 km/h = 10 * 0x1c71c = 1,165,080 counts) produced by 000ce8f4 and read across the ASCD button handlers, downshift controller 000d09d8, and cancel evaluators.",
+      "digits": 4,
+      "group": "CAN & Vehicle",
+      "label": "Ascd filtered control speed s32",
+      "name": "ascd_filtered_control_speed_s32",
+      "origin": "ecu_ram",
+      "scale": "raw / 1165080 km/h",
+      "signed": true,
+      "unit": "km/h",
+      "width": 4
+    },
+    {
+      "address": "0xFFFF4170",
+      "candidate": false,
+      "conversion": {
+        "factor": 8.583101589590414e-07,
+        "offset": 0.0
+      },
+      "description": "Un-ramped IIR-filtered 32-bit vehicle speed (1 km/h = 1,165,080 counts) written by 000ce8f4 and consumed by ASCD control 000cf020, longitudinal acceleration estimator 0003a0bc, speed gate 000d1c3a, and fault monitor 000913d0.",
+      "digits": 4,
+      "group": "CAN & Vehicle",
+      "label": "Ascd filtered live speed s32",
+      "name": "ascd_filtered_live_speed_s32",
+      "origin": "ecu_ram",
+      "scale": "raw / 1165080 km/h",
+      "signed": true,
+      "unit": "km/h",
+      "width": 4
+    },
+    {
+      "address": "0xFFFF4134",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bitwise-inverted (~target) safety integrity mirror of ASCD target set speed ffff4174, written alongside every target update and verified by 000cf020.",
+      "digits": 0,
+      "group": "CAN & Vehicle",
+      "label": "Ascd target set speed complement s32",
+      "name": "ascd_target_set_speed_complement_s32",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 4
+    },
+    {
+      "address": "0xFFFF4174",
+      "candidate": false,
+      "conversion": {
+        "factor": 8.583101589590414e-07,
+        "offset": 0.0
+      },
+      "description": "Active ASCD target set speed (1 km/h = 1,165,080 counts; clamped to ROM32[0x9648]=35.0 km/h .. ROM32[0x9624]=107.64 km/h) written by 000cf020 and button handlers 000d02c0/000d04c2/000d05e4/000d0854, paired with bitwise complement ffff4134.",
+      "digits": 4,
+      "group": "CAN & Vehicle",
+      "label": "Ascd target set speed s32",
+      "name": "ascd_target_set_speed_s32",
+      "origin": "ecu_ram",
+      "scale": "raw / 1165080 km/h",
+      "signed": true,
+      "unit": "km/h",
+      "width": 4
+    },
+    {
       "address": "0xFFFF113C",
       "candidate": false,
       "conversion": {
@@ -535,6 +607,42 @@
       "width": 1
     },
     {
+      "address": "0xFFFF1AB0",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unused slot of the four-slot exhaust-VTC duty word array at ffff1aac. FUN 000c2040 is the only writer of that array and indexes it with the bank argument in r4; dispatcher 000c2220 is its only caller and passes 0 and 1. No ROM code reads or writes this word.",
+      "digits": 0,
+      "group": "CVTC",
+      "label": "Did 122d inactive exhaust duty slot",
+      "name": "did_122d_inactive_exhaust_duty_slot",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF1AB2",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unused slot of the four-slot exhaust-VTC duty word array at ffff1aac. FUN 000c2040 is the only writer of that array and indexes it with the bank argument in r4; dispatcher 000c2220 is its only caller and passes 0 and 1. No ROM code reads or writes this word.",
+      "digits": 0,
+      "group": "CVTC",
+      "label": "Did 122e inactive exhaust duty slot",
+      "name": "did_122e_inactive_exhaust_duty_slot",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF2324",
       "candidate": false,
       "conversion": {
@@ -891,6 +999,24 @@
       "scale": "raw count",
       "signed": false,
       "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF23BE",
+      "candidate": false,
+      "conversion": {
+        "factor": 0.5,
+        "offset": 0.0
+      },
+      "description": "Live PGVVC alternator regulator duty command written by 0007b534 (enable=0 or Active Test override) and 0007bd7e (clamped 20..80% or 0% autonomous), read by 0007bc98, and copied by coherent_snapshot 00020dfe (+2 of 140-byte ffff23bc -> ffff2330 copy) into alternator_duty_did_source (ffff2332) for DID 0x117B ALT DUTY and CAN 0x1F9.",
+      "digits": 1,
+      "group": "ECU RAM",
+      "label": "Alternator duty live command",
+      "name": "alternator_duty_live_command",
+      "origin": "ecu_ram",
+      "scale": "raw * 0.5 percent",
+      "signed": false,
+      "unit": "percent",
       "width": 1
     },
     {
@@ -2693,42 +2819,6 @@
       "width": 2
     },
     {
-      "address": "0xFFFF1AB0",
-      "candidate": false,
-      "conversion": {
-        "factor": 1.0,
-        "offset": 0.0
-      },
-      "description": "Unused slot of the four-slot exhaust-VTC duty word array at ffff1aac. FUN 000c2040 is the only writer of that array and indexes it with the bank argument in r4; dispatcher 000c2220 is its only caller and passes 0 and 1. No ROM code reads or writes this word.",
-      "digits": 0,
-      "group": "ECU RAM",
-      "label": "Did 122d inactive exhaust duty slot",
-      "name": "did_122d_inactive_exhaust_duty_slot",
-      "origin": "ecu_ram",
-      "scale": "raw count",
-      "signed": false,
-      "unit": "count",
-      "width": 2
-    },
-    {
-      "address": "0xFFFF1AB2",
-      "candidate": false,
-      "conversion": {
-        "factor": 1.0,
-        "offset": 0.0
-      },
-      "description": "Unused slot of the four-slot exhaust-VTC duty word array at ffff1aac. FUN 000c2040 is the only writer of that array and indexes it with the bank argument in r4; dispatcher 000c2220 is its only caller and passes 0 and 1. No ROM code reads or writes this word.",
-      "digits": 0,
-      "group": "ECU RAM",
-      "label": "Did 122e inactive exhaust duty slot",
-      "name": "did_122e_inactive_exhaust_duty_slot",
-      "origin": "ecu_ram",
-      "scale": "raw count",
-      "signed": false,
-      "unit": "count",
-      "width": 2
-    },
-    {
       "address": "0xFFFF3343",
       "candidate": false,
       "conversion": {
@@ -3202,6 +3292,60 @@
       "group": "ECU RAM",
       "label": "Mixture aux countdown",
       "name": "mixture_aux_countdown",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1320",
+      "candidate": false,
+      "conversion": {
+        "factor": 0.5,
+        "offset": 0.0
+      },
+      "description": "Feed-forward PGVVC alternator regulator base duty computed by 0007bd7e from ramped target voltage ffff1902 before adding integral trim ffff1321.",
+      "digits": 1,
+      "group": "ECU RAM",
+      "label": "Pgvvc base duty byte",
+      "name": "pgvvc_base_duty_byte",
+      "origin": "ecu_ram",
+      "scale": "raw * 0.5 percent",
+      "signed": false,
+      "unit": "percent",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1395",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "PGVVC operating mode code written by 0007bb5e: 0 = disabled (14.00 V), 1 = fuel-economy float (13.04 V), 2 = high-current charge (14.00 V), 11 = post-event hold (13.84 V).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Pgvvc control mode code",
+      "name": "pgvvc_control_mode_code",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1321",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Offset-binary (128 = 0) PGVVC integral voltage-feedback duty trim updated by 0007bc98 (clamped +-20 counts = +-10.0%) and added to base duty ffff1320 in 0007bd7e.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Pgvvc integral duty trim byte",
+      "name": "pgvvc_integral_duty_trim_byte",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -3892,6 +4036,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF13B0",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "High byte of 16-bit fractional fuel-consumption accumulator ffff13ba published by 0007be54 and serialized onto CAN 0x551 by feedback_serializer 000c5372.",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Can 551 fuel consumption byte",
+      "name": "can_551_fuel_consumption_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF2C54",
       "candidate": false,
       "conversion": {
@@ -4416,6 +4578,24 @@
       "signed": false,
       "unit": "count",
       "width": 2
+    },
+    {
+      "address": "0xFFFF24CA",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Scheduler snapshot copied by coherent_snapshot (00020dfe) from ffff24d0. Bit 2 drives the fuel pump relay GPIO output (0xfffff754.bit8 in 000405e4) and DID 0x1308 bit 3 (FUEL PUMP RLY in 0002e2e8); bit 3 drives the fuel pump speed-mode output (0xfffff754.bit9) and DID 0x1308 bits 0/2.",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel pump relay snapshot flags",
+      "name": "fuel_pump_relay_snapshot_flags",
+      "origin": "ecu_ram",
+      "scale": "raw bitfield",
+      "signed": false,
+      "unit": "bitfield",
+      "width": 1
     },
     {
       "address": "0xFFFF12E7",
@@ -8569,6 +8749,60 @@
       "width": 1
     },
     {
+      "address": "0xFFFF1904",
+      "candidate": false,
+      "conversion": {
+        "factor": 0.08,
+        "offset": 0.0
+      },
+      "description": "Previous-tick copy of ramped PGVVC target charging voltage ffff1902 archived by 0007bb5e.",
+      "digits": 2,
+      "group": "Temperatures & Supply",
+      "label": "Pgvvc target voltage previous",
+      "name": "pgvvc_target_voltage_previous",
+      "origin": "ecu_ram",
+      "scale": "raw * 0.08 V",
+      "signed": false,
+      "unit": "V",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1902",
+      "candidate": false,
+      "conversion": {
+        "factor": 0.08,
+        "offset": 0.0
+      },
+      "description": "Slew-rate-limited PGVVC target charging voltage (0.08 V/count) initialized by 0002c648, ramped by 0007bb5e, and read by voltage integrator 0007bc98, duty builder 0007bd7e, and idle_air_elec_load_comp_sum 00045e30.",
+      "digits": 2,
+      "group": "Temperatures & Supply",
+      "label": "Pgvvc target voltage ramped",
+      "name": "pgvvc_target_voltage_ramped",
+      "origin": "ecu_ram",
+      "scale": "raw * 0.08 V",
+      "signed": false,
+      "unit": "V",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1903",
+      "candidate": false,
+      "conversion": {
+        "factor": 0.08,
+        "offset": 0.0
+      },
+      "description": "Un-ramped PGVVC target charging voltage selected by 0007bb5e (175=14.00 V, 163=13.04 V, 173=13.84 V at 0.08 V/count) and compared against ramped target ffff1902 by 0007bd7e.",
+      "digits": 2,
+      "group": "Temperatures & Supply",
+      "label": "Pgvvc target voltage raw",
+      "name": "pgvvc_target_voltage_raw",
+      "origin": "ecu_ram",
+      "scale": "raw * 0.08 V",
+      "signed": false,
+      "unit": "V",
+      "width": 1
+    },
+    {
       "address": "0xFFFF118C",
       "candidate": false,
       "conversion": {
@@ -8941,6 +9175,24 @@
       "signed": false,
       "unit": "count",
       "width": 1
+    },
+    {
+      "address": "0xFFFF112E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bounded 16-bit ASCD throttle/torque opening request word published by 000d16c2 (0 when ASCD is inactive).",
+      "digits": 0,
+      "group": "Torque & Transmission",
+      "label": "Ascd torque opening request word",
+      "name": "ascd_torque_opening_request_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
     },
     {
       "address": "0xFFFF5656",

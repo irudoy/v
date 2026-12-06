@@ -3,6 +3,7 @@ Multipurpose state byte. Bit 7 suppresses the direct high-octane minus \
 high-detonation Q8 map-difference branch in 000493e8 when set."""
 note = ["Other bits and consumers belong to separate calculations."]
 level = "code"
+block = "knock/block"
 width = 8
 signed = false
 unit = "bitfield"

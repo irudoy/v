@@ -1,0 +1,17 @@
+title = "Mirror CAN status flag bit and set RX update flag"
+summary = """
+Copies status bit 7 of +0xb2 into +7.bit2 and sets CAN receive activity flag \
++8.bit6."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4460"
+former = ["amphibian-frigatebird/fn/7mfk-000c4460"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4460"

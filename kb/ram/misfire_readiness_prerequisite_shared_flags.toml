@@ -8,6 +8,7 @@ The producer and physical diagnostic meaning of bit 7 remain unresolved. \
 Uses of other bits and other monitor families are not assigned here.""",
 ]
 level = "code"
+block = "misfire/block"
 unit = "bitfield"
 
 [[ledger]]

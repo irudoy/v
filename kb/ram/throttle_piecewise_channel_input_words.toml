@@ -2,6 +2,7 @@ summary = """
 One of three RAM inputs of reciprocal-transfer-pair component 0x72f1e; the \
 write source is unidentified."""
 level = "code"
+block = "throttle_target/block"
 
 [[ledger]]
 registry = "vars"

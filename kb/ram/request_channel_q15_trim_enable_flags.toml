@@ -8,6 +8,7 @@ Both trim maps are flat 0x8000, or unity, in stock JK08A. Both lookup \
 branches remain reachable at runtime.""",
 ]
 level = "code"
+block = "torque_request/block"
 unit = "bitfield"
 
 [[ledger]]

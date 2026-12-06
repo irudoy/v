@@ -1,3 +1,10 @@
+title = "HCAN1 mailbox-28 transmit-complete ISR helper"
+summary = """
+Called by HCAN1 SLE1 mailbox-empty ISR (000c7914) on successful mailbox-28 \
+transmission completion."""
+role = "service"
+block = "can_network/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "000c6b68"

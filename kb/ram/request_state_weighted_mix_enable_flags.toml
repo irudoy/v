@@ -2,6 +2,7 @@ summary = """
 Bit 1 gates the branch that reads 4x4 weight 0x9eca and performs blending in \
 0007a090."""
 level = "code"
+block = "torque_request/block"
 unit = "bitfield"
 
 [[ledger]]

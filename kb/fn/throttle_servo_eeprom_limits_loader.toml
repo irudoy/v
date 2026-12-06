@@ -1,0 +1,19 @@
+title = "Load learned throttle-servo limits from Serial EEPROM or stock defaults"
+summary = """
+Called during startup (00026fcc, 0002c4a4). Loads 12 learned dual-channel \
+throttle-servo limit words from EEPROM slots 0..2, 0x78..0x7a, 0x100..0x102, \
+0x105..0x107, or substitutes stock fallback constants (0x78, 0xe6, 0xff87, \
+0xff19) on EEPROM fault."""
+level = "code"
+role = "init"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ccb7c"
+former = ["zealous-buffalo/fn/7mfk-000ccb7c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ccb7c"

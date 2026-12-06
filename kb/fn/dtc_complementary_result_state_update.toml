@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "congenial-ladybug/fn"
+to = "dtc_record_byte2_bit1_predicate/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "successful-newt/fn"
+to = "dtc_record_byte2_bit5_predicate/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -153,7 +153,7 @@ value = 23
 
 [[link]]
 type = "depends"
-to = "congenial-ladybug/fn"
+to = "dtc_record_byte2_bit1_predicate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -161,7 +161,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "successful-newt/fn"
+to = "dtc_record_byte2_bit5_predicate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

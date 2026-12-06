@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "lime-kittiwake/fn"
+to = "signed_compare_with_additive_hysteresis/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -147,7 +147,7 @@ value = "0x420b655c"
 
 [[link]]
 type = "depends"
-to = "lime-kittiwake/fn"
+to = "signed_compare_with_additive_hysteresis/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

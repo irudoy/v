@@ -8,6 +8,7 @@ With no writer in the export the byte holds its initialization value, so \
 ffff84c3 carries bit 7 from the base tick on every pass.""",
 ]
 level = "code"
+block = "scheduler/block"
 unit = "bitfield"
 
 [[ledger]]

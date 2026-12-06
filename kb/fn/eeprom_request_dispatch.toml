@@ -1,3 +1,10 @@
+title = "Dispatch Serial EEPROM read/write request queue"
+summary = """
+Serial EEPROM request dispatcher servicing queued read and write slots \
+across the nonvolatile storage channels."""
+role = "dispatch"
+block = "nonvolatile/block"
+
 [[symbol]]
 layout = "1me3b"
 address = "0009a2a4"

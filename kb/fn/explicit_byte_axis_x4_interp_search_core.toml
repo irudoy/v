@@ -1,0 +1,18 @@
+title = "Explicit x4-scaled unsigned byte axis search kernel"
+summary = """
+Shared interpolation kernel searching descending unsigned byte breakpoints \
+scaled by 4 against uint16 coordinate param_2 and delegating fractional \
+position calculation to 00026a08."""
+level = "code"
+role = "kernel"
+block = "library/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000269c4"
+former = ["literate-hornet/fn/7mfk-000269c4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000269c4"

@@ -11,6 +11,7 @@ paths can retain or update the same coordinate. Its physical pressure scale \
 remains unresolved.""",
 ]
 level = "code"
+block = "evap/block"
 unit = "diagnostic raw"
 
 [[ledger]]

@@ -6,6 +6,7 @@ note = [
     "Three current-cylinder events equal one crankshaft revolution on the V6.",
 ]
 level = "code"
+block = "scheduler/block"
 unit = "event phase"
 
 [[ledger]]

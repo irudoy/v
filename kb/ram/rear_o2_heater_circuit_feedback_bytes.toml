@@ -9,6 +9,7 @@ producer is pointer-mediated, external, or unresolved; the physical current \
 or voltage scale is not established.""",
 ]
 level = "code"
+block = "o2_catalyst/block"
 unit = "diagnostic raw"
 
 [[diagnostic]]

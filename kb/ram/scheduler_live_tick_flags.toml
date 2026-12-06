@@ -3,6 +3,7 @@ Scheduler tick-flag byte. Base-tick handler 0002040c ORs 0x80 into it at \
 00020734 every 1.024 ms; scheduler 00020dfe copies it to ffff84c3 at \
 00020ee6 (load at 00020ee0) and reloads it from ffff84bb at 00020ef0."""
 level = "code"
+block = "scheduler/block"
 unit = "bitfield"
 
 [[ledger]]

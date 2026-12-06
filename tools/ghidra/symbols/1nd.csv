@@ -4,7 +4,7 @@
 # Format: addr,name,note (addr is eight hexadecimal digits; note becomes the
 # function plate comment and holds no comma).
 addr,name,note
-0011363c,hcan1_init,HCAN1 controller init (MCR/BCR/mailbox)
+0011363c,hcan1_init,Initialize HCAN1 controller registers and mailboxes
 00113a3e,hcan0_init,HCAN0 controller init
 00113c7c,hcan1_rx_dispatch,HCAN1 RX dispatch: RXPR -> msg-table FFFEAFAB
 00113e6e,hcan0_rx_dispatch,HCAN0 RX dispatch

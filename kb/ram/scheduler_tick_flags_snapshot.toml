@@ -16,6 +16,7 @@ is the scheduler-pass tick; the physical meaning of bit 6 remains unresolved \
 and must not be merged with it.""",
 ]
 level = "code"
+block = "scheduler/block"
 unit = "bitfield"
 
 [[ledger]]

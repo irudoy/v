@@ -2,6 +2,7 @@ summary = """
 Bit 4 indicates that the pass event was already counted and gates \
 incrementing saturating counter ffff54ea."""
 level = "code"
+block = "dtc_manager/block"
 unit = "bitfield"
 
 [[ledger]]

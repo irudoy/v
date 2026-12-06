@@ -11,6 +11,7 @@ is disabled by stock ROM flags before the read; the input's physical source \
 and lifecycle remain unresolved.""",
 ]
 level = "code"
+block = "airflow_load/block"
 unit = "raw correction input"
 
 [[ledger]]

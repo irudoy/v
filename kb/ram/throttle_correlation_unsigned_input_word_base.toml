@@ -9,6 +9,7 @@ The physical interpretation of this word is unresolved; the producer is not \
 established by this placement claim.""",
 ]
 level = "code"
+block = "sensor_monitors/block"
 unit = "raw"
 
 [[ledger]]

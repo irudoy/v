@@ -5,6 +5,7 @@ fault of index 0xd2 or 0xd3 through 0008c2d2 while the bit is set and clears \
 it through 0008c348 otherwise. A latched pass instead clears the stored \
 fault directly from FUN 000904c2."""
 level = "code"
+block = "vtc_monitors/block"
 unit = "bitfield"
 
 [[ledger]]

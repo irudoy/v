@@ -8,6 +8,7 @@ One count is 10 us. FUN_000521a8 applies the unsnapshotted word ffff241c as \
 the same lower bound when it derives scalar bytes ffff23bf and ffff23f0.""",
 ]
 level = "code"
+block = "injection_timing/block"
 unit = "ms*100"
 
 [[ledger]]

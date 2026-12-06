@@ -9,6 +9,7 @@ count is 1/2548 km. Ghidra cross-references place the writers in 0003a286, \
 0003a34a, 0003a436, and 0007cf14.""",
 ]
 level = "code"
+block = "vehicle_speed/block"
 unit = "km*2548"
 
 [[ledger]]

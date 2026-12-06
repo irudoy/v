@@ -1,0 +1,18 @@
+title = "Serialize conditional CAN 0x512 payload"
+summary = """
+Serializes the 4-byte payload of conditional CAN frame 0x512 (physical \
+mailbox 19) when enable bit ffff4231.bit2 is set, and sets/clears its TX \
+active flag."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c509e"
+former = ["sage-sawfish/fn/7mfk-000c509e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c509e"

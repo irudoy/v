@@ -2,6 +2,7 @@ summary = """
 Crankshaft speed irregularity monitor threshold-array channel disabled by \
 calibration byte[0x87c2] = 0xff."""
 level = "code"
+block = "misfire/block"
 
 [[ledger]]
 registry = "vars"

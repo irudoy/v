@@ -1,5 +1,6 @@
 summary = "Bit 7 gates bypassing interpolation in 0004b790."
 level = "code"
+block = "ignition_timing/block"
 unit = "bitfield"
 
 [[ledger]]

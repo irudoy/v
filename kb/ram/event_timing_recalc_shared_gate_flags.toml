@@ -1,5 +1,6 @@
 summary = "Mask 0x2 gates map recalculation in 0004d99c."
 level = "code"
+block = "ignition_timing/block"
 unit = "bitfield"
 
 [[ledger]]

@@ -154,7 +154,7 @@ key = "body"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "sage-sawfish/fn/7mfk"
+to = "can_512_conditional_payload_serializer/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

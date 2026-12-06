@@ -11,6 +11,7 @@ so bit 6 cannot block readiness in JK08A. Bit 5 is a source selector in the \
 stock per-channel path, not an identified Over Run Fuel Cut state.""",
 ]
 level = "code"
+block = "injection_timing/block"
 unit = "bitfield"
 
 [[ledger]]

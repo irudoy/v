@@ -4,6 +4,7 @@ resolves through an xref, while no resolved writes exist anywhere in \
 ffff119c..11b7 because that structure is populated by a handler through a \
 pointer argument. The physical quantity is unresolved."""
 level = "code"
+block = "scheduler/block"
 
 [[ledger]]
 registry = "vars"

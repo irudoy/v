@@ -1,5 +1,6 @@
 summary = "Init-once flag for transient-correction filter 000befb0."
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "bitfield"
 
 [[ledger]]

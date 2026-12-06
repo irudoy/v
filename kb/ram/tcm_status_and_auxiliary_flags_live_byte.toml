@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amphibian-frigatebird/fn"
+to = "can_rx_status_flag_bridge_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -177,7 +177,7 @@ key = "can-copy-v1:jk08a-latch-12"
 
 [[link]]
 type = "writer"
-to = "amphibian-frigatebird/fn"
+to = "can_rx_status_flag_bridge_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

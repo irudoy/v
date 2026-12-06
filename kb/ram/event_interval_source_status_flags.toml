@@ -3,6 +3,7 @@ Source of a calibration limit in 00062c68 together with ffff24c2. Producer \
 00028af8 sets bit 5 when it publishes a measured event interval; diagnostic \
 mode and nonzero holdoff preserve that bit and all other bits."""
 level = "code"
+block = "engine_speed/block"
 
 [[ledger]]
 registry = "vars"

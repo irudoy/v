@@ -1,3 +1,10 @@
+title = "Periodic scheduler maintenance flag and counter reset task"
+summary = """
+Scheduled via 0x21970. Sets status flag +0xf.bit2 and resets paired periodic \
+counter bytes."""
+role = "service"
+block = "scheduler/block"
+
 [[symbol]]
 layout = "1me3b"
 address = "000fd68c"

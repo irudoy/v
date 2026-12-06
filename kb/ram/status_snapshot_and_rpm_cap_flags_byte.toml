@@ -9,6 +9,7 @@ mode represented by bit 1 remain unresolved. Other bits and consumers belong \
 to independent state.""",
 ]
 level = "code"
+block = "limiters/block"
 unit = "bitfield"
 
 [[ledger]]

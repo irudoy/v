@@ -2,6 +2,7 @@ summary = """
 Bit 7 is the master enable for the entire map-read path in 0003c4a0 and \
 0002c59c."""
 level = "code"
+block = "airflow_load/block"
 unit = "bitfield"
 
 [[ledger]]

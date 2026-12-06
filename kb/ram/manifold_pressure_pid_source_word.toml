@@ -10,6 +10,7 @@ J1979 defines PID 0x0B as kPa, so the word represents kPa*65536/118 above \
 and the distinction from DID 0x1116 remain unresolved.""",
 ]
 level = "code"
+block = "analog_inputs/block"
 width = 8
 unit = "(kPa-1.5)*65536/118"
 

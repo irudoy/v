@@ -9,6 +9,7 @@ Stock ROM8[00008b29]=0x29 has bit6 clear, so this target path is disabled. \
 The producer, physical quantity, and engineering unit remain unresolved.""",
 ]
 level = "code"
+block = "torque_request/block"
 unit = "signed raw target"
 
 [[ledger]]

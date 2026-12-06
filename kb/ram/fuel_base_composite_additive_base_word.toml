@@ -1,5 +1,6 @@
 summary = "Additive base of output ffff15ce in 00055098."
 level = "code"
+block = "fuel_quantity/block"
 
 [[ledger]]
 registry = "vars"

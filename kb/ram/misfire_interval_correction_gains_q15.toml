@@ -3,6 +3,7 @@ Base of five unsigned Q15 crank-interval correction factors. The refresh \
 admits the table when every halfword is within the inclusive ROM bounds and \
 applies the factors selected by the cylinder."""
 level = "code"
+block = "misfire/block"
 
 [[ledger]]
 registry = "vars"

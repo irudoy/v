@@ -8,6 +8,7 @@ The producer traces to A/D channels AN10 and AN17 through signed channel \
 adjustment and minimum selection. It is not an engine-speed signal.""",
 ]
 level = "code"
+block = "pedal/block"
 unit = "normalized ADC counts"
 
 [[ledger]]

@@ -8,6 +8,7 @@ change the stock output. The condition that controls these bits is \
 unresolved.""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "bitfield"
 
 [[ledger]]

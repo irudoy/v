@@ -9,6 +9,7 @@ note = [
 writer.""",
 ]
 level = "code"
+block = "scheduler/block"
 
 [[ledger]]
 registry = "vars"

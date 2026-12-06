@@ -161,7 +161,14 @@ functions = [
     "000671d8",
 ]
 maps = []
-signals = ["ffff10a6", "ffff1108", "ffff1188"]
+signals = [
+    "ffff10a6",
+    "ffff1108",
+    "ffff1188",
+    "ffff118a",
+    "ffff16d2",
+    "ffff4544",
+]
 
 [[block]]
 id = "discrete-inputs"
@@ -208,7 +215,17 @@ functions = [
     "00071280",
 ]
 maps = []
-signals = ["ffff1075", "ffff2756", "ffff275e", "ffff285c", "ffff2864"]
+signals = [
+    "ffff1075",
+    "ffff2756",
+    "ffff2758",
+    "ffff275e",
+    "ffff2760",
+    "ffff285c",
+    "ffff2864",
+    "ffff561a",
+    "ffff561c",
+]
 
 [[block]]
 id = "engine-speed"
@@ -253,7 +270,7 @@ functions = [
     "0003ece8",
 ]
 maps = []
-signals = ["ffff11bc", "ffff1702", "ffff1cca"]
+signals = ["ffff11bc", "ffff1702", "ffff1cca", "ffff2465"]
 
 [[block]]
 id = "airflow-load"
@@ -337,6 +354,7 @@ signals = [
     "ffff1e46",
     "ffff1e47",
     "ffff1e4c",
+    "ffff1e73",
     "ffff1ee1",
     "ffff1f30",
     "ffff244e",
@@ -344,9 +362,11 @@ signals = [
     "ffff2836",
     "ffff3852",
     "ffff413e",
+    "ffff4246",
     "ffff43ca",
     "ffff43cb",
     "ffff5625",
+    "ffff84c0",
 ]
 
 [[block]]
@@ -378,7 +398,7 @@ functions = [
     "0003eb84",
 ]
 maps = []
-signals = ["ffff1074", "ffff1079", "ffff2837", "ffff2876"]
+signals = ["ffff1074", "ffff1079", "ffff2837", "ffff2876", "ffff5620"]
 
 [[block]]
 id = "vehicle-speed"
@@ -403,7 +423,7 @@ functions = [
     "0003a436",
 ]
 maps = []
-signals = ["ffff110e"]
+signals = ["ffff110e", "ffff560c"]
 
 [[block]]
 id = "pedal"
@@ -450,7 +470,16 @@ functions = [
     "00075590",
 ]
 maps = []
-signals = ["ffff2672", "ffff269e", "ffff26a2", "ffff279c"]
+signals = [
+    "ffff246d",
+    "ffff266e",
+    "ffff2672",
+    "ffff269e",
+    "ffff26a2",
+    "ffff279c",
+    "ffff55c0",
+    "ffff55c2",
+]
 
 [[block]]
 id = "torque-model"
@@ -536,6 +565,10 @@ signals = [
     "ffff2178",
     "ffff21f8",
     "ffff2274",
+    "ffff2469",
+    "ffff3334",
+    "ffff3427",
+    "ffff4204",
     "ffff87e1",
 ]
 
@@ -609,7 +642,10 @@ signals = [
     "ffff196a",
     "ffff1e54",
     "ffff1f24",
+    "ffff2481",
+    "ffff249d",
     "ffff24e9",
+    "ffff2ff0",
 ]
 
 [[block]]
@@ -765,6 +801,9 @@ signals = [
     "ffff1620",
     "ffff1628",
     "ffff162a",
+    "ffff22e1",
+    "ffff230e",
+    "ffff24a4",
     "ffff25fa",
     "ffff267c",
     "ffff267e",
@@ -900,7 +939,7 @@ functions = [
     "00056e70",
 ]
 maps = ["000083ea"]
-signals = []
+signals = ["ffff123e", "ffff2390", "ffff245d", "ffff2484"]
 
 [[block]]
 id = "ignition-timing"
@@ -1012,8 +1051,13 @@ signals = [
     "ffff1862",
     "ffff230a",
     "ffff235e",
+    "ffff2464",
+    "ffff2467",
     "ffff247b",
+    "ffff248d",
+    "ffff24cc",
     "ffff3373",
+    "ffff41d0",
 ]
 
 [[block]]
@@ -1111,14 +1155,19 @@ signals = [
     "ffff1376",
     "ffff1377",
     "ffff143a",
+    "ffff14c8",
     "ffff1a98",
     "ffff1aac",
     "ffff1aae",
+    "ffff1ab0",
+    "ffff1ab2",
+    "ffff1b1a",
     "ffff1c70",
     "ffff1c90",
     "ffff2324",
     "ffff2325",
     "ffff232a",
+    "ffff41bc",
 ]
 
 [[block]]
@@ -1197,7 +1246,15 @@ functions = [
     "0006e3d8",
 ]
 maps = []
-signals = ["ffff11f2", "ffff1710", "ffff2260", "ffff2266", "ffff2315"]
+signals = [
+    "ffff11f2",
+    "ffff1710",
+    "ffff2260",
+    "ffff2266",
+    "ffff2315",
+    "ffff24c0",
+    "ffff4250",
+]
 
 [[block]]
 id = "torque-request"
@@ -1320,7 +1377,20 @@ functions = [
     "0007b3f4",
 ]
 maps = []
-signals = ["ffff10d2", "ffff1162"]
+signals = [
+    "ffff10d2",
+    "ffff1162",
+    "ffff18ea",
+    "ffff245e",
+    "ffff249a",
+    "ffff2c7e",
+    "ffff2c80",
+    "ffff3394",
+    "ffff4138",
+    "ffff41b7",
+    "ffff41e1",
+    "ffff4208",
+]
 
 [[block]]
 id = "throttle-target"
@@ -1394,7 +1464,7 @@ functions = [
     "0007acb4",
 ]
 maps = []
-signals = ["ffff1d18"]
+signals = ["ffff1d08", "ffff1d10", "ffff1d18", "ffff23a6", "ffff35fe"]
 
 [[block]]
 id = "transmission"
@@ -1461,6 +1531,7 @@ functions = [
 maps = []
 signals = [
     "ffff112e",
+    "ffff2701",
     "ffff4134",
     "ffff416c",
     "ffff4170",
@@ -1514,7 +1585,7 @@ functions = [
     "00050b3c",
 ]
 maps = ["00008c69", "00008caf", "00008db7", "00008dc3"]
-signals = ["ffff22e0", "ffff24f6"]
+signals = ["ffff22e0", "ffff24f6", "ffff273c"]
 
 [[block]]
 id = "dfco"
@@ -1535,7 +1606,7 @@ functions = [
     "0008c3fa",
 ]
 maps = []
-signals = []
+signals = ["ffff245c", "ffff25b9"]
 
 [[block]]
 id = "limiters"
@@ -1554,7 +1625,7 @@ functions = [
     "00076a4e",
 ]
 maps = []
-signals = []
+signals = ["ffff4188"]
 
 [[block]]
 id = "immobilizer"
@@ -1699,9 +1770,11 @@ functions = [
     "000cc5f0",
     "000cc6a2",
     "000cc720",
+    "000cc94e",
+    "000ccb7c",
 ]
 maps = []
-signals = []
+signals = ["ffff2630"]
 
 [[block]]
 id = "aux-outputs"
@@ -1739,7 +1812,7 @@ functions = [
     "000b9614",
 ]
 maps = []
-signals = ["ffff24ca", "ffff2c53", "ffff2c54", "ffff2c56"]
+signals = ["ffff24ca", "ffff24d0", "ffff2c53", "ffff2c54", "ffff2c56"]
 
 [[block]]
 id = "misfire"
@@ -1771,7 +1844,14 @@ functions = [
     "000872d0",
 ]
 maps = []
-signals = []
+signals = [
+    "ffff2b73",
+    "ffff3101",
+    "ffff3102",
+    "ffff3104",
+    "ffff41c8",
+    "ffff55a2",
+]
 
 [[block]]
 id = "maf-monitors"
@@ -1851,7 +1931,7 @@ functions = [
     "000a3c00",
 ]
 maps = []
-signals = []
+signals = ["ffff22c4", "ffff22c5", "ffff2377", "ffff2722"]
 
 [[block]]
 id = "evap"
@@ -1898,6 +1978,8 @@ functions = [
 ]
 maps = ["000120ce", "0001255a", "00014a8a", "000237ac"]
 signals = [
+    "ffff1098",
+    "ffff10c4",
     "ffff11e4",
     "ffff14a4",
     "ffff14a6",
@@ -1911,9 +1993,17 @@ signals = [
     "ffff235c",
     "ffff23e6",
     "ffff23e8",
+    "ffff2abc",
+    "ffff2c92",
+    "ffff2c9c",
+    "ffff2e91",
     "ffff404a",
     "ffff4084",
     "ffff4086",
+    "ffff41b0",
+    "ffff41b8",
+    "ffff41e5",
+    "ffff4348",
 ]
 
 [[block]]
@@ -1938,7 +2028,7 @@ functions = [
     "000b7c84",
 ]
 maps = []
-signals = []
+signals = ["ffff3510", "ffff9290", "ffff930d", "ffff9310"]
 
 [[block]]
 id = "vtc-monitors"
@@ -1958,7 +2048,7 @@ functions = [
     "00090e5e",
 ]
 maps = []
-signals = []
+signals = ["ffff3582", "ffff3583", "ffff358b", "ffff358c"]
 
 [[block]]
 id = "sensor-monitors"
@@ -1999,7 +2089,7 @@ functions = [
     "000bb844",
 ]
 maps = []
-signals = []
+signals = ["ffff274a", "ffff274f", "ffff2752", "ffff275a"]
 
 [[block]]
 id = "dtc-manager"
@@ -2014,6 +2104,8 @@ specs = [
 ]
 functions = [
     "000259e4",
+    "00025c36",
+    "00025d02",
     "00025e20",
     "0007bfc4",
     "0007c3b4",
@@ -2037,7 +2129,7 @@ functions = [
     "000b4ef8",
 ]
 maps = []
-signals = []
+signals = ["ffff16d4", "ffff2bda", "ffff41da", "ffff54ea"]
 
 [[block]]
 id = "diag-services"
@@ -2090,19 +2182,24 @@ functions = [
     "000c2efa",
     "000c2f10",
     "000c2fbe",
+    "000c338a",
     "000c3746",
     "000c38de",
     "000c3b14",
     "000c3de4",
+    "000c4460",
     "000c4506",
     "000c456c",
     "000c47ea",
     "000c4ace",
+    "000c509e",
     "000c5236",
+    "000c5372",
     "000c577a",
     "000c590e",
     "000c5cb2",
     "000c5d2e",
+    "000c6b68",
     "000c7914",
 ]
 maps = []
@@ -2145,9 +2242,26 @@ summary = """
 ATU-II periodic interrupt, pending-task dispatch, engine-event task feeder, \
 and main-loop snapshot copier."""
 generic = true
-functions = ["0002040c", "000208f8", "000209d8", "00020dfe", "00027e24"]
+functions = [
+    "0002040c",
+    "000208f8",
+    "000209d8",
+    "00020dfe",
+    "00027e24",
+    "000a9554",
+]
 maps = []
-signals = ["ffff128c"]
+signals = [
+    "ffff1198",
+    "ffff119c",
+    "ffff128c",
+    "ffff84b9",
+    "ffff84ba",
+    "ffff84bb",
+    "ffff84c3",
+    "ffff84c4",
+    "ffff9f24",
+]
 
 [[block]]
 id = "startup"
@@ -2162,6 +2276,7 @@ functions = [
     "00026e1c",
     "00026f08",
     "00026f30",
+    "00026f4c",
     "0002718a",
     "000274ac",
     "00027aa2",
@@ -2205,7 +2320,7 @@ name = "Serial EEPROM"
 stage = "platform"
 summary = "SCI2-backed EEPROM read primitive and its stable read wrapper."
 specs = ["defs/analysis/diagnostics/JK08A.work-support.md"]
-functions = ["00066bd0", "0006727c"]
+functions = ["00066bd0", "0006727c", "00067358"]
 maps = []
 signals = []
 
@@ -2242,6 +2357,7 @@ functions = [
     "00022558",
     "00022590",
     "000259aa",
+    "000259be",
     "000259d0",
     "00026014",
     "00026040",
@@ -2288,6 +2404,7 @@ functions = [
     "000268a4",
     "00026944",
     "00026984",
+    "000269c4",
     "00026a0c",
     "00026a5c",
     "00026a60",

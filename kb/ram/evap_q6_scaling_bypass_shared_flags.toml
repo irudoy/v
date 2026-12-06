@@ -1,5 +1,6 @@
 summary = "Selector between a bypass constant and interpolation in 000b1e48."
 level = "code"
+block = "evap/block"
 unit = "bitfield"
 
 [[ledger]]

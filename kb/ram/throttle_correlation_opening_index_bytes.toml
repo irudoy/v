@@ -9,6 +9,7 @@ The physical interpretation of this byte is unresolved; the helper result \
 and producer are not established by this placement claim.""",
 ]
 level = "code"
+block = "sensor_monitors/block"
 unit = "raw"
 
 [[ledger]]
