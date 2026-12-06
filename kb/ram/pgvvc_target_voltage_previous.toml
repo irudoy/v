@@ -1,0 +1,19 @@
+summary = """
+Previous-tick copy of ramped PGVVC target charging voltage ffff1902 archived \
+by 0007bb5e."""
+block = "alternator_charging/block"
+width = 8
+signed = false
+unit = "V"
+scale = "x*0.08"
+to_raw = "x/0.08"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007bc14"

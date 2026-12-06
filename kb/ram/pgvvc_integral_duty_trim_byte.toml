@@ -1,0 +1,20 @@
+summary = """
+Offset-binary (128 = 0) PGVVC integral voltage-feedback duty trim updated by \
+0007bc98 (clamped +-20 counts = +-10.0%) and added to base duty ffff1320 in \
+0007bd7e."""
+block = "alternator_charging/block"
+width = 8
+signed = false
+unit = "percent"
+scale = "(x-128)*0.5"
+to_raw = "x*2+128"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1321"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007bd76"

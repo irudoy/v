@@ -1,0 +1,18 @@
+title = "Latch PGVVC low-voltage crank sag flag"
+summary = """
+Compares previous-cycle battery voltage ffff1108 (0.08 V/count) against \
+ROM8[0x8323]=84 (6.72 V) and latches ffff41af.bit4 whenever battery voltage \
+sags to or below the threshold."""
+level = "code"
+role = "service"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007b606"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b606"

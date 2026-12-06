@@ -1,0 +1,19 @@
+title = "Accumulate CAN 0x551 fuel-consumption counter"
+summary = """
+Scales instantaneous injection flow into pulse counts, accumulates the \
+16-bit fractional fuel consumption counter ffff13ba, publishes its high byte \
+ffff13b0 for CAN 0x551 serializer 000c5372, and maintains a 10-sample \
+rolling sum in ffff23e0/ffff23c6."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007be54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007be54"

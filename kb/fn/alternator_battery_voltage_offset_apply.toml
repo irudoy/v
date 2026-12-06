@@ -1,0 +1,18 @@
+title = "Build offset-adjusted battery voltage byte for PGVVC"
+summary = """
+Computes offset-adjusted battery voltage byte ffff1a58 = sat_u8(u8[ffff1108] \
++ ROM8[0x8d4b]) (0.08 V/count, stock offset 0) consumed by threshold builder \
+0007b650 and voltage feedback integrator 0007bc98."""
+level = "code"
+role = "service"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007b622"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b622"

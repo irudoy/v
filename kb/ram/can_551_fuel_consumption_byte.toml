@@ -1,0 +1,20 @@
+summary = """
+High byte of 16-bit fractional fuel-consumption accumulator ffff13ba \
+published by 0007be54 and serialized onto CAN 0x551 by feedback_serializer \
+000c5372."""
+block = "fuel_quantity/block"
+width = 8
+signed = false
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff13b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007beb4"

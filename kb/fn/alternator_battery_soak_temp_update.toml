@@ -1,0 +1,20 @@
+title = "Update cold-soak battery/ambient temperature estimate"
+summary = """
+Updates cold-soak battery/ambient temperature byte ffff479e (degC + 50) for \
+PGVVC by bounding it between coolant ffff1071 and intake air temperature \
+ffff2733, or resetting it to 0xff on cold-soak start when |ECT - IAT| <= \
+ROM8[0x832a]=6, max(ECT, IAT) <= ROM8[0x832b]=85 (35 degC), and edge flags \
+ffff244f.bit5 && !ffff2453.bit5 hold."""
+level = "code"
+role = "service"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007b588"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b588"

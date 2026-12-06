@@ -1,0 +1,20 @@
+summary = """
+PGVVC operating mode code written by 0007bb5e: 0 = disabled (14.00 V), 1 = \
+fuel-economy float (13.04 V), 2 = high-current charge (14.00 V), 11 = \
+post-event hold (13.84 V)."""
+block = "alternator_charging/block"
+width = 8
+signed = false
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1395"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007bbb4"

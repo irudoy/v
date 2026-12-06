@@ -594,11 +594,14 @@ functions = [
     "0005727a",
     "00057608",
     "0005b7ec",
+    "0007be54",
+    "0007beee",
     "000befb0",
 ]
 maps = ["0000893d", "00008940"]
 signals = [
     "ffff10b8",
+    "ffff13b0",
     "ffff15dc",
     "ffff16ff",
     "ffff196a",
@@ -2253,9 +2256,33 @@ temperature estimate, voltage- and temperature-compensated charging-current \
 threshold 0x11F6A, battery-current hysteresis state machine, target charging \
 voltage, and alternator regulator duty 0xFFFF23BE / 0xFFFF2332 (DID 0x117B \
 ALT DUTY, CAN 0x1F9)."""
-functions = ["00039be2", "0007b650", "0007b7c0"]
+functions = [
+    "00039be2",
+    "0007b534",
+    "0007b588",
+    "0007b606",
+    "0007b622",
+    "0007b650",
+    "0007b7c0",
+    "0007bb5e",
+    "0007bc98",
+    "0007bd7e",
+]
 maps = []
-signals = ["ffff1393", "ffff1394", "ffff1a58", "ffff2332", "ffff479e"]
+signals = [
+    "ffff1320",
+    "ffff1321",
+    "ffff1393",
+    "ffff1394",
+    "ffff1395",
+    "ffff1902",
+    "ffff1903",
+    "ffff1904",
+    "ffff1a58",
+    "ffff2332",
+    "ffff23be",
+    "ffff479e",
+]
 
 [[endpoint]]
 id = "crank-sensor"

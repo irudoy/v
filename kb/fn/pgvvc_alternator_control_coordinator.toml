@@ -1,0 +1,22 @@
+title = "PGVVC alternator control coordinator"
+summary = """
+Top-level PGVVC alternator control coordinator dispatched from scheduler \
+table 0x219f4. Checks ROM8[0x88c4].bit2 enable (stock 0x0f) and Active Test \
+override ffff99cd.bit6 (clamping ffff9972 to <= 200, i.e. 100.0% at \
+0.5%/count); otherwise runs the 8-stage PGVVC pipeline (0007b588, 0007b606, \
+0007b622, 0007b650, 0007b7c0, 0007bb5e, 0007bc98, 0007bd7e) writing \
+alternator regulator duty ffff23be (snapshotted by 00020dfe to ffff2332 for \
+DID 0x117B ALT DUTY and CAN 0x1F9)."""
+level = "code"
+role = "dispatch"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007b534"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b534"

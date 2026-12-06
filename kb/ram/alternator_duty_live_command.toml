@@ -1,0 +1,22 @@
+summary = """
+Live PGVVC alternator regulator duty command written by 0007b534 (enable=0 \
+or Active Test override) and 0007bd7e (clamped 20..80% or 0% autonomous), \
+read by 0007bc98, and copied by coherent_snapshot 00020dfe (+2 of 140-byte \
+ffff23bc -> ffff2330 copy) into alternator_duty_did_source (ffff2332) for \
+DID 0x117B ALT DUTY and CAN 0x1F9."""
+block = "alternator_charging/block"
+width = 8
+signed = false
+unit = "percent"
+scale = "x*0.5"
+to_raw = "x*2"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff23be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007be10"

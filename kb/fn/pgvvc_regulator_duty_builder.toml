@@ -1,0 +1,22 @@
+title = "Build and clamp PGVVC alternator regulator duty command"
+summary = """
+Converts ramped target voltage ffff1902 (0.08 V/count) into linear base duty \
+ffff1320 = clamp_u8(floor(16*ffff1902/5) - 2*ROM8[0x8513]) \
+(ROM8[0x8513]=220, mapping 12.0..15.0 V to 20..80% at 0.5%/count), adds \
+integral trim ffff1321 - 128, outputs 0 when PGVVC is inactive \
+(!ffff24ce.bit5 && ffff1902 == ffff1903), otherwise clamps to \
+ROM8[0x82f5]=40 (20%)..ROM8[0x82f4]=160 (80%) and stores live duty \
+ffff23be."""
+level = "code"
+role = "service"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007bd7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007bd7e"

@@ -1,0 +1,19 @@
+summary = """
+Feed-forward PGVVC alternator regulator base duty computed by 0007bd7e from \
+ramped target voltage ffff1902 before adding integral trim ffff1321."""
+block = "alternator_charging/block"
+width = 8
+signed = false
+unit = "percent"
+scale = "x*0.5"
+to_raw = "x*2"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1320"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007bdc6"

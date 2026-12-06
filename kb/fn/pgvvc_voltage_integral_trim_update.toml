@@ -1,0 +1,21 @@
+title = "Update PGVVC integral voltage-feedback duty trim"
+summary = """
+Integral voltage-feedback controller updating offset-binary duty trim byte \
+ffff1321 (128 = 0, clamped to +-ROM8[0x8d48..0x8d49]=+-20) every \
+ROM8[0x8b4f]=5 ticks via timers ffff2548/ffff2549 by \
++-ROM8[0x8285..0x8286]=+-1 comparing measured battery voltage ffff1a58 \
+against ramped target ffff1902 with deadband ROM8[0x8d4c..0x8d4d]; holds \
+when live duty ffff23be == 0 or inhibit byte ffff1740 != 0."""
+level = "code"
+role = "service"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007bc98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007bc98"

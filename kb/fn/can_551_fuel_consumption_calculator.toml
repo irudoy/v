@@ -1,0 +1,21 @@
+title = "Calculate instantaneous fuel flow for CAN 0x551 consumption counter"
+summary = """
+Periodic fuel-consumption calculator dispatched from scheduler table \
+0x21b04. Computes effective injection flow from bfs_scheduler_snapshot_word \
+(ffff1024), fuel_multiplier_after_inhibit (ffff22e6), \
+injection_signed_pulse_addend (ffff2300), and ltft_b1 (ffff2302) gated by \
+fuel_inhibit_mask (ffff22e0 == 0), scales by 625/256 into ffff1914, and \
+delegates accumulation to 0007be54."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007beee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007beee"

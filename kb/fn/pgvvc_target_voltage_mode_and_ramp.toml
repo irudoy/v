@@ -1,0 +1,21 @@
+title = "Select PGVVC target voltage mode and slew-rate ramp"
+summary = """
+Selects PGVVC mode ffff1395 and raw target voltage ffff1903 (0.08 V/count: \
+mode 0 disabled 175 = 14.00 V; mode 1 fuel-economy float ROM8[0x8d4a]=163 = \
+13.04 V; mode 2 high-current charge ROM8[0x8d41]=175 = 14.00 V; mode 11 \
+post-event hold ROM8[0x8d4f]=173 = 13.84 V with ROM8[0x8e4c]=60-tick timer \
+ffff24f8) and ramps active target ffff1902 by ROM8[0x8517..0x8518]=1 (0.08 \
+V/tick on ffff84c3.bit6), archiving the previous target in ffff1904."""
+level = "code"
+role = "service"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007bb5e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007bb5e"
