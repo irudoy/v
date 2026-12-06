@@ -1466,15 +1466,39 @@ class Classification:
     rotational_idle: str = "absent"
 
 
-# Exact pre-5AT-CAN-PN RICF v2 Rotational Idle unit digests (7mfk images built
-# before 4c5ad76c added the CAN 0x174 target/current gear P/N nibble gate).
+# Exact erased SHA-256 of the 192-byte isc_freeze span (0x000D8040..0x000D8100),
+# which remained 0xFF in every RICF v2 generation before ISC freeze.
+ERASED_ISC_FREEZE_SHA256 = (
+    "8f62c344eff1568474fb693b8c18526629db443b9653a84264189c97693605de"
+)
+# Hook keys that remained at their stock words in historical RICF v2 endpoints
+# built before the closed-loop and learned ISC freeze hooks were added.
+PRE_ISC_FREEZE_STOCK_HOOKS = frozenset({"isc_learning", "isc_feedback"})
+
+# Exact historical RICF v2 Rotational Idle unit digests:
+# - ricf-v2-pre-can-pn: 7mfk images built before 4c5ad76c added the CAN 0x174
+#   target/current gear P/N nibble gate (and before ISC freeze).
+# - ricf-v2-can-pn: 7mfk images built with the CAN 0x174 P/N gate before ISC
+#   freeze added the isc_freeze unit and hooks.
 HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS = {
     "ricf-v2-pre-can-pn": {
+        "isc_freeze": ERASED_ISC_FREEZE_SHA256,
         "wrappers": "0fcc34bca42ed233e4a5cf495d02c01186c21c1c76dfcc095444da211d1737cc",
         "ignition_feedback": "d7e2551fdf3db08e6ea22307dc6abc4a3bfe989f7de4b67efabdb247020c0095",
         "injector_cut": "9db276a89afd8de79ebe7315b61ab87723b8dacd585512ddce0c88a25c3cd0af",
         "engine": "b457d667ef871134d6c3073649ae9a51728c4a9824714b8435da5166d4315254",
     },
+    "ricf-v2-can-pn": {
+        "isc_freeze": ERASED_ISC_FREEZE_SHA256,
+        "wrappers": "0fcc34bca42ed233e4a5cf495d02c01186c21c1c76dfcc095444da211d1737cc",
+        "ignition_feedback": "d7e2551fdf3db08e6ea22307dc6abc4a3bfe989f7de4b67efabdb247020c0095",
+        "injector_cut": "9db276a89afd8de79ebe7315b61ab87723b8dacd585512ddce0c88a25c3cd0af",
+        "engine": "d8aec541d05e5c74acb4c4ebc7bad86f574bf322b462d2b77152360b4d8fdf55",
+    },
+}
+HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS = {
+    "ricf-v2-pre-can-pn": PRE_ISC_FREEZE_STOCK_HOOKS,
+    "ricf-v2-can-pn": PRE_ISC_FREEZE_STOCK_HOOKS,
 }
 
 
@@ -1534,13 +1558,21 @@ def require_coherent_rotational_idle_endpoint(
     )):
         return "current"
 
-    if all((configuration_current, reserve_erased, hooks_current, dids_current)):
+    if all((configuration_current, reserve_erased, dids_current)):
         unit_digests = {
             unit.key: sha256(source[unit.span.start : unit.span.end])
             for unit in layout.assembly_units
         }
         for key, expected_digests in HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS.items():
-            if unit_digests == expected_digests:
+            if unit_digests != expected_digests:
+                continue
+            stock_hooks = HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS.get(key, frozenset())
+            hooks_match = all(
+                hook_values[hook.key]
+                == (hook.stock if hook.key in stock_hooks else hook.replacement)
+                for hook in layout.hooks
+            )
+            if hooks_match:
                 return key
 
     raise EndpointError(f"{context}: partial or unknown Rotational Idle state")

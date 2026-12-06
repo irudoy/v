@@ -252,7 +252,7 @@ class RotationalIdleCompositionTests(unittest.TestCase):
         comp = rotational_idle_compose.compose(layout=layout)
         self.assertEqual(len(comp.data), 0x100000)
         self.assertEqual(comp.diagnostic_count, 5)
-        self.assertEqual(comp.code_entry_count, 10)
+        self.assertEqual(comp.code_entry_count, 12)
         self.assertEqual(comp.sha256, layout.expected_composition_sha256)
 
 
@@ -332,15 +332,43 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             extract_calibration.extract(damaged, rom="JK08A")
 
     def test_historical_rotational_idle_endpoint_classifies_and_upgrades(self):
-        unit_keys = {u.key for u in self.target.rotational_idle_layout.assembly_units}
+        layout = self.target.rotational_idle_layout
+        unit_keys = {u.key for u in layout.assembly_units}
         registered = runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS
         self.assertIn("ricf-v2-pre-can-pn", registered)
+        self.assertIn("ricf-v2-can-pn", registered)
         for key, digests in registered.items():
             self.assertEqual(set(digests), unit_keys, key)
             for digest in digests.values():
                 self.assertEqual(len(digest), 64, key)
+        # Reconstruct an exact ricf-v2-can-pn image (erased isc_freeze + stock ISC hooks).
+        built_can_pn = bytearray(build_rom.build_image(self.stock, rom="JK08A").data)
+        isc_unit = layout.assembly_unit_by_key["isc_freeze"]
+        built_can_pn[isc_unit.span.start : isc_unit.span.end] = (
+            bytes([0xFF]) * isc_unit.span.size
+        )
+        for hook_key in ("isc_learning", "isc_feedback"):
+            hook = layout.hook_by_key[hook_key]
+            built_can_pn[hook.address : hook.address + hook.width] = (
+                hook.stock.to_bytes(hook.width, layout.byte_order)
+            )
+        can_pn_image = bytes(
+            rom_checksums.recalculate(built_can_pn, self.target.checksum_layout)
+        )
+        can_pn_cls = runtime_endpoints.classify_runtime(
+            can_pn_image, self.target, "ricf-v2-can-pn"
+        )
+        self.assertEqual(can_pn_cls.rotational_idle, "ricf-v2-can-pn")
+        self.assertEqual(can_pn_cls.rolling, "current")
+        self.assertEqual(can_pn_cls.telemetry, "current")
+        self.assertEqual(
+            build_rom.upgrade_image(can_pn_image, rom="JK08A").data,
+            build_rom.build_image(self.stock, rom="JK08A").data,
+        )
+
+        # Verify synthetic historical endpoint with all current hooks too.
         built = bytearray(build_rom.build_image(self.stock, rom="JK08A").data)
-        engine = self.target.rotational_idle_layout.assembly_unit_by_key["engine"]
+        engine = layout.assembly_unit_by_key["engine"]
         built[engine.span.start] ^= 0x01
         historical_image = bytes(
             rom_checksums.recalculate(built, self.target.checksum_layout)
@@ -349,7 +377,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             u.key: runtime_endpoints.sha256(
                 historical_image[u.span.start : u.span.end]
             )
-            for u in self.target.rotational_idle_layout.assembly_units
+            for u in layout.assembly_units
         }
         with mock.patch.dict(
             runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS,

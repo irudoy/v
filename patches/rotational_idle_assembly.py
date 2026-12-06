@@ -21,6 +21,8 @@ from patches import rotational_idle_layout as layout_model
 DEFAULT_PAYLOADS = Path(__file__).with_name("rotational-idle-payloads.toml")
 
 SOURCE_LABELS = {
+    "isc_wrapper": "ri_isc_wrapper",
+    "isc_learn_wrapper": "ri_isc_learn_wrapper",
     "startup_wrapper": "ri_startup_wrapper",
     "periodic_wrapper": "ri_periodic_wrapper",
     "idle_air_wrapper": "ri_idle_air_wrapper",

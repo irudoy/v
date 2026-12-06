@@ -5,7 +5,7 @@ Binds every Rotational Idle assembly unit to an independently GNU-assembled
 blob and the SHA-locked composition, applies only documented simulator-only
 RAM literal relocations and stock-function stubs without altering any
 instruction byte under test, compiles and runs rotational_idle_harness.c in
-GNU sh-elf-run, and verifies full execution of all ten Rotational Idle code
+GNU sh-elf-run, and verifies full execution of all twelve Rotational Idle code
 entries and their instruction spans.
 """
 
@@ -42,6 +42,11 @@ STUB_LOG = 0x0100FE00
 S30_FLAGS_ALIAS = 0x010099C4
 S30_VAL_ALIAS = 0x01009925
 IAVL_WORDS_ALIAS = 0x01005708
+ISC_FB_ALIAS = 0x01001230
+ISC_ACC_ALIAS = 0x0100121E
+ISC_RATCHET_ALIAS = 0x010013F7
+ISC_LOOKUP_ALIAS = 0x01001722
+ISC_LEARN_PERMIT_ALIAS = 0x01002491
 
 
 class VerificationError(RuntimeError):
@@ -195,6 +200,79 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
             nop
             .align 4
         1:  .long {STUB_LOG + 0x34:#x}
+        """,
+        # 0x00044910: stock live ISC integrator -> count and mutate all 4 cells
+        0x00044910: f"""
+            mov.l 1f, r1
+            mov.l @r1, r0
+            add #1, r0
+            mov.l r0, @r1
+            mov.l 2f, r1
+            mov.w 6f, r0
+            mov.w r0, @r1
+            mov.l 3f, r1
+            mov.w 7f, r0
+            mov.w r0, @r1
+            mov.l 4f, r1
+            mov #-102, r0
+            mov.b r0, @r1
+            mov.l 5f, r1
+            mov #-68, r0
+            mov.b r0, @r1
+            rts
+            nop
+            .align 2
+        6:  .word 0x1234
+        7:  .word 0x5678
+            .align 4
+        1:  .long {STUB_LOG + 0x3C:#x}
+        2:  .long {ISC_FB_ALIAS:#x}
+        3:  .long {ISC_ACC_ALIAS:#x}
+        4:  .long {ISC_RATCHET_ALIAS:#x}
+        5:  .long {ISC_LOOKUP_ALIAS:#x}
+        """,
+        # 0x00044408: stock learned ISC task wrapper -> count passthrough
+        0x00044408: f"""
+            mov.l 1f, r1
+            mov.l @r1, r0
+            add #1, r0
+            mov.l r0, @r1
+            rts
+            nop
+            .align 4
+        1:  .long {STUB_LOG + 0x40:#x}
+        """,
+        # 0x00043BF4: stock learned ISC condition evaluator -> count and set permit bit6
+        0x00043BF4: f"""
+            mov.l 1f, r1
+            mov.l @r1, r0
+            add #1, r0
+            mov.l r0, @r1
+            mov.l 2f, r2
+            mov.b @r2, r0
+            or #0x40, r0
+            mov.b r0, @r2
+            rts
+            nop
+            .align 4
+        1:  .long {STUB_LOG + 0x44:#x}
+        2:  .long {ISC_LEARN_PERMIT_ALIAS:#x}
+        """,
+        # 0x00043E62: stock learned ISC offset updater -> count and record seen permit byte
+        0x00043E62: f"""
+            mov.l 1f, r1
+            mov.l @r1, r0
+            add #1, r0
+            mov.l r0, @r1
+            mov.l 2f, r2
+            mov.b @r2, r0
+            extu.b r0, r0
+            mov.l r0, @(4, r1)
+            rts
+            nop
+            .align 4
+        1:  .long {STUB_LOG + 0x48:#x}
+        2:  .long {ISC_LEARN_PERMIT_ALIAS:#x}
         """,
     }
     for addr, text in stubs.items():

@@ -209,7 +209,7 @@ Hooking `0x0002C0C0` (`ri_injector_hook`):
     fighting with stock `idle_ignition`.
 - Otherwise, tail-jumps to `0x000D3EA0` (Rolling Launch ignition adapter).
 
-### 5. Side-Effect Suppression (`misfire`, `STFT`, `LTFT`, `IAVL`, `P0506/P0507`)
+### 5. Side-Effect Suppression (`misfire`, `ISC`, `STFT`, `LTFT`, `IAVL`, `P0506/P0507`)
 
 - **Misfire monitor (`P0300..P0306`):** `misfire_monitor_coordinator`
   (`0x00082C8A`) suspends monitoring and zeroes accumulators whenever
@@ -238,6 +238,29 @@ Hooking `0x0002C0C0` (`ri_injector_hook`):
   `0x00021A98` (`0x00054134`). While `ri_suppress_trims != 0`, it saves
   `u16[0xFFFF5708]` and `u16[0xFFFF570A]`, runs stock `0x00054134`, and
   restores both words so IAVL cannot drift during elevated idle.
+- **Closed-loop ISC feedback and learned ISC offset:** Without ISC freeze,
+  targets below stock warm idle (`~715..750 RPM`) cause the stock idle-air
+  dispatcher (`0x00041E84`) to wind up its live integrator (`s16[0xFFFF1230]`)
+  and fast underspeed ratchet (`u8[0xFFFF13F7]`) against Rotational Idle until
+  hitting the `567`-count opening-area ceiling, degrading below-stock RPM
+  stability and causing exit RPM flare. Two wrappers in `isc_freeze`
+  (`0x000D8040..0x000D8100`) suppress both ISC paths while
+  `ri_suppress_trims != 0` (`ACTIVE`, `RAMP_OUT`, and `COOLDOWN`), while
+  leaving open-loop feedforward adders (coolant, A/C, electrical, steering,
+  and AT load) active:
+  - `ri_isc_wrapper` hooks `0x00041F00` (`0x00044910`,
+    `idle_air_periodic_map_lookup`). It runs stock `0x00044910` so unrelated
+    flags, timers, and coolant-dependent bounds remain current, then restores
+    `s16[0xFFFF1230]` (live closed-loop ISC feedback), `u16[0xFFFF121E]`
+    (fractional RPM-error accumulator), `u8[0xFFFF13F7]` (fast underspeed
+    peak-latch ratchet), and `u8[0xFFFF1722]` (underspeed lookup latch).
+  - `ri_isc_learn_wrapper` hooks `0x00041EEC` (`0x00044408`, which calls
+    `0x00043BF4` then tail-calls `0x00043E62`). It runs `0x00043BF4` normally
+    so shared idle flags and timers update, clears the learned-ISC permit bit
+    `u8[0xFFFF2491].bit6` (`0x40`), and tail-jumps to `0x00043E62` so
+    `s32[0xFFFF4958]` / `s16[0xFFFF4960]` cannot integrate a frozen non-zero
+    `s16[0xFFFF1230]` while preserving the inverted backup mirror
+    `0xFFFF494C = ~0xFFFF4960` and diagnostic reset paths.
 - **Idle Speed DTCs (`P0506`/`P0507`):** `0x000A40F4` triggers `P0507`
   (index `0xA6`) when actual RPM exceeds stock target idle by more than 200 RPM
   for `ROM8[0x8BD4] = 10` seconds. While `ri_suppress_trims != 0`, `ri_engine`
@@ -300,7 +323,8 @@ All multi-byte fields are big-endian:
 ### ROM and RAM Allocations (`7mfk`)
 
 - **Owned ROM:** `0x000D8000..0x000D9000` (4,096 B)
-  - `configuration`: `0x000D8000..0x000D8030` (48 B; `0x000D8030..0x000D8100` erased `0xFF`)
+  - `configuration`: `0x000D8000..0x000D8030` (48 B; `0x000D8030..0x000D8040` erased `0xFF`)
+  - `isc_freeze`: `0x000D8040..0x000D8100` (192 B: `ri_isc_wrapper` + `ri_isc_learn_wrapper`)
   - `wrappers`: `0x000D8100..0x000D8240` (320 B)
   - `ignition_feedback`: `0x000D8240..0x000D8340` (256 B)
   - `injector_cut`: `0x000D8340..0x000D84E0` (416 B)
@@ -371,6 +395,7 @@ frame layout.
 | `injector_event_isr` | `0002BE40` | `0002CAC8` | `0002CAC8` | `0002ED44` | `0002FE14` | `00032B5C` | `00033880` |
 | `injector_oneshot_mask_scheduler` | `0002C13C` | `0002CDC4` | `0002CDC4` | `0002F08C` | `000302B6` | `00032FFE` | `00033D22` |
 | `idle_air_target_floor_apply` | `000474A4` | `0004842A` | `0004842E` | `00060872` | `0006B80A` (word `FFFE834A`) | `0006FC12` (word `FFFE831E`) | pending |
+| `idle_air_periodic_map_lookup` (live ISC) | `00044910` | `000456FC` | `00045700` | `0005DB74` | `00068104` | `0006C3E0` | pending |
 | `closed_loop_feedback_disabled` | `0005DC24` | `0005FCF0` | `0005FCEC` | `0007B566` | `0008703C` | `0008B958` | pending |
 | `stft_diagnostic_word_publisher` | `0005C910` | `0005E9D8` | `0005E9D4` | `000795A4` | `000825BC` | `00086ED8` | `000889B0` |
 | `ltft_learning_permit_producer` | `00058740` | `0005A65C` | `0005A658` | `00074D04` | `000819B8` | `000862EC` | `00087D88` |

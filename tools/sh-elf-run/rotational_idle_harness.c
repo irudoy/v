@@ -1,6 +1,6 @@
 /* Executable SH-2E verification harness for exact JK08A Rotational Idle.
  *
- * Executes the exact ROM instruction bytes of all four Rotational Idle units
+ * Executes the exact ROM instruction bytes of all five Rotational Idle units
  * together with the live Map Switching MSCF v2 helpers (cf_validate_cfg_local,
  * cf_stationary_live, cf_accel_pressed) inside GNU sh-elf-run.
  *
@@ -14,6 +14,8 @@
 #define RAM_ADDR(hi)        (RAM_BASE + ((hi) & 0xFFFFU))
 
 /* Rotational Idle code entries (exact ROM addresses). */
+#define RI_ISC_WRAPPER      0x000D8040U
+#define RI_ISC_LEARN_WRAP   0x000D80B0U
 #define RI_STARTUP_WRAPPER  0x000D8100U
 #define RI_PERIODIC_WRAPPER 0x000D8130U
 #define RI_IDLE_AIR_WRAPPER 0x000D8158U
@@ -36,10 +38,15 @@
 #define RL_STATE            RAM_ADDR(0xFFFF5D40U)
 #define CF_RAM              RAM_ADDR(0xFFFF6000U)
 #define RPM_WORD            RAM_ADDR(0xFFFF11F4U)
+#define ISC_ACC_WORD        RAM_ADDR(0xFFFF121EU)
 #define IDLE_AIR_WORD       RAM_ADDR(0xFFFF122AU)
+#define ISC_FB_WORD         RAM_ADDR(0xFFFF1230U)
+#define ISC_RATCHET_BYTE    RAM_ADDR(0xFFFF13F7U)
+#define ISC_LOOKUP_BYTE     RAM_ADDR(0xFFFF1722U)
 #define APC_OUTPUT_BYTE     RAM_ADDR(0xFFFF2022U)
 #define PENDING_INJ_MASK    RAM_ADDR(0xFFFF2228U)
 #define BRAKE_BYTE          RAM_ADDR(0xFFFF2451U)
+#define ISC_PERMIT_BYTE     RAM_ADDR(0xFFFF2491U)
 #define APC_MODE_BYTE       RAM_ADDR(0xFFFF24C9U)
 #define TCM_TARGET_GEAR     RAM_ADDR(0xFFFF266AU)
 #define APP1_WORD           RAM_ADDR(0xFFFF269EU)
@@ -77,6 +84,11 @@
 #define STUB_FB_CALLS       (STUB_LOG + 0x30U)
 #define STUB_INJ_CALLS      (STUB_LOG + 0x34U)
 #define STUB_INJ_R4         (STUB_LOG + 0x38U)
+#define STUB_ISC_CALLS      (STUB_LOG + 0x3CU)
+#define STUB_ISCL_STOCK_CNT (STUB_LOG + 0x40U)
+#define STUB_ISCL_COND_CNT  (STUB_LOG + 0x44U)
+#define STUB_ISCL_UPD_CNT   (STUB_LOG + 0x48U)
+#define STUB_ISCL_SEEN_BYTE (STUB_LOG + 0x4CU)
 
 extern uint32_t invoke_r0(uint32_t entry);
 extern uint32_t invoke_r4(uint32_t entry, uint32_t arg);
@@ -104,7 +116,7 @@ static void fail(const char *msg, uint32_t a, uint32_t b) {
 
 static void clear_stub_log(void) {
     uint32_t i;
-    for (i = 0; i < 16U; i++) {
+    for (i = 0; i < 24U; i++) {
         *u32p(STUB_LOG + i * 4U) = 0U;
     }
 }
@@ -241,6 +253,52 @@ static void test_wrappers(void) {
     invoke_r0(RI_IAVL_WRAPPER);
     CHECK_EQ("iavl_restored", *u32p(IAVL_WORDS_ADDR), 0x12345678U);
     CHECK_EQ("iavl_calls", *u32p(STUB_IAVL_CALLS), 2U);
+
+    /* 7. Live ISC wrapper: passthrough lets stock mutate all 4 cells; suppressed
+     *    runs stock 0x00044910 then restores s16[0xFFFF1230] (including negative
+     *    value), u16[0xFFFF121E], u8[0xFFFF13F7], and u8[0xFFFF1722] bit-exact. */
+    *u8p(RI_STATE + 0x07U) = 0U;
+    *u16p(ISC_FB_WORD) = 0x0022U;
+    *u16p(ISC_ACC_WORD) = 0x0033U;
+    *u8p(ISC_RATCHET_BYTE) = 0x00U;
+    *u8p(ISC_LOOKUP_BYTE) = 0x00U;
+    invoke_r0(RI_ISC_WRAPPER);
+    CHECK_EQ("isc_pass_calls", *u32p(STUB_ISC_CALLS), 1U);
+    CHECK_EQ("isc_pass_fb", *u16p(ISC_FB_WORD), 0x1234U);
+    CHECK_EQ("isc_pass_acc", *u16p(ISC_ACC_WORD), 0x5678U);
+    CHECK_EQ("isc_pass_ratchet", *u8p(ISC_RATCHET_BYTE), 0x9AU);
+    CHECK_EQ("isc_pass_lookup", *u8p(ISC_LOOKUP_BYTE), 0xBCU);
+
+    *u8p(RI_STATE + 0x07U) = 1U;
+    *u16p(ISC_FB_WORD) = 0xFFF0U;    /* -16 signed */
+    *u16p(ISC_ACC_WORD) = 0x89ABU;   /* high bit set */
+    *u8p(ISC_RATCHET_BYTE) = 0x85U;  /* high bit set */
+    *u8p(ISC_LOOKUP_BYTE) = 0xC1U;   /* high bit set */
+    invoke_r0(RI_ISC_WRAPPER);
+    CHECK_EQ("isc_hold_calls", *u32p(STUB_ISC_CALLS), 2U);
+    CHECK_EQ("isc_hold_fb", *u16p(ISC_FB_WORD), 0xFFF0U);
+    CHECK_EQ("isc_hold_acc", *u16p(ISC_ACC_WORD), 0x89ABU);
+    CHECK_EQ("isc_hold_ratchet", *u8p(ISC_RATCHET_BYTE), 0x85U);
+    CHECK_EQ("isc_hold_lookup", *u8p(ISC_LOOKUP_BYTE), 0xC1U);
+
+    /* 8. Learned ISC wrapper: passthrough chains 0x00044408; suppressed runs
+     *    0x00043BF4, clears 0xFFFF2491.bit6 (preserving all other bits), and
+     *    tail-jumps to 0x00043E62. */
+    *u8p(RI_STATE + 0x07U) = 0U;
+    *u8p(ISC_PERMIT_BYTE) = 0x8DU;
+    invoke_r0(RI_ISC_LEARN_WRAP);
+    CHECK_EQ("iscl_pass_stock", *u32p(STUB_ISCL_STOCK_CNT), 1U);
+    CHECK_EQ("iscl_pass_cond", *u32p(STUB_ISCL_COND_CNT), 0U);
+    CHECK_EQ("iscl_pass_upd", *u32p(STUB_ISCL_UPD_CNT), 0U);
+
+    *u8p(RI_STATE + 0x07U) = 1U;
+    *u8p(ISC_PERMIT_BYTE) = 0x8DU;
+    invoke_r0(RI_ISC_LEARN_WRAP);
+    CHECK_EQ("iscl_supp_stock_unchanged", *u32p(STUB_ISCL_STOCK_CNT), 1U);
+    CHECK_EQ("iscl_supp_cond", *u32p(STUB_ISCL_COND_CNT), 1U);
+    CHECK_EQ("iscl_supp_upd", *u32p(STUB_ISCL_UPD_CNT), 1U);
+    CHECK_EQ("iscl_supp_seen_bit6_clear", *u32p(STUB_ISCL_SEEN_BYTE), 0x8DU);
+    CHECK_EQ("iscl_supp_ram_bit6_clear", *u8p(ISC_PERMIT_BYTE), 0x8DU);
 }
 
 static void test_ignition_and_feedback(void) {

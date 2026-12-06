@@ -9,7 +9,7 @@ rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 base_composition_sha256 = "793707177b620d789862a6dfad98d904f209f65ea2b86acf5deb36a0c0f41ae9"
-expected_composition_sha256 = "7c15bd9c08550fda4e396c83771d5c3d7cba171b5649dc66790c96a83f6261a9"
+expected_composition_sha256 = "e3d9ec74cc8140b1942632c1f0cab300008c90608bbec0d61b451e2dc4ca4a07"
 free_rom_start = 0x000D8000
 free_rom_end = 0x000E1C2A
 owned_rom_start = 0x000D8000
@@ -27,6 +27,18 @@ active_start = 0xFFFF6200
 active_end = 0xFFFF6240
 future_start = 0xFFFF6240
 future_end = 0xFFFF6280
+
+[[code_region]]
+key = "isc_wrapper"
+start = 0x000D8040
+end = 0x000D80B0
+entry = 0x000D8040
+
+[[code_region]]
+key = "isc_learn_wrapper"
+start = 0x000D80B0
+end = 0x000D8100
+entry = 0x000D80B0
 
 [[code_region]]
 key = "startup_wrapper"
@@ -87,6 +99,18 @@ key = "engine"
 start = 0x000D84E0
 end = 0x000D8D00
 entry = 0x000D84E0
+
+[[assembly_unit]]
+key = "isc_freeze"
+source = "rotational-idle-isc-freeze.s"
+start = 0x000D8040
+end = 0x000D8100
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "92d88e7396f044c09d935d5aef9a0196dcef7ec98271e501a29fc7ffef1b144b"
+instruction_count = 57
+data_bytes = 44
+code_regions = ["isc_wrapper", "isc_learn_wrapper"]
 
 [[assembly_unit]]
 key = "wrappers"
@@ -151,6 +175,22 @@ width = 4
 stock = 0x000D3860
 replacement = 0x000D8130
 purpose = "Run stock and Rolling Launch periodic tasks first, then advance Rotational Idle once per 10.24 ms scheduler tick."
+
+[[hook]]
+key = "isc_learning"
+address = 0x00041EEC
+width = 4
+stock = 0x00044408
+replacement = 0x000D80B0
+purpose = "Clear learned-ISC permit bit 0xFFFF2491.bit6 between 0x00043BF4 and 0x00043E62 while Rotational Idle suppresses trims so learned idle air cannot drift against a frozen live ISC offset."
+
+[[hook]]
+key = "isc_feedback"
+address = 0x00041F00
+width = 4
+stock = 0x00044910
+replacement = 0x000D8040
+purpose = "Preserve closed-loop ISC feedback (s16[0xFFFF1230]), fractional accumulator (u16[0xFFFF121E]), and fast underspeed ratchet (u8[0xFFFF13F7], u8[0xFFFF1722]) across stock idle_air_periodic_map_lookup while Rotational Idle suppresses trims."
 
 [[hook]]
 key = "idle_air_opening_area"
