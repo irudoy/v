@@ -49,12 +49,17 @@ closed on any violated gate:
   requiring both `APP1` and `APP2` at or below `app_release_max`.
 - **Brake released gate:** `STOP LAMP SW` (`0xFFFF2451.bit7` on `7mfk`, from
   `PH1`) must be `0`.
-- **Park / Neutral gate:** `P/N POSI SW` is always required. On `7mfk`,
-  `diagnostic_status_dids_1302_1306_pack` (`0x0002E0D4`) publishes `DID 0x1302`
-  bit 2 (`P/N POSI SW`) as the logical inverse of `0xFFFF4217.bit1`, which
-  `discrete_switch_input_state_builder` (`0x00038618`, periodic slot
-  `0x0002186C`) updates from port pin `PH4` (`0xFFFFF72C.bit4`). Therefore
-  `P/N` is active iff `(u8[0xFFFF4217] & 0x02) == 0`.
+- **Park / Neutral gate:** `P/N` is always required. On `7mfk` (all four
+  `7MFKAVN86` targets are 5AT), `ri_sample_inputs` requires both the discrete
+  port input (`(u8[0xFFFF4217] & 0x02) == 0`, updated from `PH4` by
+  `discrete_switch_input_state_builder` `0x00038618`) and live TCM CAN `0x174`
+  Park/Neutral confirmation (`u8[0xFFFF266A] == 0x0A && u8[0xFFFF27DE] == 0x0A`,
+  the target and current gear nibbles decoded from `0x174` byte 3 by
+  `can_174_transmission_payload_decoder` `0x000C47EA`). On 5AT vehicles, the
+  discrete `PH4` bit remains clear across `P`, `N`, `D`, and `R`, while CAN
+  `0x174` byte 3 publishes `0xAA` in `P`/`N`, `0x99` in `R`, and `0x11..0x55`
+  in `D`/`M`. On TCM timeout or invalid `0x174`, `can_174_invalid_fallback`
+  (`0x000C5CB2`) zeroes both bytes to `0x00`, so the gate fails closed.
 - **RPM bounds:** `32 <= actual_rpm_native <= 240` (`400..3000 RPM`, where
   `actual_rpm_native = u16[0xFFFF11F4]` at `12.5 RPM/count`). This prevents
   engine stall on the low side while supporting stock-like `675..750 RPM`
@@ -263,7 +268,7 @@ Hooking `0x0002C0C0` (`ri_injector_hook`):
 | `7` | `NOT_STATIONARY` | `cf_stationary_live` failed (moving or stale/invalid `0x284`) |
 | `8` | `PEDAL_PRESSED` | `cf_accel_pressed` true (`APP1` or `APP2 > app_release_max`) |
 | `9` | `BRAKE_PRESSED` | Brake pedal switch (`0xFFFF2451.bit7`) is pressed |
-| `10` | `NOT_PN` | `P/N POSI SW` (`!(0xFFFF4217.bit1)`) is OFF |
+| `10` | `NOT_PN` | Discrete `P/N` (`!(0xFFFF4217.bit1)`) is OFF or TCM `0x174` gear nibbles (`0xFFFF266A`/`0xFFFF27DE`) are not both `0x0A` |
 | `11` | `RPM_LOW` | `actual_rpm_native < 32` (`400 RPM`, anti-stall guard) |
 | `12` | `RPM_HIGH` | `actual_rpm_native > 240` (`3000 RPM`, overspeed guard) |
 | `13` | `ECU_FAULT` | P0335 APC fallback (`0xFFFF24C9.bit6`) asserted |

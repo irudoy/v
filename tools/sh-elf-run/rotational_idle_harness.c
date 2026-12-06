@@ -41,8 +41,10 @@
 #define PENDING_INJ_MASK    RAM_ADDR(0xFFFF2228U)
 #define BRAKE_BYTE          RAM_ADDR(0xFFFF2451U)
 #define APC_MODE_BYTE       RAM_ADDR(0xFFFF24C9U)
+#define TCM_TARGET_GEAR     RAM_ADDR(0xFFFF266AU)
 #define APP1_WORD           RAM_ADDR(0xFFFF269EU)
 #define APP2_WORD           RAM_ADDR(0xFFFF26A2U)
+#define TCM_CURRENT_GEAR    RAM_ADDR(0xFFFF27DEU)
 #define ASCD_BTN_BYTE       RAM_ADDR(0xFFFF2A85U)
 #define CAN_551_MIL_BYTE    RAM_ADDR(0xFFFF3AD8U)
 #define CAN_551_ASCD_BYTE   RAM_ADDR(0xFFFF3ADAU)
@@ -152,6 +154,8 @@ static void setup_safe_stationary_inputs(void) {
     *u8p(P030_FLAGS_BYTE) = 0xC0U;
     *u8p(BRAKE_BYTE) = 0x00U;
     *u8p(PN_SWITCH_BYTE) = 0x00U;
+    *u8p(TCM_TARGET_GEAR) = 0x0AU;
+    *u8p(TCM_CURRENT_GEAR) = 0x0AU;
     *u8p(APC_MODE_BYTE) = 0x00U;
     *u8p(ASCD_BTN_BYTE) = 0x00U;
     *u16p(RPM_WORD) = 96U; /* 1200 RPM */
@@ -622,25 +626,44 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("returned_idle", *u8p(RI_STATE + 0x00U), 0U);
     CHECK_EQ("trims_restored", *u8p(RI_STATE + 0x07U), 0U);
 
-    /* 5. Gate violations: NOT_PN, BRAKE_PRESSED, PEDAL_PRESSED, NOT_STATIONARY, RPM_LOW (<32), RPM_HIGH (>240), ECU_FAULT. */
+    /* 5. Gate violations: NOT_PN (discrete + AT D/R/transition/fallback), BRAKE_PRESSED, PEDAL_PRESSED, NOT_STATIONARY, RPM_LOW (<32), RPM_HIGH (>240), ECU_FAULT. */
     {
         uint32_t g;
-        for (g = 0; g < 7U; g++) {
+        for (g = 0; g < 12U; g++) {
             invoke_r0(RI_STARTUP_WRAPPER);
             write_valid_config(0x03U);
             setup_safe_stationary_inputs();
             hold_toggle();
             CHECK_EQ("gate_setup_active", *u8p(RI_STATE + 0x00U), 1U);
-            if (g == 0U) { *u8p(PN_SWITCH_BYTE) = 0x02U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_not_pn", *u8p(RI_STATE + 0x01U), 10U); }
+            if (g == 0U) { *u8p(PN_SWITCH_BYTE) = 0x02U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_not_pn_pin", *u8p(RI_STATE + 0x01U), 10U); }
             if (g == 1U) { *u8p(BRAKE_BYTE) = 0x80U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_brake", *u8p(RI_STATE + 0x01U), 9U); }
             if (g == 2U) { *u16p(APP1_WORD) = 300U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_pedal", *u8p(RI_STATE + 0x01U), 8U); }
             if (g == 3U) { *u16p(CF_RAM + 0x02U) = 5U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_moving", *u8p(RI_STATE + 0x01U), 7U); }
             if (g == 4U) { *u16p(RPM_WORD) = 31U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_rpm_low", *u8p(RI_STATE + 0x01U), 11U); }
             if (g == 5U) { *u16p(RPM_WORD) = 241U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_rpm_high", *u8p(RI_STATE + 0x01U), 12U); }
             if (g == 6U) { *u8p(APC_MODE_BYTE) = 0x40U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_p0335", *u8p(RI_STATE + 0x01U), 13U); }
+            if (g == 7U) { *u8p(TCM_TARGET_GEAR) = 0x01U; *u8p(TCM_CURRENT_GEAR) = 0x01U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_not_pn_at_d", *u8p(RI_STATE + 0x01U), 10U); }
+            if (g == 8U) { *u8p(TCM_TARGET_GEAR) = 0x09U; *u8p(TCM_CURRENT_GEAR) = 0x09U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_not_pn_at_r", *u8p(RI_STATE + 0x01U), 10U); }
+            if (g == 9U) { *u8p(TCM_TARGET_GEAR) = 0x01U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_not_pn_at_target", *u8p(RI_STATE + 0x01U), 10U); }
+            if (g == 10U) { *u8p(TCM_CURRENT_GEAR) = 0x01U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_not_pn_at_current", *u8p(RI_STATE + 0x01U), 10U); }
+            if (g == 11U) { *u8p(TCM_TARGET_GEAR) = 0x00U; *u8p(TCM_CURRENT_GEAR) = 0x00U; invoke_r0(RI_ENGINE); CHECK_EQ("gate_not_pn_tcm_fallback", *u8p(RI_STATE + 0x01U), 10U); }
             CHECK_EQ("gate_forced_rampout", *u8p(RI_STATE + 0x00U), 2U);
             CHECK_EQ("gate_cut_zero", *u8p(RI_STATE + 0x04U), 0U);
         }
+        /* Entry refusal in D and R with discrete pin clear (5AT reproduction). */
+        invoke_r0(RI_STARTUP_WRAPPER);
+        write_valid_config(0x03U);
+        setup_safe_stationary_inputs();
+        *u8p(TCM_TARGET_GEAR) = 0x01U;
+        *u8p(TCM_CURRENT_GEAR) = 0x01U;
+        hold_toggle();
+        CHECK_EQ("refuse_at_d_phase", *u8p(RI_STATE + 0x00U), 0U);
+        CHECK_EQ("refuse_at_d_reason", *u8p(RI_STATE + 0x01U), 10U);
+        *u8p(TCM_TARGET_GEAR) = 0x09U;
+        *u8p(TCM_CURRENT_GEAR) = 0x09U;
+        hold_toggle();
+        CHECK_EQ("refuse_at_r_phase", *u8p(RI_STATE + 0x00U), 0U);
+        CHECK_EQ("refuse_at_r_reason", *u8p(RI_STATE + 0x01U), 10U);
     }
 
     /* 6. Corrupt phase fails closed. */

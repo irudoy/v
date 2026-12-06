@@ -10,7 +10,9 @@
 //   r9  = 0x000D8000 (RICF v2 configuration base, 48 bytes)
 //   r10 = current actual_rpm_native (u16[0xFFFF11F4])
 //   r11 = packed input flags:
-//         bit 0: pn_ok            ((u8[0xFFFF4217] & 0x02) == 0)
+//         bit 0: pn_ok            (((u8[0xFFFF4217] & 0x02) == 0)
+//                                  && (u8[0xFFFF266A] == 0x0A)
+//                                  && (u8[0xFFFF27DE] == 0x0A))
 //         bit 1: stationary_ok    (cf_validate_cfg_local && cf_stationary_live)
 //         bit 2: pedal_pressed    (!cf_valid || cf_accel_pressed)
 //         bit 3: brake_pressed    ((u8[0xFFFF2451] & 0x80) != 0)
@@ -606,9 +608,19 @@ sts.l pr,@-r15
 mov #0x0,r11
 
 // bit 0: pn_ok = ((u8[0xFFFF4217] & 0x02) == 0)
+//                && (u8[0xFFFF266A] == 0x0A)
+//                && (u8[0xFFFF27DE] == 0x0A)
 mov.l @(ri_in_pn_byte,pc),r1
 mov.b @r1,r0
 tst 0x2,r0
+bf ri_in_brake
+mov.l @(ri_in_tcm_target_gear,pc),r1
+mov.b @r1,r0
+cmp/eq 0xA,r0
+bf ri_in_brake
+mov.l @(ri_in_tcm_current_gear,pc),r1
+mov.b @r1,r0
+cmp/eq 0xA,r0
 bf ri_in_brake
 mov #0x1,r1
 or r1,r11
@@ -709,6 +721,10 @@ nop
 .align 4
 ri_in_pn_byte:
 .long 0xFFFF4217
+ri_in_tcm_target_gear:
+.long 0xFFFF266A
+ri_in_tcm_current_gear:
+.long 0xFFFF27DE
 ri_in_brake_byte:
 .long 0xFFFF2451
 ri_in_ascd_btn:
