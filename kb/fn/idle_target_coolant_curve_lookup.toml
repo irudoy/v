@@ -1,0 +1,16 @@
+summary = """
+Evaluates a coolant-indexed 1D idle target curve and clamps the scaled \
+output to 0..255 for idle_target_floor_and_work_support_adjustment."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004207a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004207a"

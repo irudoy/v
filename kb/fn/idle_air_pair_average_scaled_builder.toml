@@ -1,0 +1,16 @@
+summary = """
+Computes clamped scaled sum ((DAT[6] + DAT[0]) * ROM8) >> 1 (0..255) for the \
+idle_air periodic pipeline."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000466f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000466f8"

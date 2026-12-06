@@ -1,0 +1,17 @@
+summary = """
+Computes alternator field-load idle-air compensation (0..255) when \
+configuration bits are active and five alternator/charging fault DTC \
+predicates (including 0x11c) are clear."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00045d92"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00045d92"

@@ -1,0 +1,16 @@
+summary = """
+4-byte branch trampoline to idle_air_pair_average_scaled_builder 000466f8 \
+called by idle_air_periodic_coordinator."""
+level = "code"
+role = "kernel"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004672a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004672a"

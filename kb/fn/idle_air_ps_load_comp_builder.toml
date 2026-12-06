@@ -1,0 +1,17 @@
+summary = """
+Computes power steering pressure switch/sensor idle-air load compensation \
+(inhibited on PS sensor DTC 0x4d): includes Q8 IIR filter, 4-sample pressure \
+rise-rate derivative, and 4-tier gain selection."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00045a64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00045a64"

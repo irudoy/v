@@ -1,0 +1,18 @@
+summary = """
+SH7058 discrete GPIO output port writer under interrupt mask: packs \
+relay/solenoid control flags into port registers (+0x0c, +0x2e, +0x34) in \
+normal mode or applies diagnostic test overrides when test flag bit 0 is \
+set."""
+level = "code"
+role = "consumer"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000405e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000405e4"

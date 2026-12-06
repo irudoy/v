@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "sceptical-groundhog/fn"
+to = "idle_target_rpm_slew_limiter/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -233,7 +233,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "sceptical-groundhog/fn"
+to = "idle_target_rpm_slew_limiter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,17 @@
+summary = """
+Evaluates Idle Air Volume Learning (IAVL) entry and stability windows (RPM \
+band around target, gear/load/AC/fault stability timers) to assert learning \
+enable gates."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00043bf4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043bf4"

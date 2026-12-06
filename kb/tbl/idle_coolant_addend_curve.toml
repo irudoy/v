@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "tacky-crab/fn"
+to = "idle_air_volume_learning_integrator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -238,17 +238,17 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "idle_air_volume_learning_integrator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "idle_coolant_addend_lookup/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
-
-[[link]]
-type = "reader"
-to = "tacky-crab/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

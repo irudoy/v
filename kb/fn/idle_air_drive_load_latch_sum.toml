@@ -1,0 +1,16 @@
+summary = """
+Latches drive-gear idle-air load compensation on P/N-to-D transition (bit 4) \
+and saturates its sum with the active base load byte to 0..255."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000465ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000465ae"

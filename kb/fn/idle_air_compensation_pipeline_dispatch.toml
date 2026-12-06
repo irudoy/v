@@ -1,0 +1,17 @@
+summary = """
+12-step idle-air external load compensation pipeline dispatching AC, power \
+steering, alternator, electrical, fan, transient, and total-blend builders \
+(0004589e..000466a6)."""
+level = "code"
+role = "dispatch"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004586c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004586c"

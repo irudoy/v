@@ -60,7 +60,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "valiant-raccoon/fn/7mfk"
+to = "output_driver_spi_rx_isr/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

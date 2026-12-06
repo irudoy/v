@@ -1,0 +1,16 @@
+summary = """
+Computes dual-channel A/C load idle-air compensation terms, takes their \
+maximum, applies deadband hysteresis, and latches a snapshot on transition."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004589e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004589e"

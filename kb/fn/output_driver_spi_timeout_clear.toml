@@ -1,0 +1,17 @@
+summary = """
+Zeros output-driver SPI diagnostic status words for slots 15..20 when an SPI \
+sweep is busy/timed out, then invokes \
+output_driver_diagnostic_status_decoder 0004110a."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00040e28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00040e28"

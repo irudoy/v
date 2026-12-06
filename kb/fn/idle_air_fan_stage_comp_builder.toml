@@ -1,0 +1,16 @@
+summary = """
+Computes cooling-fan stage (1/2/3 with delay timers +0x42/+0x43) or \
+continuous-duty idle-air load compensation byte."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00046424"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046424"

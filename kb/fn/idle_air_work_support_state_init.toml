@@ -1,0 +1,17 @@
+summary = """
+One-time initializer for idle auxiliary step-compensation buffers and \
+readiness flags (bits 6..7) invoked by idle_air_aux_compensation_coordinator \
+000448dc."""
+level = "code"
+role = "init"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00044604"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00044604"

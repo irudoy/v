@@ -1,0 +1,19 @@
+summary = """
+Starts a 21-slot SPI diagnostic polling sweep over SCI: processes the \
+completed prior sweep via output_driver_spi_response_verify 00040d42 (or \
+clears slots 15..20 via output_driver_spi_timeout_clear 00040e28 on \
+busy/timeout), asserts slot 0 CS, waits 10 timer ticks, and writes the first \
+TX byte."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00040c54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00040c54"

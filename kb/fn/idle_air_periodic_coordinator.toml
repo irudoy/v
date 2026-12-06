@@ -1,0 +1,17 @@
+summary = """
+Top-level 16-step periodic idle-air control coordinator dispatching target \
+RPM, IAVL, load compensations, coasting/floor terms, and idle opening-area \
+builders."""
+level = "code"
+role = "dispatch"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00041e84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041e84"

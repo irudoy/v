@@ -50,7 +50,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "classic-mushroom/fn"
+to = "idle_target_rpm_floor_cap/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -438,7 +438,7 @@ at = "jk78c:0005b418"
 
 [[link]]
 type = "depends"
-to = "classic-mushroom/fn"
+to = "idle_target_rpm_floor_cap/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

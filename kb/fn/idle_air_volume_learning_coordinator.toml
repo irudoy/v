@@ -1,0 +1,16 @@
+summary = """
+Idle Air Volume Learning coordinator calling idle_air_learning_enable_gate \
+00043bf4 and idle_air_volume_learning_integrator 00043e62."""
+level = "code"
+role = "dispatch"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00044408"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00044408"

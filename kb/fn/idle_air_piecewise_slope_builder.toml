@@ -1,0 +1,17 @@
+summary = """
+Applies a two-segment piecewise-linear gain curve (breakpoint PTR[0]<<1, \
+slopes PTR[1]/PTR[2] >>8) to 16-bit idle-air input word (or passes fallback \
+byte when bit 5 is set)."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00047624"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00047624"

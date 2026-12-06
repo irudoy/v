@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "sceptical-groundhog/fn"
+to = "idle_target_rpm_slew_limiter/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -417,7 +417,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "sceptical-groundhog/fn"
+to = "idle_target_rpm_slew_limiter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

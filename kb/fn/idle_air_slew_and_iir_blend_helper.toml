@@ -1,0 +1,16 @@
+summary = """
+Slew-rate limits byte *param_4 toward param_1 by ROM step and blends the \
+result via Q8 IIR weighting with param_3 into *param_2."""
+level = "code"
+role = "kernel"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000457d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000457d8"

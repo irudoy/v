@@ -1,0 +1,16 @@
+summary = """
+Selects a 4-tier idle air compensation step target (0..3) and decrements the \
+active compensation smoothly via step timer when stepping down."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00044692"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00044692"

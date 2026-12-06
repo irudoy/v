@@ -1,0 +1,19 @@
+summary = """
+Loads learned Idle Air Volume Learning (IAVL) value and its bitwise \
+complement from Serial EEPROM slots 0x75 and 0x4f under \
+retained_module_defaults_initializer; restores ROM default if (val ^ comp) \
+!= 0xffff or DTC/config gates reject stored data."""
+level = "code"
+role = "init"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00043b54"
+level = "code"
+former = ["quantum-anteater/fn/7mfk-00043b54"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043b54"

@@ -1,0 +1,19 @@
+summary = """
+Idle Air Volume Learning (IAVL) integrator and Work Support reset/commit \
+handler: executes modes 1/2/3 (zero, default reset, direct write) or \
+integrates Q16 learned idle air volume within bounds when learning gates are \
+active."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00043e62"
+level = "code"
+former = ["tacky-crab/fn/7mfk-00043e62"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043e62"

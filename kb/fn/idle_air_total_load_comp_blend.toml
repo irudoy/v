@@ -1,0 +1,17 @@
+summary = """
+Sums steady-state and transient idle-air load compensations (0..255) and \
+applies slew-rate and Q8 IIR blending via idle_air_slew_and_iir_blend_helper \
+000457d8 when bit 2 is active."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00046628"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046628"

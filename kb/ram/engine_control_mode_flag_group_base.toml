@@ -13,6 +13,14 @@ fields = ["semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
+to = "idle_air_elec_load_comp_sum/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "idle_air_periodic_map_lookup/fn"
 type = "reader"
 end = "owner"
@@ -61,14 +69,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "invaluable-toucan/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "majestic-carp/fn"
 type = "reader"
 end = "owner"
@@ -100,6 +100,13 @@ former = ["wonderful-teal/ram/7mfk-ffff245c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0005231e"
+
+[[link]]
+type = "reader"
+to = "idle_air_elec_load_comp_sum/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
 
 [[link]]
 type = "reader"
@@ -145,13 +152,6 @@ supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "invaluable-toucan/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

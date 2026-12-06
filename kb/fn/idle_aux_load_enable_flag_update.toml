@@ -1,0 +1,16 @@
+summary = """
+Updates idle auxiliary-load enable flag bit 2 from three prerequisite \
+engine/load status flags."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000444d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000444d0"

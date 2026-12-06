@@ -1,0 +1,19 @@
+summary = """
+Multi-mode idle target RPM slew-rate limiter invoked by \
+idle_curve_latch_and_enable_update: tracks AC, load, gear, and warmup \
+transitions across seven slew timers and ramps active target toward raw \
+target by +/-1 or +/-2 counts per tick."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004355c"
+level = "code"
+former = ["sceptical-groundhog/fn/7mfk-0004355c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004355c"

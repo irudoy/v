@@ -1,0 +1,16 @@
+summary = """
+Computes A/C compressor pressure-scaled idle-air compensation byte (0..255) \
+when A/C active flag bit 7 is set."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004633c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004633c"

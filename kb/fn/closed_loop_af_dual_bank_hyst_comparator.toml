@@ -1,0 +1,17 @@
+summary = """
+Dual-bank closed-loop A/F sensor hysteresis comparator invoked by 0003f37c: \
+evaluates four saturating-offset threshold pairs per bank on 16-bit sensor \
+inputs, updating latched hysteresis states and threshold-change outputs."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00040184"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00040184"

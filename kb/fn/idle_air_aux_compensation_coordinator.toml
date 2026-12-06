@@ -1,0 +1,16 @@
+summary = """
+Sub-coordinator for auxiliary idle-air step/decay/config offsets: runs \
+one-time init 00044604, then calls 00044692, 00044870, and 0004462e."""
+level = "code"
+role = "dispatch"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000448dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000448dc"

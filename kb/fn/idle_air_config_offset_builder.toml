@@ -1,0 +1,16 @@
+summary = """
+Computes optional configuration-gated idle air offset byte (clamped 0..255) \
+under idle_air_aux_compensation_coordinator 000448dc."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004462e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004462e"

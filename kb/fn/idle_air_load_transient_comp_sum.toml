@@ -1,0 +1,17 @@
+summary = """
+Generates decaying Q8 transient idle-air boost pulses on rising edges of \
+A/C, cooling fan stages, and electrical loads, summing the high bytes \
+(clamped 0..255)."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00045ff4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00045ff4"

@@ -1,0 +1,16 @@
+summary = """
+Initializes SH7058 SCI synchronous serial channel (SMR/BRR/SCR=0x31) used to \
+poll smart power output driver ICs."""
+level = "code"
+role = "init"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00040c30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00040c30"

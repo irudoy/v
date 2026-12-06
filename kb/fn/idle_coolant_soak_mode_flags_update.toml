@@ -1,0 +1,17 @@
+summary = """
+Updates idle coolant/soak warmup mode flags (bits 3 and 4) from coolant \
+temperature thresholds, engine mode, and post-start elapsed time."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00044448"
+level = "code"
+former = ["khaki-dodo/fn/7mfk-00044448"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00044448"

@@ -1,0 +1,17 @@
+summary = """
+Sums steady-state electrical load idle-air compensations (rear defogger, \
+headlamp, blower, heater, brake, alternator) with clamping to 0..255."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00045e30"
+level = "code"
+former = ["invaluable-toucan/fn/7mfk-00045e30"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00045e30"

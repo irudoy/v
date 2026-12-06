@@ -1,0 +1,17 @@
+summary = """
+Initializes dual-bank closed-loop A/F hysteresis comparator state block \
+(nominal 0x7800 thresholds, hysteresis latch bytes, and default comparison \
+outputs)."""
+level = "code"
+role = "init"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00040554"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00040554"
