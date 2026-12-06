@@ -12,6 +12,7 @@ SCHEMA = ROOT / "patches" / "can-telemetry-schema.json"
 SESSION_KEY = "can_telemetry.schema2_profile5_drive_2026_09_22"
 KEY = "can_telemetry.schema2_transport_2026_09_22"
 PREVIOUS_SESSION_KEY = "can_telemetry.schema2_profile5_drive_2026_09_21"
+CURRENT_SESSION_KEY = "can_telemetry.schema2_profile10_vehicle_2026_12_05"
 # The capture runs once per 204800 peripheral clocks at the measured 20 MHz.
 SNAPSHOT_RATE_HZ = 20_000_000 / 204_800
 CONTROL_TERMS = (
@@ -49,9 +50,10 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         cls.captures = _entry(cls.registry, cls.session["capture_registry"])
         cls.by_name = {row["capture_name"]: row for row in cls.captures}
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-        (cls.current_profile_id,) = (
-            row["id"] for row in schema["profiles"] if row["name"] == "tuning"
+        (cls.current_profile,) = (
+            row for row in schema["profiles"] if row["name"] == "tuning"
         )
+        cls.current_profile_id = cls.current_profile["id"]
 
     def test_session_carries_the_tuning_profile_of_the_same_image(self):
         session = self.session
@@ -196,9 +198,22 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         for row in self.result["captures"]:
             self.assertEqual(row["error_record_count"], 0)
             self.assertEqual(row["warning_record_count"], 0)
-        self.assertNotIn(
-            self.current_profile_id, _recorded_profile_ids(self.registry)
-        )
+
+    def test_current_tuning_profile_has_vehicle_record(self):
+        self.assertIn(self.current_profile_id, _recorded_profile_ids(self.registry))
+        record = _entry(self.registry, CURRENT_SESSION_KEY)
+        self.assertEqual(record["profile_id"], self.current_profile_id)
+        self.assertEqual(record["page_count"], self.current_profile["page_count"])
+        self.assertEqual(record["protocol_version"], 2)
+        self.assertEqual(record["profile_crc16"], 0xA61C)
+        self.assertTrue((ROOT / record["audit_tool"]).is_file())
+        self.assertGreater(record["zero_drop_completed_groups"], 0)
+        self.assertEqual(record["ecu_overrun_increments"], 0)
+        self.assertEqual(record["ecu_tx_abort_increments"], 0)
+        self.assertEqual(record["bus_error_warning_count"], 0)
+        self.assertEqual(record["dynamic_configurations_verified"], [0, 3, 4, 5, 6])
+        self.assertEqual(record["cruise_ltft_exact_b1"], record["cruise_ltft_exact_b2"])
+        self.assertGreater(record["cruise_ltft_exact_b1"], 0)
 
 
 if __name__ == "__main__":

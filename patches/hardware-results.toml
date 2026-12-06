@@ -2590,3 +2590,138 @@ rtr_count = 0
 warning_record_count = 0
 error_record_count = 0
 result = "11 ACTIVE dashboard intervals; no stock ECM cadence regression"
+
+[can_telemetry.schema2_profile10_vehicle_2026_12_05]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-05"
+image_label = "1JK08A-tune-v3-7e"
+image_sha256 = "56a0116390af3eec5db042e3efb1cfb5e8e02cf21c05cf025c17c7e863aa7b02"
+software_status = "pass"
+hardware_status = "functional_pass_with_open_boundaries"
+hardware_scope = "profile 10 (2/10/0xA61C) live vehicle transport, dynamic-page configurations 0/3/4/5/6, EEPROM autostart control, baseline stock CAN cadence, and LTFT/knock telemetry observations across 11 paired MLG+TRC recordings plus 1 passive baseline TRC on macOS arm64 PCAN-USB (VQ CAN Telemetry v12.12.1/v12.12.2)"
+audit_tool = "tools/logs/telemetry_acceptance.py"
+nominal_bitrate = 500000
+candidate_id = 0x6F0
+protocol_version = 2
+profile_id = 10
+profile_crc16 = 0xA61C
+page_count = 11
+error_frame_recording = "enabled_macos_pcan_basic"
+baseline_capture_name = "2026-12-05_20-56-31_vq-can-telemetry-v12.12.2.trc"
+baseline_capture_sha256 = "b2c4a8421ce30187eca116a0a25b80bf212abb560ba31babc3d4d1a566156c43"
+baseline_frame_count = 3113646
+baseline_observed_span_s = 1602.6
+baseline_telemetry_frame_count = 0
+baseline_error_warning_count = 0
+zero_drop_capture_trc = "2026-12-05_19-42-47_vq-can-telemetry-v12.12.2.trc"
+zero_drop_capture_trc_sha256 = "a48683f5665f4cd39192c4b3fd79057e3f3400ae0d95fb7386c3b9ec778f7d1e"
+zero_drop_capture_mlg = "2026-12-05_19-42-47_vq-can-telemetry-v12.12.2.mlg"
+zero_drop_capture_mlg_sha256 = "c3d4615f475328d4fdb8e14ed249c5644552dbc806de06f5a48fe6c6b9fa09f2"
+zero_drop_completed_groups = 12341
+zero_drop_average_bus_load_percent = [63.715, 77.380]
+zero_drop_peak_100ms_bus_load_percent = [65.444, 79.480]
+dynamic_sweep_capture_trc = "2026-12-05_17-43-24_vq-can-telemetry-v12.12.2.trc"
+dynamic_sweep_capture_trc_sha256 = "c9cee5dede3c34fc94b4cd6db57f410a9b816a4e92170c5d3787ded5cdc43b9f"
+dynamic_sweep_capture_mlg = "2026-12-05_17-43-24_vq-can-telemetry-v12.12.2.mlg"
+dynamic_sweep_capture_mlg_sha256 = "c8451f061b3f379303c169048d266f51655d11f26b3f231b9dcf53265ef76f23"
+dynamic_configurations_verified = [0, 3, 4, 5, 6]
+cruise_capture_trc = "2026-12-05_21-57-02_vq-can-telemetry-v12.12.2.trc"
+cruise_capture_trc_sha256 = "684a2ee2d64be33d855011b261423dbea1675bb1b89e460d0ee7fcc34fdd2c77"
+cruise_capture_mlg = "2026-12-05_21-57-02_vq-can-telemetry-v12.12.2.mlg"
+cruise_capture_mlg_sha256 = "694e00980ac73fc070f649b606b8f38715e10582cdace718b358837d3560bcbd"
+cruise_snapshot_count = 145240
+cruise_ltft_exact_b1 = 28051
+cruise_ltft_exact_b2 = 28051
+cruise_ltft_permit_a_set_count = 0
+cruise_ltft_permit_b_set_count = 0
+cruise_knock_event_count = 13
+cruise_high_detonation_selected_count = 0
+ecu_overrun_increments = 0
+ecu_tx_abort_increments = 0
+bus_error_warning_count = 0
+stock_periodic_id_count = 43
+cadence_tolerance_ms = 2.0
+result = "identity 2/10/0xA61C, zero ECU overruns/tx_aborts, and zero CAN error/warning frames held across all 12 live captures; 19-42-47 passed identity, groups (0 missed, 0 malformed), pairing (0 value mismatches), bus load (63.7..77.4% average, 79.5% peak 100 ms), and periodic cadence across all 43 stock IDs against the 26.7 min baseline 20-56-31.trc; 17-43-24 verified all five dynamic configurations (0, 3, 4 g0/g1, 5 g0/g1, 6); 21-57-02 confirmed EEPROM AUTOSTART_ON/OFF (telemetry_status 32->48->32), 100% two-bank LTFT publication arithmetic (28,051/28,051 exact per bank with permit_a/b=0 and neutral adjustment), and 13 knock events without High-Detonation transition"
+evidence_boundary = "longer macOS libPCBUSB captures exhibited sparse host-side USB read pauses (including max 0x160 gap 153.5 ms during passive 0x6F0-off baseline 20-56-31.trc) while ECU health counters remained zero; CONSULT-III Plus final DTC readout and Windows X220i native qualification remain open"
+
+[map_switching.mscf_v2_vehicle_2026_12_05]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-05"
+image_label = "1JK08A-tune-v3-7e"
+image_sha256 = "56a0116390af3eec5db042e3efb1cfb5e8e02cf21c05cf025c17c7e863aa7b02"
+software_status = "pass"
+selector_status = "pass"
+feedback_status = "pass"
+calibration_effect_status = "pass"
+hardware_status = "functional_pass_with_open_boundaries"
+captures_trc = [
+  "2026-12-05_17-43-24_vq-can-telemetry-v12.12.2.trc",
+  "2026-12-05_19-31-11_vq-can-telemetry-v12.12.2.trc",
+  "2026-12-05_19-42-47_vq-can-telemetry-v12.12.2.trc",
+]
+captures_trc_sha256 = [
+  "c9cee5dede3c34fc94b4cd6db57f410a9b816a4e92170c5d3787ded5cdc43b9f",
+  "2ae59edcc78f57955a7d745dfb2c550b8f4f590d141a8433ff4e34ede5415785",
+  "a48683f5665f4cd39192c4b3fd79057e3f3400ae0d95fb7386c3b9ec778f7d1e",
+]
+moving_maps_confirmed = [1, 2, 3, 4, 5]
+feedback_channel = "mil_0x551_byte3_bit5"
+result = "confirmed two complete moving Map 1->2->3->4->5->1 cycles via SET-hold + CANCEL-tap gestures (17-43-24 at 16.9..26.9 km/h and 19-31-11 at 20.2..43.5 km/h) plus Map 2->3->4->5 in 19-42-47 (Map selection PASS in telemetry_acceptance.py); CAN 0x551 byte 3 bit 5 emitted exact 0.20..0.21 s MIL pulse bursts matching requested maps 1..5 alongside verified active_map_index transitions"
+evidence_boundary = "CONSULT-III Plus final DTC readout after the session remains open before closing #194 on JK08A"
+
+[rolling_launch.v2_vehicle_2026_12_05]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-05"
+image_label = "1JK08A-tune-v3-7e"
+image_sha256 = "56a0116390af3eec5db042e3efb1cfb5e8e02cf21c05cf025c17c7e863aa7b02"
+software_status = "pass"
+hardware_status = "functional_pass_with_open_boundaries"
+audit_tool = "tools/logs/rolling_launch_audit.py"
+captures_mlg = [
+  "2026-12-05_18-32-31_vq-can-telemetry-v12.12.2.mlg",
+  "2026-12-05_19-38-33_vq-can-telemetry-v12.12.2.mlg",
+  "2026-12-05_19-42-47_vq-can-telemetry-v12.12.2.mlg",
+  "2026-12-05_19-59-44_vq-can-telemetry-v12.12.2.mlg",
+]
+captures_mlg_sha256 = [
+  "2721d75980968f708a6c20b9c683b3ed6317d705cbdbee6809218b52e02ff9b2",
+  "783ece5bd3392b6b4d24439a935c19c2054e67103db1eece9b2b6f4b5d423881",
+  "c3d4615f475328d4fdb8e14ed249c5644552dbc806de06f5a48fe6c6b9fa09f2",
+  "f066e03cff9099b1dd55f93ee0bf217138de98253cd88670a9307a57a128d8db",
+]
+standstill_hold_count = 14
+road_cfg4_hold_count = 14
+road_cfg5_hold_count = 10
+road_cfg6_hold_count = 31
+failed_ticks = 0
+fuel_inhibit_mask_values = [0]
+standstill_max_rpm = 4112
+road_max_rpm = 4925
+max_dwell_angle_deg = 84.0
+id5_on_time_percent = 100.0
+id5_min_margin_deg = 3
+release_cuts_after_exit = 0
+ki_tested = 2
+result = "all 69 active holds (14 standstill RPM holds on Cfg 5/6 up to 4112 RPM; 14 road Cfg 4 actuation holds with requested_cuts inside theoretical owed bounds; 10 road Cfg 5 inputs holds with 100% on-time GR11B arming margin 14..34 deg and mean speed error +1.4..+2.5 km/h; 31 road Cfg 6 release holds up to 4925 RPM on Map 5 with zero post-exit cuts) passed rolling_launch_audit.py with 0 failed_ticks and fuel_inhibit_mask == 0x0"
+evidence_boundary = "road holds spanned 0.45..2.86 s rather than 4..6 s; 4000..4925 RPM road holds were recorded on Cfg 6 rather than Cfg 5; Ki sweep (0, 2, 4) and CONSULT-III Plus DTC/misfire readout remain open"
+
+[rotational_idle.ricf_v2_vehicle_2026_12_05]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-05"
+image_label = "1JK08A-tune-v3-7e"
+image_sha256 = "56a0116390af3eec5db042e3efb1cfb5e8e02cf21c05cf025c17c7e863aa7b02"
+software_status = "pass"
+hardware_status = "fail_not_pn_5at"
+captures_trc = [
+  "2026-12-05_18-01-36_vq-can-telemetry-v12.12.2.trc",
+  "2026-12-05_18-24-50_vq-can-telemetry-v12.12.2.trc",
+  "2026-12-05_18-27-45_vq-can-telemetry-v12.12.2.trc",
+]
+captures_trc_sha256 = [
+  "21cfaf9115074f85901e2db7dc165a7db2e8b6d7af0caedd0a63a4169a33b1f5",
+  "2223910791f3065d7febf6362c4e0bb8eaa7f826e295ece5c01f1dc75117c8f9",
+  "f584629dedb4b195cf56ba29541f192708fac984e3a08b9e358e4deded396b10",
+]
+result = "BRAKE_PRESSED entry refusal (3 trials), instant brake exit (+10 ms), instant pedal exit, menu/Map 1 exit, and 0.0% STFT suppression passed in 18-01-36 and 18-27-45; however 18-24-50 exposed a 5AT NOT_PN safety bug where RICF v2 activated in D (0x421=0x20, 0x174[3]=0x11, 13.33 s) and R (0x421=0x10, 0x174[3]=0x99, 4.61 s) because ri_sample_inputs checked only discrete PHDR.bit4 (0xFFFF4217.bit1), which remains clear on 5AT across all selector positions"
+remediation = "updated 7mfk ri_sample_inputs to require live TCM CAN 0x174 P/N nibbles (u8[0xFFFF266A]==0x0A && u8[0xFFFF27DE]==0x0A, fail-closed via can_174_invalid_fallback 0x000C5CB2) in addition to (u8[0xFFFF4217]&0x02)==0; re-test NOT_PN in D/R and CONSULT-III Plus DTC readout on the next build"
+evidence_boundary = "ASCD_MAIN_ON refusal was deferred due to a faulty steering-wheel CRUISE MAIN switch; CONSULT-III Plus DTC readout and post-fix 5AT NOT_PN re-verification remain open"
