@@ -1,0 +1,19 @@
+title = "Apply secondary signed torque-request upper and lower boundaries"
+summary = """
+Called by 00079e48. Companion boundary clamp to signed_request_boundary \
+(00079030): applies lower/upper external request floors, transmission \
+bounds, and override cap ffff4138 to the secondary signed torque-request \
+channel."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079238"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079238"

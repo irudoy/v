@@ -1,0 +1,19 @@
+title = "Integrate TCM torque-request excess and timeout monitor"
+summary = """
+Called by transmission_request_dispatch (00077352). Integrates min(wordA, \
+wordB) minus actual torque with calibrated decay, testing excess against 10 \
+* ROM16[0x776b4] and hold timers to set TCM request fault/inhibit bits in \
++0x24 and +0x25."""
+level = "code"
+role = "service"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000774c4"
+former = ["asparagus-parrot/fn/7mfk-000774c4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000774c4"

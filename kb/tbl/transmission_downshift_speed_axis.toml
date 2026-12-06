@@ -1,0 +1,18 @@
+summary = """
+4-point vehicle speed breakpoint axis ([25, 75, 100, 125] = [20, 60, 80, \
+100] km/h at 0.8 km/h/count from ffff10d2 >> 3) shared by the three 4x4 5AT \
+downshift rev-match gain surfaces 0000b5ca, 0000b5da, and 0000b5ea."""
+level = "code"
+unit = "km/h"
+scale = "x*0.8"
+to_raw = "x/0.8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011e15"
+former = ["chestnut-pogona/tbl/7mfk-00011e15"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00077c00"

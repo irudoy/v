@@ -1,0 +1,19 @@
+title = "Publish mode-masked TCM upper and lower torque bounds"
+summary = """
+Called by transmission_request_dispatch (00077352). Masks TCM mode bits \
+(+0x75 bits 5..7) under inhibit bit +0x24.bit7 and publishes four signed \
+request-bound words (upper/lower limits from CAN 0x174 words A and B, \
+substituting 0x7fff/0x8000 when masked)."""
+level = "code"
+role = "service"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007770a"
+former = ["jade-catfish/fn/7mfk-0007770a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007770a"

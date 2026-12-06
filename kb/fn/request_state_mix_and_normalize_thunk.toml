@@ -1,0 +1,17 @@
+title = "Tail-branch trampoline to request_state_mix_and_normalize (0007a090)"
+summary = """
+Four-byte SH-2E branch trampoline (bra 0007a090; nop) used by 00079dac to \
+reach request_state_mix_and_normalize."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007a39a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a39a"

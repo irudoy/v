@@ -1,0 +1,18 @@
+title = "Ramp and publish auxiliary external torque-request bound"
+summary = """
+Selects the decoded auxiliary CAN torque request or neutral ceiling under \
+enable bit +4.bit4, clamps above the minimum floor, and rate-limits recovery \
+upward into the active auxiliary torque-request bound."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000799da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000799da"

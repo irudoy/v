@@ -1,0 +1,19 @@
+title = "Dispatch channel-1 torque-request preconditioning stages"
+summary = """
+Called by 00079d9c. Runs 0007a3c4, 0007a3e6, \
+torque_request_scaled_threshold_flag_update (0007a43e), \
+torque_request_raw_channel_common_weight (0007a4de), and \
+torque_request_raw_channel1_endpoint_blend (0007a592)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007a7ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a7ac"

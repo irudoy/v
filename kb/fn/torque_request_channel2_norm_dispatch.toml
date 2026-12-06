@@ -1,0 +1,18 @@
+title = "Dispatch channel-2 signed-term normalization and final correction"
+summary = """
+Scheduled via 0x219b4. Runs raw_request_signed_term_update (0007acb4), \
+torque_request_three_coordinate_normalizer (0007b0a0), and \
+torque_final_word_and_centered_correction (0007b3f4)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079e34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079e34"

@@ -1,0 +1,18 @@
+title = "Update transmission shift-active counter and hold timer"
+summary = """
+Increments a saturating counter while transmission shift-active bit 3 is \
+set; during active transition (ffff4252.bit1) reloads the 20-tick hold timer \
+(+0x4b) when vehicle speed and counter exceed calibrated thresholds."""
+level = "code"
+role = "service"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000789d6"
+former = ["alluring-petrel/fn/7mfk-000789d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000789d6"

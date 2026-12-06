@@ -1,0 +1,17 @@
+title = "Dispatch signed torque-request lower-bound preparation"
+summary = """
+Called by 00079dac. Runs signed_torque_request_lower_bound_builder \
+(0007a9fc) followed by torque_q12_product_and_bound_update (0007ab18)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007ac1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007ac1e"

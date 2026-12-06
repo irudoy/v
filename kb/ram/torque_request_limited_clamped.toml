@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "asparagus-parrot/fn"
+to = "coherent_snapshot/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "coherent_snapshot/fn"
+to = "tcm_request_torque_excess_integrator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -122,14 +122,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "asparagus-parrot/fn"
+to = "coherent_snapshot/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "coherent_snapshot/fn"
+to = "tcm_request_torque_excess_integrator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

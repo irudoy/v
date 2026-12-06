@@ -1,0 +1,18 @@
+title = "Evaluate VDC/TCS torque-request active gate"
+summary = """
+Checks VDC/TCS enable option bit 5, non-inhibit flag, and threshold byte to \
+set or clear VDC/TCS active-gate flag (+0x34.bit4) and invoke notification \
+callback 00078ec0(6) when configured."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00078c74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00078c74"

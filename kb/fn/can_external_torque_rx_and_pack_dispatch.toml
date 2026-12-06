@@ -1,0 +1,19 @@
+title = "Dispatch CAN TCM/VDC/aux torque decoders and CAN torque packer"
+summary = """
+Entry 58 of the 69-entry scheduler table (0x2191c). Calls \
+tcm_can_174_status_decoder (0007724c), vdc_tcs_can_torque_request_decoder \
+(00078a86), and can_aux_torque_request_decoder (00079824), then tail-calls \
+can_torque_word_packer (00079e70 via thunk 0007a050)."""
+level = "code"
+role = "dispatch"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079de4"
+former = ["knowing-wren/fn/7mfk-00079de4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079de4"

@@ -1,0 +1,18 @@
+title = "Dispatch channel-2 torque-request override and conditioning"
+summary = """
+Scheduled via 0x21984. Runs torque_request_channel2_override_update \
+(00079ba4), torque_request_raw_channel2_endpoint_blend (0007a804), and \
+secondary request conditioning coordinator (000720c4)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079e24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079e24"

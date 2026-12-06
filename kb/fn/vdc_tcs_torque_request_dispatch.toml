@@ -1,0 +1,18 @@
+title = "Dispatch VDC/TCS torque-request gate and bounds ramp"
+summary = """
+Called by external_torque_requests_coordinator (00079dac). Runs \
+vdc_tcs_request_active_gate_eval (00078c74) followed by \
+vdc_tcs_torque_request_bounds_ramp (00078d00)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00078a7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00078a7c"

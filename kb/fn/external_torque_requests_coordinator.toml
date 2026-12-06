@@ -1,0 +1,21 @@
+title = "Coordinate all external torque-request arbiters (TCM, VDC/TCS, aux)"
+summary = """
+Scheduled via 0x219b0. Runs lower-bound prep (0007ac1e), channel-1 limit \
+compositor (0007ae80), request_state_mix_and_normalize (0007a090 via \
+0007a39a), override bounds/normalization (0007b2c8), TCM inhibit DTC \
+evaluator (00079c3c), transmission_request_dispatch (00077352), \
+vdc_tcs_torque_request_dispatch (00078a7c), and \
+aux_torque_request_arbiter_dispatch (000798e2)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079dac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079dac"

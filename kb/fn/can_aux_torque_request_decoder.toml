@@ -1,0 +1,18 @@
+title = "Decode auxiliary CAN torque-request word and rolling counter"
+summary = """
+Called by 00079de4. Validates the modulo-16 rolling counter with 6-tick \
+timeout, unpacks the 12-bit auxiliary CAN torque-request word via 5*raw - \
+4000, and sets or clears the invalid/inhibit flag (+4.bit7)."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079824"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079824"

@@ -1,0 +1,18 @@
+title = "Update torque-request ramp floor and cylinder-cut step"
+summary = """
+Clamps the rate-of-rise tracking byte (+10 step) and, when enabled by option \
+bit 1, computes the cylinder-cut step (6 - active_cut) * 3 for \
+torque-request arbitration."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079358"
+former = ["scrupulous-pogona/fn/7mfk-00079358"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079358"

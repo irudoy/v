@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "happy-leopard/tbl"
+to = "transmission_downshift_single_gear_gain_4x4/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sceptical-goat/tbl"
+to = "transmission_downshift_skip_gear_gain_4x4/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chestnut-pogona/tbl"
+to = "transmission_downshift_speed_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "quartz-beetle/tbl"
+to = "transmission_downshift_target_gear_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -261,7 +261,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "chestnut-pogona/tbl"
+to = "transmission_downshift_speed_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -269,7 +269,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "quartz-beetle/tbl"
+to = "transmission_downshift_target_gear_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,17 @@
+title = "Tail-branch trampoline to can_torque_word_packer (00079e70)"
+summary = """
+Four-byte SH-2E branch trampoline (bra 00079e70; nop) used by 00079de4 to \
+reach can_torque_word_packer."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007a050"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a050"

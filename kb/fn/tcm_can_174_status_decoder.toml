@@ -168,7 +168,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "knowing-wren/fn/7mfk"
+to = "can_external_torque_rx_and_pack_dispatch/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

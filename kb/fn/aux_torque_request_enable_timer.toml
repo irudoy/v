@@ -1,0 +1,18 @@
+title = "Evaluate auxiliary torque-request activation timer"
+summary = """
+Checks option bit 6 and prerequisite flags to manage a 250-tick activation \
+delay timer (+0x32) and update auxiliary request enable flags (+0x3b bits \
+3..4)."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007992a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007992a"

@@ -1,0 +1,18 @@
+title = "Debounce auxiliary torque-request fault latch"
+summary = """
+Reloads a 50-tick debounce timer (+0x31) while auxiliary request fault bit \
+(+4.bit7) is clear and sets latched fault flag (+0x37.bit5) once the timer \
+expires."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000798f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000798f4"

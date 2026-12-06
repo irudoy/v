@@ -1,15 +1,17 @@
 summary = """
-One of two terms in a weighted blend of 4x4 calibrations. The 0000b5ea \
-result participates in the first product and the 0000b5ca result in the \
-second; the sum is shifted by 10, written to ffff2fe4, and tested with \
-cmp/pl."""
+4x4 closed-pedal single-gear downshift rev-match torque gain surface indexed \
+by vehicle speed axis 0x11e15 (20..100 km/h) and target gear axis 0x11e11 \
+(gears 1..4). Selected by automatic_transmission_request_coordinator \
+(00077892) when current_gear < target_gear + 2 (multiplied by 10 into \
+ffff32ea), and Q10-blended with 0000b5ca in \
+alternate_transmission_request_coordinator (00077dec)."""
 note = [
     """
 The machine-code window does not prove r14=1024 or equality of the two \
 ffff2fe6 reads, so the exact weighting formula remains candidate. Result \
 disposition: consumer.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -54,7 +56,7 @@ identity = [
 [[symbol]]
 layout = "7mfk"
 address = "0000b5ea"
-name = "happy-leopard"
+former = ["happy-leopard/tbl/7mfk-0000b5ea"]
 
 [[symbol.evidence]]
 kind = "l0-context"

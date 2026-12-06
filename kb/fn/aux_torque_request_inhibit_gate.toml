@@ -1,0 +1,17 @@
+title = "Publish composite auxiliary torque-request enable gate"
+summary = """
+Combines auxiliary request fault latch (+0x3b) and inhibit flags into \
+composite enable bit (+0xcc.bit4) consumed by ramp publisher 000799da."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079998"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079998"

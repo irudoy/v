@@ -1,0 +1,19 @@
+title = "Decode CAN VDC/TCS torque-request words and rolling counter"
+summary = """
+Called by 00079de4. Unpacks three 12-bit CAN VDC/TCS torque-request words \
+via 5*raw - 4000 (clamped <= 0x7fff), validates the rolling counter and \
+complement sum, and updates VDC/TCS traction/drag request eligibility \
+flags."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00078a86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00078a86"

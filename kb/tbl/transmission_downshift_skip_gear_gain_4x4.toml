@@ -1,16 +1,17 @@
 summary = """
-Two-path 4x4 calibration of an internal parameter. The first path forms 10*M \
-and writes ffff32ea. The second blends results 0000b5ca/0000b5ea using two \
-reads of weight ffff2fe6 and constant r14, which is unknown within the \
-machine-code window, shifts the sum by 10, writes a byte to ffff2fe4, and \
-tests it with cmp/pl."""
+4x4 closed-pedal multi-gear skip-downshift rev-match torque gain surface \
+indexed by vehicle speed axis 0x11e15 (20..100 km/h) and target gear axis \
+0x11e11 (gears 1..4). Selected by automatic_transmission_request_coordinator \
+(00077892) when current_gear >= target_gear + 2 (multiplied by 10 into \
+ffff32ea), and Q10-blended with 0000b5ea in \
+alternate_transmission_request_coordinator (00077dec)."""
 note = [
     """
 The equality of the two weight reads and r14=1024 are visible only in \
 pseudocode, so the formula remains candidate. Result disposition: \
 inline_comparison.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -59,7 +60,7 @@ identity = [
 [[symbol]]
 layout = "7mfk"
 address = "0000b5ca"
-name = "sceptical-goat"
+former = ["sceptical-goat/tbl/7mfk-0000b5ca"]
 
 [[symbol.evidence]]
 kind = "l0-context"

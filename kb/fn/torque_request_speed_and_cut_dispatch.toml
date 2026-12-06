@@ -1,0 +1,18 @@
+title = "Dispatch torque-request step, speed-gated pass, and counter reset"
+summary = """
+Sequential dispatcher calling torque_request_cylinder_cut_step_update \
+(00079358), torque_request_speed_gated_pass (000793d2), and \
+torque_request_dynamic_counter_reset (00079538)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000797d0"
+former = ["acoustic-spaniel/fn/7mfk-000797d0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000797d0"

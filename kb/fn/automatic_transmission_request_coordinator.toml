@@ -102,7 +102,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "sceptical-goat/tbl"
+to = "transmission_downshift_skip_gear_gain_4x4/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -154,27 +154,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chestnut-pogona/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "injection_reference_and_stationary_ready_flags/ram"
 type = "reader"
 end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "quartz-beetle/tbl"
-type = "depends"
-end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -202,6 +184,24 @@ role = "indexed_by"
 to = "tcm_status_and_control_flags_snapshot/ram"
 type = "reader"
 end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "transmission_downshift_speed_axis/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "transmission_downshift_target_gear_axis/tbl"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -600,7 +600,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "chestnut-pogona/tbl"
+to = "transmission_downshift_speed_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -608,7 +608,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "quartz-beetle/tbl"
+to = "transmission_downshift_target_gear_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

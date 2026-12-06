@@ -1,0 +1,19 @@
+title = "Combine TCM request fault and inhibit flags"
+summary = """
+Called by transmission_request_dispatch (00077352). Merges debounce flags \
+from 00077394, excess-torque flags from 000774c4, and DTC mode byte \
+ffff41a6/ffff1083 state into composite TCM inhibit bits +0x24.bit7, \
++0x24.bit0, and +0xc4.bit3."""
+level = "code"
+role = "service"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007764a"
+former = ["clay-scallop/fn/7mfk-0007764a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007764a"

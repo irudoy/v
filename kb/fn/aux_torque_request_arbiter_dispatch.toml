@@ -1,0 +1,19 @@
+title = "Dispatch auxiliary external torque-request arbiter chain"
+summary = """
+Called by external_torque_requests_coordinator (00079dac). Executes \
+aux_torque_request_fault_debounce (000798f4), \
+aux_torque_request_enable_timer (0007992a), aux_torque_request_inhibit_gate \
+(00079998), and aux_torque_request_ramp_publisher (000799da)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000798e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000798e2"

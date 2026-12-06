@@ -1,0 +1,17 @@
+title = "Update channel-1 torque-request transient latch flag"
+summary = """
+Called by 0007a7ac. Sets latch bit +0x47.bit1 when source flag +7.bit2 is \
+set, and clears it once release flag bit 5 is set."""
+level = "code"
+role = "service"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007a3c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a3c4"

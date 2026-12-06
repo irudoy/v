@@ -1,0 +1,19 @@
+title = "Evaluate DTC fault status code for TCM/external torque inhibit"
+summary = """
+Called by external_torque_requests_coordinator (00079dac). Queries \
+diagnostic_record_byte1_bit7_predicate across DTC indices 0x47..0x4c, \
+0x8a..0x8c, and companion records to publish TCM/torque inhibit status code \
+(0 = normal, 1 = fault-limited, 3 = inhibited) into +0x38."""
+level = "code"
+role = "service"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079c3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079c3c"

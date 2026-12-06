@@ -1,0 +1,18 @@
+title = "Dispatch channel-1 torque-request override and conditioning"
+summary = """
+Scheduled via 0x21980. Runs torque_request_channel1_override_update \
+(00079a98), torque_request_ch1_precondition_dispatch (0007a7ac), and primary \
+request conditioning coordinator (00070e4c)."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00079d9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079d9c"
