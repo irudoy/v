@@ -234,13 +234,25 @@ def _stock_periods(trace, can_id):
     ).identifiers]
 
 
+DIAGNOSTIC_CAN_ID_START = 0x700
+DIAGNOSTIC_CAN_ID_END = 0x7FF
+
+
+def _is_diagnostic_can_id(can_id):
+    return DIAGNOSTIC_CAN_ID_START <= can_id <= DIAGNOSTIC_CAN_ID_END
+
+
 def _cadence(periods, baseline, tolerance):
     if baseline is None:
         return {"status": "NOT_ASSESSED", "reason": "no baseline supplied"}
     reference = {row["can_id"]: row for row in baseline}
     observed = {row["can_id"]: row for row in periods}
+    all_ids = sorted(reference.keys() | observed.keys())
+    excluded_diagnostic_ids = [can_id for can_id in all_ids if _is_diagnostic_can_id(can_id)]
     rows = []
-    for can_id in sorted(reference.keys() | observed.keys()):
+    for can_id in all_ids:
+        if _is_diagnostic_can_id(can_id):
+            continue
         left, right = reference.get(can_id), observed.get(can_id)
         row = {"can_id": can_id}
         if left is None or left["median_period_ms"] is None:
@@ -268,7 +280,10 @@ def _cadence(periods, baseline, tolerance):
     status = "FAIL" if "FAIL" in statuses else (
         "PASS" if statuses == {"PASS"} else "NOT_ASSESSED"
     )
-    return {"status": status, "tolerance_ms": tolerance, "identifiers": rows}
+    result = {"status": status, "tolerance_ms": tolerance, "identifiers": rows}
+    if excluded_diagnostic_ids:
+        result["excluded_diagnostic_ids"] = excluded_diagnostic_ids
+    return result
 
 
 def _capture_source(trace, declared):

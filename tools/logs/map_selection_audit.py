@@ -12,13 +12,25 @@ from tools.can_dashboard.selected_map import (
 from tools.logs.ignition_surface_audit import detect_map_commits
 
 
+MIL_LAMP_MASK = 0x20
+
+
+def _feedback_observed(event):
+    return event is not None and (
+        event.pulses > 0 or event.status in ("confirmed", "mismatched", "uncountable")
+    )
+
+
 class MapSelectionAudit:
     def __init__(self, expected_identity, profile, tick_divisor):
         self.expected_identity = expected_identity
         self.events = []
         self.tracker = MapTracker(on_selection=self.events.append)
+        self.mil_events = []
+        self.mil_tracker = MapTracker(on_selection=self.mil_events.append)
         self.indices = []
         self.displays = []
+        self.mil_displays = []
         context_count = 1 + max(context["tag"] for context in profile["contexts"])
         self.refresh_seconds = context_count * BASE_TICK_SECONDS * tick_divisor
         feedback = load_layout().feedback
@@ -31,14 +43,24 @@ class MapSelectionAudit:
             return
         time = frame.offset_ms / 1000
         self.tracker.activity(time)
+        self.mil_tracker.activity(time)
         if frame.can_id == ASCD_BUTTON_ID and len(frame.data) >= 4:
             self.tracker.button(time, frame.data[3])
-        elif frame.can_id == DASHBOARD_STATE_ID and len(frame.data) >= 6:
-            self.tracker.dashboard(time, frame.data[5])
-            self.displays.append((time, display_state(frame.data[5])))
+            self.mil_tracker.button(time, frame.data[3])
+        elif frame.can_id == DASHBOARD_STATE_ID:
+            if len(frame.data) >= 6:
+                self.tracker.dashboard(time, frame.data[5])
+                self.displays.append((time, display_state(frame.data[5])))
+            if len(frame.data) >= 4:
+                mil_state = (
+                    DISPLAY_STATE_ON if (frame.data[3] & MIL_LAMP_MASK) else DISPLAY_STATE_OFF
+                )
+                self.mil_tracker.dashboard(time, mil_state << 4)
+                self.mil_displays.append((time, mil_state))
 
     def snapshot(self, snapshot, identity):
         self.tracker.tick(snapshot.timestamp, snapshot.tick16)
+        self.mil_tracker.tick(snapshot.timestamp, snapshot.tick16)
         if snapshot.schema_verified and identity == self.expected_identity:
             index = snapshot.fields.get("active_map_index")
             if index is not None:
@@ -53,13 +75,33 @@ class MapSelectionAudit:
         ))
         resolutions = {event.released: event for event in self.events if event.status != "requested"}
         admitted = {event.released for event in self.events if event.status == "requested"}
+        mil_resolutions = {
+            event.released: event for event in self.mil_events if event.status != "requested"
+        }
+        mil_admitted = {
+            event.released for event in self.mil_events if event.status == "requested"
+        }
         index_times = [sample[0] for sample in self.indices]
         display_times = [sample[0] for sample in self.displays]
+        mil_display_times = [sample[0] for sample in self.mil_displays]
         last = trace.frames[-1].offset_ms / 1000
         rows = []
         for position, request in enumerate(requests):
             release, wanted = request.timestamp, request.map_number
-            event = resolutions.get(release)
+            ascd_event = resolutions.get(release)
+            mil_event = mil_resolutions.get(release)
+            if _feedback_observed(ascd_event):
+                event, feedback_channel = ascd_event, "ascd"
+                active_displays, active_display_times = self.displays, display_times
+                was_admitted = release in admitted
+            elif _feedback_observed(mil_event):
+                event, feedback_channel = mil_event, "mil"
+                active_displays, active_display_times = self.mil_displays, mil_display_times
+                was_admitted = release in mil_admitted
+            else:
+                event, feedback_channel = ascd_event if ascd_event is not None else mil_event, "none"
+                active_displays, active_display_times = self.displays, display_times
+                was_admitted = (release in admitted) or (release in mil_admitted)
             next_release = requests[position + 1].timestamp if position + 1 < len(requests) else last
             feedback_end = event.observed_at if event is not None else last
             end = min(last, next_release, feedback_end + self.refresh_seconds)
@@ -73,8 +115,8 @@ class MapSelectionAudit:
                 before = None
             after = self.indices[bisect_left(index_times, start):bisect_right(index_times, end)]
             observed = sorted({sample[2] for sample in after})
-            display = self.displays[
-                bisect_left(display_times, release):bisect_right(display_times, min(feedback_end, end))
+            display = active_displays[
+                bisect_left(active_display_times, release):bisect_right(active_display_times, min(feedback_end, end))
             ]
             times = [release, *(time for time, _state in display), min(feedback_end, end)]
             gap = max((b - a for a, b in zip(times, times[1:])), default=0)
@@ -90,7 +132,7 @@ class MapSelectionAudit:
             if invalid:
                 status, outcome = "FAIL", "INVALID_INDEX"
             elif event is None:
-                outcome = "INCOMPLETE_FEEDBACK" if release in admitted else "NOT_CORRELATED"
+                outcome = "INCOMPLETE_FEEDBACK" if was_admitted else "NOT_CORRELATED"
             elif event.status in ("interrupted", "uncountable"):
                 outcome = "INCOMPLETE_FEEDBACK"
             elif not feedback_covered or foreign or not index_covered:
@@ -108,7 +150,8 @@ class MapSelectionAudit:
             rows.append({
                 "released_elapsed": release, "requested_map": wanted,
                 "status": status, "outcome": outcome,
-                "tracked_request": release in admitted,
+                "feedback_channel": feedback_channel,
+                "tracked_request": was_admitted,
                 "before_index": None if before is None else before[2],
                 "after_indices": observed, "index_samples": len(after),
                 "index_window": [start, end],

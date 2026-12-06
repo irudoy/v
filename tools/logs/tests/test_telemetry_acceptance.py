@@ -385,3 +385,18 @@ class TelemetryAcceptanceTest(unittest.TestCase):
         self.assertEqual(result["groups"]["status"], "PASS")
         self.assertEqual(result["pairing"]["status"], "PASS")
         self.assertEqual(result["transport_status"], "PASS")
+
+    def test_diagnostic_can_ids_are_excluded_from_periodic_cadence(self):
+        baseline = [
+            {"can_id": 0x160, "median_period_ms": 10.24, "p99_period_ms": 10.5, "maximum_period_ms": 11.0},
+            {"can_id": 0x7E0, "median_period_ms": 144.0, "p99_period_ms": 2800.0, "maximum_period_ms": 2850.0},
+            {"can_id": 0x7E8, "median_period_ms": 144.0, "p99_period_ms": 2800.0, "maximum_period_ms": 2850.0},
+        ]
+        observed = [
+            {"can_id": 0x160, "median_period_ms": 10.24, "p99_period_ms": 10.55, "maximum_period_ms": 11.1},
+            {"can_id": 0x745, "median_period_ms": 185.0, "p99_period_ms": 300.0, "maximum_period_ms": 300.0},
+        ]
+        result = audit._cadence(observed, baseline, 2.0)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual([row["can_id"] for row in result["identifiers"]], [0x160])
+        self.assertEqual(result["excluded_diagnostic_ids"], [0x745, 0x7E0, 0x7E8])

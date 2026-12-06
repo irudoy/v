@@ -15,7 +15,7 @@ from tools.logs.tests.test_telemetry_acceptance import write_capture
 
 def scenario(wanted=2, *, pulses=None, actual_map=None, lose_index=False,
              lose_feedback=False, unexpected_change=False, configuration=None,
-             only_group_zero=False, steady_on=False):
+             only_group_zero=False, steady_on=False, mil_feedback=False):
     """Modify the existing wire demo with a request and its independent outcomes."""
     _document, profiles = can_telemetry.load_schema()
     layout = profiles["tuning"]["_layout"]
@@ -47,7 +47,11 @@ def scenario(wanted=2, *, pulses=None, actual_map=None, lose_index=False,
             elif frame.arbitration_id == 0x551:
                 if lose_feedback and released < time < released + 1:
                     continue
-                data[5] = display
+                if mil_feedback:
+                    data[3] = 0xA0 if ((display >> 4) & 0x07) == 4 else 0x80
+                    data[5] = 0x02
+                else:
+                    data[5] = display
             elif frame.arbitration_id == 0x6F0:
                 page = data[0] & 15
                 if lose_index and page in (9, 10) and data[1] == 2:
@@ -166,3 +170,23 @@ class MapSelectionAuditTest(unittest.TestCase):
         self.assertEqual(code, 0)
         result = json.loads(output.getvalue())
         self.assertIn("CONFIRMED", audit.format_report(result))
+
+    def test_mscf_v2_mil_feedback_pulses_confirm_each_map_and_catch_mismatch(self):
+        for wanted in (1, 3, 5):
+            with self.subTest(wanted=wanted):
+                result = self.audit(
+                    self.capture(f"mil-{wanted}", wanted=wanted, mil_feedback=True),
+                    expected_maps=[wanted],
+                )
+                section = result["map_selection"]
+                self.assertEqual(section["status"], "PASS", section)
+                self.assertEqual(section["covered_maps"], [wanted])
+                row = section["gestures"][0]
+                self.assertEqual(row["feedback_channel"], "mil")
+                self.assertEqual(row["feedback"]["pulses"], wanted)
+        mismatch = self.audit(
+            self.capture("mil-mismatch", wanted=3, pulses=2, mil_feedback=True)
+        )["map_selection"]
+        self.assertEqual(mismatch["status"], "FAIL")
+        self.assertEqual(mismatch["gestures"][0]["outcome"], "FEEDBACK_MISMATCH")
+        self.assertEqual(mismatch["gestures"][0]["feedback_channel"], "mil")
