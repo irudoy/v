@@ -1,0 +1,16 @@
+summary = """
+Bank 2 target window maximum builder called by 0006fcfc. Writes \
+max(ffff33d8..ffff33ec) >> 2 into ffff32c2."""
+level = "code"
+role = "consumer"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fd66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fd66"

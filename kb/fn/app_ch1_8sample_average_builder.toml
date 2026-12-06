@@ -1,0 +1,17 @@
+summary = """
+8-sample moving average builder for APP1 ffff27a2 called by 0006ea3e. \
+Accumulates 8 samples in ffff3a58, divides by 8 into ffff3a52 (clamped above \
+ROM16[0x926e]), and sets valid flag ffff421f.bit7."""
+level = "code"
+role = "consumer"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006ebf2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006ebf2"

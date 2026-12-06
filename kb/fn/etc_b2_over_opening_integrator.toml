@@ -1,0 +1,17 @@
+summary = """
+Bank 2 ETC over-opening leaky integrator called by 0006ff40. Computes excess \
+ffff31b0 = max(0, ffff2748 - ffff303e) and updates leaky accumulator \
+ffff3308 (decay 10/tick, reset on ffff2eb8.bit1)."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006ff52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006ff52"

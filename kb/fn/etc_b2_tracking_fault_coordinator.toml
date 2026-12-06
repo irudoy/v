@@ -1,0 +1,17 @@
+summary = """
+Bank 2 ETC tracking fault coordinator called by 0006f78a. Runs \
+over/under-opening integrators 0006ff52/0006ffbc and DTC 0xa4 checks \
+00070018/0007008c."""
+level = "code"
+role = "dispatch"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006ff40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006ff40"

@@ -1,0 +1,17 @@
+summary = """
+Bank 1 sustained ETC under-opening DTC check called by 0006fa94. Reloads \
+timer ffff4430=100 while inhibited or ffff31aa==0; reports DTC 0x5c via \
+0007d8b8 once ffff4430 expires with ffff4184.bit7 set."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fc7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fc7e"

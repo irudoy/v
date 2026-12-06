@@ -1,0 +1,17 @@
+summary = """
+ETC tracking health status updater called by 0006f78a. Sets ffff2499.bit0 \
+when both ffff41bd.bit0 and over-opening fault flag ffff4207.bit3 are \
+clear."""
+level = "code"
+role = "handler"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fb08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fb08"

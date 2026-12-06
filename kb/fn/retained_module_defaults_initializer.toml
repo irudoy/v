@@ -274,7 +274,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "pastel-swine/fn/7mfk"
+to = "app_closed_position_eeprom_loader/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

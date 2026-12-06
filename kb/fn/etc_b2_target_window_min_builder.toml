@@ -1,0 +1,16 @@
+summary = """
+Bank 2 target window minimum builder called by 0006fcfc. Writes \
+min(ffff33d8..ffff33ec) >> 2 into ffff32be."""
+level = "code"
+role = "consumer"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fdaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fdaa"

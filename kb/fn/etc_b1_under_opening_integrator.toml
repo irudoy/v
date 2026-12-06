@@ -1,0 +1,17 @@
+summary = """
+Bank 1 ETC under-opening leaky integrator called by 0006fa94. Computes \
+deficit ffff31aa = max(0, ffff3038 - ffff2746) and updates leaky accumulator \
+ffff330a (decay 10/tick, reset on ffff2eb8.bit0)."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fc22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fc22"

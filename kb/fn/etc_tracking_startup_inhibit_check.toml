@@ -1,0 +1,17 @@
+summary = """
+Shared ETC tracking startup inhibit check called by 0006f9ac and 0006feba. \
+Outputs 0 (enabled) only when timer ffff430e == 0, ffff4184.bit6 is clear, \
+and param_1 == 0."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fa1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fa1e"

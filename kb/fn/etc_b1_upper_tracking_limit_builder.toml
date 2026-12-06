@@ -1,0 +1,18 @@
+summary = """
+Bank 1 ETC upper tracking limit builder called by 0006f7b8. Adds shared \
+margin ffff2eba (from 00023824) with uint16 saturation to bank 1 upper \
+envelope ffff2c4e, writing ffff303c."""
+level = "code"
+role = "consumer"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f938"
+level = "code"
+former = ["screeching-tortoise/fn/7mfk-0006f938"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f938"

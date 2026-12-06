@@ -17,7 +17,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cobalt-fossa/fn"
+to = "throttle_area_gain_product_builder/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -26,7 +26,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "smoky-mantis/fn"
+to = "throttle_area_rpm_scaled_offset_byte/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -188,7 +188,7 @@ at = "jk78c:0008cc28"
 
 [[link]]
 type = "depends"
-to = "cobalt-fossa/fn"
+to = "throttle_area_gain_product_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -196,7 +196,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "smoky-mantis/fn"
+to = "throttle_area_rpm_scaled_offset_byte/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

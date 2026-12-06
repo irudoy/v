@@ -1,0 +1,16 @@
+summary = """
+Dual-bank throttle position average builder called by 0006f144. Writes \
+(u16[ffff1180] + u16[ffff1182]) >> 1 into ffff117e."""
+level = "code"
+role = "consumer"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f2e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f2e8"

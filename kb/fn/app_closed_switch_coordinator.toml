@@ -1,0 +1,17 @@
+summary = """
+APP closed-position switch coordinator invoking \
+accelerator_pedal_channel_1_adjuster 0006e826 and \
+app_closed_position_switch_update 0006e846."""
+level = "code"
+role = "dispatch"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e81c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e81c"

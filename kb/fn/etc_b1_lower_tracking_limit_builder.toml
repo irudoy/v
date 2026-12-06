@@ -1,0 +1,17 @@
+summary = """
+Bank 1 ETC lower tracking limit builder called by 0006f7b8. Subtracts margin \
+(0x22 if ffff41a5.bit2 else 0x2e) from bank 1 lower envelope ffff2c4a with 0 \
+floor into ffff3038."""
+level = "code"
+role = "consumer"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f95e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f95e"

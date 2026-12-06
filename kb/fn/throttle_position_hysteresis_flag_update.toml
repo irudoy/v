@@ -1,0 +1,17 @@
+summary = """
+Throttle-position threshold hysteresis updater called by 0006e71c. Updates \
+ffff2475.bit4 comparing u16[ffff2798] against ROM16[0x9172] with hysteresis \
+ROM16[0x9174]."""
+level = "code"
+role = "handler"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e620"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e620"

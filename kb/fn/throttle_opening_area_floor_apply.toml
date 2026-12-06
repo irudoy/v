@@ -1,0 +1,17 @@
+summary = """
+Throttle opening-area byte ceiling/floor selector called by 0006e71c. Caps \
+ffff16b1 by ROM8[0x8905] (ffff246c.bit7 clear) or ROM8[0x890c] (bit7 set) \
+when ffff244f.bit1 is clear, storing into ffff16b4 and ffff16ae."""
+level = "code"
+role = "consumer"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e384"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e384"

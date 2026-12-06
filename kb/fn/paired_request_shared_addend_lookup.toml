@@ -1,12 +1,11 @@
 summary = """
-Accessor for shared uint16 addition 00023824. The lookup is conditionally \
-limited below at 46 and written to ffff2eba, which FUN 0006f938 adds with \
-saturation to ffff2c4e, forming ffff303c, and FUN 0006fe6e to ffff2c50, \
-forming ffff303e."""
+ETC tracking monitor upper-margin lookup (00023824) called by 0006f78a. \
+Floors the lookup at 46 and stores it in ffff2eba for bank 1 (0006f938 -> \
+ffff303c) and bank 2 (0006fe6e -> ffff303e) upper tracking bounds."""
 note = ["The physical quantity and units of the addition are unresolved."]
 level = "code"
 role = "accessor"
-block = "torque_request/block"
+block = "throttle_servo/block"
 
 [[ledger]]
 registry = "funcs"
@@ -17,7 +16,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "mature-toad/fn"
+to = "etc_b1_upper_tracking_limit_builder/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -26,7 +25,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "screeching-tortoise/fn"
+to = "etc_b2_upper_tracking_limit_builder/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -230,7 +229,7 @@ value = 14
 
 [[link]]
 type = "depends"
-to = "mature-toad/fn"
+to = "etc_b1_upper_tracking_limit_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -238,7 +237,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "screeching-tortoise/fn"
+to = "etc_b2_upper_tracking_limit_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

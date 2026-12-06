@@ -1,0 +1,18 @@
+summary = """
+Combined dual-bank TPS minimum percent builder called by 0006f144. Stores \
+min(ffff2848, ffff3f7c) into ffff3f74 and scaled byte (min * 0x505b >> 16) \
+into ffff2852."""
+level = "code"
+role = "consumer"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f1fa"
+level = "code"
+former = ["sly-silkworm/fn/7mfk-0006f1fa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f1fa"

@@ -1,0 +1,17 @@
+summary = """
+100 ms APP delta-check scheduler called by 0006e8ec. Initializes previous \
+APP1/APP2 words ffff3a5c/ffff3a68 on ffff421f.bit4 clear, then invokes \
+0006e962 and 0006e9da every 10 ticks of timer ffff4422."""
+level = "code"
+role = "dispatch"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e916"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e916"

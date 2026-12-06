@@ -1,0 +1,17 @@
+summary = """
+Bank 1 ETC tracking inhibit bit updater called by 0006f78a. Combines \
+0006fa1e, 0006fa44, 0006fa6a, ROM8[0x186e8].bit7, and ffff244f.bit5 to drive \
+inhibit bit ffff2eb8.bit0."""
+level = "code"
+role = "handler"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f9ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f9ac"

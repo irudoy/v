@@ -1,0 +1,18 @@
+summary = """
+Per-bank TPS minimum-channel percent builder called by 0006f144 for bank 0 \
+and bank 1. Stores min(TPS1, TPS2) into ffff3f76[bank] and scaled byte (min \
+* 0x505b >> 16) into ffff2853[bank]."""
+level = "code"
+role = "consumer"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f19a"
+level = "code"
+former = ["jasper-octopus/fn/7mfk-0006f19a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f19a"

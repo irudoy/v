@@ -1,0 +1,17 @@
+summary = """
+Throttle-target temperature hysteresis updater called by 0006e71c. Clears \
+ffff2487.bit4 when ffff106e > ROM8[0x8d13], otherwise runs \
+u8_hysteresis_below on ffff1071 against ROM8[0x8d12] (hysteresis 5)."""
+level = "code"
+role = "handler"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e650"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e650"

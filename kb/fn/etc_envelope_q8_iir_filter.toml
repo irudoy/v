@@ -1,0 +1,17 @@
+summary = """
+First-order Q8 IIR filter kernel (0xcd/256 * prev + 0x33/256 * input, with \
++1 rounding toward input) shared by bank 1 and bank 2 ETC target envelope \
+trackers (0006f8a6, 0006f8d0, 0006fdee, 0006fe44)."""
+level = "code"
+role = "kernel"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f74c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f74c"

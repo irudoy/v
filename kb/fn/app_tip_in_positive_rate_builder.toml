@@ -1,0 +1,17 @@
+summary = """
+8-step APP delay line and positive tip-in rate builder called by 0006e8ec. \
+Shifts pedal word ffff279a through ffff1e7c..ffff1e8a and writes max(0, \
+ffff279a - ffff1e8a) to ffff1132."""
+level = "code"
+role = "consumer"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006ef40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006ef40"

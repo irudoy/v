@@ -1,0 +1,17 @@
+summary = """
+Startup initializer called by normal_startup_state_initialize 0002d120 for \
+the EVAP purge controller workspace (ffff8d..ffff92), setting neutral 0x6400 \
+(100%) fuel factors, default duty/counter seeds, and clearing flags."""
+level = "code"
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e1c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e1c0"

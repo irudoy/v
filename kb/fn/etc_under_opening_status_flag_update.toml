@@ -1,0 +1,17 @@
+summary = """
+Dual-bank ETC under-opening status updater called by 0006f78a. Sets \
+ffff4207.bit4 if either uninhibited bank falls below its lower tracking \
+bound (ffff2746 < ffff3038 or ffff2748 < ffff303a)."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fb3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fb3a"

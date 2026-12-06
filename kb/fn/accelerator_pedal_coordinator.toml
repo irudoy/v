@@ -1,0 +1,18 @@
+summary = """
+Main accelerator-pedal processing coordinator. Runs 0003927c, 00039316, \
+delta/mismatch scheduler 0006e916, closed-position learner 0006ea3e, pair \
+selector 0006ec68, opening scaler 0006edbc, tip-in rate 0006ef40, DFCO \
+upstream mode 0006efbc, and learn-complete flag 0006f0ca."""
+level = "code"
+role = "dispatch"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e8ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e8ec"

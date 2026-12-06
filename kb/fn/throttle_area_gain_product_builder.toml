@@ -1,0 +1,18 @@
+summary = """
+Throttle area gain product builder called by 0006e71c when ROM8[0x870c].bit7 \
+is set. Computes ffff1300 = min(0xffff, (min(0x346dc5, \
+4*u16[0x93c8]*u8[ffff1766]) * 0x4e2) >> 16)."""
+level = "code"
+role = "consumer"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e490"
+level = "code"
+former = ["smoky-mantis/fn/7mfk-0006e490"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e490"

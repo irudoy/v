@@ -1,0 +1,17 @@
+summary = """
+Model-generated EVAP purge helper called by 00069374. Latches param_1 on \
+rising edge of enable param_2, outputs (param_3*latched)>>7 while enabled, \
+or fallback ROM8[0x8890]<<10 when disabled."""
+level = "code"
+role = "kernel"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e0ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e0ec"

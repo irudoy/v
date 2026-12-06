@@ -1,0 +1,19 @@
+summary = """
+APP closed-position EEPROM loader. Loads learned closed-pedal values and \
+bitwise complements (ffff55c0/~ffff55ea, ffff55c2/~ffff55ec) from EEPROM \
+slots 3/0x7b/4/0x7c, or defaults to ROM16[0x8fd2] on fault/reset, and sets \
+ffff5b2f.bit3."""
+level = "code"
+role = "init"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e798"
+level = "code"
+former = ["pastel-swine/fn/7mfk-0006e798"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e798"

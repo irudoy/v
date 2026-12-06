@@ -1,0 +1,18 @@
+summary = """
+Throttle area RPM-scaled offset byte builder called by 0006e71c. Writes \
+min(255, floor(u8[ffff1766]*0x5c3 / (80*u8[ffff11b3])) + 50) to ffff1f86 (0 \
+when ffff11b3 == 0)."""
+level = "code"
+role = "consumer"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e442"
+level = "code"
+former = ["cobalt-fossa/fn/7mfk-0006e442"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e442"

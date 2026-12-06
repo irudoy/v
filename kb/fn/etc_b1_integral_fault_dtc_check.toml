@@ -1,0 +1,17 @@
+summary = """
+Bank 1 ETC integral tracking fault DTC check called by 0006fa94. Reports DTC \
+0x5c via 0007d8b8 when ffff3306 >= 0x11c1 or ffff330a >= 0xf894 (clears via \
+0008c348 when ffff4184.bit7 is clear)."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fcbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fcbe"

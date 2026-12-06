@@ -1,0 +1,17 @@
+summary = """
+Throttle-target DTC inhibit aggregator called by 0006e71c. Sets \
+ffff4221.bit2 when 00025e4e or any of DTC records 0x129, 0x75, 0x76, 0x12b \
+is active."""
+level = "code"
+role = "handler"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e6a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e6a6"

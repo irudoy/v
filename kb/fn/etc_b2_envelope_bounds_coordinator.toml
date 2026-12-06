@@ -1,0 +1,17 @@
+summary = """
+Bank 2 ETC tracking envelope coordinator called by 0006f78a. Runs window \
+shift 0006fd28, max 0006fd66, min 0006fdaa, envelope filters \
+0006fdee/0006fe44, and upper/lower tracking bounds 0006fe6e/0006fe94."""
+level = "code"
+role = "dispatch"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fcfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fcfc"

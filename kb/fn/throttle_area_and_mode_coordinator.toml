@@ -1,0 +1,18 @@
+summary = """
+Throttle opening-area and mode-flag coordinator. Runs 0006e384, 0006e3d8, \
+0006e442, 0006e6a6, optional ROM8[0x870c].bit7 area/angle builders \
+(0006e490, 0006e4c8, 0006e56e, 0006e59e), hysteresis flags \
+0006e620/0006e650, and legacy mirror 0006e700."""
+level = "code"
+role = "dispatch"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e71c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e71c"

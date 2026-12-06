@@ -1,0 +1,18 @@
+summary = """
+APP1 closed-position self-learning controller called by 0006e8ec. Invokes \
+8-sample average builder 0006ebf2, gates learning on voltage/mismatch/range \
+checks, and steps learned zero ffff55c0 (and complement ~ffff55ea) down by \
+0x18 or up by 1."""
+level = "code"
+role = "consumer"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006ea3e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006ea3e"

@@ -1,0 +1,17 @@
+summary = """
+APP1/APP2 100 ms delta builder called by 0006e916. Stores offset-0x8000 \
+signed deltas of ffff27a2 and ffff27a6 into ffff3d5c and ffff3d5e and \
+updates previous samples ffff3a5c/ffff3a68."""
+level = "code"
+role = "consumer"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e962"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e962"

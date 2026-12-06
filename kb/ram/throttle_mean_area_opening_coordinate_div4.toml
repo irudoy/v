@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "sly-silkworm/fn"
+to = "tps_combined_min_percent_byte_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -131,7 +131,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "sly-silkworm/fn"
+to = "tps_combined_min_percent_byte_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

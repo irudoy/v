@@ -1,0 +1,17 @@
+summary = """
+APP1/APP2 delta mismatch monitor called by 0006e916. Debounces |ffff3d5c - \
+ffff3d5e| >= 6 via timers ffff4367/ffff4366 to set or clear learn-inhibit \
+flag ffff422b.bit1."""
+level = "code"
+role = "monitor"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e9da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e9da"

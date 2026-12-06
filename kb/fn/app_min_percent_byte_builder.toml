@@ -1,0 +1,17 @@
+summary = """
+APP minimum-channel percent byte builder called by 0006f144. Stores min(255, \
+(min(u16[ffff2796], u16[ffff2798]) * 0x505b) >> 16) into ffff279e."""
+level = "code"
+role = "consumer"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f168"
+level = "code"
+former = ["literate-jerboa/fn/7mfk-0006f168"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f168"

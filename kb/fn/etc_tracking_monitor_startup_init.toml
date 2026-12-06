@@ -1,0 +1,19 @@
+summary = """
+Startup initializer called by 0002d120 for the dual-bank ETC tracking \
+monitor: seeds both 11-entry target windows (ffff33c2..ffff33d6, \
+ffff33d8..ffff33ec) with ROM8[0x8cb6]<<2, initializes lower envelopes \
+ffff2c4a/ffff2c4c to 0xffff, and resets debounce timers \
+ffff4430/ffff4431/ffff430e."""
+level = "code"
+role = "init"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f6d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f6d4"

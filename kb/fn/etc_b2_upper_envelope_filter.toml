@@ -1,0 +1,16 @@
+summary = """
+Bank 2 upper target envelope follower called by 0006fcfc. Updates ffff2c50 = \
+max(IIR(ffff2c50, ffff32c2), ffff32c2) via 0006f74c."""
+level = "code"
+role = "consumer"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fdee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fdee"

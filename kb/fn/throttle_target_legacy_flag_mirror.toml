@@ -1,0 +1,16 @@
+summary = """
+Throttle-target legacy status mirror called by 0006e71c when \
+ROM8[0x870c].bit7 is clear. Copies ffff424f.bit3 into ffff41ae.bit1."""
+level = "code"
+role = "handler"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e700"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e700"

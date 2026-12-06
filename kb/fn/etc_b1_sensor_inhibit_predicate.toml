@@ -1,0 +1,16 @@
+summary = """
+Bank 1 ETC sensor-state inhibit predicate called by 0006f9ac. Returns 1 when \
+(ffff2751.bit0 or ffff2763.bit0) is set while ffff2432.bit0 is clear."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fa6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fa6a"

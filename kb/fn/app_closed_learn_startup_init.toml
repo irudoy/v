@@ -1,0 +1,17 @@
+summary = """
+Startup initializer called by normal_startup_state_initialize 0002d120 for \
+APP closed-position learning timers/accumulators and safety offset bump \
+(+0x18 or +2) on learned zeros ffff55c0/ffff55c2 and their complements."""
+level = "code"
+role = "init"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f330"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f330"

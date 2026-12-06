@@ -1,0 +1,16 @@
+summary = """
+Throttle-target status flag clearer called by 0006e71c. Clears ffff4203 bits \
+0..1 whenever ffff4253 bits 2..3 or ffff420a.bit3 are set."""
+level = "code"
+role = "handler"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e59e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e59e"

@@ -51,7 +51,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cobalt-fossa/fn"
+to = "throttle_area_gain_product_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "smoky-mantis/fn"
+to = "throttle_area_rpm_scaled_offset_byte/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -311,13 +311,6 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "cobalt-fossa/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "idle_coolant_curve_normalized_gain_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
@@ -332,7 +325,14 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "smoky-mantis/fn"
+to = "throttle_area_gain_product_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "throttle_area_rpm_scaled_offset_byte/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

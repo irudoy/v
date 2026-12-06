@@ -1,0 +1,16 @@
+summary = """
+ETC tracking monitor startup timer reloader called by 0006f78a. Reloads \
+102.4 ms holdoff timer ffff430e = 0x14 whenever ffff4184.bit7 is clear."""
+level = "code"
+role = "handler"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fa08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fa08"

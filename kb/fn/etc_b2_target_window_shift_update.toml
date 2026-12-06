@@ -1,0 +1,16 @@
+summary = """
+Bank 2 11-sample target window shifter called by 0006fcfc. Shifts \
+ffff33d8..ffff33ec and appends throttle_target_channel_1 ffff28be."""
+level = "code"
+role = "handler"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006fd28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fd28"

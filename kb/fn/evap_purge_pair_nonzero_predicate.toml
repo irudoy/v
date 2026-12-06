@@ -1,0 +1,16 @@
+summary = """
+Model-generated EVAP purge helper called by 00069374. Returns 1 if either \
+byte of a 2-byte state pair is nonzero, 0 if both are zero."""
+level = "code"
+role = "kernel"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006e138"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e138"

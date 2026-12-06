@@ -1,0 +1,18 @@
+summary = """
+Dual-bank ETC position-vs-target envelope tracking monitor coordinator (DTC \
+0x5c bank 1, DTC 0xa4 bank 2). Runs shared margin lookup 0006f8fa, timer \
+reload 0006fa08, bank 1 and bank 2 envelope/inhibit/fault sub-coordinators, \
+and global status flag updaters 0006faa6/0006fb08/0006fb3a."""
+level = "code"
+role = "dispatch"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f78a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f78a"

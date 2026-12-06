@@ -1,0 +1,17 @@
+summary = """
+OBD/CAN throttle and pedal percentage publisher coordinator. Runs 0006f168, \
+per-bank 0006f19a(0/1), combined 0006f1fa, absolute_throttle_publisher \
+0006f236(0/1), average 0006f2e8, and 000393f8."""
+level = "code"
+role = "dispatch"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006f144"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f144"
