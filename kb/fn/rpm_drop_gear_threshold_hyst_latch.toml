@@ -1,0 +1,18 @@
+summary = """
+Looks up a gear-indexed RPM-drop threshold from 8-byte table 0x12848 \
+(clamped to index 0..7) and latches hysteresis flag bit 1 when \
+positive_rpm_drop_snapshot_byte exceeds threshold under cold-start/mode \
+gates."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003ece8"
+former = ["saffron-squirrel/fn/7mfk-0003ece8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003ece8"

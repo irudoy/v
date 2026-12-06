@@ -1,0 +1,17 @@
+summary = """
+Maintains a 7-sample history ring of iat on the periodic timer tick and \
+publishes |iat_current - iat_oldest| for AN1/IAT thermal stability \
+monitoring."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d528"

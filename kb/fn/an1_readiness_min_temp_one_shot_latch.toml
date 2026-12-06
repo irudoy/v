@@ -1,0 +1,17 @@
+summary = """
+One-shot latch (bit 2) invoked by an1_readiness_source_update that stores \
+the minimum of the start-latched temperature pair into the AN1 readiness \
+reference byte."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d7da"
+former = ["wondrous-hyena/fn/7mfk-0003d7da"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d7da"

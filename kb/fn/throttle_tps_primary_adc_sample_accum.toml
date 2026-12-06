@@ -1,0 +1,18 @@
+summary = """
+Samples primary TPS ADC channel 6 (bank 0) or 5 (bank 1) via \
+on_chip_adc_single_conversion_read (>> 6), updating running min, max, and \
+sum accumulators for the 6-sample trimmed-mean estimator in \
+throttle_feedback_acquisition."""
+level = "code"
+role = "service"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e9a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e9a4"

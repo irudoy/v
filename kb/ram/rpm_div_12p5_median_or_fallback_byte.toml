@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "talented-wolverine/fn"
+to = "rpm_div_12p5_synced_min_clamp_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -180,7 +180,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "talented-wolverine/fn"
+to = "rpm_div_12p5_synced_min_clamp_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,16 @@
+summary = """
+Twelve-byte sequential dispatcher invoking \
+adc_mux_ffff363e_lane_q15_trim_publish (0003e458) for lanes 0 and 1."""
+level = "code"
+role = "dispatch"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e4aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e4aa"

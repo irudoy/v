@@ -1,0 +1,16 @@
+summary = """
+Computes the signed 16-bit clamped difference between the two normalized \
+throttle-feedback sensor estimates for bank 0 or 1."""
+level = "code"
+role = "service"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003eb2a"
+former = ["ginger-quoll/fn/7mfk-0003eb2a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003eb2a"

@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "delightful-inchworm/fn"
+to = "crank_tooth_interval_scaled_period_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -387,7 +387,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "delightful-inchworm/fn"
+to = "crank_tooth_interval_scaled_period_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,17 @@
+summary = """
+Computes 1.5625 rpm/count engine speed from the scaled crank tooth interval \
+via unsigned_divide (clamped to 0 below 8 and 0xffff above), or copies \
+rpm_div_1p5625_word when mode flag bit 5 is set."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003dff4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003dff4"

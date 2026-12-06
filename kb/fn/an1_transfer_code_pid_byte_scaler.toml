@@ -1,0 +1,16 @@
+summary = """
+Scales an1_filtered_transfer_code_pair[lane] clamped to [10, 169] into a \
+0..255 byte via signed_divide for readiness/PID publication."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d344"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d344"

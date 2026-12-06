@@ -1,0 +1,17 @@
+summary = """
+Captures an1_filtered_transfer_code_pair[lane] into the start-latched \
+temperature byte after first-pass initialization whenever \
+an1_start_capture_one_shot_latch (0003d3d4) returns nonzero."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d41c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d41c"

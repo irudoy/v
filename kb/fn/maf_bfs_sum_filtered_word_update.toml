@@ -1,0 +1,17 @@
+summary = """
+Computes a saturating 16-bit filtered combination of maf_transfer_output_b1 \
+and normalized_bfs_live using the calibrated shift factor at 0x8755, \
+applying single-step upward rounding on tie."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d19c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d19c"

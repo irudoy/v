@@ -1,0 +1,19 @@
+summary = """
+Dual-bank closed-loop A/F signal conditioning stage: unpacks bank \
+enable/inhibit flags, updates threshold-dwell timers, runs Q7 first-order \
+IIR filtering per bank, invokes closed_loop_af_dual_bank_hyst_comparator \
+(00040184) and closed_loop_af_dual_bank_peak_valley_detector (0003fa50), and \
+repacks 14 dual-bank state flag bytes."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003f37c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003f37c"

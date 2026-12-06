@@ -1,0 +1,16 @@
+summary = """
+Copies an1_adjusted_transfer_code_byte into the AN1 readiness target byte \
+when completion flag bit 4 in diagnostic_rpm_readiness_shared_flags is set."""
+level = "code"
+role = "accessor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d814"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d814"

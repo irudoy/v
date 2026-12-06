@@ -1,0 +1,17 @@
+summary = """
+Unsigned 16-bit Q8 first-order IIR filter kernel invoked by \
+evap_fuel_level_conditioner: state = (alpha*x + (256-alpha)*state) >> 8, \
+incrementing by 1 if truncated equal to state while below x."""
+level = "code"
+role = "kernel"
+block = "library/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003da98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003da98"

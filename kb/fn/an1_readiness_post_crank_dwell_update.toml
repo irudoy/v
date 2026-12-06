@@ -1,0 +1,16 @@
+summary = """
+Detects starter-signal release (bit 6 edge) and runs a post-crank dwell \
+timer before setting bit 5 of the AN1 readiness flag byte."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d5fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d5fc"

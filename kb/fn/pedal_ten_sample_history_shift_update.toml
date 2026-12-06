@@ -1,0 +1,17 @@
+summary = """
+Maintains a 10-sample shift register of accelerator pedal position words; \
+seeds all 10 entries from the current pedal value on first execution and \
+shifts in the latest sample thereafter."""
+level = "code"
+role = "service"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d034"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d034"

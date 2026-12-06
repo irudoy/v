@@ -1,0 +1,17 @@
+summary = """
+Applies calibrated hysteresis on rpm_div_12p5_source_word (bit 6 latch) to \
+select either rpm_div_1p5625_word or the synced clamped RPM word as the \
+published high-resolution RPM."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e0be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e0be"

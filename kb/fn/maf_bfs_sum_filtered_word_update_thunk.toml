@@ -1,0 +1,16 @@
+summary = """
+Four-byte branch thunk jumping directly to maf_bfs_sum_filtered_word_update \
+(0003d19c)."""
+level = "code"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d23a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d23a"

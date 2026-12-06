@@ -1,0 +1,17 @@
+summary = """
+Left-shifts 10-bit cyclic ADC mux sample 0xffff1d50 by 6 bits to 0xffff1f5c \
+and updates two parallel Q7 first-order IIR filters with single-step upward \
+rounding and first-pass seeding."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d99c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d99c"

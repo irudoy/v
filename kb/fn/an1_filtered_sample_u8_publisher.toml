@@ -1,0 +1,16 @@
+summary = """
+Right-shifts 10-bit an1_filtered_sample_words[lane] by 2 bits to publish an \
+8-bit sample byte for the selected AN1 lane."""
+level = "code"
+role = "accessor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d3ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d3ae"

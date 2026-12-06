@@ -1,0 +1,17 @@
+summary = """
+Multiplies bfs_scheduler_snapshot_word by clamped rpm (<= 0x1e0) via \
+arithmetic_right_shift_7 and scales by bit 5 of closed_loop_source_mode (>> \
+17 vs >> 16) to publish the closed-loop airflow/load coordinate."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003f18c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003f18c"

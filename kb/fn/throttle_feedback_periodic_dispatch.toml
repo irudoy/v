@@ -1,0 +1,18 @@
+summary = """
+Periodic dual-bank throttle feedback dispatcher invoking \
+throttle_feedback_acquisition, throttle_feedback_normalizer_a, \
+throttle_feedback_normalizer_b, and throttle_feedback_dual_sensor_diff_clamp \
+(0003eb2a) for banks 0 and 1."""
+level = "code"
+role = "dispatch"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e728"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e728"

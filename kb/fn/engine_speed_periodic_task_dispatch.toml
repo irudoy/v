@@ -1,0 +1,17 @@
+summary = """
+Periodic engine-speed task dispatcher invoking all 11 speed/interval/drop \
+stages (0003deec, 0003df2c, 0003e04e, 0003dff4, 0003dfc6, 0003e0be, \
+0003e10c, 0003e1b2, 0003e1da, 0003e382, 0003e3a0)."""
+level = "code"
+role = "dispatch"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e410"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e410"

@@ -1,0 +1,17 @@
+summary = """
+Reloads the dwell countdown whenever vehicle_speed_current_coarse_byte is \
+below the calibrated speed threshold and sets readiness dwell flag bit 0 \
+once the timer reaches zero."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d5c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d5c4"

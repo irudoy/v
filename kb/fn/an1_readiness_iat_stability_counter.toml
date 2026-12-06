@@ -1,0 +1,17 @@
+summary = """
+Saturating counter incremented on periodic ticks when coolant is within the \
+calibrated temperature window, vehicle speed and post-crank dwell flags are \
+set, and IAT delta stays below threshold."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d664"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d664"

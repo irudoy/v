@@ -1,0 +1,14 @@
+summary = "Copies rpm_div_1p5625_word into mirror word 0xffff1f32."
+level = "code"
+role = "accessor"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d980"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d980"

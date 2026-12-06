@@ -1,0 +1,17 @@
+summary = """
+Right-shifts 10-bit cyclic ADC mux sample 0xffff1d4e by 2 bits, applies \
+maf_battery_adc_trim_coefficient_guard and maf_battery_adc_q15_trim_scaler, \
+and publishes the clamped 8-bit voltage byte."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d918"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d918"

@@ -1,0 +1,16 @@
+summary = """
+Right-shifts 10-bit cyclic ADC mux sample 0xffff3632 by 2 bits and stores \
+the 8-bit sample byte."""
+level = "code"
+role = "accessor"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e440"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e440"

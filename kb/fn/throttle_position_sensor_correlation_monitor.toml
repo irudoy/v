@@ -533,7 +533,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "ginger-quoll/fn/7mfk"
+to = "throttle_feedback_dual_sensor_diff_clamp/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

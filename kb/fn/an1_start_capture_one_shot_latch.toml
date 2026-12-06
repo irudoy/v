@@ -1,0 +1,17 @@
+summary = """
+Per-lane one-shot latch gate for an1_transfer_code_start_latch_capture \
+(0003d41c): arms when starter flag bit 6 is active with battery_voltage <= \
+99 and latches on release."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d3d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d3d4"

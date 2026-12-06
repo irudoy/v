@@ -1,0 +1,17 @@
+summary = """
+Per-lane Q15 ADC trim helper for the two-word cyclic ADC mux pair at \
+0xffff363e: shifts 10-bit sample >> 2, trims via \
+maf_battery_adc_q15_trim_scaler, and publishes the high byte."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e458"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e458"

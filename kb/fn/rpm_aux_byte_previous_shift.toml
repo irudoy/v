@@ -1,0 +1,16 @@
+summary = """
+Shifts the auxiliary RPM byte pair (prev <- curr <- live) whenever \
+local_correction_master_enable_flags bit 7 is set."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e3a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e3a0"

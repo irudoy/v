@@ -1,0 +1,17 @@
+summary = """
+Scales rpm_div_12p5_median_or_fallback_byte left by 3 bits (1.5625 \
+rpm/count) and clamps to the previous period-derived RPM word while \
+engine_sync_flags bit 7 is set."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003dfc6"
+former = ["talented-wolverine/fn/7mfk-0003dfc6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003dfc6"

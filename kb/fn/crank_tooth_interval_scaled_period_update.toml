@@ -1,0 +1,16 @@
+summary = """
+Computes the scaled crank period word (>> 5) from ATU2 TCNT0 elapsed timer \
+delta or unsigned_divide when crank_signal_plate_tooth_counter equals 7."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003e04e"
+former = ["delightful-inchworm/fn/7mfk-0003e04e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e04e"

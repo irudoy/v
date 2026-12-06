@@ -1,0 +1,16 @@
+summary = """
+Four-byte empty return stub (rts; nop) between ADC trim and RPM copy \
+helpers."""
+level = "code"
+role = "accessor"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d97c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d97c"

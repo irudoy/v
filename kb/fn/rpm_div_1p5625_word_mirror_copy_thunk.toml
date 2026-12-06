@@ -1,0 +1,16 @@
+summary = """
+Four-byte branch thunk jumping directly to rpm_div_1p5625_word_mirror_copy \
+(0003d980)."""
+level = "code"
+role = "accessor"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003d990"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d990"
