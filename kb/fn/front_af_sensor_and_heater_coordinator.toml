@@ -1,0 +1,18 @@
+summary = """
+Master dual-bank coordinator calling run-timer update (0005a1bc) followed by \
+the Bank 0 and Bank 1 front A/F offset calibration, diagnostic word, \
+impedance gate, readiness, and heater PI controller sequence \
+(00059baa..0005a4ec)."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059b48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059b48"

@@ -1,0 +1,17 @@
+summary = """
+Filters rear-O2 voltage per bank against rich/lean switch thresholds and \
+integrates MAF/airflow and signed deviation areas between rear-O2 switching \
+edges."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005b14e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005b14e"

@@ -1,0 +1,16 @@
+summary = """
+Evaluates A/F sensor readiness bit ffff24e3 and companion mode byte to \
+permit LTFT adaptation."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000577b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000577b2"

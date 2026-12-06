@@ -1,0 +1,17 @@
+summary = """
+Four-byte no-op startup hook (rts; nop) invoked by \
+normal_startup_state_initialize ahead of \
+front_af_heater_state_startup_init."""
+level = "code"
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059aa0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059aa0"

@@ -1,0 +1,17 @@
+summary = """
+Evaluates coolant, dual-band RPM/50, and BFS hysteresis latches \
+(ffff2470+0x59/0x5a) together with dfco_upstream_aux_gate to publish the \
+DFCO permission flag ffff2470+0x87.bit5."""
+level = "code"
+role = "service"
+block = "dfco/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000597cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000597cc"

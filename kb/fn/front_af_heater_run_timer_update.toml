@@ -1,0 +1,16 @@
+summary = """
+Advances engine-run and heater-active elapsed timers gated by \
+start_signal_and_debounced_pldr_flags and scheduler_tick_flags_snapshot."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005a1bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005a1bc"

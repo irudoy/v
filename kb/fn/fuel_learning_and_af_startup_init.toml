@@ -1,0 +1,18 @@
+summary = """
+Startup initializer called by normal_startup_state_initialize setting \
+fuel_learning_region_thresholds, 0x6400 (100%) trim defaults, closed-loop \
+timers, and invoking front_af_heater_state_startup_init (00059aa4)."""
+level = "code"
+role = "init"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059298"
+level = "code"
+former = ["cobalt-mayfly/fn/7mfk-00059298"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059298"

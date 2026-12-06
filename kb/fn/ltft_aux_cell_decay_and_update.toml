@@ -1,0 +1,17 @@
+summary = """
+Decays and updates per-bank auxiliary fuel learning cells \
+(fuel_learning_aux_b1/b2) at learned_grid_index using \
+fuel_learning_aux_decay when learning permits are active."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00057eee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057eee"

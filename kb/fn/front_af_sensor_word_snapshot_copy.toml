@@ -1,0 +1,16 @@
+summary = """
+Copies front_af_sensor_b1_word and front_af_sensor_b2_word into the \
+synchronized closed-loop sensor snapshot buffer."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005ac2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005ac2c"

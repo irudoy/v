@@ -1,0 +1,17 @@
+summary = """
+Updates post-start cold LTFT inhibit countdown (ffff1424+0xfc) and \
+dispatches the four LTFT learning permit checks (00057786, 000577b2, \
+000577d8, 00057832) for ltft_two_bank_coordinator."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000576b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000576b8"

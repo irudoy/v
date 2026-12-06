@@ -1,6 +1,11 @@
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "0005b534"
+level = "code"
 former = ["true-quokka/fn/7mfk-0005b534"]
 
 [[symbol.evidence]]

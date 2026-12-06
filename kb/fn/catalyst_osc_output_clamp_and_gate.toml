@@ -1,0 +1,17 @@
+summary = """
+Selects normal vs fallback per-bank OSC bias outputs, applies \
+negative-branch floor clamping against ROM16[0x13066/0x13068]<<8 when clamp \
+flags are set, and zeros secondary output lane under clamp."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006053e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006053e"

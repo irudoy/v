@@ -1,0 +1,17 @@
+summary = """
+Checks coolant, RPM/50, positive RPM drop, and BFS thresholds \
+(ROM8[0x8415..0x8419]) against ffff24e2 window latches to permit LTFT \
+learning."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000577d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000577d8"

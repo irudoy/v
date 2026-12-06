@@ -1,0 +1,17 @@
+summary = """
+Per-bank (param_1 = 0/1) callee of closed_loop_dual_bank_entry_dispatch \
+(00053560) tracking bank transition edge bits and updating clamped \
+third_fuel_trim_b1/b2 accumulator words."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059984"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059984"

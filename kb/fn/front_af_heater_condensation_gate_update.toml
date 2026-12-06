@@ -1,0 +1,17 @@
+summary = """
+Monitors coolant, battery voltage, engine run state, and exhaust \
+dew-point/condensation conditions to arm or inhibit front A/F heater \
+full-power stage."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005a0d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005a0d0"

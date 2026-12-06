@@ -1,0 +1,16 @@
+summary = """
+Startup initializer zeroing the catalyst OSC control workspace words and \
+bank status bytes at ffff90e0..ffff90f9."""
+level = "code"
+role = "init"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005f85a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005f85a"

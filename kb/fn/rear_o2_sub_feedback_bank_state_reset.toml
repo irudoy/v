@@ -1,0 +1,17 @@
+summary = """
+Resets per-bank rear-O2 secondary closed-loop area accumulators, switching \
+flags, and third_fuel_trim_b1/b2 to neutral 0x6400 (100%)."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005b708"
+level = "code"
+former = ["dexterous-yak/fn/7mfk-0005b708"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005b708"

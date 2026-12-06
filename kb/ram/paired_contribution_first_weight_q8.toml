@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cobalt-mayfly/fn"
+to = "fuel_learning_and_af_startup_init/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "cobalt-mayfly/fn"
+to = "fuel_learning_and_af_startup_init/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

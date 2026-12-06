@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dexterous-yak/fn"
+to = "rear_o2_sub_feedback_bank_state_reset/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -179,7 +179,7 @@ key = "Bounded bank base-pulse builder"
 
 [[link]]
 type = "writer"
-to = "dexterous-yak/fn"
+to = "rear_o2_sub_feedback_bank_state_reset/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

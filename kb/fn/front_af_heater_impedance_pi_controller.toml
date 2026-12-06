@@ -1,0 +1,18 @@
+summary = """
+Three-stage per-bank front wideband A/F sensor heater controller (stage 0 \
+pre-heat/drying, stage 1 coolant-tiered voltage ramp, stage 2 closed-loop \
+impedance PI controller with Active Test duty override 0x46/0x41) publishing \
+heater duty word and 100-tick PWM period schedule."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005a4ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005a4ec"

@@ -1,0 +1,17 @@
+summary = """
+Initializes front A/F sensor heater impedance defaults (8000 counts in \
+ffff3d24/ffff3d28) and warm-up/activity state bytes in the ffff4558 bank \
+block."""
+level = "code"
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059aa4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059aa4"

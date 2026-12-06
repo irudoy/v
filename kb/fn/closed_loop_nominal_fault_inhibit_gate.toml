@@ -1,0 +1,18 @@
+summary = """
+Evaluates diagnostic_record_byte2_fault_predicate across Bank 1/2 A/F, O2, \
+MAF, TPS, VTC, misfire, injector, EVAP, and sensor DTCs, setting the \
+nominal-AFR inhibit bit ffff48b2.bit0 for \
+closed_loop_nominal_target_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00060a58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00060a58"

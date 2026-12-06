@@ -1,0 +1,17 @@
+summary = """
+Combines the three LTFT permit booleans with settling timers \
+(ROM8[0x832f..0x8331], 0x8bc1) to publish consolidated LTFT learning permit \
+flags."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00057832"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057832"

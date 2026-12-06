@@ -1,0 +1,17 @@
+summary = """
+Per-bank post-key-on 16-sample averaging calibration of the front A/F sensor \
+baseline ADC word (0x1b8 - avg16), clamped and stored as the per-bank \
+zero-offset correction."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059baa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059baa"

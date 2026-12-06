@@ -1,0 +1,19 @@
+summary = """
+Computes dual-bank equivalence-ratio errors from \
+closed_loop_corrected_conversion_output_b1/b2 and active target, dispatching \
+signed_pair_ratio_scale_coordinator (0005fac0) and \
+catalyst_osc_output_clamp_and_gate (0006053e) to publish OSC control \
+outputs."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005f8bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005f8bc"

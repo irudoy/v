@@ -1,0 +1,18 @@
+summary = """
+Per-bank rear-O2 closed-loop trim permission coordinator verifying \
+bank-specific DTCs, coolant hysteresis, BFS, RPM/25, battery voltage, and \
+fuel trim bounds; invokes rear_o2_trim_fault_bank_state_reset (0005c2d6) on \
+bank faults."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005bc52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005bc52"

@@ -1,0 +1,17 @@
+summary = """
+Checks Bank 1/2 rich/lean saturation latches (ffff2470+0x92/0x93) and \
+diagnostic_record_byte2_fault_predicate; when latched faults trigger, fills \
+learned_fuel_trim_grid_b1/b2 and reclassifies auxiliary cells."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00058608"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00058608"

@@ -1,0 +1,16 @@
+summary = """
+Ten-byte dual-bank wrapper invoking rear_o2_sub_fb_permit_bank_coordinator \
+(0005c342) for Bank 0 then falling through for Bank 1."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005c338"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005c338"

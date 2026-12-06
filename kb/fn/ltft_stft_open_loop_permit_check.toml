@@ -1,0 +1,17 @@
+summary = """
+Checks STFT/A/F feedback state and high-load open-loop gate ffff24e4 to \
+return the closed-loop learning eligibility flag for \
+ltft_bank_permit_and_decay_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00057786"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057786"

@@ -1,0 +1,17 @@
+summary = """
+Retained-RAM defaults initializer setting ltft_adjustment_b1/b2 and \
+associated bank fuel-trim words to neutral 0x6400 (100%)."""
+level = "code"
+role = "init"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059734"
+level = "code"
+former = ["rugged-axolotl/fn/7mfk-00059734"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059734"

@@ -1,0 +1,18 @@
+summary = """
+Monitors Bank 1/2 ltft_learned and ltft_adjustment against rich/lean limit \
+thresholds with debounce timers, setting rich/lean saturation latches in \
+ffff2470+0x92/0x93."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000584ca"
+level = "code"
+former = ["stalwart-swallow/fn/7mfk-000584ca"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000584ca"

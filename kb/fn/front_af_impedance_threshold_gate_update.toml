@@ -1,0 +1,16 @@
+summary = """
+Compares per-bank front A/F sensor impedance history against ROM thresholds \
+(0x8921, 0x8923, 0x8934) to update sensor temperature/readiness bits."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005a01e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005a01e"

@@ -141,7 +141,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "stalwart-swallow/fn/7mfk"
+to = "ltft_rich_lean_limit_latch_update/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

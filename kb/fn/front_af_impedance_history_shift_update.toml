@@ -1,0 +1,16 @@
+summary = """
+Shifts the per-bank front A/F sensor impedance history buffer \
+(ffff45a9..ffff45b1) each coordinator cycle."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059fcc"

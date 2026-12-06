@@ -1,0 +1,16 @@
+summary = """
+Commits converged auxiliary cell values (fuel_learning_aux_b1/b2) into \
+learned_fuel_trim_grid_b1/b2 via ltft_grid_fill_or_write_cell."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00057f9e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057f9e"

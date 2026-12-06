@@ -1,0 +1,17 @@
+summary = """
+Four-byte no-op hook (rts; nop) called per bank by \
+front_af_sensor_and_heater_coordinator before \
+bank1/2_af_sensor_diagnostic_word."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00059d96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00059d96"

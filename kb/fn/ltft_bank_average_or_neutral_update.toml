@@ -1,0 +1,17 @@
+summary = """
+Averages the Bank 1/2 short-term trim pair when both fuel_learning_permit_a \
+and fuel_learning_permit_b bits are set, otherwise resets the bank average \
+word to neutral 0x6400 (100%)."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00057cd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057cd0"

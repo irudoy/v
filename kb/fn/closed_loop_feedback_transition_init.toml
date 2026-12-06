@@ -1,0 +1,16 @@
+summary = """
+Startup initializer setting closed_loop_feedback_selected_b1/b2 to neutral \
+0x6400 (100%) and clearing transition counters, latches, and flags."""
+level = "code"
+role = "init"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005e1ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005e1ec"

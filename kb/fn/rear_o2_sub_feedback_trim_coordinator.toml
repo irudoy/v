@@ -1,0 +1,17 @@
+summary = """
+Dual-bank coordinator for rear-O2 secondary closed-loop fuel trim \
+(third_fuel_trim_b1/b2), dispatching reset 0005b708, area integrator \
+0005b14e, dwell timer 0005b452, and third_trim_word_update 0005b534."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005b10c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005b10c"

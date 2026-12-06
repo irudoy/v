@@ -1,0 +1,16 @@
+summary = """
+Updates post-start and coolant-gated readiness flags controlling \
+closed_loop_feedback_baseline_b1/b2 activation."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005bb90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005bb90"

@@ -1,0 +1,16 @@
+summary = """
+Tracks sustained same-side rear-O2 dwell time per bank while secondary \
+feedback is permitted and asserts the threshold-exceeded trim trigger bit."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005b452"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005b452"
