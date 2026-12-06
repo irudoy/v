@@ -218,7 +218,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

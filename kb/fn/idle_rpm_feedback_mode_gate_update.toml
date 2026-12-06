@@ -1,0 +1,18 @@
+summary = """
+Idle RPM feedback mode gate updater called by 00041e40. Latches previous \
+ffff24c2.bit1 into bit0 and sets bit1 when ffff4247.bit2 is clear, ffff42bc \
+!= 0, ffff4185.bit6 is clear, and (ROM8[0x8b3f].bit7 or ffff2451.bit2) is \
+set."""
+level = "code"
+role = "handler"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00041c9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041c9c"

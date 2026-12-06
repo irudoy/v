@@ -1,0 +1,19 @@
+summary = """
+EVAP purge solenoid ATU hardware PWM driver gated by ffff24c0.bit2. When \
+ffff201e >= 125, converts on-time to ATU ticks u32 = u16[ffff201e]*5>>1, \
+splits overflow count into ffff14a6 and remainder into ffff14a4, and \
+programs ATU registers 0xfffff480..0xfffff4ab to assert the purge solenoid \
+pulse."""
+level = "code"
+role = "driver"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068de8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068de8"

@@ -1,9 +1,8 @@
 summary = """
-Branch-local upper clamp: 00044910 stores the eight-point uint8 lookup in \
-ffff172e and uses twice that byte as an upper bound on two local paths. \
-Normal completion adds a further term before writing ffff1230, so the map is \
-not a global final-output bound. Physical quantity and units are \
-unresolved."""
+Idle-air branch-local upper clamp curve (8x1 uint8) read by 00044910 into \
+ffff172e. Twice the byte (2*u8[ffff172e], 0..510) clamps two local paths at \
+000453b2..000453c2 and 000455c6..000455d2 before completion adds \
+2*u8[ffff15b4] and writes ffff1230 at 0004561e."""
 note = [
     """
 Identity confidence: candidate. Map load 00044a48, input ffff106f, wrapper \
@@ -24,7 +23,7 @@ inverse x/2, and separate byte-binding and execution mutants are specified \
 in defs/analysis/calibration/JK08A.local-count-scales.md. No hardware \
 validation is asserted.""",
 ]
-level = "candidate"
+level = "code"
 role = "threshold"
 access = "explicit"
 unit = "raw"
@@ -51,7 +50,7 @@ scale = [1]
 [[symbol]]
 layout = "1me3b"
 address = "0001412c"
-name = "bright-dogfish"
+former = ["bright-dogfish/tbl/1me3b-0001412c"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -69,7 +68,7 @@ MOV.L 0006c4e4 loads this table for call 2 of 9 at 0006c4ea \
 [[symbol]]
 layout = "1nd"
 address = "000142d0"
-name = "curious-wren"
+former = ["curious-wren/tbl/1nd-000142d0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -88,7 +87,8 @@ and 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "0001295c"
-name = "sparkling-grebe"
+level = "code"
+former = ["sparkling-grebe/tbl/7mfk-0001295c"]
 
 [[symbol.evidence]]
 kind = "test"
@@ -212,7 +212,7 @@ key = "linked"
 [[symbol]]
 layout = "jk78c"
 address = "00013e42"
-name = "elastic-markhor"
+former = ["elastic-markhor/tbl/jk78c-00013e42"]
 note = """
 Read by FUN_0005DB74 (JK08A FUN_00044910) through the literal-pool word \
 loaded at 0x5DCAC, directly after 0x13E3A with the same input byte \

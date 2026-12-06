@@ -19,7 +19,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "dramatic-quokka/tbl"
+to = "idle_air_alternate_scale8_floor_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "idle_air_alternate_scale8_floor_curve/tbl"
+to = "idle_air_default_scale8_floor_curve/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -54,14 +54,14 @@ test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock
 
 [[link]]
 type = "input"
-to = "dramatic-quokka/tbl"
+to = "idle_air_alternate_scale8_floor_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "idle_air_alternate_scale8_floor_curve/tbl"
+to = "idle_air_default_scale8_floor_curve/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "exuberant-pug/ram"
+to = "evap_purge_pwm_off_time_scaled/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nano-beagle/ram"
+to = "evap_purge_solenoid_adc_raw_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "wandering-earthworm/ram"
+to = "evap_purge_solenoid_adc_scaled_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

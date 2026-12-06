@@ -29,7 +29,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -215,7 +215,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

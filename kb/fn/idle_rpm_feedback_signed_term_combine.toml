@@ -1,0 +1,18 @@
+summary = """
+Idle RPM feedback signed combiner called by 00041e40. Clamps corridor output \
+ffff2260 to int16 (ffff2268) on ffff2465.bit7 with ROM8[0x8b3d].bit2 clear \
+or int8 (ffff225a) otherwise, adds delta byte int8[ffff1710], clamps to \
+int16, and writes ffff2266 (0 when ffff99c8.bit1 is set)."""
+level = "code"
+role = "consumer"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00041ce4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041ce4"

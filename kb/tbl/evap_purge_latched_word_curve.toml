@@ -1,6 +1,8 @@
 summary = """
-Flat 1D table of an unknown physical quantity; the table branch yields raw \
-uint16 120."""
+EVAP purge controller latched 16-bit curve read by 00069374 at 0006d38c over \
+explicit axis 000137d8 via 000264cc. While u32[ffff90e8] != 0 it writes the \
+interpolated word directly to ffff13f4; otherwise it reloads previous-tick \
+state ffff8de6, which is updated from ffff13f4 at 0006df9e..0006dfa4."""
 note = [
     """
 0006d38c loads the target-map base, 0006d38e loads its axis, 0006d392 calls \
@@ -13,7 +15,7 @@ target-quantity trace ends at instruction 0006d39e with a write to RAM \
 ffff13f4. The artifact has no reader specific to this write, so physical \
 semantics cannot be established.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -39,7 +41,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "00014a42"
-name = "daffy-lorikeet"
+former = ["daffy-lorikeet/tbl/1me3b-00014a42"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -58,7 +60,7 @@ MOV.L jk78c:0008bbc0 loads 00014748 for the call at 0008bbc6 \
 [[symbol]]
 layout = "1nd"
 address = "00014bfe"
-name = "benign-spaniel"
+former = ["benign-spaniel/tbl/1nd-00014bfe"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -78,7 +80,8 @@ and agree between them."""
 [[symbol]]
 layout = "7mfk"
 address = "00013468"
-name = "finicky-albatross"
+level = "code"
+former = ["finicky-albatross/tbl/7mfk-00013468"]
 
 [[symbol.evidence]]
 kind = "unbound-constant"
@@ -154,7 +157,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk78c"
 address = "00014748"
-name = "quizzical-ostrich"
+former = ["quizzical-ostrich/tbl/jk78c-00014748"]
 note = """
 Read by FUN_00087BD0 (JK08A FUN_00069374) through the literal-pool word \
 loaded at 0x8BBC0. The sequence 0x8BBBA-0x8BBD6 repeats JK08A \

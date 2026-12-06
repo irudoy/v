@@ -1,6 +1,12 @@
 summary = """
-Unidentified 1D calibration with signed offset 0x8000, stored in RAM \
-ffff2026"""
+Idle RPM feedback initial proportional gain curve (offset x-32768) indexed \
+by RPM/12.5 word ffff114a over axis 00015cc0 in 00041750. Stored in ffff2026 \
+and copied into active gain ffff202a on entry to ffff2465.bit7 mode \
+(subsequent ticks load ROM16[0x8f06]=44), where ffff226a = \
+clamp(trunc0((u16[ffff11f2] - u16[ffff1196])*s16[ffff202a]/1024), -32768, \
+32767) feeds corridor clamp [00014e92..00014caa] -> ffff2260 -> 00041ce4 -> \
+ffff2266 -> 00041db6 -> ffff2315 -> ignition_retard_request_builder \
+00062e10."""
 note = [
     """
 All eight uint16 cells equal 32812. After proven conversion x-32768, the \
@@ -13,7 +19,7 @@ internal copy to ffff202a without an exact instruction address or found \
 reader follows; ffff2026 has no external readers, so physical semantics end \
 at 000419ec.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -48,7 +54,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "000163d4"
-name = "esoteric-labrador"
+former = ["esoteric-labrador/tbl/1me3b-000163d4"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -66,7 +72,7 @@ Its 16 stock bytes differ from JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00016430"
-name = "notorious-eagle"
+former = ["notorious-eagle/tbl/1nd-00016430"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -84,7 +90,8 @@ Its 16 stock bytes equal JK78C on 1ND3B and differ on 1ND0A."""
 [[symbol]]
 layout = "7mfk"
 address = "00014c2a"
-name = "tomato-robin"
+level = "code"
+former = ["tomato-robin/tbl/7mfk-00014c2a"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -145,7 +152,7 @@ key = "linked"
 [[symbol]]
 layout = "jk78c"
 address = "00015e22"
-name = "stalwart-buzzard"
+former = ["stalwart-buzzard/tbl/jk78c-00015e22"]
 note = """
 Read by FUN_0005AA84 (JK08A FUN_00041750) through the literal-pool word \
 loaded at 0x5AD5C. Stock values differ from JK08A 0x14C2A."""
@@ -157,7 +164,7 @@ at = "jk78c:0005ad5c"
 
 [[link]]
 type = "axis"
-to = "bright-dragon/axis"
+to = "idle_rpm_feedback_initial_gain_axis/axis"
 slot = "x"
 layouts = ["7mfk", "jk78c", "1nd", "1me3b"]
 

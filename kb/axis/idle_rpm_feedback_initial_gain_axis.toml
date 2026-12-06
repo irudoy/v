@@ -1,8 +1,13 @@
+summary = """
+RPM/12.5 axis of idle_rpm_feedback_initial_gain_curve 00014c2a, indexed by \
+rpm_div_12p5_selected_word ffff114a in 00041750."""
+unit = "RPM/12.5"
+
 [[symbol]]
 layout = "1me3b"
 address = "00017616"
-name = "pastoral-mussel"
 level = "code"
+former = ["pastoral-mussel/axis/1me3b-00017616"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -12,8 +17,8 @@ at = "1me3b:00068212"
 [[symbol]]
 layout = "1nd"
 address = "00017552"
-name = "holistic-marten"
 level = "code"
+former = ["holistic-marten/axis/1nd-00017552"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -23,12 +28,12 @@ at = "1nd:00063c94"
 [[symbol]]
 layout = "7mfk"
 address = "00015cc0"
-name = "bright-dragon"
 level = "code"
+former = ["bright-dragon/axis/7mfk-00015cc0"]
 note = """
 The interpolation census gives these breakpoints as the X axis of \
-[[tomato-robin/tbl]]. The physical input quantity and its scale are \
-unresolved."""
+[[idle_rpm_feedback_initial_gain_curve/tbl]]. The physical input quantity \
+and its scale are unresolved."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -38,8 +43,8 @@ at = "7mfk:000419da"
 [[symbol]]
 layout = "jk78c"
 address = "00016f54"
-name = "abiding-terrier"
 level = "code"
+former = ["abiding-terrier/axis/jk78c-00016f54"]
 
 [[symbol.evidence]]
 kind = "l0"

@@ -1,8 +1,8 @@
 summary = """
-Alternate internal floor: 00046938 selects the uint8 curve 00012918 with \
-axis 000140d4 while ffff4250.bit3 is clear and writes ffff171a; 000474a4 \
-stores max(intermediate, 8*u8(ffff171a)) in ffff23fa. Physical units are \
-unresolved."""
+Primary idle-air target floor curve (scale-8 byte) selected by 00046938 over \
+shared axis 000140d4 while ffff4250.bit3 is clear (paired with alternate \
+floor 00012908 when bit3 is set). Writes ffff171a; consumer 000474a4 applies \
+max(uVar4, u8[ffff171a]<<3) -> ffff23fa -> ffff122a."""
 note = [
     """
 Identity confidence: candidate. The alternate branch has its own map load at \
@@ -15,9 +15,12 @@ samples and executes exact/end-point lookup and the local floor; fractional \
 explicit-axis division and subsequent transforms to ffff122a are outside the \
 gate.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"
@@ -29,7 +32,8 @@ identity = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0]
 [[symbol]]
 layout = "7mfk"
 address = "00012918"
-name = "dramatic-quokka"
+level = "code"
+former = ["dramatic-quokka/tbl/7mfk-00012918"]
 
 [[symbol.evidence]]
 kind = "test"

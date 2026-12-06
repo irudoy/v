@@ -1,0 +1,20 @@
+summary = """
+Available EVAP purge duty ceiling byte (0.5%/count) computed by 00068f5a as \
+clamp(200*(ffff201a - 125 - ffff2018)/(ffff201a - 125), 0, 255)."""
+level = "code"
+block = "evap/block"
+unit = "percent"
+scale = "x/2"
+to_raw = "x*2"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff11e4"
+level = "code"
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068fa4"

@@ -1,0 +1,17 @@
+summary = """
+EVAP purge solenoid effective duty ceiling builder gated by ffff24c0.bit2. \
+Writes clamp(200*(u16[ffff201a] - 125 - s16[ffff2018])/(u16[ffff201a] - \
+125), 0, 255) to ffff11e4 (0xff when ffff201a == 125)."""
+level = "code"
+role = "consumer"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068f5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068f5a"

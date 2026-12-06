@@ -9,7 +9,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "idle_two_curve_centered_correction/fn"
+to = "evap_purge_dead_time_correction/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -27,7 +27,7 @@ at = "7mfk:00028f18"
 
 [[link]]
 type = "reader"
-to = "idle_two_curve_centered_correction/fn"
+to = "evap_purge_dead_time_correction/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

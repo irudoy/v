@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -148,7 +148,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

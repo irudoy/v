@@ -1,0 +1,18 @@
+summary = """
+Signed 32-bit corridor-clamped idle RPM feedback term written by 00041750 at \
+00041c68 (bounded by 00014e92..00014caa) and consumed by combiner 00041ce4."""
+level = "code"
+block = "idle_air/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2260"
+level = "code"
+width = 32
+signed = true
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041c68"

@@ -1,0 +1,21 @@
+summary = """
+Live EVAP canister purge volume control solenoid valve duty byte (x/2 %) \
+written by 00069374 at 0006d0a4, snapshotted to ffff235a (DID 0x1110 PURG \
+VOL C/V), and read by EVAP and MAF monitors."""
+level = "code"
+block = "evap/block"
+unit = "percent"
+scale = "x/2"
+to_raw = "x*2"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff23e6"
+level = "code"
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006d0a4"

@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "greedy-dragonfly/ram"
+to = "idle_rpm_feedback_combined_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meek-chowchow/ram"
+to = "idle_ignition_retard_ratio_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

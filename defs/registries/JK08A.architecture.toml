@@ -870,7 +870,10 @@ functions = [
     "0004121c",
     "000413cc",
     "00041750",
+    "00041c9c",
+    "00041ce4",
     "00041db6",
+    "00041e40",
     "000420b8",
     "00043aee",
     "00044500",
@@ -878,6 +881,7 @@ functions = [
     "0004569c",
     "00045758",
     "000464de",
+    "000466a6",
     "0004673c",
     "000468b0",
     "00046938",
@@ -888,12 +892,10 @@ functions = [
     "000476a0",
     "000476d2",
     "0004776c",
-    "00068cb8",
-    "00069374",
     "0006e3d8",
 ]
-maps = ["000237ac"]
-signals = []
+maps = []
+signals = ["ffff11f2", "ffff1710", "ffff2260", "ffff2266", "ffff2315"]
 
 [[block]]
 id = "torque-request"
@@ -1332,6 +1334,20 @@ Fuel-level conditioning, vent, purge, pressure-sensor, and leak monitors of \
 the EVAP system."""
 functions = [
     "0003dac6",
+    "00068a00",
+    "00068a56",
+    "00068acc",
+    "00068b10",
+    "00068b68",
+    "00068bd8",
+    "00068cb8",
+    "00068d58",
+    "00068de8",
+    "00068f5a",
+    "00068fb8",
+    "00069064",
+    "000690b8",
+    "00069374",
     "000aab54",
     "000aacc0",
     "000ab844",
@@ -1347,8 +1363,25 @@ functions = [
     "000b2838",
     "000b29b8",
 ]
-maps = ["0001255a", "00014a8a"]
-signals = []
+maps = ["000120ce", "0001255a", "00014a8a", "000237ac"]
+signals = [
+    "ffff11e4",
+    "ffff14a4",
+    "ffff14a6",
+    "ffff1ff4",
+    "ffff2016",
+    "ffff2018",
+    "ffff201a",
+    "ffff201c",
+    "ffff201e",
+    "ffff2020",
+    "ffff235c",
+    "ffff23e6",
+    "ffff23e8",
+    "ffff404a",
+    "ffff4084",
+    "ffff4086",
+]
 
 [[block]]
 id = "thermostat-coldstart"

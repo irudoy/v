@@ -1,0 +1,27 @@
+summary = """
+Scaled 8-bit EVAP purge solenoid monitor ADC voltage (ffff4084>>2) written \
+by 00068b10 and read by P0444/P0445 circuit monitor 000ab844."""
+level = "code"
+block = "evap/block"
+unit = "ADC counts/4"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff404a"
+level = "code"
+former = ["exuberant-pug/ram/7mfk-ffff404a"]
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068b5c"
+
+[[link]]
+type = "reader"
+to = "evap_purge_p0444_p0445_status_producer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -1,0 +1,19 @@
+summary = """
+Unfiltered EVAP purge solenoid coil-impedance metric word written by \
+00068b68 from battery voltage ffff1108 and trimmed ADC monitor word \
+ffff4084."""
+level = "code"
+block = "evap/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff201c"
+level = "code"
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068bcc"

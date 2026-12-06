@@ -1,0 +1,27 @@
+summary = """
+Normalized offset-binary idle ignition-retard ratio byte (128 = neutral) \
+written by 00041db6 and consumed by ignition_retard_request_builder \
+00062e10."""
+level = "code"
+block = "idle_air/block"
+unit = "ratio*128+128"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2315"
+level = "code"
+former = ["meek-chowchow/ram/7mfk-ffff2315"]
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c6f4"
+
+[[link]]
+type = "writer"
+to = "idle_signed_ratio_to_offset_binary_byte/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

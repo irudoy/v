@@ -1,0 +1,19 @@
+summary = """
+EVAP purge solenoid PWM period divider countdown byte decremented by \
+00068a00; reloads from ROM8[0x8700], ROM8[0x87a2], or 5 (active test) and \
+asserts ffff24c0.bit2 on wrap."""
+level = "code"
+block = "evap/block"
+unit = "counts"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2016"
+level = "code"
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068a12"

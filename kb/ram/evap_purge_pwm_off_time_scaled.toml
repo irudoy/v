@@ -1,0 +1,28 @@
+summary = """
+EVAP purge solenoid PWM off-time byte clamp((ffff201a - ffff201e)>>5, 0, \
+255) written by 00068acc and checked against ROM8[0x8969]=0x75 by \
+coil-impedance filter 00068bd8 and P0444/P0445 monitor 000ab844."""
+level = "code"
+block = "evap/block"
+unit = "ticks/32"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1ff4"
+level = "code"
+former = ["wandering-earthworm/ram/7mfk-ffff1ff4"]
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020c54"
+
+[[link]]
+type = "reader"
+to = "evap_purge_p0444_p0445_status_producer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

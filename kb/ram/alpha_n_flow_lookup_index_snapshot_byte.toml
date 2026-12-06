@@ -19,6 +19,14 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "consumer"
+to = "evap_purge_control_periodic_update/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "fuel_correction_surface_times_word_curve/fn"
 type = "reader"
 end = "owner"
@@ -31,14 +39,6 @@ to = "fuel_correction_surface_with_centered_scaling/fn"
 type = "reader"
 end = "owner"
 relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "idle_air_periodic_state_update/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -101,6 +101,16 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "evap_purge_control_periodic_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
 to = "fuel_correction_surface_times_word_curve/fn"
 layouts = ["7mfk"]
 relies = "level"
@@ -116,16 +126,6 @@ layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 reverse_relies = "level"
-reverse_supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "idle_air_periodic_state_update/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
 

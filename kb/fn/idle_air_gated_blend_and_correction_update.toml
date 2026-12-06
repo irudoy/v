@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "serious-cassowary/ram"
+to = "idle_target_rpm_mul_5p12_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

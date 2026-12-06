@@ -1,0 +1,18 @@
+summary = """
+Remaining ATU compare ticks for multi-wrap EVAP purge solenoid pulse written \
+by 00068de8 and applied on the final compare interrupt by ISR 00068fb8."""
+level = "code"
+block = "evap/block"
+unit = "ATU ticks"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14a4"
+level = "code"
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068ea8"

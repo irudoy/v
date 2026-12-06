@@ -1,0 +1,18 @@
+summary = """
+Signed 8-bit difference clamp(u8[ffff1762] - u8[ffff1763], -128, 127) \
+written by 000466a6 and added to corridor feedback output in 00041ce4."""
+level = "code"
+block = "idle_air/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1710"
+level = "code"
+width = 8
+signed = true
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000466d0"

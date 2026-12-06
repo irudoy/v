@@ -1,0 +1,18 @@
+summary = """
+EVAP purge solenoid PWM period gate updater. Decrements divider counter \
+ffff2016 and sets ffff24c0.bit2 on wrap, reloading from ROM8[0x8700] \
+(ffff2458.bit5 set), ROM8[0x87a2] (clear), or 5 during active test \
+(ffff4251.bit0)."""
+level = "code"
+role = "handler"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068a00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068a00"

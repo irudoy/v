@@ -1,0 +1,19 @@
+summary = """
+EVAP purge solenoid PWM on-time word written by 00068d58 and converted to \
+ATU ticks (x*5>>1) by output driver 00068de8."""
+level = "code"
+block = "evap/block"
+unit = "ticks"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff201e"
+level = "code"
+former = ["tacky-cicada/ram/7mfk-ffff201e"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068dca"

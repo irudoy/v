@@ -1,0 +1,27 @@
+summary = """
+Combined signed 16-bit idle RPM feedback term written by 00041ce4 at \
+00041db0 and normalized into offset-binary ratio byte ffff2315 by 00041db6."""
+level = "code"
+block = "idle_air/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2266"
+level = "code"
+former = ["greedy-dragonfly/ram/7mfk-ffff2266"]
+width = 16
+signed = true
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041dfe"
+
+[[link]]
+type = "reader"
+to = "idle_signed_ratio_to_offset_binary_byte/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

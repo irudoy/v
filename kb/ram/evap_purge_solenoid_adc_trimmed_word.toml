@@ -1,0 +1,18 @@
+summary = """
+Q15-trimmed 10-bit EVAP purge solenoid monitor ADC word written by 00068b10 \
+(via 000671d8) and consumed by coil-impedance builder 00068b68."""
+level = "code"
+block = "evap/block"
+unit = "ADC counts"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4084"
+level = "code"
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068b56"

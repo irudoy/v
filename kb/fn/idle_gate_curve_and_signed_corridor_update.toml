@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "idle_signed_corridor_upper_bound_curve/tbl"
+to = "idle_rpm_feedback_initial_gain_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "tomato-robin/tbl"
+to = "idle_signed_corridor_upper_bound_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

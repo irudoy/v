@@ -20,6 +20,9 @@ threshold ffff133e at 0004771a-00047724 -> ffff1340 at 00047728.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "raw opening area"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"

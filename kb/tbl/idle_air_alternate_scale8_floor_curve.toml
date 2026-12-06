@@ -24,6 +24,9 @@ if uVar4 < raw*8, replace uVar4 with raw*8 -> write result to ffff23fa.""",
 level = "code"
 role = "threshold"
 access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"

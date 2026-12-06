@@ -1,11 +1,8 @@
 summary = """
-Implicit eight-point byte-correction table, the first of the two curves of \
-accessor 00068cb8. The accessor combines the linearly interpolated result of \
-this map with that of a stack copy of the eight-byte curve 000237ac as \
-(lookup@00068d08 + lookup@00068d3a - 128)*8 and writes the value as signed16 \
-to ffff2018. Consumer 00068d58 adds the correction to the result of unsigned \
-division 00021ce0, constrains the sum to range 125..(u16[ffff201a]-125), and \
-writes the result to ffff201e."""
+EVAP purge solenoid dead-time base curve indexed by Base Fuel Schedule \
+min(255, u16[ffff1024]>>7) in 00068cb8. Combined with coil-impedance offset \
+curve 000237ac as (lookup(000120ce) + lookup(000237ac) - 128)*8 -> ffff2018 \
+ticks, then added to purge PWM on-time ffff201e in 00068d58."""
 note = [
     """
 The physical name and unit of the quantity are unknown. Code does not define \
@@ -22,6 +19,8 @@ clamp(u16[ffff2020]-144,0,255). Result disposition: consumer (ffff2018 -> \
 ]
 level = "code"
 role = "table"
+block = "evap/block"
+former = ["paired_byte_correction_first_curve"]
 access = "explicit"
 unit = "raw"
 scale = "x"
@@ -45,7 +44,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "sepia-marmoset/fn"
+to = "evap_purge_on_time_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -53,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pistachio-bloodhound/ram"
+to = "evap_purge_dead_time_correction/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -62,7 +61,10 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "000120ce"
-former = ["athletic-swallow/tbl/7mfk-000120ce"]
+former = [
+    "paired_byte_correction_first_curve/tbl/7mfk-000120ce",
+    "athletic-swallow/tbl/7mfk-000120ce",
+]
 
 [[symbol.evidence]]
 kind = "unverified-site"
@@ -165,13 +167,16 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "idle_two_curve_centered_correction/fn/7mfk"
+to = "evap_purge_dead_time_correction/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
 layout = "jk00c"
 address = "000143ab"
-former = ["modest-dragon/tbl/jk00c-000143ab"]
+former = [
+    "paired_byte_correction_first_curve/tbl/jk00c-000143ab",
+    "modest-dragon/tbl/jk00c-000143ab",
+]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -187,7 +192,10 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000143bb"
-former = ["precious-fennec/tbl/jk00d-000143bb"]
+former = [
+    "paired_byte_correction_first_curve/tbl/jk00d-000143bb",
+    "precious-fennec/tbl/jk00d-000143bb",
+]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -203,6 +211,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "000120ce"
+former = ["paired_byte_correction_first_curve/tbl/jl20a-000120ce"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -232,14 +241,14 @@ geometry leave zero qualified matches for the canonical table."""
 
 [[link]]
 type = "reader"
-to = "idle_two_curve_centered_correction/fn"
+to = "evap_purge_dead_time_correction/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "sepia-marmoset/fn"
+to = "evap_purge_on_time_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

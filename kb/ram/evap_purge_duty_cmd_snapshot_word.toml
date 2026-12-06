@@ -1,0 +1,21 @@
+summary = """
+Scheduler snapshot of high-resolution EVAP purge valve duty command ffff23e8 \
+(0..4000 = 0..100%). Consumed by 00068d58 (forced to 400 = 10% on active \
+test ffff4251.bit0)."""
+level = "code"
+block = "evap/block"
+unit = "percent"
+scale = "x/40"
+to_raw = "x*40"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff235c"
+level = "code"
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068d86"

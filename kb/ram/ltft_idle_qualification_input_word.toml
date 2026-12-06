@@ -31,7 +31,7 @@ at = "7mfk:000589e2"
 
 [[link]]
 type = "writer"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 
 [[link.evidence]]
 kind = "l0"

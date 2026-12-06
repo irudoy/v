@@ -1,0 +1,18 @@
+summary = """
+EVAP purge control DTC permit aggregator and dispatcher. Aggregates ~30 DTC \
+fault predicates into ffff14b4, clears status bits in ffff24ce/ffff24ec, \
+calls EVAP purge controller 00069374, and updates ffff2475.bit6 from \
+ffff2492.bit5 when ffff247a.bit2 is clear."""
+level = "code"
+role = "dispatch"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000690b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000690b8"

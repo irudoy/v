@@ -1,0 +1,19 @@
+summary = """
+Exponentially filtered EVAP purge solenoid coil-impedance word written by \
+00068bd8 and used as clamp(x-144, 0, 255) index into dead-time curve \
+000237ac in 00068cb8."""
+level = "code"
+block = "evap/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2020"
+level = "code"
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068c9a"

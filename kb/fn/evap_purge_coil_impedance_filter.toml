@@ -1,0 +1,18 @@
+summary = """
+EVAP purge solenoid coil-impedance exponential filter gated by \
+ffff24c0.bit2. Initializes ffff2020 from ffff201c on ffff24c0.bit1 clear; \
+thereafter updates ffff2020 with ROM8[0x859e] halving steps whenever \
+off-time ffff1ff4 >= ROM8[0x8969]."""
+level = "code"
+role = "consumer"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068bd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068bd8"

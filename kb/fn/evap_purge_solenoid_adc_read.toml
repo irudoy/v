@@ -1,0 +1,18 @@
+summary = """
+EVAP purge solenoid monitor ADC reader gated by ffff24c0.bit2. Reads on-chip \
+ADC channel 0x10 via 0002df5c, shifts >>6 into ffff4086, trims via \
+00067188/000671d8 into ffff4084, and stores ffff4084>>2 into ffff404a for \
+P0444/P0445 and coil-impedance estimation."""
+level = "code"
+role = "driver"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068b10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068b10"

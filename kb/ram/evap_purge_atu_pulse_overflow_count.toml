@@ -1,0 +1,18 @@
+summary = """
+High-byte overflow counter of the EVAP purge solenoid ATU pulse width \
+written by 00068de8 and decremented to zero by ATU compare ISR 00068fb8."""
+level = "code"
+block = "evap/block"
+unit = "overflows"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14a6"
+level = "code"
+width = 8
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068e1a"

@@ -1,0 +1,19 @@
+summary = """
+EVAP canister purge volume control solenoid PWM coordinator. Runs period \
+gate 00068a00, period 00068a56, off-time 00068acc, ADC read 00068b10, \
+conditional P0444/P0445 circuit monitor 000ab844 on ffff24c0.bit2, coil \
+impedance 00068b68/00068bd8, dead-time 00068cb8, on-time 00068d58, ATU \
+driver 00068de8, and duty ceiling 00068f5a."""
+level = "code"
+role = "dispatch"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00069064"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00069064"

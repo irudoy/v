@@ -14,6 +14,9 @@ unknown.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"
@@ -61,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -350,7 +353,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "idle_air_periodic_state_update/fn"
+to = "evap_purge_control_periodic_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

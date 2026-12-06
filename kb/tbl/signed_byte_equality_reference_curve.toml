@@ -21,6 +21,9 @@ both branches -> low8(r0)=0xf0 -> 00044a44:r2 -> 00044a4a -> ffff172f -> \
 level = "code"
 role = "threshold"
 access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"

@@ -1,0 +1,26 @@
+summary = """
+Target idle engine speed in RPM*5.12 written by 000413cc. Subtracted against \
+rpm_mul_5p12_word ffff1196 in 00041750 to form the idle RPM feedback error."""
+level = "code"
+block = "idle_air/block"
+unit = "rpm*5.12"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff11f2"
+level = "code"
+former = ["serious-cassowary/ram/7mfk-ffff11f2"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000413e4"
+
+[[link]]
+type = "writer"
+to = "idle_air_gated_blend_and_correction_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

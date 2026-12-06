@@ -1,14 +1,14 @@
 summary = """
-Accessor gated by ffff24c0. It copies the eight-byte curve 0x237AC to the \
-stack, looks up map 0x120CE by min(255,ffff1024>>7) and the stack copy by \
-clamp(ffff2020-144,0,255), combines the results as (lookup1+lookup2-128)*8, \
-and writes the correction to ffff2018. FUN 00068d58, gated by the same bit, \
-adds it to a quotient and limits the sum to 125..(ffff201a-125) before it \
-writes ffff201e."""
+EVAP purge solenoid dead-time compensator gated by ffff24c0.bit2. Combines \
+BFS-indexed base curve 000120ce (by min(255, u16[ffff1024]>>7)) and \
+stack-copied coil-impedance curve 000237ac (by clamp(u16[ffff2020]-144, 0, \
+255)) as (lookup1 + lookup2 - 128)*8 and stores signed16 dead-time ticks in \
+ffff2018."""
 note = ["The physical purpose of the correction is unresolved."]
 level = "code"
 role = "accessor"
-block = "idle_air/block"
+block = "evap/block"
+former = ["idle_two_curve_centered_correction"]
 
 [[ledger]]
 registry = "funcs"
@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "sepia-marmoset/fn"
+to = "evap_purge_on_time_builder/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "paired_byte_correction_first_curve/tbl"
+to = "evap_purge_bfs_dead_time_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pistachio-bloodhound/ram"
+to = "evap_purge_dead_time_correction/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -54,7 +54,10 @@ supports = "identity"
 layout = "1ek7a"
 address = "0009fb54"
 level = "code"
-former = ["denim-markhor/fn/1ek7a-0009fb54"]
+former = [
+    "idle_two_curve_centered_correction/fn/1ek7a-0009fb54",
+    "denim-markhor/fn/1ek7a-0009fb54",
+]
 
 [[symbol.evidence]]
 kind = "function-match"
@@ -77,7 +80,10 @@ value = "4f22"
 layout = "1me3b"
 address = "0009be84"
 level = "code"
-former = ["omniscient-bonobo/fn/1me3b-0009be84"]
+former = [
+    "idle_two_curve_centered_correction/fn/1me3b-0009be84",
+    "omniscient-bonobo/fn/1me3b-0009be84",
+]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -102,7 +108,10 @@ value = "d461"
 layout = "1nd"
 address = "00095ed4"
 level = "code"
-former = ["feathered-swift/fn/1nd-00095ed4"]
+former = [
+    "idle_two_curve_centered_correction/fn/1nd-00095ed4",
+    "feathered-swift/fn/1nd-00095ed4",
+]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -126,7 +135,10 @@ value = "d461"
 [[symbol]]
 layout = "7mfk"
 address = "00068cb8"
-former = ["finicky-capybara/fn/7mfk-00068cb8"]
+former = [
+    "idle_two_curve_centered_correction/fn/7mfk-00068cb8",
+    "finicky-capybara/fn/7mfk-00068cb8",
+]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -202,7 +214,10 @@ key = "reference"
 layout = "jk00c"
 address = "0006af94"
 level = "code"
-former = ["outgoing-hyena/fn/jk00c-0006af94"]
+former = [
+    "idle_two_curve_centered_correction/fn/jk00c-0006af94",
+    "outgoing-hyena/fn/jk00c-0006af94",
+]
 
 [[symbol.evidence]]
 kind = "function-match"
@@ -216,7 +231,10 @@ value = "exact"
 layout = "jk00d"
 address = "0006af94"
 level = "code"
-former = ["steadfast-ape/fn/jk00d-0006af94"]
+former = [
+    "idle_two_curve_centered_correction/fn/jk00d-0006af94",
+    "steadfast-ape/fn/jk00d-0006af94",
+]
 
 [[symbol.evidence]]
 kind = "function-match"
@@ -229,7 +247,10 @@ value = "exact"
 [[symbol]]
 layout = "jk78c"
 address = "00087288"
-former = ["funky-anaconda/fn/jk78c-00087288"]
+former = [
+    "idle_two_curve_centered_correction/fn/jk78c-00087288",
+    "funky-anaconda/fn/jk78c-00087288",
+]
 note = """
 FUN_00087288 holds the position of JK08A FUN_00068CB8 in the calls of \
 FUN_00087624 (JK08A FUN_00069064) and repeats its structure (154 bytes on \
@@ -253,7 +274,7 @@ at = "jk78c:00087288"
 
 [[link]]
 type = "depends"
-to = "sepia-marmoset/fn"
+to = "evap_purge_on_time_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

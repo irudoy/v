@@ -1,0 +1,20 @@
+summary = """
+EVAP purge solenoid PWM on-time builder gated by ffff24c0.bit2. Forces \
+ffff235c=400 and ffff2018=0 on active test ffff4251.bit0; computes ffff201e \
+= clamp(u16[ffff235c]*u16[ffff201a]/4000 + s16[ffff2018], 125, \
+u16[ffff201a]-125) (0 if ffff235c==0 or dfco_upstream_aux_gate 0008c3fa \
+inhibits without active test)."""
+level = "code"
+role = "consumer"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068d58"
+level = "code"
+former = ["sepia-marmoset/fn/7mfk-00068d58"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068d58"

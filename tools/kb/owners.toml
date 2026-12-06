@@ -6,14 +6,6 @@ owners_checked = true
 [[names.reserved]]
 layout = "7mfk"
 kind = "ram"
-address = "ffff201e"
-name = "tacky-cicada"
-former = []
-reason = "Permanent reservation of an original registry name without an active symbol."
-
-[[names.reserved]]
-layout = "7mfk"
-kind = "ram"
 address = "ffff5e0c"
 name = "hallowed-kangaroo"
 former = []
@@ -1378,10 +1370,10 @@ reason = "reader 7mfk-0001208e/tbl -> 7mfk-00021bbc/fn: no matching normalized L
 kind = "access"
 subject = "7mfk-000120ce/tbl"
 layout = "7mfk"
-claim_sha256 = "360e4577945e7059c4ac26a66b0c0a5f32b11c91cff331db2b6f779733b491df"
+claim_sha256 = "e4b4827bcdfd9ec2aa036fd16aff78bbac5e530acac9f18acc531ed994cf210b"
 l0 = "3654af9a03beca9a"
 detail = "reader 7mfk-000120ce/tbl -> 7mfk-00068d58/fn: no matching normalized L0 access; the original claim remains unresolved"
-sources = ["kb/tbl/paired_byte_correction_first_curve.toml"]
+sources = ["kb/tbl/evap_purge_bfs_dead_time_curve.toml"]
 state = "unresolved"
 reason = "reader 7mfk-000120ce/tbl -> 7mfk-00068d58/fn: no matching normalized L0 access; the original claim remains unresolved"
 

@@ -1,7 +1,9 @@
 summary = """
-The interpolated uint8 output is an upper bound for updating uint16 state \
-ffff13ea: the selected limit is converted to internal representation limit \
-<< 7, while the state is later read as ffff13ea >> 7."""
+Idle-air coasting term upper-bound curve (16x1 uint8) read by 00047120 at \
+000472a0/000472b4. Clamps max(0, s16[ffff1230]+u16[ffff1748]) to \
+lookup(00011ff6), scales <<7 into the upper ceiling of rate-limited coasting \
+state ffff13ea (000472c0..00047356), which 000474a4 subtracts as ffff13ea>>7 \
+at 000474c0..000474da before building ffff122a."""
 note = [
     """
 Code proves only the operational role. The first map result is compared \
@@ -31,7 +33,7 @@ normalized_scale_evidence is empty. Sole source: \
 /private/tmp/claude-501/-Users-isrudoy-src-docs-vq/d31db600-b7d4-488a-b83b-86388fed907c/scratchpad/sweep-p230-259/map-00011ff6.md. \
 Result disposition: writes.""",
 ]
-level = "candidate"
+level = "code"
 role = "threshold"
 access = "explicit"
 unit = "raw"
@@ -99,6 +101,7 @@ MOV.L jk78c:000605ea loads 00013684 for call 2 of 3 at 000605f0 \
 layout = "7mfk"
 address = "00011ff6"
 name = "astute-toad"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0-context"

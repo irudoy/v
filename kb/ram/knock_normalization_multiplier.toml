@@ -34,7 +34,7 @@ key = "Bounded software knock normalization"
 
 [[link]]
 type = "base"
-to = "wandering-earthworm/ram"
+to = "evap_purge_pwm_off_time_scaled/ram"
 offset = 0x15e
 via = ["knock_slice_evaluator/fn"]
 layouts = ["7mfk"]

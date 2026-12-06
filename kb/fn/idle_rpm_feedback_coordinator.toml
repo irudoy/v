@@ -1,0 +1,18 @@
+summary = """
+Idle RPM ignition-feedback coordinator. Runs gate controller 0004121c, mode \
+gate 00041c9c, target idle RPM builder 000413cc, proportional/corridor \
+controller 00041750, signed combiner 00041ce4, and ratio normalizer 00041db6 \
+(producing ffff2315 for ignition_retard_request_builder 00062e10)."""
+level = "code"
+role = "dispatch"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00041e40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041e40"

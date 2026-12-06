@@ -1,9 +1,9 @@
 summary = """
-Implicit eight-point byte curve, the second of the two curves of accessor \
-00068cb8. The accessor copies the curve to a stack buffer through copy \
-helper 00022558, looks the copy up through byte wrapper 00026370 at 00068d3a \
-by clamp(u16[ffff2020]-144,0,255), and writes (lookup of 000120ce + this \
-lookup - 128)*8 as a word to ffff2018 when ffff24c0.bit2 is set."""
+EVAP purge solenoid coil-impedance dead-time offset curve (8x1 uint8, \
+centered at 128). Copied to stack in 00068cb8, interpolated by \
+clamp(u16[ffff2020]-144, 0, 255) via 00026370, and combined with BFS \
+dead-time curve 000120ce as (lookup1 + lookup2 - 128)*8 -> ffff2018 ticks \
+for PWM on-time builder 00068d58."""
 note = [
     """
 Geometry from the code: the call at 00068cc8 copies r0 = 8 bytes from r2 = \
@@ -17,9 +17,9 @@ The census records the stack copy as the r4 operand of the lookup at \
 00068d3a, so the L0 access index holds the read of FUN_00068CB8 \
 (finicky-capybara) as a census copy access.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
-block = "idle_air/block"
+block = "evap/block"
 access = "explicit"
 cols = 8
 rows = 1
@@ -38,8 +38,8 @@ identity = [0]
 [[symbol]]
 layout = "7mfk"
 address = "000237ac"
-name = "persimmon-aardwolf"
-level = "candidate"
+level = "code"
+former = ["persimmon-aardwolf/tbl/7mfk-000237ac"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -53,7 +53,7 @@ slot passes the stack buffer that the copy helper 00022558 fills from \
 [[symbol]]
 layout = "jk00c"
 address = "000238a4"
-name = "hulking-chimpanzee"
+former = ["hulking-chimpanzee/tbl/jk00c-000238a4"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -66,7 +66,7 @@ value = 58
 [[symbol]]
 layout = "jk00d"
 address = "000238a4"
-name = "copper-chameleon"
+former = ["copper-chameleon/tbl/jk00d-000238a4"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -78,7 +78,7 @@ value = 58
 
 [[link]]
 type = "reader"
-to = "idle_two_curve_centered_correction/fn"
+to = "evap_purge_dead_time_correction/fn"
 layouts = ["7mfk"]
 role = "accessor"
 

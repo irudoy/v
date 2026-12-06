@@ -1,11 +1,10 @@
 summary = """
-Large multi-stage accessor. For one branch-selected coefficient K, \
-ffff420b.bit4 clear selects lookup_u8(000124f2, axis 00023814, \
-uint8[ffff10f0]); bit4 set selects min(lookup_u16(00014e22, axis 00013798, \
-uint16[ffff31dc]),255). K is written to ffff90d0 and applied as a Q1.7 \
-multiplier in the calculation that writes ffff8f0a. Separately, tables \
-000237c4, 000237e4, and 00023804 select positive uint16 divisors M; code \
-writes low8(floor(256/M)) to ffff90cd, ffff90cf, and ffff9129."""
+Model-based EVAP canister purge flow, vapor density, and compensation \
+controller called by 000690b8. Publishes live purge valve duty ffff23e6 \
+(0..200, snapshot ffff235a / DID 0x1110 PURG VOL C/V), high-resolution PWM \
+duty command ffff23e8 (0..4000, snapshot ffff235c -> 00068d58), purge bypass \
+opening area ffff120e, bank 1/2 vapor fuel compensation ffff40b6/ffff40b8, \
+and LTFT idle purge gate word ffff3140."""
 note = [
     """
 The branch formula and Q1.7 use are exact. The physical purpose of these \
@@ -13,7 +12,8 @@ coefficients and the three power-of-two channels is unresolved.""",
 ]
 level = "code"
 role = "accessor"
-block = "idle_air/block"
+block = "evap/block"
+former = ["idle_air_periodic_state_update"]
 
 [[ledger]]
 registry = "funcs"
@@ -169,7 +169,10 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00069374"
-former = ["stoic-dogfish/fn/7mfk-00069374"]
+former = [
+    "idle_air_periodic_state_update/fn/7mfk-00069374",
+    "stoic-dogfish/fn/7mfk-00069374",
+]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -307,7 +310,10 @@ key = "body"
 [[symbol]]
 layout = "jk78c"
 address = "00087bd0"
-former = ["independent-slug/fn/jk78c-00087bd0"]
+former = [
+    "idle_air_periodic_state_update/fn/jk78c-00087bd0",
+    "independent-slug/fn/jk78c-00087bd0",
+]
 note = """
 FUN_00087BD0 holds the position of JK08A FUN_00069374 in the calls of \
 FUN_0008767C (JK08A FUN_000690B8) and repeats its structure (17168 bytes on \

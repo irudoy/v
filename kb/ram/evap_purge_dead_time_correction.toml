@@ -1,0 +1,41 @@
+summary = """
+EVAP purge solenoid signed16 dead-time compensation word (lookup(000120ce) + \
+lookup(000237ac) - 128)*8 written by 00068cb8 and added to base PWM on-time \
+by 00068d58 (forced to 0 on active test)."""
+level = "code"
+block = "evap/block"
+unit = "ticks"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2018"
+level = "code"
+former = ["pistachio-bloodhound/ram/7mfk-ffff2018"]
+width = 16
+signed = true
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068d4c"
+
+[[link]]
+type = "lookup"
+to = "evap_purge_bfs_dead_time_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "evap_purge_coil_impedance_dead_time_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "evap_purge_dead_time_correction/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

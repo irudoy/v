@@ -41,7 +41,7 @@ key = "Bounded knock event publication"
 
 [[link]]
 type = "base"
-to = "wandering-earthworm/ram"
+to = "evap_purge_pwm_off_time_scaled/ram"
 offset = 0x4
 via = ["event_timing_correction_builder/fn"]
 layouts = ["7mfk"]

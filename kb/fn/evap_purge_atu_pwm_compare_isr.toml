@@ -1,0 +1,18 @@
+summary = """
+EVAP purge solenoid ATU compare-match ISR (returns via RTE). Decrements \
+overflow counter ffff14a6, adds remainder ffff14a4 to ATU compare register \
+0xfffff4a4 and sets pin action low in 0xfffff4ab on the final pass, and \
+disables channel interrupt 0xfffff482 bit 1 on completion."""
+level = "code"
+role = "handler"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068fb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00068fb8"
