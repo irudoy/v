@@ -1,0 +1,18 @@
+summary = """
+Updates transition source status bits in ffff2484: bit 1 (reloading hold \
+timer ffff24ea from ROM8[0x8c06] under ffff247c.bit0, !ffff4250.bit7, and \
+ffff249d.bit4), bit 2 (ffff247c.bit0 && ffff4250.bit7), and aggregate bit 3 \
+(ffff24ea != 0 || bit1 || bit2)."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000641e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000641e4"

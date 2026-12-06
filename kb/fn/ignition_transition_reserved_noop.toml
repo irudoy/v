@@ -1,0 +1,14 @@
+summary = "Empty rts/nop stub in the 0x632xx ignition-transition control block."
+level = "code"
+role = "kernel"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000632dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000632dc"

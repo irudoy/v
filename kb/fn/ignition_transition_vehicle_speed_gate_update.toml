@@ -1,0 +1,17 @@
+summary = """
+Updates transition vehicle-speed permit flag ffff2468.bit0 from \
+ffff2466.bit7, vehicle speed ffff110e >= ROM8[0x84ee], !ffff2458.bit5, and \
+!ffff2448.bit7."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00063842"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00063842"

@@ -1,0 +1,18 @@
+summary = """
+Under ROM8[0x8b3f].bit7 == 0 and ROM8[0x870c].bit6 != 0, mirrors \
+ffff4197.bit6 into ffff1428 (0/4), ffff2461.bit0 into ffff249d.bit3, and \
+ffff24b9.bit2 into ffff249d.bit4, and latches ffff273c -> ffff344a (setting \
+ffff41da.bit2) after 10-tick debounce ffff4464 under ffff418b.bit7."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00063326"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00063326"

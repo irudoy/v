@@ -1,0 +1,17 @@
+summary = """
+Reloads countdown ffff250a from ROM8[0x8494] while ffff2466.bit7 is clear, \
+and asserts delayed-active flag ffff2486.bit1 once ffff250a reaches zero \
+with ffff2466.bit7 set."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00063814"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00063814"

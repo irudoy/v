@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "inquisitive-rhino/fn"
+to = "ignition_transition_dfco_window_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -291,7 +291,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "inquisitive-rhino/fn"
+to = "ignition_transition_dfco_window_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

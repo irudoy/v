@@ -1,0 +1,20 @@
+summary = """
+Updates transition active-mode flag ffff2466.bit7 (set when ffff247c.bit0, \
+!ffff4250.bit7, and ffff249d.bit3, reloading timer ffff25e8 from \
+ROM8[0x8d3c]) and DFCO-overlap flag ffff248b.bit4 (set while ffff2458.bit5, \
+!ffff2466.bit7, ffff25e8 != 0, and ffff2467.bit7; reloads ffff25e6 when \
+clear)."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006378e"
+level = "code"
+former = ["inquisitive-rhino/fn/7mfk-0006378e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006378e"

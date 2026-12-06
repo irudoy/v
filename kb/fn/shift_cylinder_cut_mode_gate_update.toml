@@ -1,0 +1,19 @@
+summary = """
+Maps Q8 indicated torque efficiency ratio ffff1862 to 6-cylinder cut \
+severity ffff14bc = (6 - (ffff1862*6)/255)*3, and sets deep-transition mode \
+flag ffff2482.bit2 when throttle/RPM exceed ROM16[0x900a]/ROM8[0x8309], \
+severity meets ROM8[0x8868] (under ffff41e1.bit0), and retard/temp byte \
+ffff1346 < ROM8[0x8240]."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00064744"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064744"

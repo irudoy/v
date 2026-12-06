@@ -1,0 +1,17 @@
+summary = """
+Coordinator for ignition event retard publication: invokes \
+ignition_retard_request_builder 00062e10 and \
+ignition_retard_companion_byte_publisher 00062ef0."""
+level = "code"
+role = "dispatch"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00062f86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00062f86"

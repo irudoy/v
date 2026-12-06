@@ -1,0 +1,14 @@
+summary = "Publishes ffff247d.bit7 = (ignition_transition_state_q8 ffff23c2 != 0)."
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000641ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000641ce"

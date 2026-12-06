@@ -1,0 +1,18 @@
+summary = """
+Updates vehicle-speed hysteresis flag ffff41e0.bit5 (ffff110e >= \
+ROM8[0x86dc], hyst 2) and coolant hysteresis flag ffff41e7.bit7 (ffff1071 >= \
+ROM8[0x8842], hyst 2), and gates ffff24cf.bit3 on !ffff2458.bit5, \
+speed/coolant (or DTC 0x12a via 00025e20), no DTC 0, and !ffff4250.bit7."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065358"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065358"

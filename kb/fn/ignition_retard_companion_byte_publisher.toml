@@ -1,0 +1,18 @@
+summary = """
+Publishes signed companion retard byte ffff11fa (0..127) for \
+event_timing_correction_builder 0004d99c from Q8 retard word ffff235e (plus \
+s8[ffff2025]<<8 when ffff24cb.bit5 is set), forcing zero whenever ffff4242 & \
+0x30 is nonzero."""
+level = "code"
+role = "consumer"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00062ef0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00062ef0"

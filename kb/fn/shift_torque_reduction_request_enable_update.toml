@@ -1,0 +1,19 @@
+summary = """
+Computes shift torque-reduction request permit ffff246a.bit0 from operating \
+gates ffff2482.bit0/ffff247c.bit0, !ffff4250.bit7, nonzero reduction request \
+ffff3373, gear change ffff1082 != ffff1083, mutual-exclusion of request \
+modes (ffff244f.bit0, ffff2450.bit5, ffff244f.bit6), and upshift/downshift \
+timeout timers ffff2586/ffff2587/ffff25a6."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00064444"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064444"

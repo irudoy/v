@@ -1,0 +1,16 @@
+summary = """
+Under ROM8[0x8b3f].bit7 == 0 and ROM8[0x870c].bit7 != 0, sets ffff2468.bit4 \
+when (ffff26e0 & 7) == 4 or ffff4220.bit0 is set."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006387c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006387c"

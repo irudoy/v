@@ -1,0 +1,18 @@
+summary = """
+Evaluates coolant (ffff1071 >= ROM8[0x84ea], hyst 2 -> ffff247c.bit3), \
+throttle opening (ffff40c6 >= ROM16[0x90e2], hyst 0x28 -> ffff247c.bit4), \
+and RPM (ffff11ae >= ROM8[0x84e9], hyst 6 -> ffff247c.bit5) operating-window \
+flags and updates transition permit flag ffff2482.bit0."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006345a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006345a"

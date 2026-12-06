@@ -1,6 +1,7 @@
 summary = """
-Zero-filled 8-bit table for a transition-branch parameter when ffff2466 & \
-0x40 != 0 and selector == 1; the result's physical quantity is unknown"""
+Fallback Q8 net-torque reduction fraction curve (mode 1, ffff2466.bit6 set) \
+indexed by RPM/50 ffff11ae over 00012b42 in 0006425a when ROM8[0x8b3f].bit4 \
+is clear; output ffff3373 feeds 000645c4."""
 note = [
     """
 All eight map cells and all shared-axis points are zero. This does not prove \
@@ -8,17 +9,26 @@ a disable role. Catalogs are ambiguous from 1D-8 shape alone. Code links the \
 target branch to ffff3373, but subsequent consumers only test, multiply, and \
 shift the shared byte without a named physical quantity.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 199
-fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0, 1, 2, 3]
 
@@ -45,6 +55,15 @@ type = "lookup"
 end = "to"
 relies = "structure"
 supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "can_tcm_reduction_request_byte/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "scale"
 
 [[symbol]]
 layout = "1me3b"
@@ -96,6 +115,7 @@ jk78c:0008275c loads 00014000, which reaches the call at jk78c:00082782 \
 [[symbol]]
 layout = "7mfk"
 address = "00012b52"
+level = "code"
 former = ["quick-basilisk/tbl/7mfk-00012b52"]
 
 [[symbol.evidence]]
@@ -137,6 +157,18 @@ at = "jk78c:0008272a"
 to = "7mfk:000642ec"
 count = 1
 value = 39
+
+[[link]]
+type = "depends"
+to = "can_tcm_reduction_request_byte/ram"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
 
 [[link]]
 type = "reader"

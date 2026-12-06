@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "illegal-sturgeon/ram"
+to = "shift_indicated_torque_efficiency_ratio/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

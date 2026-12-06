@@ -1,0 +1,20 @@
+summary = """
+Evaluates external CAN torque-reduction request byte ffff276c (< 0xfe) under \
+coolant/throttle/RPM operating gates (ffff2482.bit0 -> ffff248a.bit2), \
+computes Q16 reduction ratio ffff186e = clamp(((ffff240e - ffff276c*20 + \
+1000)<<16)/ffff240e, 0, 0xffff), and publishes max(ffff1866, ffff186e) to \
+ffff1868."""
+level = "code"
+role = "consumer"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065020"
+level = "code"
+former = ["congenial-mosquito/fn/7mfk-00065020"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065020"

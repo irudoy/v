@@ -1,0 +1,17 @@
+summary = """
+Latches ffff2496.bit3 once ffff11b2 >= 0x28, then updates master \
+ignition-transition enable gate ffff247c.bit0 from ffff417e.bit5 == 0, \
+ffff4184.bit7 == 1, ffff4184.bit6 == 0, and ffff2496.bit3 == 1."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000632e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000632e0"

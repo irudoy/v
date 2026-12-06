@@ -1,0 +1,16 @@
+summary = """
+When ROM8[0x870c].bit7 is clear, clears transition auxiliary mode byte \
+ffff22fd to zero."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000641a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000641a2"

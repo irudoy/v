@@ -1,0 +1,19 @@
+summary = """
+7-state ignition event retard state machine (state byte ffff1392 values \
+0..6) driving Q8 retard word ffff235e. Handles \
+entry/hold/ramp-down/ramp-up/closed-loop target-delta retard (state 5) and \
+fixed fallback retard across DFCO/mode/coolant/timer gates."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00062fa4"
+level = "code"
+former = ["rustling-hippo/fn/7mfk-00062fa4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00062fa4"

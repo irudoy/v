@@ -1,6 +1,7 @@
 summary = """
-Conditionally selected interpolated 1D uint8 table without established \
-physical semantics"""
+Fallback Q8 net-torque reduction fraction curve (mode 0, ffff2466.bit6 set) \
+indexed by RPM/50 ffff11ae over 00012b42 in 0006425a when ROM8[0x8b3f].bit4 \
+is clear; output ffff3373 feeds 000645c4."""
 note = [
     """
 00012b4a is selected in 0006425a as PTR_DAT_00064494 when ffff1083 == 0, \
@@ -9,17 +10,26 @@ clear in ffff2453. The result of call 00064344 is written through common \
 block 00064430 to ffff3373. All eight map cells equal 0; the shape matches \
 22 diverse catalog entries and does not identify a physical quantity.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 198
-fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0, 1, 2]
 
@@ -39,6 +49,15 @@ type = "lookup"
 end = "to"
 relies = "structure"
 supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "can_tcm_reduction_request_byte/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "scale"
 
 [[symbol]]
 layout = "1me3b"
@@ -90,6 +109,7 @@ jk78c:0008274e loads 00013ff8, which reaches the call at jk78c:00082782 \
 [[symbol]]
 layout = "7mfk"
 address = "00012b4a"
+level = "code"
 former = ["mauve-wolf/tbl/7mfk-00012b4a"]
 
 [[symbol.evidence]]
@@ -123,6 +143,18 @@ at = "jk78c:0008272a"
 to = "7mfk:000642ec"
 count = 1
 value = 39
+
+[[link]]
+type = "depends"
+to = "can_tcm_reduction_request_byte/ram"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
 
 [[link]]
 type = "depends"

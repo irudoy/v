@@ -1,0 +1,18 @@
+summary = """
+Checks eight CAN/TCM timeout/fault counters (ffff26a5, ffff26a6, \
+ffff26dd..ffff26df, ffff26b2..ffff26b4) against > 10 when ffff4184.bit7 is \
+set; asserts inhibit flags ffff41c4.bit3 and ffff4250.bit7 on fault, or \
+clears them along with ffff41d2.bit5."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000633c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000633c0"

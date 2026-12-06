@@ -21,7 +21,7 @@ at = "7mfk:0006520a"
 [[link]]
 type = "input"
 to = "transmission_reduction_state/ram"
-via = ["congenial-mosquito/fn"]
+via = ["can_external_torque_reduction_ratio_builder/fn"]
 layouts = ["7mfk"]
 note = """
 Unsigned maximum at 000651fc..0006520a; the other input is the just-computed \
@@ -46,7 +46,7 @@ at = "7mfk:00065290"
 
 [[link]]
 type = "writer"
-to = "congenial-mosquito/fn"
+to = "can_external_torque_reduction_ratio_builder/fn"
 layouts = ["7mfk"]
 
 [[link.evidence]]

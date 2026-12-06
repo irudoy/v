@@ -1,0 +1,28 @@
+summary = """
+IIR-filtered parallel net engine torque word written by \
+parallel_net_torque_iir_filter 00065764; consumed by \
+shift_indicated_torque_efficiency_builder 000645c4, \
+torque_reduction_ratio_builder 00065270, and parallel_net_torque_coordinator \
+00065860."""
+level = "code"
+block = "torque_model/block"
+unit = "raw torque"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff18d8"
+level = "code"
+former = ["cunning-bird/ram/7mfk-ffff18d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000645d0"
+
+[[link]]
+type = "reader"
+to = "parallel_net_torque_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

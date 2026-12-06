@@ -1,34 +1,52 @@
 summary = """
-Implicit 1D-8 uint8 curve in FUN 0006425a writing transition byte ffff3373 \
-via 00026370 when ROM8[00008b3f].bit4 is clear, ffff2453.bit0 is clear, \
-ffff244f.bit0 is set, target gear ffff1083 >= 2, and ffff2466.bit6 is set."""
+Fallback Q8 net-torque reduction fraction curve (mode A, target gear 2+, \
+ffff2466.bit6 set) indexed by scaled throttle opening ffff40c6 in 0006425a; \
+output ffff3373 feeds 000645c4."""
 note = [
     """
 All 8 stock cells are zero and stock ROM8[00008b3f]=0x18 takes the ffff273a \
 copy branch. Physical purpose and scale remain unresolved; role dead does \
 not apply.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 block = "ignition_timing/block"
 cols = 8
 rows = 1
 storage = "uint8"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 1007
-fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "can_tcm_reduction_request_byte/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "scale"
 
 [[symbol]]
 layout = "7mfk"
 address = "00012b7e"
-level = "candidate"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -42,6 +60,18 @@ Selector branch r4=00012b7e loaded at 0006440a for implicit 1D-8 lookup \
 kind = "l0"
 supports = "identity"
 at = "7mfk:0006440a"
+
+[[link]]
+type = "depends"
+to = "can_tcm_reduction_request_byte/ram"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
 
 [[link]]
 type = "reader"

@@ -1,7 +1,19 @@
+summary = """
+Shared 8-point explicit uint8 RPM breakpoint axis (indexed by \
+engine_speed_rpm_div_50_snapshot ffff11ae) used by \
+gear_indexed_timing_transition_selector 0006425a for shift torque-reduction \
+curves 00012b2a..00012b5a."""
+level = "code"
+block = "ignition_timing/block"
+unit = "rpm"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00014302"
-name = "adamant-boobook"
+former = ["adamant-boobook/tbl/1me3b-00014302"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -25,7 +37,7 @@ stock bytes differ from JK78C in 8 bytes."""
 [[symbol]]
 layout = "1nd"
 address = "0001448e"
-name = "silky-rhino"
+former = ["silky-rhino/tbl/1nd-0001448e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -49,7 +61,8 @@ stock bytes differ from JK78C in 8 bytes on 1ND0A and equal JK78C on 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "00012b42"
-name = "fine-cockatoo"
+level = "code"
+former = ["fine-cockatoo/tbl/7mfk-00012b42"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -59,7 +72,7 @@ at = "7mfk:00064344"
 [[symbol]]
 layout = "jk78c"
 address = "00013ff0"
-name = "fantastic-okapi"
+former = ["fantastic-okapi/tbl/jk78c-00013ff0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -70,3 +83,15 @@ note = """
 The JK78C reader FUN_000826D2 is the masked-match homolog of the JK08A \
 reader FUN_0006425A; both load their table operands in the same order, and \
 this load takes the operand in the place of 0x00012B42."""
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1*50=50"

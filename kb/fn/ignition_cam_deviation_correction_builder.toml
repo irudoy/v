@@ -57,7 +57,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "rustling-hippo/fn"
+to = "ignition_event_retard_state_machine/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -415,7 +415,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "rustling-hippo/fn"
+to = "ignition_event_retard_state_machine/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

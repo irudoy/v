@@ -163,7 +163,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fine-cockatoo/tbl"
+to = "shift_torque_reduction_rpm_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -658,19 +658,19 @@ value = 39
 
 [[link]]
 type = "depends"
-to = "fine-cockatoo/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
-
-[[link]]
-type = "depends"
 to = "reduction_state_decrement_step_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
+
+[[link]]
+type = "depends"
+to = "shift_torque_reduction_rpm_breakpoints/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "selector"

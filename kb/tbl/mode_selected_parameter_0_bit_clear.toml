@@ -1,29 +1,40 @@
 summary = """
-Mode-selected 1D interpolation value indexed by RAM input ffff11ae; the \
-physical quantity is unknown"""
+Fallback Q8 net-torque reduction fraction curve (mode 0, ffff2466.bit6 \
+clear) indexed by RPM/50 ffff11ae over 00012b42 in 0006425a when \
+ROM8[0x8b3f].bit4 is clear; output ffff3373 feeds 000645c4 ((256 - \
+ffff3373)*T_net + 256*T_loss)/(T_net + T_loss)."""
 note = [
     """
 All 8 map cells and all 8 axis points are zero, so the shown branch gives \
 raw result 0. This does not prove a physical purpose, scale, or branch \
 unreachability; role dead does not apply.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 195
-fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fine-cockatoo/tbl"
+to = "shift_torque_reduction_rpm_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -37,6 +48,15 @@ type = "lookup"
 end = "to"
 relies = "structure"
 supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "can_tcm_reduction_request_byte/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "scale"
 
 [[symbol]]
 layout = "1me3b"
@@ -88,6 +108,7 @@ jk78c:00082766 loads 00013fd8, which reaches the call at jk78c:00082782 \
 [[symbol]]
 layout = "7mfk"
 address = "00012b2a"
+level = "code"
 former = ["private-chamois/tbl/7mfk-00012b2a"]
 
 [[symbol.evidence]]
@@ -151,7 +172,19 @@ value = 39
 
 [[link]]
 type = "depends"
-to = "fine-cockatoo/tbl"
+to = "can_tcm_reduction_request_byte/ram"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
+
+[[link]]
+type = "depends"
+to = "shift_torque_reduction_rpm_breakpoints/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

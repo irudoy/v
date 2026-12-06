@@ -1,0 +1,43 @@
+summary = """
+Target Q8 indicated torque efficiency ratio (0..255) computed by \
+shift_indicated_torque_efficiency_builder 000645c4 from net torque ffff18d8, \
+loss torque ffff18c6, and Q8 net torque reduction fraction ffff3373; \
+consumed by ignition_forward_inverse_blend_builder 0006469c and \
+shift_cylinder_cut_mode_gate_update 00064744."""
+level = "code"
+block = "ignition_timing/block"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1862"
+level = "code"
+former = ["illegal-sturgeon/ram/7mfk-ffff1862"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c6de"
+
+[[link]]
+type = "depends"
+to = "shift_indicated_torque_efficiency_builder/fn"
+relies = "structure"
+supports = "scale"
+role = "producer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
+
+[[link]]
+type = "reader"
+to = "ignition_forward_inverse_blend_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

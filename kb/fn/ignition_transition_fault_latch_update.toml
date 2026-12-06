@@ -1,0 +1,17 @@
+summary = """
+Latches ffff41d2.bit5 when both ignition-transition gate ffff247c.bit0 and \
+CAN/TCM fault inhibit ffff4250.bit7 are set, and clears it when \
+ffff4184.bit7 is clear."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006370a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006370a"

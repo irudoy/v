@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ambitious-auk/ram"
+to = "ignition_event_retard_q8_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

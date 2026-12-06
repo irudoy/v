@@ -1,0 +1,19 @@
+summary = """
+Under ROM8[0x8b38].bit3, indexes gear-dependent vehicle-speed window \
+thresholds from 0x11d6c (*10 -> x/10 km/h vs ffff10d2) by clamped gear \
+ffff1082 (0..4), updates hysteresis flags ffff248e.bit3/bit4 via 00025998 \
+and post-DFCO timer ffff2591 -> ffff2480.bit1, and controls shift-window \
+active flag ffff247d.bit3 with hold timer ffff260c."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00063576"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00063576"

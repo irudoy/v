@@ -1,0 +1,16 @@
+summary = """
+Selects ROM8[0x8284] when ffff2468.bit6 is set or neutral 0x80 otherwise, \
+storing the result into ffff23f6."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00063730"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00063730"

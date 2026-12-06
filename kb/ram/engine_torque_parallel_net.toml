@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "coherent_snapshot/fn"
+to = "can_external_torque_reduction_ratio_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "congenial-mosquito/fn"
+to = "coherent_snapshot/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cunning-bird/ram"
+to = "engine_torque_accessory_load_sum/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "engine_torque_accessory_load_sum/ram"
+to = "filtered_parallel_net_torque_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -109,14 +109,14 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "cunning-bird/ram"
+to = "engine_torque_accessory_load_sum/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "engine_torque_accessory_load_sum/ram"
+to = "filtered_parallel_net_torque_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -124,6 +124,13 @@ supports = "identity"
 [[link]]
 type = "reader"
 to = "alternate_transmission_request_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "can_external_torque_reduction_ratio_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -144,13 +151,6 @@ value = {direction = "reader", offset_bytes = 82, width_bits = 8}
 mode = "snapshot-copy"
 path = "defs/analysis/fuel/JK08A.injection-copy.toml"
 key = "snapshot-copy-v1:jk08a-injection-140"
-
-[[link]]
-type = "reader"
-to = "congenial-mosquito/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

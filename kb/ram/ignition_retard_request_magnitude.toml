@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ambitious-auk/ram"
+to = "ignition_event_retard_q8_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,7 +139,7 @@ key = "Bounded knock event retard"
 
 [[link]]
 type = "input"
-to = "ambitious-auk/ram"
+to = "ignition_event_retard_q8_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

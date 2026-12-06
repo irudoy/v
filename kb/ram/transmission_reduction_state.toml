@@ -210,7 +210,7 @@ key = "reference"
 
 [[link]]
 type = "reader"
-to = "congenial-mosquito/fn"
+to = "can_external_torque_reduction_ratio_builder/fn"
 layouts = ["7mfk"]
 
 [[link.evidence]]

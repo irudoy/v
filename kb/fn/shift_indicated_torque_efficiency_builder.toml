@@ -1,0 +1,20 @@
+summary = """
+Copies filtered parallel net torque ffff18d8 -> ffff18da, sums \
+friction/accessory losses ffff18c6 = sat_u16(ffff2408 + ffff14e2), and \
+converts Q8 net torque reduction fraction ffff3373 into Q8 indicated torque \
+efficiency ratio ffff1862 = clamp(((256 - ffff3373)*ffff18d8 + \
+256*ffff18c6)/(ffff18d8 + ffff18c6), 0, 255) for ignition retard and \
+cylinder-cut staging."""
+level = "code"
+role = "consumer"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000645c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000645c4"

@@ -1,6 +1,7 @@
 summary = """
-Conditionally selected eight-point uint8 table of shared byte parameter \
-ffff3373; the parameter's physical meaning is unknown."""
+Fallback Q8 net-torque reduction fraction curve (mode 2, ffff2466.bit6 set) \
+indexed by RPM/50 ffff11ae over 00012b42 in 0006425a when ROM8[0x8b3f].bit4 \
+is clear; output ffff3373 feeds 000645c4."""
 note = [
     """
 00012b5a is conditionally selected by loading r4 at 0006431a, passed to the \
@@ -8,17 +9,26 @@ shared interpolator through 00064344/00064346, and written through common \
 block 00064430 to ffff3373. All 8 map and axis cells are zero; this does not \
 prove disablement, a physical role, or branch unreachability.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 200
-fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
@@ -32,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fine-cockatoo/tbl"
+to = "shift_torque_reduction_rpm_breakpoints/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -55,6 +65,15 @@ type = "lookup"
 end = "to"
 relies = "structure"
 supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "can_tcm_reduction_request_byte/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "scale"
 
 [[symbol]]
 layout = "1me3b"
@@ -106,6 +125,7 @@ jk78c:00082758 loads 00014008, which reaches the call at jk78c:00082782 \
 [[symbol]]
 layout = "7mfk"
 address = "00012b5a"
+level = "code"
 former = ["mindful-pogona/tbl/7mfk-00012b5a"]
 
 [[symbol.evidence]]
@@ -196,11 +216,15 @@ value = 39
 
 [[link]]
 type = "depends"
-to = "fine-cockatoo/tbl"
-layouts = ["7mfk"]
+to = "can_tcm_reduction_request_byte/ram"
 relies = "structure"
-supports = "identity"
-role = "indexed_by"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
 
 [[link]]
 type = "depends"
@@ -209,6 +233,14 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "selector"
+
+[[link]]
+type = "depends"
+to = "shift_torque_reduction_rpm_breakpoints/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
 
 [[link]]
 type = "reader"
