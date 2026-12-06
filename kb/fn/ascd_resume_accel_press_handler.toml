@@ -1,0 +1,19 @@
+title = "Handle ASCD RESUME/ACCEL button press and hold"
+summary = """
+Invoked by 000cf020 while RESUME/ACCEL is active. Re-engages cruise from the \
+stored target speed when above minimum speed ROM32[0x9648]=35.0 km/h, or \
+ramps target speed ffff4174 and complement ffff4134 upward up to \
+ROM32[0x9624]=107.64 km/h during sustained ACCEL hold."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d05e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d05e4"

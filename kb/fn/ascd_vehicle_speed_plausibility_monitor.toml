@@ -1,0 +1,20 @@
+title = "Monitor ASCD vehicle-speed plausibility (DTC index 0x80)"
+summary = """
+Called every 5th tick by ASCD dispatcher 000d0f44. Cross-checks filtered \
+ASCD vehicle speed ffff416c/ffff4170 against transmission/engine speed \
+ratio, sets ASCD speed-fault cancel bit ffff419c.bit5, and reports DTC \
+descriptor index 0x80 (P1574 ASCD vehicle speed sensor) via 0007d8b8 on \
+sustained mismatch."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009178c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009178c"

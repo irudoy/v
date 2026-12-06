@@ -1,0 +1,19 @@
+title = "Arbitrate ASCD engagement prerequisites and cancel conditions"
+summary = """
+Evaluates ROM8[0x8b28].bit0 master enable, brake/neutral/clutch switches, \
+fault latches, minimum speed threshold, and cancel flags to maintain \
+composite ASCD active-control flag ffff4196.bit2 (ffff4184+0x12) and \
+prerequisite status bits in ffff4197, ffff4199, and ffff4220."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1154"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1154"

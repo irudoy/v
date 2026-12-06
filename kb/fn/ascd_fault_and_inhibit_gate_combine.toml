@@ -1,0 +1,18 @@
+title = "Combine ASCD fault and inhibit flags into enable bit"
+summary = """
+Checks ASCD diagnostic fault latches, speed/power prerequisites, and inhibit \
+bits to update composite non-inhibited bit ffff4251.bit3 (called by \
+000d1d7a)."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1ce4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1ce4"

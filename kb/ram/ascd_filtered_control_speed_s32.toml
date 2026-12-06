@@ -1,0 +1,20 @@
+summary = """
+Slew-rate-limited and IIR-filtered 32-bit vehicle speed (1 km/h = 10 * \
+0x1c71c = 1,165,080 counts) produced by 000ce8f4 and read across the ASCD \
+button handlers, downshift controller 000d09d8, and cancel evaluators."""
+block = "cruise/block"
+width = 32
+signed = true
+unit = "km/h"
+scale = "x/1165080"
+to_raw = "x*1165080"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff416c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ceaa8"

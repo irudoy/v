@@ -1,0 +1,21 @@
+title = "Decode ASCD steering resistor-ladder ADC and brake switch inputs"
+summary = """
+Periodic ASCD input sampler dispatched from scheduler table 0x217f4. Matches \
+steering-switch ADC sample ffff3630 against calibrated voltage-window tables \
+to decode one-hot steering code ffff36d8 (with two-pass stability latch via \
+ffff36d9/ffff36da), thresholds secondary ADC channel ffff3634 against \
+ROM8[0x8335], and samples discrete port register 0xfffff72c for brake-switch \
+state flags in ffff4215..ffff4218."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d185c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d185c"

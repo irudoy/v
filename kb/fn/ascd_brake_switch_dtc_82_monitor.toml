@@ -1,0 +1,19 @@
+title = "Monitor ASCD brake switch disagreement (DTC index 0x82)"
+summary = """
+Called by ASCD coordinator 000ce854. Compares the two brake-switch inputs \
+when ROM8[0x8b28].bit0 is set and battery voltage >= 0x7e (10.08 V), \
+reporting DTC descriptor index 0x82 (P1574/P0571 brake switch) via 0007d8b8 \
+after a 20-tick debounce."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000916ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000916ba"

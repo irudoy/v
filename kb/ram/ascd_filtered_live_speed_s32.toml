@@ -1,0 +1,21 @@
+summary = """
+Un-ramped IIR-filtered 32-bit vehicle speed (1 km/h = 1,165,080 counts) \
+written by 000ce8f4 and consumed by ASCD control 000cf020, longitudinal \
+acceleration estimator 0003a0bc, speed gate 000d1c3a, and fault monitor \
+000913d0."""
+block = "cruise/block"
+width = 32
+signed = true
+unit = "km/h"
+scale = "x/1165080"
+to_raw = "x*1165080"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4170"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ce982"

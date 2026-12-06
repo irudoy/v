@@ -1,0 +1,19 @@
+title = "Handle ASCD RESUME/ACCEL button release and tap-up"
+summary = """
+Invoked by 000cf020 on RESUME/ACCEL release. Commits single-tap increment or \
+latches current control speed ffff416c (clamped to \
+ROM32[0x9648]..ROM32[0x9624]) into target speed ffff4174 and complement \
+ffff4134, then clears the RESUME/ACCEL hold counter."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d0854"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d0854"

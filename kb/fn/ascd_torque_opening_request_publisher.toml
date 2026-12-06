@@ -1,0 +1,19 @@
+title = "Publish bounded ASCD throttle/torque opening request"
+summary = """
+Periodic ASCD output publisher dispatched from scheduler table 0x218bc. When \
+ROM8[0x8b28].bit0 and ASCD active flag ffff4196.bit2 are set, scales and \
+clamps the ASCD request word into ffff112e (updating tracking state at \
+ffff1e78); outputs 0 whenever ASCD is inactive."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d16c2"
+former = ["successful-teal/fn/7mfk-000d16c2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d16c2"

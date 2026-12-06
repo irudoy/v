@@ -1,0 +1,18 @@
+title = "Publish final ASCD control-path enable flag"
+summary = """
+Combines cruise engagement flag ffff424e.bit1 (or alternate bit selected by \
+ROM8[0x8b28].bit1), non-inhibited flag, and power-ready bit to publish final \
+ASCD control enable bit ffff4251.bit2 (called by 000d1d7a)."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1d2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1d2a"

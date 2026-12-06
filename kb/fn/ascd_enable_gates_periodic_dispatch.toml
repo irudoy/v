@@ -1,0 +1,18 @@
+title = "Dispatch ASCD secondary enable-gate chain"
+summary = """
+Periodic ASCD enable-gate dispatcher from scheduler table 0x21ae0. Clears \
+ffff4251 bits 2..3 when ROM8[0x8b28].bit0 is clear; otherwise invokes \
+000d1bf4, 000d1c3a, 000d1c72, 000d1ca2, 000d1ce4, and 000d1d2a in sequence."""
+level = "code"
+role = "dispatch"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1d7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1d7a"

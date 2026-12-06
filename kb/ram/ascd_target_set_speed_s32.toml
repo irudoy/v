@@ -1,0 +1,21 @@
+summary = """
+Active ASCD target set speed (1 km/h = 1,165,080 counts; clamped to \
+ROM32[0x9648]=35.0 km/h .. ROM32[0x9624]=107.64 km/h) written by 000cf020 \
+and button handlers 000d02c0/000d04c2/000d05e4/000d0854, paired with bitwise \
+complement ffff4134."""
+block = "cruise/block"
+width = 32
+signed = true
+unit = "km/h"
+scale = "x/1165080"
+to_raw = "x*1165080"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4174"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d033a"

@@ -1,3 +1,15 @@
+title = "ASCD downshift and overdrive-cancel request controller"
+summary = """
+Called every 5th tick by ASCD coordinator 000ce854 via selector_host_call \
+pointer 000ce8dc (also the stock hook point for map_switching). Filters \
+speed error (target ffff4174 minus control speed ffff416c) and longitudinal \
+acceleration, driving transmission downshift/OD-cancel request bit \
+ffff4252.bit6 with hysteresis timers ffff4315..ffff4319; resets state when \
+ROM8[0x8b28] or cruise engagement ffff424e.bit1 is inactive."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "0015894c"

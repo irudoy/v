@@ -1403,9 +1403,38 @@ name = "Cruise control"
 stage = "control"
 summary = "ASCD control task, display state, and steering-switch decoder."
 specs = ["defs/analysis/can/JK08A.can.md"]
-functions = ["000ceabc", "000cf020"]
+functions = [
+    "000ce854",
+    "000ce8f4",
+    "000ceabc",
+    "000cf020",
+    "000d02c0",
+    "000d04c2",
+    "000d05e4",
+    "000d0854",
+    "000d09d8",
+    "000d0f44",
+    "000d1154",
+    "000d14b4",
+    "000d16c2",
+    "000d185c",
+    "000d1bf4",
+    "000d1c3a",
+    "000d1c72",
+    "000d1ca2",
+    "000d1ce4",
+    "000d1d2a",
+    "000d1d7a",
+]
 maps = []
-signals = ["ffff41ae"]
+signals = [
+    "ffff112e",
+    "ffff4134",
+    "ffff416c",
+    "ffff4170",
+    "ffff4174",
+    "ffff41ae",
+]
 
 [[block]]
 id = "fuel-cut"
@@ -1911,6 +1940,8 @@ functions = [
     "0007d856",
     "0008d194",
     "000913d0",
+    "000916ba",
+    "0009178c",
     "00094f26",
     "00099e00",
     "00099efe",

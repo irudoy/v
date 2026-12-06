@@ -1,0 +1,18 @@
+title = "Combine ASCD prerequisite gates per ROM8[0x8b28] variant mask"
+summary = """
+Selects the required combination of brake, speed, and power gate bits in \
+ffff41be according to ROM8[0x8b28] bits 2 and 5, publishing composite \
+prerequisite bit ffff41be.bit4 (called by 000d1d7a)."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1ca2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1ca2"

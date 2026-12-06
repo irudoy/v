@@ -1,0 +1,19 @@
+title = "Handle ASCD SET/COAST button release and tap-down"
+summary = """
+Invoked by 000cf020 on SET/COAST release. Commits single-tap decrement or \
+latches current control speed ffff416c (clamped to \
+ROM32[0x9648]..ROM32[0x9624]) into target speed ffff4174 and complement \
+ffff4134, then clears the SET/COAST hold counter."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d04c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d04c2"

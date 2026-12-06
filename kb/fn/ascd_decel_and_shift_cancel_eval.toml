@@ -1,0 +1,18 @@
+title = "Evaluate ASCD deceleration and gear-shift cancel gate"
+summary = """
+Computes IIR-filtered vehicle speed derivative from ffff416c and detects \
+excessive deceleration, gear transitions, or brake/switch state changes, \
+setting or clearing ASCD temporary-cancel bit ffff4198.bit3 (ffff4194+4)."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d14b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d14b4"

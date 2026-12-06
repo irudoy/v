@@ -1,0 +1,19 @@
+summary = """
+Bitwise-inverted (~target) safety integrity mirror of ASCD target set speed \
+ffff4174, written alongside every target update and verified by 000cf020."""
+block = "cruise/block"
+width = 32
+signed = false
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d0334"

@@ -1,0 +1,17 @@
+title = "Update ASCD ignition/power and startup-timer gate"
+summary = """
+Checks ignition/power state and startup hold timer to update ASCD \
+power-ready bit ffff41be.bit1 (called by 000d1d7a)."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1c72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1c72"

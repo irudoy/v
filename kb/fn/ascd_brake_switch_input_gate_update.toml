@@ -1,0 +1,17 @@
+title = "Update ASCD brake-switch input prerequisite gate"
+summary = """
+Evaluates dual-channel brake-switch inputs selected by ROM8[0x8b28].bit4 and \
+updates ASCD brake-prerequisite bit ffff41be.bit3 (called by 000d1d7a)."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1bf4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1bf4"

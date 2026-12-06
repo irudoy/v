@@ -1,0 +1,20 @@
+title = "ASCD discrete switch debouncer and cancel dispatcher"
+summary = """
+Periodic ASCD switch-conditioning task dispatched from scheduler table \
+0x21874. Maintains 5-sample debounce shift registers for discrete inputs \
+(brake ffff2451, switches, steering code ffff36d8), runs decel/shift cancel \
+evaluator 000d14b4 and speed plausibility monitor 0009178c every 5th tick, \
+updates engagement timer, and invokes engagement/cancel arbiter 000d1154."""
+level = "code"
+role = "dispatch"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d0f44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d0f44"

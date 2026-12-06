@@ -1,0 +1,20 @@
+title = "Handle ASCD SET/COAST button press and hold"
+summary = """
+Invoked by 000cf020 while SET/COAST is active. On initial engagement \
+captures filtered control speed ffff416c within ROM32[0x9648]=35.0 km/h .. \
+ROM32[0x9624]=107.64 km/h into target speed ffff4174 and bitwise-inverted \
+integrity word ffff4134 (~target); while engaged, steps target speed \
+downward during sustained COAST hold."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d02c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d02c0"

@@ -1,0 +1,22 @@
+title = "ASCD periodic control coordinator"
+summary = """
+Top-level ASCD cruise control coordinator dispatched from scheduler table \
+0x21afc. Runs vehicle-speed filter 000ce8f4 every tick; every 5th tick (~50 \
+ms) invokes steering-switch/state task 000cf020, downshift/OD-cancel \
+controller 000d09d8 (selector_host_call hook target), and steering-switch \
+fault monitor 000913d0; resets ASCD timers on cancel (ffff424f.bit2); then \
+runs brake-switch DTC 0x82 monitor 000916ba and display-state updater \
+000ceabc."""
+level = "code"
+role = "dispatch"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ce854"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ce854"

@@ -1,0 +1,18 @@
+title = "Update ASCD minimum-speed prerequisite gate"
+summary = """
+Checks ASCD inhibit flags and compares live filtered speed ffff4170 against \
+ROM32[0x96a4], updating ASCD speed-prerequisite bit ffff41c3.bit2 (called by \
+000d1d7a)."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1c3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000d1c3a"

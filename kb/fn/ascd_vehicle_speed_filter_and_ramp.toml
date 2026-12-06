@@ -1,0 +1,20 @@
+title = "Filter and rate-limit vehicle speed for ASCD control"
+summary = """
+Converts vehicle speed snapshot ffff10bc (0.1 km/h, clamped <= 0x4800) into \
+32-bit fixed-point domain (* 0x1c71c), applies first-order IIR filtering \
+(ROM16[0x903c]) into live ASCD speed ffff4170, applies asymmetric slew-rate \
+limiting and bounds ROM32[0x96a8..0x96ac] (0..170.0 km/h), and filters into \
+control speed ffff416c."""
+level = "code"
+role = "service"
+block = "cruise/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ce8f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ce8f4"
