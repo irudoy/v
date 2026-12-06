@@ -1,0 +1,19 @@
+summary = """
+Stage 4 (ffff2985 == 4) of the factory MAF calibration sequence. When \
+ffff41b9.bit0 is clear, requests serial EEPROM commit via ffff9a64.bit5 with \
+tag ffff2cd5 = 0x7f and payload ffff2ce0 = ffff4970, advancing to state 5 on \
+completion flag ffff9a64.bit4; when ffff41b9.bit0 is set, zeros ffff4970 and \
+aborts to state 6, clearing ffff9a64 bits 4..5."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000663f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000663f2"

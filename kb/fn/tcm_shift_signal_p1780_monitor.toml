@@ -1,0 +1,22 @@
+summary = """
+Periodic P1780 (SHIFT SIG FNCTN, DTC index 0x6b) consistency monitor called \
+by 0007c166. Under ROM8[0x186ea].bit4, battery ffff1108 >= 0x7e, and clear \
+inhibit flags, validates (can_177_shift_code_index ffff282c, \
+can_tcm_current_gear_index_live ffff1086, can_tcm_target_gear_index_live \
+ffff1087) against 14-entry valid shift tables 0x23834/0x23842/0x23850 and \
+steady code 0x0f, plus ffff24bb.bit5 against current != target; debounces \
+ffff43eb/ffff43ec before calling dtc_fault_state_dispatcher(0x6b) 0007d8b8 \
+or clears via 0008c348."""
+level = "code"
+role = "service"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00077084"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00077084"

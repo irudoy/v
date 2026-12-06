@@ -1,14 +1,15 @@
 summary = """
-Conditional companion of ffff1152 in inverse signed-surface evaluator \
-00076ad0. When ffff4255.bit7 is set, the evaluator uses \
-max(uint16[ffff1152],uint16[ffff1162]) as the 00013d34 coordinate; when the \
-bit is clear, this word is not read by that path."""
+Scaled nonnegative speed/state word written by 0003a0bc from int32[ffff4170] \
+as min(0xffff, ((s32[ffff4170]>>4)*18)>>17). Conditional companion of \
+ffff1152 in inverse signed-surface evaluator 00076ad0 when ffff4255.bit7 is \
+set."""
 note = [
     """
 The operational maximum-selector role is exact. Its physical quantity, \
 producer, and engineering unit remain unresolved.""",
 ]
 level = "code"
+block = "torque_request/block"
 unit = "raw coordinate"
 
 [[ledger]]

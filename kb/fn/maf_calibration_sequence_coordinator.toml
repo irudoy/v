@@ -1,0 +1,17 @@
+summary = """
+Coordinator of the 7-stage factory MAF ADC gain calibration sequence (state \
+byte ffff2985 values 0..6): invokes 00066294, 000662f6, 0006635c, 000663d2, \
+000663f2, 00066454, and 00066498."""
+level = "code"
+role = "dispatch"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000664b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000664b2"

@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "smiling-robin/ram"
+to = "transmission_output_speed_snapshot_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -195,7 +195,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "smiling-robin/ram"
+to = "transmission_output_speed_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

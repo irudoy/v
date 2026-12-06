@@ -1,0 +1,20 @@
+summary = """
+Scheduler snapshot of filtered transmission output speed word ffff1166 \
+(produced by transmission_output_speed_iir_filter 00073ef0 and CAN 0x174 \
+decoder 000c4a50). Read by 000660c2 with 5AT gear-ratio table 0x152f6 to \
+compute synchronous engine speed ffff3154, and by transmission \
+torque-request and ASCD routines."""
+level = "code"
+block = "transmission/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10e6"
+level = "code"
+former = ["smiling-robin/ram/7mfk-ffff10e6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046cfc"

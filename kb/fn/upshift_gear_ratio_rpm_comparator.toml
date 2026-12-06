@@ -1,0 +1,20 @@
+summary = """
+Computes synchronous engine speed ffff3154 = min((u16[0x152f6 + gear*2] * \
+ffff10e6) >> 15, 0xffff) from 5AT RE5R05A gear-ratio factors 0x152f6 and \
+transmission output speed snapshot ffff10e6. While ffff41d8.bit4 is set, \
+latches ffff41cf.bit0 on upshift (ffff1064 > ffff1068) with ffff11b6 >= \
+ffff3154 and sets ffff41a6.bit6 when ffff11b6 + ROM16[0x9458] < ffff3154 to \
+trigger transition state loading in 00066186."""
+level = "code"
+role = "service"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000660c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000660c2"

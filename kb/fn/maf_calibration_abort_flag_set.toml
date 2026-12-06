@@ -1,0 +1,17 @@
+summary = """
+Stage 6 (ffff2985 == 6) terminal failure handler of the factory MAF \
+calibration sequence: sets both completion and failure flags ffff41a4 |= \
+0x60."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00066498"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00066498"

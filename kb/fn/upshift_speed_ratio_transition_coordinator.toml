@@ -1,0 +1,18 @@
+summary = """
+Coordinator for the AT upshift speed-ratio transition pipeline: invokes \
+upshift_transition_enable_gate_update 0006600c, \
+upshift_gear_ratio_rpm_comparator 000660c2, and \
+scaled_lookup_state_and_decay_update 00066186."""
+level = "code"
+role = "dispatch"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00066228"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00066228"

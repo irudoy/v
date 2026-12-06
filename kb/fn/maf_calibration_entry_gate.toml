@@ -1,0 +1,19 @@
+summary = """
+Stage 0 (ffff2985 == 0) of the factory MAF calibration sequence. When \
+command byte ffff40be == 0x50 and ffff41de.bit0 is set, sets ffff4252.bit3, \
+clears sample sum ffff3524 and counter ffff2984, and advances ffff2985 to 1 \
+once countdown ffff4457 reaches zero; otherwise clears ffff4252.bit3 and \
+reloads ffff4457 from ROM8[0x8818]."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00066294"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00066294"

@@ -1,0 +1,21 @@
+summary = """
+Evaluates enable gate ffff41d8.bit4 for the AT upshift speed-ratio \
+comparator. Reloads countdown ffff440f from ROM8[0x8ad5] on falling edge of \
+ffff2458.bit5, reloads ffff25b4 from ROM8[0x8ad6] when ffff245d.bit0 is \
+clear, and asserts ffff41d8.bit4 when ROM switches 0x8b3f.bit7/0x870c.bit7, \
+inhibit bits ffff41c4.bit3/ffff245d.bit7, coolant ffff1071 >= ROM8[0x84ea], \
+throttle opening ffff40c6 >= ROM16[0x945a], speed ffff110e >= ROM8[0x8ad8], \
+and timers permit."""
+level = "code"
+role = "service"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006600c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006600c"

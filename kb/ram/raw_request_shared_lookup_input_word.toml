@@ -1,6 +1,8 @@
 summary = """
-Source of latch ffff1a78 (Q16 blend-weight input for 0x1488a in 00070e4c); \
-in 00074c82 the same byte selects one of two component maps."""
+Scheduler snapshot at ffff1094+0x3e of ffff1152 (copied by coherent_snapshot \
+00020dfe). Feeds latch ffff1a78 (Q16 blend-weight input for 0x1488a in \
+00070e4c), selects component maps in 00074c82, and indexes request \
+conditioning surfaces."""
 note = [
     """
 The axis claim for a physical quantity is refuted: the value comes from \
@@ -8,6 +10,7 @@ callers outside the component, while the axis unit is based on shape and \
 catalog evidence (P6).""",
 ]
 level = "code"
+block = "torque_request/block"
 
 [[ledger]]
 registry = "vars"

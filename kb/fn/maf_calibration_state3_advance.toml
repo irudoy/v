@@ -1,0 +1,17 @@
+summary = """
+Stage 3 transition of the factory MAF calibration sequence: advances state \
+byte ffff2985 from 3 to 4 so stage 4 can commit maf_battery_adc_gain_q15 to \
+serial EEPROM."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000663d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000663d2"

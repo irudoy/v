@@ -1,0 +1,18 @@
+summary = """
+Stage 5 (ffff2985 == 5) of the factory MAF calibration sequence. Checks \
+maf_battery_adc_gain_q15 ffff4970 against ROM8[0x87f9]<<8..ROM8[0x87f8]<<8 \
+(0x7900..0x8700); sets completion bit ffff41a4.bit5 and clears fail bit \
+ffff41a4.bit6 on pass, or transitions ffff2985 to 6 on failure."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00066454"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00066454"
