@@ -24,9 +24,12 @@ The authoritative implementation sources are:
 
 The current runtime is configuration schema 6. Its layout declares the
 spark-cut hold actuator (`hold_actuator = true`), whose veto path the GNU gate
-qualifies functionally; the GR11B timing margin and vehicle acceptance remain
-open in issue #150. `make preflash` refuses an image that enables a map in hold
-mode while that field is false. No schema 6 image has vehicle evidence.
+qualifies functionally. `make preflash` refuses an image that enables a map in
+hold mode while that field is false. Initial schema 6 vehicle evidence on
+JK08A is recorded under `rolling_launch.v2_vehicle_2026_12_05` in
+`hardware-results.toml`; full vehicle acceptance (4..6 s and 4000..5000 RPM
+road holds under configuration 5, `Ki` selection, and CONSULT-III Plus
+DTC/misfire verification) remains open in issue #103.
 
 The target-vehicle evidence below comes from exact local images of registered
 historical endpoints, whose units, records, and fuel paths
@@ -713,7 +716,8 @@ regulator and selects the events whose dwell it requests to withhold. The
 wrapper executes at the countdown expiry, before the stock permission check.
 The coupled GNU fixture covers the bounded normal-mode scheduling path. The
 layout declares the actuator with `hold_actuator = true`, so preflash
-qualifies enabled HOLD images; vehicle acceptance remains open in issue #150.
+qualifies enabled HOLD images; remaining GR11B timing-margin and vehicle
+acceptance checks live in issue #103.
 The runtime targets the `7mfk` layout. The stock mechanisms
 are described in `../defs/analysis/ignition/JK08A.ignition-output.md`, the misfire readiness gate
 in `../defs/analysis/diagnostics/JK08A.diagnostics.md`, the inhibit history in
@@ -1268,8 +1272,8 @@ Its H9/H32 windows bound the recorded scheduling defect; the compare and pin
 events are explicit simulator inputs. The narrow GNU README declares the
 excluded crank decoder and the fixture-only context and observation code.
 The native firmware pipeline requires this scope. It qualifies the veto path
-functionally; the GR11B timing margin and vehicle acceptance remain open in
-issue #150.
+functionally; the remaining GR11B timing-margin and vehicle acceptance checks
+live in issue #103.
 
 Software verification does not authorize a flash. The CANCEL capture, both
 regulators, the actuation, the spark cut and its veto delivery, corrupt-state

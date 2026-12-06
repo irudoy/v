@@ -2698,12 +2698,23 @@ fuel_inhibit_mask_values = [0]
 standstill_max_rpm = 4112
 road_max_rpm = 4925
 max_dwell_angle_deg = 84.0
+cfg5_session_dwell_max_deg = 97.0
 id5_on_time_percent = 100.0
 id5_min_margin_deg = 3
+cfg5_road_speed_error_284_mean_range_kmh = [-0.04, 0.96]
+cfg5_road_speed_error_284_steady_1s_mean_range_kmh = [0.22, 0.54]
+speed_284_over_280_median_inside = 0.9560
+speed_284_over_280_median_outside = 0.9561
+wot_m2_post_release_1s_gain_kmh = [5.8, 8.1, 10.5]
+wot_m2_post_release_sample_count = 27
 release_cuts_after_exit = 0
+ecu_release_last_cut_upper_ms_max = 10.2
+ecu_release_last_cut_upper_cycles_max = 0.34
+knock_in_hold_map2_to_4_count = 0
+knock_in_hold_map5_count = 4
 ki_tested = 2
-result = "all 69 active holds (14 standstill RPM holds on Cfg 5/6 up to 4112 RPM; 14 road Cfg 4 actuation holds with requested_cuts inside theoretical owed bounds; 10 road Cfg 5 inputs holds with 100% on-time GR11B arming margin 14..34 deg and mean speed error +1.4..+2.5 km/h; 31 road Cfg 6 release holds up to 4925 RPM on Map 5 with zero post-exit cuts) passed rolling_launch_audit.py with 0 failed_ticks and fuel_inhibit_mask == 0x0"
-evidence_boundary = "road holds spanned 0.45..2.86 s rather than 4..6 s; 4000..4925 RPM road holds were recorded on Cfg 6 rather than Cfg 5; Ki sweep (0, 2, 4) and CONSULT-III Plus DTC/misfire readout remain open"
+result = "all 69 active holds (14 standstill RPM holds on Cfg 5/6 up to 4112 RPM; 14 road Cfg 4 actuation holds with requested_cuts inside theoretical owed bounds; 10 road Cfg 5 inputs holds with 100% on-time GR11B arming margin 14..34 deg and true 0x284 mean speed error -0.04..+0.96 km/h, +0.22..+0.54 km/h after 1.0 s; 31 road Cfg 6 release holds up to 4925 RPM on Map 5 with zero post-exit cuts and ECU-release upper bound <= 10.2 ms / 0.34 cycles) passed rolling_launch_audit.py with 0 failed_ticks and fuel_inhibit_mask == 0x0; across 27 WOT M2 releases, 0x284 speed gained +5.8..+10.5 km/h (median +8.1 km/h) in 1.0 s; 20 deg road trim (Maps 2..4, 37 holds) had 0 in-hold knock events, whereas 30 deg road trim (Map 5, 19 holds) triggered 4 in-hold ch4 (0x08) knock-retard events (-1.20..-2.35 deg) at 2..10 deg ATDC consistent with acoustic pop noise; at standstill, 20 deg trim (Maps 2/3) reached 3900 RPM in 461..502 ms while 40 deg trim (Maps 4/5) reached only 3200..3788 RPM in 0.7..1.4 s"
+evidence_boundary = "road holds spanned 0.45..2.87 s rather than 4..6 s; 4000..4925 RPM road holds were recorded on Cfg 6 rather than Cfg 5 (and hold #20/#21 at 4462..4888 RPM split across a 2-tick macOS USB gap); all enabled maps used Ki = 2, so Ki sweep (0, 2, 4) and CONSULT-III Plus DTC/misfire readout remain open"
 
 [rotational_idle.ricf_v2_vehicle_2026_12_05]
 target_ecu = "23710-JK08A"
