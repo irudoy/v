@@ -876,6 +876,21 @@ class Change:
                     if "scale_conf" in marker.get("fields", ()):
                         marker["fields"] = [field for field in marker["fields"]
                                             if field != "scale_conf"]
+                    marker.pop("scale", None)
+        if op.get("layout") == "7mfk" and "evidence" in keys and isinstance(table, dict):
+            meaning, _ = self.resolve(op["ref"])
+            _, doc = self.document(meaning)
+            if doc.get("ledger"):
+                ev_list = table.get("evidence") or ()
+                for marker in doc["ledger"]:
+                    for supports in ("identity", "scale"):
+                        if supports in marker:
+                            matched = [idx for idx, item in enumerate(ev_list)
+                                       if item.get("supports", "identity") == supports]
+                            if matched:
+                                marker[supports] = matched
+                            else:
+                                marker.pop(supports, None)
         parts = [", ".join(sorted(written))] if written else []
         parts += [f"unset {', '.join(sorted(unset))}"] if unset else []
         self.lines.append(f"set {subject}: {'; '.join(parts)}")
