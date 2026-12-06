@@ -470,14 +470,28 @@ def read_mlg(path: Path) -> Capture:
     """Read the verified snapshots of one dashboard MLVLG recording."""
     recording_ = mlg_relation_audit.read_recording(path)
     columns = recording_.columns
-    required = ("tick16", "schema_verified", *TELEMETRY_SOURCES, *CONTEXT_SOURCES)
+    tick_key = "tick16" if "tick16" in columns else "seq8"
+    tick_modulus = 65536 if tick_key == "tick16" else 256
+    app1_from_stock = "app1_raw" not in columns and "app_180_pct" in columns
+    coolant_from_stock = "coolant_raw" not in columns and "coolant_551_c" in columns
+    required_telemetry = tuple(
+        name for name in TELEMETRY_SOURCES
+        if not (app1_from_stock and name == "app1_raw")
+    )
+    required_context = tuple(
+        name for name in CONTEXT_SOURCES
+        if not (coolant_from_stock and name == "coolant_raw")
+    )
+    required = (tick_key, "schema_verified", *required_telemetry, *required_context)
     missing = mlg_relation_audit.missing_channels(recording_, required)
     rpm = mlg_relation_audit.engine_speed_counts(recording_)
     if rpm is None:
         missing.append("engine speed")
     if missing:
         raise ValueError(f"{path}: missing channels {', '.join(missing)}")
-    ticks = mlg_retime.unwrap_ticks(columns["tick16"], columns.get("elapsed"))
+    ticks = mlg_retime.unwrap_ticks(
+        columns[tick_key], columns.get("elapsed"), modulus=tick_modulus
+    )
     page = DynamicPage.of(can_telemetry.load_schema())
     samples = []
     previous = None
@@ -488,14 +502,24 @@ def read_mlg(path: Path) -> Capture:
         previous = tick
         if rpm[index] is None:
             continue
-        samples.append(
-            _sample(
-                tick,
-                lambda name: columns[name][index] if name in columns else None,
-                rpm[index],
-                page,
-            )
-        )
+
+        def value(name, idx=index):
+            if name in columns:
+                return columns[name][idx]
+            alias = WATCH_HOLD_ALIASES.get(name)
+            if alias and alias in columns:
+                return columns[alias][idx]
+            if name == "app1_raw" and app1_from_stock:
+                pct = _optional_float(columns["app_180_pct"][idx])
+                return None if pct is None else int(round(pct * 8.0))
+            if name == "coolant_raw" and coolant_from_stock:
+                deg = _optional_float(columns["coolant_551_c"][idx])
+                return None if deg is None else int(round(deg + 40.0))
+            return None
+
+        if app1_from_stock and value("app1_raw") is None:
+            continue
+        samples.append(_sample(tick, value, rpm[index], page))
     return Capture(
         Path(path), recording_.sha256, tuple(_stock_speed_bounds(samples))
     )

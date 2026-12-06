@@ -262,17 +262,20 @@ def read_snapshots(path: Path) -> Snapshots:
     """Return the verified snapshots of one MLG with unwrapped ticks."""
     recording = mlg_relation_audit.read_recording(Path(path))
     columns = recording.columns
+    tick_key = "tick16" if "tick16" in columns else "seq8"
+    tick_modulus = 65536 if tick_key == "tick16" else 256
     rows = []
     unverified = 0
-    for index, tick in enumerate(columns["tick16"]):
+    for index, tick in enumerate(columns[tick_key]):
         if _value(tick) is None or _value(columns["schema_verified"][index]) != 1:
             unverified += 1
             continue
         rows.append(index)
     elapsed = columns.get("elapsed")
     ticks = mlg_retime.unwrap_ticks(
-        (int(columns["tick16"][index]) for index in rows),
+        (int(columns[tick_key][index]) for index in rows),
         None if elapsed is None else [elapsed[index] for index in rows],
+        modulus=tick_modulus,
     )
     kept = []
     kept_ticks = []
@@ -288,6 +291,15 @@ def read_snapshots(path: Path) -> Snapshots:
         if name == PHASE_SOURCE:
             phase_key = next((key for key in PHASE_SOURCES if key in columns), name)
             source = columns[phase_key]
+        elif name == "coolant_raw" and name not in columns and "coolant_551_c" in columns:
+            selected[name] = [
+                None
+                if columns["coolant_551_c"][index] is None
+                or math.isnan(columns["coolant_551_c"][index])
+                else int(round(columns["coolant_551_c"][index] + 40.0))
+                for index in kept
+            ]
+            continue
         elif name in OPTIONAL_COLUMNS:
             source = columns.get(name, [None] * recording.record_count)
         else:

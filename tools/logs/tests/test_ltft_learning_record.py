@@ -413,38 +413,46 @@ class LtftPublisherCodeTest(unittest.TestCase):
 
 
 class LtftTelemetryCoverageTest(unittest.TestCase):
-    """Bind the published long-term trim coverage to the telemetry profile."""
+    """Bind the published long-term trim coverage to the v3 telemetry profile and watch catalog."""
 
     @classmethod
     def setUpClass(cls):
         with PROFILE.open("rb") as source:
             profile = tomllib.load(source)
-        cls.context_fields = {
-            field["name"]: (context["tag"], field["source"])
-            for context in profile["context"]
-            for field in context["field"]
+        cls.core_fields = {
+            field["name"]: (field["frame"], field["source"])
+            for field in profile["field"]
         }
-        cls.sources = {field["source"] for field in profile["field"]} | {
-            source for _, source in cls.context_fields.values()
+        import json
+        catalog = json.loads(
+            (ROOT / "patches" / "can-telemetry-watch-catalog.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        cls.watch_slots = {
+            slot["name"]: int(slot["address"], 16)
+            for slot in catalog["parameters"]
         }
-
-    def _field(self, name, tag):
-        field_tag, source = self.context_fields[name]
-        self.assertEqual(field_tag, tag, name)
-        return source
+        cls.presets = {
+            preset["id"]: tuple(preset["slots"])
+            for preset in catalog["presets"]
+        }
 
     def test_summand_coverage(self):
-        published_b1 = self._field("ltft_b1_raw", audit.PUBLISHED_TAG)
-        published_b2 = self._field("ltft_b2_raw", audit.PUBLISHED_TAG)
-        learned_b1 = self._field("ltft_learned_b1_raw", audit.LEARNED_TAG)
-        adjustment_b1 = self._field("ltft_adjustment_b1_raw", audit.LEARNED_TAG)
+        frame_b1, published_b1 = self.core_fields["ltft_b1_raw"]
+        frame_b2, published_b2 = self.core_fields["ltft_b2_raw"]
+        self.assertEqual((frame_b1, frame_b2), (7, 7))
+        learned_b1 = self.watch_slots["ltft_learned_b1"]
+        adjustment_b1 = self.watch_slots["ltft_adjustment_b1"]
         self.assertEqual(learned_b1, 0xFFFF2306)
         self.assertEqual(adjustment_b1, 0xFFFF5648)
         stride = published_b2 - published_b1
-        learned_b2 = learned_b1 + stride
-        adjustment_b2 = adjustment_b1 + stride
-        self.assertEqual(self._field("ltft_learned_b2_raw", audit.LEARNED_TAG), learned_b2)
-        self.assertEqual(self._field("ltft_adjustment_b2_raw", audit.LEARNED_TAG), adjustment_b2)
+        self.assertEqual(self.watch_slots["ltft_learned_b2"], learned_b1 + stride)
+        self.assertEqual(self.watch_slots["ltft_adjustment_b2"], adjustment_b1 + stride)
+        self.assertEqual(
+            self.presets["ltft_learning"][:4],
+            ("ltft_learned_b1", "ltft_learned_b2", "ltft_adjustment_b1", "ltft_adjustment_b2"),
+        )
         self.assertIn("ltft_learned_b1_raw", audit.COLUMNS)
         self.assertIn("ltft_adjustment_b1_raw", audit.COLUMNS)
         self.assertIn("ltft_learned_b2_raw", audit.COLUMNS)

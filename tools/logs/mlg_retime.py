@@ -32,6 +32,8 @@ from tools.can_dashboard.model import BASE_TICK_SECONDS
 from tools.logs import can_telemetry
 from tools.logs import mlvlg
 
+SEQ_CHANNEL = "Sequence tick"
+SEQ_MODULUS = 0x100
 TICK_CHANNEL = "Telemetry tick"
 ELAPSED_CHANNEL = "Elapsed"
 DATE_CHANNEL = "Date"
@@ -77,8 +79,8 @@ def _read(data: bytes, base: int, channel: _Channel):
     return struct.unpack(channel.format, data[start : start + channel.size])[0]
 
 
-def unwrap_ticks(values, times=None) -> list[int]:
-    """Return the tick sequence unwrapped over its 16-bit modulus.
+def unwrap_ticks(values, times=None, *, modulus=TICK_MODULUS) -> list[int]:
+    """Return the tick sequence unwrapped over its wire modulus.
 
     ``times`` holds the recorded seconds of the values. With them a tick
     step that the recorded time cannot explain marks a producer restart as
@@ -92,11 +94,14 @@ def unwrap_ticks(values, times=None) -> list[int]:
     for value in values:
         time = None if times is None else next(times)
         tick = int(value)
-        if not 0 <= tick < TICK_MODULUS:
+        if not 0 <= tick < modulus:
             raise mlvlg.MlvlgError(f"telemetry tick is out of range: {value!r}")
         if previous is not None and tick != previous:
             step = can_telemetry.tick_step(
-                previous, tick, can_telemetry.receive_gap(previous_time, time)
+                previous,
+                tick,
+                can_telemetry.receive_gap(previous_time, time),
+                modulus=modulus,
             )
             if step is can_telemetry.TickStep.RESTART:
                 raise mlvlg.MlvlgError(
@@ -105,7 +110,7 @@ def unwrap_ticks(values, times=None) -> list[int]:
                     "than one producer run and the tick cannot order it"
                 )
             if tick < previous:
-                offset += TICK_MODULUS
+                offset += modulus
         unwrapped.append(offset + tick)
         if tick != previous:
             # A bridge record repeats the tick; the step of the next tick
@@ -161,7 +166,15 @@ def retime(
     if len(specs) != field_count:
         raise mlvlg.MlvlgError(f"{path}: field count does not match the header")
     channels = _channels(specs)
-    for name in (TICK_CHANNEL, ELAPSED_CHANNEL, DATE_CHANNEL):
+    if TICK_CHANNEL in channels:
+        tick_name, tick_modulus = TICK_CHANNEL, TICK_MODULUS
+    elif SEQ_CHANNEL in channels:
+        tick_name, tick_modulus = SEQ_CHANNEL, SEQ_MODULUS
+    else:
+        raise mlvlg.MlvlgError(
+            f"{path}: no {SEQ_CHANNEL!r} or {TICK_CHANNEL!r} channel to retime from"
+        )
+    for name in (ELAPSED_CHANNEL, DATE_CHANNEL):
         if name not in channels:
             raise mlvlg.MlvlgError(f"{path}: no {name!r} channel to retime from")
 
@@ -178,11 +191,15 @@ def retime(
     if len(starts) < 2:
         raise mlvlg.MlvlgError(f"{path}: too few records to retime")
 
-    tick = channels[TICK_CHANNEL]
+    tick = channels[tick_name]
     elapsed = channels[ELAPSED_CHANNEL]
     date = channels[DATE_CHANNEL]
     recorded = [_read(data, base, elapsed) for base in starts]
-    ticks = unwrap_ticks((_read(data, base, tick) for base in starts), recorded)
+    ticks = unwrap_ticks(
+        (_read(data, base, tick) for base in starts),
+        recorded,
+        modulus=tick_modulus,
+    )
     repeats = sum(
         1 for before, after in zip(ticks, ticks[1:]) if after <= before
     )
