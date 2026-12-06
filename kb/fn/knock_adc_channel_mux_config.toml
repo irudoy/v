@@ -1,0 +1,17 @@
+summary = """
+Configures SH7058 ADC control registers ADCSR (0xfffff858 = 0x0a or 0x0b for \
+Bank 1/2 knock sensor channels AN10/AN11) and ADCR (0xfffff859 = 0x2f) \
+according to knock_selector_config bit 3 and knock_channel_alternate bit 0."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004a9d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004a9d4"

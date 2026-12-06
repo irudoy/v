@@ -1,0 +1,17 @@
+summary = """
+Computes one real or imaginary knock DFT bin projection as a signed Q16 dot \
+product over the butterfly-transformed knock sample buffer, truncating \
+toward zero by >>16."""
+level = "code"
+role = "kernel"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000490f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000490f0"

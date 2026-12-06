@@ -7,10 +7,14 @@ low16 bits to all 48 reference words. The register load sign-extends, while \
 the stored raw bits retain the unsigned word value. Other readers, including \
 startup initialization, are separate facts. Generic storage does not \
 prescribe a fixed stock word or physical diagnostic meaning."""
+level = "code"
 block = "knock/block"
 cols = 1
 rows = 1
 storage = "uint16"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

@@ -8,10 +8,14 @@ ignition_timing. The reviewed consumer limits motion from signed source S \
 toward signed target V before applying the unsigned-byte negative floor and \
 zero cap. Other consumers and engineering interpretation are separate \
 facts."""
+level = "code"
 block = "ignition_timing/block"
 cols = 1
 rows = 1
 storage = "uint16"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "7mfk"

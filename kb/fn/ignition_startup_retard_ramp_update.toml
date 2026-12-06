@@ -1,0 +1,18 @@
+summary = """
+Initializes post-start ignition retard word ffff15d0 once from \
+start_latched_coolant_raw_snapshot and ffff4554, then ramps it down on \
+scheduler_tick_flags_snapshot.bit7 while ffff4184.bit6 or ffff2492.bit6 is \
+active."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004bf6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004bf6c"

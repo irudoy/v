@@ -1,0 +1,17 @@
+summary = """
+Reads SH7058 knock ADC result registers ADDR10 (0xfffff844) and ADDR11 \
+(0xfffff846), storing 10-bit (>>6) and 8-bit clamped (>>8) Bank 1/2 knock \
+sensor voltage samples for knock_adc_dma_initializer."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004aa1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004aa1e"

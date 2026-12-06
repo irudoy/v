@@ -77,6 +77,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "fuel_cut_elapsed_timer_snapshot/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "ignition_transition_dfco_window_update/fn"
 type = "writer"
 end = "owner"
@@ -86,14 +94,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "intake_cvtc_start_delay_and_enable_update/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nifty-bittern/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -291,6 +291,13 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
+to = "fuel_cut_elapsed_timer_snapshot/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
 to = "ignition_transition_dfco_window_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -304,13 +311,6 @@ relies = "structure"
 supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
-
-[[link]]
-type = "writer"
-to = "nifty-bittern/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "writer"

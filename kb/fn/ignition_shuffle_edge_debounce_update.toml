@@ -1,0 +1,17 @@
+summary = """
+Debounces rising/falling edges of word ffff143c against a ROM threshold \
+using timers ffff2578/ffff2579 to latch driveline shuffle-damping trigger \
+state ffff2480.bit0 under ignition_signed_branch_correction_builder."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004c3a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c3a2"

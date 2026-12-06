@@ -3,10 +3,14 @@ note = """
 The executed domain N is 0..8. N=0 publishes zero; ranks 0..N-1 contribute \
 unless excluded. Increasing N can add a negative value. Generic scalar \
 storage prescribes no stock value; N=9..255 is outside this proof."""
+level = "code"
 block = "knock/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "bins"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

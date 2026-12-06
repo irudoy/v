@@ -1,0 +1,17 @@
+summary = """
+Gates initial driveline shuffle-damping pulse flag ffff24ca.bit2 from RPM \
+acceleration word ffff11a8, ffff269a, and timers ffff25b2/ffff25b3 under \
+ignition_signed_branch_correction_builder."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004c6f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c6f8"

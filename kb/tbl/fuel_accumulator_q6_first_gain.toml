@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "tuscan-jerboa/fn"
+to = "ignition_load_delta_scaled_word_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -262,7 +262,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "tuscan-jerboa/fn"
+to = "ignition_load_delta_scaled_word_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

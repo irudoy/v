@@ -68,14 +68,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elated-hamster/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "exhaust_vtc_enable_hysteresis_update/fn"
 type = "writer"
 end = "owner"
@@ -84,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "famous-bittern/fn"
+to = "ignition_shuffle_damping_entry_gate/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -92,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fragrant-mule/fn"
+to = "ignition_shuffle_damping_permit_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -100,7 +92,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "origami-guillemot/fn"
+to = "ignition_shuffle_damping_state_reset/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_shuffle_phase2_osc_damper/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -196,13 +196,6 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "elated-hamster/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
 to = "exhaust_vtc_enable_hysteresis_update/fn"
 layouts = ["7mfk"]
 relies = "level"
@@ -212,21 +205,28 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "famous-bittern/fn"
+to = "ignition_shuffle_damping_entry_gate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "fragrant-mule/fn"
+to = "ignition_shuffle_damping_permit_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "origami-guillemot/fn"
+to = "ignition_shuffle_damping_state_reset/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "ignition_shuffle_phase2_osc_damper/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,17 @@
+summary = """
+Divides ignition timing load terms via signed_divide 00021bbc against \
+normalized_load ffff102c and ffff1454/ffff18e2 to publish ffff14ee (>>5) and \
+saturated word ffff1630 under periodic_timing_coordinator."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004abd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004abd8"

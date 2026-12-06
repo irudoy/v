@@ -1,0 +1,20 @@
+summary = """
+Knock 8-bin DFT amplitude spectrum builder invoked from \
+knock_adc_dma_completion_isr: runs knock_dft_butterfly_stage 00049004, \
+evaluates 8 (Re, Im) bin pairs via knock_dft_bin_dot_product 000490f0, \
+computes sqrt(Re^2 + Im^2) >> 2 using a 4-octave piecewise-linear LUT, and \
+stores 8 spectral magnitude words."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004928c"
+level = "code"
+former = ["simple-narwhal/fn/7mfk-0004928c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004928c"

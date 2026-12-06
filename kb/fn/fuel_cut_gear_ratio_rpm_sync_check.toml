@@ -1,0 +1,19 @@
+summary = """
+Estimates driveline-implied engine speed from \
+transmission_output_speed_snapshot_word and \
+can_tcm_current_gear_index_snapshot (0..4) gear ratio table, compares \
+against rpm_div_3p125_snapshot_word and ffff10ca, and sets RPM-sync flag \
+ffff247b.bit7 under fuel_output_inhibit_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004ee9e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ee9e"

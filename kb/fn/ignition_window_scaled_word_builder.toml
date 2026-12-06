@@ -1,0 +1,16 @@
+summary = """
+Multiplies byte ffff2316 by a ROM scaling byte into 16-bit word ffff1454 \
+under periodic_timing_coordinator."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004ab74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ab74"

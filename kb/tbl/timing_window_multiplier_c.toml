@@ -1,7 +1,9 @@
 summary = """
-Candidate Q0.8 window coefficient. The table byte is written to ffff1297 and \
-enters as one of four factors in a composite value whose high byte is \
-written to ffff22f8."""
+Q0.8 coolant-indexed window multiplier (third of three Q0.8 table \
+multipliers applied to base ramp byte ffff1294 in \
+ignition_four_factor_correction_builder 0004b9b4). Machine listing \
+0004b9fa..0004ba3a confirms floor(ffff1294 * ffff1295 * ffff1296 * ffff1297 \
+/ 2^24) -> ffff22f8 and nonzero gate ffff2473.bit0."""
 note = [
     """
 The interpolation path through 00026740 is incomplete, and shifting the \
@@ -9,13 +11,13 @@ composite product by 24 does not distribute normalization unambiguously \
 among the four factors; semantics and scale remain candidate. Result \
 disposition: writes.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "ratio"
 scale = "x/256"
 to_raw = "x*256"
-scale_level = "candidate"
+scale_level = "code"
 
 [editor]
 name = "Composite Product Window Coefficient (0x11E5E)"
@@ -90,6 +92,15 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[ledger.dependency]]
+role = "consumer"
+to = "hungry-sidewinder/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "scale"
+
 [[symbol]]
 layout = "1me3b"
 address = "000136a6"
@@ -130,6 +141,7 @@ jk78c:000653d8 (helper 000281b0) in r4. Its 16 stock bytes equal JK78C on \
 [[symbol]]
 layout = "7mfk"
 address = "00011e5e"
+level = "code"
 former = ["airborne-malamute/tbl/7mfk-00011e5e"]
 
 [[symbol.evidence]]
@@ -424,6 +436,18 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "hungry-sidewinder/ram"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
 
 [[link]]
 type = "reader"

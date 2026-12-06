@@ -1,0 +1,18 @@
+summary = """
+Evaluates coolant warmup delta (coolant_raw_scheduler_snapshot - \
+start_latched_coolant_raw_snapshot), post-start delay timer ffff253c, \
+vehicle_speed hysteresis, rpm_div_25_snapshot_byte hysteresis, and \
+fault/mode flags to update ignition timing window gate ffff24a8.bit6."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004b55e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b55e"

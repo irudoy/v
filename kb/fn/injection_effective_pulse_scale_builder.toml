@@ -1,0 +1,19 @@
+summary = """
+Computes clamped scaled injection duration word clamp(u8[ffff15de] * \
+u16[ffff1652] * 3 >> 14, 0, 0xffff) into ffff12c2 and post-division offset \
+word clamp(div + 0x100, 0, 0xffff) into ffff16c0 under \
+injection_duration_pipeline_dispatch."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004e59c"
+level = "code"
+former = ["angelic-ermine/fn/7mfk-0004e59c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e59c"

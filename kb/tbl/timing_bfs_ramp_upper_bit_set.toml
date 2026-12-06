@@ -1,8 +1,9 @@
 summary = """
-On branch ffff2466 & 0x40 != 0, the interpolated uint8 output is the upper \
-point and upper clamp H of a ramp: when L < C, clamp(H * (X-L) / (C-L), 0, \
-H) is calculated, where L=out(0001244a), X=uint8(ffff1048), and \
-C=uint8(00011ecd)."""
+Upper linear-ramp target and clamp curve on branch ffff2466.bit6 != 0 in \
+ignition_bfs_ramp_builder 0004bbee. Machine listing 0004bcb0..0004bda2 \
+confirms lookup over ffff11b3 -> H (ffff15ee), ramp clamp(H * (ffff1048 - L) \
+/ (ROM8[0x11ecd] - L), 0, H) -> ffff15ec, and final upper clamp of \
+ffff15ea."""
 note = [
     """
 The physical quantity and purpose are unknown. Code confirms a 1D-16 uint8 \
@@ -32,8 +33,8 @@ refuted. disposition=consumer is confirmed by local use of H, including \
 multiplication at 0004bcea. No separate scale or scale evidence is claimed. \
 Result disposition: consumer.""",
 ]
-level = "candidate"
-role = "threshold"
+level = "code"
+role = "table"
 access = "explicit"
 unit = "raw"
 scale = "x"
@@ -126,6 +127,7 @@ stock bytes equal JK78C on 1ND0A and 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "00012472"
+level = "code"
 former = ["red-okapi/tbl/7mfk-00012472"]
 
 [[symbol.evidence]]

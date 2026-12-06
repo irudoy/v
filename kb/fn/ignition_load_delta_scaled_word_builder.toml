@@ -1,0 +1,18 @@
+summary = """
+Computes clamped scaled load difference clamp((fuel_base_saturated_sum_word \
+ffff231a - ffff230c) * af_state_factor ffff22e8 >> 14, 0, 0xffff) into \
+ffff18e2 under periodic_timing_coordinator."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004ab94"
+level = "code"
+former = ["tuscan-jerboa/fn/7mfk-0004ab94"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ab94"

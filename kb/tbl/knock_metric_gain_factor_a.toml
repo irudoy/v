@@ -4,10 +4,14 @@ Unsigned byte factor a combines with b and c in \
 G=min(65535,floor(a*b*c/128)). Changing gain can lower negative results or \
 raise positive results; generic metadata has no stock value or physical \
 calibration meaning."""
+level = "code"
 block = "knock/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

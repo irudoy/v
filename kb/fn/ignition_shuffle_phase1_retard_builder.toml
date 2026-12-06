@@ -1,0 +1,18 @@
+summary = """
+Driveline shuffle-damping phase 1: selects 4-tier initial spark retard \
+magnitude by coolant/mode, applies initial retard and timers \
+ffff258b/ffff258c/ffff259d, and transitions to phase 2 (ffff248d.bit7 = 1) \
+once RPM acceleration ffff11a8 drops below threshold or timer expires."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004c7a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c7a8"

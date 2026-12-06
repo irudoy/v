@@ -3,10 +3,14 @@ note = """
 Bit i set substitutes INT32_MIN for d[i] before signed descending selection; \
 bit i clear admits d[i]. All eight mask bits are explicit software contexts; \
 mask byte ordering carries no uniform influence sign."""
+level = "code"
 block = "knock/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "bitmask"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

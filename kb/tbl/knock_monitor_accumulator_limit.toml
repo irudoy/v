@@ -21,6 +21,9 @@ byte[map+7] -> 00026aac..00026ab2: load and zero-extend adjacent uint8 cells \
 level = "code"
 role = "threshold"
 access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"

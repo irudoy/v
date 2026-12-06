@@ -1,0 +1,18 @@
+summary = """
+Computes driveline shuffle-damping permit flag ffff249c.bit3 from ROM config \
+bit 4, engine_control_mode_flags_current_snapshot_byte bit 5, and \
+knock_surface_state bit 7."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004c6ba"
+level = "code"
+former = ["fragrant-mule/fn/7mfk-0004c6ba"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c6ba"

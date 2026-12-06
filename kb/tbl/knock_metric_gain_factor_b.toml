@@ -3,10 +3,14 @@ note = """
 Unsigned byte factor b combines with a and c in \
 G=min(65535,floor(a*b*c/128)). The complete byte domain is independent of \
 stock or artificial calibration context."""
+level = "code"
 block = "knock/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

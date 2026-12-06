@@ -6,10 +6,15 @@ The normal learner loads this ROM byte at 0004a1a4 and EXTU.B supplies W. \
 Its coefficients are W and 255-W before unsigned weighted-word division by \
 256. Forced reset does not read this scalar. Generic storage facts do not \
 prescribe a stock value, calibration policy or physical time constant."""
+level = "code"
 block = "knock/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "ratio"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [[symbol]]
 layout = "1me3b"
@@ -87,6 +92,18 @@ note = """
 The JK78C reader FUN_000639A4 is the masked-match homolog of the JK08A \
 reader FUN_0004A118; both load their table operands in the same order, and \
 this load takes the operand in the place of 0x0000884B."""
+
+[[link]]
+type = "depends"
+to = "knock_reference_learning/fn"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "1/256=0.00390625"
 
 [[link]]
 type = "reader"

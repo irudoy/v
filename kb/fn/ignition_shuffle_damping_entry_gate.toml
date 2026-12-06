@@ -1,0 +1,20 @@
+summary = """
+Evaluates driveline shuffle-damping entry/exit conditions (permit \
+ffff249c.bit3, engine_speed_rpm_div_50_snapshot, throttle/mode transitions, \
+fuel_inhibit_mask), selects 4-tier initial damping parameters from ffff23fc, \
+updates active flag ffff24e0.bit0, and calls \
+ignition_shuffle_damping_state_reset 0004c4cc when inactive."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004c536"
+level = "code"
+former = ["famous-bittern/fn/7mfk-0004c536"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c536"

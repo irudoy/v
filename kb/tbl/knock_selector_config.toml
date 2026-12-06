@@ -1,3 +1,8 @@
+level = "code"
+unit = "bitfield"
+scale = "x"
+to_raw = "x"
+
 [[symbol]]
 layout = "1ek7a"
 address = "00008af4"

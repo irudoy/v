@@ -1,0 +1,18 @@
+summary = """
+Evaluates coolant delta, bfs_scheduler_snapshot_word, ffff10be, and \
+coolant_raw_scheduler_snapshot hysteresis flags to ramp base window byte \
+ffff1294 (0..255, zeroed on fault/inhibit flags ffff41d0/ffff41d1) consumed \
+by ignition_four_factor_correction_builder 0004b9b4."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004b7ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b7ec"

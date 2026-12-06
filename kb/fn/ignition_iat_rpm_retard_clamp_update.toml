@@ -1,0 +1,18 @@
+summary = """
+Updates intake air temperature hysteresis flag ffff41df.bit3 on \
+iat_runtime_snapshot_byte ffff2733, evaluates knock/enrichment/DTC \
+predicates and engine_speed_rpm_div_50_snapshot, and writes bounded ignition \
+timing correction ffff1602 and ffff23ef."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004d18c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004d18c"

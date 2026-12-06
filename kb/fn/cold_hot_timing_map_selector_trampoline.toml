@@ -1,0 +1,16 @@
+summary = """
+4-byte branch trampoline (bra 0x0004e1c0; nop) targeting \
+cold_hot_timing_map_selector."""
+level = "code"
+role = "kernel"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004e576"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e576"

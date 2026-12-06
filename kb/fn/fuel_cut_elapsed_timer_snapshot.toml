@@ -1,0 +1,18 @@
+summary = """
+When ffff248b.bit4 && ffff246e.bit7 && !ffff246b.bit7, captures elapsed \
+countdown ROM8[0x8d3c] - ffff25e6 into ffff1a34 and clears ffff248b.bit4 \
+under fuel_output_inhibit_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004efe0"
+level = "code"
+former = ["nifty-bittern/fn/7mfk-0004efe0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004efe0"

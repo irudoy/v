@@ -1,0 +1,18 @@
+summary = """
+Resets driveline shuffle-damping ignition timing timers, phase flags \
+(ffff248c, ffff248d, ffff2497, ffff249f), and phase-1/2 state registers \
+(ffff141c, ffff14fe..ffff1505) whenever shuffle damping is inactive."""
+level = "code"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004c4cc"
+level = "code"
+former = ["elated-hamster/fn/7mfk-0004c4cc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c4cc"

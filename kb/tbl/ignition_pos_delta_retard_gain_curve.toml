@@ -1,7 +1,9 @@
 summary = """
-Negative-contribution coefficient for the positive branch of signed \
-difference u16[ffff11bc]-u16[ffff11be]: the raw map byte multiplies the \
-positive difference, and the result is negated, divided by 4, and saturated \
+Positive-delta ignition retard gain curve indexed by \
+clamp(ignition_base_angle ffff23f1, 0..63)<<2 in \
+ignition_signed_branch_correction_builder 0004cadc. Machine listing \
+0004d074..0004d0ce confirms storing raw byte to ffff15c9 and, when signed \
+difference s16[ffff140a] > 0, computing (-raw * s16[ffff140a]) / 4 saturated \
 to int8."""
 note = [
     """
@@ -11,7 +13,7 @@ positive branch of the difference, but the machine listing for region \
 0004d0ba..0004d0cc is absent and ffff15c9 has no readers. Therefore, \
 semantics and confidence remain candidate; zero content is not evidence.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "raw"
@@ -53,7 +55,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "00013bb6"
-name = "wise-lemur"
+former = ["wise-lemur/tbl/1me3b-00013bb6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -72,7 +74,7 @@ bytes differ from JK78C in 8 bytes."""
 [[symbol]]
 layout = "1nd"
 address = "00013dd2"
-name = "sandy-pheasant"
+former = ["sandy-pheasant/tbl/1nd-00013dd2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -91,7 +93,8 @@ bytes differ from JK78C in 8 bytes on 1ND0A and equal JK78C on 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "000123a2"
-name = "airborne-sawfly"
+level = "code"
+former = ["airborne-sawfly/tbl/7mfk-000123a2"]
 
 [[symbol.evidence]]
 kind = "unverified-site"
@@ -172,7 +175,7 @@ key = "linked"
 [[symbol]]
 layout = "jk78c"
 address = "000139a0"
-name = "meticulous-swine"
+former = ["meticulous-swine/tbl/jk78c-000139a0"]
 
 [[symbol.evidence]]
 kind = "l0"
