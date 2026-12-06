@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 import unittest
+from unittest import mock
 
 from patches import apply_calibration
 from patches import build_rom
@@ -329,6 +330,42 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             "partial or unknown Rotational Idle state",
         ):
             extract_calibration.extract(damaged, rom="JK08A")
+
+    def test_historical_rotational_idle_endpoint_classifies_and_upgrades(self):
+        unit_keys = {u.key for u in self.target.rotational_idle_layout.assembly_units}
+        registered = runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS
+        self.assertIn("ricf-v2-pre-can-pn", registered)
+        for key, digests in registered.items():
+            self.assertEqual(set(digests), unit_keys, key)
+            for digest in digests.values():
+                self.assertEqual(len(digest), 64, key)
+        built = bytearray(build_rom.build_image(self.stock, rom="JK08A").data)
+        engine = self.target.rotational_idle_layout.assembly_unit_by_key["engine"]
+        built[engine.span.start] ^= 0x01
+        historical_image = bytes(
+            rom_checksums.recalculate(built, self.target.checksum_layout)
+        )
+        fake_digests = {
+            u.key: runtime_endpoints.sha256(
+                historical_image[u.span.start : u.span.end]
+            )
+            for u in self.target.rotational_idle_layout.assembly_units
+        }
+        with mock.patch.dict(
+            runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS,
+            {"ricf-v2-synthetic": fake_digests},
+        ):
+            classification = runtime_endpoints.classify_runtime(
+                historical_image, self.target, "historical"
+            )
+            self.assertEqual(classification.rotational_idle, "ricf-v2-synthetic")
+            self.assertEqual(classification.rolling, "current")
+            self.assertEqual(classification.telemetry, "current")
+            upgraded = build_rom.upgrade_image(historical_image, rom="JK08A")
+            self.assertEqual(
+                upgraded.data,
+                build_rom.build_image(self.stock, rom="JK08A").data,
+            )
 
     def test_relocated_rom_rejects_custom_rotational_idle_profile(self):
         jk00d = runtime_targets.load_runtime_target("JK00D")

@@ -1466,10 +1466,23 @@ class Classification:
     rotational_idle: str = "absent"
 
 
+# Exact pre-5AT-CAN-PN RICF v2 Rotational Idle unit digests (7mfk images built
+# before 4c5ad76c added the CAN 0x174 target/current gear P/N nibble gate).
+HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS = {
+    "ricf-v2-pre-can-pn": {
+        "wrappers": "0fcc34bca42ed233e4a5cf495d02c01186c21c1c76dfcc095444da211d1737cc",
+        "ignition_feedback": "d7e2551fdf3db08e6ea22307dc6abc4a3bfe989f7de4b67efabdb247020c0095",
+        "injector_cut": "9db276a89afd8de79ebe7315b61ab87723b8dacd585512ddce0c88a25c3cd0af",
+        "engine": "b457d667ef871134d6c3073649ae9a51728c4a9824714b8435da5166d4315254",
+    },
+}
+
+
 def require_coherent_rotational_idle_endpoint(
     source, layout, payloads, context
 ):
-    """Classify the optional Rotational Idle layer as 'absent' or 'current'."""
+    """Classify the optional Rotational Idle layer as 'absent', 'current', or a
+    registered historical endpoint key."""
     erased_units = all(_erased(source, unit.span) for unit in layout.assembly_units)
     current_units = all(
         source[unit.span.start : unit.span.end] == payloads[unit.key]
@@ -1521,6 +1534,15 @@ def require_coherent_rotational_idle_endpoint(
     )):
         return "current"
 
+    if all((configuration_current, reserve_erased, hooks_current, dids_current)):
+        unit_digests = {
+            unit.key: sha256(source[unit.span.start : unit.span.end])
+            for unit in layout.assembly_units
+        }
+        for key, expected_digests in HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS.items():
+            if unit_digests == expected_digests:
+                return key
+
     raise EndpointError(f"{context}: partial or unknown Rotational Idle state")
 
 
@@ -1530,7 +1552,7 @@ def strip_rotational_idle_endpoint(
     """Restore the exact lower-layer bytes below the Rotational Idle layer."""
     if state == "absent":
         return bytes(source)
-    if state != "current":
+    if state != "current" and state not in HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS:
         raise EndpointError(f"unsupported Rotational Idle endpoint {state!r}")
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     data = bytearray(source)
