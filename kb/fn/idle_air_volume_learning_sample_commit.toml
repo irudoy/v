@@ -1,0 +1,19 @@
+summary = """
+Accumulates 2^n idle-air integrator samples (ffff120e+0x22) on an 8-tick \
+stride during active IAVL, computes the bounded average via signed_divide, \
+and writes the learned IAVL word and bitwise complement into ffff57f8 and \
+ffff4a54."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00053df4"
+level = "code"
+former = ["hissing-jaguar/fn/7mfk-00053df4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00053df4"

@@ -1,0 +1,17 @@
+summary = """
+Computes firing-order distance (order[cur] - order[cyl]) mod 6 and compares \
+delta BFS against ROM8[0x8c98]<<8 to select the per-cylinder transient \
+enrichment byte from ROM tables 000121b6/000121be."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000520ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000520ec"

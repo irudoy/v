@@ -1,0 +1,17 @@
+summary = """
+Integrates the 32-bit intake-port wall-wetting fuel-film state \
+(ffff128c+0x3b4) by adding 2*evap_rate*transient_delta each cycle, resetting \
+to target<<8 during crank, inhibit, or 30-tick post-crank settle."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005262e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005262e"

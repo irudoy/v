@@ -1,0 +1,18 @@
+summary = """
+Computes per-bank rear O2 heater PWM duty words (ffff17a2/ffff17a4) on a \
+10-tick cadence with staged warmup ramp, battery-voltage compensation \
+(signed_divide), and full-power hold counter for \
+atu2_throttle_pwm_publisher."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00050d14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00050d14"

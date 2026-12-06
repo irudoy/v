@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "mini-wren/fn"
+to = "throttle_bank_balance_flow_scale_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -199,7 +199,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "mini-wren/fn"
+to = "throttle_bank_balance_flow_scale_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

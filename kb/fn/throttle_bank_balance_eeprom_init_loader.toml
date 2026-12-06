@@ -1,0 +1,18 @@
+summary = """
+Startup EEPROM loader verifying complement-checked dual-bank throttle \
+flow-balance learned offsets (Bank 1 slots 0x71/0x72 -> ffff570c/ffff4a64, \
+Bank 2 slots -> ffff570e/ffff4a66), zeroing corrupted pairs."""
+level = "code"
+role = "init"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00054074"
+level = "code"
+former = ["augmented-coyote/fn/7mfk-00054074"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00054074"

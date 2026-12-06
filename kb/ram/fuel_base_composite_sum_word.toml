@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "ltft_learning_permit_producer/fn"
+to = "fuel_upper_bound_blend_term_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "lush-degu/fn"
+to = "ltft_learning_permit_producer/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -136,6 +136,13 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
+to = "fuel_upper_bound_blend_term_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "fuel_upper_bound_blend_update/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
@@ -145,13 +152,6 @@ role = "indexed_by"
 [[link]]
 type = "reader"
 to = "ltft_learning_permit_producer/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "lush-degu/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

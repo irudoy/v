@@ -1,0 +1,19 @@
+summary = """
+Selects the 0..5 gear/mode index byte (timing_mode_0_to_5_state_byte, \
+ffff22ff) from can_tcm_target_gear_index_snapshot, \
+can_tcm_current_gear_index_snapshot, and ect_thermistor_lookup_input for \
+fuel/timing compensation mode routing."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00053574"
+level = "code"
+former = ["fine-sawfly/fn/7mfk-00053574"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00053574"

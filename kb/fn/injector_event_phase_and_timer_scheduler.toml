@@ -1,0 +1,19 @@
+summary = """
+Computes target cylinder injection start-event lead count and intra-event \
+10-degree remainder using final_timing, firing-order lookup 0002372c, \
+split_u8_by_ten, and apc_command_phase_normalizer, arming ATU-II injection \
+scheduler compare registers when countdown is zero."""
+level = "code"
+role = "service"
+block = "injector_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00057380"
+level = "code"
+former = ["opalescent-mustang/fn/7mfk-00057380"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057380"

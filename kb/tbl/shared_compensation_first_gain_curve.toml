@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "mini-wren/fn"
+to = "throttle_bank_balance_flow_scale_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "mini-wren/fn"
+to = "throttle_bank_balance_flow_scale_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -279,7 +279,7 @@ supports = ["identity", "scale"]
 
 [[link]]
 type = "reader"
-to = "mini-wren/fn"
+to = "throttle_bank_balance_flow_scale_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

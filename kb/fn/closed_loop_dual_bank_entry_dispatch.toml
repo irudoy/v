@@ -1,0 +1,16 @@
+summary = """
+Sixteen-byte dual-bank wrapper invoking closed-loop bank transition handler \
+00059984 sequentially for Bank 0 (r4=0) and Bank 1 (r4=1)."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00053560"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00053560"

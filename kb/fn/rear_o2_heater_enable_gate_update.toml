@@ -1,0 +1,17 @@
+summary = """
+Evaluates rear O2 heater permission timers and crank/ignition/engine-run \
+inhibit latches in ffff417c+0x59, publishing the consolidated enable bit \
+ffff24ce+0x02.bit2."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005138c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005138c"

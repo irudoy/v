@@ -1,0 +1,17 @@
+summary = """
+Sums short-term integrator (ffff4164/ffff4166) and learned offset \
+(ffff570c/ffff570e) per bank with int16 clamping, zeroing both when feature \
+enable bit ROM8[0x85e0].bit2 is clear."""
+level = "code"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00054922"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00054922"

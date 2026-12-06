@@ -1,0 +1,17 @@
+summary = """
+Selects post-fuel-cut signed enrichment magnitude and sign bit \
+(ffff2470+0x2c.bit0) per cylinder bank from RPM-drop breakpoints 00011cb5 \
+and enrichment table 0001241e (neutral 0xc0 when inactive)."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00052cee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00052cee"

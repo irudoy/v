@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fine-sawfly/fn"
+to = "fuel_compensation_gear_mode_selector/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -117,7 +117,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "fine-sawfly/fn"
+to = "fuel_compensation_gear_mode_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,18 @@
+summary = """
+Commits scaled short-term bank balance integrators into persistent Bank 1/2 \
+learned offsets ffff570c/ffff570e and their bitwise complements \
+ffff4a64/ffff4a66 during fast-learning mode, marking completion at threshold \
+count."""
+level = "code"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005468a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005468a"

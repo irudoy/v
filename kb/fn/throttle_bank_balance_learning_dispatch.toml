@@ -1,0 +1,17 @@
+summary = """
+Sequential dispatcher for the seven dual-throttle bank flow-balance learning \
+routines (00054152, 0005444c, 000544d8, 0005468a, 000547a4, 00054922, \
+00054980)."""
+level = "code"
+role = "dispatch"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00054134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00054134"

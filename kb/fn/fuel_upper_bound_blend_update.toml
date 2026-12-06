@@ -26,7 +26,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "lush-degu/fn"
+to = "fuel_upper_bound_blend_term_builder/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -334,7 +334,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "lush-degu/fn"
+to = "fuel_upper_bound_blend_term_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

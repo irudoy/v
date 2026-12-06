@@ -1,0 +1,19 @@
+summary = """
+Computes the Q14 scaled blend correction term for \
+fuel_upper_bound_blend_update from base sum and blend weight word, latching \
+a one-shot bounded byte when fuel-cut or inhibit flags override normal \
+blending."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000532ae"
+level = "code"
+former = ["lush-degu/fn/7mfk-000532ae"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000532ae"

@@ -42,18 +42,18 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "fuel_upper_bound_blend_update/fn"
+to = "fuel_upper_bound_blend_term_builder/fn"
 type = "reader"
 end = "owner"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "lush-degu/fn"
+to = "fuel_upper_bound_blend_update/fn"
 type = "reader"
 end = "owner"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -181,14 +181,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "fuel_upper_bound_blend_update/fn"
+to = "fuel_upper_bound_blend_term_builder/fn"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "lush-degu/fn"
+to = "fuel_upper_bound_blend_update/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"

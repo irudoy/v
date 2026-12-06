@@ -1,0 +1,17 @@
+summary = """
+Computes the BFS-proportional airflow balance scaling factor word \
+(ffff4124+0x36) for dual-throttle bank balance learning."""
+level = "code"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005444c"
+level = "code"
+former = ["mini-wren/fn/7mfk-0005444c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005444c"

@@ -1,0 +1,17 @@
+summary = """
+Resets per-cylinder fuel-film word to zero when cylinder cut bit is active \
+or reloads the shared film state word on fuel restoration, then clears the \
+cylinder bit in injection_queue_history_mask."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000534d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000534d0"

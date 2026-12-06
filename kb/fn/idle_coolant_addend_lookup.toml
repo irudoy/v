@@ -21,24 +21,6 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cheerful-hornet/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "hissing-jaguar/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "idle_air_coasting_term_update/fn"
 type = "depends"
 end = "owner"
@@ -58,6 +40,24 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "idle_air_volume_learning_integrator/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "idle_air_volume_learning_sample_commit/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "throttle_bank_balance_entry_gate_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -147,22 +147,6 @@ at = "jk78c:0002f572"
 
 [[link]]
 type = "depends"
-to = "cheerful-hornet/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "hissing-jaguar/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "idle_air_coasting_term_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -180,6 +164,22 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "idle_air_volume_learning_integrator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "idle_air_volume_learning_sample_commit/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "throttle_bank_balance_entry_gate_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

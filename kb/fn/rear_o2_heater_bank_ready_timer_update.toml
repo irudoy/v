@@ -1,0 +1,17 @@
+summary = """
+Updates per-bank (param_1 = 0/1) rear O2 heater readiness enable bit \
+(ffff23bc+0x47), settling timer (ffff243c+0x46+bank), and ramp completion \
+flag (ffff128c+off) gated by mode/sensor readiness bits."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00050c84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00050c84"

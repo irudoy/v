@@ -1,0 +1,18 @@
+summary = """
+Evaluates dual-throttle bank balance learning entry conditions (coolant \
+window, fault predicates, steady BFS, RPM, and Bank 1/2 TPS 4-sample \
+shift-register stability) and publishes enable flag ffff41a2+0x8d.bit4."""
+level = "code"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00054152"
+level = "code"
+former = ["cheerful-hornet/fn/7mfk-00054152"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00054152"

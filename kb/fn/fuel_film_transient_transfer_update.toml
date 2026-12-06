@@ -1,0 +1,18 @@
+summary = """
+Computes signed intake-port fuel-film transient transfer word \
+clamp(((target<<8 - film_state)>>8) * gain >> 5, -32768, 32767), forced to \
+zero when crank/inhibit bit ffff2470+...bit6 is set."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005279c"
+level = "code"
+former = ["tall-tapir/fn/7mfk-0005279c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005279c"

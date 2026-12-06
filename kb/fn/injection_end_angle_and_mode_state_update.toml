@@ -411,6 +411,43 @@ key = "Connected injection calculation and raw scheduling"
 
 [[link]]
 type = "depends"
+to = "injection_end_angle_source_selector/fn"
+via = [
+    "injection_end_angle_and_mode_state_update/fn",
+    "injection_end_angle_source_selector/fn",
+]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+note = """
+The connected contract executes the actual admitted callee path and natural \
+return; omitted entry domains retain separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_injection_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_stock_regions_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[link]]
+type = "depends"
 to = "injection_mode_flag_and_counter_update/fn"
 via = [
     "injection_end_angle_and_mode_state_update/fn",
@@ -453,40 +490,6 @@ via = [
     "injection_end_angle_and_mode_state_update/fn",
     "interp_linear_u16_q16_directional/fn",
 ]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-note = """
-The connected contract executes the actual admitted callee path and natural \
-return; omitted entry domains retain separate evidence."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
-key = "test_connected_injection_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
-key = "test_connected_stock_regions_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel.md"
-key = "Connected injection calculation and raw scheduling"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.injection.md"
-key = "Connected injection calculation and raw scheduling"
-
-[[link]]
-type = "depends"
-to = "spirited-labrador/fn"
-via = ["injection_end_angle_and_mode_state_update/fn", "spirited-labrador/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

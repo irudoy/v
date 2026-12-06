@@ -1,0 +1,17 @@
+summary = """
+Applies slow fixed-step up/down updates to persistent Bank 1/2 learned \
+throttle balance offsets ffff570c/ffff570e (and complements \
+ffff4a64/ffff4a66) whenever bank integrators exceed deadband."""
+level = "code"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000547a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000547a4"

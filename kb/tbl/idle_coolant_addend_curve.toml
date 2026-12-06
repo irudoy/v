@@ -35,22 +35,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cheerful-hornet/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "hissing-jaguar/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "idle_air_coasting_term_update/fn"
 type = "reader"
 end = "owner"
@@ -68,6 +52,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "idle_air_volume_learning_integrator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "idle_air_volume_learning_sample_commit/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "throttle_bank_balance_entry_gate_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -210,20 +210,6 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "cheerful-hornet/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "hissing-jaguar/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "idle_air_coasting_term_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -245,10 +231,24 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "idle_air_volume_learning_sample_commit/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "idle_coolant_addend_lookup/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "throttle_bank_balance_entry_gate_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
 
 [[link]]
 type = "reader"

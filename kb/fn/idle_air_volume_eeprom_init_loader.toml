@@ -1,0 +1,18 @@
+summary = """
+Startup EEPROM loader for Idle Air Volume Learning reading slots 0x76, \
+complement-checked pair 0x73/0x4e into ffff57f8/ffff4a54 (falling back to \
+ROM16[0x93ee]), and learned-status flag slot 0x70."""
+level = "code"
+role = "init"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00053fc0"
+level = "code"
+former = ["meteoric-porcupine/fn/7mfk-00053fc0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00053fc0"

@@ -1,0 +1,18 @@
+summary = """
+Crank-tooth ISR (crank_tooth_ici0a_capture_and_dispatch_isr) callee \
+decrementing the injection event countdown word; at zero it converts \
+remaining 10-degree angle via crank_interval_10_degree and split_u8_by_ten \
+to arm the hardware injector compare match."""
+level = "code"
+role = "service"
+block = "injector_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0005751a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005751a"

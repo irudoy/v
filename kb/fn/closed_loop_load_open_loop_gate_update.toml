@@ -1,0 +1,17 @@
+summary = """
+Evaluates coolant hysteresis, post-start cold latch, BFS*RPM load product, \
+and BFS high-load thresholds with delay timer to set/clear the closed-loop \
+open-loop enrichment inhibit bit ffff2470+0x74.bit3 (ffff24e4)."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00057020"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057020"

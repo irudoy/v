@@ -1,0 +1,17 @@
+summary = """
+Clears active IAVL request latches on abort or completion (param_1 != 0) and \
+asserts the EEPROM persistence write-request bits in \
+ffff41a2+0x4b/0xcf/0xd3."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00053ee0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00053ee0"

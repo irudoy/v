@@ -1,0 +1,17 @@
+summary = """
+Integrates Bank 1 (ffff26a8 - ffff2740) and Bank 2 (ffff26aa - ffff2742) \
+throttle airflow tracking errors beyond deadband into bounded short-term \
+balance integrators ffff4164/ffff4166 and increments the sample counter."""
+level = "code"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000544d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000544d8"

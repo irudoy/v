@@ -1,0 +1,17 @@
+summary = """
+Maintains Bank 1 (0x15) and Bank 2 (0x2a) post-fuel-cut recovery flags in \
+ffff24ce+0x22 bits 4/5 from fuel_inhibit_mask transitions (0x3f/0x15/0x2a) \
+and per-bank injection completion counters."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00052994"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00052994"

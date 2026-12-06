@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "lush-degu/fn"
+to = "fuel_upper_bound_blend_term_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -183,7 +183,7 @@ role = "base"
 
 [[link]]
 type = "reader"
-to = "lush-degu/fn"
+to = "fuel_upper_bound_blend_term_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

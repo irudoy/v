@@ -256,13 +256,13 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "meteoric-porcupine/fn/7mfk"
+to = "idle_air_volume_eeprom_init_loader/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "augmented-coyote/fn/7mfk"
+to = "throttle_bank_balance_eeprom_init_loader/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

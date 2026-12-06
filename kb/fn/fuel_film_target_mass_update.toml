@@ -1,0 +1,17 @@
+summary = """
+Computes equilibrium intake-port wall-wetting fuel-film target mass word \
+from active BFS (or alternate base input) times wall-wetting gain and \
+fuel_multiplier_after_inhibit scaled by 3/65536."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000525d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000525d8"
