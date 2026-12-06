@@ -79,7 +79,7 @@ scale = [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "authentic-eagle/fn"
+to = "torque_blend_weight_ramp_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -447,7 +447,7 @@ JL20A reader 0007482e loads base 000153b0 (+0x8 = 000153b8) from pool \
 
 [[link]]
 type = "reader"
-to = "authentic-eagle/fn"
+to = "torque_blend_weight_ramp_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

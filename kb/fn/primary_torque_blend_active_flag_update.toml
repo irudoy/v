@@ -1,0 +1,17 @@
+summary = """
+Primary torque-blend active flag updater called by \
+request_limiter_candidate_dispatch 00075e9e. Sets ffff2488.bit7 when Q16 \
+blend weight ffff2422 is nonzero and clears it when zero."""
+level = "code"
+role = "handler"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000752c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000752c8"

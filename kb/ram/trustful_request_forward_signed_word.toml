@@ -14,7 +14,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "jade-hornet/fn"
+to = "validation_torque_bypass_selector/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -22,7 +22,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "nifty-scorpion/fn"
+to = "validation_torque_request_coordinator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -123,14 +123,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "jade-hornet/fn"
+to = "validation_torque_bypass_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "nifty-scorpion/fn"
+to = "validation_torque_request_coordinator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

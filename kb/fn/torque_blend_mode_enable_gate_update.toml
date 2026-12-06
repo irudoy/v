@@ -1,0 +1,18 @@
+summary = """
+Torque-blend enable gate updater called by request_limit_source_dispatch \
+000769c0. Applies hysteresis on speed ffff10d2 (ffff248e.bit1) and \
+speed/load ffff11ea (ffff248e.bit2), updates gear/neutral inhibit \
+ffff249b.bit0, and drives torque-blend enable bit ffff24d2.bit6."""
+level = "code"
+role = "handler"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00075f1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00075f1c"

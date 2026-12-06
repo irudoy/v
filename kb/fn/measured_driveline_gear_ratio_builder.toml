@@ -1,0 +1,17 @@
+summary = """
+Measured RPM-to-speed driveline gear ratio builder called by 00074ff0. \
+Computes ffff1786 = clamp((u16[ffff10d8]<<10)/u16[ffff10e8], ROM16[0x9330], \
+ROM16[0x9324]) (or ROM16[0x9324] when speed ffff10e8 == 0)."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074dba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074dba"

@@ -1,0 +1,18 @@
+summary = """
+Request-limit fault debounce handler called by request_limit_source_dispatch \
+000769c0. Clears ffff419a.bit3 and reloads 10.24 ms timer ffff445e=200 when \
+ffff4184.bit7 is clear; latches ffff419a.bit3 once ffff445e expires while \
+ffff4184.bit7 and ffff4250.bit7 are set and ffff418a.bit7 is clear."""
+level = "code"
+role = "handler"
+block = "limiters/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00076a10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00076a10"

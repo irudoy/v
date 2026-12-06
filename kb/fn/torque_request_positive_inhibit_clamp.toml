@@ -1,0 +1,17 @@
+summary = """
+Torque-request positive-sign inhibit clamp called by 00076436. Copies \
+slew-limited ffff3d70 to ffff1ca4, clamping positive values down to 0 \
+whenever ffff2459.bit5 or ffff419f.bit2 is set."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000763b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000763b6"

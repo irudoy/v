@@ -1,0 +1,17 @@
+summary = """
+Driveline gear-ratio band clamper called by 00074ff0. Clamps measured ratio \
+ffff1786 into the interval [min(ffff176e, ffff1772) .. max(ffff176e, \
+ffff1772)] and writes ffff1770."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074e10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074e10"

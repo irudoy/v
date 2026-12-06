@@ -1,0 +1,17 @@
+summary = """
+Torque-blend external mode flag updater called by 0007652c. Sets \
+ffff4213.bit2 when ffff24d2.bit6 and ffff423b.bit4 are set and inhibit flags \
+ffff423b.bit6, ffff418a.bit2, and ffff4189.bit7 are clear."""
+level = "code"
+role = "handler"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00076490"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00076490"

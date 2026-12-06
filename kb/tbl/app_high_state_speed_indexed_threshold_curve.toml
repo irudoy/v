@@ -28,6 +28,9 @@ the ROM selector.""",
 level = "code"
 role = "dead"
 access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"

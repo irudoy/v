@@ -50,7 +50,7 @@ scale = [7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "authentic-eagle/fn"
+to = "torque_blend_weight_ramp_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "authentic-eagle/fn"
+to = "torque_blend_weight_ramp_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -259,7 +259,7 @@ masked words matching 7mfk:00074cda), calling 000263b8 at 00074890"""
 
 [[link]]
 type = "reader"
-to = "authentic-eagle/fn"
+to = "torque_blend_weight_ramp_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

@@ -1,0 +1,19 @@
+summary = """
+Validation torque offset and external-floor arbitrator called by 0007455c. \
+Combines ROM8[0x89fb]-gated offsets (ffff1e6a, ffff1ca4) bounded by ffff1e6c \
+and scaled by ROM8[0x8282]>>7, applies signed floor arbitration with status \
+bit ffff24ac.bit4 when active, and writes the validation torque outputs."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000747da"
+level = "code"
+former = ["fascinating-oarfish/fn/7mfk-000747da"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000747da"

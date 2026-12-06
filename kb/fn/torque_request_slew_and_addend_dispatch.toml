@@ -1,0 +1,19 @@
+summary = """
+Torque-request slew and centered-addend coordinator called by \
+request_limit_source_dispatch 000769c0. Runs upper-limit target builder \
+00076250, slew-rate limiter 00076380, positive inhibit clamp 000763b6, and \
+centered addend lookup 000763e2."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00076436"
+level = "code"
+former = ["red-quetzal/fn/7mfk-00076436"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00076436"

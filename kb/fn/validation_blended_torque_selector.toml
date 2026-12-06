@@ -1,0 +1,18 @@
+summary = """
+Validation blended-torque selector called by 0007455c. Copies ffff1cf6 to \
+ffff1d02 when Q16 weight ffff2422 == 0xffff, otherwise selects blended \
+ffff1d00."""
+level = "code"
+role = "selector"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074634"
+level = "code"
+former = ["fractal-gerbil/fn/7mfk-00074634"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074634"

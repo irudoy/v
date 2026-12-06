@@ -1,0 +1,16 @@
+summary = """
+Torque-request mode flag dispatcher called by request_limit_source_dispatch \
+000769c0. Invokes 00076490 and 000764cc."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007652c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007652c"

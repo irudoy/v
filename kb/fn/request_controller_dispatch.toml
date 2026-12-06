@@ -27,15 +27,6 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "azure-smilodon/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "driveline_damping_biquad_coeff_loader/fn"
 type = "depends"
 end = "owner"
@@ -82,6 +73,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "request_limit_selector/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_damping_enable_gate_update/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -124,14 +124,6 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "azure-smilodon/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "driveline_damping_biquad_coeff_loader/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -173,6 +165,14 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "request_limit_selector/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "torque_damping_enable_gate_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,18 @@
+summary = """
+Torque-request slew-rate limiter called by 00076436. Moves ffff3d70 toward \
+target ffff351e by at most ROM16[0x90a8] upward or ROM16[0x90a6] downward \
+per tick."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00076380"
+level = "code"
+former = ["sapphire-scorpion/fn/7mfk-00076380"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00076380"

@@ -1,0 +1,19 @@
+summary = """
+Validation engine-to-wheel torque scaler and Q16 blender called by 0007455c. \
+Computes ffff1cf8 = \
+sat_s16(s16[ffff1d1a]*((u16[ffff1cce]*u16[ffff1d16])>>6)/ROM16[0x16316]) and \
+blends it with ffff1cf6 using Q16 weight ffff2422 into ffff1d00."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074478"
+level = "code"
+former = ["persimmon-binturong/fn/7mfk-00074478"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074478"

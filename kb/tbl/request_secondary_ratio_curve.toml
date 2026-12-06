@@ -44,7 +44,7 @@ scale = [19, 20]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "persimmon-binturong/fn"
+to = "validation_wheel_torque_scale_and_blend/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -304,14 +304,14 @@ masked words matching 7mfk:0007443c), calling 0002669c at 00073fee"""
 
 [[link]]
 type = "reader"
-to = "persimmon-binturong/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "requested_torque_validation_ratio_lookup/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "validation_wheel_torque_scale_and_blend/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

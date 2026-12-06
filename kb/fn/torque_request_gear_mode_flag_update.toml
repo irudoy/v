@@ -1,0 +1,18 @@
+summary = """
+Torque-request gear/mode status flag updater called by 0007652c. Sets \
+ffff249f.bit6 when mode bits (ffff4011 & 7) equal 2 or 4 with ffff423b.bit4, \
+ffff2459.bit5, and ffff419f.bit2 set and inhibit flags ffff423b.bit6, \
+ffff418a.bit2, ffff4189.bit7 clear."""
+level = "code"
+role = "handler"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000764cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000764cc"

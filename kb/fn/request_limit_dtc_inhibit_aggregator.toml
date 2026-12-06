@@ -1,0 +1,18 @@
+summary = """
+Request-limit DTC inhibit aggregator called by request_limit_source_dispatch \
+000769c0. Sets ffff24d2.bit7 if any of flags ffff41bd.bit0, ffff24ce.bit2, \
+ffff24d2.bit0, ffff419a.bit3, ffff4189.bit1 or DTC records 0x6b, 0x6c, 0x6d, \
+0x80 are active; clears bit7 otherwise."""
+level = "code"
+role = "handler"
+block = "limiters/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00076a4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00076a4e"

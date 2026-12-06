@@ -1,0 +1,18 @@
+summary = """
+Validation wheel-to-engine torque inverse converter called by 0007455c. \
+Converts ffff1d04 back to engine torque ffff1d24 = \
+sat_s16((clamp(s16[ffff1d04]*ROM16[0x16316]/u16[ffff1d16], -0x2000000, \
+0x1ffffff) << 6) / u16[ffff1cce]), or 0 when either divisor is zero."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074656"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074656"

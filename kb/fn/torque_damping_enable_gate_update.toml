@@ -1,14 +1,15 @@
 summary = """
-Second owner of ROM constant pair 0x8FD8 = raw [506, 484], separating it \
-from accelerator-pedal hysteresis at 0x8FDC. Its own role has not been \
-analyzed."""
+Driveline-damping enable gate updater. Sets ffff2478.bit2 from ffff2486.bit1 \
+/ ROM8[0x8527] / ROM8[0x8b36].bit6 and drives damping enable bit \
+ffff2490.bit1 based on gear ffff1517, speed ffff1014, RPM ffff11ae, pedal \
+ffff1210, validation hold timer ffff25d6, and state ffff142a."""
 note = [
     """
 Candidate confidence: ownership of the constants is traced, but the function \
 body has not been analyzed.""",
 ]
-level = "candidate"
-role = "service"
+level = "code"
+role = "handler"
 block = "torque_request/block"
 
 [[ledger]]
@@ -21,7 +22,8 @@ identity = [0]
 [[symbol]]
 layout = "7mfk"
 address = "0007054a"
-name = "azure-smilodon"
+level = "code"
+former = ["azure-smilodon/fn/7mfk-0007054a"]
 
 [[symbol.evidence]]
 kind = "unbound-constant"

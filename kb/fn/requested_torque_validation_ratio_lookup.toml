@@ -25,7 +25,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "persimmon-binturong/fn"
+to = "validation_wheel_torque_scale_and_blend/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -289,7 +289,7 @@ value = 31
 
 [[link]]
 type = "depends"
-to = "persimmon-binturong/fn"
+to = "validation_wheel_torque_scale_and_blend/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

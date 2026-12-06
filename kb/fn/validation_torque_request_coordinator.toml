@@ -1,0 +1,21 @@
+summary = """
+Validation torque-request pipeline coordinator. When ROM8[0x89fa].bit5 is \
+set and ROM8[0x8b3f].bit7 is clear, runs 000740e2, 00074478, 00074618, \
+00074634, 000747da, 00074656, and 000746d8; otherwise sets bypass bit \
+ffff24ac.bit5 and copies ffff1d1a->ffff3612 and ffff3390->ffff1cfa. Always \
+calls 00074728, 000749bc, and optional ROM8[0x89fb].bit4 stubs \
+00074ab4/00074ab8."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007455c"
+level = "code"
+former = ["jade-hornet/fn/7mfk-0007455c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007455c"

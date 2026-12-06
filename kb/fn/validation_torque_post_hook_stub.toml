@@ -1,0 +1,17 @@
+summary = """
+Empty RTS/NOP post-arbitration hook stub called by \
+validation_torque_request_coordinator 0007455c when ROM8[0x89fb].bit4 is \
+set."""
+level = "code"
+role = "handler"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074ab8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074ab8"

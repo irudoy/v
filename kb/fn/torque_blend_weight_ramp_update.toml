@@ -1,0 +1,20 @@
+summary = """
+Q16 torque-blend weight ramp updater called by 00074c82. Clears ffff2422 on \
+inhibit flags (ffff417e.bit3, ffff249b.bit0, ffff245f.bit7); otherwise ramps \
+up by ffff17f8 with linear floor from u16[ffff1210] over \
+[ROM16[0x914e]..ROM16[0x9150]] while ffff24d2.bit6 is set, or ramps down by \
+ffff17f8 toward 0."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074b68"
+level = "code"
+former = ["authentic-eagle/fn/7mfk-00074b68"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074b68"

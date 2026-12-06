@@ -1,0 +1,19 @@
+summary = """
+Validation torque bypass selector called by 0007455c. Writes \
+inverse-converted ffff1d24 to ffff3612 when ffff24ac.bit5 is set or when \
+ROM8[0x8b28] bits 0..1 == 1, ffff418a.bit2 is set, and ffff24d2.bit7 is \
+clear; otherwise forwards raw ffff1d1a."""
+level = "code"
+role = "selector"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000746d8"
+level = "code"
+former = ["nifty-scorpion/fn/7mfk-000746d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000746d8"

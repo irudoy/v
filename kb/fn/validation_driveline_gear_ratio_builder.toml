@@ -1,0 +1,19 @@
+summary = """
+Validation-channel driveline gear-ratio builder paralleling 00074ff0. Looks \
+up discrete gear ratios from the validation ratio table by current/target \
+gear (or fallback constant when ffff26b0==2), clamps the measured RPM/speed \
+ratio between them, or runs the ramped continuous-ratio branch when ROM \
+configuration bit 7 is set."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074168"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074168"

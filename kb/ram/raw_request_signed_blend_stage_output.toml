@@ -15,7 +15,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "scarlet-starling/fn"
+to = "primary_blended_torque_selector/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -95,7 +95,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "scarlet-starling/fn"
+to = "primary_blended_torque_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

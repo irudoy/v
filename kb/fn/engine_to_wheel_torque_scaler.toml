@@ -1,0 +1,17 @@
+summary = """
+Primary engine-to-wheel torque scaler called by 00074c82. Computes ffff18e8 \
+= sat_s16(s16[ffff19ba]*((u16[ffff23fc]*u16[ffff19a2])>>6)/ROM16[0x944e])."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074b04"
+level = "code"
+former = ["crouching-shrew/fn/7mfk-00074b04"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074b04"

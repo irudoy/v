@@ -1,0 +1,18 @@
+summary = """
+Discrete transmission gear-ratio table reader called by 00074ff0. Reads \
+8-entry uint16 gear-ratio table 0001521c (scaled x1024) by clamped current \
+gear ffff1082 -> ffff176e and target gear ffff1083 -> ffff1772 (or fallback \
+ROM16[0x944a] for both when ffff26b0 == 2)."""
+level = "code"
+role = "accessor"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074d70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074d70"

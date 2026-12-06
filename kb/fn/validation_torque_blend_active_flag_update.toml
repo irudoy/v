@@ -1,0 +1,17 @@
+summary = """
+Validation torque-blend active flag updater called by 0007455c. Sets \
+ffff24ac.bit5 when Q16 blend weight ffff2422 is nonzero and clears it when \
+zero."""
+level = "code"
+role = "handler"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00074618"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074618"

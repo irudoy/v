@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "scarlet-starling/fn"
+to = "primary_blended_torque_selector/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -267,7 +267,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "scarlet-starling/fn"
+to = "primary_blended_torque_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

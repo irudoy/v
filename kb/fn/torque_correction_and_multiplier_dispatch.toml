@@ -1,0 +1,18 @@
+summary = """
+Torque-request correction and Q16 multiplier dispatcher called by \
+request_limit_source_dispatch 000769c0. Invokes \
+request_centered_correction_update 0007654c and torque_q16_multiplier_update \
+00076770."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00076964"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00076964"

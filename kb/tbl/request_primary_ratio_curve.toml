@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "crouching-shrew/fn"
+to = "engine_to_wheel_torque_scaler/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -302,7 +302,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "crouching-shrew/fn"
+to = "engine_to_wheel_torque_scaler/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
