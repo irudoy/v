@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "little-marmot/tbl"
+to = "exhaust_cvtc_ctrl_gain_oil_temp_axis/tbl"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -135,7 +135,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "little-marmot/tbl"
+to = "exhaust_cvtc_ctrl_gain_oil_temp_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

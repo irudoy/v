@@ -1,7 +1,19 @@
+summary = """
+8-point uint8 RPM breakpoint axis [16, 32..128] (800..6400 RPM, x*50) \
+indexed by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
+exhaust_cvtc_b1/b2_error_difference_gain_curve (000123f2/000123fa) in \
+exhaust_cvtc_coefficient_and_state_update 000c0d90."""
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
 [[symbol]]
 layout = "7mfk"
 address = "00011beb"
-name = "garrulous-nautilus"
+level = "code"
+former = ["garrulous-nautilus/axis/7mfk-00011beb"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +23,7 @@ at = "7mfk:000c0f0a"
 [[symbol]]
 layout = "jk00c"
 address = "00013e98"
-name = "wooden-serval"
+former = ["wooden-serval/axis/jk00c-00013e98"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +39,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00013ea8"
-name = "proud-dragon"
+former = ["proud-dragon/axis/jk00d-00013ea8"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +55,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00011beb"
-name = "indigo-ringtail"
+former = ["indigo-ringtail/axis/jl20a-00011beb"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -54,3 +66,15 @@ value = {call = "000c0ad4", pool = "000c0d44", reader = "000c093c", words = 313,
 note = """
 JL20A reader 000c093c loads 00011beb from pool 000c0d44 at 000c0ab4 (313 \
 masked words matching 7mfk:000c0f08), calling 00021bbc at 000c0ad4"""
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "128*50=6400"

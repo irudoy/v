@@ -406,7 +406,7 @@ original = """
 percent).\",\"sign\":\"positive\",\"to\":\"outrageous-pug/reg\",\"via\":[\"smart-chicken/fn\"]}"""
 
 [[step]]
-from = "imaginary-labradoodle/tbl"
+from = "intake_cvtc_pwm_period_scalar/tbl"
 to = "atu2_cylr7b/reg"
 effect = "scales"
 sign = "positive"
@@ -425,7 +425,7 @@ original = """
 period.\",\"sign\":\"positive\",\"to\":\"lime-tuna/reg\",\"via\":[\"striped-tiger/fn\"]}"""
 
 [[step]]
-from = "imaginary-labradoodle/tbl"
+from = "intake_cvtc_pwm_period_scalar/tbl"
 to = "atu2_cylr7a/reg"
 effect = "scales"
 sign = "positive"

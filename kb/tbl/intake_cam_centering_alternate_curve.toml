@@ -24,6 +24,9 @@ Map:00012e3a exists in unmodified JK08A.""",
 level = "code"
 role = "dead"
 access = "explicit"
+unit = "ticks"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"

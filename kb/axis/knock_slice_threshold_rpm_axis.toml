@@ -1,3 +1,9 @@
+level = "code"
+unit = "RPM"
+scale = "x*12.5"
+to_raw = "x/12.5"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00016c46"
@@ -134,6 +140,18 @@ value = {call = "0004a018", pool = "0004a1f8", reader = "00049fe8", words = 39, 
 note = """
 JL20A reader 00049fe8 loads 00015340 from pool 0004a1f8 at 0004a00c (39 \
 masked words matching 7mfk:0004a020), calling 000264f4 at 0004a018"""
+
+[[link]]
+type = "depends"
+to = "rpm_div_12p5_source_word/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "512*12.5=6400"
 
 [[link]]
 type = "reader"

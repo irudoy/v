@@ -1,7 +1,19 @@
+summary = """
+8-point uint8 RPM breakpoint axis [16, 32..128] (800..6400 RPM, x*50) \
+indexed by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
+exhaust_cvtc_b1/b2_centered_error_gain_curve (0001252a/00012532) in \
+exhaust_cvtc_coefficient_and_state_update 000c0d90."""
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
 [[symbol]]
 layout = "7mfk"
 address = "0001302e"
-name = "elegant-mongoose"
+level = "code"
+former = ["elegant-mongoose/axis/7mfk-0001302e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +23,7 @@ at = "7mfk:000c0ddc"
 [[symbol]]
 layout = "jk00c"
 address = "000153bf"
-name = "careful-badger"
+former = ["careful-badger/axis/jk00c-000153bf"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +39,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000153df"
-name = "keen-turtle"
+former = ["keen-turtle/axis/jk00d-000153df"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +55,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "0001302e"
-name = "polar-skylark"
+former = ["polar-skylark/axis/jl20a-0001302e"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -54,3 +66,15 @@ value = {call = "000c0988", pool = "000c0a84", reader = "000c093c", words = 167,
 note = """
 JL20A reader 000c093c loads 0001302e from pool 000c0a84 at 000c0980 (167 \
 masked words matching 7mfk:000c0dd4), calling 00026470 at 000c0988"""
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "128*50=6400"

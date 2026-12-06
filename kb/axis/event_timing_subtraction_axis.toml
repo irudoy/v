@@ -16,6 +16,9 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint16"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

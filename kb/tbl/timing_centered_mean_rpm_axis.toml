@@ -1,7 +1,18 @@
+summary = """
+8-point uint8 RPM breakpoint axis [16, 20..44] (800..2200 RPM, x*50) indexed \
+by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
+timing_centered_mean_surface (00009dba) in signed_timing_state_accumulator \
+0004afdc."""
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00014602"
-name = "pragmatic-elephant"
+former = ["pragmatic-elephant/tbl/1me3b-00014602"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -24,7 +35,7 @@ jk78c:00064a62 loads 000142b0, which reaches the call at jk78c:00064a68 \
 [[symbol]]
 layout = "1nd"
 address = "00014746"
-name = "determined-centipede"
+former = ["determined-centipede/tbl/1nd-00014746"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -47,7 +58,8 @@ jk78c:00064a62 loads 000142b0, which reaches the call at jk78c:00064a68 \
 [[symbol]]
 layout = "7mfk"
 address = "00012eba"
-name = "adventurous-mussel"
+level = "code"
+former = ["adventurous-mussel/tbl/7mfk-00012eba"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -57,7 +69,7 @@ at = "7mfk:0004b3a2"
 [[symbol]]
 layout = "jk78c"
 address = "000142b0"
-name = "amber-jackdaw"
+former = ["amber-jackdaw/tbl/jk78c-000142b0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -68,3 +80,15 @@ note = """
 The JK78C reader FUN_000644D0 is the masked-match homolog of the JK08A \
 reader FUN_0004AFDC; both load their table operands in the same order, and \
 this load takes the operand in the place of 0x00012EBA."""
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "44*50=2200"

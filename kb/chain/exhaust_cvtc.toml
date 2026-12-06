@@ -516,7 +516,7 @@ original = """
 percent).\",\"sign\":\"positive\",\"to\":\"glossy-squid/reg\",\"via\":[\"precise-angelfish/fn\"]}"""
 
 [[step]]
-from = "imported-caracara/tbl"
+from = "exhaust_cvtc_pwm_period_scalar/tbl"
 to = "atu2_cylr7d/reg"
 effect = "scales"
 sign = "positive"
@@ -535,7 +535,7 @@ original = """
 period.\",\"sign\":\"positive\",\"to\":\"cryptic-potoo/reg\",\"via\":[\"striped-tiger/fn\"]}"""
 
 [[step]]
-from = "imported-caracara/tbl"
+from = "exhaust_cvtc_pwm_period_scalar/tbl"
 to = "atu2_cylr7c/reg"
 effect = "scales"
 sign = "positive"

@@ -1,7 +1,19 @@
+summary = """
+8-point uint8 normalized coolant temperature breakpoint axis [0, 32..224] \
+(-40..100 degC, x*0.625-40) indexed by coolant_index_scheduler_snapshot \
+(ffff106f) for intake_cam_centering_alternate_curve (00012e3a) in 000bcd44 \
+and 000bec52 (bypassed in stock JK08A via ROM8[0x8616].bit0 == 1)."""
+level = "code"
+unit = "degC"
+scale = "x*0.625-40"
+to_raw = "(x+40)/0.625"
+scale_level = "code"
+
 [[symbol]]
 layout = "7mfk"
 address = "00011bd3"
-name = "brave-nuthatch"
+level = "code"
+former = ["brave-nuthatch/axis/7mfk-00011bd3"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +23,7 @@ at = "7mfk:000bcdca"
 [[symbol]]
 layout = "jk00c"
 address = "00013e80"
-name = "tricky-quetzal"
+former = ["tricky-quetzal/axis/jk00c-00013e80"]
 
 [[symbol.evidence]]
 kind = "literal-pool"
@@ -26,7 +38,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00013e90"
-name = "fanatic-cuckoo"
+former = ["fanatic-cuckoo/axis/jk00d-00013e90"]
 
 [[symbol.evidence]]
 kind = "literal-pool"
@@ -41,7 +53,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00011bd3"
-name = "elite-fossa"
+former = ["elite-fossa/axis/jl20a-00011bd3"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -52,3 +64,15 @@ value = {call = "000be96a", pool = "000bea68", reader = "000be7fe", words = 282,
 note = """
 JL20A reader 000be7fe loads 00011bd3 from pool 000bea68 at 000be962 (282 \
 masked words matching 7mfk:000bedb6), calling 00026470 at 000be96a"""
+
+[[link]]
+type = "depends"
+to = "coolant_index_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "224*0.625-40=100"

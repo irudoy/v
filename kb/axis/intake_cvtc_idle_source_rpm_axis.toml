@@ -1,3 +1,14 @@
+summary = """
+8-point uint8 RPM breakpoint axis [16, 20..44] (800..2200 RPM, x*50) indexed \
+by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
+intake_cvtc_idle_source_rpm_curve (000122ea) in \
+intake_cvtc_idle_source_builder 000bdb66."""
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
 [[symbol]]
 layout = "1nd"
 address = "000147b2"
@@ -17,6 +28,7 @@ to = "jk78c:0001431c"
 [[symbol]]
 layout = "7mfk"
 address = "00012f66"
+level = "code"
 former = ["jade-reindeer/axis/7mfk-00012f66"]
 
 [[symbol.evidence]]
@@ -95,6 +107,18 @@ The S-curve and its reader are unqualified on 1ME3B; the reviewed \
 word-difference source mechanism supplies no accepted same-role axis \
 operand. The 1ND address 147b2 is not inherited and no whole-image absence \
 is asserted."""
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "44*50=2200"
 
 [[link]]
 type = "reader"

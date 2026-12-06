@@ -1,7 +1,18 @@
+summary = """
+8-point uint16 Base Fuel Schedule breakpoint axis [0, 4096..28672] (0..14 \
+ms, x/2048) indexed by bfs_scheduler_snapshot_word (ffff1024) for \
+timing_compositor_surface_multiplier (0000c50e) in timing_state_compositor \
+0004bdc2."""
+level = "code"
+unit = "Base Fuel Schedule (ms)"
+scale = "x/2048"
+to_raw = "x*2048"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00015ec4"
-name = "futuristic-kingfisher"
+former = ["futuristic-kingfisher/tbl/1me3b-00015ec4"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -22,7 +33,7 @@ bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00016000"
-name = "hungry-toucan"
+former = ["hungry-toucan/tbl/1nd-00016000"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -43,7 +54,8 @@ bytes equal JK78C on 1ND0A and 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "0001464a"
-name = "military-wolverine"
+level = "code"
+former = ["military-wolverine/tbl/7mfk-0001464a"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -53,7 +65,7 @@ at = "7mfk:0004be56"
 [[symbol]]
 layout = "jk78c"
 address = "00015a12"
-name = "true-oxpecker"
+former = ["true-oxpecker/tbl/jk78c-00015a12"]
 note = """
 Second uint16 coordinate vector of compositor surface CACE: 6735c loads \
 pointer 673e0 for ffff102c, in the position of JK08A 1464a in 4bdc2."""
@@ -63,6 +75,18 @@ kind = "l0"
 supports = "homology"
 at = "jk78c:000673e0"
 to = "7mfk:0001464a"
+
+[[link]]
+type = "depends"
+to = "bfs_scheduler_snapshot_word/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "28672/2048=14"
 
 [[link]]
 type = "reader"

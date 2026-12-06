@@ -1,7 +1,18 @@
+summary = """
+8-point uint8 normalized coolant temperature breakpoint axis [48, 64..160] \
+(-10..60 degC, x*0.625-40) indexed by coolant_index_scheduler_snapshot \
+(ffff106f) for timing_addend_byte_multiplier (00011efa) in 0004afdc and \
+timing_compositor_byte_multiplier (00011f02) in 0004bdc2."""
+level = "code"
+unit = "degC"
+scale = "x*0.625-40"
+to_raw = "(x+40)/0.625"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "0001373e"
-name = "poised-quokka"
+former = ["poised-quokka/tbl/1me3b-0001373e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -24,7 +35,7 @@ jk78c:00064b50 loads 000135e0, which reaches the call at jk78c:00064b54 \
 [[symbol]]
 layout = "1nd"
 address = "000139b2"
-name = "eminent-lemming"
+former = ["eminent-lemming/tbl/1nd-000139b2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -47,7 +58,8 @@ jk78c:00064b50 loads 000135e0, which reaches the call at jk78c:00064b54 \
 [[symbol]]
 layout = "7mfk"
 address = "00011eea"
-name = "mutant-sparrow"
+level = "code"
+former = ["mutant-sparrow/tbl/7mfk-00011eea"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -57,7 +69,7 @@ at = "7mfk:0004b434"
 [[symbol]]
 layout = "jk78c"
 address = "000135e0"
-name = "ludicrous-labrador"
+former = ["ludicrous-labrador/tbl/jk78c-000135e0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -68,6 +80,18 @@ note = """
 The JK78C reader FUN_000644D0 is the masked-match homolog of the JK08A \
 reader FUN_0004AFDC; both load their table operands in the same order, and \
 this load takes the operand in the place of 0x00011EEA."""
+
+[[link]]
+type = "depends"
+to = "coolant_index_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "160*0.625-40=60"
 
 [[link]]
 type = "reader"

@@ -14,6 +14,9 @@ remains a pattern.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"
@@ -49,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mutant-sparrow/tbl"
+to = "timing_addend_byte_mult_ect_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -242,7 +245,7 @@ this load takes the operand in the place of 0x00011EFA."""
 
 [[link]]
 type = "depends"
-to = "mutant-sparrow/tbl"
+to = "timing_addend_byte_mult_ect_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

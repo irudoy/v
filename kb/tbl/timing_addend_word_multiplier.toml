@@ -44,18 +44,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "beige-bullmastiff/tbl"
-type = "depends"
+to = "rare-sawfly/ram"
+type = "index"
 end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rare-sawfly/ram"
-type = "index"
+to = "timing_addend_word_mult_rpm_axis/tbl"
+type = "depends"
 end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -247,7 +247,7 @@ this load takes the operand in the place of 0x000147CA."""
 
 [[link]]
 type = "depends"
-to = "beige-bullmastiff/tbl"
+to = "timing_addend_word_mult_rpm_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -41,15 +41,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "bronze-rattlesnake/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "engine_speed_rpm_div_50_snapshot/ram"
 type = "reader"
 end = "to"
@@ -80,6 +71,15 @@ role = "indexed_by"
 to = "exhaust_cam_third_newest_phase_snapshot_b1/ram"
 type = "reader"
 end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "exhaust_cvtc_actual_filter_rpm_axis/tbl"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -283,7 +283,7 @@ value = 71
 
 [[link]]
 type = "depends"
-to = "bronze-rattlesnake/tbl"
+to = "exhaust_cvtc_actual_filter_rpm_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

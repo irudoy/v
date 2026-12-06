@@ -1,3 +1,14 @@
+summary = """
+8-point uint8 engine oil temperature breakpoint axis [50, 70..190] (0..140 \
+degC, x-50) indexed by engine_oil_temperature_scheduler_snapshot (ffff2772) \
+for intake_cvtc_alternate_counter_threshold_curve (00012a8a) in \
+intake_cvtc_start_delay_and_enable_update 000bd20a."""
+level = "code"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00013440"
@@ -45,3 +56,15 @@ former = ["porcelain-stork/axis/jk78c-00013362"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000e5b28"
+
+[[link]]
+type = "depends"
+to = "engine_oil_temperature_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "190-50=140"

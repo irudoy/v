@@ -1,7 +1,19 @@
+summary = """
+8-point uint8 RPM breakpoint axis [20, 24, 32, 40, 56, 72, 88, 112] \
+(1000..5600 RPM, x*50) indexed by engine_speed_rpm_div_50_snapshot \
+(ffff11ae) for intake_cvtc_channel_0/1_difference_gain_curve \
+(000123ea/00012412) in intake_cvtc_indexed_difference_correction 000be32a."""
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
 [[symbol]]
 layout = "7mfk"
 address = "00011be3"
-name = "radiant-robin"
+level = "code"
+former = ["radiant-robin/axis/7mfk-00011be3"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +23,7 @@ at = "7mfk:000be402"
 [[symbol]]
 layout = "jk00c"
 address = "00013e90"
-name = "strange-wrasse"
+former = ["strange-wrasse/axis/jk00c-00013e90"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +39,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00013ea0"
-name = "shapeless-chihuahua"
+former = ["shapeless-chihuahua/axis/jk00d-00013ea0"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +55,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00011be3"
-name = "cerulean-kestrel"
+former = ["cerulean-kestrel/axis/jl20a-00011be3"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -54,3 +66,15 @@ value = {call = "000bdfae", pool = "000be070", reader = "000bded6", words = 194,
 note = """
 JL20A reader 000bded6 loads 00011be3 from pool 000be070 at 000bdfa8 (194 \
 masked words matching 7mfk:000be3fc), calling 00026470 at 000bdfae"""
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "112*50=5600"

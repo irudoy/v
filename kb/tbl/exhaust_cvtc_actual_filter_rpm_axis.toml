@@ -1,0 +1,33 @@
+summary = """
+8-point uint8 RPM breakpoint axis [16, 32..128] (800..6400 RPM, x*50) \
+indexed by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
+exhaust_cvtc_actual_position_filter_weight (00012f7e) in \
+exhaust_cam_actual_timing_publisher 000bfc2e."""
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00012f6e"
+level = "code"
+former = ["bronze-rattlesnake/tbl/7mfk-00012f6e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bfc66"
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "128*50=6400"

@@ -146,7 +146,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "military-wolverine/tbl"
+to = "timing_compositor_surf_bfs_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -155,7 +155,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "steadfast-frigatebird/tbl"
+to = "timing_compositor_surf_rpm_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -409,7 +409,7 @@ branches with paired states and timed caps."""
 
 [[link]]
 type = "depends"
-to = "military-wolverine/tbl"
+to = "timing_compositor_surf_bfs_axis/tbl"
 layouts = ["7mfk", "jk78c"]
 relies = "structure"
 supports = "identity"
@@ -417,7 +417,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "steadfast-frigatebird/tbl"
+to = "timing_compositor_surf_rpm_axis/tbl"
 layouts = ["7mfk", "jk78c"]
 relies = "structure"
 supports = "identity"

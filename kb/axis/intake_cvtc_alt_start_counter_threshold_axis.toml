@@ -1,3 +1,15 @@
+summary = """
+8-point uint8 normalized coolant temperature breakpoint axis [0, 32..224] \
+(-40..100 degC, x*0.625-40) indexed by coolant_index_scheduler_snapshot \
+(ffff106f) for intake_cvtc_alt_start_counter_threshold_curve (00012a92) in \
+intake_cvtc_start_delay_and_enable_update 000bd20a when ROM8[0x8616].bit0 == \
+0."""
+level = "code"
+unit = "degC"
+scale = "x*0.625-40"
+to_raw = "(x+40)/0.625"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00013448"
@@ -45,3 +57,15 @@ former = ["uncovered-fossa/axis/jk78c-0001336a"]
 kind = "l0"
 supports = "identity"
 at = "jk78c:000e5b3c"
+
+[[link]]
+type = "depends"
+to = "coolant_index_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "224*0.625-40=100"

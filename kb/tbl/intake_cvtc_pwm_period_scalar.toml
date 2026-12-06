@@ -1,0 +1,33 @@
+summary = """
+Intake CVTC ATU-II Channel 7 PWM period scalar byte (stock 33 -> 33*125 = \
+4125 ATU ticks, ~3.3 ms / 303 Hz) loaded into CYLR7A/CYLR7B by \
+atu2_timer_channel_initializer 0002718a, exhaust_vtc_duty_and_checksum_reset \
+000cd75c, and intake_cvtc_atu_pwm_output_driver 000beace."""
+level = "code"
+unit = "ATU ticks"
+scale = "x*125"
+to_raw = "x/125"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008dfc"
+level = "code"
+former = ["imaginary-labradoodle/tbl/7mfk-00008dfc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000271e2"
+
+[[link]]
+type = "depends"
+to = "atu2_cylr7a/reg"
+relies = "level"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "33*125=4125"

@@ -1,0 +1,33 @@
+summary = """
+Exhaust eVTC ATU-II Channel 7 PWM period scalar byte (stock 20 -> 20*125 = \
+2500 ATU ticks, ~2.0 ms / 500 Hz) loaded into CYLR7C/CYLR7D by \
+atu2_timer_channel_initializer 0002718a, exhaust_vtc_duty_and_checksum_reset \
+000cd75c, and exhaust_vtc_atu_pwm_output_driver 000c2152."""
+level = "code"
+unit = "ATU ticks"
+scale = "x*125"
+to_raw = "x/125"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008dfd"
+level = "code"
+former = ["imported-caracara/tbl/7mfk-00008dfd"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027340"
+
+[[link]]
+type = "depends"
+to = "atu2_cylr7c/reg"
+relies = "level"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "20*125=2500"

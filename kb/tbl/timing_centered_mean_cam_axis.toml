@@ -1,7 +1,18 @@
+summary = """
+8-point uint8 intake cam angle breakpoint axis [128, 138..198] (0..35 degCA, \
+(x-128)*0.5) indexed by intake_cvtc_actual_b1/b2 (ffff2442/ffff2443) for \
+timing_centered_mean_surface (00009dba) in signed_timing_state_accumulator \
+0004afdc."""
+level = "code"
+unit = "degCA"
+scale = "(x-128)*0.5"
+to_raw = "x*2+128"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00017446"
-name = "fiery-centipede"
+former = ["fiery-centipede/tbl/1me3b-00017446"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -24,7 +35,7 @@ jk78c:00064a64 loads 00016d74, which reaches the call at jk78c:00064a68 \
 [[symbol]]
 layout = "1nd"
 address = "00017372"
-name = "amphibian-leech"
+former = ["amphibian-leech/tbl/1nd-00017372"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -47,7 +58,8 @@ jk78c:00064a64 loads 00016d74, which reaches the call at jk78c:00064a68 \
 [[symbol]]
 layout = "7mfk"
 address = "00012e92"
-name = "divergent-heron"
+level = "code"
+former = ["divergent-heron/tbl/7mfk-00012e92"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -57,7 +69,7 @@ at = "7mfk:0004b3a2"
 [[symbol]]
 layout = "jk78c"
 address = "00016d74"
-name = "marigold-bustard"
+former = ["marigold-bustard/tbl/jk78c-00016d74"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -68,3 +80,15 @@ note = """
 The JK78C reader FUN_000644D0 is the masked-match homolog of the JK08A \
 reader FUN_0004AFDC; both load their table operands in the same order, and \
 this load takes the operand in the place of 0x00012E92."""
+
+[[link]]
+type = "depends"
+to = "intake_cvtc_actual_b1/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "(198-128)*0.5=35"

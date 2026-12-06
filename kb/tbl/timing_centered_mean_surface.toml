@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adventurous-mussel/tbl"
+to = "timing_centered_mean_cam_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "divergent-heron/tbl"
+to = "timing_centered_mean_rpm_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -338,7 +338,7 @@ this load takes the operand in the place of 0x00009DBA."""
 
 [[link]]
 type = "depends"
-to = "adventurous-mussel/tbl"
+to = "timing_centered_mean_cam_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -346,7 +346,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "divergent-heron/tbl"
+to = "timing_centered_mean_rpm_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

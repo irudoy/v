@@ -1,7 +1,19 @@
+summary = """
+8-point uint8 raw coolant temperature breakpoint axis [50, 65, 80, 100, 115, \
+135, 145, 155] (0..105 degC, x-50) indexed by coolant_raw_scheduler_snapshot \
+(ffff1071) for intake_cvtc_diff_gain_surface_alt_ch0/ch1 (0000a01a/0000a05a) \
+in 000be32a when ROM8[0x8616].bit0 == 0."""
+level = "code"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
+
 [[symbol]]
 layout = "7mfk"
 address = "0001304e"
-name = "quartz-aardwolf"
+level = "code"
+former = ["quartz-aardwolf/axis/7mfk-0001304e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +23,7 @@ at = "7mfk:000be39a"
 [[symbol]]
 layout = "jk00c"
 address = "000153df"
-name = "ruddy-silkworm"
+former = ["ruddy-silkworm/axis/jk00c-000153df"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -27,7 +39,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000153ff"
-name = "azure-gerbil"
+former = ["azure-gerbil/axis/jk00d-000153ff"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -43,7 +55,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "0001304e"
-name = "aloof-mamba"
+former = ["aloof-mamba/axis/jl20a-0001304e"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -55,3 +67,15 @@ note = """
 JL20A reader 000bded6 loads base 00013046 (+0x8 = 0001304e) from pool \
 000be048 at 000bdf1e (194 masked words matching 7mfk:000be372), calling \
 0002613c at 000bdf46"""
+
+[[link]]
+type = "depends"
+to = "coolant_raw_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "155-50=105"

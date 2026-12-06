@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "banana-hog/tbl"
+to = "reduction_step_mult_mode_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "skinny-sambar/tbl"
+to = "reduction_step_mult_rpm_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -335,7 +335,7 @@ at = "jk78c:00082cb0"
 
 [[link]]
 type = "depends"
-to = "banana-hog/tbl"
+to = "reduction_step_mult_mode_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -343,7 +343,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "skinny-sambar/tbl"
+to = "reduction_step_mult_rpm_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

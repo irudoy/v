@@ -1,0 +1,34 @@
+summary = """
+8-point uint8 engine oil temperature breakpoint axis [50, 90, 100, 110, 120, \
+130, 135, 170] (0..120 degC, x-50) indexed by \
+engine_oil_temperature_scheduler_snapshot (ffff2772) for \
+exhaust_cvtc_controller_state_gain (0001205a) in \
+exhaust_vtc_bank_control_mode_update 000c1dec."""
+level = "code"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00012850"
+level = "code"
+former = ["little-marmot/tbl/7mfk-00012850"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c1ed4"
+
+[[link]]
+type = "depends"
+to = "engine_oil_temperature_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "170-50=120"

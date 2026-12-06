@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "peculiar-limpet/tbl"
+to = "timing_component_mult_ect_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ruby-caiman/tbl"
+to = "timing_component_mult_rpm_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -365,7 +365,7 @@ canonical multiplier."""
 
 [[link]]
 type = "depends"
-to = "peculiar-limpet/tbl"
+to = "timing_component_mult_ect_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -373,7 +373,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "ruby-caiman/tbl"
+to = "timing_component_mult_rpm_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

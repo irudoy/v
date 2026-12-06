@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "garrulous-nautilus/axis"
+to = "exhaust_cvtc_diff_gain_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -363,7 +363,7 @@ masked words matching 7mfk:000c0f04), calling 00021bbc at 000c0ad4"""
 
 [[link]]
 type = "depends"
-to = "garrulous-nautilus/axis"
+to = "exhaust_cvtc_diff_gain_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

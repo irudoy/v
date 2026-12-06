@@ -1,7 +1,19 @@
+summary = """
+8-point uint8 engine oil temperature breakpoint axis [50, 70..190] (0..140 \
+degC, x-50) indexed by engine_oil_temperature_scheduler_snapshot (ffff2772) \
+for intake_cvtc_difference_per_100_gain_surface (0000a09a) and ch1 \
+(0000a0da) in 000be32a when ROM8[0x8616].bit0 == 1."""
+level = "code"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
+
 [[symbol]]
 layout = "7mfk"
 address = "00013046"
-name = "devout-sloth"
+level = "code"
+former = ["devout-sloth/axis/7mfk-00013046"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +23,7 @@ at = "7mfk:000be39a"
 [[symbol]]
 layout = "jk00c"
 address = "000153d7"
-name = "angelic-chameleon"
+former = ["angelic-chameleon/axis/jk00c-000153d7"]
 
 [[symbol.evidence]]
 kind = "literal-pool"
@@ -26,7 +38,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "000153f7"
-name = "steadfast-uakari"
+former = ["steadfast-uakari/axis/jk00d-000153f7"]
 
 [[symbol.evidence]]
 kind = "literal-pool"
@@ -41,7 +53,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "00013046"
-name = "agate-urchin"
+former = ["agate-urchin/axis/jl20a-00013046"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -52,3 +64,15 @@ value = {call = "000bdf46", pool = "000be048", reader = "000bded6", words = 194,
 note = """
 JL20A reader 000bded6 loads 00013046 from pool 000be048 at 000bdf1e (194 \
 masked words matching 7mfk:000be372), calling 0002613c at 000bdf46"""
+
+[[link]]
+type = "depends"
+to = "engine_oil_temperature_scheduler_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "190-50=140"

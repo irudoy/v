@@ -1,7 +1,18 @@
+summary = """
+8-point uint16 RPM breakpoint axis [0, 32..224] (0..2800 RPM, x*12.5) \
+indexed by crank-tooth speed word ffff10ca for \
+timing_compositor_surface_multiplier (0000c50e) in timing_state_compositor \
+0004bdc2."""
+level = "code"
+unit = "RPM"
+scale = "x*12.5"
+to_raw = "x/12.5"
+scale_level = "code"
+
 [[symbol]]
 layout = "1me3b"
 address = "00015e94"
-name = "gleaming-woodlouse"
+former = ["gleaming-woodlouse/tbl/1me3b-00015e94"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -22,7 +33,7 @@ bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00015fd0"
-name = "speedy-caterpillar"
+former = ["speedy-caterpillar/tbl/1nd-00015fd0"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -43,7 +54,8 @@ bytes equal JK78C on 1ND0A and 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "0001461a"
-name = "steadfast-frigatebird"
+level = "code"
+former = ["steadfast-frigatebird/tbl/7mfk-0001461a"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -53,7 +65,7 @@ at = "7mfk:0004be56"
 [[symbol]]
 layout = "jk78c"
 address = "000159e2"
-name = "masked-zebu"
+former = ["masked-zebu/tbl/jk78c-000159e2"]
 note = """
 First uint16 coordinate vector of compositor surface CACE: 6735a loads \
 pointer 673dc for ffff10b6, in the position of JK08A 1461a in 4bdc2."""
@@ -63,6 +75,18 @@ kind = "l0"
 supports = "homology"
 at = "jk78c:000673dc"
 to = "7mfk:0001461a"
+
+[[link]]
+type = "depends"
+to = "rare-sawfly/ram"
+relies = "structure"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "224*12.5=2800"
 
 [[link]]
 type = "reader"

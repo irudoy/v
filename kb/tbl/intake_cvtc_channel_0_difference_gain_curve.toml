@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "radiant-robin/axis"
+to = "intake_cvtc_diff_gain_rpm_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -291,7 +291,7 @@ masked words matching 7mfk:000be3ea), calling 00026470 at 000bdfae"""
 
 [[link]]
 type = "depends"
-to = "radiant-robin/axis"
+to = "intake_cvtc_diff_gain_rpm_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

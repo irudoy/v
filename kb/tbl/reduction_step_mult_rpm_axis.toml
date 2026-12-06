@@ -1,0 +1,33 @@
+summary = """
+4-point uint8 RPM breakpoint axis [50, 60, 72, 80] (2500..4000 RPM, x*50) \
+indexed by engine_speed_rpm_div_50_snapshot (ffff11ae) for \
+reduction_state_decrement_multiplier (0000b5fa) in \
+reduction_state_decrement_step_builder 000647e8."""
+level = "code"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011fe2"
+level = "code"
+former = ["skinny-sambar/tbl/7mfk-00011fe2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064876"
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "80*50=4000"
