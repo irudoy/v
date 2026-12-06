@@ -1,0 +1,18 @@
+summary = """
+Callee of fuel_temperature_diagnostic_publisher updating \
+fuel_temperature_hold_and_bfs_gate_flags from battery voltage and \
+start-signal state."""
+level = "code"
+role = "service"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039902"
+level = "code"
+former = ["crafty-bobcat/fn/7mfk-00039902"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039902"

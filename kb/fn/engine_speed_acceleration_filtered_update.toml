@@ -1,0 +1,16 @@
+summary = """
+Computes filtered engine-speed acceleration via signed_divide from event \
+delta RPM and updates zero/threshold gate flags."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000382ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000382ee"

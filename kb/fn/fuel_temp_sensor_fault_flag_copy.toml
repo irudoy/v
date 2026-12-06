@@ -1,0 +1,17 @@
+summary = """
+Callee of fuel_temperature_diagnostic_publisher copying the active fuel \
+temperature sensor status/fault byte."""
+level = "code"
+role = "service"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039896"
+level = "code"
+former = ["determined-bumblebee/fn/7mfk-00039896"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039896"

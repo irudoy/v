@@ -1,0 +1,16 @@
+summary = """
+Copies Bank 1 and Bank 2 raw rear-O2 ADC channel words (ffff1d76/ffff1d78) \
+into working input buffers ffff1e66/ffff1e68."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c67c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c67c"

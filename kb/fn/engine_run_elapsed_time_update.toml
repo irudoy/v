@@ -1,0 +1,17 @@
+summary = """
+Computes elapsed engine-running time word (capped at 0xffff) from \
+free-running tick timestamps via unsigned_divide while engine-run flag is \
+set and crank is inactive."""
+level = "code"
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000381e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000381e0"

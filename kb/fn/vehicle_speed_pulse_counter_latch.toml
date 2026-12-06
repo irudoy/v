@@ -1,0 +1,16 @@
+summary = """
+Latches vehicle speed pulse delta counts using ROM scaling configuration \
+0x8349."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039f68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039f68"

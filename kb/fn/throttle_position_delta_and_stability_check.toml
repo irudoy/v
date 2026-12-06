@@ -1,0 +1,16 @@
+summary = """
+Computes throttle position change magnitudes against buffered history via \
+u16_distance_from_25600 and updates throttle transient/steady-state flags."""
+level = "code"
+role = "service"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037f20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037f20"

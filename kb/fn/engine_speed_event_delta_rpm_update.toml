@@ -1,0 +1,16 @@
+summary = """
+Computes signed per-combustion-event delta RPM from current and previous \
+rpm_mul_5p12_word with int16 saturation."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000382b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000382b0"

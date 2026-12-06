@@ -1,0 +1,16 @@
+summary = """
+Eighteen-byte helper copying raw ADC channel sample ffff1d92 into runtime \
+sensor slot ffff1192."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003976c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003976c"

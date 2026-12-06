@@ -1,0 +1,18 @@
+summary = """
+Filters the battery current sensor ADC sample via moving average, checks 5 \
+sensor DTC fault predicates, and publishes signed offset-binary \
+battery_current_sensor_did_source (or neutral 0x8000 on fault)."""
+level = "code"
+role = "service"
+block = "alternator_charging/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039be2"
+level = "code"
+former = ["lilac-swine/fn/7mfk-00039be2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039be2"

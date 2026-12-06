@@ -1,0 +1,18 @@
+summary = """
+Master vehicle-speed coordinator dispatching speed filter pipeline \
+(00039ed8), acceleration estimate (0003a0bc), and MIL distance update \
+(0003a34a), while maintaining 3 speed-band hysteresis flags and a 5-sample \
+deceleration filter."""
+level = "code"
+role = "dispatch"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039d50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039d50"

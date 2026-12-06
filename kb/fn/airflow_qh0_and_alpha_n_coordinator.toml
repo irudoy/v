@@ -1,0 +1,18 @@
+summary = """
+Sequential coordinator invoking airflow_engine_speed_product_update \
+(0003b40a), airflow_qh0_reciprocal_speed_update (0003b436), \
+airflow_inverse_result_or_fixed_word_select, alpha_n_flow_coordinate_update, \
+and maf_weighted_split_and_throttle_area_update."""
+level = "code"
+role = "dispatch"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003b3f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003b3f4"

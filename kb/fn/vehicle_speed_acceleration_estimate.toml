@@ -1,0 +1,16 @@
+summary = """
+Computes signed longitudinal vehicle acceleration via signed_divide for \
+driveability and shift/load coordinates."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003a0bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a0bc"

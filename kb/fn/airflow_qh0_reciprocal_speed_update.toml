@@ -1,0 +1,18 @@
+summary = """
+Computes qh0_reciprocal_engine_speed_factor from \
+engine_speed_calibrated_product_word via unsigned_divide for area-per-speed \
+(A/N) calculation."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003b436"
+level = "code"
+former = ["curious-bird/fn/7mfk-0003b436"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003b436"

@@ -1,0 +1,16 @@
+summary = """
+Integrates vehicle_speed_current_coarse_byte via unsigned_divide into \
+fractional and whole-kilometer trip/odometer distance counters."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003a286"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a286"

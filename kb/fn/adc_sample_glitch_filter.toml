@@ -1,0 +1,19 @@
+summary = """
+Shared 10-bit ADC sample glitch/spike filter used by fuel temperature, oil \
+temperature, and MAP sensors; holds previous value for up to 99 samples when \
+|(new>>2)-(prev>>2)| >= threshold and confirms steady readings after 20 \
+samples."""
+level = "code"
+role = "kernel"
+block = "library/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003a5e0"
+level = "code"
+former = ["auburn-sambar/fn/7mfk-0003a5e0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a5e0"

@@ -1,0 +1,17 @@
+summary = """
+Applies Q15 ADC trim scaling to raw AN1 multiplexed phase-6/7 samples \
+ffff1d72/ffff1d74 and publishes an1_mux_phase6_b1_did_voltage and \
+an1_mux_phase7_b2_did_voltage."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c80c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c80c"

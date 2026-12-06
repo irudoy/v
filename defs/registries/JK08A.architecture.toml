@@ -131,8 +131,23 @@ functions = [
     "0002862c",
     "00028668",
     "0002df5c",
+    "00037c08",
     "00038128",
+    "0003976c",
+    "00039a8c",
     "00039a9e",
+    "00039aee",
+    "00039ba4",
+    "0003c80c",
+    "0003c880",
+    "0003c8ac",
+    "0003c8e0",
+    "0003c8f4",
+    "0003cb10",
+    "0003cb64",
+    "0003cbe8",
+    "0003ce18",
+    "0003cede",
     "00067188",
     "000671d8",
 ]
@@ -158,6 +173,11 @@ Per-channel throttle-feedback acquisition, normalization, and paired-sensor \
 conversion through the reciprocal opening-area pair."""
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]
 functions = [
+    "00037c0c",
+    "00037c1a",
+    "00037f20",
+    "00038080",
+    "000393f8",
     "0003e4cc",
     "0003e548",
     "0003e63c",
@@ -191,7 +211,13 @@ specs = [
     "defs/analysis/throttle/JK08A.throttle-control.md",
 ]
 functions = [
+    "00038260",
     "00038272",
+    "0003829e",
+    "000382b0",
+    "000382ee",
+    "00038394",
+    "00038458",
     "0003846e",
     "000384cc",
     "000384fe",
@@ -230,12 +256,16 @@ functions = [
     "0003b252",
     "0003b27e",
     "0003b320",
+    "0003b3f4",
+    "0003b40a",
+    "0003b436",
     "0003b468",
     "0003b520",
     "0003b75c",
     "0003c3ac",
     "0003c408",
     "0003c45c",
+    "0003c650",
     "00066294",
     "000662f6",
     "0006635c",
@@ -312,7 +342,11 @@ functions = [
     "0003972a",
     "00039788",
     "000397e8",
+    "00039874",
+    "00039896",
     "000398b0",
+    "00039902",
+    "00039936",
     "0003eb84",
 ]
 maps = []
@@ -326,7 +360,20 @@ summary = """
 Filtering of CAN-derived vehicle speed 0xFFFF113C and the coarse speed \
 byte."""
 specs = ["defs/analysis/can/JK08A.can.md"]
-functions = ["0003a174", "0003a254"]
+functions = [
+    "00039d50",
+    "00039ed8",
+    "00039f34",
+    "00039f68",
+    "00039fe4",
+    "0003a0bc",
+    "0003a174",
+    "0003a206",
+    "0003a254",
+    "0003a286",
+    "0003a34a",
+    "0003a436",
+]
 maps = []
 signals = ["ffff110e"]
 
@@ -342,6 +389,7 @@ specs = [
     "defs/analysis/throttle/JK08A.request-conditioning.md",
 ]
 functions = [
+    "0003927c",
     "00047a56",
     "0006e798",
     "0006e81c",
@@ -1038,6 +1086,7 @@ compensation states."""
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]
 functions = [
     "0002c626",
+    "0003a4c4",
     "0004121c",
     "000413cc",
     "00041750",
@@ -1287,6 +1336,7 @@ stage = "control"
 summary = "TCM status decoding and the transmission request bounds."
 specs = ["defs/analysis/can/JK08A.can.md"]
 functions = [
+    "000391a8",
     "00073b40",
     "00073bc6",
     "00073ef0",
@@ -1634,6 +1684,10 @@ two-lane readiness sources, the P1148 and P1168 closed-loop monitors, and \
 the P0133 and P0153 A/F sensor 1 slow-response model."""
 specs = ["defs/analysis/diagnostics/JK08A.diagnostics.md"]
 functions = [
+    "0003c66c",
+    "0003c67c",
+    "0003c69a",
+    "0003c6b4",
     "0003d258",
     "0003d2dc",
     "0003d45c",
@@ -1996,6 +2050,7 @@ functions = [
     "0002d120",
     "0002fc24",
     "00034b70",
+    "000381e0",
     "0003995a",
     "000d093c",
 ]
@@ -2120,6 +2175,7 @@ functions = [
     "00026c78",
     "00026d10",
     "00026da8",
+    "0003a5e0",
 ]
 maps = []
 signals = []
@@ -2144,7 +2200,7 @@ temperature estimate, voltage- and temperature-compensated charging-current \
 threshold 0x11F6A, battery-current hysteresis state machine, target charging \
 voltage, and alternator regulator duty 0xFFFF23BE / 0xFFFF2332 (DID 0x117B \
 ALT DUTY, CAN 0x1F9)."""
-functions = ["0007b650", "0007b7c0"]
+functions = ["00039be2", "0007b650", "0007b7c0"]
 maps = []
 signals = ["ffff1393", "ffff1394", "ffff1a58", "ffff2332", "ffff479e"]
 

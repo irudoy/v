@@ -1,0 +1,17 @@
+summary = """
+Evaluates low-RPM, closed-throttle, and deceleration release timers using \
+rpm_div_25_snapshot_byte and pn_switch_and_mode_snapshot_flags to latch \
+ffff2470+0x1c.bit6."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003a4c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a4c4"

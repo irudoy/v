@@ -1,0 +1,17 @@
+summary = """
+Clears startup fallback status bits in \
+airflow_init_fallback_and_rpm_drop_flags once initial sensor readings \
+settle."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c650"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c650"

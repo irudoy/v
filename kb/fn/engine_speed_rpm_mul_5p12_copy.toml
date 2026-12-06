@@ -1,0 +1,16 @@
+summary = """
+Copies rpm_mul_5p12_word into the synchronized event-domain engine speed \
+shadow slot."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003829e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003829e"

@@ -1,0 +1,16 @@
+summary = """
+Four-byte SH-2E branch trampoline (bra 0003c80c; nop) forwarding into \
+an1_mux_phase67_adc_trim_and_publish."""
+level = "code"
+role = "dispatch"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c880"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c880"

@@ -12,7 +12,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "curious-bird/fn"
+to = "airflow_qh0_reciprocal_speed_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fragrant-muskox/fn"
+to = "airflow_engine_speed_product_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -88,14 +88,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "curious-bird/fn"
+to = "airflow_qh0_reciprocal_speed_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "fragrant-muskox/fn"
+to = "airflow_engine_speed_product_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

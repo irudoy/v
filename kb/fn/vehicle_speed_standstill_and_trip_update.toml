@@ -1,0 +1,17 @@
+summary = """
+Updates standstill detection flags (area_baseline_and_standstill_flag_byte) \
+from vehicle_speed_current_coarse_byte and invokes \
+vehicle_distance_odometer_accumulator (0003a286)."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039fe4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039fe4"

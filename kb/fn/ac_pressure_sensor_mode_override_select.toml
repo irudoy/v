@@ -1,0 +1,16 @@
+summary = """
+Selects between live ac_pressure_sensor_voltage and mode/diagnostic override \
+word according to fuel_compensation_mode_a/b bits."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c8ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c8ac"

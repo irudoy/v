@@ -1,0 +1,16 @@
+summary = """
+Dispatches rear_o2_raw_adc_word_copy (0003c67c) and \
+rear_o2_dual_bank_trim_dispatch (0003c69a)."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c66c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c66c"

@@ -1,0 +1,17 @@
+summary = """
+Maintains a 10-sample shift register of absolute_throttle history, applying \
+idle-reference offset rebasing across all buffered entries when throttle \
+closed-position reference updates."""
+level = "code"
+role = "service"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037c1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037c1a"

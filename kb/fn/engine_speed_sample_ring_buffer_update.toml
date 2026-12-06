@@ -1,0 +1,16 @@
+summary = """
+Callee of engine_speed_scaled_state_publisher maintaining the multi-sample \
+engine speed history ring buffer at ffff221f..ffff2223."""
+level = "code"
+role = "service"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00038394"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00038394"

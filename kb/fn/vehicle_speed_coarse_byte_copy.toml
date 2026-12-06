@@ -1,0 +1,16 @@
+summary = """
+Copies raw CAN/sensor vehicle speed byte into \
+vehicle_speed_current_coarse_byte and shadow history slot."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039f34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039f34"

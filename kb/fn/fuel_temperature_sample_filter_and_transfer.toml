@@ -174,7 +174,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "auburn-sambar/fn/7mfk"
+to = "adc_sample_glitch_filter/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

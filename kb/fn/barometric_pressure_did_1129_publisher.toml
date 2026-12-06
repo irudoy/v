@@ -1,0 +1,17 @@
+summary = """
+Captures and updates did_1129_response_byte (atmospheric/barometric \
+pressure) from did_1116_response_byte during key-on/crank/high-load sampling \
+windows."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003ce18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003ce18"

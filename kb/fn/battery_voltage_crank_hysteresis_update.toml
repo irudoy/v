@@ -1,0 +1,17 @@
+summary = """
+Updates low-voltage and crank-sag hysteresis flags in \
+temperature_transition_and_control_flags_byte from battery_voltage and \
+start_signal_and_debounced_pldr_flags."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039ba4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039ba4"

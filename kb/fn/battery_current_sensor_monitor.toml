@@ -911,7 +911,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "lilac-swine/fn/7mfk"
+to = "battery_current_sensor_publisher/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

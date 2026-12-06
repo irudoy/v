@@ -1,0 +1,18 @@
+summary = """
+Sequential dispatcher calling battery_voltage_publish, \
+battery_voltage_adc_filter_update (00039aee), \
+battery_voltage_crank_hysteresis_update (00039ba4), and \
+battery_current_sensor_publisher (00039be2)."""
+level = "code"
+role = "dispatch"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039a8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039a8c"

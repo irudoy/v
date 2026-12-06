@@ -1,0 +1,16 @@
+summary = """
+Checks pressure-sensor DTC fault predicates (0xd4, 0xd5, 0x2f) and readiness \
+flags to set or clear the barometric/MAP sensor fault inhibit bit."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003cb10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003cb10"

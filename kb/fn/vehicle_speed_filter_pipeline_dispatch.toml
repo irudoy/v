@@ -1,0 +1,17 @@
+summary = """
+Dispatches vehicle speed coarse-byte copy (00039f34), pulse latch \
+(00039f68), standstill/trip update (00039fe4), \
+vehicle_speed_first_order_filter, and output word copy (0003a206)."""
+level = "code"
+role = "dispatch"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039ed8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039ed8"

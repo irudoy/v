@@ -1,0 +1,17 @@
+summary = """
+Validates did_1116_response_byte plausibility via u16_distance_from_25600 \
+and diagnostic_record_byte1_bit7_predicate, substituting clamped fallback on \
+fault."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003cbe8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003cbe8"

@@ -1,0 +1,16 @@
+summary = """
+Accumulates OBD-II MIL-illuminated distance and post-DTC-clear distance \
+counters and triggers EEPROM persistence updates."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003a34a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a34a"

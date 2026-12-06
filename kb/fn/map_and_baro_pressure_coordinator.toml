@@ -1,0 +1,18 @@
+summary = """
+Fourteen-byte sequential dispatcher invoking \
+map_sensor_adc_glitch_filter_update (0003cb64), \
+map_sensor_plausibility_and_clamp_update (0003cbe8), and \
+barometric_pressure_did_1129_publisher (0003ce18)."""
+level = "code"
+role = "dispatch"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003cede"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003cede"

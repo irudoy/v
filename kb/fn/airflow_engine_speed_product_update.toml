@@ -1,0 +1,17 @@
+summary = """
+Computes engine_speed_calibrated_product_word from rpm_div_12p5_source_word \
+and ROM calibration scalar 0x8d8f for QH0 airflow normalization."""
+level = "code"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003b40a"
+level = "code"
+former = ["fragrant-muskox/fn/7mfk-0003b40a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003b40a"

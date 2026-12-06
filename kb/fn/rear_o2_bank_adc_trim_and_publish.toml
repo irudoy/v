@@ -1,0 +1,17 @@
+summary = """
+Applies Q15 ADC reference trim (maf_battery_adc_trim_coefficient_guard / \
+maf_battery_adc_q15_trim_scaler) outside the settled voltage band to publish \
+rear_o2_sensor_b1/b2_voltage byte and word."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c6b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c6b4"

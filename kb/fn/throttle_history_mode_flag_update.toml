@@ -1,0 +1,16 @@
+summary = """
+Updates mode and transient status flags in the ffff4118/ffff493b throttle \
+sensing state block."""
+level = "code"
+role = "service"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00038080"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00038080"

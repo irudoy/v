@@ -1,0 +1,16 @@
+summary = """
+Filters battery_voltage_adc_sample into battery_voltage and associated \
+sensor reference compensation words."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039aee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039aee"

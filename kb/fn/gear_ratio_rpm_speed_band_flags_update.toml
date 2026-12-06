@@ -1,0 +1,17 @@
+summary = """
+Compares rpm_div_12p5_source_word against three calibrated (ROM8[0x87a9+k] * \
+vehicle_speed_current_coarse_byte) >> 3 gear-ratio thresholds to set \
+drive-ratio band flags."""
+level = "code"
+role = "service"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000391a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000391a8"

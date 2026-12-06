@@ -1,0 +1,16 @@
+summary = """
+Invokes rear_o2_bank_adc_trim_and_publish (0003c6b4) for Bank 0 and, when \
+dual-bank configuration bit ROM8[0x8b2a].bit2 is clear, for Bank 1."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003c69a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003c69a"

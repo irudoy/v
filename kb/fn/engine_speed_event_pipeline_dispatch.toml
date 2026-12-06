@@ -1,0 +1,17 @@
+summary = """
+Event-task dispatcher called by engine_event_task_dispatcher invoking \
+engine_speed_from_event_interval and the three RPM derivative publishers \
+(0003829e, 000382b0, 000382ee)."""
+level = "code"
+role = "dispatch"
+block = "engine_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00038260"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00038260"

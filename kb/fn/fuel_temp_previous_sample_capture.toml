@@ -1,0 +1,17 @@
+summary = """
+Callee of fuel_temperature_diagnostic_publisher capturing previous fuel \
+temperature byte and diagnostic shadow slot."""
+level = "code"
+role = "service"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00039874"
+level = "code"
+former = ["rose-hog/fn/7mfk-00039874"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039874"

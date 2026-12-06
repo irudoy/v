@@ -1,0 +1,18 @@
+summary = """
+Fourteen-byte sequential dispatcher invoking \
+throttle_position_history_shift_update (00037c1a), \
+throttle_position_delta_and_stability_check (00037f20), and \
+throttle_history_mode_flag_update (00038080)."""
+level = "code"
+role = "dispatch"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037c0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037c0c"

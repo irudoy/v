@@ -1,0 +1,17 @@
+summary = """
+Retained-RAM startup loader reading obd_mil_on_distance_accumulator from \
+EEPROM via eeprom_word_read_with_stability_check."""
+level = "code"
+role = "init"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003a436"
+level = "code"
+former = ["ludicrous-mastodon/fn/7mfk-0003a436"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a436"

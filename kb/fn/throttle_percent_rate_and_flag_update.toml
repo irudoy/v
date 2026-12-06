@@ -1,0 +1,16 @@
+summary = """
+Callee of throttle_position_percent_coordinator updating absolute_throttle \
+rate counters and tick-gated stability flags."""
+level = "code"
+role = "service"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000393f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000393f8"

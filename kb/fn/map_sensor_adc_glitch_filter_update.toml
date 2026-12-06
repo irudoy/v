@@ -1,0 +1,17 @@
+summary = """
+Filters raw MAP sensor ADC sample ffff1d54 via adc_sample_glitch_filter \
+(0003a5e0) and publishes did_1116_response_byte (manifold absolute \
+pressure)."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003cb64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003cb64"

@@ -1,0 +1,15 @@
+summary = """
+Eight-byte helper copying filtered vehicle speed word ffff1018 to ffff1022."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003a206"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a206"

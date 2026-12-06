@@ -316,13 +316,13 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "rose-hog/fn/7mfk"
+to = "fuel_temp_previous_sample_capture/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "determined-bumblebee/fn/7mfk"
+to = "fuel_temp_sensor_fault_flag_copy/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -334,7 +334,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "crafty-bobcat/fn/7mfk"
+to = "fuel_temp_hold_gate_flag_update/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
