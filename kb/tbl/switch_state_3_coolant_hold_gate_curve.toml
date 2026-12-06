@@ -1,9 +1,8 @@
 summary = """
-Eight-point table of a condition for holding state 3: the lookup result by \
-unsigned byte ffff107f is written to ffff254c when state ffff39c8 is set to \
-3; on a subsequent state branch other than 0, 1, and 2, the result is tested \
-for zero. Zero changes ffff39c8 to 0, while a nonzero value leaves state 3 \
-active."""
+Implicit 8-point coolant-indexed (-40..+100 degC from ffff107f) \
+IN-GEAR-to-P/N return debounce delay table (state 3 in 00038618 when option \
+bit 7 is set; stock cells = 13..5 ticks). Holds state 3 until the delay \
+counter expires before committing P/N state 0."""
 note = [
     """
 The physical subsystem is unknown. Code confidence applies to the narrow \

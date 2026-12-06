@@ -56,7 +56,7 @@ key = "body"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "curvy-ferret/fn/7mfk"
+to = "startup_diag_and_state_init_dispatch/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

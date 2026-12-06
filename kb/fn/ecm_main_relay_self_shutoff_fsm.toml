@@ -1,0 +1,20 @@
+title = "ECM main relay self-shutoff and post-ignition power-latch FSM"
+summary = """
+Manages ECM self-shutoff after ignition-OFF (!ffff4184.bit7): enters state 1 \
+with a 37-tick hold timer (ffff432b), waits for all 9 Serial EEPROM write \
+channels (ffff9a64[0..8] & 0x30 == 0) and shutdown-ready flag ffff418f.bit0, \
+then transitions to state 3 calling shutdown commit hooks 0007ebd4/0003cb10 \
+and setting power-release completion bits ffff418f.bit1 and ffff419b.bit1."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027838"
+former = ["miniature-carp/fn/7mfk-00027838"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027838"

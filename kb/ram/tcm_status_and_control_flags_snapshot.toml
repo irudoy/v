@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "miniature-carp/fn"
+to = "ecm_main_relay_self_shutoff_fsm/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -204,7 +204,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "miniature-carp/fn"
+to = "ecm_main_relay_self_shutoff_fsm/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

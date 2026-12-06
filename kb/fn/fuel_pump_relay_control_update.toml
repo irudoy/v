@@ -1,0 +1,23 @@
+title = "Control fuel pump relay command (DID 0x1308 bit 3)"
+summary = """
+Computes the fuel pump relay command bit ffff24ce+2.bit2 (ffff24d0.bit2), \
+copied by coherent_snapshot (00020dfe) to ffff24ca.bit2 for GPIO output \
+driver 000405e4 (0xfffff754.bit8) and DID 0x1308 bit 3 (FUEL PUMP RLY) in \
+0002e2e8. Handles Active Test overrides (ffff99c8/ffff99c9), ignition-on \
+prime timer (ffff436a), crank/run keep-alive, and stall shutdown timers \
+(ROM8[0x8626]=0, ROM8[0x8629]=2)."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+former = ["rear_o2_heater_enable_gate_update"]
+
+[[symbol]]
+layout = "7mfk"
+address = "0005138c"
+level = "code"
+former = ["rear_o2_heater_enable_gate_update/fn/7mfk-0005138c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005138c"

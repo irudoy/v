@@ -1,0 +1,23 @@
+title = "Control fuel pump high/low speed mode (FPCM / DID 0x1308)"
+summary = """
+Computes the fuel pump speed-mode output bit ffff245c+0x74.bit3 \
+(ffff24d0.bit3), copied by coherent_snapshot (00020dfe) to ffff24ca.bit3 for \
+GPIO output driver 000405e4 (0xfffff754.bit9) and DID 0x1308 bits 0/2 in \
+0002e2e8. Commands high-speed mode during crank/post-start cold latch or \
+when BFS*RPM load product and BFS exceed calibrated thresholds with delay \
+timer and hysteresis."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+former = ["closed_loop_load_open_loop_gate_update"]
+
+[[symbol]]
+layout = "7mfk"
+address = "00057020"
+level = "code"
+former = ["closed_loop_load_open_loop_gate_update/fn/7mfk-00057020"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057020"

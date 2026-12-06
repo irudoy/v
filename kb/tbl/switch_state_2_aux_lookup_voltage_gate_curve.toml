@@ -1,9 +1,7 @@
 summary = """
-The interpolated value serves as a nonzero enable condition for state 2: the \
-map result is stored in ffff25bf; while processing state 2, result != 0 \
-permits the subsequent test battery-voltage raw ffff1188 > 100, while zero \
-routes control to the branch that sets state 1. All map nodes are 26..60, so \
-a value obtained directly from the map is nonzero."""
+8-point P/N-to-IN-GEAR entry debounce delay table (state 2 alternate path in \
+00038618; stock cells = 60..26 ticks). While nonzero and battery voltage \
+ffff1188 > 100 (8.00 V), state 2 holds before committing IN-GEAR state 1."""
 note = [
     """
 Exact DID 0x1103 identifies ffff1188 as battery voltage. Under the \

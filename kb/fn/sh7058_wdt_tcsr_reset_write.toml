@@ -1,0 +1,17 @@
+title = "Write SH7058 WDT TCSR control word (0xA51F)"
+summary = """
+Writes watchdog control/status word 0xa51f (key 0xa5, enable/prescaler 0x1f) \
+to SH7058 WDT TCSR register 0xffffec10."""
+level = "code"
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027aa2"
+former = ["grumpy-bobcat/fn/7mfk-00027aa2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027aa2"

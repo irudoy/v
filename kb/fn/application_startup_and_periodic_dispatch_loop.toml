@@ -106,7 +106,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "grumpy-bobcat/fn/7mfk"
+to = "sh7058_wdt_tcsr_reset_write/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

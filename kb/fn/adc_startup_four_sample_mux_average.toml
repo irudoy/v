@@ -1,0 +1,19 @@
+title = "Sample and average 4 startup ADC readings across external mux"
+summary = """
+Selects the external analog multiplexer via PFDR (0xfffff74e), waits 0x78 \
+timer ticks for settling, averages four conversions each of on-chip ADC \
+channels 12 and 0 via 0002df5c into startup sensor bytes, and restores \
+PFDR."""
+level = "code"
+role = "service"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000289ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000289ba"

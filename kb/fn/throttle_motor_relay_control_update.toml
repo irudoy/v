@@ -1,0 +1,20 @@
+title = "Control throttle control motor relay command (DID 0x130A bit 4)"
+summary = """
+Sets throttle control motor relay enable bit ffff24ce+4.bit3 (ffff24d2.bit3) \
+while fault-cutoff bit ffff4236.bit5 and inhibit bit ffff41bd.bit0 are \
+clear, and clears it otherwise. Copied by coherent_snapshot (00020dfe) to \
+ffff24cc.bit3 for PFDR.bit11 in 000405e4 and published as DID 0x130A bit 4 \
+(THRTL RELAY) in 0002e2e8."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9614"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b9614"

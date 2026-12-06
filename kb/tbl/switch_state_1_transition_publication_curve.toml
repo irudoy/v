@@ -1,7 +1,7 @@
 summary = """
-On the state-1 branch, the map is interpolated by uint8[ffff27b5], the \
-result is written to ffff25c0, and the state machine then transitions to \
-state 3; the physical quantity is unknown."""
+8-point IN-GEAR-to-P/N return debounce delay table (state 3 alternate path \
+in 00038618; stock cells = 130..16 ticks). Holds state 3 until the delay \
+counter expires before committing P/N state 0."""
 note = [
     """
 On the state-1 branch, the map is indexed by uint8[ffff27b5], the result is \

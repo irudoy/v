@@ -1,0 +1,18 @@
+title = "Initialize SH7058 on-chip A/D converter modules 0, 1, and 2"
+summary = """
+Configures SH7058 A/D control/status registers (ADCSR0/ADCR0 at 0xfffff818, \
+ADCSR1/ADCR1 at 0xfffff838, and ADCSR2/ADCR2) and clears startup completion \
+latches."""
+level = "code"
+role = "init"
+block = "analog_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00028bb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00028bb8"

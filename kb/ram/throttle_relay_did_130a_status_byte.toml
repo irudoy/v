@@ -9,6 +9,7 @@ This is the reported throttle-control-motor relay condition. It does not \
 identify the physical relay-output pin.""",
 ]
 level = "code"
+block = "aux_outputs/block"
 unit = "bitfield"
 
 [[diagnostic]]

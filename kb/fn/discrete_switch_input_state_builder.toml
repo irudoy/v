@@ -1,17 +1,11 @@
 summary = """
-Hardware-input and state-bit builder. It reads SH7058 PHDR and forms packed \
-current input byte ffff1164. PHDR bit 1 (PH1DR) is copied with direct \
-polarity to ffff2451.bit7. PHDR bit 4 is the park/neutral position input: at \
-00038636 a clear port bit sets ffff4217 bit 1 and ffff1164 bit 2, and a set \
-port bit clears both. At 0003895a..00038990 it sets ffff2451 bit 2 while \
-ROM8[00008b3f] bit 7 is clear and battery-voltage raw ffff1188 is at most \
-100, and otherwise stores the inverse of ffff1164 bit 2. The function \
-retains its established state-machine use of maps 00012ada and 00012aea. It \
-also debounces PLDR bit 4 in state ffff39c4: state 0 moves to 2 and loads \
-countdown ffff25d5 with 5 when the pin reads 0, state 2 returns to 0 when \
-the pin reads 1 and moves to 1 when the countdown reaches 0, and state 1 \
-returns to 0 when the pin reads 1; ffff4185.bit7 is clear in state 1 and set \
-otherwise."""
+Samples SH7058 Port H (PHDR 0xfffff72c: PH1 BRAKE SW -> ffff2451.bit7 / DID \
+0x1305 bit 2; PH4 active-low P/N POSI SW -> ffff4217.bit1 / DID 0x1302 bit \
+2; PH5 A/C switch -> ffff2458.bit5; PH0 power-steering switch -> \
+ffff2459.bit3; PH12..PH14 discrete switch bits) and packs ffff1164. Runs the \
+4-state P/N <-> IN-GEAR debounce FSM (states 0=P/N, 2=enter-gear delay, \
+1=IN-GEAR, 3=return-to-P/N delay) using coolant-indexed delay curves \
+0x12ada..0x12af2, publishing debounced IN-GEAR flag ffff2451.bit1."""
 note = [
     """
 PH1 is MCU pin 64. FUN 0002e0d4 publishes ffff2451.bit7 as DID 0x1305 bit 2, \

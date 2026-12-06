@@ -1,9 +1,9 @@
 summary = """
-Implicit 1D table of a zero/nonzero permission to hold internal state 2. The \
-lookup result is written to u8[ffff254b] and tested for zero on the state-2 \
-branch: a nonzero result enables comparison battery-voltage raw ffff1188 > \
-100; if the comparison is true, state 2 is retained, otherwise state 1 is \
-selected."""
+Implicit 8-point coolant-indexed (-40..+100 degC from ffff107f) \
+P/N-to-IN-GEAR entry debounce delay table (state 2 in 00038618 when \
+ROM8[0x8xxx].bit7 is set; stock cells = 6 ticks). While nonzero and battery \
+voltage ffff1188 > 100 (8.00 V), state 2 holds before committing IN-GEAR \
+state 1."""
 note = [
     """
 Exact DID 0x1103 identifies ffff1188 as battery voltage. All eight stock \

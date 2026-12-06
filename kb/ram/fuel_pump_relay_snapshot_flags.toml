@@ -1,0 +1,21 @@
+summary = """
+Scheduler snapshot copied by coherent_snapshot (00020dfe) from ffff24d0. Bit \
+2 drives the fuel pump relay GPIO output (0xfffff754.bit8 in 000405e4) and \
+DID 0x1308 bit 3 (FUEL PUMP RLY in 0002e2e8); bit 3 drives the fuel pump \
+speed-mode output (0xfffff754.bit9) and DID 0x1308 bits 0/2."""
+block = "aux_outputs/block"
+width = 8
+signed = false
+unit = "bitfield"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff24ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000406fe"

@@ -1,0 +1,17 @@
+title = "Dispatch startup diagnostic init and normal startup state init"
+summary = """
+Startup dispatcher calling 0008d7d6 followed by \
+normal_startup_state_initialize (0002d120)."""
+level = "code"
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027c34"
+former = ["curvy-ferret/fn/7mfk-00027c34"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027c34"
