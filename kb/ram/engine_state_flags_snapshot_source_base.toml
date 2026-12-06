@@ -13,7 +13,7 @@ fields = ["semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "writes"
-to = "ascd_operating_and_display_state_update/fn"
+to = "app_sensor_channel_substitution_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -21,7 +21,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "garnet-binturong/fn"
+to = "ascd_operating_and_display_state_update/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -79,14 +79,14 @@ role = "indexed_by"
 
 [[link]]
 type = "writer"
-to = "ascd_operating_and_display_state_update/fn"
+to = "app_sensor_channel_substitution_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "garnet-binturong/fn"
+to = "ascd_operating_and_display_state_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,17 @@
+summary = """
+Coordinator called from signed_request_limit_arbiter (00071508) invoking \
+context/gear/mode/shift torque-request limiters: 0007173c, 00071cf0, \
+00071650, 000718d8, 00071a10, 00071b7e, and 00071de4."""
+level = "code"
+role = "dispatch"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071fbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071fbc"

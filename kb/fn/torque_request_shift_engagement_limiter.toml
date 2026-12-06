@@ -1,0 +1,19 @@
+summary = """
+Stationary gear-engagement transient torque limiter writing ffff34cc: \
+detects range transitions in ffff26b0/ffff26e0 at vehicle speed ffff1014 < \
+6, arms timer ffff4451 and clamps ffff34cc to ROM16[0x8f2a] (300) while \
+ffff10d6 >= ROM16[0x94d8] (125), ramping back to 0x7fff by ROM16[0x956e] \
+(20)."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071de4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071de4"

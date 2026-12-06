@@ -1,0 +1,18 @@
+summary = """
+Updates validation torque-selector timer byte ffff25d6 (read by 00072328): \
+reloads ROM8[0x846f] (5) when ffff22e0 == 0, ffff1210 < ROM16[0x8fd4] (45), \
+ffff1210 <= ffff124e + ROM16[0x9072] (18), and ffff124e >= 45; clears to 0 \
+on fuel-cut or overshoot."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00070dc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070dc2"

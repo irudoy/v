@@ -12,6 +12,7 @@ physical quantities of the divisor and result are unknown.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "unsigned raw divisor"
 
 [[ledger]]
 registry = "findings"

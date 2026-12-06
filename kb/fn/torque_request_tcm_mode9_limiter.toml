@@ -1,0 +1,17 @@
+summary = """
+TCM CAN 0x177 mode-9 (ffff1ee4 == 0x09) torque-request upper limiter writing \
+ffff34ae: sets ffff2480.bit4 and clamps to ROM16[0x8f20] (0x7fff stock) or \
+scaled ROM16[0x8f22], ramping back to 0x7fff by ROM16[0x9566] on exit."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071a10"
+former = ["grinning-walrus/fn/7mfk-00071a10"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071a10"

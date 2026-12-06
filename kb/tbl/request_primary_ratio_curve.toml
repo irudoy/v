@@ -83,14 +83,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "grinning-walrus/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "pedal_request_scaler/fn"
 type = "reader"
 end = "owner"
@@ -107,7 +99,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "splendid-beaver/fn"
+to = "torque_request_tcm_mode10_limiter/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -115,7 +107,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "wine-collie/fn"
+to = "torque_request_tcm_mode14_limiter/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_request_tcm_mode9_limiter/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -309,13 +309,6 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "grinning-walrus/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "pedal_request_scaler/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -337,14 +330,21 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "splendid-beaver/fn"
+to = "torque_request_tcm_mode10_limiter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "wine-collie/fn"
+to = "torque_request_tcm_mode14_limiter/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "torque_request_tcm_mode9_limiter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

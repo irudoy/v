@@ -60,13 +60,13 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "impressive-harrier/fn/7mfk"
+to = "parallel_net_torque_builder/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "evasive-trogon/fn/7mfk"
+to = "parallel_net_torque_iir_filter/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

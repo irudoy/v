@@ -1,0 +1,18 @@
+summary = """
+Second-order sign-magnitude IIR/biquad driveline-damping filter on Q7 torque \
+request ffff187c (gated by ffff2490.bit1) using coefficients \
+ffff154e..ffff157a and shifts ffff1684..ffff1688, outputting Q7 magnitude \
+ffff1890."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00070812"
+former = ["sparkling-sidewinder/fn/7mfk-00070812"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070812"

@@ -79,6 +79,7 @@ and 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "00018e06"
+level = "code"
 former = ["flawless-dragon/tbl/7mfk-00018e06"]
 
 [[symbol.evidence]]

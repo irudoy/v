@@ -1,0 +1,17 @@
+summary = """
+Returns inhibited cylinder count (0..6) for parallel net torque: returns 6 \
+when ffff22e0 == 0x3f, >= 3 when ffff22e0 == 0x15, else ffff2ece (or \
+floor(ffff3368/3) when ROM8[0x8b3f].bit4 is set and ffff3368 < ffff2ec3)."""
+level = "code"
+role = "accessor"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000657ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000657ac"

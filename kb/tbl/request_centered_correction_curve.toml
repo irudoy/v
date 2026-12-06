@@ -92,6 +92,7 @@ jk78c:00095d06 (jasmine-lizard). Its 16 stock bytes equal JK78C on 1ND0A and \
 [[symbol]]
 layout = "7mfk"
 address = "00015276"
+level = "code"
 former = ["apricot-angelfish/tbl/7mfk-00015276"]
 
 [[symbol.evidence]]

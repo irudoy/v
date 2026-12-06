@@ -1,0 +1,18 @@
+summary = """
+Startup initializer called by normal_startup_state_initialize: presets 15 \
+torque-request upper bounds (ffff34a0..ffff34d8) to neutral ROM16[0x8f18] \
+(0x7fff), 2 lower bounds (ffff34c8, ffff34ce) to 0x8000, and ffff2502 = \
+ROM8[0x8391]."""
+level = "code"
+role = "init"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00072038"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072038"

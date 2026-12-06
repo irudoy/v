@@ -1,0 +1,16 @@
+summary = """
+Converts Q7 driveline damping filter output ffff1890 back to uint16: \
+ffff188c = sat_u16(u32(ffff1890) >> 7)."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00070cd6"
+former = ["bizarre-orca/fn/7mfk-00070cd6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070cd6"

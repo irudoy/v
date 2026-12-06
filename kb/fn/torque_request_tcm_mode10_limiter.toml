@@ -1,0 +1,18 @@
+summary = """
+TCM CAN 0x177 mode-10 (ffff1ee4 == 0x0a) torque-request upper limiter \
+writing ffff34b2: sets ffff2480.bit5 and clamps to ROM16[0x8f1c] (1910) or \
+ROM16[0x8f1e]*ffff19a4/ffff19a2>>4 (when ROM8[0x8b3f].bit4 set), ramping \
+back to 0x7fff by ROM16[0x9566] (400) on exit."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000718d8"
+former = ["splendid-beaver/fn/7mfk-000718d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000718d8"

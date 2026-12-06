@@ -1,0 +1,18 @@
+summary = """
+Selects driveline damping filter gear/operating band ffff1517 (0..10): uses \
+ffff1086 + 1 on stock JK08A (!ROM8[0x8b3f].bit7 && !ROM8[0x870c].bit7), or \
+compares ffff1a60 against ROM16[0x9228..0x923a] with fuel-cut latch ffff25ca \
+(ffff22e0 == 0x3f)."""
+level = "code"
+role = "selector"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000703b2"
+former = ["refreshing-hyena/fn/7mfk-000703b2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000703b2"

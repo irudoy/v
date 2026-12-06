@@ -1,0 +1,17 @@
+summary = """
+Converts electrical/alternator accessory power word ffff174c into torque \
+ffff196e = sat_u16(2 * floor((u16(ffff174c) * 1475 / 32) / \
+rpm_div_25_snapshot_byte)) while ffff11b3 != 0."""
+level = "code"
+role = "consumer"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065efa"
+former = ["weightless-salamander/fn/7mfk-00065efa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065efa"

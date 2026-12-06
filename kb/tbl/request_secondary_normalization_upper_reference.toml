@@ -87,6 +87,7 @@ and 1ND3B."""
 [[symbol]]
 layout = "7mfk"
 address = "00018de6"
+level = "code"
 former = ["vagabond-seagull/tbl/7mfk-00018de6"]
 
 [[symbol.evidence]]

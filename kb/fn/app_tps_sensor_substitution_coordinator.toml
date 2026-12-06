@@ -1,0 +1,19 @@
+summary = """
+Coordinator gated by ROM8[0x8565] bit7/bit6 invoking \
+app_sensor_channel_substitution_update (000710fc), \
+tps_sensor_channel_substitution_update (00071166 for banks 0 and 1), and \
+tps_sensor_substitution_flag_merge (00071262), clearing substitution on \
+dual-sensor or cross-bank faults."""
+level = "code"
+role = "dispatch"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071280"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071280"

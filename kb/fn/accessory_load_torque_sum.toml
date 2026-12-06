@@ -15,7 +15,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "accelerated-quetzal/ram"
+to = "ac_accessory_load_torque/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "kind-mastiff/ram"
+to = "alternator_accessory_load_torque/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "military-dolphin/ram"
+to = "steering_accessory_load_torque/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -71,19 +71,19 @@ key = "body"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "curvy-mamba/fn/7mfk"
+to = "ac_accessory_load_torque_builder/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "weightless-salamander/fn/7mfk"
+to = "alternator_accessory_load_torque_builder/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "spicy-sawfly/fn/7mfk"
+to = "steering_accessory_load_torque_builder/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

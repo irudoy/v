@@ -118,6 +118,7 @@ the call at jk78c:00095306 (eminent-lynx). Its 32 stock bytes equal JK78C on \
 [[symbol]]
 layout = "7mfk"
 address = "00014cea"
+level = "code"
 former = ["yellow-caracal/tbl/7mfk-00014cea"]
 
 [[symbol.evidence]]

@@ -1,0 +1,18 @@
+summary = """
+Main engine torque model coordinator invoking 000658a4, \
+accessory_load_torque_sum (00065f9c), 00065928, 00065c26, 000659ae, \
+00065b08, 00065cd8, 00065de4, 00065e2c, and parallel_net_torque_coordinator \
+(00065860)."""
+level = "code"
+role = "dispatch"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065e54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065e54"

@@ -1,0 +1,18 @@
+summary = """
+Aggregates APP (0xdf..0xe3), TPS bank-1 (0xe6..0xea), and TPS bank-2 \
+(0x110..0x114) DTC fault states via diagnostic_record_byte1_bit7_predicate \
+(00025e20) into limp flag ffff41bd.bit0 and mirrors ffff24ce.bit2 -> \
+ffff2475.bit6 and ffff24d2.bit0 -> ffff24a2.bit0."""
+level = "code"
+role = "consumer"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000700e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000700e8"

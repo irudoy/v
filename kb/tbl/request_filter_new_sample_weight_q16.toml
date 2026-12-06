@@ -117,6 +117,7 @@ jk78c:00082ee8 (dramatic-okapi). Its 32 stock bytes equal JK78C on 1ND0A and \
 [[symbol]]
 layout = "7mfk"
 address = "00014e52"
+level = "code"
 former = ["armored-cricket/tbl/7mfk-00014e52"]
 
 [[symbol.evidence]]

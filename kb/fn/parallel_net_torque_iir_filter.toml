@@ -1,0 +1,16 @@
+summary = """
+First-order Q8 IIR filter (weight ROM8[0x87ed]=255/256) smoothing parallel \
+net torque ffff18d6 into ffff18d8 with one-count rounding correction."""
+level = "code"
+role = "consumer"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065764"
+former = ["evasive-trogon/fn/7mfk-00065764"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065764"

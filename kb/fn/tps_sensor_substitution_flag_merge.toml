@@ -1,0 +1,16 @@
+summary = """
+Mirrors whether either TPS bank substitution bit (ffff2432 & 0x03) is active \
+into ffff24d2.bit0."""
+level = "code"
+role = "consumer"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071262"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071262"

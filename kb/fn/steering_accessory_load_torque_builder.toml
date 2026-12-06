@@ -1,0 +1,17 @@
+summary = """
+Converts auxiliary/steering power byte ffff1742 into torque ffff1838 = \
+sat_u16(2 * floor((u8(ffff1742) * 1475 / 32) / rpm_div_25_snapshot_byte)) \
+while ffff11b3 != 0."""
+level = "code"
+role = "consumer"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065f42"
+former = ["spicy-sawfly/fn/7mfk-00065f42"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065f42"

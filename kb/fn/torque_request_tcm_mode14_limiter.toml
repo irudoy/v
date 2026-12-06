@@ -1,0 +1,18 @@
+summary = """
+TCM CAN 0x177 mode-14 (ffff1ee4 == 0x0e) torque-request upper limiter \
+writing ffff34d8: sets ffff2480.bit3 and clamps to ROM16[0x8f24] (0x7fff \
+stock) or scaled ROM16[0x8f26], ramping back to 0x7fff by ROM16[0x9566] on \
+exit."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071b7e"
+former = ["wine-collie/fn/7mfk-00071b7e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071b7e"

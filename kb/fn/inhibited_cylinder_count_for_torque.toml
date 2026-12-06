@@ -1,0 +1,18 @@
+summary = """
+Returns inhibited cylinder count (0..6) for \
+pre_accessory_engine_torque_builder: returns 6 when ffff22e0 == 0x3f, >= 3 \
+when ffff22e0 == 0x15, else ffff2ece (or max(ffff2ece, ffff22fd) when \
+param_1 is nonzero)."""
+level = "code"
+role = "accessor"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065d42"
+former = ["rigorous-catfish/fn/7mfk-00065d42"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065d42"

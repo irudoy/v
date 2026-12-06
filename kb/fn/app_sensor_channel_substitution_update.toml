@@ -1,0 +1,17 @@
+summary = """
+Sets APP single-channel fault substitution flags in ffff24ce (bit2 active, \
+bit3/bit4 selected channel) from ffff41b6.bit7/bit6 mismatch or DTC 0xe3 \
+while ffff2867 bits 0..1 are clear."""
+level = "code"
+role = "selector"
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000710fc"
+former = ["garnet-binturong/fn/7mfk-000710fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000710fc"

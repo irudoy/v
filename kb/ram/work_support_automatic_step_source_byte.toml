@@ -26,7 +26,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "refreshing-hyena/fn"
+to = "driveline_damping_gear_band_selector/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -70,7 +70,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "refreshing-hyena/fn"
+to = "driveline_damping_gear_band_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,7 +1,14 @@
+summary = """
+Electrical/alternator accessory load torque term computed by 00065efa and \
+summed in accessory_load_torque_sum (00065f9c)."""
+level = "code"
+block = "torque_model/block"
+unit = "raw torque counts"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff196e"
-name = "kind-mastiff"
+former = ["kind-mastiff/ram/7mfk-ffff196e"]
 
 [[symbol.evidence]]
 kind = "l0"

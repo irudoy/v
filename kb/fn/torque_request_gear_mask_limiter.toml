@@ -1,0 +1,17 @@
+summary = """
+Gear-bitmask torque-request upper limiter writing ffff34bc: engages \
+ffff2480.bit2 when ((1 << ffff1082) & ROM8[0x8b82]) != 0 (0x00 in stock \
+JK08A) and clamps to ROM16[0x8f28] (0x7fff), ramping back by ROM16[0x9564]."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071cf0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071cf0"

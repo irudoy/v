@@ -1,0 +1,17 @@
+summary = """
+Updates TPS bank-0/bank-1 single-channel substitution flags in ffff2430, \
+ffff2431, and ffff2432 from ffff2c88/ffff2c89 fault mismatch or DTC \
+0xea/0x115 with 500-tick confirmation timer ffff44c2[bank]."""
+level = "code"
+role = "selector"
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00071166"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071166"

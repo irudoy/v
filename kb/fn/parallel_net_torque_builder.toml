@@ -1,0 +1,17 @@
+summary = """
+Parallel net-torque builder under parallel_net_torque_coordinator: fetches \
+inhibited-cylinder count from 000657ac into ffff16a3 and computes \
+sat_s16(floor(ffff18d4 * (6 - n) / 6) - ffff2408 - ffff14e2) into ffff18d6."""
+level = "code"
+role = "consumer"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006570c"
+former = ["impressive-harrier/fn/7mfk-0006570c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006570c"

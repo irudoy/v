@@ -1,0 +1,18 @@
+summary = """
+Loads 5 biquad word coefficients (ffff1550, ffff154e, ffff157a, ffff1578, \
+ffff1576) and 5 byte shifts (ffff1684..ffff1688) indexed by gear band \
+ffff1517 (1..9) from ROM 0x0000bcb4/0x00009711 (or 0x0000bc5a/0x000096e4 \
+when ffff2461.bit2 is set), recording active band in ffff166d."""
+level = "code"
+role = "accessor"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00070670"
+former = ["mutant-badger/fn/7mfk-00070670"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070670"

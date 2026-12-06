@@ -1,0 +1,17 @@
+summary = """
+Prepares sign-magnitude Q7 input for the driveline damping biquad filter: \
+ffff187c = u32(ffff1878) << 7, and ffff1880 = (s16(ffff243a) >= 0) ? 0xf0 : \
+0x0f."""
+level = "code"
+role = "consumer"
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007038a"
+former = ["foamy-loon/fn/7mfk-0007038a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007038a"

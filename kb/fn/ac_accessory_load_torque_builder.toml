@@ -1,0 +1,17 @@
+summary = """
+Converts A/C accessory power term ffff1741 into torque ffff1818 = sat_u16(2 \
+* floor((u8(ffff1741) * 1475 / 32) / rpm_div_25_snapshot_byte)) while \
+ffff24c6.bit6 is set and ffff11b3 != 0."""
+level = "code"
+role = "consumer"
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00065e98"
+former = ["curvy-mamba/fn/7mfk-00065e98"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065e98"

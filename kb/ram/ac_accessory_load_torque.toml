@@ -1,7 +1,14 @@
+summary = """
+A/C accessory load torque term computed by 00065e98 and summed in \
+accessory_load_torque_sum (00065f9c)."""
+level = "code"
+block = "torque_model/block"
+unit = "raw torque counts"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff1818"
-name = "accelerated-quetzal"
+former = ["accelerated-quetzal/ram/7mfk-ffff1818"]
 
 [[symbol.evidence]]
 kind = "l0"

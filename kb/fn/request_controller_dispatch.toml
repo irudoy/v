@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "bizarre-orca/fn"
+to = "driveline_damping_biquad_coeff_loader/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "foamy-loon/fn"
+to = "driveline_damping_biquad_iir_filter/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "mutant-badger/fn"
+to = "driveline_damping_filter_input_prep/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -63,7 +63,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "refreshing-hyena/fn"
+to = "driveline_damping_filter_output_scale/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "driveline_damping_gear_band_selector/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -73,15 +82,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "request_limit_selector/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "sparkling-sidewinder/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -132,7 +132,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "bizarre-orca/fn"
+to = "driveline_damping_biquad_coeff_loader/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -140,7 +140,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "foamy-loon/fn"
+to = "driveline_damping_biquad_iir_filter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -148,7 +148,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "mutant-badger/fn"
+to = "driveline_damping_filter_input_prep/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -156,7 +156,15 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "refreshing-hyena/fn"
+to = "driveline_damping_filter_output_scale/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "driveline_damping_gear_band_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -165,14 +173,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "request_limit_selector/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "sparkling-sidewinder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
