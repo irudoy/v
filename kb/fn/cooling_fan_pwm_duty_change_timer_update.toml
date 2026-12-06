@@ -1,0 +1,16 @@
+summary = """
+Detects cooling fan PWM target duty increase/decrease against active duty \
+(+0x36) and arms up/down delay timers (+0x30/+0x31) and transition flags."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00048d6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00048d6e"

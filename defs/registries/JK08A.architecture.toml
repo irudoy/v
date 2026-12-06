@@ -421,6 +421,8 @@ ADC2 DMAC acquisition of the knock signal, per-channel slice thresholds, the \
 knock monitor, and the knock-circuit monitor surfaces."""
 specs = ["defs/analysis/ignition/JK08A.knock-detection.md"]
 functions = [
+    "00048fdc",
+    "00048ff0",
     "00049004",
     "000490f0",
     "0004928c",
@@ -857,6 +859,8 @@ maps = [
     "00012ba6",
 ]
 signals = [
+    "ffff1380",
+    "ffff1382",
     "ffff140f",
     "ffff1862",
     "ffff230a",
@@ -955,6 +959,7 @@ functions = [
 ]
 maps = []
 signals = [
+    "ffff109e",
     "ffff1240",
     "ffff1376",
     "ffff1377",
@@ -1254,7 +1259,10 @@ functions = [
     "0004ed88",
     "0004ee9e",
     "0004efe0",
+    "0004f018",
     "0004f050",
+    "0004f096",
+    "0004f0ce",
     "0004f14e",
     "0004f19c",
     "0004f282",
@@ -1269,6 +1277,7 @@ functions = [
     "0004faa0",
     "0004faac",
     "0004fb5e",
+    "0004fba8",
     "00050766",
     "0005079c",
     "000507ce",
@@ -1482,6 +1491,23 @@ functions = [
     "00040e28",
     "00040e6c",
     "0004110a",
+    "0004799e",
+    "00047eb4",
+    "00047fc4",
+    "0004802a",
+    "000480b6",
+    "000480d8",
+    "000481f4",
+    "00048218",
+    "000483d0",
+    "00048400",
+    "00048754",
+    "00048988",
+    "000489d4",
+    "00048b78",
+    "00048d6e",
+    "00048db6",
+    "00048f5a",
 ]
 maps = []
 signals = []
@@ -1856,7 +1882,7 @@ and main-loop snapshot copier."""
 generic = true
 functions = ["0002040c", "000208f8", "000209d8", "00020dfe", "00027e24"]
 maps = []
-signals = []
+signals = ["ffff128c"]
 
 [[block]]
 id = "startup"

@@ -1,0 +1,17 @@
+summary = """
+Arbitrates max(coolant_duty, ac_duty), ECT fail-safe 100%, and Active Test \
+duty (0..100%), publishing final PWM cooling fan duty (+0x36) with \
+timer-gated step transitions via 00048d6e."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00048db6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00048db6"

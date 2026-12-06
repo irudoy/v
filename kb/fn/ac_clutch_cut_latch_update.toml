@@ -1,0 +1,16 @@
+summary = """
+Updates latched A/C clutch cut output bit 4 and previous-state mirror bit 6 \
+from accelerator_high_monitor_shared_flags and pedal-high cut status."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00047fc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00047fc4"

@@ -1,0 +1,17 @@
+summary = """
+Computes PWM cooling fan coolant-based target duty (0..100%) from 4x4 \
+vehicle_speed x coolant_raw_scheduler_snapshot hysteresis bands when PWM fan \
+mode is enabled."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000489d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000489d4"

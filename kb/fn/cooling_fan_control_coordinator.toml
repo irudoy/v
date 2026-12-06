@@ -1,0 +1,17 @@
+summary = """
+Top-level cooling fan control coordinator dispatching Active Test gate, \
+relay-stage selection/slew/publisher (000483d0..00048988), PWM coolant/AC \
+duty builders (000489d4..00048b78), and final PWM duty publisher 00048db6."""
+level = "code"
+role = "dispatch"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00048f5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00048f5a"

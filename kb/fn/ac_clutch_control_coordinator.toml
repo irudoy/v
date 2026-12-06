@@ -1,0 +1,16 @@
+summary = """
+8-step A/C clutch cut/enable coordinator calling 0004776c, 0004799e, \
+accelerator_pedal_high_state_comparator 00047a56, and 00047eb4..000480d8."""
+level = "code"
+role = "dispatch"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000481f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000481f4"

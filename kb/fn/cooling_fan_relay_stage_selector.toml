@@ -1,0 +1,19 @@
+summary = """
+12-zone cooling fan relay stage selector (stages 0..3): classifies \
+vehicle_speed, A/C active/pressure (+0x58), and \
+coolant_raw_scheduler_snapshot hysteresis bands, forcing fail-safe stage 3 \
+on ECT sensor fault DTC 0."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00048400"
+level = "code"
+former = ["impossible-ringtail/fn/7mfk-00048400"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00048400"

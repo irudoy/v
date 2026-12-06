@@ -11,6 +11,7 @@ device 1 (ffff1eb2). The electrical condition behind code 1 is not \
 recoverable from ECU code.""",
 ]
 level = "code"
+block = "cvtc_exhaust/block"
 unit = "driver status code"
 
 [[ledger]]

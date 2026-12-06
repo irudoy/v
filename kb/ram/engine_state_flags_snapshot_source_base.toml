@@ -13,6 +13,14 @@ fields = ["semantics", "confidence"]
 
 [[ledger.dependency]]
 role = "writes"
+to = "ac_clutch_combined_cut_flag_update/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "app_sensor_channel_substitution_update/fn"
 type = "writer"
 end = "owner"
@@ -38,14 +46,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "position_diagnostic_apc_mode_update/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shapeless-tamarin/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -79,6 +79,13 @@ role = "indexed_by"
 
 [[link]]
 type = "writer"
+to = "ac_clutch_combined_cut_flag_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
 to = "app_sensor_channel_substitution_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -101,13 +108,6 @@ supports = "identity"
 [[link]]
 type = "writer"
 to = "position_diagnostic_apc_mode_update/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "shapeless-tamarin/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,16 @@
+summary = """
+Updates speed-gated fuel-cut permit flag (+0x20.bit7) from vehicle_speed >= \
+threshold and operating mode flags under fuel_output_inhibit_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004fba8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004fba8"

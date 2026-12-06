@@ -6,10 +6,14 @@ The reviewed reader 0004d9b0 loads this ROM byte and 0004d9b2 masks bit5. \
 The owning event_timing_correction_builder function is placed in \
 ignition_timing. This claim covers that bit5 reader only; other bits, \
 readers, physical purpose and layouts are separate facts."""
+level = "code"
 block = "ignition_timing/block"
 cols = 1
 rows = 1
 storage = "uint8"
+unit = "bitfield"
+scale = "x"
+to_raw = "x"
 
 [[symbol]]
 layout = "1me3b"

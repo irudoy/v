@@ -1,0 +1,16 @@
+summary = """
+Publishes final cooling fan relay stage byte into +0x42 and history byte \
++0x500 when PWM fan mode is disabled and Active Test override is inactive."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00048988"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00048988"

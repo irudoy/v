@@ -1,0 +1,17 @@
+summary = """
+Enforces post-start A/C clutch engagement delay timer (+0x73) within the \
+start_latched_coolant_raw_snapshot temperature window, asserting +0x25.bit3 \
+while active."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004802a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004802a"

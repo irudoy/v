@@ -4,6 +4,7 @@ Signed Q8 base term used by the direct hot-surface difference branch of \
 ffff121a=int16(ffff1380+((low7(0x9A1A)-low7(0x9B1A))<<8))."""
 note = ["The formula applies only under the direct-branch mode gates."]
 level = "code"
+block = "ignition_timing/block"
 unit = "signed Q8 state"
 
 [[ledger]]

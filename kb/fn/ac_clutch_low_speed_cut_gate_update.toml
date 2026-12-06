@@ -1,0 +1,17 @@
+summary = """
+Monitors A/C clutch and load rising edges with timers (+0xa4, +0xe6), \
+coolant temperature, and vehicle_speed to update low-speed A/C cut gate bit \
+3 of +0x19."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004799e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004799e"

@@ -1,0 +1,16 @@
+summary = """
+Debounces gear/mode state changes via countdown timer (+7) before publishing \
+the settled value under fuel_output_inhibit_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004f096"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004f096"

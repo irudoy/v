@@ -1,0 +1,17 @@
+summary = """
+Combines pedal-high cut and secondary cut flags into composite A/C cut \
+status bit 6 of DAT_000481dc[8]."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000480b6"
+level = "code"
+former = ["shapeless-tamarin/fn/7mfk-000480b6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000480b6"

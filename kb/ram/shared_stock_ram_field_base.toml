@@ -3,6 +3,7 @@ One of the RAM sensor inputs of dual-channel interpolation accessor \
 0004bbee, alongside ffff119c/ffff2466; in 00051a98, byte[ffff128c+off] is a \
 per-cylinder mask in the fuel-cut AND condition."""
 level = "code"
+block = "scheduler/block"
 
 [[ledger]]
 registry = "vars"

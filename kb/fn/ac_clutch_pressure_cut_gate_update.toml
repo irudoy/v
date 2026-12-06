@@ -1,0 +1,16 @@
+summary = """
+Evaluates refrigerant pressure threshold (+0x58), pressure fault flag, and \
+mode gates to update A/C pressure cut flags (+0x26.bit4 and +0x85.bit0)."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000480d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000480d8"

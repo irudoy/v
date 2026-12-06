@@ -1,0 +1,17 @@
+summary = """
+Updates WOT/high-pedal A/C clutch cut state (+0x12 bits 3 and 5) from \
+app_high_state_flag_byte and timers (+0xa1, +0xa2), reloading the transition \
+timer on cut-state change."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00047eb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00047eb4"

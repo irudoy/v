@@ -1,0 +1,17 @@
+summary = """
+Increments saturating exposure counter (+0x80, 0..255) on scheduler tick \
+when vehicle_speed >= threshold, mode == 2, and fault predicate is clear \
+under fuel_output_inhibit_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004f0ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004f0ce"

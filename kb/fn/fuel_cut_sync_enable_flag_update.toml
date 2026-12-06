@@ -1,0 +1,17 @@
+summary = """
+Updates fuel-cut RPM-sync enable flag (+0x69.bit4) from ROM config bit 7, \
+mode bit 7, timer +0x7e, and gear-sync flag +5.bit7 under \
+fuel_output_inhibit_coordinator."""
+level = "code"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0004f018"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004f018"

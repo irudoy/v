@@ -4,6 +4,7 @@ Signed Q8 state used by one high-detonation selector hysteresis branch in \
 above 8192."""
 note = ["Other gates can force either selector state."]
 level = "code"
+block = "ignition_timing/block"
 unit = "signed Q8 selector state"
 
 [[ledger]]

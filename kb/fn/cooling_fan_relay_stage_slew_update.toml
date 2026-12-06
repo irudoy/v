@@ -1,0 +1,18 @@
+summary = """
+Steps cooling fan relay command one stage at a time (0<->1<->2<->3) with \
+up/down pre-delay and hold timers (+0x40..+0x43) when Active Test override \
+is inactive."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00048754"
+level = "code"
+former = ["beige-turkey/fn/7mfk-00048754"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00048754"

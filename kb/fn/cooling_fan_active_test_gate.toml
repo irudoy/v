@@ -1,0 +1,16 @@
+summary = """
+Invokes cooling_fan_active_test_override_eval 00048218 below threshold 0xa0 \
+and latches Active Test override flag (+0x2d.bit3)."""
+level = "code"
+role = "service"
+block = "aux_outputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000483d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000483d0"
