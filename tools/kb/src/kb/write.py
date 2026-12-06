@@ -865,6 +865,17 @@ class Change:
         for name, value in keys.items():
             spec = None if whole else specs.get(name)
             table[name] = _merged(table.get(name), checked(spec, name, value))
+        if op.get("layout") is None and isinstance(table, dict) and table.get("ledger"):
+            if "scale_level" in keys and table.get("scale_level"):
+                for marker in table["ledger"]:
+                    if (marker.get("registry") in ("findings", "axes")
+                            and "scale_conf" not in marker.get("fields", ())):
+                        marker["fields"] = [*marker.get("fields", ()), "scale_conf"]
+            elif "scale_level" in unset:
+                for marker in table["ledger"]:
+                    if "scale_conf" in marker.get("fields", ()):
+                        marker["fields"] = [field for field in marker["fields"]
+                                            if field != "scale_conf"]
         parts = [", ".join(sorted(written))] if written else []
         parts += [f"unset {', '.join(sorted(unset))}"] if unset else []
         self.lines.append(f"set {subject}: {'; '.join(parts)}")
