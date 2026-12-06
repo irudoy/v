@@ -397,6 +397,27 @@ class RunAcceptanceTest(unittest.TestCase):
         )
         self.assertEqual(item.floor_share, 0.75)
 
+    def test_cfg5_speed_acceptance_prefers_speed_sample_over_meter_offset(self):
+        # Alternating group-0 (speed_sample from 0x284) and group-1 snapshots
+        # with a +2.0 km/h 0x280 meter bias must judge mean_error from 0x284.
+        samples = [
+            snapshot(
+                9000 + index,
+                3000,
+                52.0 + (0.2 if index % 4 == 0 else 0.0),
+                speed_sample=(500 + (2 if index % 4 == 0 else 0)) if index % 2 == 0 else None,
+                selected_target=500 if index % 2 == 0 else None,
+            )
+            for index in range(120)
+        ]
+        item = accept(
+            samples, SPEED_SETTINGS, model.RegulatorKind.SPEED,
+            thresholds(steady=0.0, minimum=1.0),
+        )
+        self.assertEqual(item.verdict, "PASS")
+        self.assertAlmostEqual(item.mean_error, 0.1, places=2)
+        self.assertEqual((item.speed_error.p5, item.speed_error.p95), (0.0, 0.2))
+
 
 class SeriesTest(unittest.TestCase):
     def test_a_series_passes_only_with_enough_judged_runs(self):

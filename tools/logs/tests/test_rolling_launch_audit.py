@@ -1243,10 +1243,13 @@ class VetoTest(unittest.TestCase):
                 )
 
                 def errors(members):
-                    values = [
-                        s.rpm_raw - target if rpm else s.speed_kmh * 10 - target
-                        for s in members
-                    ]
+                    values = (
+                        [s.rpm_raw - target for s in members]
+                        if rpm else [
+                            s.speed_sample - target for s in members
+                            if s.speed_sample is not None
+                        ]
+                    )
                     return min(values), statistics.fmean(values), max(values)
 
                 members = [samples[index] for index in active]
@@ -1287,6 +1290,21 @@ class VetoTest(unittest.TestCase):
     def test_a_historical_run_has_no_regulation_report(self):
         (run,) = audit.audit_hold(launch_law(simulate(SPEEDS)), HISTORICAL)
         self.assertIsNone(run.regulation)
+
+    def test_the_speed_regulation_prefers_speed_sample_over_meter_offset(self):
+        samples = [
+            replace(s, speed_kmh=s.speed_kmh + 2.0) if s.speed_kmh is not None else s
+            for s in configure(speed_run(), *RL6_INPUTS)
+        ]
+        (run,) = audit.audit_hold(samples, SPEED_SETTINGS)
+        self.assertEqual(run.failures, ())
+        active = [samples[index] for index in active_indices(samples)]
+        target = next(s.selected_target for s in active if s.selected_target is not None)
+        expected = [s.speed_sample - target for s in active if s.speed_sample is not None]
+        self.assertEqual(
+            run.regulation["other"].error,
+            (min(expected), statistics.fmean(expected), max(expected)),
+        )
         observe = current_calibration(
             replace(TRIM_CALIBRATION, mode=model.Mode.OBSERVE), TRIM_TABLE
         )
@@ -1297,6 +1315,21 @@ class VetoTest(unittest.TestCase):
         )
         (run,) = audit.audit_hold(samples, observe)
         self.assertIsNone(run.regulation)
+
+    def test_the_speed_regulation_prefers_speed_sample_over_meter_offset(self):
+        samples = [
+            replace(s, speed_kmh=s.speed_kmh + 2.0) if s.speed_kmh is not None else s
+            for s in configure(speed_run(), *RL6_INPUTS)
+        ]
+        (run,) = audit.audit_hold(samples, SPEED_SETTINGS)
+        self.assertEqual(run.failures, ())
+        active = [samples[index] for index in active_indices(samples)]
+        target = next(s.selected_target for s in active if s.selected_target is not None)
+        expected = [s.speed_sample - target for s in active if s.speed_sample is not None]
+        self.assertEqual(
+            run.regulation["other"].error,
+            (min(expected), statistics.fmean(expected), max(expected)),
+        )
 
 
 # The endpoints of the flashed hold images: one integral gain for every map,

@@ -1066,6 +1066,9 @@ def run_regulation(samples, start, end, kind, target, classified_ticks):
     the map slot, or the selected speed target, or None when the run
     publishes none."""
     rpm = kind == rolling_launch.RegulatorKind.RPM
+    has_speed_sample = not rpm and any(
+        sample.speed_sample is not None for sample in samples[start : end + 1]
+    )
 
     def error(sample):
         if sample.control_error is not None:
@@ -1074,6 +1077,8 @@ def run_regulation(samples, start, end, kind, target, classified_ticks):
             return None
         if rpm:
             return sample.rpm_raw - target
+        if has_speed_sample:
+            return None if sample.speed_sample is None else sample.speed_sample - target
         if sample.speed_kmh is None:
             return None
         return sample.speed_kmh * 10 - target
@@ -1331,12 +1336,16 @@ def _floor_clipped(sample, slot, calibration, kind):
 ZERO_TARGET_TOLERANCE = 5
 
 
-def _speed_error_kmh(sample, target):
+def _speed_error_kmh(sample, target, *, use_speed_sample=False):
     if sample.control_error is not None:
         return sample.control_error / 10
     if sample.speed_error is not None:
         return sample.speed_error / 10
-    if target is None or sample.speed_kmh is None:
+    if target is None:
+        return None
+    if use_speed_sample:
+        return None if sample.speed_sample is None else (sample.speed_sample - target) / 10
+    if sample.speed_kmh is None:
         return None
     return sample.speed_kmh - target / 10
 
@@ -1452,8 +1461,14 @@ def run_acceptance(samples, start, end, calibration, kind, thresholds) -> Accept
             if sample.selected_target is not None
         }
         target = targets.pop() if len(targets) == 1 else None
+        use_speed_sample = any(
+            sample.speed_sample is not None for sample in samples[start : end + 1]
+        )
         errors = [
-            value for value in (_speed_error_kmh(s, target) for s in window)
+            value for value in (
+                _speed_error_kmh(s, target, use_speed_sample=use_speed_sample)
+                for s in window
+            )
             if value is not None
         ]
         result = replace(
