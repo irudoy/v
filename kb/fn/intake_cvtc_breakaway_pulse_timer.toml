@@ -1,0 +1,17 @@
+summary = """
+Detects rising edge of ffff24cd.bit6, loads breakaway full-duty pulse \
+counter ffff1d90 = ROM8[0x8ddf], and keeps ffff24ad.bit6 asserted while \
+ffff1d90 > 0."""
+level = "code"
+role = "service"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bea78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bea78"

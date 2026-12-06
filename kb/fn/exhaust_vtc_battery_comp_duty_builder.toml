@@ -1,0 +1,19 @@
+summary = """
+Battery-voltage compensates 32-bit exhaust eVTC brake command word at \
+ffff128c+0x818[bank] by 150 / Vbatt (ffff1108), clamps to 0..0x400, and \
+applies ramp-down step ROM8[0x8de1] on disable into ffff1aac (B1) and \
+ffff1aae (B2)."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c2040"
+level = "code"
+former = ["grinning-fulmar/fn/7mfk-000c2040"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c2040"

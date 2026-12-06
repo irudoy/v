@@ -316,7 +316,7 @@ from = "exhaust_cvtc_target/ram"
 to = "exhaust_cvtc_position_error_bytes/ram"
 effect = "compares"
 sign = "positive"
-via = ["neon-beaver/fn"]
+via = ["exhaust_vtc_phase_error_and_rate_builder/fn"]
 
 [step.research]
 state = "unresolved"
@@ -336,7 +336,7 @@ from = "exhaust_cvtc_actual_b1/ram"
 to = "exhaust_cvtc_position_error_bytes/ram"
 effect = "subtracts"
 sign = "negative"
-via = ["neon-beaver/fn"]
+via = ["exhaust_vtc_phase_error_and_rate_builder/fn"]
 
 [step.research]
 state = "unresolved"
@@ -416,7 +416,7 @@ from = "exhaust_cvtc_controller_state_b1/ram"
 to = "exhaust_cvtc_duty_b1_word/ram"
 effect = "scales"
 sign = "positive"
-via = ["grinning-fulmar/fn"]
+via = ["exhaust_vtc_battery_comp_duty_builder/fn"]
 
 [step.research]
 state = "unresolved"
@@ -436,7 +436,7 @@ from = "battery_voltage_snapshot/ram"
 to = "exhaust_cvtc_duty_b1_word/ram"
 effect = "scales"
 sign = "negative"
-via = ["grinning-fulmar/fn"]
+via = ["exhaust_vtc_battery_comp_duty_builder/fn"]
 
 [step.research]
 state = "unresolved"
@@ -457,10 +457,10 @@ to = "exhaust_cvtc_duty_b2_word/ram"
 effect = "feeds"
 sign = "none"
 via = [
-    "neon-beaver/fn",
+    "exhaust_vtc_phase_error_and_rate_builder/fn",
     "exhaust_vtc_position_error_integrator/fn",
     "exhaust_vtc_bank_control_mode_update/fn",
-    "grinning-fulmar/fn",
+    "exhaust_vtc_battery_comp_duty_builder/fn",
 ]
 
 [step.research]
@@ -481,7 +481,7 @@ from = "exhaust_cvtc_duty_b1_word/ram"
 to = "atu2_bfr7d/reg"
 effect = "converts"
 sign = "positive"
-via = ["precise-angelfish/fn"]
+via = ["exhaust_vtc_atu_pwm_output_driver/fn"]
 
 [step.research]
 state = "unresolved"
@@ -501,7 +501,7 @@ from = "exhaust_cvtc_duty_b2_word/ram"
 to = "atu2_bfr7c/reg"
 effect = "converts"
 sign = "positive"
-via = ["precise-angelfish/fn"]
+via = ["exhaust_vtc_atu_pwm_output_driver/fn"]
 
 [step.research]
 state = "unresolved"

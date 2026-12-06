@@ -1,0 +1,16 @@
+summary = """
+Writes a byte to an HCAN1 MMIO register and reads it back via \
+hcan_reg_byte_read 000c2ecc, returning 1 on match or 0 on mismatch."""
+level = "code"
+role = "kernel"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c2ed8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c2ed8"

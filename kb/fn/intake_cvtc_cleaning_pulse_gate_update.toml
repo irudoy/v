@@ -1,0 +1,18 @@
+summary = """
+Updates RPM hysteresis flag ffff24a5.bit3 (ffff11b3 <= ROM8[0x8d54], hyst 8) \
+and intake CVTC cleaning-pulse permit flag ffff24a5.bit4 from \
+!ffff2458.bit5, neutral target ffff2326 == 0x80, oil/coolant temperature \
+(ffff2772/ffff1071), and Vbatt ffff1108 in (0x7d..0xc8]."""
+level = "code"
+role = "service"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000be8f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be8f8"

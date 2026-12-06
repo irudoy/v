@@ -1,0 +1,26 @@
+summary = """
+Intake CVTC stuck/enable hold countdown timer loaded from oil-temperature \
+curve 00012e32 by 000bcd44 and 000bec52; holds ffff248d.bit3 asserted until \
+it reaches zero."""
+level = "code"
+block = "cvtc_intake/block"
+width = 8
+unit = "ticks"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2566"
+level = "code"
+former = ["nippy-moose/ram/7mfk-ffff2566"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcdd6"
+
+[[link]]
+type = "lookup"
+to = "intake_cvtc_oil_temp_hold_timer_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

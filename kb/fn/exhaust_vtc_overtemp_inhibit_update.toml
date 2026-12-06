@@ -1,0 +1,18 @@
+summary = """
+Evaluates Bank 1/2 exhaust eVTC coil temperatures ffff2f40>>24 and \
+ffff2f44>>24 against ROM8[0x86bb] (10 degC hysteresis) into \
+ffff41df.bit5/bit6, and combines with DTC status 0x12a/0xdd/0xde/0xe4 \
+(00025e20) into composite inhibit ffff41df.bit7."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf584"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf584"

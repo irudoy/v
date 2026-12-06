@@ -1,0 +1,74 @@
+summary = """
+Bank 2 exhaust eVTC RPM base duty/current feedforward curve ([350, 292, 233, \
+175, 116, 58, 0, 0] over RPM axis 00015aa0) read by \
+exhaust_vtc_position_error_integrator 000c1152 (param_1 == 1) into ffff1418 \
+and added to the brake controller input word; not a Cranking Base Fuel \
+Schedule table."""
+note = [
+    """
+Candidate identity is based on the sole uint16 Cranking Base Fuel Schedule \
+Table entry among catalogs with 1D-8 shape and is consistent with range \
+0..350, but the catalog does not prove semantics. Code unambiguously selects \
+00014a4a for param_1=1 and writes the interpolation result to ffff1418. \
+Consumer 000bfe88 is associated only with blended writes ffff1c7f and \
+ffff1c8e and is therefore not evidence for this map. Result disposition: \
+writes. Blocking condition: The target-branch trace stops at write 000c1222 \
+to RAM ffff1418; the artifact contains no target-specific reader of this \
+register and no chain to consumption that confirms Cranking Base Fuel \
+Schedule Table through code.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 264
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_vtc_position_error_integrator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "00014a4a"
+level = "code"
+former = ["jolly-labradoodle/tbl/7mfk-00014a4a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c11fa"
+
+[[link]]
+type = "axis"
+to = "exhaust_cvtc_base_duty_rpm_axis/axis"
+slot = "x"
+layouts = ["7mfk"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c1204"
+note = "The census interpolation call passes this axis in the x slot."
+
+[[link]]
+type = "reader"
+to = "exhaust_vtc_position_error_integrator/fn"
+relies = "structure"
+supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c11fa"

@@ -1,0 +1,17 @@
+summary = """
+IIR-filters intake CVTC target ffff2326<<8 with ROM16[0x946c] into ffff1bf0, \
+shifts a 100-byte delay line (ffff1bf2..ffff1c55) on ffff84c3.bit7, and \
+publishes the ROM8[0x8dd5]-tapped delayed target in ffff1bea."""
+level = "code"
+role = "service"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000beb78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000beb78"

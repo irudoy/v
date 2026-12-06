@@ -1,0 +1,16 @@
+summary = """
+Initializes three CVTC channel offset/bias state bytes (ffff1c86, ffff1c87, \
+ffff1c8f) to 0x40."""
+level = "code"
+role = "init"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bd14a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bd14a"

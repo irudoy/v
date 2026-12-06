@@ -13,7 +13,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "olivine-bug/tbl"
+to = "intake_cvtc_oil_temp_hold_timer_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

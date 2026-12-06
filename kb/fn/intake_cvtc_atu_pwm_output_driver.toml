@@ -1,0 +1,20 @@
+summary = """
+SH7058 ATU-II PWM output driver for Bank 1 (0xfffff592) and Bank 2 \
+(0xfffff590) intake CVTC oil control valves: programs (duty * ROM8[0x8dfc] * \
+39) / 80 from latched duties ffff23b4/ffff23b5 (or ROM8[0x8d53]=0xff during \
+breakaway pulse ffff24ad.bit6, or fixed test values 0x0339/0x04d6 under \
+ffff4247.bit0)."""
+level = "code"
+role = "consumer"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000beace"
+level = "code"
+former = ["smart-chicken/fn/7mfk-000beace"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000beace"

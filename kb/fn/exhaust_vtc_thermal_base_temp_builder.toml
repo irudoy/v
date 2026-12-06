@@ -1,0 +1,16 @@
+summary = """
+Computes exhaust eVTC baseline equilibrium coil temperature ((ROM8[0x864b] - \
+ROM8[0x8965]) * ffff2f6f) / 20 + ffff359c into ffff2f58."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf320"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf320"

@@ -1,0 +1,17 @@
+summary = """
+Computes oil-temperature gain (((ROM8[0x843e]*10 - 1280)>>6) * (ffff359c - \
+ROM8[0x8960] - 50)) / 100 + ROM8[0x895a] into ffff2f6f for \
+exhaust_vtc_thermal_base_temp_builder."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf29e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf29e"

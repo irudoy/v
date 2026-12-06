@@ -1,0 +1,18 @@
+summary = """
+Sums equilibrium exhaust eVTC coil temperatures ffff2f3e (B1) and ffff2f3f \
+(B2) as ffff2f58 + ffff2f55 - 100 + ffff2f56/ffff2f57 when exhaust target \
+ffff2327 > 0x80; otherwise sets both equal to base oil temperature \
+ffff359c."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf374"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf374"

@@ -1,0 +1,73 @@
+summary = """
+Bank 1 exhaust eVTC RPM base duty/current feedforward curve ([350, 292, 233, \
+175, 116, 58, 0, 0] over RPM axis 00015aa0) read by \
+exhaust_vtc_position_error_integrator 000c1152 (param_1 == 0) into ffff1416 \
+and added to the brake controller input word; not a Cranking Base Fuel \
+Schedule table."""
+note = [
+    """
+The only catalog entry with 1D-8 shape and uint16 elements is named Cranking \
+Base Fuel Schedule Table. Matching shape and type provides candidate \
+confidence only. Code links the map to an axis and result write at \
+site:000c1222 but does not trace the quantity to a semantic consumer. Result \
+disposition: writes. Blocking condition: At 000c1222, the target-map result \
+trace ends at a write through a calculated address; no durable RAM binding \
+exists, so no reader can be associated with this map. The shown consumer \
+000bfe88 reads only ffff1c7f and ffff1c8e, which belong to other writes of \
+accessor 000c1152.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[ledger]]
+registry = "findings"
+order = 263
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+notes = [0]
+identity = [0]
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_vtc_position_error_integrator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "00014a3a"
+level = "code"
+former = ["prompt-muskrat/tbl/7mfk-00014a3a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c1182"
+
+[[link]]
+type = "axis"
+to = "exhaust_cvtc_base_duty_rpm_axis/axis"
+slot = "x"
+layouts = ["7mfk"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c1204"
+note = "The census interpolation call passes this axis in the x slot."
+
+[[link]]
+type = "reader"
+to = "exhaust_vtc_position_error_integrator/fn"
+relies = "structure"
+supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c1182"

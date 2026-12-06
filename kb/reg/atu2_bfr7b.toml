@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "smart-chicken/fn"
+to = "intake_cvtc_atu_pwm_output_driver/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -231,6 +231,13 @@ supports = "identity"
 
 [[link]]
 type = "writer"
+to = "intake_cvtc_atu_pwm_output_driver/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
 to = "intake_cvtc_pwm_programmer_sh7059/fn"
 layouts = ["1ek7a", "1me3b"]
 
@@ -241,10 +248,3 @@ at = "1ek7a:0013b060"
 [[link.evidence]]
 kind = "l0"
 at = "1me3b:0011c482"
-
-[[link]]
-type = "writer"
-to = "smart-chicken/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"

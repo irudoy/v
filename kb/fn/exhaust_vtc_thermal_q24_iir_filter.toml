@@ -1,0 +1,16 @@
+summary = """
+First-order 32-bit Q24 IIR thermal filter around 0x32000000 (50 = 0 degC) \
+using time-constant word ROM16[0x94da] on equilibrium input ffff2f3e[bank]."""
+level = "code"
+role = "kernel"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf4a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf4a0"

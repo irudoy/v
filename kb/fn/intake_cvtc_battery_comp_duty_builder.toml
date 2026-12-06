@@ -1,0 +1,19 @@
+summary = """
+Battery-voltage compensates 32-bit pre-Vbatt intake CVTC duty ffff1a9c[bank] \
+by 150 / Vbatt (ffff1108, nominal 12.0 V) into live solenoid duty byte \
+ffff2440[bank] (0..255, x*39/100 percent), honoring override byte ffff1a59 \
+(ffff24a7.bit0) and force-full/zero masks."""
+level = "code"
+role = "service"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000be814"
+level = "code"
+former = ["ludicrous-albatross/fn/7mfk-000be814"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be814"

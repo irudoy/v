@@ -1,0 +1,177 @@
+summary = """
+Bank 1 intake CVTC base hold solenoid duty curve ([103..115] -> \
+40.17..44.85% at 12.0 V over oil-temp axis 00011bdb, active via \
+ROM8[0x8616].bit0 == 1). FUN 000be5bc stores raw in ffff1a7b and adds \
+(ffff16e8 - 0x00800000) + x<<16 -> ffff1a9c; FUN 000be814 divides by \
+Vbatt/150 into ATU-II live duty ffff2440 (x*39/100 percent)."""
+note = [
+    """
+The target-map branch passes through call 000be72a; alternate map branch \
+00012e72 converges with it at 000be792 and writes the same sink. The branch \
+condition is dynamic, and target-branch unreachability has not been proven. \
+After the write, live value r2 participates in saturating arithmetic \
+000be79e..000be7b6 and forms a separate write ffff1a9c, but assigned sink \
+ffff1a7b is not read. This noninvertible composition with an unknown base \
+quantity is not claimed as a physical map scale. Result disposition: writes. \
+Blocking condition: The target-sink trace stops at 000be798, where the \
+interpolated byte is written to ffff1a7b; the artifact contains no reads of \
+ffff1a7b, inline comparison of this sink, or returned value. The trace \
+therefore does not reach a consumer capable of establishing physical \
+semantics.""",
+]
+level = "code"
+role = "table"
+access = "explicit"
+unit = "percent"
+scale = "x*39/100"
+to_raw = "x*100/39"
+scale_level = "code"
+
+[[ledger]]
+registry = "findings"
+order = 230
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
+notes = [0]
+identity = [0, 1, 2, 3, 4, 5, 6]
+
+[[ledger.dependency]]
+role = "writes"
+to = "intake_cvtc_base_hold_duty_b1_raw/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "intake_cvtc_duty_b1/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "scale"
+
+[[symbol]]
+layout = "7mfk"
+address = "00012e82"
+level = "code"
+former = ["winged-quail/tbl/7mfk-00012e82"]
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000be722"
+value = {named = ["00012e82", "00026474", "00026740", "00026944", "00026c78", "ffff1a7b"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000be72a"
+value = {named = ["00012e82", "00026474", "00026740", "00026944", "00026c78", "ffff1a7b"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:000be798"
+value = {named = ["00012e82", "00026474", "00026740", "00026944", "00026c78", "ffff1a7b"], span = 1}
+key = "reference"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_1d_byte_8_lookup/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "interp_linear_u16_q16_directional/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_byte_axis_interp_search_core/fn/7mfk"
+relies = "structure"
+
+[[symbol.evidence]]
+kind = "trace"
+supports = "identity"
+to = "explicit_axis_second_pass_fraction/fn/7mfk"
+relies = "structure"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001520f"
+former = ["cerulean-goat/tbl/jk00c-0001520f"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:000c42a6"
+to = "7mfk:000be72a"
+count = 1
+value = 2
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "0001522f"
+former = ["nonchalant-frigatebird/tbl/jk00d-0001522f"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:000c42b2"
+to = "7mfk:000be72a"
+count = 1
+value = 2
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jl20a"
+address = "00012e82"
+former = ["funky-nautilus/tbl/jl20a-00012e82"]
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000be2ce"
+to = "7mfk:000be722"
+value = {call = "000be2d6", pool = "000be324", reader = "000be168", words = 227, wrapper = "00026470"}
+note = """
+JL20A reader 000be168 loads 00012e82 from pool 000be324 at 000be2ce (227 \
+masked words matching 7mfk:000be722), calling 00026470 at 000be2d6"""
+
+[[link]]
+type = "depends"
+to = "intake_cvtc_duty_b1/ram"
+relies = "structure"
+supports = "scale"
+role = "consumer"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "103*39/100=40.17"
+
+[[link]]
+type = "depends"
+to = "intake_cvtc_oil_temp_duty_axis/axis"
+relies = "structure"
+supports = "identity"
+role = "indexed_by"

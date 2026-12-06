@@ -1,0 +1,17 @@
+summary = """
+Computes HCAN mailbox register address base + mailbox_index * 0x20 + \
+field_offset (param_3 + param_1 * 0x20 + param_2)."""
+level = "code"
+role = "kernel"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c2efa"
+level = "code"
+former = ["vegan-mouse/fn/7mfk-000c2efa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c2efa"

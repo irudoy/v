@@ -1,0 +1,17 @@
+summary = """
+Computes the RPM-dependent exhaust eVTC coil heating offset (((RPM/50 - \
+ROM8[0x88ca]) * ROM8[0x869d] * 50 / 1000) >> 1) + 50 into ffff2f55 (degC+50 \
+scale)."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf0fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf0fa"

@@ -1,0 +1,18 @@
+summary = """
+Computes centered exhaust eVTC phase error ffff1240[bank] = clamp(ffff2327 - \
+ffff2324[bank] + 0x80, 0, 255) and position rate-of-change ffff16a8[bank] = \
+clamp(ffff2324[bank] - ffff232a[bank] + 0x80, 0, 255)."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c0d32"
+level = "code"
+former = ["neon-beaver/fn/7mfk-000c0d32"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c0d32"

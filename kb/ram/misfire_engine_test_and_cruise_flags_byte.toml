@@ -74,6 +74,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "exhaust_vtc_atu_pwm_output_driver/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "injector_oneshot_mask_scheduler/fn"
 type = "reader"
 end = "owner"
@@ -123,14 +131,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "misfire_revolution_window_update/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "precise-angelfish/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -462,6 +462,13 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "exhaust_vtc_atu_pwm_output_driver/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "injector_oneshot_mask_scheduler/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -511,13 +518,6 @@ supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "precise-angelfish/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

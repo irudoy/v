@@ -39,7 +39,7 @@ at = "7mfk:00042248"
 
 [[link]]
 type = "lookup"
-to = "olivine-bug/tbl"
+to = "intake_cvtc_oil_temp_hold_timer_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

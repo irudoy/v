@@ -1,0 +1,19 @@
+summary = """
+Under !ROM8[0x8615].bit6, monitors intake CVTC phase error \
+ffff1224[bank]-0x80 and previous error ffff1262[bank]-0x80 against deadband \
+thresholds ROM8[0x8d63]/ROM8[0x855b] with state ffff14c7/ffff14b3 and timers \
+ffff256a[bank], publishing centered dither offset ffff1a7e[bank] = 0x80 +/- \
+ROM8[0x8791..0x8792]."""
+level = "code"
+role = "service"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000be18e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be18e"

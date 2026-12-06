@@ -1,0 +1,17 @@
+summary = """
+Intake CVTC solenoid PWM output coordinator: calls \
+intake_cvtc_breakaway_pulse_timer 000bea78 and \
+intake_cvtc_atu_pwm_output_driver 000beace."""
+level = "code"
+role = "dispatch"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bea6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bea6e"

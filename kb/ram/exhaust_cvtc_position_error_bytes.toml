@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neon-beaver/fn"
+to = "exhaust_vtc_phase_error_and_rate_builder/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -107,7 +107,7 @@ role = "indexed_by"
 
 [[link]]
 type = "writer"
-to = "neon-beaver/fn"
+to = "exhaust_vtc_phase_error_and_rate_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

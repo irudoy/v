@@ -1,0 +1,18 @@
+summary = """
+Initializes Q24 exhaust eVTC coil temperatures ffff2f40/ffff2f44 to coolant \
+ffff106e<<24 on first pass (!ffff41d8.bit2), then invokes \
+exhaust_vtc_thermal_q24_iir_filter 000bf4a0 for Bank 1 and Bank 2 and saves \
+filtered states to ffff2f4c/ffff2f50."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf3f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf3f2"

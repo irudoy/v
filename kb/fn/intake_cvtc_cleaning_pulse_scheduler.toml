@@ -1,0 +1,17 @@
+summary = """
+Generates periodic single-tick intake CVTC OCV cleaning-pulse trigger \
+ffff24d3.bit6 via countdown timer ffff25ef (reloaded from ROM8[0x8de0]) \
+while permit flag ffff24a5.bit4 is active."""
+level = "code"
+role = "service"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bea04"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bea04"

@@ -1,0 +1,37 @@
+summary = """
+8-point uint16 RPM breakpoint axis [16, 32..128] (800..6400 RPM, x*50) \
+indexed by ffff11ae for exhaust_cvtc_rpm_base_duty_b1/b2 (00014a3a/00014a4a) \
+in exhaust_vtc_position_error_integrator 000c1152."""
+level = "code"
+unit = "rpm"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "00015aa0"
+level = "code"
+former = ["swinging-heron/axis/7mfk-00015aa0"]
+note = """
+The interpolation census gives these breakpoints as the X axis of \
+[[exhaust_cvtc_rpm_base_duty_b2/tbl]] and \
+[[exhaust_cvtc_rpm_base_duty_b1/tbl]]. The physical input quantity and its \
+scale are unresolved."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c1204"
+
+[[link]]
+type = "depends"
+to = "engine_speed_rpm_div_50_snapshot/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "16*50=800"

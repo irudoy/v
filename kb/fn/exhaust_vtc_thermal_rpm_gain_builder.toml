@@ -1,0 +1,17 @@
+summary = """
+Computes RPM-dependent cam-angle heating slope (RPM/50 - ROM8[0x895c]) * \
+((ROM8[0x84e0]*100)>>6) * 50 / 1000 + ROM8[0x8958] into ffff2f6e for \
+exhaust_vtc_thermal_cam_term_builder."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf1ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf1ac"

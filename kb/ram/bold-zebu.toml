@@ -10,14 +10,14 @@ at = "7mfk:000bcfae"
 
 [[link]]
 type = "lookup"
-to = "mustard-mastiff/tbl"
+to = "exhaust_cvtc_ctrl_gain_surface_b1/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 
 [[link]]
 type = "lookup"
-to = "ultramarine-tody/tbl"
+to = "exhaust_cvtc_ctrl_gain_surface_b2/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

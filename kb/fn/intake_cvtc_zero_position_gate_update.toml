@@ -1,0 +1,18 @@
+summary = """
+Updates intake CVTC zero-position rest gate ffff24a8.bit6 and settled flag \
+ffff246b.bit5 once target ffff2326 == 0x80 (0 degCA) and live duties \
+ffff2440/ffff2441 are both zero for timer ffff2534 (ROM8[0x883c])."""
+level = "code"
+role = "service"
+block = "cvtc_intake/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bdee4"
+level = "code"
+former = ["agate-puma/fn/7mfk-000bdee4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bdee4"

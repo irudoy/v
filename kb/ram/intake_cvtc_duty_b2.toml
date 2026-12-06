@@ -33,7 +33,7 @@ offset = 0x1
 
 [[ledger.dependency]]
 role = "consumer"
-to = "agate-puma/fn"
+to = "intake_cvtc_zero_position_gate_update/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ludicrous-albatross/fn"
+to = "intake_cvtc_battery_comp_duty_builder/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -233,14 +233,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "agate-puma/fn"
+to = "intake_cvtc_zero_position_gate_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "ludicrous-albatross/fn"
+to = "intake_cvtc_battery_comp_duty_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

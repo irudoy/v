@@ -1,0 +1,34 @@
+summary = """
+Bank 2 intake CVTC base hold solenoid duty byte (12 V nominal, x*39/100 \
+percent) interpolated from 00012e8a (or 00012e7a when ROM8[0x8616].bit0 == \
+0) in 000be5bc."""
+level = "code"
+block = "cvtc_intake/block"
+width = 8
+unit = "percent"
+scale = "x*39/100"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1a7c"
+level = "code"
+former = ["bright-oriole/ram/7mfk-ffff1a7c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be7e8"
+
+[[link]]
+type = "lookup"
+to = "coolant_shift16_biased_addend_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "intake_cvtc_base_hold_duty_b2/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

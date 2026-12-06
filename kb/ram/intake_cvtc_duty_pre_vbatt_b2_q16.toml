@@ -1,0 +1,25 @@
+summary = """
+Bank 2 32-bit Q16 pre-Vbatt intake CVTC solenoid duty command \
+clamp((ffff16ec - 0x00800000) + base_hold_duty_b2<<16, 0, 0x00ffffff) \
+written by 000be5bc and voltage-compensated into ffff2441 by 000be814."""
+level = "code"
+block = "cvtc_intake/block"
+width = 32
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1aa0"
+level = "code"
+former = ["carrot-locust/ram/7mfk-ffff1aa0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be804"
+
+[[link]]
+type = "lookup"
+to = "coolant_shift16_biased_addend_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

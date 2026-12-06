@@ -29,7 +29,7 @@ offset = 0x81c
 
 [[ledger.dependency]]
 role = "consumer"
-to = "grinning-fulmar/fn"
+to = "exhaust_vtc_battery_comp_duty_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -176,7 +176,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "grinning-fulmar/fn"
+to = "exhaust_vtc_battery_comp_duty_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

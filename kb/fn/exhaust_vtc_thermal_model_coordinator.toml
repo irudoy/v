@@ -1,0 +1,17 @@
+summary = """
+10-tick divider (ffff2f48 mod 10) coordinator for exhaust eVTC \
+electromagnetic brake coil thermal estimation: calls 000befb0 and the \
+thermal model chain 000bf0fa..000bf584."""
+level = "code"
+role = "dispatch"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bef6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bef6e"

@@ -371,7 +371,7 @@ from = "intake_cvtc_duty_command_b1/ram"
 to = "atu2_bfr7b/reg"
 effect = "converts"
 sign = "positive"
-via = ["smart-chicken/fn"]
+via = ["intake_cvtc_atu_pwm_output_driver/fn"]
 
 [step.research]
 state = "unresolved"
@@ -391,7 +391,7 @@ from = "intake_cvtc_duty_command_b2/ram"
 to = "atu2_bfr7a/reg"
 effect = "converts"
 sign = "positive"
-via = ["smart-chicken/fn"]
+via = ["intake_cvtc_atu_pwm_output_driver/fn"]
 
 [step.research]
 state = "unresolved"

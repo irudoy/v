@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "bright-oriole/ram"
+to = "intake_cvtc_base_hold_duty_b2_raw/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "carrot-locust/ram"
+to = "intake_cvtc_duty_pre_vbatt_b2_q16/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

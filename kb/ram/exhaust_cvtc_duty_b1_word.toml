@@ -59,7 +59,7 @@ note = "consumer"
 
 [[diagnostic.evidence]]
 kind = "trace"
-to = "precise-angelfish/fn/7mfk"
+to = "exhaust_vtc_atu_pwm_output_driver/fn/7mfk"
 relies = "structure"
 note = "consumer"
 
@@ -109,6 +109,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "exhaust_vtc_atu_pwm_output_driver/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "exhaust_vtc_bank_control_mode_update/fn"
 type = "reader"
 end = "owner"
@@ -132,16 +140,8 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "consumer"
-to = "precise-angelfish/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "grinning-fulmar/fn"
+to = "exhaust_vtc_battery_comp_duty_builder/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -334,6 +334,13 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "exhaust_vtc_atu_pwm_output_driver/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "exhaust_vtc_bank_control_mode_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -372,15 +379,8 @@ path = "defs/analysis/diagnostics/JK08A.sid22-pointer-read.toml"
 key = "sid22-v1:jk08a-pointer-read"
 
 [[link]]
-type = "reader"
-to = "precise-angelfish/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
 type = "writer"
-to = "grinning-fulmar/fn"
+to = "exhaust_vtc_battery_comp_duty_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

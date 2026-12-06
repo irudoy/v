@@ -1,0 +1,79 @@
+summary = """
+8-point uint16 exhaust cam angle breakpoint axis [128, 139..208] (0..40 \
+degCA, (x-128)*0.5) indexed by target ffff2327 and actual ffff2324[bank] for \
+exhaust_cvtc_ctrl_gain_surface_b1/b2 (0000f38e/0000f40e) in 000c0d90."""
+level = "code"
+unit = "degCA"
+scale = "(x-128)*0.5"
+to_raw = "x*2+128"
+scale_level = "code"
+
+[[symbol]]
+layout = "7mfk"
+address = "000149aa"
+level = "code"
+former = ["independent-gazelle/axis/7mfk-000149aa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c1072"
+
+[[symbol]]
+layout = "jk00c"
+address = "00016dbc"
+former = ["defiant-ringtail/axis/jk00c-00016dbc"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00c:000c6d36"
+to = "7mfk:000c1072"
+count = 1
+value = 7
+note = """
+reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C \
+interpolation operands"""
+
+[[symbol]]
+layout = "jk00d"
+address = "00016ddc"
+former = ["horned-cassowary/axis/jk00d-00016ddc"]
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "jk00d:000c72ea"
+to = "7mfk:000c1072"
+count = 1
+value = 7
+note = """
+unique call-ordinal operands through reviewed interpolation-wrapper \
+correspondence"""
+
+[[symbol]]
+layout = "jl20a"
+address = "000149aa"
+former = ["roaring-muskox/axis/jl20a-000149aa"]
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl20a:000c0c12"
+to = "7mfk:000c1066"
+value = {call = "000c0c1e", pool = "000c0d88", reader = "000c093c", words = 313, wrapper = "0002626c"}
+note = """
+JL20A reader 000c093c loads 000149aa from pool 000c0d88 at 000c0c12 (313 \
+masked words matching 7mfk:000c1066), calling 0002626c at 000c0c1e"""
+
+[[link]]
+type = "depends"
+to = "exhaust_cvtc_target/ram"
+relies = "level"
+supports = "scale"
+role = "index"
+
+[[link.evidence]]
+kind = "arithmetic"
+supports = "scale"
+value = "(208-128)*0.5=40"

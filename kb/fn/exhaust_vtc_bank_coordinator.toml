@@ -48,6 +48,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "exhaust_vtc_atu_pwm_output_driver/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "exhaust_vtc_bank_control_mode_update/fn"
 type = "depends"
 end = "owner"
@@ -57,34 +66,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "exhaust_vtc_battery_comp_duty_builder/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_vtc_phase_error_and_rate_builder/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "exhaust_vtc_position_error_integrator/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "grinning-fulmar/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "neon-beaver/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "precise-angelfish/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -233,6 +233,14 @@ role = "consumer"
 
 [[link]]
 type = "depends"
+to = "exhaust_vtc_atu_pwm_output_driver/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "exhaust_vtc_bank_control_mode_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -241,31 +249,23 @@ role = "consumer"
 
 [[link]]
 type = "depends"
+to = "exhaust_vtc_battery_comp_duty_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "exhaust_vtc_phase_error_and_rate_builder/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "exhaust_vtc_position_error_integrator/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "grinning-fulmar/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "neon-beaver/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "precise-angelfish/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

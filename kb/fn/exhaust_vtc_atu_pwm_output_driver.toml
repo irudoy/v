@@ -1,0 +1,19 @@
+summary = """
+SH7058 ATU-II PWM output driver for Bank 1 (0xfffff596) and Bank 2 \
+(0xfffff594) exhaust eVTC electromagnetic brake actuators (period registers \
+0xfffff58c/0xfffff58e): scales ffff1aac/ffff1aae via ROM8[0x8dfd] * 125 \
+through 00022508."""
+level = "code"
+role = "consumer"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c2152"
+level = "code"
+former = ["precise-angelfish/fn/7mfk-000c2152"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c2152"

@@ -126,13 +126,13 @@ key = "body"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "garnet-squid/fn/7mfk"
+to = "hcan_reg_byte_write/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "vegan-mouse/fn/7mfk"
+to = "hcan_mailbox_offset_address/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

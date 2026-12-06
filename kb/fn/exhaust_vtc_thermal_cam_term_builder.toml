@@ -1,0 +1,17 @@
+summary = """
+Computes per-bank exhaust eVTC retard heating offset (cam_actual - \
+ROM8[0x88ee] - 128) * ffff2f6e / 400 + 50 from ffff2324 (B1) and ffff2325 \
+(B2) into ffff2f56/ffff2f57 (degC+50 scale)."""
+level = "code"
+role = "service"
+block = "cvtc_exhaust/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bf220"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bf220"
