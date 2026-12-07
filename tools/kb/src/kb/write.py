@@ -866,17 +866,21 @@ class Change:
             spec = None if whole else specs.get(name)
             table[name] = _merged(table.get(name), checked(spec, name, value))
         if op.get("layout") is None and isinstance(table, dict) and table.get("ledger"):
-            if "scale_level" in keys and table.get("scale_level"):
-                for marker in table["ledger"]:
-                    if (marker.get("registry") in ("findings", "axes")
-                            and "scale_conf" not in marker.get("fields", ())):
-                        marker["fields"] = [*marker.get("fields", ()), "scale_conf"]
-            elif "scale_level" in unset:
-                for marker in table["ledger"]:
-                    if "scale_conf" in marker.get("fields", ()):
-                        marker["fields"] = [field for field in marker["fields"]
-                                            if field != "scale_conf"]
-                    marker.pop("scale", None)
+            scale_cols = (("unit", "units"), ("scale", "scale_expr"),
+                          ("to_raw", "to_byte"), ("scale_level", "scale_conf"))
+            for key_name, col_name in scale_cols:
+                if key_name in keys and table.get(key_name):
+                    for marker in table["ledger"]:
+                        if (marker.get("registry") in ("findings", "axes")
+                                and col_name not in marker.get("fields", ())):
+                            marker["fields"] = [*marker.get("fields", ()), col_name]
+                elif key_name in unset:
+                    for marker in table["ledger"]:
+                        if col_name in marker.get("fields", ()):
+                            marker["fields"] = [field for field in marker["fields"]
+                                                if field != col_name]
+                        if key_name == "scale_level":
+                            marker.pop("scale", None)
         if op.get("layout") == "7mfk" and "evidence" in keys and isinstance(table, dict):
             meaning, _ = self.resolve(op["ref"])
             _, doc = self.document(meaning)
@@ -884,7 +888,10 @@ class Change:
                 ev_list = table.get("evidence") or ()
                 for marker in doc["ledger"]:
                     for supports in ("identity", "scale"):
-                        if supports in marker:
+                        if supports in marker or (
+                            supports == "scale"
+                            and marker.get("registry") in ("findings", "axes")
+                        ):
                             matched = [idx for idx, item in enumerate(ev_list)
                                        if item.get("supports", "identity") == supports]
                             if matched:
