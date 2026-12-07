@@ -1,0 +1,14 @@
+summary = """
+CAN bus-off and node-timeout monitor (DTC 0x55 U1000, 0x52 U1001): \
+aggregates HCAN1 errors and node status against DID 0x130f mask 000119ce."""
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00092844"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00092844"

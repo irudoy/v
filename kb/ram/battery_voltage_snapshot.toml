@@ -58,7 +58,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "asparagus-chachalaca/fn"
+to = "af_heater_circuit_p0031_p0051_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -772,6 +772,13 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "af_heater_circuit_p0031_p0051_monitor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "app_channel_one_reports_sh7059/fn"
 layouts = ["1me3b", "1ek7a"]
 
@@ -795,13 +802,6 @@ at = "1me3b:000fa9f4"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0010ead6"
-
-[[link]]
-type = "reader"
-to = "asparagus-chachalaca/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

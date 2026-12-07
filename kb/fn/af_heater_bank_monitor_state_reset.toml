@@ -1,0 +1,14 @@
+summary = """
+Resets per-bank A/F sensor 1 heater diagnostic flags, counters, and timers \
+for bank 0 or bank 1."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00093af2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00093af2"

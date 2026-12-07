@@ -1,0 +1,14 @@
+summary = """
+Compares ECM cross-check P0605 (0x66) delta against threshold 0x39 and \
+reloads or decrements fault debounce timer."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009111e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009111e"

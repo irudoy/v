@@ -1,0 +1,14 @@
+summary = """
+Reports DTC 0x53 (P0605) via 0007d8b8 when sub-CPU heartbeat stuck, \
+mismatch, or period fault latches."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00092730"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00092730"

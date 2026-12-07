@@ -1,0 +1,14 @@
+summary = """
+Initializes the monitored word counter to its default midpoint value for ECM \
+window monitor P0605 (0x78)."""
+role = "init"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00091e10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00091e10"

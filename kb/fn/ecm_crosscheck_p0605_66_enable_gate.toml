@@ -1,0 +1,14 @@
+summary = """
+Enable precondition gate for ECM cross-check P0605 (0x66): stores enable \
+flag based on config mask and operating state flags."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000910c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000910c2"

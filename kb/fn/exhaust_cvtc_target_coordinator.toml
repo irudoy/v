@@ -36,15 +36,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "apricot-echidna/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "exhaust_cam_reference_deviation_monitor/fn"
 type = "depends"
 end = "owner"
@@ -64,6 +55,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "exhaust_vtc_diagnostic_coordinator/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_vtc_phase_tracking_p0014_p0024_monitor/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -390,14 +390,6 @@ value = 19
 
 [[link]]
 type = "depends"
-to = "apricot-echidna/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "exhaust_cam_reference_deviation_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -415,6 +407,14 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "exhaust_vtc_diagnostic_coordinator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "exhaust_vtc_phase_tracking_p0014_p0024_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

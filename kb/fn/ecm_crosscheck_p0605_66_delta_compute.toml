@@ -1,0 +1,14 @@
+summary = """
+Computes absolute 16-bit difference between redundant channels for ECM \
+cross-check P0605 (0x66)."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000910f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000910f0"

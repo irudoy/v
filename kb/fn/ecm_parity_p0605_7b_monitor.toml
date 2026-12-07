@@ -1,0 +1,14 @@
+summary = """
+ECM complementary-flag cross-check monitor (DTC 0x7b P0605) run from \
+coherent_snapshot: verifies redundant state bit pairs."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00091c78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00091c78"

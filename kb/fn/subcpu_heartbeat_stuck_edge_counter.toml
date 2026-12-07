@@ -1,0 +1,14 @@
+summary = """
+Counts consecutive cycles where sub-CPU heartbeat input fails to toggle \
+between states."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00092614"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00092614"

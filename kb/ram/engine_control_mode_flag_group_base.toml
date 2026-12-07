@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "majestic-carp/fn"
+to = "tcm_mil_request_p1700_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -156,7 +156,7 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "majestic-carp/fn"
+to = "tcm_mil_request_p1700_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

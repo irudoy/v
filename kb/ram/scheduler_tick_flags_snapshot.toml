@@ -36,6 +36,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "exhaust_vtc_phase_p0014_p0024_clear_evaluator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "misfire_monitor_coordinator/fn"
 type = "reader"
 end = "owner"
@@ -45,14 +53,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "rotational_speed_request_limiter/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "weightless-coati/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -269,6 +269,13 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "exhaust_vtc_phase_p0014_p0024_clear_evaluator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "misfire_monitor_coordinator/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -296,13 +303,6 @@ role = "indexed_by"
 [[link]]
 type = "reader"
 to = "rotational_speed_request_limiter/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "weightless-coati/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,14 @@
+summary = """
+Coordinator for ECM internal cross-check monitor P0605 (0x66): sequences \
+gate 000910c2, delta 000910f0, compare 0009111e, and report 0009115a."""
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000910b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000910b0"

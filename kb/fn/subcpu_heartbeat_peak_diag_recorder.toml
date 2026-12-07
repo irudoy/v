@@ -1,0 +1,14 @@
+summary = """
+Records peak stuck-edge, phase-mismatch, and clamped period-delta \
+diagnostics for sub-CPU heartbeat monitor P0605 (0x53)."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000927a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000927a0"

@@ -1,0 +1,14 @@
+summary = """
+Computes HCAN1 mailbox RAM byte address from mailbox index (stride 0x20) and \
+byte offset."""
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00093406"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00093406"

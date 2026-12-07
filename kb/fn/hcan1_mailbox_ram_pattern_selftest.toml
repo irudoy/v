@@ -1,0 +1,14 @@
+summary = """
+Tests HCAN1 mailbox RAM cells with 0xaa and 0x55 write-verify patterns via \
+hcan_reg_byte_write_verify (000c2ed8)."""
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000931d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000931d8"

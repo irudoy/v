@@ -1,0 +1,14 @@
+summary = """
+Coordinator for ECM internal cross-check monitor P0605 (0x67): invokes \
+enable gate 00090ff8 and delta evaluator 00091034."""
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00090fec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00090fec"

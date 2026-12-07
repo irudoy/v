@@ -1,0 +1,14 @@
+summary = """
+Enable precondition gate for A/T vehicle speed delta monitor P1720 (0x6c): \
+checks engine run, battery voltage, and speed thresholds."""
+role = "monitor"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00091f4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00091f4c"

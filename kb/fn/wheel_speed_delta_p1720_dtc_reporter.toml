@@ -1,0 +1,14 @@
+summary = """
+Debounces wheel/vehicle speed discrepancy and reports DTC 0x6c (P1720) via \
+0007d8b8."""
+role = "monitor"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00092006"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00092006"

@@ -1,0 +1,14 @@
+summary = """
+Audits the 30-entry HCAN1 message status table for stuck transmission/error \
+flags during CAN self-test."""
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00093292"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00093292"

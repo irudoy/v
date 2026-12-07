@@ -1,0 +1,14 @@
+summary = """
+Initializes all 32 HCAN1 mailbox control slots and starts the HCAN1 mailbox \
+RAM self-test sequence from hcan1_init."""
+role = "init"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000930e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000930e4"

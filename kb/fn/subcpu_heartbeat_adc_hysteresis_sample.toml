@@ -1,0 +1,14 @@
+summary = """
+Samples ADC AN10 heartbeat feedback word (ffff362c >> 2) through hysteresis \
+comparator 00025998 (thresholds 0x32/0x96)."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000925a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000925a4"

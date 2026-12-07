@@ -1,0 +1,14 @@
+summary = """
+ECM windowed counter range monitor (DTC 0x78 P0605): tracks out-of-range \
+counts and reports fault after consecutive violations."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00091e1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00091e1a"

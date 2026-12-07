@@ -60,14 +60,6 @@ scale = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "apricot-echidna/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "exhaust_cam_reference_deviation_monitor/fn"
 type = "reader"
 end = "owner"
@@ -93,6 +85,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "exhaust_vtc_diagnostic_coordinator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "exhaust_vtc_phase_tracking_p0014_p0024_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -690,13 +690,6 @@ role = "from_map"
 
 [[link]]
 type = "reader"
-to = "apricot-echidna/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "exhaust_cam_reference_deviation_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -731,6 +724,13 @@ to = "exhaust_vtc_diagnostic_coordinator/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = ["identity", "scale"]
+
+[[link]]
+type = "reader"
+to = "exhaust_vtc_phase_tracking_p0014_p0024_monitor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
 
 [[link]]
 type = "reader"

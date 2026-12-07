@@ -1,0 +1,14 @@
+summary = """
+Delta evaluator for ECM cross-check P0605 (0x67): computes abs difference \
+via 00022590 and reports DTC 0x67 when delta exceeds 100."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00091034"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00091034"

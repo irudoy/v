@@ -1,0 +1,14 @@
+summary = """
+Resets debounce timer (0x14) and counter for ECM complementary-flag \
+cross-check P0605 (0x7b)."""
+role = "init"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00091c68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00091c68"

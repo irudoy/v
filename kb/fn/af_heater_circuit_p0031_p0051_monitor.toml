@@ -1,0 +1,15 @@
+summary = """
+Per-bank A/F sensor 1 heater low-circuit monitor (DTC 0xf8 P0031 bank 1, \
+0xfa P0051 bank 2) invoked from diagnostic update."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00093c40"
+former = ["asparagus-chachalaca/fn/7mfk-00093c40"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00093c40"

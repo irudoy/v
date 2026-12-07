@@ -1,0 +1,14 @@
+summary = """
+Coordinator for A/T vehicle speed delta monitor P1720 (0x6c): invokes enable \
+gate 00091f4c, diff 00091fa2, and reporter 00092006."""
+role = "dispatch"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009206a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009206a"

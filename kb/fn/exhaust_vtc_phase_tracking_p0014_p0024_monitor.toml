@@ -1,0 +1,15 @@
+summary = """
+Per-bank exhaust VTC phase tracking monitor (P0014/P0024): compares actual \
+vs target exhaust cam phase and advances fault timers."""
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00090256"
+former = ["apricot-echidna/fn/7mfk-00090256"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00090256"

@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "weightless-coati/fn"
+to = "exhaust_vtc_phase_p0014_p0024_clear_evaluator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -125,7 +125,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "weightless-coati/fn"
+to = "exhaust_vtc_phase_p0014_p0024_clear_evaluator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

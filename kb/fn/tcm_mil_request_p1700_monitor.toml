@@ -1,7 +1,13 @@
+summary = """
+TCM MIL request monitor (DTC 0x63 P1700): reports or clears P1700 based on \
+CAN TCM MIL request flags and enable masks."""
+role = "monitor"
+block = "transmission/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "00090f24"
-name = "majestic-carp"
+former = ["majestic-carp/fn/7mfk-00090f24"]
 
 [[symbol.evidence]]
 kind = "l0"

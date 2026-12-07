@@ -1,0 +1,14 @@
+summary = """
+Counts phase mismatches between commanded toggle bit and sampled sub-CPU \
+heartbeat state across 10-cycle windows."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009266a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009266a"

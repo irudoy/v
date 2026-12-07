@@ -1,0 +1,14 @@
+summary = """
+Verifies HCAN1 TXPR/interrupt status registers clear to zero after writing \
+0xffff twice during CAN self-test."""
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009333e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009333e"

@@ -1,0 +1,14 @@
+summary = """
+Zeroes the 11-entry A/F sensor 1 heater diagnostic history buffers and \
+accumulator flags."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00093bc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00093bc8"

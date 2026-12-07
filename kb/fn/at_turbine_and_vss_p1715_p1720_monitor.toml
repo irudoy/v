@@ -1,0 +1,15 @@
+summary = """
+A/T input turbine speed (P1715 0x6d) and vehicle speed (P1720 0x6c) \
+plausibility monitor comparing filtered speed ratios."""
+role = "monitor"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00093424"
+former = ["impossible-eel/fn/7mfk-00093424"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00093424"

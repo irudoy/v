@@ -1,0 +1,14 @@
+summary = """
+Computes absolute difference between expected and measured sub-CPU heartbeat \
+period words."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000926c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000926c8"

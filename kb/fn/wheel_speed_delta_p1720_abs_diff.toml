@@ -1,0 +1,14 @@
+summary = """
+Computes absolute difference between primary and secondary vehicle speed \
+words via 00022590 and latches threshold exceedance bit."""
+role = "monitor"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00091fa2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00091fa2"

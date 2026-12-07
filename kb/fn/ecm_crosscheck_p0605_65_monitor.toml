@@ -1,0 +1,14 @@
+summary = """
+ECM redundant-channel cross-check monitor for DTC 0x65 (P0605): reports \
+fault when absolute signed delta exceeds 100."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009131c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009131c"

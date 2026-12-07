@@ -1,0 +1,14 @@
+summary = """
+Debounces sub-CPU heartbeat period delta >= 0x17 and latches fault flag bit \
+2."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000926f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000926f2"

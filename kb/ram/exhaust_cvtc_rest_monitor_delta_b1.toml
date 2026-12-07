@@ -31,7 +31,7 @@ offset = 0x42e
 
 [[ledger.dependency]]
 role = "consumer"
-to = "apricot-echidna/fn"
+to = "exhaust_vtc_phase_tracking_p0014_p0024_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "apricot-echidna/fn"
+to = "exhaust_vtc_phase_tracking_p0014_p0024_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

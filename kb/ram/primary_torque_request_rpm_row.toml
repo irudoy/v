@@ -56,7 +56,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "coolant_gated_torque_request_limit_builder/fn"
+to = "at_turbine_and_vss_p1715_p1720_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "impossible-eel/fn"
+to = "coolant_gated_torque_request_limit_builder/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -351,6 +351,13 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "at_turbine_and_vss_p1715_p1720_monitor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "coolant_gated_torque_request_limit_builder/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -358,13 +365,6 @@ supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "impossible-eel/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

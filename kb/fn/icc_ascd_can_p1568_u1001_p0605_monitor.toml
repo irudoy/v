@@ -1,0 +1,14 @@
+summary = """
+CAN ICC/ASCD and safety-link communication monitor: evaluates timeouts and \
+message integrity for P0605 (0x7c/0x7d), U1001 (0x83), and P1568 (0x81)."""
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000920c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000920c4"

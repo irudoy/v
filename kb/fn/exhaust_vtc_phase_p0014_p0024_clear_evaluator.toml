@@ -1,0 +1,15 @@
+summary = """
+Per-bank exhaust VTC P0014/P0024 pass/healing evaluator: clears stored fault \
+0xd2/0xd3 via 0008c348 when tracking criteria pass."""
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000904c2"
+former = ["weightless-coati/fn/7mfk-000904c2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000904c2"
