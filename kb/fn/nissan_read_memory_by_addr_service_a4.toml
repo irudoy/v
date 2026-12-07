@@ -1,0 +1,18 @@
+title = "Handle Nissan KWP SID 0xA4 read memory/EEPROM by address"
+summary = """
+Dispatched by 0002f928 for SID 0xA4 (response 0xE4). Reads 1 byte at a \
+32-bit address directly, or handles asynchronous EEPROM/special ranges \
+(0xFFFE, 0x01FF60+) with NRC 0x78 ResponsePending."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000331c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000331c0"

@@ -1,0 +1,18 @@
+title = "Select minimum O2/A-F Bank 2 IUMPR ratio for Mode 0x09 IPT"
+summary = """
+Compares three Bank 2 O2/A-F IUMPR (numerator, denominator) pairs using \
+000376e0 and packs the minimum-ratio 4-byte pair into the Mode 0x09 InfoType \
+0x08 TX buffer."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000321a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000321a8"

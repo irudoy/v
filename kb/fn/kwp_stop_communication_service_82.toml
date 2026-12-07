@@ -1,0 +1,17 @@
+title = "Handle KWP2000 SID 0x82 StopCommunication"
+summary = """
+Dispatched by 0002f928 for SID 0x82. Replies 0xC2 and flags session close, \
+or rejects with NRC 0x10 while security-unlocked reprogramming is active."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00033f30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00033f30"

@@ -1,0 +1,17 @@
+title = "Swap 16-bit left and right halves in Nissan Feistel cipher"
+summary = """
+Exchanges the two 16-bit halfwords pointed to by param_1 and param_2 between \
+Feistel rounds A and B."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034f8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034f8e"

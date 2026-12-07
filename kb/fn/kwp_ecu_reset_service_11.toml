@@ -1,0 +1,17 @@
+title = "Handle KWP2000 SID 0x11 ECUReset"
+summary = """
+Dispatched by 0002f928 for SID 0x11. Accepts subfunction 0x80, clears status \
+latch, and sends positive response 0x51 (NRC 0x12 otherwise)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000347e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000347e4"

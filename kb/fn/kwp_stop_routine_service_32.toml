@@ -1,0 +1,18 @@
+title = "Handle KWP2000 SID 0x32 StopRoutineByLocalIdentifier"
+summary = """
+Dispatched by 0002f928 for SID 0x32 (response 0x72). Checks completion flags \
+for routines 1..12, emitting NRC 0x78 while busy or clearing the routine \
+enable bit and replying 0x72 <id>."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00033dd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00033dd4"

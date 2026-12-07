@@ -1,0 +1,17 @@
+title = "Infinite spinloop forcing SH7058 hardware WDT reset"
+summary = """
+Called by diagnostic_transport_state_machine (0002ea0a) to force an MCU \
+reset via hardware watchdog timeout."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034e54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034e54"

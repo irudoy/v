@@ -1,0 +1,18 @@
+title = "Compute 32-bit Nissan SH7058 SID 0x27 SecurityAccess key"
+summary = """
+Derives the expected 32-bit SecurityAccess key from the 32-bit seed using \
+the 3-round Nissan Feistel cipher (00034f6c -> 00034f8e -> 00034f98) with \
+ROM round keys."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034e82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034e82"

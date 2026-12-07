@@ -1,0 +1,18 @@
+title = "Handle Nissan SID 0xBF reprogramming kernel handoff"
+summary = """
+Dispatched by 0002f928 in reprogramming state 4 for SID 0xBF (response \
+0xFF). Subfunction 0x00 acknowledges ready; subfunction 0x01 advances state \
+to 5 to trigger RAM-kernel jump in 00034b70."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003475c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003475c"

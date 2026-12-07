@@ -1,0 +1,18 @@
+title = "Handle KWP2000 SID 0x36 TransferData for RAM kernel blocks"
+summary = """
+Dispatched by 0002f928 in reprogramming state 3 for SID 0x36 (response \
+0x76). Validates sequential block index and bounds, decrypts each 32-byte \
+block into RAM via 00034ed4, and replies 0x76 (or NRC 0x90)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000345f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000345f4"

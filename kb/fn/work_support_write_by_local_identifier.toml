@@ -425,13 +425,13 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "amethyst-squirrel/fn/7mfk"
+to = "kwp_negative_response_7f_sender/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "ginger-adder/fn/7mfk"
+to = "work_support_service_3b_ack_7b_sender/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

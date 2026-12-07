@@ -1,0 +1,18 @@
+title = "Decrypt 32-byte SID 0x36 reprogramming block into RAM"
+summary = """
+Decrypts eight 32-bit big-endian words from the SID 0x36 RX payload into \
+target RAM using the inverse 3-round Nissan Feistel cipher (00034f98 -> \
+00034f8e -> 00034f6c)."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034ed4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034ed4"

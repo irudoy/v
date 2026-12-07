@@ -1,0 +1,19 @@
+title = "Handle KWP2000/OBD-II Mode 0x09 vehicle information requests"
+summary = """
+Dispatched by 0002f928 for SID 0x09 (response 0x49). Serves InfoTypes 0x00 \
+(supported bitmap), 0x01/0x02 (17-byte VIN in 5 messages), 0x03/0x04 \
+(CALID), 0x05/0x06 (CVN, NRC 0x21 while background sum pending), and \
+0x07/0x08 (8-message IPT/IUMPR counters via 000320bc/000321a8/0003227a)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00031718"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00031718"

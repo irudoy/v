@@ -1,0 +1,19 @@
+title = "Handle KWP2000 SID 0x34 RequestDownload for reprogramming"
+summary = """
+Dispatched by 0002f928 for SID 0x34 (response 0x74). Validates reprogramming \
+preconditions (0x83) or unlocked security state 2 (0x80), emits NRC 0x78 \
+while idle/safe checks settle, sends 0x74 0x80/0x83, and enters \
+reprogramming_ram_kernel_download_loop (00034b70)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034410"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034410"

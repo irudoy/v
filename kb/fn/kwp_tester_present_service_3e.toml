@@ -1,0 +1,18 @@
+title = "Handle KWP2000 SID 0x3E TesterPresent"
+summary = """
+Dispatched by 0002f928 for SID 0x3E. Replies 0x7E via \
+kwp_tx_frame_finalize_and_send (0002ec9a) to keep the diagnostic session \
+alive."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034168"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034168"

@@ -1,0 +1,20 @@
+title = "Handle KWP2000 SID 0x27 SecurityAccess (seed and key)"
+summary = """
+Dispatched by 0002f928 for SID 0x27 (response 0x67). Subfunction 0x01 checks \
+preconditions (NRC 0x21/0x92..0x95/0x36/0x37), builds a 32-bit seed, and \
+invokes nissan_sh7058_security_seed_to_key (00034e82); subfunction 0x02 \
+verifies the 32-bit key (NRC 0x35 + 100-tick lockout on mismatch) and \
+unlocks state 2."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00033578"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00033578"

@@ -1,0 +1,19 @@
+title = "Handle KWP2000 SID 0x37 RequestTransferExit and kernel verify"
+summary = """
+Dispatched by 0002f928 in reprogramming state 3/4 for SID 0x37 (response \
+0x77). Arms background 16-bit checksum verification (00034dbc), sends NRC \
+0x78 while computing, and transitions to state 4 on match (or NRC 0x91 on \
+mismatch)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003469c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003469c"

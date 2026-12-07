@@ -1,0 +1,18 @@
+title = "Handle KWP2000 SID 0x1A ReadECUIdentification"
+summary = """
+Dispatched by 0002f928 for SID 0x1A (response 0x5A). Serves IDs 0x80 (2-byte \
+ID), 0x81 (6-byte ECU part number), 0x82 (16-byte SW/part string), and 0x83 \
+(async 4-byte ROM checksum/CVN with NRC 0x78 pending)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00032dc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00032dc8"

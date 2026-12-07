@@ -1,0 +1,17 @@
+title = "Send KWP2000/UDS 0x7F negative response frame"
+summary = """
+Formats a 3-byte KWP2000 negative response (0x7f, sid, nrc), clears pending \
+flags, and transmits via kwp_tx_frame_finalize_and_send (0002ec9a)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034114"
+former = ["amethyst-squirrel/fn/7mfk-00034114"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034114"

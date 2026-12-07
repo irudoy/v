@@ -1,0 +1,18 @@
+title = "Send KWP2000 SID 0x3B positive response 0x7B <LID>"
+summary = """
+Formats the 2-byte positive response (0x7b, active LID) for \
+work_support_write_by_local_identifier (00034194) and transmits via \
+0002ec9a."""
+level = "code"
+role = "service"
+block = "work_support/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000343b8"
+former = ["ginger-adder/fn/7mfk-000343b8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000343b8"

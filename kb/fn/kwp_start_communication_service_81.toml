@@ -1,0 +1,18 @@
+title = "Handle KWP2000 SID 0x81 StartCommunication"
+summary = """
+Dispatched by 0002f928 for SID 0x81. Validates target address \
+(0x10/0x11/0xFE), configures header mode flag, and replies 0xC1 0xE9 0x8F or \
+0xC1 0x5D 0x8F."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00033780"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00033780"

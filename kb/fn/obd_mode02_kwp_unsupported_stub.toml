@@ -1,0 +1,17 @@
+title = "Return NRC 0x11 for OBD Mode 0x02 on KWP2000 channel"
+summary = """
+Dispatched by nissan_diagnostic_service_dispatcher (0002f928) for SID 0x02; \
+rejects with NRC 0x11 via kwp_negative_response_7f_sender (00034114)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00031700"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00031700"

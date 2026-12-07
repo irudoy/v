@@ -1,0 +1,18 @@
+title = "Compute incremental 1 MB ROM checksum for CVN and SID 0x1A 0x83"
+summary = """
+Sums the 1 MB ROM image in 1024-byte slices (1024 passes) into full-ROM and \
+calibration-excluded 32-bit accumulators, publishing the completed 4-byte \
+checksum for SID 0x1A 0x83 and Mode 0x09 CVN."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003483c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003483c"

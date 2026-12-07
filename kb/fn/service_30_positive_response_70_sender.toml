@@ -1,0 +1,17 @@
+title = "Send KWP2000 SID 0x30 positive response 0x70 <IOLID>"
+summary = """
+Formats the 2-byte positive response (0x70, active IOLID) for \
+nissan_service_30_output_control (00030c4c) and transmits via 0002ec9a."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000316ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000316ba"

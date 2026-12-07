@@ -1,0 +1,17 @@
+title = "Nissan SH7058 Feistel cipher round A (x5 + shift-14 mix)"
+summary = """
+Computes *L ^= ((*R + K0) * 5 + (u16(*R + K0) >> 14)) - 1 for SID 0x27 key \
+derivation and SID 0x36 block decryption."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034f6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034f6c"

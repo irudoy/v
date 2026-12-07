@@ -1,0 +1,18 @@
+title = "Handle Nissan KWP SID 0xA3 read active and pending DTCs"
+summary = """
+Dispatched by 0002f928 for SID 0xA3 (response 0xE3). Scans the DTC status \
+table for confirmed (bit4, age < 40) and pending (bit6, tag 0xf5) DTCs and \
+emits (code_hi, code_lo, status) triples."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00032c7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00032c7c"

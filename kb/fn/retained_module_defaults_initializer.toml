@@ -232,7 +232,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "merry-seal/fn/7mfk"
+to = "eeprom_cvn_word_pair_loader/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

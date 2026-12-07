@@ -1,0 +1,18 @@
+title = "Compute incremental secondary calibration CVN checksum"
+summary = """
+Walks the calibration/ROM region in 8-step slices combining byte sums and \
+indexed lookup values, storing the 4-byte Mode 0x09 InfoType 0x06 CVN result \
+and latching completion bit 3."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00034958"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034958"
