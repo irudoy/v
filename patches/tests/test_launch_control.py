@@ -1,0 +1,338 @@
+"""Unit and scenario tests for the LCCF v1 Launch Control reference model."""
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+from patches import launch_control as lc
+
+STOCK_F_AXIS = (0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45)
+STOCK_F_VALUES = (0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225)
+
+
+def _table() -> lc.EfficiencyTable:
+    return lc.EfficiencyTable.from_curve(STOCK_F_AXIS, STOCK_F_VALUES)
+
+
+def _calibration(**overrides) -> lc.Calibration:
+    slots = (
+        lc.Slot(),
+        lc.Slot(stationary_rpm_native=320, stationary_soft_width_native=20, rolling_ki=4,
+                stationary_trim=40, rolling_trim=20, floor_command=120),
+        lc.Slot(stationary_rpm_native=240, stationary_soft_width_native=0, rolling_ki=2,
+                stationary_trim=30, rolling_trim=25, floor_command=120),
+        lc.Slot(),
+        lc.Slot(),
+    )
+    base = lc.Calibration(
+        stationary_enable_mask=0b00110,  # Maps 2 & 3
+        rolling_enable_mask=0b00110,     # Maps 2 & 3
+        slots=slots,
+    )
+    return replace(base, **overrides)
+
+
+def _stationary_inputs(**overrides) -> lc.Inputs:
+    base = lc.Inputs(
+        active_index=1,
+        brake_pressed=True,
+        stationary_live=True,
+        accel_pressed=True,
+        speed=0,
+        speed_wire_word=0,
+        speed_frame_age=1,
+        hcan1_state=lc.HCAN1_INITIALIZED_MASK,
+        port_input_state=lc.PL4_READY_MASK,
+        rpm_native=160,  # 2000 RPM
+        pedal=150,
+        coolant=135,
+    )
+    return replace(base, **overrides)
+
+
+def _rolling_inputs(**overrides) -> lc.Inputs:
+    base = lc.Inputs(
+        active_index=1,
+        button=lc.BUTTON_CANCEL,
+        brake_pressed=False,
+        stationary_live=False,
+        accel_pressed=True,
+        speed=500,  # 50.0 km/h
+        speed_wire_word=5000,
+        speed_frame_age=1,
+        hcan1_state=lc.HCAN1_INITIALIZED_MASK,
+        port_input_state=lc.PL4_READY_MASK,
+        rpm_native=280,  # 3500 RPM
+        pedal=150,
+        coolant=135,
+    )
+    return replace(base, **overrides)
+
+
+def test_lccf_v1_binary_roundtrip_and_bounds():
+    cal = _calibration()
+    assert cal.is_valid()
+    raw = cal.to_bytes()
+    assert len(raw) == lc.CONFIG_SIZE == 110
+    assert raw[:4] == b"LCCF"
+    assert lc.Calibration.from_bytes(raw) == cal
+
+    # Invalid magic, version, sentinels, and cross-field ordering must fail.
+    assert not replace(cal, magic=b"RLCF").is_valid()
+    assert not replace(cal, schema_version=2).is_valid()
+    assert not replace(cal, head_sentinel=0x1234).is_valid()
+    assert not replace(cal, tail_sentinel=0x1234).is_valid()
+    assert not replace(cal, rolling_min_speed=cal.stationary_max_speed - 1).is_valid()
+    assert not replace(cal, live_rpm_min_native=cal.min_rpm_native).is_valid()
+    assert not replace(cal, live_rpm_max_native=lc.LIVE_RPM_MAX_CAP + 1).is_valid()
+    # Soft width must stay strictly below live_rpm_min - min_rpm across all live offsets.
+    bad_slot = replace(cal.slots[1], stationary_soft_width_native=cal.live_rpm_min_native - cal.min_rpm_native)
+    assert not replace(cal, slots=(cal.slots[0], bad_slot, *cal.slots[2:])).is_valid()
+
+
+def test_stationary_brake_gas_activation_approach_trim_and_brake_release():
+    cal = _calibration(stationary_trim_band_native=32)  # 400 RPM approach band
+    table = _table()
+    state = lc.RuntimeState()
+
+    # Activate at 2000 RPM (160 native), target 4000 RPM (320 native) -> below approach band.
+    res = lc.step(state, _stationary_inputs(rpm_native=160), cal, table)
+    state = res.state
+    assert state.phase == lc.Phase.ACTIVE
+    assert state.branch == lc.Branch.STATIONARY
+    assert state.target_rpm_native == 320
+    assert state.active_max_trim == 0  # full stock timing during spool-up
+
+    # Ignition adapter must keep stock command while below approach band.
+    state = lc.ignition_step(state, 80, cal, table)
+    assert state.effective_command == 80
+    assert state.applied_trim == 0
+    assert state.cut_fraction == 0
+
+    # Enter approach band at 3600 RPM (288 native == 320 - 32): 40 deg trim engages, cut still 0.
+    res = lc.step(state, _stationary_inputs(rpm_native=288), cal, table)
+    state = lc.ignition_step(res.state, 80, cal, table)
+    assert state.active_max_trim == 40
+    assert state.effective_command == 120  # 80 + 40 capped at floor 120
+    assert state.applied_trim == 40
+    assert state.cut_fraction == 0
+
+    # Inside soft zone (310 native -> error = -10, width = 20 -> p = 500, q = 500).
+    res = lc.step(state, _stationary_inputs(rpm_native=310), cal, table)
+    state = lc.ignition_step(res.state, 80, cal, table)
+    assert state.law_output == 500
+    assert state.cut_fraction == 500
+    assert state.applied_trim == 40
+
+    # Release brake while keeping pedal WOT -> immediate release to COOLDOWN.
+    res = lc.step(state, _stationary_inputs(rpm_native=315, brake_pressed=False, pedal=170), cal, table)
+    state = res.state
+    assert state.phase == lc.Phase.COOLDOWN
+    assert state.abort_reason == lc.AbortReason.BRAKE_RELEASED
+    assert state.cut_fraction == 0
+    assert not state.actuation_ready
+
+    # Rearm completes while brake remains released even with WOT pedal and rising vehicle speed.
+    for _ in range(cal.rearm_ticks):
+        res = lc.step(
+            res.state,
+            _stationary_inputs(brake_pressed=False, stationary_live=False, speed=300, speed_wire_word=3000, pedal=170),
+            cal,
+            table,
+        )
+    assert res.state.phase == lc.Phase.IDLE
+    assert res.state.branch == lc.Branch.NONE
+
+
+def test_stationary_timeout_requires_brake_release_before_rearm():
+    cal = _calibration(stationary_timeout_ticks=3, rearm_ticks=2)
+    table = _table()
+    state = lc.RuntimeState()
+    inp = _stationary_inputs(rpm_native=200)
+
+    # Tick 0 activates (run_ticks=0), ticks 1..2 continue, tick 3 hits timeout.
+    for _ in range(4):
+        state = lc.step(state, inp, cal, table).state
+    assert state.phase == lc.Phase.COOLDOWN
+    assert state.abort_reason == lc.AbortReason.TIMEOUT
+
+    # Keeping brake held keeps rearm_ticks pinned at 0 (AT converter protection).
+    state = lc.step(state, inp, cal, table).state
+    assert state.phase == lc.Phase.COOLDOWN
+    assert state.rearm_ticks == 0
+
+    # Releasing brake allows rearm to finish in 2 ticks.
+    released = _stationary_inputs(rpm_native=200, brake_pressed=False)
+    state = lc.step(state, released, cal, table).state
+    assert state.phase == lc.Phase.COOLDOWN and state.rearm_ticks == 1
+    state = lc.step(state, released, cal, table).state
+    assert state.phase == lc.Phase.IDLE
+
+
+def test_rolling_integrator_never_winds_up_positive():
+    cal = _calibration()
+    table = _table()
+    state = lc.RuntimeState()
+
+    # Press CANCEL at 50.0 km/h (500).
+    state = lc.step(state, _rolling_inputs(speed=500, speed_wire_word=5000), cal, table).state
+    state = lc.ignition_step(state, 80, cal, table)
+    assert state.phase == lc.Phase.ACTIVE
+    assert state.branch == lc.Branch.ROLLING
+    assert state.target_speed == 500
+
+    # Pre-throttle dip to 47.5 km/h (error = -25) for 20 ticks: integrator must stay strictly <= 0.
+    for _ in range(20):
+        state = lc.step(state, _rolling_inputs(speed=475, speed_wire_word=4750), cal, table).state
+        assert state.integrator == 0
+
+    # Above target (51.0 km/h, error = +10): integrator goes negative as required.
+    state = lc.step(state, _rolling_inputs(speed=510, speed_wire_word=5100), cal, table).state
+    assert state.integrator == -40  # -Ki(4) * e(10)
+
+    # Below target again: negative integrator unwinds back toward 0, never exceeding 0.
+    for _ in range(5):
+        state = lc.step(state, _rolling_inputs(speed=480, speed_wire_word=4800), cal, table).state
+    assert state.integrator == 0
+
+
+def test_live_rpm_adjustment_res_set_tachometer_and_coexistence():
+    cal = _calibration(rpm_step_native=8, live_rpm_min_native=144, live_rpm_max_native=336)
+    table = _table()
+    state = lc.RuntimeState()
+
+    # Idle, stationary, running engine, brake held, accelerator released -> adjust permitted.
+    idle_brake = _stationary_inputs(
+        rpm_native=60,  # 750 RPM idle (below min_rpm_native=80, above 0)
+        pedal=0,
+        accel_pressed=False,
+        brake_pressed=True,
+        stationary_live=True,
+        button=lc.BUTTON_RELEASED,
+    )
+    state = lc.step(state, idle_brake, cal, table).state
+    assert state.adjust_status & lc.AdjustFlag.PERMITTED
+    assert state.tach_display_timer == 0
+
+    # Rising edge of RES/+ raises Map 2 target 320 -> 328 (4000 -> 4100 RPM) and arms tach.
+    res_held = replace(idle_brake, button=lc.BUTTON_RES)
+    state = lc.step(state, res_held, cal, table).state
+    assert state.live_rpm_offsets[1] == 8
+    assert state.tach_display_timer == lc.TACH_DISPLAY_TICKS
+    assert state.tach_display_rpm_native == 328
+    assert lc.apply_tachometer_override(
+        state, 6000, map_tach_active=False, stationary_live=True, accel_pressed=False
+    ) == 32800
+
+    # Holding RES/+ does not double-step.
+    state = lc.step(state, res_held, cal, table).state
+    assert state.live_rpm_offsets[1] == 8
+
+    # Release then press RES/+ again -> hits clamp 336 (4200 RPM).
+    state = lc.step(state, idle_brake, cal, table).state
+    state = lc.step(state, res_held, cal, table).state
+    assert state.live_rpm_offsets[1] == 16
+    assert state.tach_display_rpm_native == 336
+    assert state.adjust_status & lc.AdjustFlag.CLAMPED_MAX
+
+    # Map Switching tach owns 0x180/0x1F9 ahead of Launch Control.
+    assert lc.apply_tachometer_override(
+        state, 6000, map_tach_active=True, stationary_live=True, accel_pressed=False
+    ) == 6000
+
+    # Menu open blocks RES/SET and holding RES across menu close does not trigger a spurious edge.
+    state = lc.step(state, replace(idle_brake, menu_open=True, button=lc.BUTTON_SET), cal, table).state
+    assert state.live_rpm_offsets[1] == 16
+    state = lc.step(state, replace(idle_brake, menu_open=False, button=lc.BUTTON_SET), cal, table).state
+    assert state.live_rpm_offsets[1] == 16  # no false edge without release first
+
+    # Fresh release + SET/- steps down 336 -> 328.
+    state = lc.step(state, idle_brake, cal, table).state
+    state = lc.step(state, replace(idle_brake, button=lc.BUTTON_SET), cal, table).state
+    assert state.live_rpm_offsets[1] == 8
+    assert state.tach_display_rpm_native == 328
+
+    # Pressing accelerator immediately clears tach override and enters Stationary Launch at 328 native!
+    state = lc.step(
+        state,
+        _stationary_inputs(rpm_native=160, pedal=150, accel_pressed=True, brake_pressed=True),
+        cal,
+        table,
+    ).state
+    assert state.phase == lc.Phase.ACTIVE
+    assert state.branch == lc.Branch.STATIONARY
+    assert state.target_rpm_native == 328
+    assert state.tach_display_timer == 0
+    assert lc.apply_tachometer_override(
+        state, 16000, map_tach_active=False, stationary_live=True, accel_pressed=True
+    ) == 16000
+
+
+def test_stationary_failed_attempt_and_dashboard_feedback():
+    cal = _calibration(stationary_enable_mask=0)  # Disabled on all maps
+    table = _table()
+    # Brake held with gas released -> normal stop at traffic light, no failure lamp!
+    s_idle = lc.step(
+        lc.RuntimeState(),
+        _stationary_inputs(pedal=0, accel_pressed=False, brake_pressed=True),
+        cal,
+        table,
+    ).state
+    assert lc.apply_dashboard_feedback(s_idle, 0x02) == 0x02
+
+    # Brake + gas pressed on disabled map -> failed attempt shows CRUISE-only (0x50).
+    s_fail = lc.step(
+        lc.RuntimeState(),
+        _stationary_inputs(pedal=150, accel_pressed=True, brake_pressed=True),
+        cal,
+        table,
+    ).state
+    assert s_fail.abort_reason == lc.AbortReason.MAP_DISABLED
+    assert lc.apply_dashboard_feedback(s_fail, 0x02) == 0x52
+
+
+def test_spark_event_misfire_latch_and_state_roundtrip():
+    cal = _calibration()
+    table = _table()
+    state = lc.step(lc.RuntimeState(), _stationary_inputs(rpm_native=320), cal, table).state
+    state = lc.ignition_step(state, 80, cal, table)
+    assert state.cut_fraction == 1000
+
+    cut = lc.SparkCutState(accumulators=lc.SPARK_CYLINDER_OFFSETS)
+    res = lc.spark_event(state, cut, lc.SparkEvent(armed=True, eligible=True, cylinder=1, misfire_latch=0))
+    assert res.cut_requested is True
+    assert res.misfire_latch == lc.MISFIRE_MARKER
+
+    # Binary RAM encode/decode round-trip of all three blocks (44 + 32 + 32 bytes).
+    b, e, la = lc.encode_state(state, res.state)
+    assert (len(b), len(e), len(la)) == (44, 32, 32)
+    decoded_rt, decoded_sp = lc.decode_state(b, e, la)
+    assert decoded_rt == state
+    assert decoded_sp == res.state
+
+    # Corrupt state fails closed and restores Map 1.
+    corrupt = replace(state, phase=lc.Phase.IDLE, active_max_trim=20)
+    corrupt_res = lc.step(corrupt, _stationary_inputs(), cal, table)
+    assert corrupt_res.state.phase == lc.Phase.COOLDOWN
+    assert corrupt_res.state.abort_reason == lc.AbortReason.STATE_CORRUPT
+    assert corrupt_res.limiter_action == lc.LimiterAction.RESTORE_MAP_1
+    assert corrupt_res.reset_event_instrumentation is True
+
+
+def test_decode_state_rejects_reserved_tail_and_mismatched_branch():
+    cal = _calibration()
+    table = _table()
+    state = lc.step(lc.RuntimeState(), _rolling_inputs(), cal, table).state
+    state = lc.ignition_step(state, 80, cal, table)
+    b, e, la = lc.encode_state(state, lc.SparkCutState(accumulators=lc.SPARK_CYLINDER_OFFSETS))
+
+    bad_la = bytearray(la)
+    bad_la[0x10] = 1
+    with pytest.raises(ValueError):
+        lc.decode_state(b, e, bytes(bad_la))
+
+    bad_e = bytearray(e)
+    bad_e[0] = int(lc.Branch.STATIONARY)
+    with pytest.raises(ValueError):
+        lc.decode_state(b, bytes(bad_e), la)
