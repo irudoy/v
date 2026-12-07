@@ -1,0 +1,17 @@
+title = "EVAP vent control test active flags clear"
+summary = """
+Clears active EVAP vent test counters and control flags when abort bit 4 at \
+base+0x22 is set."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aac4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aac4a"

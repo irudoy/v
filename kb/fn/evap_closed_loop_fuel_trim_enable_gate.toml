@@ -1,0 +1,17 @@
+title = "EVAP leak test closed-loop fuel-trim gate"
+summary = """
+Verifies both banks are in closed loop with fuel trims within calibration \
+margin 0x0857d of nominal 0x6400 before enabling EVAP leak testing."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aecfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aecfc"

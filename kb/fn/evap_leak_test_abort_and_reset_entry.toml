@@ -1,0 +1,17 @@
+title = "EVAP leak test abort and full reset entry"
+summary = """
+Clears leak-test active bits, invokes evap_leak_test_all_timers_flags_reset, \
+and sets the post-abort release bit."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000af052"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000af052"

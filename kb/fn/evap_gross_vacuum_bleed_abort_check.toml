@@ -1,0 +1,18 @@
+title = "EVAP gross vacuum bleed-up abort checker"
+summary = """
+Checks tank pressure rise via evap_pressure_baseline_difference_scaler \
+against calibration limit 0x0841f and aborts the active EVAP leak test if \
+exceeded."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aec52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aec52"

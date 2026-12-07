@@ -1,0 +1,17 @@
+title = "Fuel level sensor diagnostics coordinator (P0460-P0463)"
+summary = """
+Dispatches fuel level circuit low/high (P0462/P0463), range/performance \
+(P0461), and stuck-signal (P0460) monitors."""
+level = "code"
+role = "dispatch"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ac8b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ac8b2"

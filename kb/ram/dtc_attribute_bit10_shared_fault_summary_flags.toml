@@ -38,14 +38,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "brown-ocelot/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "divergent-spoonbill/fn"
 type = "writer"
 end = "owner"
@@ -70,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "evap_negative_pressure_leak_coordinator/fn"
+to = "evap_leak_monitor_master_preconditions/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -78,7 +70,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fierce-sidewinder/fn"
+to = "evap_leak_test_all_timers_flags_reset/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "evap_negative_pressure_leak_coordinator/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -127,13 +127,6 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "brown-ocelot/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
 to = "divergent-spoonbill/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -157,14 +150,21 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "evap_negative_pressure_leak_coordinator/fn"
+to = "evap_leak_monitor_master_preconditions/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "fierce-sidewinder/fn"
+to = "evap_leak_test_all_timers_flags_reset/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "evap_negative_pressure_leak_coordinator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

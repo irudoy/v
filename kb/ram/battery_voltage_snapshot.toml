@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "misfire_monitor_coordinator/fn"
+to = "fuel_level_p0462_p0463_circuit_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "quick-ferret/fn"
+to = "misfire_monitor_coordinator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -829,6 +829,13 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "fuel_level_p0462_p0463_circuit_monitor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "fuel_output_override_word/fn"
 via = ["fuel_output_override_word/fn"]
 layouts = ["7mfk"]
@@ -946,13 +953,6 @@ layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "quick-ferret/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "reader"

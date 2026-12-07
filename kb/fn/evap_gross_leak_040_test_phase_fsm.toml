@@ -1,0 +1,17 @@
+title = "EVAP gross/0.040-inch leak test phase state machine"
+summary = """
+Manages tank pressure baseline latching, operating window hysteresis, and \
+entry/abort transitions for the gross/0.040-inch EVAP leak test phase."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000af72e"
+former = ["flat-boar/fn/7mfk-000af72e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000af72e"

@@ -1,0 +1,17 @@
+title = "EVAP leak accumulators and status flags reset"
+summary = """
+Clears EVAP leak phase status bits and resets pressure difference \
+accumulators and counters."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000abc00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000abc00"

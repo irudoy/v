@@ -1,0 +1,17 @@
+title = "EVAP diagnostic full drive-cycle reset"
+summary = """
+Clears EVAP elapsed counters, readiness latches, and active monitor flags on \
+drive-cycle or diagnostic reset."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000abc56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000abc56"

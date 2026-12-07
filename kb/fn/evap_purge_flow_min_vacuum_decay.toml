@@ -1,0 +1,17 @@
+title = "EVAP purge-flow minimum vacuum hold decay"
+summary = """
+Resets the EVAP purge-flow monitor minimum vacuum latch to 0xFFFF after \
+calibration timeout 0x08b39."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad6d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad6d0"

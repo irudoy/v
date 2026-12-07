@@ -1,0 +1,17 @@
+title = "EVAP purge-flow monitor abort flags clear"
+summary = """
+Clears active EVAP purge-flow sampling state and latches the abort \
+completion flag when bit 1 at base+0x13 is set."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad7cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad7cc"

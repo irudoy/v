@@ -1,0 +1,17 @@
+title = "EVAP purge-flow maximum vacuum hold decay"
+summary = """
+Resets the EVAP purge-flow monitor maximum vacuum latch to 0 after \
+calibration timeout 0x08b3a."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad73e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad73e"

@@ -1,0 +1,18 @@
+title = "Fuel level sensor slosh/stuck monitor (P0460)"
+summary = """
+Monitors stationary fuel-level stability and step-change thresholds across \
+drive cycles to detect stuck fuel level readings and report DTC 0x46 \
+(P0460)."""
+level = "code"
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ac5f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ac5f4"

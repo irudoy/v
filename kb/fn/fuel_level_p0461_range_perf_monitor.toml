@@ -1,0 +1,18 @@
+title = "Fuel level sensor range/performance monitor (P0461)"
+summary = """
+Tracks fuel-level min/max excursion over integrated fuel \
+consumption/distance windows, updates IUMPR counters, and reports or clears \
+DTC 0x45 (P0461)."""
+level = "code"
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ac24c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ac24c"

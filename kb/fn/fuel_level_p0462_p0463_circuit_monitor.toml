@@ -1,0 +1,18 @@
+title = "Fuel level sensor circuit low/high monitor (P0462/P0463)"
+summary = """
+Monitors fuel level sensor voltage against low (0x0917a) and high (0x09160) \
+calibration thresholds with 50-tick debounce and reports P0462 (0xC7) or \
+P0463."""
+level = "code"
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ac0d4"
+former = ["quick-ferret/fn/7mfk-000ac0d4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ac0d4"

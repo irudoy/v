@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gregarious-marmot/fn"
+to = "evap_vacuum_pulldown_and_decay_fsm/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nickel-caracara/fn"
+to = "gregarious-marmot/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -207,14 +207,14 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "gregarious-marmot/fn"
+to = "evap_vacuum_pulldown_and_decay_fsm/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "writer"
-to = "nickel-caracara/fn"
+to = "gregarious-marmot/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

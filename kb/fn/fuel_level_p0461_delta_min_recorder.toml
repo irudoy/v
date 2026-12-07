@@ -1,0 +1,17 @@
+title = "Fuel level P0461 minimum excursion delta recorder"
+summary = """
+Computes clamped max-minus-min fuel level excursion and latches the running \
+minimum excursion for low and high tank regions."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ac1ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ac1ca"

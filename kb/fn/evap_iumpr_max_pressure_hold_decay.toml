@@ -1,0 +1,17 @@
+title = "EVAP IUMPR maximum pressure peak-hold decay"
+summary = """
+Resets the EVAP IUMPR maximum tank pressure latch back to 0 after hold \
+timeout 0x08b3a when no minimum is latched."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad0fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad0fe"

@@ -1,0 +1,17 @@
+title = "EVAP IUMPR pressure window state reset"
+summary = """
+Resets EVAP IUMPR min/max tank pressure latches, hold timers, and \
+window-ready bit 7."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad154"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad154"

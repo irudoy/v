@@ -1,0 +1,18 @@
+title = "EVAP leak test full timers and flags reset"
+summary = """
+Clears EVAP leak state flags, zeroes pressure statistics via 000aeda4, and \
+reloads all EVAP leak test timers and thresholds from calibrations \
+0x08447-0x09086."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aee06"
+former = ["fierce-sidewinder/fn/7mfk-000aee06"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aee06"

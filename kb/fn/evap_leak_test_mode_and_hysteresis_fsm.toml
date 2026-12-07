@@ -1,0 +1,17 @@
+title = "EVAP leak test mode selector and hysteresis FSM"
+summary = """
+Evaluates speed, fuel-level, coolant, and load hysteresis flags to select \
+between small-leak and gross-leak test modes or abort on condition exit."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000af076"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000af076"

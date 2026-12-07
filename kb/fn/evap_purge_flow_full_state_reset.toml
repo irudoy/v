@@ -1,0 +1,17 @@
+title = "EVAP purge-flow monitor full state reset"
+summary = """
+Resets EVAP purge-flow min/max pressure latches, 9 phase counters, and \
+active flags when reset bit 6 is set."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad85c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad85c"

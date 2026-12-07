@@ -1,0 +1,18 @@
+title = "EVAP vacuum pulldown and pressure-decay test FSM"
+summary = """
+Controls EVAP purge vacuum pulldown, compares tank pressure drop via \
+evap_pressure_baseline_difference_scaler against calibration thresholds, and \
+transitions between bleed-up and leak-evaluation phases."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000afb7c"
+former = ["nickel-caracara/fn/7mfk-000afb7c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000afb7c"

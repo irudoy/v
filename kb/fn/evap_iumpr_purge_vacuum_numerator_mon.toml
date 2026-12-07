@@ -1,0 +1,17 @@
+title = "EVAP IUMPR purge-vacuum numerator monitor"
+summary = """
+Tracks qualifying purge-on/purge-off tank pressure extrema and steady-state \
+operating windows to increment the EVAP IUMPR numerator counter."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad19e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad19e"

@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flat-boar/fn"
+to = "evap_gross_leak_040_test_phase_fsm/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -99,7 +99,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "flat-boar/fn"
+to = "evap_gross_leak_040_test_phase_fsm/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

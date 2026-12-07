@@ -1,0 +1,17 @@
+title = "EVAP purge-flow zero-duty entry gate"
+summary = """
+Sets bit 7 of the purge-flow monitor status byte when commanded purge duty \
+equals calibration value 0x089a0."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ad7a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ad7a2"

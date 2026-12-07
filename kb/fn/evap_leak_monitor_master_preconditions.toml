@@ -1,0 +1,18 @@
+title = "EVAP leak monitor master preconditions evaluator"
+summary = """
+Evaluates all upstream DTC inhibits (MAF/O2/VSS/fuel-level/EVAP solenoids), \
+ambient/coolant/fuel-level/load/trim windows, and cooldown timers to gate \
+EVAP leak test execution."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ae5a4"
+former = ["brown-ocelot/fn/7mfk-000ae5a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ae5a4"

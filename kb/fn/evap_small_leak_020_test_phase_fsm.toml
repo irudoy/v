@@ -1,0 +1,17 @@
+title = "EVAP small/0.020-inch leak test phase state machine"
+summary = """
+Evaluates small-leak operating window, airflow/vacuum hysteresis, and hold \
+timer before arming or aborting the 0.020-inch EVAP leak test phase."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000af368"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000af368"
