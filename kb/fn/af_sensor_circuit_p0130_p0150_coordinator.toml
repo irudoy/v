@@ -1,0 +1,14 @@
+summary = """
+Dual-bank A/F sensor 1 circuit monitor coordinator (P0130/P0150): runs bank \
+0/1 evaluator 0009426e and updates OBD IUMPR counters."""
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00093f34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00093f34"

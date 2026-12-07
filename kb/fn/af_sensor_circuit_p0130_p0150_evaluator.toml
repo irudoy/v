@@ -1,0 +1,15 @@
+summary = """
+Per-bank A/F sensor 1 circuit and rationality monitor (DTC 0x91 P0130 bank \
+1, 0x96 P0150 bank 2) with Q7 gain lookups and complementary pass update."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009426e"
+former = ["spicy-anteater/fn/7mfk-0009426e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009426e"

@@ -1,0 +1,15 @@
+summary = """
+ECM redundant-channel cross-check monitor for DTC 0x6a (P0605): computes abs \
+delta via 00022590 and reports fault when delta exceeds 100."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009b110"
+former = ["elegant-trout/fn/7mfk-0009b110"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009b110"

@@ -1,0 +1,14 @@
+summary = """
+Clears A/F sensor 1 high/low voltage monitor IUMPR counters and completion \
+latch bits."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00097902"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00097902"

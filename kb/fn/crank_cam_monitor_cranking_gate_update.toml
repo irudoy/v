@@ -1,0 +1,14 @@
+summary = """
+Latches cranking start voltage and resets crank/cam fault counters when \
+starter engagement transitions."""
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00098bd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00098bd4"

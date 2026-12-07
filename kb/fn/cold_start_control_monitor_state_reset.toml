@@ -1,0 +1,14 @@
+summary = """
+Zeroes the cold-start control monitor state structure and reinitializes its \
+stage byte to 1."""
+role = "init"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009bd48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009bd48"

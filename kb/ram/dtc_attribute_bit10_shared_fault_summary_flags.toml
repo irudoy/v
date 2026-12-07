@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "divergent-spoonbill/fn"
+to = "af_sensor_voltage_p0131_p0152_coordinator/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "divergent-spoonbill/fn"
+to = "af_sensor_voltage_p0131_p0152_coordinator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

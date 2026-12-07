@@ -1,0 +1,14 @@
+summary = """
+Per-bank A/F sensor 1 high/low voltage rationality evaluator (DTC 0x8d/0x8e \
+P0131/P0132 bank 1, 0x92/0x93 P0151/P0152 bank 2)."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000971a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000971a4"

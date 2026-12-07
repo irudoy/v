@@ -53,7 +53,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "elegant-trout/fn"
+to = "ecm_crosscheck_p0605_6a_monitor/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -506,7 +506,7 @@ value = 16
 
 [[link]]
 type = "depends"
-to = "elegant-trout/fn"
+to = "ecm_crosscheck_p0605_6a_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

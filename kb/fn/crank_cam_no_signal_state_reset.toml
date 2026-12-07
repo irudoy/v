@@ -1,0 +1,14 @@
+summary = """
+Reloads debounce timers and clears fault latches for crank/cam no-signal \
+monitor 00098c2e."""
+role = "init"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00098dde"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00098dde"

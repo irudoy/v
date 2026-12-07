@@ -1,0 +1,14 @@
+summary = """
+Returns 1 when DTC runtime record index param_1 is valid and has byte2 bit 3 \
+(0x08) set."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009b0ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009b0ea"

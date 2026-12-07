@@ -16,7 +16,7 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "carrot-dragon/fn"
+to = "crank_cam_pattern_p0335_p0340_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "indigo-stallion/fn"
+to = "crank_cam_sync_p0335_p0340_monitor/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -89,14 +89,14 @@ supports = "identity"
 
 [[link]]
 type = "reader"
-to = "carrot-dragon/fn"
+to = "crank_cam_pattern_p0335_p0340_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "indigo-stallion/fn"
+to = "crank_cam_sync_p0335_p0340_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

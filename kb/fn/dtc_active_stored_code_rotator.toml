@@ -1,0 +1,14 @@
+summary = """
+Alternates scanning all 297 DTC runtime records (ffff5718) for active and \
+stored faults, publishing 2-byte Nissan fault codes from 0x19360."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00098a18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00098a18"

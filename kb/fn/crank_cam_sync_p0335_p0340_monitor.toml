@@ -1,0 +1,15 @@
+summary = """
+Crank-to-cam synchronization phase monitor for CKP (0x4c P0335) and intake \
+CMP bank 1/2 (0x49 P0340, 0x8c P0345)."""
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000990c4"
+former = ["indigo-stallion/fn/7mfk-000990c4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000990c4"

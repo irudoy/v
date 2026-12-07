@@ -1,0 +1,14 @@
+summary = """
+Resets per-bank A/F sensor 1 high/low voltage monitor thresholds, debounce \
+counters, and completion bits."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00097828"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00097828"

@@ -48,18 +48,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "copper-kakapo/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "dtc_attribute_bit8_fault_summary/fn"
 type = "writer"
 end = "owner"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "obd_iumpr_general_denominator_update/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -139,19 +139,19 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "copper-kakapo/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
 to = "dtc_attribute_bit8_fault_summary/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 reverse_relies = "level"
 reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "obd_iumpr_general_denominator_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
 
 [[link]]
 type = "writer"

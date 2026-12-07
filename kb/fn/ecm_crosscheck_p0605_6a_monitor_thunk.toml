@@ -1,0 +1,14 @@
+summary = """
+Direct tail-call thunk forwarding to ECM cross-check monitor P0605 (0x6a) at \
+0009b110."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009b184"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009b184"

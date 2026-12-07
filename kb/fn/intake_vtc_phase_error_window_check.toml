@@ -1,0 +1,14 @@
+summary = """
+Computes signed intake cam phase deviation (offset 0x80) and checks \
+advance/retard excursion limits for bank 0 or 1."""
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009993c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009993c"

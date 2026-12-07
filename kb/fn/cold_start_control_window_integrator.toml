@@ -1,0 +1,14 @@
+summary = """
+Windowed range check and unsigned-division accumulator helper called by \
+cold_start_control_monitor_evaluator (0009b1b4)."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009baf6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009baf6"

@@ -1,0 +1,14 @@
+summary = """
+Resets per-bank A/F sensor 1 range/performance (P2A00/P2A03) accumulators \
+and state flags."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00096e80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00096e80"

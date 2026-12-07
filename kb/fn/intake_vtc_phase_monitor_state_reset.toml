@@ -1,0 +1,14 @@
+summary = """
+Reloads debounce timers and resets centered phase deviation bytes (0x80) for \
+intake VTC monitor 000995c4."""
+role = "init"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000999c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000999c6"

@@ -1,0 +1,14 @@
+summary = """
+Cranking no-signal monitor for CKP (0x4a P0335) and intake CMP bank 1/2 \
+(0x47 P0340, 0x8a P0345) under battery voltage gating."""
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00098c2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00098c2e"

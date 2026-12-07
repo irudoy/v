@@ -66,6 +66,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "af_sensor_circuit_p0130_p0150_evaluator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "af_sensor_range_p2a00_p2a03_evaluator/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "fuel_level_p0462_p0463_circuit_monitor/fn"
 type = "reader"
 end = "owner"
@@ -74,31 +90,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "intake_vtc_phase_p0011_p0021_monitor/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "misfire_monitor_coordinator/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "sloppy-pudu/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "spicy-anteater/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "translucent-tapir/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -779,6 +779,20 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "af_sensor_circuit_p0130_p0150_evaluator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "af_sensor_range_p2a00_p2a03_evaluator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "app_channel_one_reports_sh7059/fn"
 layouts = ["1me3b", "1ek7a"]
 
@@ -876,6 +890,13 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
+to = "intake_vtc_phase_p0011_p0021_monitor/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "misfire_monitor_coordinator/fn"
 layouts = ["7mfk", "jk78c"]
 relies = "structure"
@@ -956,32 +977,11 @@ role = "indexed_by"
 
 [[link]]
 type = "reader"
-to = "sloppy-pudu/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "spicy-anteater/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "throttle_position_sensor_correlation_monitor/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "reader"
-to = "translucent-tapir/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
 
 [[link]]
 type = "writer"

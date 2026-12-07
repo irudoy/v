@@ -1,0 +1,14 @@
+summary = """
+Evaluates operating preconditions and fault inhibits for dual-bank A/F \
+sensor 1 slow-response monitor (P0133/P0153); resets state via 000965e8."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00095da8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00095da8"

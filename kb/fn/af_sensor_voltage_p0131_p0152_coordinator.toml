@@ -1,0 +1,16 @@
+summary = """
+Dual-bank A/F sensor 1 high/low voltage monitor coordinator \
+(P0131/P0132/P0151/P0152): manages resets 00097828/00097902 and evaluator \
+000971a4."""
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00097018"
+former = ["divergent-spoonbill/fn/7mfk-00097018"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00097018"

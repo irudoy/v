@@ -1,0 +1,14 @@
+summary = """
+Resets per-bank A/F sensor 1 circuit monitor timers, peak words, and OBD \
+stage readiness flags."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00095880"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00095880"

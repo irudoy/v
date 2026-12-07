@@ -1,0 +1,14 @@
+summary = """
+Resets all crank/cam and intake VTC diagnostic states (00098dde, 00099058, \
+00099398, 000999c6) and reloads master timer."""
+role = "init"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00099dc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00099dc4"

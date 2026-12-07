@@ -175,7 +175,7 @@ masked words matching 7mfk:0009d568), calling 000264c8 at 0009d11c"""
 
 [[link]]
 type = "reader"
-to = "funny-toucan/fn"
+to = "af_slow_response_exceedance_evaluator/fn"
 layouts = ["7mfk", "jk78c"]
 reverse_relies = "structure"
 reverse_supports = "identity"

@@ -1,0 +1,15 @@
+summary = """
+Dual-bank intake VTC phase tracking monitor (DTC 0xd0 P0011 bank 1, 0xd1 \
+P0021 bank 2, gated by P0075/P0081 solenoid faults)."""
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000995c4"
+former = ["translucent-tapir/fn/7mfk-000995c4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000995c4"

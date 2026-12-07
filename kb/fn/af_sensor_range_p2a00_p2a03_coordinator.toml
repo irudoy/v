@@ -1,0 +1,14 @@
+summary = """
+Dual-bank A/F sensor 1 range/performance coordinator (P2A00/P2A03): resets \
+via 00096e80 and dispatches per-bank monitor 0009678c."""
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00096740"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00096740"

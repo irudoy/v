@@ -1,0 +1,14 @@
+summary = """
+Coordinator dispatching crank/cam monitors (00098c2e/00098e48/000990c4), \
+intake VTC monitor (000995c4), and position_diagnostic_apc_mode_update."""
+role = "dispatch"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00099cdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00099cdc"

@@ -1,0 +1,14 @@
+summary = """
+Evaluates coolant/oil temperature hysteresis and engine run preconditions \
+for intake VTC P0011/P0021 monitoring."""
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000993fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000993fc"

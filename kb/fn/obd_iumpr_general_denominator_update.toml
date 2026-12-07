@@ -1,7 +1,13 @@
+summary = """
+OBD-II IUMPR general denominator and readiness trip-condition accumulator \
+(gated by P0125 coolant fault and fault-summary helper 0009a984)."""
+role = "monitor"
+block = "dtc_manager/block"
+
 [[symbol]]
 layout = "7mfk"
 address = "0009a348"
-name = "copper-kakapo"
+former = ["copper-kakapo/fn/7mfk-0009a348"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +17,7 @@ at = "7mfk:0009a348"
 [[symbol]]
 layout = "jk78c"
 address = "000bb8ac"
-name = "functional-swallow"
+former = ["functional-swallow/fn/jk78c-000bb8ac"]
 note = """
 Same reset block as JK08A 0009a348, which clears the status bits, zeroes the \
 counters and stores 0x1e, and the same evaluation structure."""

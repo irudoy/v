@@ -1,0 +1,14 @@
+summary = """
+Dual-bank A/F sensor 1 open/bias circuit coordinator (DTC 0x128 P0130, 0x127 \
+P0150): manages reset 00097e08 and evaluator 00097a00."""
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000979a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000979a4"

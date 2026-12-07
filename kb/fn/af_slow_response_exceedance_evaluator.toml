@@ -1,11 +1,10 @@
 summary = """
-Paired accessor for thresholds 0x15172 and 0x15182 on shared axis 0x13C88. \
-The first forms ffff9650 = (ffff35c0 > interpolate(0x15172)); the second \
-forms ffff9651 = (ffff35c4 > interpolate(0x15182))."""
+Evaluates A/F slow-response model outputs against exceedance threshold \
+curves 00015172/00015182 to update response-time metrics."""
 note = ["The physical quantities of ffff35c0 and ffff35c4 are unresolved."]
 level = "code"
-role = "accessor"
-block = "sensor_monitors/block"
+role = "monitor"
+block = "o2_catalyst/block"
 
 [[ledger]]
 registry = "funcs"
@@ -42,8 +41,8 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "000ecacc"
-name = "venomous-lionfish"
 level = "code"
+former = ["venomous-lionfish/fn/1me3b-000ecacc"]
 
 [[symbol.evidence]]
 kind = "function-match"
@@ -72,8 +71,8 @@ value = 223
 [[symbol]]
 layout = "1nd"
 address = "000e1904"
-name = "gregarious-alpaca"
 level = "code"
+former = ["gregarious-alpaca/fn/1nd-000e1904"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -86,7 +85,7 @@ value = 14
 [[symbol]]
 layout = "7mfk"
 address = "0009cdd8"
-name = "funny-toucan"
+former = ["funny-toucan/fn/7mfk-0009cdd8"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -187,8 +186,8 @@ relies = "structure"
 [[symbol]]
 layout = "jk00c"
 address = "000a2074"
-name = "giga-wrasse"
 level = "code"
+former = ["giga-wrasse/fn/jk00c-000a2074"]
 
 [[symbol.evidence]]
 kind = "function-match"
@@ -209,8 +208,8 @@ value = 183
 [[symbol]]
 layout = "jk00d"
 address = "000a2060"
-name = "paper-grouse"
 level = "code"
+former = ["paper-grouse/fn/jk00d-000a2060"]
 
 [[symbol.evidence]]
 kind = "function-match"
@@ -231,8 +230,8 @@ value = 183
 [[symbol]]
 layout = "jk78c"
 address = "000c078c"
-name = "spiritual-nightingale"
 level = "code"
+former = ["spiritual-nightingale/fn/jk78c-000c078c"]
 
 [[symbol.evidence]]
 kind = "masked-match"

@@ -1,0 +1,14 @@
+summary = """
+Clears synchronization error counters and status flags for crank/cam sync \
+monitor 000990c4."""
+role = "init"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00099398"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00099398"

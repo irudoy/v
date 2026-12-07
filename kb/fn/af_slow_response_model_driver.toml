@@ -1,0 +1,15 @@
+summary = """
+Drives dual-bank A/F sensor 1 slow-response response-time model via \
+0009de58, 0009cdd8, 0009d8ae, and 000a0a30."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009c298"
+former = ["amphibian-prawn/fn/7mfk-0009c298"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009c298"

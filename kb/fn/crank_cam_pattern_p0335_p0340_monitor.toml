@@ -1,0 +1,15 @@
+summary = """
+Running-engine pulse/pattern fault monitor for CKP (0x4b P0335) and intake \
+CMP bank 1/2 (0x48 P0340, 0x8b P0345)."""
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00098e48"
+former = ["carrot-dragon/fn/7mfk-00098e48"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00098e48"

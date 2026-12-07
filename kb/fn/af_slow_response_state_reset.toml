@@ -1,0 +1,14 @@
+summary = """
+Resets A/F sensor 1 slow-response model accumulators, status bytes, and \
+timeout words."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000965e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000965e8"

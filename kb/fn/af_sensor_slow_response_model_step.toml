@@ -94,7 +94,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "helpful-alligator/fn"
+to = "af_slow_response_p0133_p0153_reporter/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -712,7 +712,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "amphibian-prawn/fn/7mfk"
+to = "af_slow_response_model_driver/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
@@ -799,7 +799,7 @@ value = 156
 
 [[link]]
 type = "depends"
-to = "helpful-alligator/fn"
+to = "af_slow_response_p0133_p0153_reporter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

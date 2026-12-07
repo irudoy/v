@@ -1,0 +1,14 @@
+summary = """
+Per-bank digital filter and excursion-integration helper called by A/F \
+slow-response model driver 0009c298."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009d8ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009d8ae"

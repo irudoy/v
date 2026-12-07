@@ -16,7 +16,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "funny-toucan/fn"
+to = "af_slow_response_exceedance_evaluator/fn"
 type = "writer"
 end = "owner"
 relies = "level"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "funny-toucan/fn"
+to = "af_slow_response_exceedance_evaluator/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

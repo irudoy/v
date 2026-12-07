@@ -1,0 +1,14 @@
+summary = """
+Stack-argument wrapper forwarding bank selector to A/F sensor 1 circuit \
+monitor reset 00095880."""
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00095856"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00095856"

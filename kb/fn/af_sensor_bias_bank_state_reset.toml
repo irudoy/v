@@ -1,0 +1,14 @@
+summary = """
+Resets per-bank A/F sensor 1 open/bias circuit min/max excursion trackers \
+and debounce timers."""
+role = "init"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00097e08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00097e08"

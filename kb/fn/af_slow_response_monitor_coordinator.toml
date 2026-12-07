@@ -1,0 +1,14 @@
+summary = """
+Top-level coordinator for A/F sensor 1 slow-response monitor: invokes \
+precondition 00095da8, model driver 0009c298, and reporter 0009609c."""
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009c238"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009c238"

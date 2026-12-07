@@ -1,0 +1,14 @@
+summary = """
+Scans sensor/MAF/CKP/CMP/TPS/ECM DTCs via 0009b0ea to compute OBD-II IUMPR \
+general-denominator inhibit flags."""
+role = "monitor"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0009a984"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0009a984"
