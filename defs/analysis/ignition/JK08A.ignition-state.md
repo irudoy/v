@@ -208,11 +208,24 @@ U = min(32767, trunc0(K * S / 256) + trunc0((255 - K) * T / 256))
 s16[0xFFFF1382] = max(-32768, U + (1 if U < T else 0))
 ```
 
+`0xFFFF1252` and `0xFFFF1254` are the scheduler copies (`0x00020DFE`, +0x3E) of
+two RPM-banded exponential moving averages written by `0x000493E8` at
+`0x00049806` (`0xFFFF1214`) and `0x00049AAA` (`0xFFFF1216`) across the
+threshold `ROM8[0x88A0] = 0x3A` (`58 * 50 = 2900 RPM` on `0xFFFF11AE`): while
+`0xFFFF41A4.bit7 == 0`, `0xFFFF24C6.bit5 == 1`, and debounce timer
+`0xFFFF24FD == 0`, `0x000497E0..00049806` updates `0xFFFF1214 = trunc0(S/2) +
+trunc0(r12/2)` below 2900 RPM and `0x00049A94..00049AAA` updates
+`0xFFFF1216 = trunc0(T/2) + trunc0(r12/2)` at or above 2900 RPM (otherwise
+`0x00049AAC..00049AEE` holds or zeroes both words on surface-change or
+`0xFFFF2493.bit0`). Because stock `K = ROM8[0x8A44] = 255`, the high-RPM
+accumulator `T = 0xFFFF1254` receives weight `0`, so hysteresis input
+`0xFFFF1382` tracks only the low-RPM (`< 2900 RPM`) accumulator `0xFFFF1252`.
+
 Three bounded RAM zero fills also clear `0xFFFF1382`: startup `0x00027C7A`
 (`[0xFFFF1000, 0xFFFF261C)`) and broad clears `0x0002FC98` and `0x00034C04`
 (`[0xFFFF1000, 0xFFFF5CF4)`). Whole-layout L0 references and stock literal
-pairing identify `0x0004976A` as the sole resolved direct writer; physical
-switching conditions still require a discriminating capture.
+pairing identify `0x0004976A` as the sole resolved direct writer; on-vehicle
+transition into `0x9B1A` still requires a discriminating capture.
 
 Live selector `0xFFFF2466.bit6` is updated by the first matching condition in
 priority order:
@@ -221,9 +234,9 @@ priority order:
 | ---: | --- | --- |
 | 1 | `ROM8[0x8B3D].bit7 = 0` | Cleared at `0x00049778` (stock `ROM8[0x8B3D] = 0x82` admits the inner gate). |
 | 2 | `0xFFFF2493.bit1 = 0` | Fallback to `ROM8[0x870F].bit7` (`0x00049A16..0x00049A70`, stock `0x01` clears); tail `0x0004978C..0x00049796` then sets `0xFFFF2493.bit1`. |
-| 3 | `0xFFFF417E.bit5 = 1` | Fallback to `ROM8[0x870F].bit7` (`0x00049A24..0x00049A70`). |
-| 4 | `0xFFFF41A4.bit7 = 1` | Forced set at `0x00049A92` (`0x00049A2A..0x00049A30`). |
-| 5 | Hysteresis admitted, incoming bit clear | Set at `0x00049A56` only when `s16[0xFFFF1382] <= ROM16[0x8F02]` (stock `-1792` = -7 Q8 counts). |
+| 3 | `0xFFFF417E.bit5 = 1` | Fallback to `ROM8[0x870F].bit7` (`0x00049A24..0x00049A70`); set by `diagnostic_five_state_gate_update` (`0x00027530`) when state `0xFFFF39D8 == 1`. |
+| 4 | `0xFFFF41A4.bit7 = 1` | Forced set at `0x00049A92` (`0x00049A2A..0x00049A30`); set by `knock_sensor_p0327_p0333_fault_flag` (`0x000A4844`) whenever any knock-sensor circuit DTC record `0xB3`..`0xB6` (`P0327`/`P0328`/`P0332`/`P0333`) is active. |
+| 5 | Hysteresis admitted, incoming bit clear | Set at `0x00049A56` only when `s16[0xFFFF1382] <= ROM16[0x8F02]` (stock `-1792` = -7 Q8 counts, driven by low-RPM accumulator `0xFFFF1252`). |
 | 6 | Hysteresis admitted, incoming bit set | Cleared at `0x00049A8C` only when `s16[0xFFFF1382] > ROM16[0x8F00]` (stock `8192` = +32 Q8 counts); equality retains the bit. |
 
 The published byte is truncation toward zero, not an unconditional high-byte

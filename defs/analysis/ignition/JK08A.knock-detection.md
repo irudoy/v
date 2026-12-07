@@ -130,16 +130,31 @@ degrees after compression TDC of cylinder `c - 1` (cylinder 6 for channel 1).
 The windows of channels 3 and 5 span 10..60 degrees after compression TDC of
 cylinders 2 and 4.
 
-With stock `ROM8[0x8B3D] = 0x82`, the window start programs one acquisition
-for every channel: DMAC channel 2 reads `ADDR24` (`SAR2 = 0xFFFFF840`), and
-`ADCSR2 = 0x59` selects 4-channel scan mode over AN24 and AN25 with the A/D2
-interrupt enabled. With bit 3 set, which the stock image does not select, the
-window start stores the index before the tooth-7 copy, `c - 1`, as channel
-`0xFFFF2143` and alternates the input by its parity: odd channels keep
-`0xFFFFF840` and `0x59`, and even channels take `ADDR28` (`0xFFFFF848`) and
-`ADCSR2 = 0x5D`, AN28 and AN29. On the stock path the channel number
-therefore selects no A/D input. The code does not identify the sensors wired
-to AN24, AN25, AN28, and AN29.
+With stock `ROM8[0x8B3D] = 0x82`, bit 3 is clear (single-sensor configuration):
+the window start programs one acquisition for every channel, DMAC channel 2
+reads `ADDR24` (`SAR2 = 0xFFFFF840`), and `ADCSR2 = 0x59` selects 4-channel
+scan mode over AN24 and AN25 with the A/D2 interrupt enabled. Immediately
+before starting DMAC2, `knock_adc_dma_initializer` (`0x0004A5AC`) calls
+`knock_adc_sample_reader` (`0x0004AA1E`), which reads `ADDR26` (`0xFFFFF844`,
+AN26) into `0xFFFF401C` (`>> 6`), `0xFFFF4044` (`>> 8`), and `0xFFFF2893`
+(scheduler snapshot `0xFFFF2889`). `knock_sensor_p0327_p0333_circuit_mon`
+(`0x000A45EC`) checks `0xFFFF2889` against `[ROM8[0x87DE] = 0x32,
+ROM8[0x87DD] = 0xC8]` for Bank 1 knock-sensor circuit faults `P0327` (`0xB3`)
+and `P0328` (`0xB4`), and skips the Bank 2 monitors `P0332` (`0xB5`) and
+`P0333` (`0xB6`) while `ROM8[0x8B3D].bit3` is clear.
+
+With bit 3 set (dual-sensor configuration, disabled on stock JK08A), the window
+start stores the index before the tooth-7 copy, `c - 1`, as channel
+`0xFFFF2143` and alternates by its parity: odd channels keep `ADDR24`
+(`0xFFFFF840`, `ADCSR2 = 0x59`, AN24/AN25) and sample `ADDR26` (AN26 ->
+`0xFFFF2893` -> Bank 1 `P0327`/`P0328`), while even channels take `ADDR28`
+(`0xFFFFF848`, `ADCSR2 = 0x5D`, AN28/AN29) and sample `ADDR27` (`0xFFFFF846`,
+AN27 -> `0xFFFF2894` -> snapshot `0xFFFF288A` -> Bank 2 `P0332`/`P0333`).
+Firmware therefore binds `AN24`/`AN25`/`AN26` to Bank 1 and `AN28`/`AN29`/`AN27`
+to Bank 2, with Bank 2 disabled on stock JK08A (`ROM8[0x8B3D].bit3 = 0`); on
+the stock path the channel number selects no A/D input, and the physical
+analog front-end gain and engineering knock-strength scale remain hardware
+measurements.
 
 ## Evaluator outputs
 
