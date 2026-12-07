@@ -1,0 +1,27 @@
+summary = """
+Bitfield flag byte updated and tested by CAN TX payload serializers for \
+0x6E2 (000c5100), 0x182 (000c5558), 0x180 (000c577a), and 0x160 (000c590e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4229"
+former = ["massive-baboon/ram/7mfk-ffff4229"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c522c"
+
+[[link]]
+type = "writer"
+to = "can_160_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "can_180_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

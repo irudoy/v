@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit active Service 0x3b Work Support LID (copied from ffff8005) \
+stored by work_support_write_by_local_identifier (00034194) and echoed in \
+positive response 0x7b by 000343b8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4004"
+former = ["sincere-walrus/ram/7mfk-ffff4004"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000341aa"
+
+[[link]]
+type = "writer"
+to = "work_support_write_by_local_identifier/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

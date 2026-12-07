@@ -17,7 +17,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "selector"
-to = "amigurumi-dragonfly/ram"
+to = "carb_iso9141_rx_mode_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -79,7 +79,7 @@ value = 30
 
 [[link]]
 type = "selector"
-to = "amigurumi-dragonfly/ram"
+to = "carb_iso9141_rx_mode_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

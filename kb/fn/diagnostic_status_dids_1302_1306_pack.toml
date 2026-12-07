@@ -61,6 +61,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "can_177_and_gear_ratio_band_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "engine_control_mode_flags_live_byte/ram"
 type = "reader"
 end = "to"
@@ -71,15 +80,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "park_neutral_and_misfire_selector_flags/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "spectral-caracal/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

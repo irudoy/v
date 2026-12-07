@@ -6496,10 +6496,10 @@ reason = "reader 7mfk-ffff399c/ram -> 7mfk-0003ae8a/fn: no matching normalized L
 kind = "access"
 subject = "7mfk-ffff39b4/ram"
 layout = "7mfk"
-claim_sha256 = "c5689f0b51a4644e9b45e9eef2b003809b14448c6b8eba306c4891ace4c31151"
+claim_sha256 = "ce112133587b31ac25c033b7aa6387973ed734e9666724da0548256b7a23c774"
 l0 = "3654af9a03beca9a"
 detail = "writer 7mfk-ffff39b4/ram -> 7mfk-000209d8/fn: no matching normalized L0 access; the original claim remains unresolved"
-sources = ["kb/ram/ruby-goat.toml"]
+sources = ["kb/ram/can_176_scheduler_ack_state_byte.toml"]
 state = "unresolved"
 reason = "writer 7mfk-ffff39b4/ram -> 7mfk-000209d8/fn: no matching normalized L0 access; the original claim remains unresolved"
 
@@ -6925,10 +6925,10 @@ reason = "writer 7mfk-ffff41fb/ram -> 7mfk-0007af78/fn: no matching normalized L
 kind = "access"
 subject = "7mfk-ffff421d/ram"
 layout = "7mfk"
-claim_sha256 = "a762490901cf691b6aadaefbc4394d1e454b52b7423381d6cf107e331dd890fd"
+claim_sha256 = "711c8b3a5fb3fe8b95cb5f46e26b666da5b59233614e9fcbbd44016353d0450d"
 l0 = "3654af9a03beca9a"
 detail = "writer 7mfk-ffff421d/ram -> 7mfk-0003d7b4/fn: no matching normalized L0 access; the original claim remains unresolved"
-sources = ["kb/ram/lively-anteater.toml"]
+sources = ["kb/ram/hcan1_tx_and_an1_readiness_flags.toml"]
 state = "unresolved"
 reason = "writer 7mfk-ffff421d/ram -> 7mfk-0003d7b4/fn: no matching normalized L0 access; the original claim remains unresolved"
 

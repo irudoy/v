@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit fifth sample in the five-sample ASCD steering-switch debounce \
+ring ffff2701..ffff2705 checked for agreement by \
+ascd_control_and_steering_switch_update (000cf020)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2705"
+former = ["refreshing-hamster/ram/7mfk-ffff2705"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cf1a6"
+
+[[link]]
+type = "reader"
+to = "ascd_control_and_steering_switch_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

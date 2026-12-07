@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "foamy-ape/ram"
+to = "trans_counter_threshold_flag_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "military-dogfish/ram"
+to = "trans_threshold_and_diag_ready_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

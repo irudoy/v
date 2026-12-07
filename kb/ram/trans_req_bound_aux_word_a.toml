@@ -1,0 +1,29 @@
+summary = """
+Signed 16-bit request-bound word published (from ffff349c or preselected \
+word) by transmission_request_bound_publisher (000777fa) and consumed by \
+signed_request_boundary (00079030)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff347e"
+former = ["outstanding-badger/ram/7mfk-ffff347e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002da54"
+
+[[link]]
+type = "reader"
+to = "signed_request_boundary/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "transmission_request_bound_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

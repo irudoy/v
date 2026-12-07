@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "funny-wren/ram"
+to = "diag_did_work_support_and_fuel_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -90,31 +90,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "realistic-bullfrog/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "tall-toucanet/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "whimsical-guppy/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "work_support_lid_4_to_20_status/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_lid_copy_accepted_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_lid_copy_result_code/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_vin_and_lid_slot_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -282,7 +282,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "funny-wren/ram"
+to = "diag_did_work_support_and_fuel_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

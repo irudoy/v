@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit rolling phase/counter byte updated by \
+hcan1_payload_serialization_coordinator (000c3de4) and serialized into CAN \
+0x180 byte 6 low nibble (ffff3d3a&15) and CAN 0x182."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3d3a"
+former = ["sceptical-auk/ram/7mfk-ffff3d3a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c3e10"
+
+[[link]]
+type = "reader"
+to = "can_180_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

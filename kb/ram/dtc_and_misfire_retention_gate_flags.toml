@@ -1,0 +1,22 @@
+summary = """
+Multipurpose diagnostic flag byte updated by DTC handlers (0007e1d6, \
+0007e334, 00080b54) and misfire init (00082c16) and gating \
+misfire_retained_record_aging (0007c57a) and DTC healing sweep (0007d3a2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41d3"
+former = ["liberal-coucal/ram/7mfk-ffff41d3"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007c5b2"
+
+[[link]]
+type = "reader"
+to = "misfire_retained_record_aging/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

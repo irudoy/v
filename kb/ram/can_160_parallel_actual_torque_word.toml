@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "beryl-copperhead/ram"
+to = "can_160_torque_lower_floor_latch/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "foamy-starling/ram"
+to = "can_160_torque_primary_latch/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "passionate-petrel/ram"
+to = "can_160_torque_upper_cap_latch/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "helpful-caiman/ram"
+to = "torque_invalid_and_can_rx_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -94,21 +94,21 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "beryl-copperhead/ram"
+to = "can_160_torque_lower_floor_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "foamy-starling/ram"
+to = "can_160_torque_primary_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "passionate-petrel/ram"
+to = "can_160_torque_upper_cap_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -125,7 +125,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "helpful-caiman/ram"
+to = "torque_invalid_and_can_rx_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

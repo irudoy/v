@@ -37,7 +37,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "masked-buffalo/ram"
+to = "ascd_engaged_and_etc_failsafe_flags/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ascd_ltft_and_tcm_fault_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -46,14 +54,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "misfire_engine_test_and_cruise_flags_byte/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "outgoing-manatee/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "burrowing-pegasus/ram"
+to = "ascd_set_lamp_fault_blink_timer/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -214,7 +214,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "burrowing-pegasus/ram"
+to = "ascd_set_lamp_fault_blink_timer/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -238,7 +238,14 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "masked-buffalo/ram"
+to = "ascd_engaged_and_etc_failsafe_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "ascd_ltft_and_tcm_fault_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -246,13 +253,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "misfire_engine_test_and_cruise_flags_byte/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "outgoing-manatee/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

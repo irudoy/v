@@ -100,14 +100,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "kind-stallion/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "periodic_scheduler_pending_flags/ram"
 type = "writer"
 end = "to"
@@ -116,7 +108,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rousing-reindeer/ram"
+to = "periodic_tick_isr_phase_counter_a/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "periodic_tick_isr_phase_counter_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,22 @@
+summary = """
+Base of secondary learned dual-channel throttle-servo limit words loaded \
+from EEPROM by 000ccb7c, verified by 00026fd0, and subtracted as \
+64*ffff55b0[ch] in throttle_feedback_normalizer_b."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff55b0"
+former = ["wandering-wasp/ram/7mfk-ffff55b0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027030"
+
+[[link]]
+type = "reader"
+to = "throttle_feedback_normalizer_b/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

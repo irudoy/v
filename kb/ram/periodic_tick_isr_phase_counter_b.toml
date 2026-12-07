@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit secondary phase/sub-divider counter maintained by ATU-II \
+channel 3 periodic_tick_isr (0002040c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9f1c"
+former = ["rousing-reindeer/ram/7mfk-ffff9f1c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020434"
+
+[[link]]
+type = "writer"
+to = "periodic_tick_isr/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

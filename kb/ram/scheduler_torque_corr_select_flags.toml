@@ -1,0 +1,14 @@
+summary = """
+Scheduler snapshot flag byte written by coherent_snapshot (00020dfe) whose \
+bit 7 selects the byte difference operand in rpm_torque_correction_builder \
+(000658a4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4181"
+former = ["camouflaged-polecat/ram/7mfk-ffff4181"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021082"

@@ -1,0 +1,28 @@
+summary = """
+Multipurpose diagnostic flag byte: bit 0 latches P0196 oil-temperature fault \
+reporting in 00099efe/0009a0d4; companion bits control MIL misfire flash and \
+blink-code selection in 0007fb6c/00080334."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4206"
+former = ["arboreal-shellfish/ram/7mfk-ffff4206"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007fc70"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_soak_comparison_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_stuck_low_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,22 @@
+summary = """
+Multipurpose flag byte: bit 6 (0x40) is controlled by \
+transmission_counter_threshold_and_flag_update (000786da), with companion \
+bits maintained by diagnostic readiness/reset and DTC aging \
+(000804ce/00080b54/0007d3a2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41db"
+former = ["foamy-ape/ram/7mfk-ffff41db"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00077e68"
+
+[[link]]
+type = "writer"
+to = "transmission_counter_threshold_and_flag_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

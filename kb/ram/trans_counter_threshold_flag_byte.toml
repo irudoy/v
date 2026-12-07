@@ -1,0 +1,30 @@
+summary = """
+Unsigned 8-bit flag/state byte written by \
+transmission_counter_threshold_and_flag_update (000786da) and read by \
+dfco_state_machine (000503e0), dfco_upstream_mode_update (0006efbc), and \
+accelerator_pedal_failsafe_zero_gate (00072882)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff259c"
+former = ["military-dogfish/ram/7mfk-ffff259c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00050612"
+
+[[link]]
+type = "reader"
+to = "dfco_upstream_mode_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "transmission_counter_threshold_and_flag_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

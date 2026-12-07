@@ -30,14 +30,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amusing-jacamar/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "evap_dfco_and_idle_shared_flags/ram"
 type = "input"
 end = "owner"
@@ -55,6 +47,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "nats_lock_shared_status_flags/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "tcm_torque_inhibit_dtc_status_code/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -185,13 +185,6 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "amusing-jacamar/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "evap_dfco_and_idle_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -207,6 +200,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "nats_lock_shared_status_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "tcm_torque_inhibit_dtc_status_code/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

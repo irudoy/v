@@ -411,7 +411,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "stft_forced_percent/ram"
+to = "service_30_active_test_enable_mask_0/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -442,7 +442,7 @@ key = "Post-feedback STFT publication"
 
 [[link]]
 type = "selector"
-to = "vegan-moth/ram"
+to = "stft_forced_percent/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

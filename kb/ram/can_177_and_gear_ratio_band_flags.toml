@@ -1,0 +1,23 @@
+summary = """
+Bitfield flag byte updated by can_177_transmission_payload_decoder \
+(000c4ace), can_177_invalid_fallback (000c5d2e), and \
+gear_ratio_rpm_speed_band_flags_update (000391a8); bit 7 maps to DID 0x1302 \
+bit 7 in 0002e0d4."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2452"
+former = ["spectral-caracal/ram/7mfk-ffff2452"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002102c"
+
+[[link]]
+type = "reader"
+to = "diagnostic_status_dids_1302_1306_pack/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

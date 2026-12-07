@@ -75,7 +75,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "outstanding-badger/ram"
+to = "trans_req_bound_aux_word_a/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "trans_req_bound_aux_word_b/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -94,15 +103,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "transmission_signed_request_upper_bound/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "wakeful-lemur/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

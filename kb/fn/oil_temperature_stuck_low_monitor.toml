@@ -124,23 +124,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "arboreal-shellfish/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "feathered-flounder/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "mighty-pigeon/ram"
+to = "mil_blink_and_oil_p0196_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -156,6 +140,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "oil_temp_p0196_fault_confirm_timer/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "oil_temp_p0196_warm_reset_timer/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "oil_temp_stuck_low_max_sample_byte/ram"
 type = "writer"
 end = "to"
@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "oil_temp_stuck_low_warm_tick_counter/ram"
+to = "oil_temp_stuck_low_min_sample_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -172,7 +172,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "unselfish-mustang/ram"
+to = "oil_temp_stuck_low_warm_tick_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"

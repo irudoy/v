@@ -1,0 +1,14 @@
+summary = """
+Multipurpose failsafe flag byte: bit 4 is P0605 summary (0008c0f8), bits \
+6..7 hold APP1/APP2 DTC failsafe status (0008c470) gating APP/TPS \
+correlation and substitution (000710fc/00071280/000a71a0/000a773a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41b6"
+former = ["wealthy-sawfly/ram/7mfk-ffff41b6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006d5e8"

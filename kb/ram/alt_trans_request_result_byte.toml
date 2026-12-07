@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit result byte written from 4x4 calibration 0x0b5da (or blended \
+0x0b5ea/0x0b5ca >> 10) and tested by cmp/pl in \
+alternate_transmission_request_coordinator (00077dec)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2fe4"
+former = ["stirring-urchin/ram/7mfk-ffff2fe4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000782d0"
+
+[[link]]
+type = "lookup"
+to = "alternate_transmission_result_byte_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "alternate_transmission_request_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

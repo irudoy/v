@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "blue-shark/ram"
+to = "tcm_preselected_req_upper_bound_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,7 +139,7 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "blue-shark/ram"
+to = "tcm_preselected_req_upper_bound_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -28,14 +28,6 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "writes"
-to = "athletic-weasel/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "diag_memory_task_request_byte/ram"
 type = "writer"
 end = "to"
@@ -44,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "misfire_engine_test_and_cruise_flags_byte/ram"
+to = "diag_rom_checksum_accum_u32_a/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -52,7 +44,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "papaya-vicugna/ram"
+to = "diag_rom_checksum_accum_u32_b/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

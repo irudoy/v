@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16-bit scheduler latch of base torque/friction term ffff2408 summed \
+with ffff2384 in can_torque_word_packer (00079e70) for \
+torque_packer_base_accessory_sum_word."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff237c"
+former = ["almond-bullfinch/ram/7mfk-ffff237c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079ef2"

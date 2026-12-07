@@ -1,0 +1,21 @@
+summary = """
+Multipurpose flag byte: bit 0 is cleared by tcm_can_174_status_decoder \
+(0007724c); companion bits track active-test aggregate status (0002e66c), \
+CAN 0x177 reception (000c4ace), and ICC/ASCD CAN fault monitor (000920c4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4194"
+former = ["flying-woodpecker/ram/7mfk-ffff4194"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021094"
+
+[[link]]
+type = "writer"
+to = "tcm_can_174_status_decoder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

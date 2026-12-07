@@ -50,7 +50,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "persimmon-foxhound/ram"
+to = "can_560_tcm_pn_debounce_index_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -279,7 +279,7 @@ at = "jk78c:0003c14a"
 
 [[link]]
 type = "index"
-to = "persimmon-foxhound/ram"
+to = "can_560_tcm_pn_debounce_index_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

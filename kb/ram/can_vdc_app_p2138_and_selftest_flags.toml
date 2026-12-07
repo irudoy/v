@@ -1,0 +1,22 @@
+summary = """
+Multipurpose status flag byte: bit 7 is pending APP correlation P2138 flag \
+(000a71a0), bit 0 gates ignition transition shift mode (0006387c), and \
+companion bits serve CAN 0x245 VDC/TCS and ECM self-test \
+(000b9d8a/000b9df0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4220"
+former = ["almond-goshawk/ram/7mfk-ffff4220"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000638a0"
+
+[[link]]
+type = "writer"
+to = "accelerator_pedal_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

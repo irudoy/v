@@ -1,0 +1,14 @@
+summary = """
+Scheduler snapshot byte written by coherent_snapshot (00020dfe) and gating \
+fuel_throttle_release_gated_product_factor in \
+fuel_throttle_release_correction_builder (0005185c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff120c"
+former = ["wealthy-badger/ram/7mfk-ffff120c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020f76"

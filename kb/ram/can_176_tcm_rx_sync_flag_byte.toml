@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit synchronization/status byte written by \
+can_176_tcm_speed_ratio_decoder (000c4a50) and inspected by \
+periodic_pending_task_dispatcher (000209d8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff39a4"
+former = ["sensible-hummingbird/ram/7mfk-ffff39a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020ce2"
+
+[[link]]
+type = "reader"
+to = "periodic_pending_task_dispatcher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

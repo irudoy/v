@@ -24,14 +24,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-shellfish/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "coolant_raw_scheduler_snapshot/ram"
 type = "input"
 end = "owner"
@@ -41,6 +33,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "diag_output_control_iolid_19_to_20_flags/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "service_30_iolid_19_vtc_cmd_raw/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -151,13 +151,6 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "input"
-to = "capable-shellfish/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "coolant_raw_scheduler_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -166,6 +159,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "diag_output_control_iolid_19_to_20_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "service_30_iolid_19_vtc_cmd_raw/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

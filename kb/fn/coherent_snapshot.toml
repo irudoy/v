@@ -656,6 +656,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "scheduler_work_support_prev_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "start_and_pldr_input_snapshot_flags/ram"
 type = "writer"
 end = "to"
@@ -673,14 +681,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "start_latched_coolant_raw_snapshot/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "tungsten-goat/ram"
 type = "writer"
 end = "to"
 relies = "structure"

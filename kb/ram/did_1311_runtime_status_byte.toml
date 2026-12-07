@@ -20,7 +20,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "monumental-ibex/ram"
+to = "exhaust_vtc_learn_and_routine_flags/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -60,7 +60,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "monumental-ibex/ram"
+to = "exhaust_vtc_learn_and_routine_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

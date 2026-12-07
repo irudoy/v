@@ -1,0 +1,28 @@
+summary = """
+Unsigned 32-bit HCAN1 type-3 transmit request bitmask accumulated across all \
+30 mailboxes by hcan1_type3_mailbox_submitter (000c3746) and published to \
+TXPR0/TXPR1 by hcan1_type3_tx_dispatch (000c38de)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9814"
+former = ["lyrical-ape/ram/7mfk-ffff9814"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c38ac"
+
+[[link]]
+type = "writer"
+to = "hcan1_type3_mailbox_submitter/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "hcan1_type3_tx_dispatch/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

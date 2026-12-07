@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit Service 0x30 Active Test coolant-temperature override value \
+byte selected into DID 0x1101 byte ffff1079 while ffff99c4.bit0 is set in \
+selected_temperature_pair_update (000394b8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9924"
+former = ["naughty-elk/ram/7mfk-ffff9924"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e526"
+
+[[link]]
+type = "reader"
+to = "selected_temperature_pair_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

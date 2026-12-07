@@ -1,0 +1,15 @@
+summary = """
+Scheduler snapshot flag byte written by coherent_snapshot (00020dfe) and \
+consumed by gear_indexed_timing_transition_selector, \
+idle_air_periodic_map_lookup, dfco_cut_request, and \
+nonlinear_transition_controller."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2454"
+former = ["grumpy-kakapo/ram/7mfk-ffff2454"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021024"

@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flying-woodpecker/ram"
+to = "tcm_can_174_177_and_active_test_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

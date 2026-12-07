@@ -1,0 +1,21 @@
+summary = """
+Signed 8-bit raw Service 0x30 IOLID 0x19 intake VTC active-test command read \
+and clamped into ffff1704 by vtc_output_control_active_test (0002e466)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff993c"
+former = ["capable-shellfish/ram/7mfk-ffff993c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e528"
+
+[[link]]
+type = "reader"
+to = "vtc_output_control_active_test/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit EEPROM stored-record write-request key written by \
+eeprom_stored_record_write_request_coordinator (00068040) and serviced by \
+eeprom_request_dispatch (00067358)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2cd6"
+former = ["crazy-wolverine/ram/7mfk-ffff2cd6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000676b2"
+
+[[link]]
+type = "writer"
+to = "eeprom_stored_record_write_request_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

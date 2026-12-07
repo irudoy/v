@@ -149,7 +149,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "industrious-jaguarundi/ram"
+to = "periodic_dispatcher_oil_temp_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -463,7 +463,7 @@ key = "sid22-v1:jk08a-pointer-read"
 
 [[link]]
 type = "selector"
-to = "industrious-jaguarundi/ram"
+to = "periodic_dispatcher_oil_temp_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,14 @@
+summary = """
+Scheduler snapshot flag byte written by coherent_snapshot (00020dfe) and \
+consumed by gear_indexed_timing_transition_selector (0006378c) and idle-air \
+controllers 000420b8/0004355c/00043bf4."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2453"
+former = ["orange-goose/ram/7mfk-ffff2453"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021020"

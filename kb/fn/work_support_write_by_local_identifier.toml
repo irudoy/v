@@ -76,7 +76,16 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "airborne-leech/ram"
+to = "diag_rx_request_param_buf_base/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "diag_rx_request_param_byte1/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -102,15 +111,6 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "consumer"
-to = "spiffy-wildcat/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "selector"
 to = "work_support_lid_4_to_20_status_snapshot/ram"
 type = "selector"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exuberant-uakari/ram"
+to = "diag_service_3b_30_control_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -136,15 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sincere-walrus/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "uncovered-bullfinch/ram"
+to = "diag_service_3b_30_value_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -161,6 +153,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "work_support_requested_timing_adjustment/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "work_support_service_3b_active_lid/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -510,7 +510,15 @@ value = 14
 
 [[link]]
 type = "depends"
-to = "airborne-leech/ram"
+to = "diag_rx_request_param_buf_base/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "diag_rx_request_param_byte1/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -527,14 +535,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "nissan_diagnostic_service_dispatcher/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "spiffy-wildcat/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

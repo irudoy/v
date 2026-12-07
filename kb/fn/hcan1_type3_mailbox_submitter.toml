@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lyrical-ape/ram"
+to = "hcan1_type3_txpr_aggregate_u32/ram"
 type = "writer"
 end = "to"
 relies = "structure"

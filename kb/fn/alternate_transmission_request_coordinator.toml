@@ -96,7 +96,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "stirring-urchin/ram"
+to = "alt_trans_request_result_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

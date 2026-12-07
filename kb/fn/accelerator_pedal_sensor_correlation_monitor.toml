@@ -148,7 +148,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "almond-goshawk/ram"
+to = "can_vdc_app_p2138_and_selftest_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "ecu_p0605_and_app_failsafe_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "scheduler_ign_and_start_prev_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -163,24 +179,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "selector"
-to = "wealthy-sawfly/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "xanthic-sponge/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "almond-goshawk/ram"
+to = "app_correlation_p2138_debounce_timer/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -188,7 +188,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "app_correlation_p2138_debounce_timer/ram"
+to = "can_vdc_app_p2138_and_selftest_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -508,7 +508,21 @@ value = 14
 
 [[link]]
 type = "selector"
-to = "almond-goshawk/ram"
+to = "can_vdc_app_p2138_and_selftest_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "ecu_p0605_and_app_failsafe_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "scheduler_ign_and_start_prev_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -516,20 +530,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "wealthy-sawfly/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "xanthic-sponge/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -26,24 +26,6 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "elite-shrimp/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "famous-agouti/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "port_l_data_register/reg"
 type = "depends"
 end = "owner"
@@ -53,7 +35,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "silky-stingray/ram"
+to = "retained_kam_region_check_word/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "retained_kam_region_checksum_byte/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "retained_kam_region_magic_word/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elite-shrimp/ram"
+to = "retained_kam_region_check_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "infrared-wombat/ram"
+to = "retained_kam_status_and_odo_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -149,22 +149,6 @@ value = "exact"
 
 [[link]]
 type = "depends"
-to = "elite-shrimp/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "famous-agouti/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "port_l_data_register/reg"
 layouts = ["7mfk"]
 relies = "structure"
@@ -173,7 +157,23 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "silky-stingray/ram"
+to = "retained_kam_region_check_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "retained_kam_region_checksum_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "retained_kam_region_magic_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

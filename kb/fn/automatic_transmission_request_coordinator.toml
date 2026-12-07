@@ -118,7 +118,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "brilliant-oryx/ram"
+to = "at_shift_code_table_index_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -208,7 +208,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "clever-peccary/ram"
+to = "at_request_coord_scaled_4x4_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -216,7 +216,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dark-eagle/ram"
+to = "at_shift_code_torque_floor_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -224,7 +224,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "observant-terrier/ram"
+to = "at_shift_transition_pass_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"

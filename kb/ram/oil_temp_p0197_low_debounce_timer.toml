@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit countdown timer (reloaded to 50) for engine-oil-temperature \
+low-input fault P0197 (descriptor 0xdd) in \
+engine_oil_temperature_circuit_monitor (00099e00)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff438d"
+former = ["steadfast-chital/ram/7mfk-ffff438d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f122"
+
+[[link]]
+type = "writer"
+to = "engine_oil_temperature_circuit_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

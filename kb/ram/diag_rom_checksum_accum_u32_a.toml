@@ -1,0 +1,21 @@
+summary = """
+Unsigned 32-bit primary ROM checksum accumulator updated during Request 1 \
+and verified against ROM32[000096d4]/ROM32[000096dc] during Request 2 inside \
+diagnostic_rom_ram_eeprom_task_dispatch (000cd85c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3324"
+former = ["athletic-weasel/ram/7mfk-ffff3324"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cdc34"
+
+[[link]]
+type = "writer"
+to = "diagnostic_rom_ram_eeprom_task_dispatch/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

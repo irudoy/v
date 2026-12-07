@@ -1,0 +1,23 @@
+summary = """
+Previous-pass scheduler flag copy written by coherent_snapshot (00020dfe); \
+bit 6 is compared with ffff417e.bit6 in \
+work_support_transition_count_update, and companion bits feed power-mode, \
+CVN, and idle slew."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4180"
+former = ["hulking-tortoise/ram/7mfk-ffff4180"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021074"
+
+[[link]]
+type = "reader"
+to = "work_support_transition_count_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

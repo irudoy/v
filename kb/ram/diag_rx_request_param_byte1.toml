@@ -1,0 +1,14 @@
+summary = """
+Second byte of the diagnostic request parameter buffer (VALUE for Service \
+0x3b at ffff8006), also sharing bootloader ISO-TP/recovery workspace during \
+repro."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8006"
+former = ["spiffy-wildcat/ram/7mfk-ffff8006"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00002a52"

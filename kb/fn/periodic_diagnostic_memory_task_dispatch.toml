@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "diag_memory_task_request_byte/ram"
+to = "diag_memory_task_cooldown_timer_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "maroon-zebu/ram"
+to = "diag_memory_task_request_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -1,0 +1,15 @@
+summary = """
+Multipurpose status flag byte snapshotted by coherent_snapshot (00020dfe); \
+bits 2,3,6,7 are cleared by cold_start_control_monitor_result_router \
+(0009bdd0), and companion bits feed warmup/IUMPR handlers \
+00080ae4/0009a348."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41a0"
+former = ["stirring-agama/ram/7mfk-ffff41a0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000210a0"

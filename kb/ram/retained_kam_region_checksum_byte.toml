@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit additive checksum of retained KAM region ffff4514..ffff5cf3 \
+initialized by ram_record_5cf4_initializer (00026da8) and verified by \
+startup_retained_region_integrity_check (00026e1c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5cf4"
+former = ["silky-stingray/ram/7mfk-ffff5cf4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00026dac"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit physical mailbox-28 diagnostic TX owner/status byte \
+(0xFF=idle) claimed by hcan1_mb28_diag_tx_acquire_and_send (000c78ae) and \
+released by stock_sle1_isr (000c7914)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffa56f"
+former = ["hissing-raptor/ram/7mfk-ffffa56f"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7850"
+
+[[link]]
+type = "writer"
+to = "stock_sle1_isr/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

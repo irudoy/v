@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit phase flag set to 0 in state 1 and 1 in state 2 inside \
+diagnostic_five_state_gate_update (00027530)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff84c8"
+former = ["holistic-wolverine/ram/7mfk-ffff84c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027572"
+
+[[link]]
+type = "writer"
+to = "diagnostic_five_state_gate_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

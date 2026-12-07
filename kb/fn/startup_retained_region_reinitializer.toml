@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "writes"
-to = "elite-shrimp/ram"
+to = "retained_kam_region_check_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "famous-agouti/ram"
+to = "retained_kam_region_magic_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "infrared-wombat/ram"
+to = "retained_kam_status_and_odo_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"

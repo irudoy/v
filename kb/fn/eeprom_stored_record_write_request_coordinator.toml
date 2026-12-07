@@ -156,7 +156,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "crazy-wolverine/ram"
+to = "eeprom_channel_write_semaphore_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "eeprom_stored_record_req_data_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "eeprom_stored_record_req_key_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -165,22 +181,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "idle_adjustment_shared_flags_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "magnetic-mantis/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "peridot-mule/ram"
 type = "writer"
 end = "to"
 relies = "structure"

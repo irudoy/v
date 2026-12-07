@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit flag set by dtc_runtime_stored_fault_set (0008c2d2) whenever \
+a stored fault is recorded and consumed/updated by \
+dtc_table_5phase_summary_scanner (0008c65c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2f09"
+former = ["capable-turaco/ram/7mfk-ffff2f09"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c342"
+
+[[link]]
+type = "writer"
+to = "dtc_runtime_stored_fault_set/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

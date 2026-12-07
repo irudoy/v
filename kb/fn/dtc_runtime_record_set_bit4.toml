@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "writes"
-to = "dtc_runtime_record_array/ram"
+to = "dtc_record_byte2_bit4_set_flag/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "red-cockle/ram"
+to = "dtc_runtime_record_array/ram"
 type = "writer"
 end = "to"
 relies = "structure"

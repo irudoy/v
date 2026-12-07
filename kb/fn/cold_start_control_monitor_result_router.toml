@@ -33,7 +33,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "selector"
-to = "stirring-agama/ram"
+to = "coldstart_and_warmup_cycle_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -228,7 +228,7 @@ value = 17
 
 [[link]]
 type = "selector"
-to = "stirring-agama/ram"
+to = "coldstart_and_warmup_cycle_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

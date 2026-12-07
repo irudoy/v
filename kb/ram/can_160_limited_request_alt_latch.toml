@@ -1,0 +1,14 @@
+summary = """
+Signed 16-bit alternate limited-request latch selected by \
+can_torque_word_packer (00079e70) into can_160_limited_request_word when \
+ROM8[0000870c].bit7 and ffff4248.bit1 are set."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff410a"
+former = ["encouraging-nautilus/ram/7mfk-ffff410a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079e94"

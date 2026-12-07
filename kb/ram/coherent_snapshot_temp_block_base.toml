@@ -1,0 +1,19 @@
+summary = """
+Base byte of the ffff1068 scheduler snapshot block written by \
+coherent_snapshot (00020dfe) (offset +7 holds \
+coolant_index_scheduler_snapshot) and read by \
+upshift_gear_ratio_rpm_comparator (000660c2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1068"
+former = ["lurking-turaco/ram/7mfk-ffff1068"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004747e"
+note = """
+MOV.L 0004747e loads ffff1068 into r5, the base of the byte read at \
+00047482. The delay slot of the call at 00047486 replaces r5 before the \
+call."""

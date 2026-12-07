@@ -168,6 +168,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "ecu_p0605_and_app_failsafe_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "scheduler_ign_and_start_prev_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
@@ -177,22 +193,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "tps_correlation_pending_bank_flags/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "wealthy-sawfly/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "xanthic-sponge/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -593,6 +593,20 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "ecu_p0605_and_app_failsafe_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "scheduler_ign_and_start_prev_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -601,20 +615,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "tps_correlation_pending_bank_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "wealthy-sawfly/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "xanthic-sponge/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

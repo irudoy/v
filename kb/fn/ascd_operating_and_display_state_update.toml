@@ -26,7 +26,16 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "masked-buffalo/ram"
+to = "ascd_engaged_and_etc_failsafe_flags/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ascd_ltft_and_tcm_fault_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -36,15 +45,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "misfire_engine_test_and_cruise_flags_byte/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "outgoing-manatee/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "burrowing-pegasus/ram"
+to = "ascd_set_lamp_fault_blink_timer/ram"
 type = "writer"
 end = "to"
 relies = "structure"

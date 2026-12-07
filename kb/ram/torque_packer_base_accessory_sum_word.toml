@@ -15,7 +15,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "almond-bullfinch/ram"
+to = "can_torque_accessory_sum_latch_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -23,7 +23,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "blond-jacamar/ram"
+to = "can_torque_base_friction_latch_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -64,14 +64,14 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "almond-bullfinch/ram"
+to = "can_torque_accessory_sum_latch_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "blond-jacamar/ram"
+to = "can_torque_base_friction_latch_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

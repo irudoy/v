@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit 2-bit status code (ffff3d3f&3) derived by \
+can_torque_word_packer (00079e70) and serialized into CAN 0x160 byte 4 by \
+can_160_payload_serializer (000c590e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3d3f"
+former = ["peculiar-bug/ram/7mfk-ffff3d3f"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079ff8"
+
+[[link]]
+type = "writer"
+to = "can_torque_word_packer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

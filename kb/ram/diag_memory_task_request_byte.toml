@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "airborne-leech/ram"
+to = "diag_rx_request_param_buf_base/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -140,7 +140,7 @@ relies = "level"
 
 [[link]]
 type = "input"
-to = "airborne-leech/ram"
+to = "diag_rx_request_param_buf_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

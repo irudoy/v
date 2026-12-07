@@ -60,7 +60,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "outstanding-badger/ram"
+to = "trans_req_bound_aux_word_a/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "trans_req_bound_aux_word_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -77,14 +85,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "transmission_signed_request_upper_bound/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wakeful-lemur/ram"
 type = "writer"
 end = "to"
 relies = "structure"

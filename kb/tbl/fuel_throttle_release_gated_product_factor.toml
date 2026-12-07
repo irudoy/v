@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "wealthy-badger/ram"
+to = "scheduler_throttle_release_gate_snap/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -364,7 +364,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "selector"
-to = "wealthy-badger/ram"
+to = "scheduler_throttle_release_gate_snap/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

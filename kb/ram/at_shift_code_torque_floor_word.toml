@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit shift-code torque floor (ROM16[0x144f2+2*code]-0x8000 or \
+-32768) written by automatic_transmission_request_coordinator (00077892) to \
+lower-bound transmission_signed_request_candidate."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34da"
+former = ["dark-eagle/ram/7mfk-ffff34da"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002dac8"
+
+[[link]]
+type = "writer"
+to = "automatic_transmission_request_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "can_limited_request_snapshot/ram"
+to = "can_160_limited_request_alt_latch/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "encouraging-nautilus/ram"
+to = "can_limited_request_snapshot/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -92,14 +92,14 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "can_limited_request_snapshot/ram"
+to = "can_160_limited_request_alt_latch/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "encouraging-nautilus/ram"
+to = "can_limited_request_snapshot/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

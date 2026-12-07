@@ -1,0 +1,14 @@
+summary = """
+Scheduler snapshot flag byte written by coherent_snapshot (00020dfe); bit 5 \
+gates gear_indexed_timing_transition_selector (0006378c), with companion \
+bits read by idle-air handlers 00044910/0004633c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2450"
+former = ["real-buffalo/ram/7mfk-ffff2450"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003bdc8"

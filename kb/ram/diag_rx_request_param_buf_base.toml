@@ -1,0 +1,22 @@
+summary = """
+Base byte of the diagnostic request parameter buffer (LID/subfunction at \
+ffff8005, followed by ffff8006/ffff8007) read by big-endian word reader, \
+checksum verifier, SID 0x3b, and SID 0xA0 handlers."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8005"
+former = ["airborne-leech/ram/7mfk-ffff8005"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f056"
+
+[[link]]
+type = "reader"
+to = "diagnostic_request_be_u32_reader/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

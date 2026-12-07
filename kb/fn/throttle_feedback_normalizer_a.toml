@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "holistic-cougar/ram"
+to = "etc_eeprom_closed_limit_words_a/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit transition timer/state byte maintained inside \
+diagnostic_five_state_gate_update (00027530) alongside longword state \
+ffff39d8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff432a"
+former = ["sassy-sambar/ram/7mfk-ffff432a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000275a4"
+
+[[link]]
+type = "reader"
+to = "diagnostic_five_state_gate_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

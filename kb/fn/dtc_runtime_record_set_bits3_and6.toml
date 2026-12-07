@@ -20,7 +20,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "writes"
-to = "cerise-chicken/ram"
+to = "dtc_record_byte2_bits3_6_set_flag/ram"
 type = "writer"
 end = "to"
 relies = "structure"

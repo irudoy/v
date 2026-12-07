@@ -189,23 +189,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "grumpy-kakapo/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "knock_surface_state/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "orange-goose/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -221,7 +205,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "real-buffalo/ram"
+to = "scheduler_operating_mode_flags_snap_a/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "scheduler_operating_mode_flags_snap_b/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "scheduler_operating_mode_flags_snap_c/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -681,21 +681,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "grumpy-kakapo/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "knock_surface_state/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "orange-goose/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -709,7 +695,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "real-buffalo/ram"
+to = "scheduler_operating_mode_flags_snap_a/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "scheduler_operating_mode_flags_snap_b/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "scheduler_operating_mode_flags_snap_c/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,14 @@
+summary = """
+Multipurpose flag byte: bit 2 triggers Service 0x3b slot copy in 00034fe4, \
+bit 4 gates fuel_compensation_coordinator (0003bd74), and companion bits are \
+packed by diagnostic_status_dids_1302_1306_pack (0002e0d4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4235"
+former = ["funny-wren/ram/7mfk-ffff4235"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e0fa"

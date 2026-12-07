@@ -131,7 +131,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "vegan-moth/ram"
+to = "service_30_active_test_enable_mask_0/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -487,7 +487,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "vegan-moth/ram"
+to = "service_30_active_test_enable_mask_0/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

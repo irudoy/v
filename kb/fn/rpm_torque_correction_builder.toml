@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "camouflaged-polecat/ram"
+to = "scheduler_torque_corr_select_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -250,7 +250,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "camouflaged-polecat/ram"
+to = "scheduler_torque_corr_select_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit CARB ISO 9141-2 SAE J1979 Mode byte written by \
+carb_iso9141_rx_frame_validator (00035498) and dispatched by \
+factory_diagnostic_service_mode_dispatch (00035634)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8491"
+former = ["amigurumi-dragonfly/ram/7mfk-ffff8491"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f6f8"

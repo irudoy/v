@@ -23,7 +23,15 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "writes"
-to = "enthusiastic-chicken/ram"
+to = "diag_memory_checksum_state_word_a/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "diag_memory_checksum_state_word_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -40,14 +48,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "misfire_engine_test_and_cruise_flags_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "uptight-nyala/ram"
 type = "writer"
 end = "to"
 relies = "structure"

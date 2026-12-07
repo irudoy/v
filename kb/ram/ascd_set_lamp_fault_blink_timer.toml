@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit blink countdown timer (reload value 20) toggling ASCD \
+SET-lamp flag ffff4252.bit0 in fault state 6 inside \
+ascd_operating_and_display_state_update (000ceabc)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4411"
+former = ["burrowing-pegasus/ram/7mfk-ffff4411"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cee26"
+
+[[link]]
+type = "writer"
+to = "ascd_operating_and_display_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

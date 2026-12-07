@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit shift-transition pass counter advanced on each ffff4252.bit1 \
+pass and compared against ROM8[0x11e01+code] inside \
+automatic_transmission_request_coordinator (00077892)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3443"
+former = ["clever-peccary/ram/7mfk-ffff3443"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000779d0"
+
+[[link]]
+type = "writer"
+to = "automatic_transmission_request_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

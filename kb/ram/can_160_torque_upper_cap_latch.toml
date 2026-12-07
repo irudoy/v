@@ -1,0 +1,14 @@
+summary = """
+Signed 16-bit scheduler latch read by can_torque_word_packer (00079e70) in \
+min(s16[ffff23a8], s16[ffff2382]) for CAN 0x160 parallel actual-torque \
+word."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2382"
+former = ["foamy-starling/ram/7mfk-ffff2382"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079f56"

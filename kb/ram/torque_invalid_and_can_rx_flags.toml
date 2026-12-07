@@ -1,0 +1,15 @@
+summary = """
+Multipurpose status flag byte: bit 2 is the throttle-target DTC inhibit \
+aggregate (0006e6a6) forcing CAN 0x160/0x180 torque words to 4095 in \
+can_torque_word_packer (00079e70); companion bits track CAN \
+0x174/0x176/0x358."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4221"
+former = ["helpful-caiman/ram/7mfk-ffff4221"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e57e"

@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit diagnostic checksum state word zeroed by \
+exhaust_vtc_duty_and_checksum_reset (000cd75c) and shared between \
+nissan_factory_eeprom_service_a0 (000306f8) and \
+diagnostic_rom_ram_eeprom_task_dispatch (000cd85c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff30b0"
+former = ["enthusiastic-chicken/ram/7mfk-ffff30b0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000308fa"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_duty_and_checksum_reset/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

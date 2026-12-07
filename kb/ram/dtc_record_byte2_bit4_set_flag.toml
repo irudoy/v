@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit summary flag set to 1 by dtc_runtime_record_set_bit4 \
+(0008c968), cleared by diagnostic_state_reset (00080b54), and read by \
+dtc_warmup_healing_flag_update (00080a48)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff508c"
+former = ["red-cockle/ram/7mfk-ffff508c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080a56"
+
+[[link]]
+type = "writer"
+to = "dtc_runtime_record_set_bit4/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

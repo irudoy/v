@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit EEPROM stored-record write-request payload word written by \
+eeprom_stored_record_write_request_coordinator (00068040) and serviced by \
+eeprom_request_dispatch (00067358)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2ce2"
+former = ["peridot-mule/ram/7mfk-ffff2ce2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000676ba"
+
+[[link]]
+type = "writer"
+to = "eeprom_stored_record_write_request_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

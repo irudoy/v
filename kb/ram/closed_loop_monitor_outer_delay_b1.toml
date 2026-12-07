@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit outer delay counter base (two-bank pair ffff42a5/ffff42a6) \
+reloaded from ROM8[0000861a] by closed_loop_function_monitor_enable_test \
+(00088bba) and initialized by 0007ebec."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff42a5"
+former = ["arrogant-magpie/ram/7mfk-ffff42a5"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007eea2"
+
+[[link]]
+type = "writer"
+to = "closed_loop_function_monitor_enable_test/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

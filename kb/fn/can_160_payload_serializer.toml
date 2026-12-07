@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lyrical-skylark/ram"
+to = "can_160_tenbit_torque_aux_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "subtle-lemming/ram"
+to = "can_160_tenbit_word_complement/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "massive-baboon/ram"
+to = "can_160_tx_record_payload_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "sincere-pig/ram"
+to = "can_tx_serializer_phase_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

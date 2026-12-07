@@ -1,0 +1,22 @@
+summary = """
+Bitfield status byte read by etc_fault_low_speed_full_mask (000509ea, \
+testing bit 2), ac_clutch_pressure_cut_gate_update (000480d8), and \
+pnp_switch_p0850_monitor_coordinator (000873c0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10e4"
+former = ["stoic-numbat/ram/7mfk-ffff10e4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00048106"
+
+[[link]]
+type = "reader"
+to = "etc_fault_low_speed_full_mask/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

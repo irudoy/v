@@ -130,6 +130,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "can_176_tcm_rx_sync_flag_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "engine_event_task_pending_flags/ram"
 type = "reader"
 end = "to"
@@ -165,15 +174,6 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "sensible-hummingbird/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
 to = "bfs_previous_selected_word/ram"
 type = "writer"
@@ -191,6 +191,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "can_176_scheduler_ack_state_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "mauve-cicada/ram"
 type = "writer"
 end = "to"
@@ -200,14 +208,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "rpm_drop_filter_previous_state/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ruby-goat/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,22 @@
+summary = """
+Multipurpose flag byte: bit 1 indicates ASCD engaged state 4 in \
+000ceabc/000cf020/000d02c0, while bits 3..4 hold ETC TPS rate-change and \
+fail-safe latches (0008dc8a/0008dd1e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff424e"
+former = ["masked-buffalo/ram/7mfk-ffff424e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072a06"
+
+[[link]]
+type = "reader"
+to = "ascd_operating_and_display_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

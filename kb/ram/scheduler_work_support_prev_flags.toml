@@ -1,0 +1,29 @@
+summary = """
+Previous-pass copy of ffff41a6 written by coherent_snapshot (00020dfe) for \
+edge detection in work_support_automatic_request_withdrawal (0006836e) and \
+read by 00066186 and 00077dec."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41a8"
+former = ["tungsten-goat/ram/7mfk-ffff41a8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000210ba"
+
+[[link]]
+type = "reader"
+to = "work_support_automatic_request_withdrawal/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "coherent_snapshot/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

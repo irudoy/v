@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit 10-bit word read by can_torque_word_packer (00079e70, \
+storing complement in ffff3d6e) and packed into CAN 0x160 byte 3 and byte 4 \
+bits 7..6 by can_160_payload_serializer (000c590e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff40d2"
+former = ["subtle-lemming/ram/7mfk-ffff40d2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079f8e"
+
+[[link]]
+type = "reader"
+to = "can_160_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

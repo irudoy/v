@@ -1,0 +1,14 @@
+summary = """
+Multipurpose flag byte updated by discrete_switch_input_state_builder \
+(00038618) and CAN chassis decoders (00079824, 000c4606, 000c4d08) and \
+gating idle-air coasting/release logic (0003a4c4, 00047120)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4197"
+former = ["pastel-shrimp/ram/7mfk-ffff4197"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000386da"

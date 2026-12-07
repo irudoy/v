@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit event-domain input byte written by \
+engine_event_task_dispatcher (000208f8) and gating state transitions in \
+diagnostic_five_state_gate_update (00027530)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff42f5"
+former = ["versed-wrasse/ram/7mfk-ffff42f5"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020906"
+
+[[link]]
+type = "reader"
+to = "diagnostic_five_state_gate_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

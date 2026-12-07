@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit live CAN 0x177 payload byte 4 written by \
+can_177_transmission_payload_decoder (000c4ace) and snapshotted to ffff273a \
+for gear_indexed_timing_transition_selector."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff283e"
+former = ["wooden-saluki/ram/7mfk-ffff283e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4c7a"
+
+[[link]]
+type = "writer"
+to = "can_177_transmission_payload_decoder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

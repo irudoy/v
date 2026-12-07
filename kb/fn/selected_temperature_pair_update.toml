@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "naughty-elk/ram"
+to = "service_30_coolant_override_value/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -130,7 +130,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "vegan-moth/ram"
+to = "service_30_active_test_enable_mask_0/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -430,7 +430,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "vegan-moth/ram"
+to = "service_30_active_test_enable_mask_0/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

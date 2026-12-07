@@ -152,7 +152,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "arboreal-shellfish/ram"
+to = "mil_blink_and_oil_p0196_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,158 @@
+summary = """
+Start byte of the CAN 0x180 software TX record (record 7, ffff3ab5+70+2) \
+populated by can_180_payload_serializer (000c577a)."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffeb46d"
+level = "code"
+former = ["devious-flounder/ram/1ek7a-fffeb46d"]
+note = "Stock CAN 0x180 tachometer RPM high payload byte on 1ek7a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00144056"
+value = "2370"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00144046"
+value = "0424"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "Stock CAN 0x180 tachometer RPM high payload byte on 1ek7a"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeb137"
+level = "code"
+former = ["whimsical-taipan/ram/1me3b-fffeb137"]
+note = "Stock CAN 0x180 tachometer RPM high payload byte on 1me3b"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:001239aa"
+value = "2370"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0012399a"
+value = "0424"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "Stock CAN 0x180 tachometer RPM high payload byte on 1me3b"
+
+[[symbol]]
+layout = "1nd"
+address = "fffeaff3"
+level = "code"
+former = ["versatile-bullfrog/ram/1nd-fffeaff3"]
+note = "Stock CAN 0x180 tachometer RPM high payload byte on 1nd"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0011749a"
+value = "2370"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0011748a"
+value = "0424"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "Stock CAN 0x180 tachometer RPM high payload byte on 1nd"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3afd"
+former = ["tiny-magpie/ram/7mfk-ffff3afd"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c57b6"
+
+[[symbol]]
+layout = "jk00c"
+address = "ffff3c2f"
+level = "code"
+former = ["pastoral-rattlesnake/ram/jk00c-ffff3c2f"]
+note = "Stock CAN 0x180 tachometer RPM high payload byte on jk00c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000cd04c"
+value = "2260"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000cd040"
+value = "8021"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "Stock CAN 0x180 tachometer RPM high payload byte on jk00c"
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff3c43"
+level = "code"
+former = ["sweet-gazelle/ram/jk00d-ffff3c43"]
+note = "Stock CAN 0x180 tachometer RPM high payload byte on jk00d"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000cd788"
+value = "2260"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000cd77c"
+value = "8021"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "Stock CAN 0x180 tachometer RPM high payload byte on jk00d"
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff3d7b"
+level = "code"
+former = ["inquisitive-python/ram/jk78c-ffff3d7b"]
+note = "Stock CAN 0x180 tachometer RPM high payload byte on jk78c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000ed4d4"
+value = "2260"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000ed4c8"
+value = "8021"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "identity"
+path = "patches/map-switching-cruise-free.md"
+note = "Stock CAN 0x180 tachometer RPM high payload byte on jk78c"
+
+[[link]]
+type = "writer"
+to = "can_180_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "start_and_pldr_input_snapshot_flags/ram"
+to = "scheduler_ign_and_start_prev_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "xanthic-sponge/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "steadfast-chital/ram"
+to = "oil_temp_p0197_low_debounce_timer/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -99,7 +99,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vermilion-fossa/ram"
+to = "oil_temp_p0198_high_debounce_timer/ram"
 type = "writer"
 end = "to"
 relies = "structure"

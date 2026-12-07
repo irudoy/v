@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit retained KAM magic marker (0xaa55) checked by \
+startup_retained_region_integrity_check (00026e1c) and cleared by \
+reinitializer (00026f08), WDT reset ISR (00027a7c), and SID 0x11 reset \
+(000347e4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5cf6"
+former = ["famous-agouti/ram/7mfk-ffff5cf6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00026dc4"
+
+[[link]]
+type = "writer"
+to = "startup_retained_region_reinitializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

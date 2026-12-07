@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit result code (0=accepted, 2=0xa1-only fail, 1=other fail) \
+written by work_support_lid_04_to_14_status_slot_copy (00034fe4) for Service \
+0x3b LIDs 4..20."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff416b"
+former = ["whimsical-guppy/ram/7mfk-ffff416b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00035012"
+
+[[link]]
+type = "writer"
+to = "work_support_lid_04_to_14_status_slot_copy/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

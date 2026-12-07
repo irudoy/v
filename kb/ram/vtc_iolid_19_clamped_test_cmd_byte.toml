@@ -1,0 +1,21 @@
+summary = """
+Signed 8-bit clamped Service 0x30 IOLID 0x19 intake VTC active-test command \
+(-20..20 from ffff993c) written by vtc_output_control_active_test (0002e466) \
+and read by intake_cvtc_coolant_target_conditioner (000bdc66)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1704"
+former = ["modest-labrador/ram/7mfk-ffff1704"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e54c"
+
+[[link]]
+type = "writer"
+to = "vtc_output_control_active_test/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

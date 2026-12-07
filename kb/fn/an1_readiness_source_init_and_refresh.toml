@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "iat/ram"
+to = "hcan1_tx_and_an1_readiness_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "lively-anteater/ram"
+to = "iat/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lively-anteater/ram"
+to = "hcan1_tx_and_an1_readiness_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

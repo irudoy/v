@@ -32,15 +32,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-shellfish/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "coolant_raw_scheduler_snapshot/ram"
 type = "reader"
 end = "to"
@@ -68,7 +59,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fresh-ferret/ram"
+to = "service_30_iolid_19_vtc_cmd_raw/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "service_30_iolid_1a_vtc_cmd_raw/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -102,14 +102,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "evasive-ant/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "exhaust_cvtc_active_test_offset/ram"
 type = "writer"
 end = "to"
@@ -126,14 +118,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "modest-labrador/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "power_balance_and_request_override_flags/ram"
 type = "writer"
 end = "to"
@@ -143,6 +127,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "rpm_ceiling_and_exhaust_active_test_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "vtc_iolid_19_clamped_test_cmd_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "vtc_iolid_1a_clamped_test_cmd_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

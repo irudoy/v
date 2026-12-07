@@ -34,6 +34,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "can_180_182_rolling_counter_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "can_180_actual_torque_word/ram"
 type = "reader"
 end = "to"
@@ -60,17 +69,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "sceptical-auk/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "massive-baboon/ram"
+to = "can_180_tx_record_payload_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tiny-magpie/ram"
+to = "can_tx_serializer_phase_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -21,6 +21,15 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "diag_five_state_gate_timer_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "diagnostic_five_state_gate_longword/ram"
 type = "reader"
 end = "to"
@@ -30,7 +39,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "sassy-sambar/ram"
+to = "engine_event_diag_gate_input_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "scheduler_ign_and_start_prev_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,24 +65,6 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "versed-wrasse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "xanthic-sponge/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
 to = "brake_pn_and_mode_input_flags/ram"
 type = "writer"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "diagnostic_five_state_gate_longword/ram"
+to = "diag_five_state_gate_phase_flag/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "holistic-wolverine/ram"
+to = "diagnostic_five_state_gate_longword/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,21 @@
+summary = """
+Base byte of the retained VIN / Service 0x3b LID 4..20 buffer \
+ffff5564..ffff5574 loaded from EEPROM by 0003527a, updated by 00034fe4, and \
+served by Mode 0x09 handlers 00031718/00037020."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5564"
+former = ["tall-toucanet/ram/7mfk-ffff5564"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003184e"
+
+[[link]]
+type = "writer"
+to = "work_support_lid_04_to_14_status_slot_copy/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

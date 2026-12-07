@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit synchronization/status byte written by \
+periodic_pending_task_dispatcher (000209d8) and read by \
+can_176_tcm_speed_ratio_decoder (000c4a50)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff39b4"
+former = ["ruby-goat/ram/7mfk-ffff39b4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020ce0"
+
+[[link]]
+type = "writer"
+to = "periodic_pending_task_dispatcher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

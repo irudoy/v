@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit scaled lookup (10*interp(0x0b5ca)) written and read inside \
+automatic_transmission_request_coordinator (00077892)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff32ea"
+former = ["observant-terrier/ram/7mfk-ffff32ea"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00077c1e"
+
+[[link]]
+type = "writer"
+to = "automatic_transmission_request_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

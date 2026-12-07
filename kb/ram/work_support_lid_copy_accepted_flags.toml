@@ -1,0 +1,20 @@
+summary = """
+Status flag byte whose bit 0 marks accepted Service 0x3b LID 4..20 copy \
+status inside work_support_lid_04_to_14_status_slot_copy (00034fe4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff420d"
+former = ["realistic-bullfrog/ram/7mfk-ffff420d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00034ff4"
+
+[[link]]
+type = "writer"
+to = "work_support_lid_04_to_14_status_slot_copy/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

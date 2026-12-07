@@ -1,0 +1,28 @@
+summary = """
+Retained KAM status/control byte updated during startup integrity \
+check/reinit/recovery (00026e1c, 00026f08, 00026f5a) and \
+vehicle_distance_odometer_accumulator (0003a286)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5b2f"
+former = ["infrared-wombat/ram/7mfk-ffff5b2f"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00026e80"
+
+[[link]]
+type = "writer"
+to = "startup_retained_region_integrity_check/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_retained_region_reinitializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

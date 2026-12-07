@@ -1,0 +1,31 @@
+summary = """
+Unsigned 16-bit transmission speed/ratio upper-cap word updated by \
+at_turbine_and_vss_p1715_p1720_monitor (00093424) and bounded via \
+min(ffff10d6, ffff1582) in requested_torque primary/validation ratio lookups \
+00075174/000743c4."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1582"
+former = ["fragrant-hippo/ram/7mfk-ffff1582"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002caa2"
+
+[[link]]
+type = "reader"
+to = "requested_torque_primary_ratio_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "requested_torque_validation_ratio_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

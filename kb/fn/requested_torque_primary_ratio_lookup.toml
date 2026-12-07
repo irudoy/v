@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "driveline_output_speed_for_torque_ratio/ram"
+to = "at_turbine_speed_ratio_cap_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fragrant-hippo/ram"
+to = "driveline_output_speed_for_torque_ratio/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

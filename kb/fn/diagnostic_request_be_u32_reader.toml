@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "airborne-leech/ram"
+to = "diag_rx_request_param_buf_base/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

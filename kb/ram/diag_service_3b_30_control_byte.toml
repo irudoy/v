@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit diagnostic request CONTROL byte (copied from ffff8007) stored \
+by work_support_write_by_local_identifier (00034194) and \
+nissan_service_30_output_control (00030c4c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2b95"
+former = ["exuberant-uakari/ram/7mfk-ffff2b95"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00030c9a"
+
+[[link]]
+type = "writer"
+to = "work_support_write_by_local_identifier/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

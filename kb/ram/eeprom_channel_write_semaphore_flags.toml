@@ -1,0 +1,21 @@
+summary = """
+Bitfield byte controlling Serial EEPROM write-channel request/completion \
+handshakes (bits 4..5 used by 00068040; polled by 00067358, 000a9eb6, and \
+ecm_main_relay_self_shutoff_fsm 00027838)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9a65"
+former = ["magnetic-mantis/ram/7mfk-ffff9a65"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027882"
+
+[[link]]
+type = "writer"
+to = "eeprom_stored_record_write_request_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

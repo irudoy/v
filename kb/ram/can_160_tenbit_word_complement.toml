@@ -1,0 +1,29 @@
+summary = """
+Unsigned 16-bit bitwise complement of 10-bit word ffff40d2 stored by \
+can_torque_word_packer (00079e70) and packed into CAN 0x160 byte 5 and byte \
+6 bits 7..6 by 000c590e."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3d6e"
+former = ["lyrical-skylark/ram/7mfk-ffff3d6e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079f96"
+
+[[link]]
+type = "reader"
+to = "can_160_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "can_torque_word_packer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

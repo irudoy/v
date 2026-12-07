@@ -54,9 +54,33 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "helpful-caiman/ram"
+to = "torque_invalid_and_can_rx_flags/ram"
 type = "selector"
 end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "can_160_byte4_status_code/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "can_160_byte6_status_code_a/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "can_160_byte6_status_code_b/ram"
+type = "writer"
+end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -78,6 +102,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "can_160_tenbit_word_complement/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "can_180_actual_torque_word/ram"
 type = "writer"
 end = "to"
@@ -87,38 +119,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "can_180_pre_limiter_torque_request_word/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "delightful-lynx/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "grumpy-warthog/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "lyrical-skylark/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "peculiar-bug/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -292,7 +292,7 @@ value = 22
 
 [[link]]
 type = "selector"
-to = "helpful-caiman/ram"
+to = "torque_invalid_and_can_rx_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

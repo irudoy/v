@@ -1,0 +1,20 @@
+summary = """
+Start byte of the CAN 0x160 software TX record (record 8, ffff3ab5+80+2) \
+populated by can_160_payload_serializer (000c590e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3b07"
+former = ["sincere-pig/ram/7mfk-ffff3b07"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5922"
+
+[[link]]
+type = "writer"
+to = "can_160_payload_serializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

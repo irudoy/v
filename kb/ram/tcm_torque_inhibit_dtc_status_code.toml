@@ -1,0 +1,15 @@
+summary = """
+Unsigned 8-bit TCM/torque DTC inhibit status code (0=normal, \
+1=fault-limited, 3=inhibited) published by \
+tcm_torque_inhibit_dtc_status_eval (00079c3c) and checked by transmission \
+coordinators 0007764a/00077892/00077dec."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff415c"
+former = ["amusing-jacamar/ram/7mfk-ffff415c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00077690"

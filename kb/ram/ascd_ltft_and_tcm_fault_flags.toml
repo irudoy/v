@@ -1,0 +1,22 @@
+summary = """
+Multipurpose status flag byte: bit 1 drives ASCD fault display state 6 in \
+000ceabc, bit 4 enables ltft_two_bank_coordinator (0005911c), and companion \
+bits track EVAP and TCM excess-torque faults."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41ad"
+former = ["outgoing-manatee/ram/7mfk-ffff41ad"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000210d6"
+
+[[link]]
+type = "reader"
+to = "ascd_operating_and_display_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

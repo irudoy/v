@@ -1,0 +1,28 @@
+summary = """
+Unsigned 16-bit retained KAM check word (0x6997) verified and maintained by \
+startup_retained_region_integrity_check (00026e1c), reinitializer \
+(00026f08), and CPU timer IRQ self-test (000a969c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5cf8"
+former = ["elite-shrimp/ram/7mfk-ffff5cf8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00026db4"
+
+[[link]]
+type = "writer"
+to = "startup_retained_region_integrity_check/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_retained_region_reinitializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit flag set by dtc_runtime_stored_fault_set (0008c2d2) when a \
+stored DTC descriptor has attribute bit 13 set, scanned by 0008c65c, and \
+mirrored by dtc_stored_fault_status_flag_mirror (0008c292)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff48e2"
+former = ["spiked-gecko/ram/7mfk-ffff48e2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c0de"
+
+[[link]]
+type = "writer"
+to = "dtc_runtime_stored_fault_set/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

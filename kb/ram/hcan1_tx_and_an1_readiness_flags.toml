@@ -1,0 +1,30 @@
+summary = """
+Multipurpose status flag byte: bit 1 tracks one-shot AN1 readiness \
+initialization in 0003d7b4, while companion bits track HCAN1 mailbox \
+ACK/abort (000c3660/000c3746), CAN 0x2B0 (000c4f0c), and ASCD cancel \
+(000d14b4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff421d"
+former = ["lively-anteater/ram/7mfk-ffff421d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d408"
+
+[[link]]
+type = "reader"
+to = "an1_readiness_source_init_and_refresh/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "an1_readiness_source_init_and_refresh/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "stoic-numbat/ram"
+to = "trans_p0850_and_etc_cut_status_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

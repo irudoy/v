@@ -171,14 +171,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "arrogant-magpie/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "caped-crayfish/ram"
 type = "writer"
 end = "to"
@@ -188,6 +180,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "closed_loop_monitor_indexed_lookup_byte_pair/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "closed_loop_monitor_outer_delay_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,15 @@
+summary = """
+Signed 16-bit preselected TCM torque upper-bound word written by \
+tcm_request_mode_bounds_publisher (0007770a) and selected into \
+transmission_signed_request_upper_bound by 000777fa when ffff41a6.bit3 is \
+clear."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3488"
+former = ["blue-shark/ram/7mfk-ffff3488"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002da68"

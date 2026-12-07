@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit running minimum of oil snapshot ffff2772 tracked alongside \
+maximum ffff344b by oil_temperature_stuck_low_monitor (00099efe) and \
+initialized by diagnostic_runtime_records_init (0007ebec)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff344c"
+former = ["mighty-pigeon/ram/7mfk-ffff344c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f130"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_stuck_low_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

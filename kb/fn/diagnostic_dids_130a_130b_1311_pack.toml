@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "monumental-ibex/ram"
+to = "exhaust_vtc_learn_and_routine_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

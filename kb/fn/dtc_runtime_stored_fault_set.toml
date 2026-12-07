@@ -29,7 +29,7 @@ contract = [8, 9]
 
 [[ledger.dependency]]
 role = "writes"
-to = "capable-turaco/ram"
+to = "dtc_any_active_fault_event_flag/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cheerful-tamarin/ram"
+to = "dtc_attr_bit13_stored_fault_flag/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -53,6 +53,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "dtc_new_stored_fault_event_flag/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "dtc_runtime_record_array/ram"
 type = "writer"
 end = "to"
@@ -61,15 +69,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nostalgic-buzzard/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "spiked-gecko/ram"
+to = "dtc_runtime_stored_fault_notify_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16-bit scheduler latch of accessory torque sum ffff2410 summed with \
+ffff237c in can_torque_word_packer (00079e70) for \
+torque_packer_base_accessory_sum_word."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2384"
+former = ["blond-jacamar/ram/7mfk-ffff2384"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079ef6"

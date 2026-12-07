@@ -40,6 +40,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "can_177_payload_byte4_live/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "can_177_shift_code_index/ram"
 type = "writer"
 end = "to"
@@ -57,14 +65,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "can_tcm_gear_phase_index_live/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "wooden-saluki/ram"
 type = "writer"
 end = "to"
 relies = "structure"

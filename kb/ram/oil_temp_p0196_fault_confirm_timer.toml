@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit 1.024 s countdown timer (reloaded from ROM16[0x936c]=10) \
+decremented by periodic_tick_isr (0002040c) before reporting P0196 \
+descriptor 0xe4 in oil_temperature_stuck_low_monitor (00099efe)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff449c"
+former = ["feathered-flounder/ram/7mfk-ffff449c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f136"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_stuck_low_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
