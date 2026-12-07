@@ -1,0 +1,355 @@
+# Authoritative storage, hook, and unit contract for exact JK08A Launch Control (LCCF v1).
+
+schema_version = 1
+rom = "JK08A"
+byte_order = "big"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+configuration_address = 0x000D6320
+configuration_size = 110
+efficiency_address = 0x000D6390
+efficiency_size = 82
+default_configuration = "4c43434601000000ff0a003200c804b000280064000100200008009001b800002814001401f4966401e8030d0062a55a014000140004141478000000014000140004141478000000014000140004141478000000014000140004141478000000014000140004141478000000a55a"
+
+[ram]
+proven_free_start = 0xFFFF5D00
+proven_free_end = 0xFFFF7000
+state_start = 0xFFFF5D40
+state_size = 44
+extension_start = 0xFFFF6100
+extension_size = 32
+live_adjust_start = 0xFFFF6120
+live_adjust_size = 32
+
+[[code_region]]
+key = "periodic_wrapper"
+start = 0x000d3860
+end = 0x000d3880
+entry = 0x000d3860
+
+[[code_region]]
+key = "selector_arbiter"
+start = 0x000d3880
+end = 0x000d38a0
+entry = 0x000d3880
+
+[[code_region]]
+key = "startup_wrapper"
+start = 0x000d38a0
+end = 0x000d38fc
+entry = 0x000d38a0
+
+[[code_region]]
+key = "ignition_adapter"
+start = 0x000d3ea0
+end = 0x000d3f60
+entry = 0x000d3ea0
+
+[[code_region]]
+key = "speed_controller"
+start = 0x000d40c0
+end = 0x000d41e0
+entry = 0x000d40c0
+
+[[code_region]]
+key = "feedback_arbiter"
+start = 0x000d41e0
+end = 0x000d4280
+entry = 0x000d41e0
+
+[[code_region]]
+key = "spark_cut"
+start = 0x000d6080
+end = 0x000d6220
+entry = 0x000d60c0
+
+[[code_region]]
+key = "spark_events"
+start = 0x000d6268
+end = 0x000d6320
+entry = 0x000d6268
+
+[[code_region]]
+key = "rpm_controller"
+start = 0x000d6400
+end = 0x000d64a0
+entry = 0x000d6400
+
+[[code_region]]
+key = "rpm_fraction"
+start = 0x000d64a0
+end = 0x000d6500
+entry = 0x000d64a0
+
+[[code_region]]
+key = "control_publisher"
+start = 0x000d6500
+end = 0x000d6540
+entry = 0x000d6500
+
+[[code_region]]
+key = "ignition_publisher"
+start = 0x000d6540
+end = 0x000d6580
+entry = 0x000d6540
+
+[[code_region]]
+key = "actuation"
+start = 0x000d6580
+end = 0x000d6680
+entry = 0x000d6580
+
+[[code_region]]
+key = "live_adjust"
+start = 0x000d9000
+end = 0x000d9200
+entry = 0x000d9000
+
+[[code_region]]
+key = "validator"
+start = 0x000d9200
+end = 0x000d9400
+entry = 0x000d9200
+
+[[code_region]]
+key = "engine"
+start = 0x000d9400
+end = 0x000d9b00
+entry = 0x000d9400
+
+[[code_region]]
+key = "state_check"
+start = 0x000d9b00
+end = 0x000d9dc0
+entry = 0x000d9b00
+
+[[code_region]]
+key = "tach_180_wrapper"
+start = 0x000d9dc0
+end = 0x000d9de0
+entry = 0x000d9dc0
+
+[[code_region]]
+key = "tach_1f9_wrapper"
+start = 0x000d9de0
+end = 0x000d9ec0
+entry = 0x000d9de0
+
+[[assembly_unit]]
+key = "wrappers"
+source = "launch-control-wrappers.s"
+start = 0x000d3860
+end = 0x000d38fc
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "562e0d88bd8a1d7020f5b9b11a294a036eae60eda0933c668fbe06d2bb627f90"
+instruction_count = 46
+data_bytes = 36
+code_regions = ["periodic_wrapper", "selector_arbiter", "startup_wrapper"]
+
+[[assembly_unit]]
+key = "ignition_adapter"
+source = "launch-control-ignition-adapter.s"
+start = 0x000d3ea0
+end = 0x000d3f60
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "9a5b8a8b034e085f66c7b1dcffe29c39916128fe9034653a916511662d80bb52"
+instruction_count = 64
+data_bytes = 24
+code_regions = ["ignition_adapter"]
+
+[[assembly_unit]]
+key = "speed_controller"
+source = "launch-control-speed-controller.s"
+start = 0x000d40c0
+end = 0x000d41e0
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "237da7008925e7ea81493705050259a0c9660d5aa91ad9912d027e39116a1fef"
+instruction_count = 113
+data_bytes = 18
+code_regions = ["speed_controller"]
+
+[[assembly_unit]]
+key = "feedback_arbiter"
+source = "launch-control-feedback.s"
+start = 0x000d41e0
+end = 0x000d4280
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6"
+instruction_count = 41
+data_bytes = 16
+code_regions = ["feedback_arbiter"]
+
+[[assembly_unit]]
+key = "spark_cut"
+source = "launch-control-spark-cut.s"
+start = 0x000d6080
+end = 0x000d6220
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "055ea96165795a47b0aaaeef76b1cd9457188b9f57feb3f3d49c1edef4aff4c4"
+instruction_count = 173
+data_bytes = 48
+code_regions = ["spark_cut"]
+
+[[assembly_unit]]
+key = "spark_events"
+source = "launch-control-spark-events.s"
+start = 0x000d6268
+end = 0x000d6320
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "073065acc432a429fab140a731023124096af082fbb8844b81eeb77d70cc703d"
+instruction_count = 84
+data_bytes = 16
+code_regions = ["spark_events"]
+
+[[assembly_unit]]
+key = "rpm"
+source = "launch-control-rpm.s"
+start = 0x000d6400
+end = 0x000d6500
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "e4efc6eb6d4938616663e4322ade45a5e5660aee1a5b2011190d57ff1c672cbc"
+instruction_count = 72
+data_bytes = 18
+code_regions = ["rpm_controller", "rpm_fraction"]
+
+[[assembly_unit]]
+key = "actuation"
+source = "launch-control-actuation.s"
+start = 0x000d6500
+end = 0x000d6680
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "12adedf99537881488a97e3cb5668739cb25ce2af6ea413efc2f2333d12e1517"
+instruction_count = 157
+data_bytes = 30
+code_regions = ["control_publisher", "ignition_publisher", "actuation"]
+
+[[assembly_unit]]
+key = "live_adjust"
+source = "launch-control-live-adjust.s"
+start = 0x000d9000
+end = 0x000d9200
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "99fcfc6ab81b062b292e294440a504f45265d7e30d8ee18a76932ceab94296ab"
+instruction_count = 174
+data_bytes = 34
+code_regions = ["live_adjust"]
+
+[[assembly_unit]]
+key = "validator"
+source = "launch-control-validator.s"
+start = 0x000d9200
+end = 0x000d9400
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "a552813a633bb08a2f652bba9e6d937e2e14f35b9f760c684d528c262f3b7304"
+instruction_count = 178
+data_bytes = 18
+code_regions = ["validator"]
+
+[[assembly_unit]]
+key = "engine"
+source = "launch-control-engine.s"
+start = 0x000d9400
+end = 0x000d9b00
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "d0082abbc9cbbedb2b8563fc058d6b6a09bbda755bbd6a3cc04838ca911147da"
+instruction_count = 728
+data_bytes = 104
+code_regions = ["engine"]
+
+[[assembly_unit]]
+key = "state_check"
+source = "launch-control-state-check.s"
+start = 0x000d9b00
+end = 0x000d9dc0
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "928714ab2230302bdd18dca7f6f2cfd9e7beffc5f642aa4121f0d97db06dcf22"
+instruction_count = 262
+data_bytes = 44
+code_regions = ["state_check"]
+
+[[assembly_unit]]
+key = "tach_wrappers"
+source = "launch-control-tach.s"
+start = 0x000d9dc0
+end = 0x000d9ec0
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "a49762f9f3f4bfbdb0da956b8153456e610a31138430f5033e4f41f449563345"
+instruction_count = 71
+data_bytes = 46
+code_regions = ["tach_180_wrapper", "tach_1f9_wrapper"]
+
+[[hook]]
+key = "displaced_periodic_task"
+address = 0x00021970
+width = 4
+stock = 0x000a9554
+replacement = 0x000d3860
+purpose = "Run stock periodic task then advance Launch Control once per 10.24 ms tick."
+
+[[hook]]
+key = "selector_arbitration"
+address = 0x000ce8dc
+width = 4
+stock = 0x000d2108
+replacement = 0x000d3880
+purpose = "Allow Map Switching selector host only while Launch Control is IDLE."
+
+[[hook]]
+key = "startup_state_clear"
+address = 0x00027d28
+width = 4
+stock = 0x000d22a0
+replacement = 0x000d38a0
+purpose = "Clear Launch Control base, extension, and live-adjust RAM before Map Switching startup."
+
+[[hook]]
+key = "primary_ignition_command"
+address = 0x0004e198
+width = 4
+stock = 0x0002a892
+replacement = 0x000d3ea0
+purpose = "Apply Launch Control ignition command to primary and secondary APC schedulers."
+
+[[hook]]
+key = "feedback_arbitration"
+address = 0x000c3fa4
+width = 4
+stock = 0x000d35e0
+replacement = 0x000d41e0
+purpose = "Run Map Switching feedback first, then publish Launch Control 0x551 state 4/5/0."
+
+[[hook]]
+key = "dwell_arming_divider"
+address = 0x000296c0
+width = 4
+stock = 0x00021ce0
+replacement = 0x000d60c0
+purpose = "Apply 6-cylinder Bresenham dwell-start veto before stock permission check."
+
+[[hook]]
+key = "tach_180_override"
+address = 0x000c3f98
+width = 4
+stock = 0x000d6ca0
+replacement = 0x000d9dc0
+purpose = "Chain after MSCF v2 tach_180_wrapper to display live Stationary RPM target."
+
+[[hook]]
+key = "tach_1f9_override"
+address = 0x000c3fa8
+width = 4
+stock = 0x000d6cc0
+replacement = 0x000d9de0
+purpose = "Chain after MSCF v2 tach_1f9_wrapper to display live Stationary RPM target."

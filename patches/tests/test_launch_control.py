@@ -371,3 +371,47 @@ def test_decode_state_rejects_reserved_tail_and_mismatched_branch():
     bad_e[0] = int(lc.Branch.STATIONARY)
     with pytest.raises(ValueError):
         lc.decode_state(b, bytes(bad_e), la)
+
+
+def test_launch_control_layout_and_payload_contract():
+    from patches import launch_control_assembly as lc_asm
+    from patches import launch_control_layout as lc_layout
+    from patches import map_switching_layout as ms_layout
+    from patches import rotational_idle_layout as ri_layout
+
+    layout = lc_layout.load_layout()
+    blobs = lc_asm.load_payloads(layout)
+    assert set(blobs) == {u.key for u in layout.assembly_units}
+    assert layout.configuration.size == lc.CONFIG_SIZE
+    assert layout.efficiency.size == lc.EFFICIENCY_TABLE_SIZE
+    assert layout.ram.base_state.size == lc.BASE_STATE_SIZE
+    assert layout.ram.extension_state.size == lc.EXTENSION_STATE_SIZE
+    assert layout.ram.live_adjust_state.size == lc.LIVE_ADJUST_STATE_SIZE
+
+    # All Launch Control ROM regions must be disjoint from Map Switching and Rotational Idle ROM regions.
+    lc_rom = [u.span for u in layout.assembly_units] + [layout.configuration, layout.efficiency]
+    ms_l = ms_layout.load_layout()
+    ri_l = ri_layout.load_layout()
+    other_rom = (
+        [u.span for u in ms_l.assembly_units]
+        + [u.span for u in ri_l.assembly_units]
+        + [ri_l.configuration]
+    )
+    for a in lc_rom:
+        for b in other_rom:
+            assert a.end <= b.start or b.end <= a.start, (
+                f"ROM overlap: {a.start:#x}..{a.end:#x} vs {b.start:#x}..{b.end:#x}"
+            )
+
+
+def test_launch_control_assembly_sources_and_entries():
+    from patches import launch_control_assembly as lc_asm
+    from patches import launch_control_layout as lc_layout
+
+    layout = lc_layout.load_layout()
+    parsed = lc_asm.validate_assembly_sources(layout)
+    assert len(parsed) == len(layout.assembly_units)
+    total_insns = sum(
+        1 for pu in parsed.values() for st in pu.statements if st.kind == "instruction"
+    )
+    assert total_insns == layout.assembled_instruction_count
