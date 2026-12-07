@@ -1,0 +1,17 @@
+title = "Fuel trim per-bank timers and flags reset"
+summary = """
+Clears active rich/lean stage flags and excursion counters and reloads \
+debounce timers from 0x08c44-0x08c46 for the specified bank."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000886f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000886f6"

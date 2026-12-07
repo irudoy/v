@@ -1,0 +1,17 @@
+title = "Rear O2 primary monitor timers and flags reset"
+summary = """
+Reloads the four rear O2 primary debounce timers from 0x08a55-0x08a60 and \
+clears per-bank primary monitor stage flags and counters."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008a97e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008a97e"

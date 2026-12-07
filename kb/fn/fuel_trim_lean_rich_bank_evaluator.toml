@@ -1,0 +1,18 @@
+title = "Fuel trim lean/rich per-bank fault evaluator dispatch"
+summary = """
+Dispatches the rich (mode 0) and lean (mode 1) fuel trim fault stage checks \
+for the selected bank according to feature enable bits in calibration byte \
+0x186c8[0x37]."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088030"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088030"

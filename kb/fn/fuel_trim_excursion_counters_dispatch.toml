@@ -1,0 +1,17 @@
+title = "Fuel trim excursion counters dual-bank dispatch"
+summary = """
+Dispatches per-bank fuel trim excursion counter updates for Bank 1 and Bank \
+2 based on feature enable bits in 0x186c8[0x37]."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000888bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000888bc"

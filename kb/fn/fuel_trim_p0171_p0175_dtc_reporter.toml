@@ -1,0 +1,18 @@
+title = "Fuel trim P0171/P0172/P0174/P0175 DTC reporter"
+summary = """
+Reports Bank 1/2 rich/lean DTCs (0xCC P0172, 0xCD P0171, 0xCE P0175, 0xCF \
+P0174) via the DTC manager, latches fuel trim fault status bits, and resets \
+bank timers."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088668"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088668"

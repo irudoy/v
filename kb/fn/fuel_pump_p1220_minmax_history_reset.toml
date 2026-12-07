@@ -1,0 +1,17 @@
+title = "Fuel pump P1220 min/max history reset"
+summary = """
+Initializes the three min/max diagnostic tracking pairs (0x00 max / 0xFF \
+min) and last response delta for the P1220 fuel pump monitor."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087c6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087c6a"

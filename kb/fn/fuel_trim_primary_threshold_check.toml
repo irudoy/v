@@ -1,0 +1,18 @@
+title = "Fuel trim primary excursion threshold check"
+summary = """
+Checks short-term and long-term fuel trim excursions against calibrated \
+rich/lean limits and debounce timers for a single bank and direction, \
+returning non-zero when a fault condition matures."""
+level = "code"
+role = "monitor"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088328"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088328"

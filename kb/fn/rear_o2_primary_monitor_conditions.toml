@@ -1,0 +1,18 @@
+title = "Rear O2 primary monitor operating-window evaluator"
+summary = """
+Evaluates single-bank and dual-bank closed-loop, fuel-trim, DFCO, purge, \
+speed, and load preconditions for rear O2 response monitoring, latches peak \
+extrema, and invokes rear_o2_primary_fault_dispatcher."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008a454"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008a454"

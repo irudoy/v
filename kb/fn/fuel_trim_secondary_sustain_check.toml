@@ -1,0 +1,18 @@
+title = "Fuel trim secondary sustained excursion check"
+summary = """
+Tracks secondary rich/lean excursion count and sustain duration with \
+cross-bank mutual exclusion before declaring a fuel trim fault for the \
+selected bank."""
+level = "code"
+role = "monitor"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000884be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000884be"

@@ -1,0 +1,17 @@
+title = "Rear O2 heater monitor per-bank state reset"
+summary = """
+Reloads per-bank rear O2 heater debounce timers from 0x08c49/0x08ab2, resets \
+heater voltage baseline to 0x80, and clears per-bank heater monitor flags."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008bbf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008bbf8"

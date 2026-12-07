@@ -1,0 +1,19 @@
+title = "Rear O2 sensor diagnostic periodic coordinator"
+summary = """
+Periodic coordinator for downstream O2 diagnostics: tracks signal deltas, \
+updates enable gates, resets banks on diagnostic clear, invokes \
+rear_o2_alternate_high_voltage_monitor and rear_o2_monitor_coordinator for \
+both banks."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088f48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088f48"

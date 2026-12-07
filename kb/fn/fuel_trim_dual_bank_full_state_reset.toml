@@ -1,0 +1,17 @@
+title = "Fuel trim dual-bank full diagnostic state reset"
+summary = """
+Resets both banks' fuel trim monitor timers, excursion counters, readiness \
+latches, and status bitfields on ignition/diagnostic clear."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088758"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088758"

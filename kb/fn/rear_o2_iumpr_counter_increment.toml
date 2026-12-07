@@ -1,0 +1,17 @@
+title = "Rear O2 IUMPR bank counter increment"
+summary = """
+Increments the saturating 16-bit Bank 1 or Bank 2 rear O2 IUMPR counter and \
+latches the per-bank completion bit."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008b306"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008b306"

@@ -71,7 +71,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "invaluable-hamster/fn"
+to = "closed_loop_p1148_p1168_coordinator/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -440,7 +440,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "kickass-rattlesnake/fn/7mfk"
+to = "closed_loop_p1148_bank_timers_reset/fn/7mfk"
 relies = "structure"
 
 [[link]]
@@ -453,7 +453,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "invaluable-hamster/fn"
+to = "closed_loop_p1148_p1168_coordinator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,17 @@
+title = "Rear O2 IUMPR enable conditions evaluator"
+summary = """
+Evaluates closed-loop, fuel-trim, DFCO, purge, load, RPM, and speed window \
+criteria to set the per-bank rear O2 IUMPR qualifying bit."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008af36"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008af36"

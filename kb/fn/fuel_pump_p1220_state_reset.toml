@@ -1,0 +1,17 @@
+title = "Fuel pump P1220 monitor state reset"
+summary = """
+Reloads the step-settle timer from 0x084ce and clears the phase counter, \
+sample accumulators, and response delta for the P1220 fuel pump monitor."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087c38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087c38"

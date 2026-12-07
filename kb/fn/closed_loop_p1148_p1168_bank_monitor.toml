@@ -1,0 +1,18 @@
+title = "Closed-loop control function bank monitor (P1148/P1168)"
+summary = """
+Monitors Bank 1/2 transition into closed-loop A/F control across coolant, \
+RPM, load, and speed windows; latches IUMPR progress and reports DTC 0x04 \
+(P1148) or 0x05 (P1168) when closed-loop entry times out."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088d3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088d3c"

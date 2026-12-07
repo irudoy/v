@@ -1,0 +1,19 @@
+title = "Dual-bank fuel trim monitor coordinator (P0171-P0175)"
+summary = """
+Periodic coordinator for Bank 1/2 lean/rich fuel trim diagnostics \
+(P0171/P0172/P0174/P0175); resets state on diagnostic clear, evaluates \
+per-bank preconditions, checks load-window pass criteria, and dispatches \
+lean/rich fault checks."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087cd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087cd0"

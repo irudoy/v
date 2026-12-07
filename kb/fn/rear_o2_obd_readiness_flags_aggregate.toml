@@ -1,0 +1,18 @@
+title = "Rear O2 OBD readiness flags aggregator"
+summary = """
+Aggregates per-bank rear O2 primary, complementary, and alternate \
+high-voltage monitor completion flags into OBD-II Mode 01 O2 sensor \
+readiness bits."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008b354"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008b354"

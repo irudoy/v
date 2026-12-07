@@ -1,0 +1,17 @@
+title = "Rear O2 peak voltage and delta extrema latch"
+summary = """
+Latches running minimum and maximum rear O2 diagnostic metrics across four \
+per-bank peak-hold slots."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008a9dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008a9dc"

@@ -1,0 +1,17 @@
+title = "Rear O2 heater OBD readiness flag updater"
+summary = """
+Resets and updates the OBD-II rear O2 heater readiness completion bit once \
+both banks complete their heater circuit monitors."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008bd88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008bd88"

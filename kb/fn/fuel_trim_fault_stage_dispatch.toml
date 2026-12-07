@@ -1,0 +1,18 @@
+title = "Fuel trim fault stage dispatcher"
+summary = """
+Runs primary and secondary fuel trim fault checks for a bank and direction \
+(rich/lean) when monitor preconditions hold, invoking the DTC reporter on \
+failure or resetting timers when inhibited."""
+level = "code"
+role = "dispatch"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000882a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000882a0"

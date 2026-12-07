@@ -1,0 +1,17 @@
+title = "Rear O2 heater Bank 1 11-bin histogram clear"
+summary = """
+Clears the 11-bin Bank 1 rear O2 heater resistance/current sample counters \
+and accumulators."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008bc74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008bc74"

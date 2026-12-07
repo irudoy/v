@@ -1,0 +1,18 @@
+title = "Rear O2 IUMPR numerator per-bank monitor"
+summary = """
+Evaluates rear O2 IUMPR enable conditions, integrates 32-bit qualifying \
+exhaust-flow/time accumulator above calibrated threshold, and increments the \
+bank IUMPR numerator counter."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008ad36"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008ad36"

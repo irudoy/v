@@ -1,0 +1,18 @@
+title = "Fuel pump P1220 8-sample average accumulator"
+summary = """
+Accumulates 8 consecutive fuel sensor samples and returns their \
+right-shifted average once 8 samples have been collected, or -1 while \
+accumulating."""
+level = "code"
+role = "service"
+block = "fuel_quantity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087bec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087bec"

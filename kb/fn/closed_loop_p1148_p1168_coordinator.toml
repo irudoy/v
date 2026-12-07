@@ -1,0 +1,18 @@
+title = "Closed-loop control function monitor coordinator (P1148/P1168)"
+summary = """
+Periodic dual-bank coordinator for closed-loop control function diagnostics \
+(P1148 Bank 1, P1168 Bank 2); resets bank timers on diagnostic clear, gates \
+on closed_loop_function_monitor_enable_test, and runs per-bank evaluation."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088b30"
+former = ["invaluable-hamster/fn/7mfk-00088b30"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088b30"

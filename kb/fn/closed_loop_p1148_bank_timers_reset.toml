@@ -1,0 +1,17 @@
+title = "Closed-loop function monitor bank timers reset"
+summary = """
+Reloads the three per-bank debounce timers used by the closed-loop control \
+function monitor (P1148/P1168) from calibration bytes at 0x08393."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088edc"
+former = ["kickass-rattlesnake/fn/7mfk-00088edc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088edc"

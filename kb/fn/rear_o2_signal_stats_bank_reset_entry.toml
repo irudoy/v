@@ -1,0 +1,18 @@
+title = "Rear O2 per-bank signal statistics reset and update entry"
+summary = """
+Clears per-bank rear O2 min/max/delta tracking buffers on diagnostic clear \
+or bank reset request before chaining into the 5-sample sliding delta \
+tracker."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008906e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008906e"

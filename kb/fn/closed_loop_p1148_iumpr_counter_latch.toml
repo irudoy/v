@@ -1,0 +1,17 @@
+title = "Closed-loop P1148/P1168 IUMPR counter latch"
+summary = """
+Increments the saturating 16-bit closed-loop function monitor completion \
+counter once per driving cycle and sets the per-cycle latch bit."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00088ea6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088ea6"

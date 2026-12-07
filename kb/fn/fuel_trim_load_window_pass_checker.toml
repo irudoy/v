@@ -1,0 +1,18 @@
+title = "Fuel trim load-window pass and readiness checker"
+summary = """
+Verifies that engine load and airflow stay within the calibrated window \
+around the reference point and confirms both banks meet rich/lean pass \
+thresholds to latch fuel system readiness bits."""
+level = "code"
+role = "monitor"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000880c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000880c0"

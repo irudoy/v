@@ -1,0 +1,18 @@
+title = "Fuel trim per-bank excursion counter updater"
+summary = """
+Increments saturating 8-bit rich/lean fuel trim excursion counters whenever \
+closed-loop feedback sits at its calibrated clamp limits or deviates from \
+target under enabled bank preconditions."""
+level = "code"
+role = "monitor"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000888ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000888ee"

@@ -1,0 +1,18 @@
+title = "Rear O2 5-sample sliding delta and min/max tracker"
+summary = """
+Maintains a 5-sample per-bank ring buffer of rear O2 voltage, records peak \
+positive/negative 5-sample slew deltas, and updates bank voltage min/max \
+extrema."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008914c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008914c"
