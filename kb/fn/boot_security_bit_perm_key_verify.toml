@@ -1,0 +1,14 @@
+summary = """
+De-interleaves 32-bit security payload into two 16-bit words, applies \
+16-entry bit permutation table, and verifies key difference."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000051ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000051ec"

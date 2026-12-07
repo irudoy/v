@@ -1,0 +1,14 @@
+summary = """
+Clears bit 1 of the indexed bootloader diagnostic status byte and returns \
+interrupt priority mask."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000351e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000351e"

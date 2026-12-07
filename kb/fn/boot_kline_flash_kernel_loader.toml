@@ -1,0 +1,14 @@
+summary = """
+SCI1 K-Line flash reprogramming command processor interacting with SH7058 \
+FCCS (0xffffe800), WDT RSTCSR, and K-Line response senders."""
+role = "driver"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001082"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001082"

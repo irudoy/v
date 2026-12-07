@@ -1,0 +1,14 @@
+summary = """
+Initializes bootloader KWP routine/session parameters, checks session magic \
+via 00002458, and queues 2-byte response via 000014c0."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001400"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001400"

@@ -1,0 +1,14 @@
+summary = """
+Forwards prepared response buffer on the active bootloader KWP channel via \
+00003c84."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002434"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002434"

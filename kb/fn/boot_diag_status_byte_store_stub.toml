@@ -1,0 +1,12 @@
+summary = "Stores diagnostic status byte into active session context (r11+4)."
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004e20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004e20"

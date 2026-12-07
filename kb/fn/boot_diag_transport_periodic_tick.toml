@@ -1,0 +1,14 @@
+summary = """
+Periodic bootloader diagnostic transport coordinator ticking ISO-TP TX/RX \
+FSM, KWP service dispatch, and S3 session timeout."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000379a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000379a"

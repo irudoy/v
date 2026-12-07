@@ -1,0 +1,14 @@
+summary = """
+Transmits prepared K-Line response buffer byte-by-byte over SH7058 SCI1 \
+(SCR1/TDR1/SSR1 polling TDRE)."""
+role = "driver"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004a54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004a54"

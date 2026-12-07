@@ -1,0 +1,14 @@
+summary = """
+SH7058 power-on reset entry (default target of 226 base vectors): configures \
+SYSCR1/2, validates app header, jumps to 00027e24 or starts bootloader."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000261c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000261c"

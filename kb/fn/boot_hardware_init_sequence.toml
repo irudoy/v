@@ -1,0 +1,14 @@
+summary = """
+Master bootloader hardware bring-up dispatcher calling SCI3, BSC, SCI1, \
+INTC, ATU-II, PFC, HCAN1, RAM, session, and ADC0 initializers."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002b8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002b8e"

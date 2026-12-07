@@ -1,0 +1,14 @@
+summary = """
+KWP/UDS RequestDownload (0x34) handler: parses 24-bit target address, \
+enforces security unlock (NRC 0x33), validates CRC-16, and queues response."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001c5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001c5c"

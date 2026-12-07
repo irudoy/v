@@ -1,0 +1,14 @@
+summary = """
+Generates 10-byte security challenge block seeded from ATU-II TCNT0 \
+(0xfffff430) for bootloader authentication."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000053d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000053d6"

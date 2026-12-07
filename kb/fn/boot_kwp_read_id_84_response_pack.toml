@@ -1,0 +1,14 @@
+summary = """
+Copies identification payload bytes into response buffer with header 0x84 \
+and two trailing zero bytes, then sends via 00003c84."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001696"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001696"

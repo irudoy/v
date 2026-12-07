@@ -1,0 +1,14 @@
+summary = """
+Verifies downloaded reprogramming block header against ECU calibration \
+records via 000012fc (latches NRC 0x22 on mismatch)."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000019c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000019c8"

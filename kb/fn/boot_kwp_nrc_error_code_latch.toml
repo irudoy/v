@@ -1,0 +1,14 @@
+summary = """
+Latches first non-zero KWP/UDS Negative Response Code (NRC) for the \
+specified diagnostic channel."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000353a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000353a"

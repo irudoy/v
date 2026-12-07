@@ -1,0 +1,14 @@
+summary = """
+Resets ISO-TP RX/TX state flags, sequence counters, block sizes, and \
+N_As/N_Bs/N_Cr timers to idle defaults."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002d64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002d64"

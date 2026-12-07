@@ -1,0 +1,14 @@
+summary = """
+Tracks 16-frame CAN reprogramming block sequence, latches completion flags, \
+and invokes HCAN1 MB29 reader 000043ce."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000ccc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000ccc"

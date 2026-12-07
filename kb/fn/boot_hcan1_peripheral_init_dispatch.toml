@@ -1,0 +1,14 @@
+summary = """
+Clears HCAN1 MCR and dispatches controller register init (00002478) and \
+mailbox setup (000024c2)."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002562"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002562"

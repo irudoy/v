@@ -1,0 +1,14 @@
+summary = """
+Boot-sector SH-2E 32-bit signed division kernel used by LCG SecurityAccess \
+transforms and ISO-TP calculations."""
+role = "kernel"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000045ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000045ac"

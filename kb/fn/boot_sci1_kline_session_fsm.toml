@@ -1,0 +1,14 @@
+summary = """
+SCI1 K-Line (ISO 14230) bootloader session state machine verifying received \
+checksums via 0000492c and dispatching 00001082."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000f66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000f66"

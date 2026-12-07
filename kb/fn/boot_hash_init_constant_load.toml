@@ -1,0 +1,14 @@
+summary = """
+Loads initial 32-bit constant word for boot-sector firmware digest \
+workspace."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000600"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000600"

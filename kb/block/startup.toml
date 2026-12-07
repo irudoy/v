@@ -1,8 +1,12 @@
 title = "Startup and reset"
 stage = "platform/stage"
 summary = """
-Startup RAM initializers, retained-region checks, ATU-II initialization, and \
-the default exception handler."""
-specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
+Bootloader reset and reprogramming stack (0x00000..0x05FFF), startup RAM \
+initializers, retained-region checks, ATU-II initialization, and the default \
+exception handler."""
+specs = [
+    "defs/analysis/runtime/JK08A.bootloader.md",
+    "defs/analysis/valve-timing/JK08A.cvtc.md",
+]
 home = "7mfk"
 order = 43

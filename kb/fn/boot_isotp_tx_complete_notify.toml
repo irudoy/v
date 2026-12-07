@@ -1,0 +1,14 @@
+summary = """
+Handles ISO-TP transmit completion callback, clearing busy flag or invoking \
+KWP channel cleanup 00003e12."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003990"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003990"

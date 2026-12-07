@@ -1,0 +1,14 @@
+summary = """
+Handles 0/1 subfunction flag KWP request, latching NRC 0x12 via 0000353a on \
+invalid arguments and queueing reply via 00003c84."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001504"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001504"

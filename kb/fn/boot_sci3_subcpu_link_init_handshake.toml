@@ -1,0 +1,14 @@
+summary = """
+Configures Ports B/F/L and SH7058 SCI3 in clocked synchronous SPI mode \
+during boot init and transmits handshake byte 0x41."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000272c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000272c"

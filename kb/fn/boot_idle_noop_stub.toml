@@ -1,0 +1,12 @@
+summary = "Empty no-op stub in boot sector startup section."
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000472"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000472"

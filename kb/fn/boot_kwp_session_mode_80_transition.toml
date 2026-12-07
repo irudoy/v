@@ -1,0 +1,14 @@
+summary = """
+Commits transition to diagnostic session mask 0x80 and enters reset halt \
+loop if exiting programming/extended session."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000040cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000040cc"

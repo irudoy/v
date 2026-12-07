@@ -1,0 +1,14 @@
+summary = """
+Bitwise CRC-16 kernel (init 0xffff) used by bootloader TransferData \
+verification and Nissan SecurityAccess seed/key derivation."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000015cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000015cc"

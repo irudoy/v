@@ -1,0 +1,14 @@
+summary = """
+Updates digest block length header and zeroes the temporary 32-bit word \
+workspace on the stack."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000007d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000007d0"

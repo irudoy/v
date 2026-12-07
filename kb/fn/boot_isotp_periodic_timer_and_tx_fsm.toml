@@ -1,0 +1,14 @@
+summary = """
+Periodic ISO-TP timer and multi-frame TX FSM advancing Consecutive Frames, \
+STmin/timeout expiry, and HCAN1 TXCR1 aborts."""
+role = "driver"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003260"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003260"

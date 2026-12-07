@@ -1,0 +1,12 @@
+summary = "Computes 8-bit additive checksum over the SCI1 K-Line transmit buffer."
+role = "kernel"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004abe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004abe"

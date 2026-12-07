@@ -1,0 +1,14 @@
+summary = """
+Commits transition back to default session mask 0x01, clears S3 timeout, and \
+halts for reset if leaving programming session."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000041c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000041c0"

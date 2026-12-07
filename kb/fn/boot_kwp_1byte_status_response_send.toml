@@ -1,0 +1,14 @@
+summary = """
+Writes single transfer status byte at response offset +5 and queues 1-byte \
+KWP response via 00003c84."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001c4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001c4a"

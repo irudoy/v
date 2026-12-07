@@ -1,0 +1,14 @@
+summary = """
+Copies 6-byte identification/status payload from GBR+6..10 into response \
+buffer offset +6..11 and sends via 00002434."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002390"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002390"

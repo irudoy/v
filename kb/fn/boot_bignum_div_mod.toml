@@ -1,0 +1,14 @@
+summary = """
+Multi-precision unsigned integer division/remainder (Knuth Algorithm D) \
+using shift left/right, mul_sub_word, and add."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000059fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000059fe"

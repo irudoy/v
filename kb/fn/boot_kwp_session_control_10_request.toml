@@ -1,0 +1,14 @@
+summary = """
+KWP/UDS DiagnosticSessionControl (0x10) handler validating requested session \
+ID (0x81, 0x85, 0x86, 0xc0..0xfb) or latching NRC 0x12."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003fba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003fba"

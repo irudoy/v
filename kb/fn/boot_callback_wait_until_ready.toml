@@ -1,0 +1,12 @@
+summary = "Polls callback function pointer in r14 until it returns 1."
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000349c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000349c"

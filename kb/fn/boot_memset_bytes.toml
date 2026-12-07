@@ -1,0 +1,14 @@
+summary = """
+Boot-sector byte-fill kernel (memset(dst, val, len)) used by ISO-TP frame \
+builders."""
+role = "kernel"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000528"

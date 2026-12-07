@@ -1,0 +1,14 @@
+summary = """
+Advances SCI1 K-Line receive header byte index and transitions FSM to \
+payload state once header bytes complete."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004800"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004800"

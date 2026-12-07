@@ -1,0 +1,14 @@
+summary = """
+Compares two equal-length big-endian multi-precision 32-bit word arrays; \
+returns 1 (a < b), 0 (a == b), or -1 (a > b)."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00005be4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00005be4"

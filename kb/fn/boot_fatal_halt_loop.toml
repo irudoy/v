@@ -1,0 +1,14 @@
+summary = """
+Infinite halt loop entered on fatal boot error or to await external watchdog \
+/ WDT reset after session transition."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000047a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000047a"

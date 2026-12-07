@@ -1,0 +1,14 @@
+summary = """
+Extracts next 1-to-7-byte payload slice from the bootloader ISO-TP transmit \
+ring buffer with wraparound handling."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000039ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000039ae"

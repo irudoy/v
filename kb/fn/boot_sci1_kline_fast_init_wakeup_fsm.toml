@@ -1,0 +1,14 @@
+summary = """
+Periodic SCI1 K-Line fast-init/bus-idle wakeup monitor sampling PCDR and \
+enabling/disabling SCI1 receiver via SCR1."""
+role = "driver"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004988"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004988"

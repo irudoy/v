@@ -1,0 +1,14 @@
+summary = """
+Checks 16-bit bootloader session magic word at +0x24 and sets fault/abort \
+bit 0 on mismatch."""
+role = "monitor"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002458"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002458"

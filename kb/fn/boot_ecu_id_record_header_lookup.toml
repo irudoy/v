@@ -1,0 +1,14 @@
+summary = """
+Resolves KWP/UDS bootloader ECU identification and calibration header blocks \
+(IDs 0x80, 0x83, 0xf1, 0xf2..0xff) in 0x00007f00."""
+role = "accessor"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000012fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000012fc"

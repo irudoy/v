@@ -1,0 +1,14 @@
+summary = """
+Decrypts reprogramming TransferData payload in 32-bit blocks using Nissan \
+4-round Feistel cipher (00004580, 00004576, 00004556)."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000044b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000044b8"

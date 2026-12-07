@@ -1,0 +1,14 @@
+summary = """
+Clears all 12 SH7058 INTC Interrupt Priority Registers (IPRA..IPRL = 0) \
+during bootloader hardware bring-up."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002930"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002930"

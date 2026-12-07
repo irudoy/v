@@ -1,0 +1,14 @@
+summary = """
+Park-Miller modular LCG transform A (multiplier 0xaa) used by \
+boot_security_key_lcg_crc16_derive via 000045ac."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002be0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002be0"

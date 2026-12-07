@@ -1,0 +1,13 @@
+summary = """
+Stores one byte at indexed response offset and triggers KWP channel send."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002424"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002424"

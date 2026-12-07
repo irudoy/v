@@ -1,0 +1,14 @@
+summary = """
+Zero-pads bytes 4..7 of a CAN transmit mailbox payload and sets the mailbox \
+transmit request bit in HCAN1 TXPR1."""
+role = "driver"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004c00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004c00"

@@ -1,0 +1,14 @@
+summary = """
+Multi-precision multiply-by-word and accumulate kernel (dst += src * word) \
+for multiply and Montgomery reduction."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00005c74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00005c74"

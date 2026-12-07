@@ -1,0 +1,14 @@
+summary = """
+Initializes bootloader diagnostic session state flags, timers, and channel \
+descriptors."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002a34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002a34"

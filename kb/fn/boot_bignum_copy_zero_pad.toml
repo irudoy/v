@@ -1,0 +1,14 @@
+summary = """
+Copies a big-endian multi-precision 32-bit word array right-aligned into \
+destination buffer with leading zero padding."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00005974"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00005974"

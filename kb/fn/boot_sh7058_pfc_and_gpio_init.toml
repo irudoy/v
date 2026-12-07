@@ -1,0 +1,14 @@
+summary = """
+Initializes all SH7058 Pin Function Controller and GPIO port registers \
+(Ports A..L) for bootloader operation."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000258c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000258c"

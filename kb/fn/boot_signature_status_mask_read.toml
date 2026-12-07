@@ -1,0 +1,12 @@
+summary = "Reads and masks the boot-sector signature verification status word."
+role = "accessor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000b54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000b54"

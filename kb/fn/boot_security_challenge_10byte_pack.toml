@@ -1,0 +1,14 @@
+summary = """
+Invokes boot_security_tcnt0_challenge_build (000053d6), copies 10 challenge \
+bytes to GBR+1..10, and sets response header 0x20."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00005600"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00005600"

@@ -1,0 +1,14 @@
+summary = """
+Boot-sector byte-copy kernel (memcpy(dst, src, len)) used by HCAN1 MB28/MB29 \
+frame handlers."""
+role = "kernel"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000053c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000053c"

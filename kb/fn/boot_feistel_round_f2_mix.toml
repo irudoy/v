@@ -1,0 +1,14 @@
+summary = """
+Nissan Feistel cipher round function F2: left ^= (((right + key) * 5 + \
+((right + key) >> 14)) - 1)."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004556"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004556"

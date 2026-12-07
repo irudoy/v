@@ -1,0 +1,14 @@
+summary = """
+Multi-precision Montgomery reduction step using mul_add_word (00005c74), \
+compare (00005be4), and subtract (00005ce0)."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000058b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000058b0"

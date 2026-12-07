@@ -1,0 +1,14 @@
+summary = """
+Derives 32-bit Nissan SecurityAccess key from seed and secret word using \
+dual LCG transforms (00002be0/00002c22) and CRC-16 000015cc."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002082"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002082"

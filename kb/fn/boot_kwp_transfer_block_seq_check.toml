@@ -1,0 +1,14 @@
+summary = """
+Validates incoming reprogramming block sequence bitmask (latches NRC 0x12 on \
+invalid order) and sends status via 00001c4a."""
+role = "monitor"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001af6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001af6"

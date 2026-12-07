@@ -1,0 +1,14 @@
+summary = """
+Bootloader periodic tick ISR (vector 96, 0x00000180): clears TSR1B, toggles \
+external WDT 00000e9a, and ticks K-Line/CAN/session FSMs."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000e14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000e14"

@@ -1,0 +1,14 @@
+summary = """
+Reloads the bootloader KWP/UDS S3 non-default session inactivity timeout \
+counter when outside default session."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003c58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003c58"

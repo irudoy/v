@@ -1,0 +1,15 @@
+summary = """
+Bootloader reprogramming entry (vector 62, 0x000000f8) invoked from \
+can_diag_bootloader_reprog_handoff (000ca8a0): preserves CAN session and \
+enters boot loop."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000026c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000026c8"

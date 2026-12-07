@@ -1,0 +1,14 @@
+summary = """
+Multi-precision 32-bit word array addition with carry propagation for \
+boot_bignum_div_mod."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00005d28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00005d28"

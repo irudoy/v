@@ -1,0 +1,14 @@
+summary = """
+ISO-TP (ISO 15765-2) receive frame state machine decoding Single, First, \
+Consecutive, and Flow-Control frames from HCAN1 MB29."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002ed6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002ed6"

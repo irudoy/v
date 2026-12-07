@@ -1,0 +1,14 @@
+summary = """
+Latches received SCI1 K-Line frame length, transitions RX FSM to complete \
+state (4), and sets frame-ready flag."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000048a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000048a0"

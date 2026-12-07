@@ -121,6 +121,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "boot_ram_bss_zero_and_data_init/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cam_edge_count_monitor/fn"
 type = "writer"
 end = "owner"
@@ -146,14 +154,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exhaust_vtc_diag_dual_bank_state_reset/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "futuristic-elephant/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -318,6 +318,13 @@ supports = "identity"
 
 [[link]]
 type = "writer"
+to = "boot_ram_bss_zero_and_data_init/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
 to = "exhaust_cam_edge_count_monitor/fn"
 layouts = ["7mfk"]
 relies = "level"
@@ -346,13 +353,6 @@ reverse_supports = "identity"
 [[link]]
 type = "writer"
 to = "exhaust_vtc_diag_dual_bank_state_reset/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "futuristic-elephant/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

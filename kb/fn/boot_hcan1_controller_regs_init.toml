@@ -1,0 +1,14 @@
+summary = """
+Configures SH7058 HCAN1 bit timing (BCR0/BCR1), interrupt masks (IRR1/IMR), \
+and clears RXPR/RFPR/UMSR flags for bootloader CAN."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002478"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002478"

@@ -1,0 +1,14 @@
+summary = """
+Monitors active reprogramming session flags (0x04/0x40 via 000034f2) and \
+resets transfer sub-state on session entry."""
+role = "monitor"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002afc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002afc"

@@ -1,0 +1,14 @@
+summary = """
+Copies 7-byte single-frame request payload into bootloader KWP channel 1 \
+buffer and sets request-pending flag."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003f02"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003f02"

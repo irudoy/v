@@ -1,0 +1,14 @@
+summary = """
+Validates received KWP/UDS SID against bootloader service table and \
+dispatches to the registered request handler."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000354c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000354c"

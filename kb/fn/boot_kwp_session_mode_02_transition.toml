@@ -1,0 +1,14 @@
+summary = """
+Commits transition to session mask 0x02 and halts for reset if exiting \
+session 0x40 or 0x04."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004198"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004198"

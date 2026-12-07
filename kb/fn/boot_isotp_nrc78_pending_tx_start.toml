@@ -1,0 +1,14 @@
+summary = """
+Queues an ISO-TP NRC 0x78 ResponsePending frame and arms pending \
+retransmission timer via 00002d3c."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002ea0"

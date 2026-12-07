@@ -1,0 +1,14 @@
+summary = """
+Compares big-endian 32-bit digest bytes against reference words and sets \
+mismatch flag bit 3 in GBR+0x0f."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000b7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000b7c"

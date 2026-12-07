@@ -1,0 +1,14 @@
+summary = """
+Computes 16-bit additive checksum across application ROM \
+(0x00020000..0x00100000) and compares against stored reference words."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002cae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002cae"

@@ -1,0 +1,14 @@
+summary = """
+Primary bootloader main loop: configures SYSCR2, polls reprogramming \
+protocol tasks, halts on fatal flag, and dispatches handoff."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000003a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000003a0"

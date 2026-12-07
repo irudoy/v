@@ -1,0 +1,14 @@
+summary = """
+Decodes ISO 14230 K-Line format byte addressing/length mode bits (0x80/0x3f) \
+for SCI1 receive FSM."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000048c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000048c8"

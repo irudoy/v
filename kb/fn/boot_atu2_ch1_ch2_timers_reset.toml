@@ -1,0 +1,14 @@
+summary = """
+Resets ATU-II channel 1 and 2 control/status/counter registers and sets \
+prescaler PSCR1 = 0x1f for bootloader timing."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000298a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000298a"

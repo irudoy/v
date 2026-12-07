@@ -1,0 +1,14 @@
+summary = """
+KWP/UDS TransferData (0x36) handler: enforces security unlock (NRC 0x33), \
+checks CRC-16, decrypts Feistel payload 000044b8, and verifies header."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000016fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000016fc"

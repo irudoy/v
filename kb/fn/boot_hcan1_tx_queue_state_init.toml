@@ -1,0 +1,14 @@
+summary = """
+Initializes bootloader HCAN1 TX slot state (enabled = 1, active slot = \
+0xff)."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000042ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000042ca"

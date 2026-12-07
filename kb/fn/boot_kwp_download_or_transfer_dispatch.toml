@@ -1,0 +1,14 @@
+summary = """
+Dispatches active reprogramming request to RequestDownload 00001c5c when \
+session bitmask is 0x40, else to TransferData 000016fc."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001d66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001d66"

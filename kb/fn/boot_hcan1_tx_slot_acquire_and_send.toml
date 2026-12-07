@@ -1,0 +1,14 @@
+summary = """
+Acquires the single bootloader HCAN1 TX slot if idle and dispatches frame \
+load to boot_hcan1_mb28_tx_frame_load (00004244)."""
+role = "driver"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000042d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000042d6"

@@ -1,0 +1,14 @@
+summary = """
+Multi-precision RSA Montgomery modular exponentiation loop calling multiply \
+(00005c08), reduce (000058b0), bit_test (0000594c), and copy (00005974)."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000057e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000057e2"

@@ -1,0 +1,12 @@
+summary = "Swaps the two 16-bit half-words between Feistel cipher rounds."
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004576"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004576"

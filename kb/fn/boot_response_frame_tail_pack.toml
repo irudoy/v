@@ -1,0 +1,14 @@
+summary = """
+Packs trailing 1-to-3 response payload bytes into the active bootloader \
+transmit frame buffer."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000504"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000504"

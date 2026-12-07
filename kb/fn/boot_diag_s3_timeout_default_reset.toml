@@ -1,0 +1,14 @@
+summary = """
+Handles bootloader S3 session timeout expiry: resets session bitmask to \
+default (0x01) and halts for reset if programming session was active."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003f84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003f84"

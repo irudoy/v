@@ -1,0 +1,14 @@
+summary = """
+Tests bit index param_3 in a big-endian multi-precision integer byte array \
+for RSA exponentiation."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000594c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0000594c"

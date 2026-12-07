@@ -1,0 +1,14 @@
+summary = """
+Arms bootloader KWP channel 0 with received ISO-TP message length, clears \
+NRC, and sets request-pending flag."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003e9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003e9a"

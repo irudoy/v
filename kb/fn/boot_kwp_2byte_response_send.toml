@@ -1,0 +1,14 @@
+summary = """
+Stores single status byte at response offset +6 and queues a 2-byte KWP \
+response via 00003c84."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000014c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000014c0"

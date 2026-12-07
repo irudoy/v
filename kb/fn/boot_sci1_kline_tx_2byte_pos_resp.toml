@@ -1,0 +1,14 @@
+summary = """
+Builds and transmits a 2-byte positive SCI1 K-Line response frame with \
+length byte and additive checksum."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004afe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004afe"

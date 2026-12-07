@@ -1,0 +1,14 @@
+summary = """
+Starts ISO-TP transmission of a single-frame (< 8 bytes) or multi-frame \
+First-Frame response via 00002d3c and 000039ae."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002db6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002db6"

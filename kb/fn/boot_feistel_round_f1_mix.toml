@@ -1,0 +1,14 @@
+summary = """
+Nissan Feistel cipher round function F1 mixing (right + key) with \
+multiply-by-3, carry, and nibble rotate XOR."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00004580"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00004580"

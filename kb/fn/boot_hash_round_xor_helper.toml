@@ -1,0 +1,14 @@
+summary = """
+Bitwise (a | c) ^ (b | c) helper kernel used in boot-sector firmware digest \
+computation."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000005c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000005c0"

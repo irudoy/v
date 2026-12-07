@@ -1,0 +1,12 @@
+summary = "Empty no-op stub in boot-sector cryptographic verification module."
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00000918"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00000918"

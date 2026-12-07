@@ -1,0 +1,14 @@
+summary = """
+Initializes SH7058 SCI1 K-Line UART mode and baud rate registers (SMR1=0x20, \
+BRR1=0x0f)."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002924"

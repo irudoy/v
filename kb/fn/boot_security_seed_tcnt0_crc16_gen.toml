@@ -1,0 +1,14 @@
+summary = """
+Generates 32-bit Nissan SecurityAccess seed by hashing caller salt with \
+free-running ATU-II TCNT0 (0xfffff430) through CRC-16 000015cc."""
+role = "kernel"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002040"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002040"

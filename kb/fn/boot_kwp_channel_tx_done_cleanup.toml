@@ -1,0 +1,14 @@
+summary = """
+Marks post-response callback flag, reloads S3 timeout 00003c58, and clears \
+active KWP channel busy bits."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00003e12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00003e12"

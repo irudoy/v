@@ -1,0 +1,14 @@
+summary = """
+Latches completion status bit on mode 2 and sends 2-byte KWP routine status \
+reply via 000014c0."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001480"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001480"

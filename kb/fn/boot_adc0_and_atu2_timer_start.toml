@@ -1,0 +1,14 @@
+summary = """
+Starts ATU-II channel 1 timers (TSTR1/TCR1A/TCR1B), enables IPRL interrupt \
+priority, and configures ADC0 (ADTRGR0/ADCSR0/ADCR0)."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002ac8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002ac8"

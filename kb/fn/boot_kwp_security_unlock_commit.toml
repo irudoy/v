@@ -1,0 +1,14 @@
+summary = """
+Sets bootloader security-unlocked bit, clears retry counter, and clears \
+pending-seed flag after key match."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001f40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001f40"

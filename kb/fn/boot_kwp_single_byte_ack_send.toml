@@ -1,0 +1,14 @@
+summary = """
+Queues a 1-byte KWP acknowledgment response on the channel specified by \
+param_3 via 00003c84."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000022a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000022a2"

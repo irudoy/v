@@ -1,0 +1,14 @@
+summary = """
+Constructs an 8-byte ISO-TP Flow Control (PCI 0x30) CAN frame with \
+configured block size and zero padding."""
+role = "service"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00002d1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00002d1c"

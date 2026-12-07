@@ -1,0 +1,14 @@
+summary = """
+KWP/UDS SecurityAccess (0x27) RequestSeed handler: generates 32-bit seed via \
+00002040, derives expected key via 00002082, and replies."""
+role = "handler"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00001e46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00001e46"
