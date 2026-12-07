@@ -25,6 +25,7 @@ from patches import rom_checksums
 from tools.can_dashboard import live_feed
 from tools.logs import can_telemetry
 from tools.mapkit import (
+    calibrator_descriptions,
     definition_targets,
     editor_ranges,
     emit_def,
@@ -159,11 +160,15 @@ def _build_static_axis(
     *,
     logparam: str | None = None,
     logparam_map: dict[str, str],
+    strict_descriptions: bool = False,
 ) -> dict:
     parsed_values = _parse_static_values(values)
     return {
         "kind": "static",
         "name": str(name),
+        "description": calibrator_descriptions.axis_description(
+            str(name), strict=strict_descriptions
+        ),
         "address": None,
         "storage_type": None,
         "endian": "big",
@@ -180,6 +185,7 @@ def _build_rom_axis(
     ovr: dict,
     *,
     logparam_map: dict[str, str],
+    strict_descriptions: bool = False,
 ) -> dict:
     axis_ovr = ovr.get("axis", {}).get(axis["addr"], {})
     name = axis_ovr.get("name") or emit_def.AXIS_NAMES[axis["kind"]]
@@ -190,10 +196,14 @@ def _build_rom_axis(
             f"{name} ({axis['units']})",
             logparam=logparam,
             logparam_map=logparam_map,
+            strict_descriptions=strict_descriptions,
         )
     return {
         "kind": "rom",
         "name": str(name),
+        "description": calibrator_descriptions.axis_description(
+            str(name), strict=strict_descriptions
+        ),
         "address": int(axis["addr"], 16),
         "storage_type": str(axis["storagetype"]),
         "endian": "big",
@@ -220,35 +230,62 @@ def _build_table_axes(
     axes: dict,
     *,
     logparam_map: dict[str, str],
+    strict_descriptions: bool = False,
 ) -> tuple[dict | None, dict | None]:
     if emit_def.is_scalar_1d(m):
         return None, None
     if m["dims"] == 2:
         if m["axis_x"] and m["axis_y"]:
-            x_axis = _build_rom_axis(axes[m["axis_y"][0]], ovr, logparam_map=logparam_map)
-            y_axis = _build_rom_axis(axes[m["axis_x"][0]], ovr, logparam_map=logparam_map)
+            x_axis = _build_rom_axis(
+                axes[m["axis_y"][0]],
+                ovr,
+                logparam_map=logparam_map,
+                strict_descriptions=strict_descriptions,
+            )
+            y_axis = _build_rom_axis(
+                axes[m["axis_x"][0]],
+                ovr,
+                logparam_map=logparam_map,
+                strict_descriptions=strict_descriptions,
+            )
             return x_axis, y_axis
         if presentation_policy.row_labelled(m, o):
-            x_axis = _build_rom_axis(axes[m["axis_y"][0]], ovr, logparam_map=logparam_map)
+            x_axis = _build_rom_axis(
+                axes[m["axis_y"][0]],
+                ovr,
+                logparam_map=logparam_map,
+                strict_descriptions=strict_descriptions,
+            )
             y_axis = _build_static_axis(
                 o["static_axis_y"],
                 o.get("static_axis_y_name", "Y Axis"),
                 logparam_map=logparam_map,
+                strict_descriptions=strict_descriptions,
             )
             return x_axis, y_axis
         x_axis = _build_static_axis(
             o["static_axis_x"],
             o.get("static_axis_x_name", "X Axis"),
             logparam_map=logparam_map,
+            strict_descriptions=strict_descriptions,
         )
         y_axis = _build_static_axis(
             o["static_axis_y"],
             o.get("static_axis_y_name", "Y Axis"),
             logparam_map=logparam_map,
+            strict_descriptions=strict_descriptions,
         )
         return x_axis, y_axis
     if m["axis_x"]:
-        return _build_rom_axis(axes[m["axis_x"][0]], ovr, logparam_map=logparam_map), None
+        return (
+            _build_rom_axis(
+                axes[m["axis_x"][0]],
+                ovr,
+                logparam_map=logparam_map,
+                strict_descriptions=strict_descriptions,
+            ),
+            None,
+        )
     if m["steps"]:
         if "static_axis" in o:
             return (
@@ -257,6 +294,7 @@ def _build_table_axes(
                     o.get("static_axis_name", "X Axis"),
                     logparam=emit_def.static_axis_logparam(m, o, ovr),
                     logparam_map=logparam_map,
+                    strict_descriptions=strict_descriptions,
                 ),
                 None,
             )
@@ -266,6 +304,7 @@ def _build_table_axes(
                 [i * step for i in range(m["width"])],
                 f"Raw input (step {step})",
                 logparam_map=logparam_map,
+                strict_descriptions=strict_descriptions,
             ),
             None,
         )
@@ -274,6 +313,7 @@ def _build_table_axes(
             o["static_axis"],
             o.get("static_axis_name", "Selector"),
             logparam_map=logparam_map,
+            strict_descriptions=strict_descriptions,
         ),
         None,
     )
@@ -487,6 +527,7 @@ def build_rom_entry(
         seen_ids.add(table_id)
         return table_id
 
+    strict_descriptions = getattr(model, "target", None) is not None
     for entry in model.switches:
         address = int(str(entry["storageaddress"]), 0)
         name = str(entry["name"]).strip()
@@ -500,12 +541,19 @@ def build_rom_entry(
             }
             for st in entry["state"]
         ]
+        is_dtc = name.startswith("DTC ")
+        desc = calibrator_descriptions.switch_description(
+            name,
+            target_rom=model.rom,
+            fallback=str(entry.get("description") or ""),
+            strict=strict_descriptions and not is_dtc,
+        )
         tables.append({
             "id": _next_id(address, name),
             "type": "Switch",
             "name": name,
             "category": _normalize_category(entry.get("category")),
-            "description": " ".join(str(entry.get("description") or "").split()),
+            "description": desc,
             "address": address,
             "storage_type": str(entry["storagetype"]),
             "endian": str(entry.get("endian") or rom_id["endian"] or "big"),
@@ -529,12 +577,18 @@ def build_rom_entry(
             }
             for bit in entry["bit"]
         ]
+        desc = calibrator_descriptions.switch_description(
+            name,
+            target_rom=model.rom,
+            fallback=str(entry.get("description") or ""),
+            strict=strict_descriptions,
+        )
         tables.append({
             "id": _next_id(address, name),
             "type": "BitwiseSwitch",
             "name": name,
             "category": _normalize_category(entry.get("category")),
-            "description": " ".join(str(entry.get("description") or "").split()),
+            "description": desc,
             "address": address,
             "storage_type": str(entry["storagetype"]),
             "endian": str(entry.get("endian") or rom_id["endian"] or "big"),
@@ -557,7 +611,12 @@ def build_rom_entry(
         name = str(o["name"]).strip()
         norm_type, size_x, size_y = _table_shape(m)
         x_axis, y_axis = _build_table_axes(
-            m, o, ovr, model.axes, logparam_map=logparam_map
+            m,
+            o,
+            ovr,
+            model.axes,
+            logparam_map=logparam_map,
+            strict_descriptions=strict_descriptions,
         )
         mask_raw = o.get("mask")
         bit_mask = int(str(mask_raw), 16) if mask_raw is not None else None
@@ -566,7 +625,9 @@ def build_rom_entry(
             "type": norm_type,
             "name": name,
             "category": _normalize_category(o.get("category")),
-            "description": emit_def._table_description(m, mask=mask_raw),
+            "description": emit_def._table_description(
+                m, name=name, mask=mask_raw, strict=strict_descriptions
+            ),
             "address": address,
             "storage_type": str(m["storagetype"]),
             "endian": "big",
@@ -595,7 +656,9 @@ def build_rom_entry(
                 "type": norm_type,
                 "name": view_name,
                 "category": _normalize_category(view.get("category")),
-                "description": emit_def._table_description(m, mask=view["mask"]),
+                "description": emit_def._table_description(
+                    m, name=view_name, mask=view["mask"], strict=strict_descriptions
+                ),
                 "address": address,
                 "storage_type": str(m["storagetype"]),
                 "endian": "big",

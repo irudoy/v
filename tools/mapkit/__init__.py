@@ -13,6 +13,7 @@
 #                  RomRaider XML emitter from graph, DTC, and overrides
 #                  (Stage 8, section 9);
 #   build_rom_defs.py - primary project JSON definition pack builder;
+#   calibrator_descriptions.py - calibrator-oriented description catalog and hygiene checks;
 #   presentation.py - shared functional-category presentation policy.
 #
 # Run modules as files (`python tools/mapkit/show.py ...`). Import with

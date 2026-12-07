@@ -73,6 +73,7 @@ if ROOT not in sys.path:
 from tools import projection_check
 if __package__:
     from . import (
+        calibrator_descriptions,
         definition_targets,
         definition_projections,
         editor_ranges,
@@ -86,6 +87,7 @@ if __package__:
 else:
     sys.path.insert(0, os.path.dirname(HERE))
     from mapkit import (
+        calibrator_descriptions,
         definition_targets,
         definition_projections,
         editor_ranges,
@@ -572,10 +574,7 @@ def dtc_switches(rom, image=None, manifest_path=None, records=None):
                 common_description
                 + (paired_description
                    if has_attribute_switch
-                   else
-                   f"The associated attribute at "
-                   f"{hexa(record_info['attribute_addr'])} "
-                   "is already disabled in stock. ")
+                   else "The associated attribute is already disabled in stock. ")
                 + "DTC suppression does not disable the physical monitor."
             ),
             "state": [
@@ -642,7 +641,7 @@ def stock_state_first(switches, image):
     return ordered
 
 
-def switch_xml(entry, index):
+def switch_xml(entry, index, *, target_rom=""):
     """Build a TableSwitch from overrides or the DTC registry with named states."""
     if not isinstance(entry, dict):
         sys.exit(f"switch #{index} must be a TOML table")
@@ -680,8 +679,14 @@ def switch_xml(entry, index):
         )
         attrs.append(f'{key}="{att(value)}"')
     out = wrap("    ", "<table", attrs, ">")
-    if entry.get("description"):
-        out.append(f"      <description>{att(entry['description'])}</description>")
+    description = calibrator_descriptions.switch_description(
+        entry["name"],
+        target_rom=target_rom,
+        fallback=entry.get("description"),
+        strict=False,
+    )
+    if description:
+        out.append(f"      <description>{att(description)}</description>")
     for state_index, state in enumerate(states, 1):
         if not isinstance(state, dict):
             sys.exit(f"switch #{index}, state #{state_index} must be a TOML table")
@@ -817,7 +822,7 @@ def bitwise_switches(overrides):
     return normalized
 
 
-def bitwise_switch_xml(entry, index):
+def bitwise_switch_xml(entry, index, *, target_rom=""):
     """Build one TableBitwiseSwitch containing independent checkboxes."""
     attrs = ['type="BitwiseSwitch"']
     for key in BITWISE_SWITCH_FIELDS:
@@ -828,8 +833,14 @@ def bitwise_switch_xml(entry, index):
         )
         attrs.append(f'{key}="{att(value)}"')
     out = wrap("    ", "<table", attrs, ">")
-    if entry.get("description"):
-        out.append(f"      <description>{att(entry['description'])}</description>")
+    description = calibrator_descriptions.switch_description(
+        entry["name"],
+        target_rom=target_rom,
+        fallback=entry.get("description"),
+        strict=False,
+    )
+    if description:
+        out.append(f"      <description>{att(description)}</description>")
     for bit in entry["bit"]:
         out += wrap(
             "      ",
@@ -943,8 +954,23 @@ def table_axes_xml(m, o, ovr, axes):
     return out
 
 
-def _table_description(m, *, mask=None):
-    """Compose a concise human-readable description from map semantics and note."""
+def _table_description(m, *, name=None, mask=None, strict=False):
+    """Return the calibrator-oriented description for a table, view, or scalar.
+
+    Resolves curated calibrator prose from ``defs/calibrator-descriptions.toml``
+    when ``name`` is supplied so reverse-engineering proof notes stay in KB and
+    XML provenance comments rather than polluting editor tooltips.
+    """
+    if name:
+        fallback_parts = []
+        semantics = " ".join((m.get("semantics") or "").split())
+        if semantics:
+            fallback_parts.append(semantics if semantics[-1] in ".!?" else f"{semantics}.")
+        return calibrator_descriptions.table_description(
+            name,
+            fallback=" ".join(fallback_parts),
+            strict=strict,
+        )
     parts = []
     semantics = " ".join((m.get("semantics") or "").split())
     if semantics:
@@ -986,7 +1012,7 @@ def table_xml(m, ovr, axes, source_rom):
         attrs.append(f'mask="{att(o["mask"])}"')
     out = [comment(evidence_lines(m, axes, source_rom))]
     out += wrap("    ", "<table", attrs, ">")
-    description = _table_description(m, mask=o.get("mask"))
+    description = _table_description(m, name=o["name"], mask=o.get("mask"), strict=False)
     if description:
         out.append(f"      <description>{att(description)}</description>")
     out.append(scaling(m["units"], m["scale_expr"], m["to_byte"], m["scale_conf"],
@@ -1041,7 +1067,7 @@ def masked_view_xml(m, view, ovr, axes, source_rom):
     ] + size + ['endian="big"', f'mask="{att(view["mask"])}"']
     out = [comment(lines)]
     out += wrap("    ", "<table", attrs, ">")
-    description = _table_description(m, mask=view["mask"])
+    description = _table_description(m, name=view["name"], mask=view["mask"], strict=False)
     if description:
         out.append(f"      <description>{att(description)}</description>")
     out.append(scaling(
@@ -1587,9 +1613,9 @@ def render_xml(model):
 
     body = []
     for index, entry in enumerate(switches, 1):
-        body += switch_xml(entry, index) + [""]
+        body += switch_xml(entry, index, target_rom=rom) + [""]
     for index, entry in enumerate(native_bitwise_switches, 1):
-        body += bitwise_switch_xml(entry, index) + [""]
+        body += bitwise_switch_xml(entry, index, target_rom=rom) + [""]
     for m in sorted(emit, key=lambda m: (ovr["table"][m["addr"]].get("order", 1 << 20),
                                          m["addr"])):
         body += table_xml(m, ovr, axes, source_rom) + [""]

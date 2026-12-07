@@ -16,6 +16,7 @@ not be edited by hand.
 | `defs/registries/JK08A.dtc.csv` | Generated addressed DTC descriptor and attribute controls from `kb/dtc/` |
 | `defs/registries/<target>.dtc.csv` | Relocated DTC controls projected by `dtc_projection.py` |
 | `defs/JK08A.overrides.toml` | Editor names, categories, visibility, layout, scaling presentation, native switches, and the Logger parameters of lookup operands: the `kb` projection of `[editor]` and `[logparam]` of the `7mfk` meanings and of `kb/feature/definitions.toml` |
+| `defs/calibrator-descriptions.toml` | Calibrator-oriented table, parameter, switch, and axis descriptions separated from KB reverse-engineering proof notes |
 | `defs/registries/JK08A.diagnostic-bindings.csv` | Generated diagnostic context from the `[[diagnostic]]` tables of meanings |
 | `defs/rom-inheritance.toml` | Exact target-to-canonical source binding and SHA-256 evidence |
 | `defs/definition-projections.toml` | Relocated target registry and exact image bindings |

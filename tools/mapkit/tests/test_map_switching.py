@@ -404,7 +404,8 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertEqual(exhaust["category"], "Variable Valve Timing / Exhaust Cam")
         self.assertEqual(exhaust["type"], "3D")
         self.assertNotIn("JK08A-MS5", str(rom_entry))
-        self.assertEqual(exhaust["description"], "Exhaust CVTC Target - Main.")
+        self.assertIn("Map 5 slot", exhaust["description"])
+        self.assertIn("exhaust camshaft phase", exhaust["description"])
 
     def test_common_jk08a_definition_enables_the_projection(self):
         maps, overrides, projection = emit_def.apply_definition_projections(
