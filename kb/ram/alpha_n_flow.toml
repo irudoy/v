@@ -110,6 +110,25 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe8174"
+level = "code"
+note = """
+Matched from 1me3b:fffe8150 across both L0 readers (1ek7a:000440e8 / \
+1me3b:000430f0, size 162, load 00044130; and 1ek7a:000492dc / \
+1me3b:00047fac, size 488, load 0004931c). The unfunctioned gap \
+000484f6..00048b28 between 1ek7a:00048468 and 1ek7a:00048b28 corresponds to \
+1me3b:000473ec (alpha_n_flow_coordinate_update)."""
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000440f2"
+to = "1me3b:000430fa"
+count = 1
+value = 102
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe8150"
 level = "code"
