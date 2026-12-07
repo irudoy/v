@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x1105 EGR temperature sensor voltage byte (C3P: EGR TEMP SEN, \
+0.02 V/count; disabled in JK08A support bitmap 0x1100)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "V"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3fc5"
+level = "code"
+former = ["daring-termite/ram/7mfk-ffff3fc5"]
+width = 8
+signed = false
+unit = "V"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000226c0"
+value = "ffff3fc5"

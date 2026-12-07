@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x1150 O2 sensor heater duty slot (C3P: O2SEN HTR DTY, 10 \
+pct/count; disabled in JK08A support bitmap 0x1140)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "pct"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff16b6"
+level = "code"
+former = ["prudent-locust/ram/7mfk-ffff16b6"]
+width = 8
+signed = false
+unit = "pct"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227ec"
+value = "ffff16b6"

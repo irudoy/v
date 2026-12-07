@@ -1,0 +1,29 @@
+summary = """
+16-bit SAE J1979 IUMPR monitor ratio counter paired with ffff4810 in \
+0009bdd0 (halves both words on 0xFFFF saturation) and exposed via SID 0x22 \
+DID 0x1247."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "count"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff480e"
+level = "code"
+former = ["caped-cougar/ram/7mfk-ffff480e"]
+width = 16
+signed = false
+unit = "count"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000229b8"
+value = "ffff480e"
+
+[[link]]
+type = "writer"
+to = "cold_start_control_monitor_result_router/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

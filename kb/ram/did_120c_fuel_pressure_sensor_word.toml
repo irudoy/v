@@ -1,0 +1,22 @@
+summary = """
+SID 0x22 DID 0x120C fuel pressure sensor 16-bit slot (C3P: FUEL PRES SEN, \
+0.000305 MPa/count; disabled on port-injected JK08A; address also serves as \
+a literal base in torque/MAF routines)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "MPa"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff100c"
+level = "code"
+former = ["hospitable-chinchilla/ram/7mfk-ffff100c"]
+width = 16
+signed = false
+unit = "MPa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000228cc"
+value = "ffff100c"

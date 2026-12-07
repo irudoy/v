@@ -1,0 +1,21 @@
+summary = """
+16-bit OBD diagnostic monitor counter TWCLCNT updated by 000a65ca/000a66b4 \
+and exposed via SID 0x22 DID 0x1234 (C3P: DIAGNOSTIC ITEM 1)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "count"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5506"
+level = "code"
+former = ["proud-cormorant/ram/7mfk-ffff5506"]
+width = 16
+signed = false
+unit = "count"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0002296c"
+value = "ffff5506"

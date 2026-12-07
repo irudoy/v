@@ -1,0 +1,22 @@
+summary = """
+SID 0x22 DID 0x111C legacy single-channel throttle position sensor voltage \
+slot (C3P: THRTL POS SEN, 0.02 V/count; disabled in JK08A support bitmap \
+0x1100)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "V"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1fb6"
+level = "code"
+former = ["affable-ibex/ram/7mfk-ffff1fb6"]
+width = 8
+signed = false
+unit = "V"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0002271c"
+value = "ffff1fb6"

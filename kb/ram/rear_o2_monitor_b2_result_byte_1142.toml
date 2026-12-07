@@ -1,0 +1,21 @@
+summary = """
+Bank-2 rear O2 / catalyst monitor result byte updated by 0007ebec and paired \
+with ffff2828 in 0008906e/0008914c, exposed via SID 0x22 DID 0x1142."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2829"
+level = "code"
+former = ["black-termite/ram/7mfk-ffff2829"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227b4"
+value = "ffff2829"

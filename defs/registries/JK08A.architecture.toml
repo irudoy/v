@@ -162,12 +162,21 @@ functions = [
 ]
 maps = []
 signals = [
+    "ffff100c",
     "ffff10a6",
     "ffff1108",
+    "ffff113a",
     "ffff1188",
     "ffff118a",
     "ffff16d2",
+    "ffff1ed4",
+    "ffff1fb6",
+    "ffff283f",
+    "ffff3638",
+    "ffff3642",
+    "ffff3fc5",
     "ffff4544",
+    "ffff981c",
 ]
 
 [[block]]
@@ -423,7 +432,7 @@ functions = [
     "0003a436",
 ]
 maps = []
-signals = ["ffff110e", "ffff560c"]
+signals = ["ffff110e", "ffff5604", "ffff560c"]
 
 [[block]]
 id = "pedal"
@@ -638,6 +647,7 @@ signals = [
     "ffff10b8",
     "ffff13b0",
     "ffff15dc",
+    "ffff16e0",
     "ffff16ff",
     "ffff196a",
     "ffff1e54",
@@ -1049,6 +1059,7 @@ signals = [
     "ffff1382",
     "ffff140f",
     "ffff1862",
+    "ffff2023",
     "ffff230a",
     "ffff235e",
     "ffff2464",
@@ -1100,6 +1111,9 @@ signals = [
     "ffff1a7c",
     "ffff1a9c",
     "ffff1aa0",
+    "ffff1ae8",
+    "ffff1ae9",
+    "ffff1be8",
     "ffff2326",
     "ffff23b4",
     "ffff23b5",
@@ -1251,9 +1265,12 @@ signals = [
     "ffff1710",
     "ffff2260",
     "ffff2266",
+    "ffff22e4",
     "ffff2315",
+    "ffff23fa",
     "ffff24c0",
     "ffff4250",
+    "ffff5647",
 ]
 
 [[block]]
@@ -1532,6 +1549,8 @@ maps = []
 signals = [
     "ffff112e",
     "ffff2701",
+    "ffff2968",
+    "ffff3554",
     "ffff4134",
     "ffff416c",
     "ffff4170",
@@ -1820,6 +1839,8 @@ signals = [
     "ffff2c54",
     "ffff2c55",
     "ffff2c56",
+    "ffff2f76",
+    "ffff5645",
 ]
 
 [[block]]
@@ -1940,10 +1961,15 @@ functions = [
 ]
 maps = []
 signals = [
+    "ffff16b6",
     "ffff22c4",
     "ffff22c5",
     "ffff2377",
     "ffff2722",
+    "ffff2828",
+    "ffff2829",
+    "ffff282a",
+    "ffff282b",
     "ffff4140",
     "ffff4141",
     "ffff4142",
@@ -1962,6 +1988,12 @@ signals = [
     "ffff414f",
     "ffff4150",
     "ffff4151",
+    "ffff480e",
+    "ffff4810",
+    "ffff4996",
+    "ffff5290",
+    "ffff5292",
+    "ffff5506",
 ]
 
 [[block]]
@@ -2011,6 +2043,7 @@ maps = ["000120ce", "0001255a", "00014a8a", "000237ac"]
 signals = [
     "ffff1098",
     "ffff10c4",
+    "ffff1144",
     "ffff11e4",
     "ffff14a4",
     "ffff14a6",
@@ -2028,6 +2061,10 @@ signals = [
     "ffff2c92",
     "ffff2c9c",
     "ffff2e91",
+    "ffff2e96",
+    "ffff2e97",
+    "ffff2e98",
+    "ffff2f71",
     "ffff404a",
     "ffff4084",
     "ffff4086",
@@ -2035,6 +2072,9 @@ signals = [
     "ffff41b8",
     "ffff41e5",
     "ffff4348",
+    "ffff4990",
+    "ffff49ac",
+    "ffff51a2",
 ]
 
 [[block]]
@@ -2059,7 +2099,14 @@ functions = [
     "000b7c84",
 ]
 maps = []
-signals = ["ffff3510", "ffff9290", "ffff930d", "ffff9310"]
+signals = [
+    "ffff3510",
+    "ffff54ca",
+    "ffff54d4",
+    "ffff9290",
+    "ffff930d",
+    "ffff9310",
+]
 
 [[block]]
 id = "vtc-monitors"
@@ -2120,7 +2167,16 @@ functions = [
     "000bb844",
 ]
 maps = []
-signals = ["ffff274a", "ffff274f", "ffff2752", "ffff275a"]
+signals = [
+    "ffff274a",
+    "ffff274f",
+    "ffff2752",
+    "ffff275a",
+    "ffff48dc",
+    "ffff4956",
+    "ffff511a",
+    "ffff54c0",
+]
 
 [[block]]
 id = "dtc-manager"
@@ -2164,6 +2220,8 @@ signals = [
     "ffff16d4",
     "ffff2bda",
     "ffff41da",
+    "ffff48a0",
+    "ffff48a2",
     "ffff493e",
     "ffff513a",
     "ffff513b",
@@ -2209,7 +2267,7 @@ functions = [
     "000b997c",
 ]
 maps = []
-signals = ["ffff3346"]
+signals = ["ffff3346", "ffff5692"]
 
 [[block]]
 id = "can-network"

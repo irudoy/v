@@ -1,0 +1,21 @@
+summary = """
+Throttle position sensor raw byte used by 000a81b4 and exposed via SID 0x22 \
+DID 0x1143 (C3P: THRTL SEN, 20 mV/count)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "mV"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff283f"
+level = "code"
+former = ["caped-starfish/ram/7mfk-ffff283f"]
+width = 8
+signed = false
+unit = "mV"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227b8"
+value = "ffff283f"

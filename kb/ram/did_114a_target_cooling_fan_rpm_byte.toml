@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x114A target cooling fan RPM slot (C3P: TRGT FAN RPM, 12.5 \
+rpm/count; disabled in JK08A support bitmap 0x1140)."""
+level = "code"
+block = "aux_outputs/block"
+unit = "rpm"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2f76"
+level = "code"
+former = ["artichoke-lori/ram/7mfk-ffff2f76"]
+width = 8
+signed = false
+unit = "rpm"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227d4"
+value = "ffff2f76"

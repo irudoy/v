@@ -1,0 +1,22 @@
+summary = """
+16-bit OBD EVAP small-leak monitor counter LEKCNTS updated by \
+000b2806/000b3284 and exposed via SID 0x22 DID 0x123A (C3P: DIAGNOSTIC ITEM \
+7)."""
+level = "code"
+block = "evap/block"
+unit = "count"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4990"
+level = "code"
+former = ["furry-kestrel/ram/7mfk-ffff4990"]
+width = 16
+signed = false
+unit = "count"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022984"
+value = "ffff4990"

@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x1214 brake booster vacuum sensor 1 voltage slot (C3P: BRAKE \
+BST PRES SE / VACUUM SEN 1, 0.005 V/count; disabled in JK08A)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "V"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3638"
+level = "code"
+former = ["functional-centipede/ram/7mfk-ffff3638"]
+width = 16
+signed = false
+unit = "V"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000228ec"
+value = "ffff3638"

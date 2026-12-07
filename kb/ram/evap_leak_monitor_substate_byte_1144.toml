@@ -1,0 +1,21 @@
+summary = """
+EVAP leak monitor sub-state byte adjacent to ffff2e96/ffff2e98 and exposed \
+via SID 0x22 DID 0x1144."""
+level = "code"
+block = "evap/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2e97"
+level = "code"
+former = ["imposing-ammonite/ram/7mfk-ffff2e97"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227bc"
+value = "ffff2e97"

@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x1112 legacy EGR volume control valve command byte (C3P: EGR \
+VOL CON/V; disabled in JK08A support bitmap 0x1100)."""
+level = "code"
+block = "aux_outputs/block"
+unit = "step"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5645"
+level = "code"
+former = ["provocative-pillbug/ram/7mfk-ffff5645"]
+width = 8
+signed = false
+unit = "step"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000226f4"
+value = "ffff5645"

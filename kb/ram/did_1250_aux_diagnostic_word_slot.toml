@@ -1,0 +1,21 @@
+summary = """
+16-bit auxiliary diagnostic data word slot exposed via SID 0x22 DID 0x1250 \
+(disabled in JK08A support bitmap 0x1240)."""
+level = "code"
+block = "diag_services/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5692"
+level = "code"
+former = ["rigorous-dodo/ram/7mfk-ffff5692"]
+width = 16
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000229dc"
+value = "ffff5692"

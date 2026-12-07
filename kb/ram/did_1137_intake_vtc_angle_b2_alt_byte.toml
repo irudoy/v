@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x1137 alternate bank-2 intake VTC angle slot (C3P: INT/V \
+TIM(B2), raw - 128 degCA; JK08A publishes active B2 angle on DID 0x1159)."""
+level = "code"
+block = "cvtc_intake/block"
+unit = "degCA"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1ae9"
+level = "code"
+former = ["jasper-snake/ram/7mfk-ffff1ae9"]
+width = 8
+signed = false
+unit = "degCA"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022788"
+value = "ffff1ae9"

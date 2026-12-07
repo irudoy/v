@@ -46,6 +46,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF23FA",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit ETC airflow/idle compensation word used by 000474a4, 00054152, and 000a81b4 and exposed via SID 0x22 DID 0x1218 (C3P: ETC COMPENSAT).",
+      "digits": 0,
+      "group": "Air & Load",
+      "label": "Etc airflow compensation word 1218",
+      "name": "etc_airflow_compensation_word_1218",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF14A6",
       "candidate": false,
       "conversion": {
@@ -131,6 +149,42 @@
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF3554",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit ASCD commanded set vehicle speed word written by 000cf020 and exposed via SID 0x22 DID 0x122B (C3P: SET VHCL SPD, 0.05625 km/h/count).",
+      "digits": 0,
+      "group": "CAN & Vehicle",
+      "label": "Ascd commanded set speed word 122b",
+      "name": "ascd_commanded_set_speed_word_122b",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF2968",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit ASCD longitudinal acceleration estimate word updated by 000cf020 and exposed via SID 0x22 DID 0x122C (C3P: ESTIMATION, 0.000244141 m/s2/count).",
+      "digits": 0,
+      "group": "CAN & Vehicle",
+      "label": "Ascd estimated acceleration word 122c",
+      "name": "ascd_estimated_acceleration_word_122c",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": true,
       "unit": "count",
       "width": 2
     },
@@ -661,6 +715,42 @@
       "width": 1
     },
     {
+      "address": "0xFFFF1AE8",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1136 alternate bank-1 intake VTC angle slot (C3P: INT/V TIM(B1), raw - 128 degCA; JK08A publishes active B1 angle on DID 0x1158).",
+      "digits": 0,
+      "group": "CVTC",
+      "label": "Did 1136 intake vtc angle b1 alt byte",
+      "name": "did_1136_intake_vtc_angle_b1_alt_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1AE9",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1137 alternate bank-2 intake VTC angle slot (C3P: INT/V TIM(B2), raw - 128 degCA; JK08A publishes active B2 angle on DID 0x1159).",
+      "digits": 0,
+      "group": "CVTC",
+      "label": "Did 1137 intake vtc angle b2 alt byte",
+      "name": "did_1137_intake_vtc_angle_b2_alt_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF1AB0",
       "candidate": false,
       "conversion": {
@@ -1018,6 +1108,24 @@
       "scale": "raw * 0.5 - 64 degCA",
       "signed": false,
       "unit": "degCA",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1BE8",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Target intake VTC angle byte read by 0008e148 and exposed via SID 0x22 DID 0x113B (C3P: T VTC ANGL IN, raw - 128 degCA).",
+      "digits": 0,
+      "group": "CVTC",
+      "label": "Target intake vtc angle did 113b byte",
+      "name": "target_intake_vtc_angle_did_113b_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
       "width": 1
     },
     {
@@ -2783,6 +2891,258 @@
       "width": 1
     },
     {
+      "address": "0xFFFF5506",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD diagnostic monitor counter TWCLCNT updated by 000a65ca/000a66b4 and exposed via SID 0x22 DID 0x1234 (C3P: DIAGNOSTIC ITEM 1).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item01 twclcnt counter word",
+      "name": "diag_item01_twclcnt_counter_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF48A0",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD diagnostic monitor counter slot exposed via SID 0x22 DID 0x1235 (DIAGNOSTIC ITEM 2).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item02 aux counter word 1235",
+      "name": "diag_item02_aux_counter_word_1235",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF48A2",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD diagnostic monitor counter slot paired with ffff48a0 and exposed via SID 0x22 DID 0x1236 (DIAGNOSTIC ITEM 3).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item03 aux counter word 1236",
+      "name": "diag_item03_aux_counter_word_1236",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF54C0",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD vehicle-speed monitor counter SPDGCNT updated by 000a6aa0/000a6c50 and exposed via SID 0x22 DID 0x1237 (C3P: DIAGNOSTIC ITEM 4).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item04 spdgcnt vss counter word",
+      "name": "diag_item04_spdgcnt_vss_counter_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF54D4",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD thermal/fuel monitor counter TFCNT updated by 000a4fce/000a50d0/000a51be and exposed via SID 0x22 DID 0x1238 (C3P: DIAGNOSTIC ITEM 5).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item05 tfcnt thermostat counter",
+      "name": "diag_item05_tfcnt_thermostat_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF511A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD neutral/speed monitor counter NTDGCNT updated by 000873c0/00087520 and exposed via SID 0x22 DID 0x1239 (C3P: DIAGNOSTIC ITEM 6).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item06 ntdgcnt rpm diag counter",
+      "name": "diag_item06_ntdgcnt_rpm_diag_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF4990",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD EVAP small-leak monitor counter LEKCNTS updated by 000b2806/000b3284 and exposed via SID 0x22 DID 0x123A (C3P: DIAGNOSTIC ITEM 7).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item07 lekcnts evap leak counter",
+      "name": "diag_item07_lekcnts_evap_leak_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF49AC",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD EVAP pressure-sensor monitor counter LSENCNT updated by 000ae1a8 and exposed via SID 0x22 DID 0x123B (C3P: DIAGNOSTIC ITEM 8).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item08 lsencnt evap sen counter",
+      "name": "diag_item08_lsencnt_evap_sen_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF4996",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD lambda/O2 monitor counter LMDCNT updated by 00088b30/00088ea6 and exposed via SID 0x22 DID 0x123C (C3P: DIAGNOSTIC ITEM 9).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item09 lmdcnt lambda counter",
+      "name": "diag_item09_lmdcnt_lambda_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF51A2",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD EVAP purge-system monitor counter PSYSCNT updated by 000ad19e and exposed via SID 0x22 DID 0x1243 (C3P: DIAGNOSTIC ITEM 15).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item15 psyscnt evap purge cnt",
+      "name": "diag_item15_psyscnt_evap_purge_cnt",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF5290",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD rear O2 bank-1 monitor counter RO2DCNT1 updated by 0008aa46/0008b306 and exposed via SID 0x22 DID 0x1244 (C3P: DIAGNOSTIC ITEM 16).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item16 ro2dcnt1 b1 o2 counter",
+      "name": "diag_item16_ro2dcnt1_b1_o2_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF5292",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD rear O2 bank-2 monitor counter RO2DCNT2 updated by 0008aa46/0008b306 and exposed via SID 0x22 DID 0x1245.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Diag item17 ro2dcnt2 b2 o2 counter",
+      "name": "diag_item17_ro2dcnt2_b2_o2_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF5647",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x110C legacy IACV-AAC valve step slot (C3P: IACV-AAC/V, 0.5 step/count; disabled in JK08A ETC support bitmap 0x1100).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 110c iacv aac valve steps",
+      "name": "did_110c_iacv_aac_valve_steps",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF5645",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1112 legacy EGR volume control valve command byte (C3P: EGR VOL CON/V; disabled in JK08A support bitmap 0x1100).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1112 egr vol control valve steps",
+      "name": "did_1112_egr_vol_control_valve_steps",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF118A",
       "candidate": false,
       "conversion": {
@@ -2866,6 +3226,96 @@
       "group": "ECU RAM",
       "label": "Did 1131 1132 1133 113d zero word",
       "name": "did_1131_1132_1133_113d_zero_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF2F76",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x114A target cooling fan RPM slot (C3P: TRGT FAN RPM, 12.5 rpm/count; disabled in JK08A support bitmap 0x1140).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 114a target cooling fan rpm byte",
+      "name": "did_114a_target_cooling_fan_rpm_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF16B6",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1150 O2 sensor heater duty slot (C3P: O2SEN HTR DTY, 10 pct/count; disabled in JK08A support bitmap 0x1140).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1150 o2 sensor heater duty byte",
+      "name": "did_1150_o2_sensor_heater_duty_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF3638",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1214 brake booster vacuum sensor 1 voltage slot (C3P: BRAKE BST PRES SE / VACUUM SEN 1, 0.005 V/count; disabled in JK08A).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1214 brake booster vacuum sen1",
+      "name": "did_1214_brake_booster_vacuum_sen1",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF3642",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1215 brake booster vacuum sensor 2 voltage slot (C3P: BRAKE BST PRES SE / VACUUM SEN 2, 0.005 V/count; disabled in JK08A).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1215 brake booster vacuum sen2",
+      "name": "did_1215_brake_booster_vacuum_sen2",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF5692",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit auxiliary diagnostic data word slot exposed via SID 0x22 DID 0x1250 (disabled in JK08A support bitmap 0x1240).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1250 aux diagnostic word slot",
+      "name": "did_1250_aux_diagnostic_word_slot",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -3246,6 +3696,60 @@
       "origin": "ecu_ram",
       "scale": "bits: 7 SYNCHRONIZED",
       "signed": false,
+      "width": 1
+    },
+    {
+      "address": "0xFFFF2E96",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "EVAP leak monitor state byte shared across 000ae5a4..000b4c4a and exposed via SID 0x22 DID 0x112B.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Evap leak monitor state byte 112b",
+      "name": "evap_leak_monitor_state_byte_112b",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF2E98",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "EVAP leak monitor status/mode byte shared across 000aec52..000b4c4a and exposed via SID 0x22 DID 0x1145.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Evap leak monitor status byte 1145",
+      "name": "evap_leak_monitor_status_byte_1145",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF2E97",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "EVAP leak monitor sub-state byte adjacent to ffff2e96/ffff2e98 and exposed via SID 0x22 DID 0x1144.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Evap leak monitor substate byte 1144",
+      "name": "evap_leak_monitor_substate_byte_1144",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
       "width": 1
     },
     {
@@ -3785,6 +4289,42 @@
       "width": 1
     },
     {
+      "address": "0xFFFF480E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit SAE J1979 IUMPR monitor ratio counter paired with ffff4810 in 0009bdd0 (halves both words on 0xFFFF saturation) and exposed via SID 0x22 DID 0x1247.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Iumpr monitor ratio counter a 1247",
+      "name": "iumpr_monitor_ratio_counter_a_1247",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF4810",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit SAE J1979 IUMPR monitor ratio counter paired with ffff480e in 0009bdd0 (halves both words on 0xFFFF saturation) and exposed via SID 0x22 DID 0x1248.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Iumpr monitor ratio counter b 1248",
+      "name": "iumpr_monitor_ratio_counter_b_1248",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF130A",
       "candidate": false,
       "conversion": {
@@ -3857,6 +4397,42 @@
       "width": 1
     },
     {
+      "address": "0xFFFF5604",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit distance traveled with MIL illuminated integrated by 0003a286 and exposed via SID 0x22 DID 0x1203 (C3P: TRVL AFTER MIL, 1 km/count).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Obd distance traveled after mil km",
+      "name": "obd_distance_traveled_after_mil_km",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF2F71",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "OBD/EVAP monitor abort status code byte (0x00 or 0x81..0x87) written by 000b5238 and read-cleared by nissan_sid22_read_data_by_identifier (0003235c) via SID 0x22 DID 0x1146.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Obd monitor abort status did 1146",
+      "name": "obd_monitor_abort_status_did_1146",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF1320",
       "candidate": false,
       "conversion": {
@@ -3921,6 +4497,78 @@
       "group": "ECU RAM",
       "label": "Purge volume control valve duty",
       "name": "purge_volume_control_valve_duty",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF282A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bank-1 rear O2 / catalyst monitor working byte updated by 0008906e/0008914c and exposed via SID 0x22 DID 0x113E.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Rear o2 monitor b1 aux metric 113e",
+      "name": "rear_o2_monitor_b1_aux_metric_113e",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF2828",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bank-1 rear O2 / catalyst monitor result byte updated by 0007ebec and 0008906e/0008914c, exposed via SID 0x22 DID 0x1141 (unsupported in stock JK08A bitmap 0x1140).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Rear o2 monitor b1 result byte 1141",
+      "name": "rear_o2_monitor_b1_result_byte_1141",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF282B",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bank-2 rear O2 / catalyst monitor working byte paired with ffff282a in 0008906e/0008914c and exposed via SID 0x22 DID 0x113F.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Rear o2 monitor b2 aux metric 113f",
+      "name": "rear_o2_monitor_b2_aux_metric_113f",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF2829",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bank-2 rear O2 / catalyst monitor result byte updated by 0007ebec and paired with ffff2828 in 0008906e/0008914c, exposed via SID 0x22 DID 0x1142.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Rear o2 monitor b2 result byte 1142",
+      "name": "rear_o2_monitor_b2_result_byte_1142",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -4612,6 +5260,60 @@
       "width": 1
     },
     {
+      "address": "0xFFFF48DC",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD fuel-level gauge monitor counter FLGCNT updated by 000ac24c and exposed via SID 0x22 DID 0x123F (C3P: DIAGNOSTIC ITEM 12).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Diag item12 flgcnt fuel lvl counter",
+      "name": "diag_item12_flgcnt_fuel_lvl_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF16E0",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1130 pressure regulator duty slot (C3P: PRESS REG, 0.5 pct/count; disabled in JK08A support bitmap 0x1120).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 1130 fuel pressure regulator duty",
+      "name": "did_1130_fuel_pressure_regulator_duty",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF100C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x120C fuel pressure sensor 16-bit slot (C3P: FUEL PRES SEN, 0.000305 MPa/count; disabled on port-injected JK08A; address also serves as a literal base in torque/MAF routines).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 120c fuel pressure sensor word",
+      "name": "did_120c_fuel_pressure_sensor_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF2C54",
       "candidate": false,
       "conversion": {
@@ -5208,6 +5910,24 @@
       "signed": false,
       "unit": "count",
       "width": 1
+    },
+    {
+      "address": "0xFFFF981C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Fuel level gauge voltage byte updated by 0002e444 (cleared as 32-bit word by startup 00027ac0/00027c50) and exposed via SID 0x22 DID 0x1114 (C3P: FUEL LEVEL SE, 0.04 V/count).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel level sensor voltage did 1114",
+      "name": "fuel_level_sensor_voltage_did_1114",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 4
     },
     {
       "address": "0xFFFF22E6",
@@ -7654,6 +8374,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF2023",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1162 alternate ignition timing slot (C3P: IGN TIMING, 60 - raw degBTDC; JK08A publishes active timing on DID 0x1107).",
+      "digits": 0,
+      "group": "Ignition",
+      "label": "Did 1162 alt ignition timing byte",
+      "name": "did_1162_alt_ignition_timing_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF3344",
       "candidate": false,
       "conversion": {
@@ -9308,6 +10046,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF54CA",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD temperature monitor counter TANCNT updated by 000a4bf4 and exposed via SID 0x22 DID 0x123D (C3P: DIAGNOSTIC ITEM 10).",
+      "digits": 0,
+      "group": "Temperatures & Supply",
+      "label": "Diag item10 tancnt temp diag counter",
+      "name": "diag_item10_tancnt_temp_diag_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF1108",
       "candidate": false,
       "conversion": {
@@ -9319,6 +10075,42 @@
       "group": "Temperatures & Supply",
       "label": "Diagnostic battery voltage snapshot",
       "name": "battery_voltage_snapshot",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF3FC5",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1105 EGR temperature sensor voltage byte (C3P: EGR TEMP SEN, 0.02 V/count; disabled in JK08A support bitmap 0x1100).",
+      "digits": 0,
+      "group": "Temperatures & Supply",
+      "label": "Did 1105 egr temp sensor voltage",
+      "name": "did_1105_egr_temp_sensor_voltage",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1ED4",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x1121 exhaust gas temperature sensor bank 1 voltage slot (C3P: EX/G TMP S-B1, 0.02 V/count; disabled in JK08A support bitmap 0x1120).",
+      "digits": 0,
+      "group": "Temperatures & Supply",
+      "label": "Did 1121 exhaust gas temp b1 voltage",
+      "name": "did_1121_exhaust_gas_temp_b1_voltage",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -9362,6 +10154,24 @@
       "width": 2
     },
     {
+      "address": "0xFFFF1144",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "EVAP system pressure sensor voltage byte published by 0003d99c (accessed at 16-bit width in 00027838) and exposed via SID 0x22 DID 0x1115 (C3P: EVAP SYS PRES, 0.02 V/count).",
+      "digits": 0,
+      "group": "Temperatures & Supply",
+      "label": "Evap system pressure voltage did 1115",
+      "name": "evap_system_pressure_voltage_did_1115",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF56E9",
       "candidate": false,
       "conversion": {
@@ -9372,6 +10182,24 @@
       "group": "Temperatures & Supply",
       "label": "Ffd coolant temperature",
       "name": "ffd_coolant_temperature",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF113A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Trimmed 8-bit voltage byte published by adc_mux_ffff1d4e_q15_trim_publish (0003d918) and exposed via SID 0x22 DID 0x1113 (C3P: FPCM DR VOLT, 0.04 V/count).",
+      "digits": 0,
+      "group": "Temperatures & Supply",
+      "label": "Fpcm drive voltage did 1113 byte",
+      "name": "fpcm_drive_voltage_did_1113_byte",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -9575,6 +10403,42 @@
       "width": 2
     },
     {
+      "address": "0xFFFF4956",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "16-bit OBD idle-speed control P0506/P0507 monitor counter ISCCNT updated by 000a40f4/000a454e and exposed via SID 0x22 DID 0x1241 (C3P: DIAGNOSTIC ITEM 13).",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "Diag item13 isccnt idle diag counter",
+      "name": "diag_item13_isccnt_idle_diag_counter",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF1FB6",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "SID 0x22 DID 0x111C legacy single-channel throttle position sensor voltage slot (C3P: THRTL POS SEN, 0.02 V/count; disabled in JK08A support bitmap 0x1100).",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "Did 111c legacy tps voltage byte",
+      "name": "did_111c_legacy_tps_voltage_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF3345",
       "candidate": false,
       "conversion": {
@@ -9663,6 +10527,24 @@
       "width": 4
     },
     {
+      "address": "0xFFFF22E4",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Target idle engine speed byte used across idle-air, torque-request, and IAVL control (000420b8..00047120, 000538fc, 0007a9fc) and exposed via SID 0x22 DID 0x110D (C3P: IDLE SET RPM, 12.5 rpm/count).",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "Idle set rpm target byte",
+      "name": "idle_set_rpm_target_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF11F2",
       "candidate": false,
       "conversion": {
@@ -9733,6 +10615,24 @@
       "signed": false,
       "unit": "count",
       "width": 2
+    },
+    {
+      "address": "0xFFFF283F",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Throttle position sensor raw byte used by 000a81b4 and exposed via SID 0x22 DID 0x1143 (C3P: THRTL SEN, 20 mV/count).",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "Throttle sensor raw monitor byte 1143",
+      "name": "throttle_sensor_raw_monitor_byte_1143",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
     },
     {
       "address": "0xFFFF28BC",

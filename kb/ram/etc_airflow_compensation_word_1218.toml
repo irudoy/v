@@ -1,0 +1,21 @@
+summary = """
+16-bit ETC airflow/idle compensation word used by 000474a4, 00054152, and \
+000a81b4 and exposed via SID 0x22 DID 0x1218 (C3P: ETC COMPENSAT)."""
+level = "code"
+block = "idle_air/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff23fa"
+level = "code"
+former = ["pragmatic-wolverine/ram/7mfk-ffff23fa"]
+width = 16
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000228fc"
+value = "ffff23fa"

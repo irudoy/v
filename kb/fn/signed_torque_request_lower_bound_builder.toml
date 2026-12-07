@@ -123,6 +123,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "idle_set_rpm_target_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "primary_torque_request_flow_column_axis/axis"
 type = "depends"
 end = "owner"
@@ -142,15 +151,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "primary_torque_request_rpm_row/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "saffron-manul/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

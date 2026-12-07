@@ -1,0 +1,21 @@
+summary = """
+Bank-2 rear O2 / catalyst monitor working byte paired with ffff282a in \
+0008906e/0008914c and exposed via SID 0x22 DID 0x113F."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff282b"
+level = "code"
+former = ["stalwart-labradoodle/ram/7mfk-ffff282b"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227a8"
+value = "ffff282b"

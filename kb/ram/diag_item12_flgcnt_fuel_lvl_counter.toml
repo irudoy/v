@@ -1,0 +1,21 @@
+summary = """
+16-bit OBD fuel-level gauge monitor counter FLGCNT updated by 000ac24c and \
+exposed via SID 0x22 DID 0x123F (C3P: DIAGNOSTIC ITEM 12)."""
+level = "code"
+block = "sensor_monitors/block"
+unit = "count"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff48dc"
+level = "code"
+former = ["frisky-bettong/ram/7mfk-ffff48dc"]
+width = 16
+signed = false
+unit = "count"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022998"
+value = "ffff48dc"

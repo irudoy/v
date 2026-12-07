@@ -1,0 +1,21 @@
+summary = """
+16-bit OBD EVAP purge-system monitor counter PSYSCNT updated by 000ad19e and \
+exposed via SID 0x22 DID 0x1243 (C3P: DIAGNOSTIC ITEM 15)."""
+level = "code"
+block = "evap/block"
+unit = "count"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff51a2"
+level = "code"
+former = ["divergent-iguana/ram/7mfk-ffff51a2"]
+width = 16
+signed = false
+unit = "count"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000229a8"
+value = "ffff51a2"

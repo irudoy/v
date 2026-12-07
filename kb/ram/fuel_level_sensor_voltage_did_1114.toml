@@ -1,0 +1,22 @@
+summary = """
+Fuel level gauge voltage byte updated by 0002e444 (cleared as 32-bit word by \
+startup 00027ac0/00027c50) and exposed via SID 0x22 DID 0x1114 (C3P: FUEL \
+LEVEL SE, 0.04 V/count)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "V"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff981c"
+level = "code"
+former = ["offbeat-skink/ram/7mfk-ffff981c"]
+width = 32
+signed = false
+unit = "V"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000226fc"
+value = "ffff981c"

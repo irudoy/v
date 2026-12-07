@@ -1,12 +1,25 @@
+summary = """
+Target idle engine speed byte used across idle-air, torque-request, and IAVL \
+control (000420b8..00047120, 000538fc, 0007a9fc) and exposed via SID 0x22 \
+DID 0x110D (C3P: IDLE SET RPM, 12.5 rpm/count)."""
+level = "code"
+block = "idle_air/block"
+unit = "rpm"
+
 [[symbol]]
 layout = "7mfk"
 address = "ffff22e4"
-name = "saffron-manul"
+level = "code"
+former = ["saffron-manul/ram/7mfk-ffff22e4"]
+width = 8
+signed = false
+unit = "rpm"
 
 [[symbol.evidence]]
-kind = "l0"
+kind = "rom-bytes"
 supports = "identity"
-at = "7mfk:0002c68a"
+at = "7mfk:000226e0"
+value = "ffff22e4"
 
 [[link]]
 type = "reader"

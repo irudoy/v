@@ -1,0 +1,21 @@
+summary = """
+Bank-1 rear O2 / catalyst monitor working byte updated by 0008906e/0008914c \
+and exposed via SID 0x22 DID 0x113E."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff282a"
+level = "code"
+former = ["provocative-pigeon/ram/7mfk-ffff282a"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227a4"
+value = "ffff282a"

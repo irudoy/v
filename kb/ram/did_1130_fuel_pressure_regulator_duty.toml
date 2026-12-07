@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x1130 pressure regulator duty slot (C3P: PRESS REG, 0.5 \
+pct/count; disabled in JK08A support bitmap 0x1120)."""
+level = "code"
+block = "fuel_quantity/block"
+unit = "pct"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff16e0"
+level = "code"
+former = ["tuscan-caracara/ram/7mfk-ffff16e0"]
+width = 8
+signed = false
+unit = "pct"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0002276c"
+value = "ffff16e0"

@@ -1,0 +1,21 @@
+summary = """
+Target intake VTC angle byte read by 0008e148 and exposed via SID 0x22 DID \
+0x113B (C3P: T VTC ANGL IN, raw - 128 degCA)."""
+level = "code"
+block = "cvtc_intake/block"
+unit = "degCA"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1be8"
+level = "code"
+former = ["meteoric-gecko/ram/7mfk-ffff1be8"]
+width = 8
+signed = false
+unit = "degCA"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022798"
+value = "ffff1be8"

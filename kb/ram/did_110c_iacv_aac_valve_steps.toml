@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x110C legacy IACV-AAC valve step slot (C3P: IACV-AAC/V, 0.5 \
+step/count; disabled in JK08A ETC support bitmap 0x1100)."""
+level = "code"
+block = "idle_air/block"
+unit = "step"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5647"
+level = "code"
+former = ["bronze-bobcat/ram/7mfk-ffff5647"]
+width = 8
+signed = false
+unit = "step"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000226dc"
+value = "ffff5647"

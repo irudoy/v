@@ -1,0 +1,22 @@
+summary = """
+Bank-1 rear O2 / catalyst monitor result byte updated by 0007ebec and \
+0008906e/0008914c, exposed via SID 0x22 DID 0x1141 (unsupported in stock \
+JK08A bitmap 0x1140)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2828"
+level = "code"
+former = ["crafty-badger/ram/7mfk-ffff2828"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227b0"
+value = "ffff2828"

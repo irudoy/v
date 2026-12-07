@@ -1,0 +1,22 @@
+summary = """
+OBD/EVAP monitor abort status code byte (0x00 or 0x81..0x87) written by \
+000b5238 and read-cleared by nissan_sid22_read_data_by_identifier (0003235c) \
+via SID 0x22 DID 0x1146."""
+level = "code"
+block = "evap/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2f71"
+level = "code"
+former = ["fragrant-tamarin/ram/7mfk-ffff2f71"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000227c4"
+value = "ffff2f71"

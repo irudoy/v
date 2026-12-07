@@ -140,6 +140,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "idle_set_rpm_target_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "mahogany-otter/ram"
 type = "reader"
 end = "to"
@@ -159,15 +168,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "saffron-manul/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
+to = "idle_set_rpm_target_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "saffron-manul/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -238,14 +238,14 @@ at = "jk78c:0005e76e"
 
 [[link]]
 type = "index"
-to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
+to = "idle_set_rpm_target_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "index"
-to = "saffron-manul/ram"
+to = "rpm_div_12p5_scheduler_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

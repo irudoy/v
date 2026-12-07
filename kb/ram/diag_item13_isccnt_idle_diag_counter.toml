@@ -1,0 +1,22 @@
+summary = """
+16-bit OBD idle-speed control P0506/P0507 monitor counter ISCCNT updated by \
+000a40f4/000a454e and exposed via SID 0x22 DID 0x1241 (C3P: DIAGNOSTIC ITEM \
+13)."""
+level = "code"
+block = "sensor_monitors/block"
+unit = "count"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4956"
+level = "code"
+former = ["charcoal-bulldog/ram/7mfk-ffff4956"]
+width = 16
+signed = false
+unit = "count"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000229a0"
+value = "ffff4956"

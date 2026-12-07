@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "saffron-manul/ram"
+to = "idle_set_rpm_target_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

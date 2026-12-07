@@ -1,0 +1,21 @@
+summary = """
+SID 0x22 DID 0x1121 exhaust gas temperature sensor bank 1 voltage slot (C3P: \
+EX/G TMP S-B1, 0.02 V/count; disabled in JK08A support bitmap 0x1120)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "V"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1ed4"
+level = "code"
+former = ["curious-shellfish/ram/7mfk-ffff1ed4"]
+width = 8
+signed = false
+unit = "V"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022730"
+value = "ffff1ed4"

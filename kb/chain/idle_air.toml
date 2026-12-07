@@ -93,7 +93,7 @@ ffff11bc (RPM/12.5) indexes correction 0x1469a; the sign follows the table \
 shape.\",\"sign\":\"none\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
 
 [[step]]
-from = "saffron-manul/ram"
+from = "idle_set_rpm_target_byte/ram"
 to = "idle_selected_curve_term_times_4/ram"
 effect = "indexes"
 sign = "none"

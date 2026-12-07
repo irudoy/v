@@ -1,0 +1,22 @@
+summary = """
+SID 0x22 DID 0x1162 alternate ignition timing slot (C3P: IGN TIMING, 60 - \
+raw degBTDC; JK08A publishes active timing on DID 0x1107)."""
+level = "code"
+block = "ignition_timing/block"
+width = 8
+unit = "degBTDC"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2023"
+level = "code"
+former = ["refreshing-groundhog/ram/7mfk-ffff2023"]
+width = 8
+signed = false
+unit = "degBTDC"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022834"
+value = "ffff2023"

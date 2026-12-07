@@ -1,0 +1,21 @@
+summary = """
+16-bit ASCD longitudinal acceleration estimate word updated by 000cf020 and \
+exposed via SID 0x22 DID 0x122C (C3P: ESTIMATION, 0.000244141 m/s2/count)."""
+level = "code"
+block = "cruise/block"
+unit = "m/s2"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2968"
+level = "code"
+former = ["marigold-skunk/ram/7mfk-ffff2968"]
+width = 16
+signed = true
+unit = "m/s2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0002294c"
+value = "ffff2968"

@@ -4,7 +4,7 @@ priority = "high"
 coverage = "absent"
 basis = "exact-code"
 observes = [
-    "refreshing-groundhog/ram",
+    "did_1162_alt_ignition_timing_byte/ram",
     "work_support_timing_adjustment_snapshot/ram",
 ]
 note = """

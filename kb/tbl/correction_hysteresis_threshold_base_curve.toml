@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "saffron-manul/ram"
+to = "idle_set_rpm_target_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -178,7 +178,7 @@ curve through the byte-axis lookup; no target absence is asserted."""
 
 [[link]]
 type = "index"
-to = "saffron-manul/ram"
+to = "idle_set_rpm_target_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+16-bit distance traveled with MIL illuminated integrated by 0003a286 and \
+exposed via SID 0x22 DID 0x1203 (C3P: TRVL AFTER MIL, 1 km/count)."""
+level = "code"
+block = "vehicle_speed/block"
+unit = "km"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5604"
+level = "code"
+former = ["red-eagle/ram/7mfk-ffff5604"]
+width = 16
+signed = false
+unit = "km"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000228a8"
+value = "ffff5604"

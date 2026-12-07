@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "saffron-manul/ram"
+to = "idle_set_rpm_target_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -292,7 +292,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "saffron-manul/ram"
+to = "idle_set_rpm_target_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

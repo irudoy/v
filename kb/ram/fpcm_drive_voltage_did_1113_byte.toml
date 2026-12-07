@@ -1,0 +1,22 @@
+summary = """
+Trimmed 8-bit voltage byte published by adc_mux_ffff1d4e_q15_trim_publish \
+(0003d918) and exposed via SID 0x22 DID 0x1113 (C3P: FPCM DR VOLT, 0.04 \
+V/count)."""
+level = "code"
+block = "analog_inputs/block"
+unit = "V"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff113a"
+level = "code"
+former = ["spirited-centipede/ram/7mfk-ffff113a"]
+width = 8
+signed = false
+unit = "V"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000226f8"
+value = "ffff113a"
