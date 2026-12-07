@@ -1,0 +1,17 @@
+title = "Increment saturating 16-bit misfire revolution counter"
+summary = """
+Increments the 16-bit misfire revolution counter (+0x0C) toward 0xFFFF while \
+inhibit bit 1 is clear."""
+level = "code"
+role = "service"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00086d08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00086d08"

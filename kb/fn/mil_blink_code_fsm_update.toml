@@ -1,0 +1,18 @@
+title = "Step MIL self-diagnostic Mode II blink-code output FSM"
+summary = """
+Advances the 5-state MIL blink-code state machine (load digits via 0008019e, \
+long-flash high digit via 00080260, pause via 0008029e, short-flash low \
+digits via 000802b2)."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008008e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008008e"

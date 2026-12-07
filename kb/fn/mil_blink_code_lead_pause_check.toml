@@ -1,0 +1,17 @@
+title = "Check 18-tick leading pause before MIL blink-code start"
+summary = """
+Returns non-zero once the MIL blink-code timer reaches 0x12 (18 ticks) to \
+begin high-digit flashing."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008024a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008024a"

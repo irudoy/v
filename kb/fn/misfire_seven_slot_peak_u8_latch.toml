@@ -1,0 +1,17 @@
+title = "Latch saturating u8 peak counts across 7 misfire slots"
+summary = """
+Updates 7-byte peak misfire count array (total + 6 cylinders) with \
+max(existing, min(255, current_u16))."""
+level = "code"
+role = "kernel"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00084b1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00084b1a"

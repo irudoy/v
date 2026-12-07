@@ -22,16 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "flying-impala/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "important-potoo/fn"
+to = "misfire_active_cyl_bitmask_popcount/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -49,7 +40,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "private-parrot/fn"
+to = "misfire_variance_sum_sq_accumulator/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "misfire_weighted_rpm_stat_accumulator/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -200,15 +200,7 @@ value = 17
 
 [[link]]
 type = "depends"
-to = "flying-impala/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "important-potoo/fn"
+to = "misfire_active_cyl_bitmask_popcount/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -224,7 +216,15 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "private-parrot/fn"
+to = "misfire_variance_sum_sq_accumulator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "misfire_weighted_rpm_stat_accumulator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

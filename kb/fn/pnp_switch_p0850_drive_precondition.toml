@@ -1,0 +1,17 @@
+title = "Verify speed, load, coolant, and DTC gates for P0850"
+summary = """
+Checks coolant, vehicle speed, RPM/load bounds, and absence of P0500/related \
+DTCs before enabling PNP switch fault confirmation."""
+level = "code"
+role = "monitor"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087520"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087520"

@@ -1,0 +1,17 @@
+title = "Check whether misfires isolate to a 360-deg cylinder pair"
+summary = """
+Evaluates total misfires >= param_1 and checks companion cylinder pairs \
+(1-4, 2-5, 3-6) against dominance fraction thresholds (0x08B4A)."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00084c08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00084c08"

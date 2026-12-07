@@ -1,0 +1,17 @@
+title = "Check precondition gate for clearing P0850 fault state"
+summary = """
+Returns 1 when monitor enable bit 7 is set and P0500/diagnostic inhibit \
+faults are absent."""
+level = "code"
+role = "monitor"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087704"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087704"

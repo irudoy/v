@@ -1,0 +1,17 @@
+title = "Monitor Bank 2 MAF circuit low at low RPM (P010C path A)"
+summary = """
+Checks Bank 2 MAF voltage below ROM floor (0x08F94) above RPM 0x1F and \
+reports DTC 0x08 (P010C) after debounce."""
+level = "code"
+role = "monitor"
+block = "maf_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008137e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008137e"

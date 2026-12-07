@@ -1,0 +1,17 @@
+title = "Count active cylinder bits across 3 misfire history masks"
+summary = """
+Counts set bits across bits 0..11 of three 16-bit misfire cylinder masks and \
+stores the maximum active count."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00085290"
+former = ["private-parrot/fn/7mfk-00085290"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00085290"

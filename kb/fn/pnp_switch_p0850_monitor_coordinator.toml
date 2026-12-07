@@ -1,0 +1,17 @@
+title = "Coordinate PNP switch rationality monitor (DTC P0850)"
+summary = """
+Initializes P0850 timers, runs precondition 00087520 and stuck checks \
+0008765e/000876b6, reports P0850 via 000874f8, and tracks drive counter."""
+level = "code"
+role = "dispatch"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000873c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000873c0"

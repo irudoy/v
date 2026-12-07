@@ -1,0 +1,17 @@
+title = "Report DTC P0850 when PNP stuck fault and preconditions hold"
+summary = """
+Reports DTC 0x17 (P0850 Park/Neutral Position Switch) via 0007d8b8 and \
+latches bit 4 when precondition and stuck check pass."""
+level = "code"
+role = "monitor"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000874f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000874f8"

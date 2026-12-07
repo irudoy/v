@@ -1,0 +1,17 @@
+title = "Reload Bank 1/2 MAF high-voltage timers when below limit"
+summary = """
+Reloads Bank 1 (P0103) and Bank 2 (P010D) debounce timers whenever \
+respective MAF voltages stay below ROM limit."""
+level = "code"
+role = "service"
+block = "maf_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008286a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008286a"

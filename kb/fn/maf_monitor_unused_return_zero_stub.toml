@@ -1,0 +1,17 @@
+title = "Two-instruction stub returning 0 in MAF monitor region"
+summary = """
+Minimal 2-instruction stub returning 0 between MAF circuit and range \
+monitors."""
+level = "code"
+role = "kernel"
+block = "maf_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00081526"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00081526"

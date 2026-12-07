@@ -1,0 +1,17 @@
+title = "Detect gear-change transients and inhibit misfire window"
+summary = """
+Tracks gear-index transitions across passes under speed threshold (0x087F2) \
+and sets misfire transient-inhibit flag bit 7."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087064"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087064"

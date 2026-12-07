@@ -1,0 +1,17 @@
+title = "Learn 5-channel crank-tooth profile baseline for misfire"
+summary = """
+Computes 5 crank-segment baseline averages via 00021ce0 and resets \
+adaptation if any segment deviates past ROM tolerance (0x090CE)."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000869cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000869cc"

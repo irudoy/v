@@ -1,0 +1,17 @@
+title = "Detect PNP switch stuck in P/N while driving"
+summary = """
+Flags stuck-in-P/N fault if P/N bit 2 never clears while vehicle-moving \
+conditions hold."""
+level = "code"
+role = "monitor"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000876b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000876b6"

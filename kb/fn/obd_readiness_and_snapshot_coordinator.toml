@@ -1,0 +1,18 @@
+title = "Coordinate DTC reset, warm-up, misfire, and OBD snapshots"
+summary = """
+Sequentially runs diagnostic_state_reset, 00080ae4, \
+misfire_p030_result_reconciler, diagnostic_readiness_latches_update, \
+00080954, and conditionally 00080a48."""
+level = "code"
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00080404"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080404"

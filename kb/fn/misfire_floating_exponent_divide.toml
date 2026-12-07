@@ -1,0 +1,17 @@
+title = "Divide normalized crank delta by cubed period mantissa"
+summary = """
+Divides param_1 by normalized period^3 mantissa (+0x1A8) via 00021ce0 and \
+aligns exponent difference (+0x0C vs +0x08)."""
+level = "code"
+role = "kernel"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00086f88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00086f88"

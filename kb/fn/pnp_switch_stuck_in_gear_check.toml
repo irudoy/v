@@ -1,0 +1,17 @@
+title = "Detect PNP switch stuck in drive/gear (never reads P/N)"
+summary = """
+Checks whether P/N switch bit 2 was ever observed after warm-up timer \
+expires, returning 1 if stuck out of P/N."""
+level = "code"
+role = "monitor"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008765e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008765e"

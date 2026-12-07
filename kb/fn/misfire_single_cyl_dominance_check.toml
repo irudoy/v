@@ -1,0 +1,17 @@
+title = "Check whether misfires are isolated to a single cylinder"
+summary = """
+Verifies total misfire count >= param_1 and checks each of 6 cylinders \
+against upper/lower dominance fraction thresholds (0x08AC9)."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00084b80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00084b80"

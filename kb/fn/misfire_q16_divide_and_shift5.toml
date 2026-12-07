@@ -1,0 +1,17 @@
+title = "Divide param_1<<16 by RAM divisor and shift right by 5"
+summary = """
+Calls unsigned divider 00021ce0 with param_1<<16 and shifts quotient right 5 \
+bits for misfire acceleration scaling."""
+level = "code"
+role = "kernel"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00086f6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00086f6e"

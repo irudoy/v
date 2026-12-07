@@ -1,0 +1,17 @@
+title = "Select normal MIL driver or blink-code mode and drive bit"
+summary = """
+Selects normal MIL control (0007fdbc) or blink-code mode (0007fb6c) based on \
+test-mode flag bit 5 and updates MIL output bit 3 (+0x35)."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00080334"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080334"

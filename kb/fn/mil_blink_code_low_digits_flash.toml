@@ -1,0 +1,17 @@
+title = "Drive 3-on/3-off short flash timing for MIL low digits"
+summary = """
+Drives short-pulse timing (3 ticks ON, 3 ticks OFF) across the three \
+trailing DTC digits and advances digit index via 0008019e(2)."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000802b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000802b2"

@@ -1,0 +1,17 @@
+title = "Clear P0300..P0306 catalyst-damage window latches on pass"
+summary = """
+Marks pass bit 2 across all seven P0300..P0306 records and clears \
+200-revolution catalyst-damage misfire counters."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000848a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000848a0"

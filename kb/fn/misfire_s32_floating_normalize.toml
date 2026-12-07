@@ -1,0 +1,17 @@
+title = "Normalize signed 32-bit crank delta to mantissa/exponent"
+summary = """
+Records sign in flag bit 0, shifts |param_1| left until bit 30 is set, and \
+stores normalized mantissa (+0x44) and exponent (+0x08)."""
+level = "code"
+role = "kernel"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00086eaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00086eaa"

@@ -1,0 +1,17 @@
+title = "Pack signed normalized misfire ratio into 0x80-biased u8"
+summary = """
+Clamps normalized magnitude to 0..0x7F and encodes signed offset around 0x80 \
+(0x00..0xFF) using sign flag bit 0."""
+level = "code"
+role = "kernel"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00086f2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00086f2a"

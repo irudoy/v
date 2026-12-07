@@ -1,0 +1,17 @@
+title = "Run OBD readiness/snapshot coordinator and diag status"
+summary = """
+Calls obd_readiness_and_snapshot_coordinator (00080404) followed by \
+diagnostic_status_state_update (0007f870)."""
+level = "code"
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000803f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000803f4"

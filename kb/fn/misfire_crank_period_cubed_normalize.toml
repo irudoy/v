@@ -1,0 +1,17 @@
+title = "Normalize crank-period cubed (T^3) to mantissa and exp"
+summary = """
+Computes normalized 16-bit mantissa (+0x1A8) and exponent (+0x0C + ROM bias \
+0x08888) for T^3 denominator in angular acceleration."""
+level = "code"
+role = "kernel"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00086fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00086fcc"

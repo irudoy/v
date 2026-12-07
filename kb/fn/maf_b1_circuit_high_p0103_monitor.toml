@@ -1,0 +1,17 @@
+title = "Monitor Bank 1 MAF sensor circuit high input (P0103)"
+summary = """
+Compares Bank 1 MAF voltage against ROM ceiling (0x08F8E) with RPM/start \
+gates and reports DTC 0xBC (P0103) after debounce."""
+level = "code"
+role = "monitor"
+block = "maf_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00081010"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00081010"

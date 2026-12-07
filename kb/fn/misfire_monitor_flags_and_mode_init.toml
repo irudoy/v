@@ -1,0 +1,17 @@
+title = "Initialize misfire monitor flags and cylinder-mode count"
+summary = """
+Clears misfire active/pending flags and maps ROM engine-configuration byte \
+(0x08656) to misfire mode count (5/3/2/1)."""
+level = "code"
+role = "service"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00082c16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00082c16"

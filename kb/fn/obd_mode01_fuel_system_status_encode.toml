@@ -1,0 +1,17 @@
+title = "Encode SAE J1979 PID 0x03 fuel system status for Bank 1/2"
+summary = """
+Encodes Bank 1/2 OBD fuel system status byte: 0x01 OL-cold, 0x02 CL, 0x04 \
+OL-drive/decel, 0x08 OL-fault."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008096a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008096a"

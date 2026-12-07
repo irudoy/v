@@ -1,0 +1,17 @@
+title = "Accumulate RPM-weighted misfire statistics per speed bin"
+summary = """
+Divides and accumulates saturating 32-bit RPM-weighted misfire monitor \
+statistics across speed/load operating bins."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000857a2"
+former = ["important-potoo/fn/7mfk-000857a2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000857a2"

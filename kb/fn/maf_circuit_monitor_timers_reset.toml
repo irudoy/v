@@ -1,0 +1,17 @@
+title = "Reload all dual-bank MAF circuit/range debounce timers"
+summary = """
+Reloads startup delay (10), all six MAF circuit debounce timers (0x08F6E / \
+0x1E), and both MAF range timers (5*0x082BE)."""
+level = "code"
+role = "service"
+block = "maf_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00082814"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00082814"

@@ -1,0 +1,17 @@
+title = "Clear P0300..P0306 1000-rev emission window on pass"
+summary = """
+Checks 1000-revolution misfire totals against ROM threshold (0x0905C) and \
+sets pass bit 2 across P0300..P0306 or latches retry flags."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008493e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008493e"

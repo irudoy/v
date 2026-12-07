@@ -1,0 +1,17 @@
+title = "Latch OBD-II warm-up cycle completion flags (+0x33)"
+summary = """
+Evaluates warm-up qualification conditions and latches completion bits 2 and \
+1 in +0x33 across drive cycles."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00080ae4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080ae4"

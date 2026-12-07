@@ -1,0 +1,17 @@
+title = "Monitor TPS circuit low/high and rationality (P0121..P0123)"
+summary = """
+Evaluates TPS voltage bounds (<0x0C / >=ceiling) and RPM/load correlation \
+windows, reporting P0122 (0xB8), P0123 (0xB9), or P0121 (0xB7)."""
+level = "code"
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00082954"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00082954"

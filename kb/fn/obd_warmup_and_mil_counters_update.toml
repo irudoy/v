@@ -1,0 +1,17 @@
+title = "Increment OBD warm-up/DTC-clear counters and copy words"
+summary = """
+Saturates-increments OBD warm-up and post-MIL counters and snapshots two \
+16-bit OBD distance/runtime words."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000809d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000809d6"

@@ -1,0 +1,17 @@
+title = "Check 10-tick pause between MIL high and low digits"
+summary = """
+Returns non-zero once the inter-digit timer reaches 10 ticks before flashing \
+the remaining three DTC digits."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008029e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008029e"

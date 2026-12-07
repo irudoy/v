@@ -1,0 +1,17 @@
+title = "Update 40-warmup-cycle DTC healing flags across table"
+summary = """
+Scans the 3-byte-per-DTC runtime array and sets bit 2 when pending/stored \
+flag bit 4 is set and warm-up count <= 0x27 (39)."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00080a48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080a48"

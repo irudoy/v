@@ -1,0 +1,17 @@
+title = "Reset five misfire crank-period channel words to default"
+summary = """
+Fills the 5-element 16-bit misfire channel buffer at +0x0E with initial \
+default word."""
+level = "code"
+role = "service"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00082c68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00082c68"

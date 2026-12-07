@@ -1,0 +1,17 @@
+title = "Gate and dispatch TPS range/circuit monitor (P0121..P0123)"
+summary = """
+Initializes TPS debounce timers on flag bit 2, holds timers while monitor \
+enable bit 7 is clear, else invokes 00082954."""
+level = "code"
+role = "dispatch"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000828f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000828f8"

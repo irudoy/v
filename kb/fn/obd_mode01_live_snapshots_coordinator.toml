@@ -1,0 +1,17 @@
+title = "Update OBD-II Mode 0x01 load, fuel status, ECT, and timers"
+summary = """
+Calls obd_calculated_load_byte_builder (0008083c), 0008096a(0/1), \
+diagnostic_coolant_snapshot_publisher (0008092e), and 000809d6."""
+level = "code"
+role = "dispatch"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00080954"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080954"

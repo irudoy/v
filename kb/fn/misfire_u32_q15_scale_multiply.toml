@@ -1,0 +1,17 @@
+title = "Multiply 32-bit unsigned misfire metric by u16 Q15 factor"
+summary = """
+Computes (param_1 * param_2) >> 15 using split 16x16 unsigned products for \
+crank-period scaling."""
+level = "code"
+role = "kernel"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00086ce6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00086ce6"

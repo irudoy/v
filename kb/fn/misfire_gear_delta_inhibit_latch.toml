@@ -1,0 +1,17 @@
+title = "Compute gear-step delta and latch misfire shift inhibit"
+summary = """
+Computes signed gear-step delta into +0x74 and sets bit 2 inhibit latch for \
+misfire monitor filtering."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008723a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008723a"

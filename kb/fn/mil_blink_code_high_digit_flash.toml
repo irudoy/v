@@ -1,0 +1,17 @@
+title = "Drive 6-on/6-off long flash timing for MIL high digit"
+summary = """
+Drives long-pulse timing (6 ticks ON, 6 ticks OFF) for the leading DTC \
+blink-code digit and shifts to the next pulse via 0008019e(1)."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00080260"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080260"

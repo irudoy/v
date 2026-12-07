@@ -1,0 +1,17 @@
+title = "Load 4-digit DTC blink pattern or shift active flash bit"
+summary = """
+Extracts the 4 nibbles of the active DTC code from 0007fd10 into 16-bit \
+flash masks (mode 0) or left-shifts high/low digit masks (modes 1/2)."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008019e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008019e"

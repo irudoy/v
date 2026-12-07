@@ -1,0 +1,17 @@
+title = "Accumulate misfire sample count, sum, and sum-of-squares"
+summary = """
+Computes clamped misfire residual byte and accumulates saturating 32-bit \
+count, linear sum, and squared-residual sum per speed/load bin."""
+level = "code"
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008533a"
+former = ["flying-impala/fn/7mfk-0008533a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008533a"

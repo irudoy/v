@@ -1,0 +1,17 @@
+title = "Monitor DMAC idle state and free-running timer latency"
+summary = """
+Checks 4 DMAC channel active bits, measures free-running timer delta, and \
+increments latency/event counters on threshold breach."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00087786"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087786"
