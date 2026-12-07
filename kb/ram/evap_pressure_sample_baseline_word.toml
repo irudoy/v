@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "remarkable-uakari/fn"
+to = "evap_leak_pressure_stability_gate/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -106,7 +106,7 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "remarkable-uakari/fn"
+to = "evap_leak_pressure_stability_gate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

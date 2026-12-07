@@ -1,0 +1,14 @@
+summary = """
+Advances periodic EVAP diagnostic state timer bytes called by \
+evap_diagnostic_coordinator (000abca2)."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b3254"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b3254"

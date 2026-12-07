@@ -1,0 +1,14 @@
+summary = """
+Updates thermostat P0128 coolant-temperature warmup window timer and \
+threshold delta under 000b5908."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b599e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b599e"

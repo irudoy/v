@@ -1,0 +1,14 @@
+summary = """
+Zeroes the 10-word thermostat P0128 model diagnostic snapshot array when \
+model reset flag is set."""
+role = "init"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b68c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b68c8"

@@ -1,0 +1,14 @@
+summary = """
+Resets internal evaluation sub-flags and counters for thermostat P0128 \
+evaluator 000b5c36."""
+role = "init"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5b50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b5b50"

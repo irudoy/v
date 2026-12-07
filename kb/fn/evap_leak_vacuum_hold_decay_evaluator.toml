@@ -1,0 +1,15 @@
+summary = """
+Evaluates EVAP vacuum hold and pressure-decay rate against baseline via \
+000abb84; aborts via 000aee06 on disturbance."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b04dc"
+former = ["gregarious-marmot/fn/7mfk-000b04dc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b04dc"

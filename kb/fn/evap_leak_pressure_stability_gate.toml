@@ -1,0 +1,15 @@
+summary = """
+Evaluates EVAP tank pressure stability criteria and advances phase readiness \
+under 000b4c4a."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b0362"
+former = ["remarkable-uakari/fn/7mfk-000b0362"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b0362"

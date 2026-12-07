@@ -1,0 +1,14 @@
+summary = """
+Computes final EVAP negative-pressure leak ratio metric via \
+00021bbc/00021ce0 for 000b29b8."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b2726"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b2726"

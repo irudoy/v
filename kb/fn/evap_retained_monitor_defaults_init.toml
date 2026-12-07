@@ -1,0 +1,14 @@
+summary = """
+Initializes EVAP and fuel-level diagnostic threshold/timer RAM fields to \
+default sentinel values during KAM reset."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b54b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b54b4"

@@ -1,0 +1,14 @@
+summary = """
+EVAP 0.040-inch gross-leak vacuum check stage using scaled pressure delta \
+000abb84 and interpolation helper 00022530."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b1f54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b1f54"

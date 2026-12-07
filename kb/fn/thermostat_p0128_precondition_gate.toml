@@ -1,0 +1,15 @@
+summary = """
+Checks engine start, coolant soak, and drive-cycle preconditions for \
+thermostat P0128 evaluator 000b5c36."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5b92"
+former = ["huge-stoat/fn/7mfk-000b5b92"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b5b92"

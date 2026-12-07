@@ -1,0 +1,14 @@
+summary = """
+EVAP 0.020-inch small-leak pressure-decay stage evaluator using scaled \
+pressure deltas via 000abb84."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b1712"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b1712"

@@ -1,0 +1,14 @@
+summary = """
+Evaluates coolant/ambient temperature band flags and writes operating-window \
+eligibility byte for 000b6b5a."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b6a22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b6a22"

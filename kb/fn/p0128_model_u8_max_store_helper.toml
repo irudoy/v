@@ -1,0 +1,14 @@
+summary = """
+Stores max(param_1, param_2) into output byte pointer for thermostat model \
+000b6b5a."""
+role = "service"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7c74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7c74"

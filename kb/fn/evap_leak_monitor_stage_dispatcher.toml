@@ -1,0 +1,15 @@
+summary = """
+Master EVAP leak-test FSM dispatcher called by 000abca2: sequences \
+preconditions, small/gross leak phases, pulldown/decay, and final \
+reporting."""
+role = "dispatch"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b4c4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b4c4a"

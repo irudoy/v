@@ -1,0 +1,14 @@
+summary = """
+Clears active EVAP leak-test stage flags and elapsed timer bytes on stage \
+exit."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b0340"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b0340"

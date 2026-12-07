@@ -1,0 +1,14 @@
+summary = """
+EVAP post-test vent-open atmospheric recovery stage handler calling delta \
+check 000b1bd8 and reset helpers."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b1d18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b1d18"

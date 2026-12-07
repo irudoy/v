@@ -1,11 +1,10 @@
 summary = """
-Composite threshold accessor. Lookup 000128e0 by a uint8 from the stack is \
-written to ffff3405 and compared with ffff2a9d. Lookup of uint16 map \
-00015640 by a piecewise Q8 coordinate is written to ffff344e and directly \
-serves as the minimum threshold for ffff1814."""
+Thermostat rationality monitor (DTC 0xcb P0128): compares measured ECT \
+against modeled coolant curves 00015640/00012c02/000128e0 and updates \
+pass/fail."""
 note = ["The physical quantities of both thresholds are unresolved."]
 level = "code"
-role = "accessor"
+role = "monitor"
 block = "thermostat_coldstart/block"
 
 [[ledger]]
@@ -50,7 +49,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "000b5c36"
-name = "melodic-antelope"
+former = ["melodic-antelope/fn/7mfk-000b5c36"]
 
 [[symbol.evidence]]
 kind = "l0-context"

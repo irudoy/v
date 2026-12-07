@@ -1,0 +1,14 @@
+summary = """
+Returns EVAP negative-pressure leak-test completion and pass/fail status \
+bitmask for 000b2838 and 000b29b8."""
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b2806"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b2806"

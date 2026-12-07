@@ -1,0 +1,15 @@
+summary = """
+Verifies EVAP canister purge vacuum response via 000abb84 during leak-test \
+sequence and resets state via 000b156c."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b15ca"
+former = ["rainbow-pelican/fn/7mfk-000b15ca"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b15ca"

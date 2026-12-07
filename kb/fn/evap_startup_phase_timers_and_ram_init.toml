@@ -1,0 +1,15 @@
+summary = """
+Startup retained-defaults initializer (called by 0002c254): reloads EVAP \
+phase timers via 000abc2c and sets sentinel RAM defaults."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b566c"
+former = ["tasteful-ladybug/fn/7mfk-000b566c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b566c"

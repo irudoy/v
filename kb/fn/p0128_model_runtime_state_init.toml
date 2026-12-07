@@ -1,0 +1,14 @@
+summary = """
+Zeroes all thermostat P0128 temperature-model RAM accumulators and flags \
+called by diagnostic_runtime_records_init (0007ebec)."""
+role = "init"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7cf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7cf8"

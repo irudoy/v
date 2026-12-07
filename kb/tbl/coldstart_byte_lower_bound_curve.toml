@@ -36,7 +36,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "melodic-antelope/fn"
+to = "thermostat_p0128_fault_evaluator/fn"
 type = "reader"
 end = "owner"
 relies = "level"
@@ -129,7 +129,7 @@ key = "body"
 
 [[link]]
 type = "reader"
-to = "melodic-antelope/fn"
+to = "thermostat_p0128_fault_evaluator/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"

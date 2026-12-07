@@ -1,0 +1,14 @@
+summary = """
+Computes EVAP vapor-compensated pressure slope term B using signed/unsigned \
+division for 000b29b8."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b2582"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b2582"

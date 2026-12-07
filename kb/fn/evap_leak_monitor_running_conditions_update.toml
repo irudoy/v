@@ -1,0 +1,15 @@
+summary = """
+Updates EVAP leak-test ambient/coolant/speed/load entry and continuation \
+conditions; resets pressure sample stats via 000aeda4."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b3284"
+former = ["humongous-coati/fn/7mfk-000b3284"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b3284"

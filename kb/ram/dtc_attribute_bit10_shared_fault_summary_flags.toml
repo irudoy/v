@@ -70,6 +70,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "evap_leak_monitor_running_conditions_update/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "evap_leak_test_all_timers_flags_reset/fn"
 type = "writer"
 end = "owner"
@@ -79,14 +87,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "evap_negative_pressure_leak_coordinator/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "humongous-coati/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -157,6 +157,13 @@ supports = "identity"
 
 [[link]]
 type = "writer"
+to = "evap_leak_monitor_running_conditions_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
 to = "evap_leak_test_all_timers_flags_reset/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -165,13 +172,6 @@ supports = "identity"
 [[link]]
 type = "writer"
 to = "evap_negative_pressure_leak_coordinator/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "humongous-coati/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

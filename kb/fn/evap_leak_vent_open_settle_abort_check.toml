@@ -1,0 +1,14 @@
+summary = """
+Monitors vent-open pressure settle window and triggers EVAP leak-test \
+abort/reset via 000af052 and 000aee06."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b4718"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b4718"

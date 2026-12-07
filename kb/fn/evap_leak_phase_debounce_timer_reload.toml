@@ -1,0 +1,12 @@
+summary = "Reloads EVAP leak-test phase debounce timers from ROM constant 00008c7c."
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b09be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b09be"

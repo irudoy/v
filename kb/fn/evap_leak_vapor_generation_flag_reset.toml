@@ -1,0 +1,14 @@
+summary = """
+Clears EVAP vapor-generation tracking flag bits called by 000b0a1e and \
+evap_negative_pressure_leak_coordinator (000b29b8)."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b09ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b09ac"

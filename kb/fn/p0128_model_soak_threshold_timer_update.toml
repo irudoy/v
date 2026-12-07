@@ -1,0 +1,14 @@
+summary = """
+Counts saturating cycles above the ambient-offset coolant threshold for \
+thermostat model 000b6b5a."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b6a6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b6a6c"

@@ -1,0 +1,14 @@
+summary = """
+Cold-boot initializer (called by startup_initializer 0002c648): initializes \
+EVAP/fuel diagnostic words to 0xffff/0x6400/0x80 sentinels."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5760"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b5760"

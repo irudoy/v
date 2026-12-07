@@ -1,0 +1,14 @@
+summary = """
+Clears thermostat P0128 monitor status flags and reloads baseline countdown \
+word under 000b5908."""
+role = "init"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5acc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b5acc"

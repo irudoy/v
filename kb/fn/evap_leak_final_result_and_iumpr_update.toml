@@ -1,0 +1,14 @@
+summary = """
+Evaluates final EVAP leak-test metrics via 000abb84/00021bbc/00022590, \
+updates IUMPR counters, and resets test state."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b47b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b47b6"

@@ -12,7 +12,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "huge-stoat/fn"
+to = "thermostat_p0128_fault_evaluator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -20,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "melodic-antelope/fn"
+to = "thermostat_p0128_precondition_gate/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -38,14 +38,14 @@ at = "7mfk:0003ed24"
 
 [[link]]
 type = "reader"
-to = "huge-stoat/fn"
+to = "thermostat_p0128_fault_evaluator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "melodic-antelope/fn"
+to = "thermostat_p0128_precondition_gate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

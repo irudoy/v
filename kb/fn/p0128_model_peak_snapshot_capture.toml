@@ -1,0 +1,14 @@
+summary = """
+Captures peak 5-word thermal model diagnostic snapshot whenever modeled \
+temperature reaches a new high."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b6940"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b6940"

@@ -1,0 +1,14 @@
+summary = """
+Clears EVAP leak-test transient inhibit flags called by global precondition \
+gate 000b3a54."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b3a12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b3a12"

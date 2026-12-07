@@ -1,0 +1,14 @@
+summary = """
+Updates EVAP leak-test Work Support override and test-trigger flags under \
+000b4c4a."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b4b88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b4b88"

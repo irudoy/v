@@ -55,7 +55,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beige-corgi/fn"
+to = "evap_leak_purge_flow_verify_stage/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "evap_leak_vacuum_bleed_stage_handler/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "evap_leak_vacuum_hold_decay_evaluator/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "evap_leak_vent_close_seal_check/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -64,30 +88,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "evap_vacuum_pulldown_and_decay_fsm/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "gregarious-marmot/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "rainbow-pelican/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "translucent-crayfish/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -200,7 +200,28 @@ role = "indexed_by"
 
 [[link]]
 type = "writer"
-to = "beige-corgi/fn"
+to = "evap_leak_purge_flow_verify_stage/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "evap_leak_vacuum_bleed_stage_handler/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "evap_leak_vacuum_hold_decay_evaluator/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "evap_leak_vent_close_seal_check/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -208,27 +229,6 @@ supports = "identity"
 [[link]]
 type = "writer"
 to = "evap_vacuum_pulldown_and_decay_fsm/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "gregarious-marmot/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "rainbow-pelican/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "translucent-crayfish/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

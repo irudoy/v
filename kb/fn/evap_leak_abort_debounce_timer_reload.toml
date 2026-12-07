@@ -1,0 +1,14 @@
+summary = """
+Reloads EVAP leak-test global abort debounce timer from ROM constant \
+00008c0f."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b399c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b399c"

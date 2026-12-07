@@ -1,0 +1,14 @@
+summary = """
+Clears EVAP canister purge/monitor transient status bytes and flags called \
+by 000b5238."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5218"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b5218"

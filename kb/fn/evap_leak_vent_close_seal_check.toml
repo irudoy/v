@@ -1,0 +1,15 @@
+summary = """
+Checks EVAP vent-valve closure seal integrity via 000abb84 and aborts/resets \
+via 000af052/000aee06 if seal fails."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b12dc"
+former = ["beige-corgi/fn/7mfk-000b12dc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b12dc"

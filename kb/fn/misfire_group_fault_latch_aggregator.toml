@@ -1,0 +1,14 @@
+summary = """
+Aggregates misfire/OBD fault group retention flags under \
+critical_ecm_etc_fault_aggregate_update (0007c166)."""
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5404"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b5404"

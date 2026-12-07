@@ -1,0 +1,14 @@
+summary = """
+Updates OBD-II drive-cycle warmup and readiness latch bits under \
+diagnostic_periodic_dispatcher (0007bfc4)."""
+role = "monitor"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b57ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b57ac"

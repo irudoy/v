@@ -1,0 +1,14 @@
+summary = """
+Increments saturating 32-bit cycle counter and scales elapsed warmup time \
+via 00021ce0 for thermostat_p0128_temperature_model_update (000b6b5a)."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b62cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b62cc"

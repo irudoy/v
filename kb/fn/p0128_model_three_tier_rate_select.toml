@@ -1,0 +1,14 @@
+summary = """
+Selects default 10 or two-tier calibrated byte from 0000888c based on mode \
+index (>2) for thermostat model 000b6b5a."""
+role = "service"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7c54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7c54"

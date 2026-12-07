@@ -1,0 +1,14 @@
+summary = """
+Updates temperature/load-adjusted leak threshold bounds for EVAP small-leak \
+coordinator 000b29b8 and monitor 000b2838."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b22b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b22b8"

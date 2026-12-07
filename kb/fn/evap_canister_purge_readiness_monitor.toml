@@ -1,0 +1,14 @@
+summary = """
+Periodic EVAP canister purge readiness and state-transition monitor called \
+by diagnostic_periodic_dispatcher (0007bfc4)."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5238"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b5238"

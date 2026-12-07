@@ -1,0 +1,14 @@
+summary = """
+Global EVAP leak-test precondition and fault-inhibit gate checking \
+P0443/P0447/P0448/P0500/P1211, fuel trims, load, temperature, and speed."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b3a54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b3a54"

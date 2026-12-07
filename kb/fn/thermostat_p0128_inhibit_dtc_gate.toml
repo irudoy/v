@@ -1,0 +1,15 @@
+summary = """
+Checks prerequisite sensor/VSS/ECT/IAT DTCs via \
+diagnostic_record_byte2_fault_predicate for \
+thermostat_p0128_monitor_dispatcher (000b5908)."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b586c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b586c"

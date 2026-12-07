@@ -1,0 +1,14 @@
+summary = """
+Computes EVAP tank vacuum pulldown rate using baseline pressure delta \
+000abb84 and unsigned division 00021ce0."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b102c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b102c"

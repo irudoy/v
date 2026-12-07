@@ -1,0 +1,15 @@
+summary = """
+EVAP leak-test vacuum bleed stage handler: scales baseline pressure delta \
+via 000abb84 and resets stats/timers on completion or abort."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b0070"
+former = ["translucent-crayfish/fn/7mfk-000b0070"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b0070"

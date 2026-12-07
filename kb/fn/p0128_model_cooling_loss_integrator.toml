@@ -1,0 +1,14 @@
+summary = """
+Computes ambient/vehicle-speed cooling heat loss via 00021dd0 and \
+signed_divide (00021bbc) for thermostat model 000b6b5a."""
+role = "monitor"
+block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b65ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b65ea"

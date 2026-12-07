@@ -1,0 +1,14 @@
+summary = """
+Clears bit 5 (0x20) in DTC runtime record status bytes 0xd0/0xd1 called by \
+fuel_level_p0461_range_perf_monitor (000ac24c)."""
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b5200"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b5200"

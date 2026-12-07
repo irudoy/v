@@ -1,0 +1,14 @@
+summary = """
+EVAP fuel-vapor pressure rise and stabilization evaluator: computes \
+normalized slope via 000abb84, 00021ce0, and 00022590."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b0a1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b0a1e"

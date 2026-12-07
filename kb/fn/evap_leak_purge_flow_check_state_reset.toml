@@ -1,0 +1,14 @@
+summary = """
+Resets EVAP purge-flow check counters and phase latch bits called by \
+000b15ca."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b156c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b156c"

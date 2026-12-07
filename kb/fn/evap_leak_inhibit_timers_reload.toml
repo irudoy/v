@@ -1,0 +1,14 @@
+summary = """
+Reloads EVAP leak-test inhibit hold timers from ROM constants 00008c7c and \
+00008c0e."""
+role = "init"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b39b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b39b8"
