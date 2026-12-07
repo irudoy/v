@@ -59,12 +59,6 @@
     <CATEGORYMEM index="0" category="1" />
     <XDFPATCHENTRY name="Cruise Control Switch" address="0x8B28" datasize="0x1" patchdata="2B" basedata="00" />
   </XDFPATCH>
-  <XDFPATCH uniqueid="0x28BA" flags="0x0">
-    <title>Rolling Launch Require Accelerator Pedal</title>
-    <description>Exact JK00A. Enabled writes rolling_min_pedal=1 (requires nonzero pedal); Disabled writes 0 (pedal gate unconditional for Rolling Launch). Base state: Enabled. Patched state: Disabled.</description>
-    <CATEGORYMEM index="0" category="24" />
-    <XDFPATCHENTRY name="Rolling Launch Require Accelerator Pedal" address="0xD6334" datasize="0x2" patchdata="0000" basedata="0001" />
-  </XDFPATCH>
   <XDFPATCH uniqueid="0xA555" flags="0x0">
     <title>DTC P0306 [index 10] - Cylinder 6 misfire detected</title>
     <description>Exact JK00A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
@@ -28118,6 +28112,48 @@
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
+  <XDFTABLE uniqueid="0x1DF1" flags="0x0">
+    <title>Launch Control Maximum Coolant Temperature</title>
+    <description>Exact JK00A. Address 0xD6328; 1 rows x 1 columns; uint8; map confidence code. Maximum normalized engine-coolant temperature allowed for Launch Control activation Compared against normalized coolant index 0xFFFF1077 (must be &gt;= Minimum Coolant Temperature; 255 disables upper bound).</description>
+    <CATEGORYMEM index="0" category="17" />
+    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Configuration</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="Maximum coolant temperature" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Series</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedaddress="0xD6328" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg C</units>
+      <decimalpl>1</decimalpl>
+      <outputtype>1</outputtype>
+      <MATH equation="X*0.625-40">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+  </XDFTABLE>
   <XDFTABLE uniqueid="0xA482" flags="0x0">
     <title>Launch Control Minimum Engine Speed</title>
     <description>Exact JK00A. Address 0xD6330; 1 rows x 1 columns; uint16; map confidence code. Minimum engine speed required for Launch Control activation Compared against native RPM/12.5 word 0xFFFF11BC. Must remain strictly below Live RPM Minimum so Stationary Launch stays disjoint from RPM==0 Map Switching.</description>
@@ -28614,6 +28650,90 @@
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0xD632E" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>km/h</units>
+      <decimalpl>1</decimalpl>
+      <outputtype>1</outputtype>
+      <MATH equation="X/10">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+  <XDFTABLE uniqueid="0x609B" flags="0x0">
+    <title>Rolling Launch Minimum Pedal</title>
+    <description>Exact JK00A. Address 0xD6334; 1 rows x 1 columns; uint16; map confidence code. Minimum accelerator-pedal word required for Rolling Launch activation (0 disables pedal gate) Compared against 0xFFFF2672 (approx 45 idle .. 170 WOT). 0 disables the pedal gate for Rolling Launch.</description>
+    <CATEGORYMEM index="0" category="24" />
+    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Configuration</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="Rolling min pedal" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Series</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedaddress="0xD6334" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+  <XDFTABLE uniqueid="0x1F9" flags="0x0">
+    <title>Rolling Launch Target Speed Offset</title>
+    <description>Exact JK00A. Address 0xD633E; 1 rows x 1 columns; int16; map confidence code. Signed offset added to the captured CANCEL vehicle speed for Rolling Launch target speed Signed 0.1 km/h offset added to the CANCEL capture word. Must lie strictly inside (-abort_above, +abort_below).</description>
+    <CATEGORYMEM index="0" category="24" />
+    <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Configuration</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="Target speed offset" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0" flags="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
+      <units>Series</units>
+      <indexcount>1</indexcount>
+      <decimalpl>0</decimalpl>
+      <outputtype>1</outputtype>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <MATH equation="X">
+        <VAR id="X" />
+      </MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedaddress="0xD633E" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" mmedtypeflags="0x01" />
       <units>km/h</units>
       <decimalpl>1</decimalpl>
       <outputtype>1</outputtype>
@@ -29128,7 +29248,7 @@
   </XDFTABLE>
   <XDFTABLE uniqueid="0x8B36" flags="0x0">
     <title>Launch Control Map 1 Timing Floor</title>
-    <description>Exact JK00A. Address 0xD6358; 1 rows x 1 columns; uint8; map confidence code. Map 1 Launch Control timing floor Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
+    <description>Exact JK00A. Address 0xD6358; 1 rows x 1 columns; uint8; map confidence code. Map 1 Launch Control timing floor Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
     <CATEGORYMEM index="0" category="18" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
@@ -29160,10 +29280,10 @@
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0xD6358" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>deg ATDC</units>
+      <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
-      <MATH equation="X-110">
+      <MATH equation="110-X">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -29380,7 +29500,7 @@
   </XDFTABLE>
   <XDFTABLE uniqueid="0x94DE" flags="0x0">
     <title>Launch Control Map 2 Timing Floor</title>
-    <description>Exact JK00A. Address 0xD6364; 1 rows x 1 columns; uint8; map confidence code. Map 2 Launch Control timing floor Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
+    <description>Exact JK00A. Address 0xD6364; 1 rows x 1 columns; uint8; map confidence code. Map 2 Launch Control timing floor Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
     <CATEGORYMEM index="0" category="19" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
@@ -29412,10 +29532,10 @@
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0xD6364" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>deg ATDC</units>
+      <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
-      <MATH equation="X-110">
+      <MATH equation="110-X">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -29632,7 +29752,7 @@
   </XDFTABLE>
   <XDFTABLE uniqueid="0x6186" flags="0x0">
     <title>Launch Control Map 3 Timing Floor</title>
-    <description>Exact JK00A. Address 0xD6370; 1 rows x 1 columns; uint8; map confidence code. Map 3 Launch Control timing floor Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
+    <description>Exact JK00A. Address 0xD6370; 1 rows x 1 columns; uint8; map confidence code. Map 3 Launch Control timing floor Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
     <CATEGORYMEM index="0" category="20" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
@@ -29664,10 +29784,10 @@
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0xD6370" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>deg ATDC</units>
+      <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
-      <MATH equation="X-110">
+      <MATH equation="110-X">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -29884,7 +30004,7 @@
   </XDFTABLE>
   <XDFTABLE uniqueid="0x61C8" flags="0x0">
     <title>Launch Control Map 4 Timing Floor</title>
-    <description>Exact JK00A. Address 0xD637C; 1 rows x 1 columns; uint8; map confidence code. Map 4 Launch Control timing floor Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
+    <description>Exact JK00A. Address 0xD637C; 1 rows x 1 columns; uint8; map confidence code. Map 4 Launch Control timing floor Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
     <CATEGORYMEM index="0" category="21" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
@@ -29916,10 +30036,10 @@
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0xD637C" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>deg ATDC</units>
+      <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
-      <MATH equation="X-110">
+      <MATH equation="110-X">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>
@@ -30136,7 +30256,7 @@
   </XDFTABLE>
   <XDFTABLE uniqueid="0xF57B" flags="0x0">
     <title>Launch Control Map 5 Timing Floor</title>
-    <description>Exact JK00A. Address 0xD6388; 1 rows x 1 columns; uint8; map confidence code. Map 5 Launch Control timing floor Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
+    <description>Exact JK00A. Address 0xD6388; 1 rows x 1 columns; uint8; map confidence code. Map 5 Launch Control timing floor Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
     <CATEGORYMEM index="0" category="22" />
     <XDFAXIS id="x" uniqueid="0x0" flags="0x0">
       <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" mmedminorstridebits="0" />
@@ -30168,10 +30288,10 @@
     </XDFAXIS>
     <XDFAXIS id="z">
       <EMBEDDEDDATA mmedaddress="0xD6388" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>deg ATDC</units>
+      <units>deg BTDC</units>
       <decimalpl>0</decimalpl>
       <outputtype>1</outputtype>
-      <MATH equation="X-110">
+      <MATH equation="110-X">
         <VAR id="X" />
       </MATH>
     </XDFAXIS>

@@ -672,7 +672,7 @@ contiguous `ACTIVE` snapshots. A historical endpoint carries the speed hold
 alone:
 
 - The speed error of every `ACTIVE` snapshot lies inside the abort window.
-- The replay of `patches/rolling_launch.py` starts from zero integrator and
+- The replay of `patches/launch_control.py` starts from zero integrator and
   full torque after `IDLE`, and from the published values of a run without
   its `IDLE` predecessor. The model integrator follows each published error;
   a published integrator must equal it and replaces it, and a snapshot

@@ -63,6 +63,15 @@ CONTROLS = (
         "0.0", 0.625, 10,
     ),
     Control(
+        "coolant_max", 0x08, "uint8",
+        "Maximum normalized engine-coolant temperature allowed for Launch Control activation",
+        "deg C", "x*0.625-40", "(x+40)/0.625",
+        "Compared against normalized coolant index 0xFFFF1077 (must be >= Minimum Coolant Temperature; 255 disables upper bound).",
+        "Launch Control Maximum Coolant Temperature",
+        "Launch Control / Activation", 900011, "Maximum coolant temperature",
+        "0.0", 0.625, 10,
+    ),
+    Control(
         "min_rpm_native", 0x10, "uint16",
         "Minimum engine speed required for Launch Control activation",
         "RPM", "x*12.5", "x/12.5",
@@ -173,6 +182,24 @@ CONTROLS = (
         "0.0", 0.1, 1,
     ),
     Control(
+        "rolling_min_pedal", 0x14, "uint16",
+        "Minimum accelerator-pedal word required for Rolling Launch activation (0 disables pedal gate)",
+        "raw", "x", "x",
+        "Compared against 0xFFFF2672 (approx 45 idle .. 170 WOT). 0 disables the pedal gate for Rolling Launch.",
+        "Rolling Launch Minimum Pedal",
+        "Launch Control / Rolling", 900215, "Rolling min pedal",
+        "0", 1, 10,
+    ),
+    Control(
+        "target_speed_offset", 0x1E, "int16",
+        "Signed offset added to the captured CANCEL vehicle speed for Rolling Launch target speed",
+        "km/h", "x/10", "x*10",
+        "Signed 0.1 km/h offset added to the CANCEL capture word. Must lie strictly inside (-abort_above, +abort_below).",
+        "Rolling Launch Target Speed Offset",
+        "Launch Control / Rolling", 900216, "Target speed offset",
+        "0.0", 0.1, 1,
+    ),
+    Control(
         "window_width", 0x20, "uint8",
         "Speed-error width over which the Rolling proportional torque fraction falls from 100% to 0%",
         "km/h", "x/10", "x*10",
@@ -255,8 +282,8 @@ SLOT_FIELDS = (
      "deg", "x", "x", "0", 1, 5,
      "Maximum Rolling ignition retard trim (0..40 deg)." + TRIM_NOTE),
     ("floor_command", 0x08, "uint8", "Timing Floor",
-     "deg ATDC", "x-110", "x+110", "0", 1, 5,
-     "Latest allowed APC ignition command (0..120 -> 110..-10 deg BTDC). Shown as deg ATDC."),
+     "deg BTDC", "110-x", "110-x", "0", 1, 5,
+     "Latest allowed APC ignition timing (0..120 raw -> 110..-10 deg BTDC)."),
 )
 
 
@@ -337,26 +364,6 @@ def _enable_switch(address, branch_label, rom="JK08A"):
         "bit": [
             {"name": f"Map {slot} - {branch_label} Launch Enable", "position": slot - 1}
             for slot in range(1, contract.SLOT_COUNT + 1)
-        ],
-    }
-
-
-def _pedal_requirement_switch(address, rom="JK08A"):
-    return {
-        "name": "Rolling Launch Require Accelerator Pedal",
-        "category": "Launch Control / Rolling",
-        "storageaddress": f"0x{address:X}",
-        "storagetype": "uint8",
-        "sizey": "2",
-        "endian": "big",
-        "userlevel": "5",
-        "description": (
-            f"Exact {rom}. Enabled writes rolling_min_pedal=1 (requires nonzero pedal); "
-            "Disabled writes 0 (pedal gate unconditional for Rolling Launch)."
-        ),
-        "state": [
-            {"name": "Enabled", "data": "00 01"},
-            {"name": "Disabled", "data": "00 00"},
         ],
     }
 
@@ -447,7 +454,7 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
     pedal_addr = cfg_addr + ROLLING_PEDAL_REQUIREMENT_OFFSET
     tables = _configuration_tables(cfg_addr)
 
-    for address in (stat_mask_addr, roll_mask_addr, pedal_addr):
+    for address in (stat_mask_addr, roll_mask_addr):
         key = address_key(address)
         if key in projected_maps or key in table_overrides:
             raise ValueError(f"Launch Control control address {key} collides")
@@ -468,13 +475,6 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
         _enable_switch(roll_mask_addr, "Rolling", target_rom),
     ]
 
-    switches = _override_entries(projected_overrides, "switch")
-    if any(int(str(e.get("storageaddress", "-1")), 0) == pedal_addr for e in switches):
-        raise ValueError(f"Launch Control pedal-switch address {address_key(pedal_addr)} collides")
-    projected_overrides["switch"] = deepcopy(switches) + [
-        _pedal_requirement_switch(pedal_addr, target_rom),
-    ]
-
     return DefinitionProjection(
         maps=projected_maps,
         overrides=projected_overrides,
@@ -487,7 +487,7 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
         ),
         table_count=len(tables),
         masked_view_count=0,
-        switch_count=1,
+        switch_count=0,
         bitwise_switch_count=2,
         enable_bit_count=2 * contract.SLOT_COUNT,
     )

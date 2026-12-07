@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from patches import calibration_ranges, rom_checksums, runtime_targets
 
 
-STORAGE_BYTES = {"uint8": 1, "uint16": 2, "uint32": 4}
+STORAGE_BYTES = {"uint8": 1, "uint16": 2, "int16": 2, "uint32": 4}
 
 
 @lru_cache(maxsize=None)

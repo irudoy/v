@@ -32,7 +32,6 @@ COMMON_TABLES = {
     "Stationary Engine Speed Limit": "Limiters / Engine Speed / Stationary",
     "Launch Control Stationary Enable by Map": "Launch Control / Map Enable",
     "Launch Control Rolling Enable by Map": "Launch Control / Map Enable",
-    "Rolling Launch Require Accelerator Pedal": "Launch Control / Rolling",
 }
 
 COMMON_TABLES.update({
@@ -534,7 +533,6 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
             {
                 "Developer Immobilizer",
                 "Cruise Control Switch",
-                "Rolling Launch Require Accelerator Pedal",
             },
         )
         for name, entry in expected.items():
@@ -678,13 +676,15 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
         }
         expected = {
             "Launch Control Minimum Coolant Temperature": "0xD6327",
+            "Launch Control Maximum Coolant Temperature": "0xD6328",
             "Launch Control Speed Frame Age Limit": "0xD6329",
             "Stationary Launch Maximum Speed": "0xD632A",
             "Rolling Launch Minimum Speed": "0xD632C",
             "Rolling Launch Maximum Speed": "0xD632E",
             "Launch Control Minimum Engine Speed": "0xD6330",
             "Stationary Launch Minimum Pedal": "0xD6332",
-            "Rolling Launch Require Accelerator Pedal": "0xD6334",
+            "Rolling Launch Minimum Pedal": "0xD6334",
+            "Rolling Launch Target Speed Offset": "0xD633E",
             "Rolling Launch Speed Window Width": "0xD6340",
             "Rolling Launch Speed Window Top": "0xD6341",
             "Rolling Launch Torque Fraction Rate Limit": "0xD6342",
@@ -697,12 +697,15 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
         for name, address in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(by_name[name].get("storageaddress"), address)
-        pedal = by_name["Rolling Launch Require Accelerator Pedal"]
-        self.assertEqual(pedal.get("type"), "Switch")
-        self.assertEqual(
-            [state.get("data") for state in pedal.findall("./state")],
-            ["00 01", "00 00"],
-        )
+        pedal = by_name["Rolling Launch Minimum Pedal"]
+        self.assertEqual(pedal.get("type"), "2D")
+        self.assertEqual(pedal.get("storagetype"), "uint16")
+        offset = by_name["Rolling Launch Target Speed Offset"]
+        self.assertEqual(offset.get("storagetype"), "int16")
+        floor_scale = by_name["Launch Control Map 5 Timing Floor"].find("./scaling")
+        self.assertEqual(floor_scale.get("units"), "deg BTDC")
+        self.assertEqual(floor_scale.get("expression"), "110-x")
+        self.assertEqual(floor_scale.get("to_byte"), "110-x")
 
     def test_tracked_exhaust_cvtc_target_uses_centered_degree_scaling(self):
         rom = ET.parse(ROOT / "defs" / "JK08A.xml").getroot().find("./rom")

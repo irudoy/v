@@ -11601,26 +11601,44 @@
         "lc_control_error",
         "lc_law_output",
         "lc_cut_fraction",
+        "lc_mode_trim"
+      ]
+    },
+    {
+      "divider": 1,
+      "id": "lc_actuation",
+      "label": "Launch Control Actuation & Q-Sum",
+      "slots": [
+        "lc_consumed_q_sum",
+        "lc_control_error",
         "lc_cut_counter",
-        "lc_mode_trim",
-        "lc_status",
+        "lc_cut_fraction",
         "lc_efficiency",
-        "lc_consumed_q_sum"
+        "lc_law_output",
+        "lc_mode_trim"
       ]
     },
     {
       "divider": 1,
       "id": "lc_inputs",
-      "label": "Launch Control Inputs & Live RPM",
+      "label": "Launch Control Inputs & Timing",
       "slots": [
+        "lc_selected_target",
         "lc_status",
-        "lc_target_rpm",
-        "lc_tach_display_rpm",
-        "lc_adjust_status",
         "lc_stock_timing",
         "lc_effective_timing",
-        "lc_speed_sample",
         "lc_speed_age"
+      ]
+    },
+    {
+      "divider": 1,
+      "id": "lc_live_adjust",
+      "label": "Launch Control Live RPM Adjust",
+      "slots": [
+        "lc_tach_display_rpm",
+        "lc_tach_display_timer",
+        "lc_live_rpm_offset_2",
+        "lc_adjust_status"
       ]
     },
     {

@@ -327,8 +327,6 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
         expected_patches = {
             "Developer Immobilizer": "NATS / Immobilizer",
             "Cruise Control Switch": "Cruise Control / Steering Switch",
-            "Rolling Launch Require Accelerator Pedal":
-                "Launch Control / Rolling",
         }
         for title, category in expected_patches.items():
             with self.subTest(title=title):
@@ -622,22 +620,6 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
                     basedata = bytes.fromhex(entry.get("basedata"))
                     patchdata = bytes.fromhex(entry.get("patchdata"))
                     self.assertEqual(int(entry.get("datasize"), 16), len(patchdata))
-                    runtime_controls = {
-                        "Rolling Launch Require Accelerator Pedal": (
-                            0xD6334,
-                            b"\x00\x01",
-                            b"\x00\x00",
-                        ),
-                    }
-                    title = patch.findtext("./title")
-                    if title in runtime_controls:
-                        # These controls occupy erased stock space and are
-                        # based on the validated installed runtime profile.
-                        expected = runtime_controls[title]
-                        self.assertEqual(address, expected[0])
-                        self.assertEqual(basedata, expected[1])
-                        self.assertEqual(patchdata, expected[2])
-                        continue
                     self.assertEqual(
                         self.image.data[address:address + len(basedata)],
                         basedata,

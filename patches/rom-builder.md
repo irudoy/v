@@ -66,7 +66,7 @@ The Rolling Launch settings of the output come from one of three sources:
   output must match;
 - `PROFILE` (`--profile`), whose Rolling Launch settings replace those of the
   source; the profile scope must include the source ROM;
-- `DISABLE_ROLLING_LAUNCH=1` (`--disable-rolling-launch`), the built-in
+- `DISABLE_LAUNCH_CONTROL=1` (`--disable-launch-control`), the built-in
   `observe` profile with every map disabled; it requires `UPGRADE=1` and no
   `PROFILE`.
 

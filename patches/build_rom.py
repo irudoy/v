@@ -12,7 +12,7 @@ selected ROM. ``--upgrade`` validates an existing image, extracts its calibratio
 and expressed runtime settings, and transfers them over a fresh stock build. The
 Rolling Launch settings of a historical endpoint have no current form: such an
 image upgrades with an explicit ``--profile`` or with
-``--disable-rolling-launch``. The builder derives the Rolling Launch
+``--disable-launch-control``. The builder derives the Launch Control
 efficiency table from the F table of the image it writes.
 The separate ``extract_calibration.py`` and ``apply_calibration.py`` commands
 expose those transfer stages for an explicit local workflow.

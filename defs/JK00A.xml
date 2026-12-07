@@ -60,14 +60,6 @@
       <state name="ICC Switch (5 Buttons)" data="2B"/>
     </table>
 
-    <table type="Switch" name="Rolling Launch Require Accelerator Pedal"
-           category="Launch Control//Rolling" storageaddress="0xD6334" storagetype="uint8"
-           sizey="2" endian="big" userlevel="5">
-      <description>Exact JK00A. Enabled writes rolling_min_pedal=1 (requires nonzero pedal); Disabled writes 0 (pedal gate unconditional for Rolling Launch).</description>
-      <state name="Enabled" data="00 01"/>
-      <state name="Disabled" data="00 00"/>
-    </table>
-
     <table type="Switch" name="DTC P0306 [index 10] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x193D8" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
@@ -3937,6 +3929,22 @@
       </table>
     </table>
 
+    <!-- 0xD6328  1 uint8  map [code]
+         scaling x*0.625-40 deg C [code]
+         Compared against normalized coolant index 0xFFFF1077 (must be >= Minimum Coolant
+         Temperature; 255 disables upper bound).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Launch Control Maximum Coolant Temperature"
+           category="Launch Control//Activation" storagetype="uint8" storageaddress="0xD6328"
+           sizex="1" endian="big">
+      <description>Maximum normalized engine-coolant temperature allowed for Launch Control activation. Compared against normalized coolant index 0xFFFF1077 (must be &gt;= Minimum Coolant Temperature; 255 disables upper bound).</description>
+      <scaling units="deg C" expression="x*0.625-40" to_byte="(x+40)/0.625" format="0.0"
+               fineincrement="0.625" coarseincrement="10"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Maximum coolant temperature</data>
+      </table>
+    </table>
+
     <!-- 0xD6330  1 uint16  map [code]
          scaling x*12.5 RPM [code]
          Compared against native RPM/12.5 word 0xFFFF11BC. Must remain strictly below Live RPM
@@ -4119,6 +4127,37 @@
                coarseincrement="1"/>
       <table type="Static X Axis" name="Configuration" sizex="1">
         <data>Rolling max speed</data>
+      </table>
+    </table>
+
+    <!-- 0xD6334  1 uint16  map [code]
+         scaling x raw [code]
+         Compared against 0xFFFF2672 (approx 45 idle .. 170 WOT). 0 disables the pedal gate for
+         Rolling Launch.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rolling Launch Minimum Pedal" category="Launch Control//Rolling"
+           storagetype="uint16" storageaddress="0xD6334" sizex="1" endian="big">
+      <description>Minimum accelerator-pedal word required for Rolling Launch activation (0 disables pedal gate). Compared against 0xFFFF2672 (approx 45 idle .. 170 WOT). 0 disables the pedal gate for Rolling Launch.</description>
+      <scaling units="raw" expression="x" to_byte="x" format="0" fineincrement="1"
+               coarseincrement="10"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Rolling min pedal</data>
+      </table>
+    </table>
+
+    <!-- 0xD633E  1 int16  map [code]
+         scaling x/10 km/h [code]
+         Signed 0.1 km/h offset added to the CANCEL capture word. Must lie strictly inside
+         (-abort_above, +abort_below).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="Rolling Launch Target Speed Offset"
+           category="Launch Control//Rolling" storagetype="int16" storageaddress="0xD633E"
+           sizex="1" endian="big">
+      <description>Signed offset added to the captured CANCEL vehicle speed for Rolling Launch target speed. Signed 0.1 km/h offset added to the CANCEL capture word. Must lie strictly inside (-abort_above, +abort_below).</description>
+      <scaling units="km/h" expression="x/10" to_byte="x*10" format="0.0" fineincrement="0.1"
+               coarseincrement="1"/>
+      <table type="Static X Axis" name="Configuration" sizex="1">
+        <data>Target speed offset</data>
       </table>
     </table>
 
@@ -4305,13 +4344,13 @@
     </table>
 
     <!-- 0xD6358  1 uint8  map [code]
-         scaling x-110 deg ATDC [code]
-         Latest allowed APC ignition command (0..120 -> 110..-10 deg BTDC). Shown as deg ATDC.
+         scaling 110-x deg BTDC [code]
+         Latest allowed APC ignition timing (0..120 raw -> 110..-10 deg BTDC).
          Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
     <table type="2D" name="Launch Control Map 1 Timing Floor" category="Launch Control//Map 1"
            storagetype="uint8" storageaddress="0xD6358" sizex="1" endian="big">
-      <description>Map 1 Launch Control timing floor. Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
-      <scaling units="deg ATDC" expression="x-110" to_byte="x+110" format="0" fineincrement="1"
+      <description>Map 1 Launch Control timing floor. Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
                coarseincrement="5"/>
       <table type="Static X Axis" name="Configuration" sizex="1">
         <data>Timing Floor</data>
@@ -4400,13 +4439,13 @@
     </table>
 
     <!-- 0xD6364  1 uint8  map [code]
-         scaling x-110 deg ATDC [code]
-         Latest allowed APC ignition command (0..120 -> 110..-10 deg BTDC). Shown as deg ATDC.
+         scaling 110-x deg BTDC [code]
+         Latest allowed APC ignition timing (0..120 raw -> 110..-10 deg BTDC).
          Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
     <table type="2D" name="Launch Control Map 2 Timing Floor" category="Launch Control//Map 2"
            storagetype="uint8" storageaddress="0xD6364" sizex="1" endian="big">
-      <description>Map 2 Launch Control timing floor. Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
-      <scaling units="deg ATDC" expression="x-110" to_byte="x+110" format="0" fineincrement="1"
+      <description>Map 2 Launch Control timing floor. Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
                coarseincrement="5"/>
       <table type="Static X Axis" name="Configuration" sizex="1">
         <data>Timing Floor</data>
@@ -4495,13 +4534,13 @@
     </table>
 
     <!-- 0xD6370  1 uint8  map [code]
-         scaling x-110 deg ATDC [code]
-         Latest allowed APC ignition command (0..120 -> 110..-10 deg BTDC). Shown as deg ATDC.
+         scaling 110-x deg BTDC [code]
+         Latest allowed APC ignition timing (0..120 raw -> 110..-10 deg BTDC).
          Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
     <table type="2D" name="Launch Control Map 3 Timing Floor" category="Launch Control//Map 3"
            storagetype="uint8" storageaddress="0xD6370" sizex="1" endian="big">
-      <description>Map 3 Launch Control timing floor. Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
-      <scaling units="deg ATDC" expression="x-110" to_byte="x+110" format="0" fineincrement="1"
+      <description>Map 3 Launch Control timing floor. Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
                coarseincrement="5"/>
       <table type="Static X Axis" name="Configuration" sizex="1">
         <data>Timing Floor</data>
@@ -4590,13 +4629,13 @@
     </table>
 
     <!-- 0xD637C  1 uint8  map [code]
-         scaling x-110 deg ATDC [code]
-         Latest allowed APC ignition command (0..120 -> 110..-10 deg BTDC). Shown as deg ATDC.
+         scaling 110-x deg BTDC [code]
+         Latest allowed APC ignition timing (0..120 raw -> 110..-10 deg BTDC).
          Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
     <table type="2D" name="Launch Control Map 4 Timing Floor" category="Launch Control//Map 4"
            storagetype="uint8" storageaddress="0xD637C" sizex="1" endian="big">
-      <description>Map 4 Launch Control timing floor. Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
-      <scaling units="deg ATDC" expression="x-110" to_byte="x+110" format="0" fineincrement="1"
+      <description>Map 4 Launch Control timing floor. Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
                coarseincrement="5"/>
       <table type="Static X Axis" name="Configuration" sizex="1">
         <data>Timing Floor</data>
@@ -4685,13 +4724,13 @@
     </table>
 
     <!-- 0xD6388  1 uint8  map [code]
-         scaling x-110 deg ATDC [code]
-         Latest allowed APC ignition command (0..120 -> 110..-10 deg BTDC). Shown as deg ATDC.
+         scaling 110-x deg BTDC [code]
+         Latest allowed APC ignition timing (0..120 raw -> 110..-10 deg BTDC).
          Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
     <table type="2D" name="Launch Control Map 5 Timing Floor" category="Launch Control//Map 5"
            storagetype="uint8" storageaddress="0xD6388" sizex="1" endian="big">
-      <description>Map 5 Launch Control timing floor. Latest allowed APC ignition command (0..120 -&gt; 110..-10 deg BTDC). Shown as deg ATDC.</description>
-      <scaling units="deg ATDC" expression="x-110" to_byte="x+110" format="0" fineincrement="1"
+      <description>Map 5 Launch Control timing floor. Latest allowed APC ignition timing (0..120 raw -&gt; 110..-10 deg BTDC).</description>
+      <scaling units="deg BTDC" expression="110-x" to_byte="110-x" format="0" fineincrement="1"
                coarseincrement="5"/>
       <table type="Static X Axis" name="Configuration" sizex="1">
         <data>Timing Floor</data>

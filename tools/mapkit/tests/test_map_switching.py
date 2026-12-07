@@ -395,12 +395,14 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertEqual(projection.slot_editor_view_count, 70)
         self.assertNotIn("000d6325", maps)
         self.assertNotIn("000d6326", maps)
-        self.assertNotIn("000d6334", maps)
         self.assertTrue({
             "000d6327",
+            "000d6328",
             "000d632a",
             "000d632c",
             "000d6330",
+            "000d6334",
+            "000d633e",
             "000d6340",
             "000d6350",
         } <= set(maps))
@@ -413,10 +415,12 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertEqual([len(entry["bit"]) for entry in launch_switches], [5, 5])
         pedal_switches = [
             entry
-            for entry in overrides["switch"]
+            for entry in overrides.get("switch", ())
             if entry["storageaddress"] == "0xD6334"
         ]
-        self.assertEqual(len(pedal_switches), 1)
+        self.assertEqual(len(pedal_switches), 0)
+        self.assertEqual(maps["000d6334"]["storagetype"], "uint16")
+        self.assertEqual(maps["000d633e"]["storagetype"], "int16")
         self.assertEqual(maps, projection.maps)
         self.assertEqual(overrides, projection.overrides)
 

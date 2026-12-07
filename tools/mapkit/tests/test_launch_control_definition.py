@@ -26,19 +26,14 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             occupied |= span
             self.assertLessEqual(control.offset + width, contract.CONFIG_SIZE)
 
-        # Bitwise enable masks and pedal switch must stay disjoint from scalar controls.
+        # Bitwise enable masks must stay disjoint from scalar controls.
         self.assertNotIn(projection_module.STATIONARY_ENABLE_MASK_OFFSET, occupied)
         self.assertNotIn(projection_module.ROLLING_ENABLE_MASK_OFFSET, occupied)
-        self.assertEqual(
-            {
-                projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET,
-                projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET + 1,
-            } & occupied,
-            set(),
-        )
+        # rolling_min_pedal, coolant_max, and target_speed_offset are scalar controls.
+        self.assertIn(projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET, occupied)
         # Efficiency table stays outside the configuration record and hidden.
         self.assertEqual(self.layout.configuration.size, contract.CONFIG_SIZE)
-        self.assertEqual(len(projection_module.ALL_CONTROLS), 50)
+        self.assertEqual(len(projection_module.ALL_CONTROLS), 53)
 
     def test_slot_offsets_match_packed_slot_record(self):
         stride = struct.calcsize(contract.SLOT_FORMAT)
@@ -59,16 +54,16 @@ class LaunchControlDefinitionTest(unittest.TestCase):
                 self.assertEqual(ctrl.offset, slot_base + rel)
                 self.assertEqual(ctrl.storagetype, storage)
 
-    def test_projection_emits_50_tables_2_bitwise_switches_and_1_pedal_switch(self):
+    def test_projection_emits_53_tables_and_2_bitwise_switches(self):
         result = projection_module.project_definition_model(
             {}, {"table": {}}, self.layout, target_rom="JK08A"
         )
-        self.assertEqual(result.table_count, 50)
-        self.assertEqual(result.switch_count, 1)
+        self.assertEqual(result.table_count, 53)
+        self.assertEqual(result.switch_count, 0)
         self.assertEqual(result.bitwise_switch_count, 2)
         self.assertEqual(result.enable_bit_count, 10)
         self.assertEqual(result.masked_view_count, 0)
-        self.assertEqual(result.editor_view_count, 53)
+        self.assertEqual(result.editor_view_count, 55)
         self.assertEqual(
             result.stationary_enable_mask_address,
             f"{self.base + projection_module.STATIONARY_ENABLE_MASK_OFFSET:08x}",
@@ -81,11 +76,17 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             result.pedal_requirement_address,
             f"{self.base + projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET:08x}",
         )
-        # Trim controls reference refresh_launch_control.py.
+        # Trim controls reference refresh_launch_control.py; timing floor uses deg BTDC.
         for index in range(1, contract.SLOT_COUNT + 1):
             for field in ("stationary_trim", "rolling_trim"):
                 addr = result.address(f"map_{index}_{field}")
                 self.assertIn("refresh_launch_control.py", result.maps[addr]["note"])
+            floor_addr = result.address(f"map_{index}_floor_command")
+            self.assertEqual(result.maps[floor_addr]["units"], "deg BTDC")
+            self.assertEqual(result.maps[floor_addr]["scale_expr"], "110-x")
+            self.assertEqual(result.maps[floor_addr]["to_byte"], "110-x")
+        offset_addr = result.address("target_speed_offset")
+        self.assertEqual(result.maps[offset_addr]["storagetype"], "int16")
 
     def test_romraider_and_tunerpro_render_all_launch_control_views(self):
         result = projection_module.project_definition_model(
@@ -113,20 +114,27 @@ class LaunchControlDefinitionTest(unittest.TestCase):
         bitwise = emit_def.bitwise_switches(result.overrides)
         for idx, entry in enumerate(bitwise, 1):
             xml_lines.extend(emit_def.bitwise_switch_xml(entry, idx))
-        switches = result.overrides["switch"]
+        switches = result.overrides.get("switch", [])
         for idx, entry in enumerate(switches, 1):
             xml_lines.extend(emit_def.switch_xml(entry, idx))
         xml_text = "<rom>" + "\n".join(xml_lines) + "</rom>"
         root = ET.fromstring(xml_text)
-        self.assertEqual(len(root.findall("./table")), 53)
+        self.assertEqual(len(root.findall("./table")), 55)
 
         image = b"\xff" * 0x100000
         xdf_text, stats = tunerpro.render(
             "JK08A", image, calibrations, {}, result.overrides, {}, [], switches, bitwise
         )
-        ET.fromstring(xdf_text)
-        self.assertEqual(stats["calibration_tables"], 50)
+        xdf_root = ET.fromstring(xdf_text)
+        self.assertEqual(stats["calibration_tables"], 53)
         self.assertEqual(stats["bitwise_flags"], 10)
+        offset_tbl = next(
+            tbl for tbl in xdf_root.findall("./XDFTABLE")
+            if tbl.findtext("./title") == "Rolling Launch Target Speed Offset"
+        )
+        z_data = offset_tbl.find("./XDFAXIS[@id='z']/EMBEDDEDDATA")
+        self.assertEqual(z_data.get("mmedelementsizebits"), "16")
+        self.assertEqual(z_data.get("mmedtypeflags"), "0x01")
         for slot in range(1, 6):
             self.assertIn(f"Map {slot} - Stationary Launch Enable", xml_text)
             self.assertIn(f"Map {slot} - Rolling Launch Enable", xml_text)

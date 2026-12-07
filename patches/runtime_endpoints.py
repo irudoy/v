@@ -973,7 +973,7 @@ def require_valid_signature(endpoint):
         )
 
 
-def _layout_stock_bytes(layout):
+def _layout_stock_bytes(layout, *, include_hooks=True):
     """Return the stock byte of every offset that the layout writes: erased
     claimed ROM and records, the stock hook words and DID slots, and the stock
     words that the layout restores."""
@@ -984,11 +984,12 @@ def _layout_stock_bytes(layout):
         *layout.retired_configuration_spans,
     ):
         stock.update((offset, 0xFF) for offset in range(span.start, span.end))
-    for hook in layout.hooks:
-        stock.update(zip(
-            range(hook.address, hook.address + hook.width),
-            hook.stock.to_bytes(hook.width, layout.byte_order),
-        ))
+    if include_hooks:
+        for hook in layout.hooks:
+            stock.update(zip(
+                range(hook.address, hook.address + hook.width),
+                hook.stock.to_bytes(hook.width, layout.byte_order),
+            ))
     for item in layout.diagnostics:
         stock.update(zip(
             range(item.pointer_address, item.pointer_address + 4),
@@ -1002,7 +1003,16 @@ def _layout_stock_bytes(layout):
     return stock
 
 
-def _matches_historical(source, layout, endpoint):
+def _hook_matches_stock(source, hook, byte_order, alternate_stock_hooks):
+    actual = read_integer(source, hook.address, hook.width, byte_order)
+    if actual == hook.stock:
+        return True
+    if alternate_stock_hooks is not None:
+        return actual == alternate_stock_hooks.get(hook.address)
+    return False
+
+
+def _matches_historical(source, layout, endpoint, *, alternate_stock_hooks=None):
     """Return whether ``source`` holds exactly the endpoint: its units, hooks,
     DIDs and a valid record at its own addresses, and stock bytes at every
     other offset that the current layout writes."""
@@ -1029,8 +1039,16 @@ def _matches_historical(source, layout, endpoint):
         ),
         all(
             source[offset] == value
-            for offset, value in _layout_stock_bytes(layout).items()
+            for offset, value in _layout_stock_bytes(layout, include_hooks=False).items()
             if offset not in footprint
+        ),
+        all(
+            _hook_matches_stock(source, hook, layout.byte_order, alternate_stock_hooks)
+            for hook in layout.hooks
+            if all(
+                offset not in footprint
+                for offset in range(hook.address, hook.address + hook.width)
+            )
         ),
     ))
 
@@ -1111,13 +1129,19 @@ def require_coherent_rolling_endpoint(
             current_configuration = launch_control.Calibration.from_bytes(
                 configuration
             ).is_valid()
+            current_efficiency = launch_control.EfficiencyTable.from_bytes(
+                source[layout.efficiency.start : layout.efficiency.end]
+            ).is_valid()
         except (TypeError, ValueError):
             current_configuration = False
-        if current_units and current_configuration:
+            current_efficiency = False
+        if current_units and current_configuration and current_efficiency:
             return "current"
 
     for endpoint in historical_endpoints(rom):
-        if _matches_historical(source, layout, endpoint):
+        if _matches_historical(
+            source, layout, endpoint, alternate_stock_hooks=alternate_stock_hooks
+        ):
             return endpoint.key
 
     raise EndpointError(

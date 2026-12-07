@@ -427,3 +427,49 @@ def test_flashed_endpoint_reports_unexpressed_settings_and_calibration(key):
     assert any(element.address <= address < element.end
                and element.data[address-element.address] == source[address]
                for element in result.calibration.elements)
+
+
+@pytest.mark.parametrize("key", FLASHED_ENDPOINTS)
+def test_historical_endpoint_accepts_pre_cruise_free_stock_tach_hooks(key):
+    """Historical schema-4/5 images built before MSCF v2 carry stock 0x180/0x1F9
+    CAN serializer hooks rather than MSCF v2 tach wrappers."""
+    t = target("JK08A")
+    source = bytearray(endpoint_image(key))
+    # Strip telemetry layer so rolling-layer hook 0x27D28 matches the historical endpoint.
+    tel_state = runtime_endpoints.require_coherent_telemetry_endpoint(
+        bytes(source), t.telemetry_layout, t.telemetry_payloads, "test", t.rolling_layout, rom="JK08A"
+    )
+    lower = bytearray(
+        runtime_endpoints.strip_telemetry_endpoint(
+            bytes(source), t.telemetry_layout, tel_state, t.checksum_layout
+        )
+    )
+    # Overwrite the two tach hook sites with pre-cruise-free stock pointers.
+    lower[0xC3F98:0xC3F9C] = (0x000C577A).to_bytes(4, "big")
+    lower[0xC3FA8:0xC3FAC] = (0x000C5236).to_bytes(4, "big")
+    state = runtime_endpoints.require_coherent_rolling_endpoint(
+        bytes(lower),
+        t.rolling_layout,
+        t.rolling_payloads,
+        "pre-cruise-free-historical",
+        "JK08A",
+        alternate_stock_hooks={0xC3F98: 0x000C577A, 0xC3FA8: 0x000C5236},
+    )
+    assert state == key
+
+
+def test_current_endpoint_rejects_corrupted_efficiency_table():
+    """require_coherent_rolling_endpoint validates E[0..40] structurally."""
+    t = target("JK08A")
+    built = bytearray(build_rom.build_image(t.stock_image.data, rom="JK08A").data)
+    eff_start = t.rolling_layout.efficiency.start
+    # Corrupt E[0] != 1000 so EfficiencyTable.from_bytes fails validation.
+    built[eff_start : eff_start + 2] = (999).to_bytes(2, "big")
+    with pytest.raises(runtime_endpoints.EndpointError):
+        runtime_endpoints.require_coherent_rolling_endpoint(
+            bytes(built),
+            t.rolling_layout,
+            t.rolling_payloads,
+            "corrupted-efficiency",
+            "JK08A",
+        )

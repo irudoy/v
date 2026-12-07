@@ -106,7 +106,7 @@ def inputs(
 
 
 def simulate(
-    speeds, *, rpms=None, idle_before=2, released_after=6,
+    speeds, *, rpms=None, idle_before=2, released_after=9,
     calibration=MODEL_CALIBRATION, table=TABLE, active_index=0,
     stock_command=90, dwell=DWELL, brake=False,
 ):
@@ -1538,7 +1538,7 @@ class DemoRecordingTest(unittest.TestCase):
     def test_a_selected_hold_configuration_leaves_no_coverage_gap(self):
         settings = current_calibration()
         with tempfile.TemporaryDirectory() as directory:
-            for preset_id in (None, "lc_regulator", "lc_inputs"):
+            for preset_id in (None, "lc_regulator", "lc_actuation", "lc_inputs"):
                 with self.subTest(preset=preset_id):
                     capture = audit.read_trc(demo_trc(directory, preset_id))
                     (run,) = audit.audit_hold(
@@ -1548,7 +1548,42 @@ class DemoRecordingTest(unittest.TestCase):
                         self.assertIsNotNone(run.gap)
                     else:
                         self.assertIsNone(run.gap)
-                        self.assertGreater(run.checked_ticks, 0)
+                        active = [s for s in capture.samples if s.phase == model.Phase.ACTIVE]
+                        self.assertGreater(len(active), 0)
+                        if preset_id == "lc_regulator":
+                            # 1-subgroup preset carries control_error + law_output on every tick.
+                            self.assertTrue(
+                                all(
+                                    s.control_error is not None and s.law_output is not None
+                                    for s in active
+                                )
+                            )
+                        elif preset_id == "lc_actuation":
+                            self.assertGreater(run.actuation_ticks, 0)
+                        elif preset_id == "lc_inputs":
+                            self.assertGreater(run.input_ticks, 0)
+                            self.assertIsNotNone(run.veto)
+                            self.assertGreater(run.veto.covered_ticks, 0)
+
+    def test_read_mlg_decodes_dynamic_watch_channels_from_sidecar(self):
+        from tools.logs import trc_to_mlg
+
+        settings = current_calibration()
+        with tempfile.TemporaryDirectory() as directory:
+            trc_path = demo_trc(directory, "lc_regulator")
+            mlg_path = Path(directory) / "demo-lc_regulator.mlg"
+            trc_to_mlg.convert_trace(trc_path, mlg_path)
+            capture = audit.read_mlg(mlg_path)
+            (run,) = audit.audit_hold(capture.samples, settings)
+            self.assertIsNone(run.gap)
+            active = [s for s in capture.samples if s.phase == model.Phase.ACTIVE]
+            self.assertGreater(len(active), 0)
+            self.assertTrue(
+                all(
+                    s.control_error is not None and s.law_output is not None
+                    for s in active
+                )
+            )
 
 
 class BusJoinTest(unittest.TestCase):
@@ -1785,6 +1820,40 @@ class ReleaseCutTimingTest(unittest.TestCase):
         result = self.result(replace(capture, samples=tuple(samples)))
         self.assertFalse(result["counter_window_complete"])
         self.assertIsNone(result["requested_cuts_after_phase_exit_snapshot"])
+
+    def test_stationary_brake_release_checks_release_cuts_and_complete_floor_clip(self):
+        cal = current_calibration()
+        # stock_command=125 >= floor_command=120 -> complete floor clipping (applied=0).
+        samples = simulate(
+            (0,) * 12,
+            rpms=(320,) * 12,
+            brake=True,
+            stock_command=125,
+            active_index=0,
+        )
+        (run,) = audit.audit_hold(samples, cal)
+        self.assertEqual(run.failures, ())
+        self.assertEqual(run.kind, model.Branch.STATIONARY)
+        self.assertEqual(run.abort_reason, model.AbortReason.BRAKE_RELEASED)
+        self.assertEqual(run.release_cuts, 0)
+        self.assertGreater(run.floor_ticks, 0)
+
+        # Bus join extracts brake-release timestamp from CAN 0x354 byte 6 bit 4.
+        times = tuple(s.tick * 10.0 for s in samples)
+        release_ms = (run.end_tick + 0.5) * 10.0
+        bus = {
+            0x180: tuple((t + 5, bytes.fromhex("7d004b04b0000000")) for t in times),
+            0x160: tuple((t + 4.8, bytes.fromhex("4b04b000000000")) for t in times),
+            0x354: (
+                (times[0], bytes.fromhex("0000000000001000")),
+                (release_ms, bytes.fromhex("0000000000000000")),
+            ),
+        }
+        timing = audit.TraceTiming(times, tuple(t + 3 for t in times), (), (), bus)
+        capture = audit.Capture(Path("stat.trc"), "0" * 64, tuple(samples), timing)
+        bus_report = audit.audit_bus(capture, (run,))
+        self.assertEqual(bus_report["holds"][0]["release_ms"], release_ms)
+        self.assertIn("ecu_release_inferred_ms_bounds", bus_report["holds"][0]["cut_request_release"])
         self.assertIsNone(result["requested_cuts_after_release_bounds"])
         self.assertEqual(result["raw_release_one_cycle"], "unresolved_window")
 
@@ -1802,6 +1871,40 @@ class ReleaseCutTimingTest(unittest.TestCase):
         result = self.result(capture)
         self.assertFalse(result["counter_window_complete"])
         self.assertIsNone(result["requested_cuts_after_phase_exit_snapshot"])
+
+    def test_stationary_brake_release_checks_release_cuts_and_complete_floor_clip(self):
+        cal = current_calibration()
+        # stock_command=125 >= floor_command=120 -> complete floor clipping (applied=0).
+        samples = simulate(
+            (0,) * 12,
+            rpms=(320,) * 12,
+            brake=True,
+            stock_command=125,
+            active_index=0,
+        )
+        (run,) = audit.audit_hold(samples, cal)
+        self.assertEqual(run.failures, ())
+        self.assertEqual(run.kind, model.Branch.STATIONARY)
+        self.assertEqual(run.abort_reason, model.AbortReason.BRAKE_RELEASED)
+        self.assertEqual(run.release_cuts, 0)
+        self.assertGreater(run.floor_ticks, 0)
+
+        # Bus join extracts brake-release timestamp from CAN 0x354 byte 6 bit 4.
+        times = tuple(s.tick * 10.0 for s in samples)
+        release_ms = (run.end_tick + 0.5) * 10.0
+        bus = {
+            0x180: tuple((t + 5, bytes.fromhex("7d004b04b0000000")) for t in times),
+            0x160: tuple((t + 4.8, bytes.fromhex("4b04b000000000")) for t in times),
+            0x354: (
+                (times[0], bytes.fromhex("0000000000001000")),
+                (release_ms, bytes.fromhex("0000000000000000")),
+            ),
+        }
+        timing = audit.TraceTiming(times, tuple(t + 3 for t in times), (), (), bus)
+        capture = audit.Capture(Path("stat.trc"), "0" * 64, tuple(samples), timing)
+        bus_report = audit.audit_bus(capture, (run,))
+        self.assertEqual(bus_report["holds"][0]["release_ms"], release_ms)
+        self.assertIn("ecu_release_inferred_ms_bounds", bus_report["holds"][0]["cut_request_release"])
 
 
 if __name__ == "__main__":

@@ -187,10 +187,10 @@ def validate():
         raise ValueError("Launch Control control addresses differ")
     if launch.masked_view_count != 0:
         raise ValueError("Launch Control still exposes masked table views")
-    if launch.table_count != len(expected_controls) or launch.switch_count != 1:
+    if launch.table_count != len(expected_controls) or launch.switch_count != 0:
         raise ValueError(
             "runtime does not expose one table per Launch Control control and "
-            "one pedal switch"
+            "zero legacy pedal switches"
         )
     if launch.bitwise_switch_count != 2 or launch.enable_bit_count != 10:
         raise ValueError(
@@ -204,15 +204,6 @@ def validate():
             raise ValueError(f"RomRaider projection lacks {name}")
         if name not in xdf or f'mmedaddress="0x{address:X}"' not in xdf:
             raise ValueError(f"TunerPro projection lacks {name}")
-    if "Rolling Launch Require Accelerator Pedal" not in romraider_model:
-        raise ValueError("RomRaider projection lacks the pedal switch")
-    if (
-        f'storageaddress="0x{configuration + launch_projection.ROLLING_PEDAL_REQUIREMENT_OFFSET:X}"'
-        not in romraider_model
-    ):
-        raise ValueError("RomRaider pedal-switch address differs")
-    if "Rolling Launch Require Accelerator Pedal" not in xdf:
-        raise ValueError("TunerPro projection lacks the pedal switch")
     if romraider_model.count('type="BitwiseSwitch"') != 3:
         raise ValueError(
             "RomRaider projection lacks the expected three bitwise switches"

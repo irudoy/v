@@ -16,8 +16,9 @@ from patches import runtime_targets
 from .presentation import category_name, row_labelled
 
 
-STORAGE_BITS = {"uint8": 8, "uint16": 16, "uint32": 32}
+STORAGE_BITS = {"uint8": 8, "uint16": 16, "int16": 16, "uint32": 32}
 STORAGE_BYTES = {name: bits // 8 for name, bits in STORAGE_BITS.items()}
+SIGNED_STORAGE_TYPES = frozenset({"int16"})
 
 DTC_INDIVIDUAL_CATEGORY = "Diagnostics / DTC / Individual"
 DTC_GROUP_CATEGORY = "Diagnostics / DTC / Disable Groups"
@@ -310,6 +311,9 @@ def add_embedded_axis(parent, axis_id, axis_info, override):
         )
     axis = node(parent, "XDFAXIS", id=axis_id, uniqueid="0x0", flags="0x0")
     bits = STORAGE_BITS[axis_info["storagetype"]]
+    embedded_attrs = {}
+    if axis_info["storagetype"] in SIGNED_STORAGE_TYPES:
+        embedded_attrs["mmedtypeflags"] = "0x01"
     node(
         axis, "EMBEDDEDDATA",
         mmedaddress=xdf_address(axis_info["addr"]),
@@ -317,6 +321,7 @@ def add_embedded_axis(parent, axis_id, axis_info, override):
         mmedcolcount=axis_info["len"],
         mmedmajorstridebits=bits,
         mmedminorstridebits=0,
+        **embedded_attrs,
     )
     node(
         axis,
@@ -433,6 +438,9 @@ def add_data_axis(
     rows, columns = table_shape(calibration)
     bits = STORAGE_BITS[calibration["storagetype"]]
     axis = node(table, "XDFAXIS", id="z")
+    embedded_attrs = {}
+    if calibration["storagetype"] in SIGNED_STORAGE_TYPES:
+        embedded_attrs["mmedtypeflags"] = "0x01"
     node(
         axis, "EMBEDDEDDATA",
         mmedaddress=xdf_address(calibration["addr"]),
@@ -441,6 +449,7 @@ def add_data_axis(
         mmedcolcount=columns,
         mmedmajorstridebits=0,
         mmedminorstridebits=0,
+        **embedded_attrs,
     )
     node(axis, "units", units)
     node(axis, "decimalpl", decimal_places(fmt))

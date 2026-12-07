@@ -14,7 +14,7 @@ coverage gap: the audit reports the configurations of those snapshots and
 the abort reason, checks nothing in the run, and continues with the other
 runs.
 
-The hold audit replays the runtime of `patches/rolling_launch.py` with the
+The hold audit replays the runtime of `patches/launch_control.py` with the
 Rolling Launch record of the flashed image through every ACTIVE run: the
 record of the current runtime with its efficiency table, or the record of
 the registered historical endpoint that the image carries.
@@ -191,7 +191,7 @@ WATCH_HOLD_ALIASES = {
     "rolling_launch_cut_counter": ("lc_cut_counter", "rl_cut_counter"),
     "rolling_launch_efficiency": ("lc_efficiency", "rl_efficiency"),
     "rolling_launch_speed_sample_raw": ("lc_speed_sample", "rl_speed_sample"),
-    "rolling_launch_selected_target_raw": ("lc_selected_target", "rl_selected_target"),
+    "rolling_launch_selected_target_raw": ("lc_selected_target", "lc_target_rpm", "rl_selected_target"),
     "rolling_launch_status": ("lc_status", "rl_status"),
     "rolling_launch_rpm_sample_raw": ("lc_rpm_sample", "rl_rpm_sample"),
     "rolling_launch_stock_command_raw": ("lc_stock_timing", "rl_stock_timing"),
@@ -210,7 +210,7 @@ CURRENT_VIEWS = (
 # The sample attributes of the hold fields of a historical endpoint.
 HISTORICAL_VIEWS = ("speed_error", "integrator")
 # The packed views of the runtime extension: wire_mode_trim, wire_efficiency
-# and wire_status of patches/rolling_launch.py.
+# and wire_status of patches/launch_control.py.
 MODE_TRIM_VALUE_MASK = 0x3F
 MODE_TRIM_SPEED_BIT = 6
 MODE_TRIM_READY_BIT = 7
@@ -243,11 +243,21 @@ _OFFSET_CUTS = (
 )
 CUTS_BELOW = _OFFSET_CUTS - rolling_launch.SPARK_CYLINDER_COUNT - 1
 CUTS_ABOVE = _OFFSET_CUTS + 1
-# Every tag of the rotating context pages is refreshed within this many
-# snapshots, so the abort reason of the snapshot this far after the abort
-# tick was captured after it.
-CONTEXT_REFRESH_SNAPSHOTS = 5
-BUS_IDS = {0x160, 0x174, 0x176, 0x177, 0x180, 0x280, 0x284, 0x421}
+# Frame 7 carries rolling_launch_abort_reason every 8 ticks in CAN telemetry v3
+# (rate_div = 8); legacy v2 rotating context refreshed every 5 ticks.
+CONTEXT_REFRESH_SNAPSHOTS_V2 = 5
+CONTEXT_REFRESH_SNAPSHOTS_V3 = 8
+CONTEXT_REFRESH_SNAPSHOTS = CONTEXT_REFRESH_SNAPSHOTS_V3
+BRAKE_FRAME_ID = 0x354
+BUS_IDS = {0x160, 0x174, 0x176, 0x177, 0x180, 0x280, 0x284, BRAKE_FRAME_ID, 0x421}
+
+
+def _context_refresh_snapshots(samples, index):
+    return (
+        CONTEXT_REFRESH_SNAPSHOTS_V3
+        if samples[index].configuration is None
+        else CONTEXT_REFRESH_SNAPSHOTS_V2
+    )
 
 # Geometry of the dwell-start veto. Angles are crank degrees after tooth 7 of
 # the event of cylinder n, and a command is such an angle.
@@ -466,9 +476,48 @@ def _stock_speed_bounds(samples: list[Sample]) -> list[Sample]:
     ]
 
 
-def read_mlg(path: Path) -> Capture:
+def _watch_extra_sources(watch_session=None) -> dict[str, str]:
+    """Map Dynamic Watch MLG column labels and slot names back to canonical slot names.
+
+    Never shadows fixed telemetry or stock context channel names.
+    """
+    fixed = mlg_relation_audit._source_by_channel_name()
+    hold_aliases = {
+        alias
+        for aliases in WATCH_HOLD_ALIASES.values()
+        for alias in aliases
+    }
+    extra: dict[str, str] = {}
+    try:
+        catalog = can_telemetry.load_watch_catalog()
+    except (OSError, ValueError):
+        catalog = None
+    if isinstance(catalog, dict):
+        for entry in catalog.get("parameters", ()):
+            name = entry.get("name")
+            if not name or name not in hold_aliases:
+                continue
+            if name not in fixed:
+                extra[name] = name
+            label = entry.get("label")
+            if label and label not in fixed:
+                extra[label] = name
+    if watch_session is not None:
+        for slot in watch_session.slots:
+            if slot.name not in fixed:
+                extra[slot.name] = slot.name
+            if slot.label and slot.label not in fixed:
+                extra[slot.label] = slot.name
+    return extra
+
+
+def read_mlg(path: Path, *, watch_session=None) -> Capture:
     """Read the verified snapshots of one dashboard MLVLG recording."""
-    recording_ = mlg_relation_audit.read_recording(path)
+    path = Path(path)
+    if watch_session is None:
+        watch_session = can_telemetry.load_watch_sidecar(path)
+    extra_sources = _watch_extra_sources(watch_session)
+    recording_ = mlg_relation_audit.read_recording(path, extra_sources=extra_sources)
     columns = recording_.columns
     tick_key = "tick16" if "tick16" in columns else "seq8"
     tick_modulus = 65536 if tick_key == "tick16" else 256
@@ -517,7 +566,7 @@ def read_mlg(path: Path) -> Capture:
                 return None if deg is None else int(round(deg + 40.0))
             return None
 
-        if app1_from_stock and value("app1_raw") is None:
+        if any(_optional_int(value(name)) is None for name in TELEMETRY_SOURCES):
             continue
         samples.append(_sample(tick, value, rpm[index], page))
     return Capture(
@@ -974,7 +1023,7 @@ def run_slot(samples, start, end, calibration):
     slots = set(calibration.slots)
     if len(slots) == 1:
         return calibration.slots[0]
-    first = max(0, start - CONTEXT_REFRESH_SNAPSHOTS)
+    first = max(0, start - _context_refresh_snapshots(samples, start))
     indices = {
         sample.map_index
         for sample in samples[first : end + 1]
@@ -1016,21 +1065,27 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
     slot = None if current else run_slot(samples, start, end, calibration)
 
     def covered(sample):
-        return (
-            sample.configuration is not None
-            and sample.configuration & CONFIGURATION_ID_MASK in configurations
-        )
+        if sample.configuration is None:
+            return current and (
+                sample.dwell is not None
+                or (
+                    sample.effective_command is not None
+                    and sample.stock_command is not None
+                )
+            )
+        return sample.configuration & CONFIGURATION_ID_MASK in configurations
 
     def commands(sample):
         """(primary, secondary, stock, RPM) of a snapshot, or None."""
         if current:
-            values = (sample.effective_command, sample.stock_command, sample.rpm_sample)
-            if None in values:
+            if sample.effective_command is None or sample.stock_command is None:
                 return None
-            effective, stock, rpm = values
+            rpm = sample.rpm_sample if sample.rpm_sample is not None else sample.rpm_raw
+            if rpm is None:
+                return None
             # The effective command reaches the primary scheduler and,
             # through 0xFFFF2022, reset builder 0x0004E080.
-            return effective, effective, stock, rpm
+            return sample.effective_command, sample.effective_command, sample.stock_command, rpm
         stock = stock_apc_command(sample.final_timing_raw)
         primary = (
             max(stock, min(stock + slot.max_trim, slot.floor_command))
@@ -1372,7 +1427,7 @@ class Acceptance:
 
 def run_map(samples, start, end):
     """The selected map index of a run, or None without one."""
-    first = max(0, start - CONTEXT_REFRESH_SNAPSHOTS)
+    first = max(0, start - _context_refresh_snapshots(samples, start))
     indices = {
         sample.map_index
         for sample in samples[first : end + 1]
@@ -1391,7 +1446,19 @@ def _floor_clipped(sample, slot, calibration, kind):
             else slot.rolling_trim
         )
         applied = sample.mode_trim & MODE_TRIM_VALUE_MASK
-        return _bit(sample.mode_trim, MODE_TRIM_READY_BIT) and 0 < applied < trim
+        ready = _bit(sample.mode_trim, MODE_TRIM_READY_BIT)
+        if not ready or trim <= 0:
+            return False
+        if 0 < applied < trim:
+            return True
+        if applied == 0:
+            stock = (
+                sample.stock_command
+                if sample.stock_command is not None
+                else stock_apc_command(sample.final_timing_raw)
+            )
+            return stock >= slot.floor_command
+        return False
     if not calibration.hold or not slot.max_trim:
         return None
     return (
@@ -1767,8 +1834,9 @@ def _replay(samples, start, end, calibration, slot, *, error="speed_error",
 def _abort_reason(samples, end):
     """The abort reason of the snapshot that the context refresh makes
     fresh after the run, or None when the capture lacks it."""
-    tick = samples[end].tick + CONTEXT_REFRESH_SNAPSHOTS
-    for sample in samples[end + 1 : end + 1 + CONTEXT_REFRESH_SNAPSHOTS]:
+    refresh = _context_refresh_snapshots(samples, end)
+    tick = samples[end].tick + refresh
+    for sample in samples[end + 1 : end + 1 + refresh]:
         if sample.phase != rolling_launch.Phase.COOLDOWN:
             return None
         if sample.tick == tick:
@@ -2020,27 +2088,32 @@ def _released(sample):
     return False
 
 
-def _release_cuts(samples, end, failures):
+def _release_cuts(samples, end, failures, *, kind=None, abort_reason=None):
     """The cut requests after the snapshot that shows the accepted release
     of a run, or None without that snapshot, its counter, or a later
     snapshot.
 
-    The engine pass that accepts RELEASED ends the hold and clears the cut
-    fraction before the snapshot. Every inactive snapshot from it to the
-    next ACTIVE snapshot, a gap, or the end of the capture publishes a zero
-    cut fraction where it carries one, and the counter of the release
-    snapshot holds wherever a snapshot carries it. The runtime takes no veto
-    decision after RELEASED, so a single cut request after the release
-    snapshot fails. A dwell that a decision at its arming suppressed at or
-    before the release tick can still miss its spark after the release
-    without a cut request; at most the spark of each such dwell is missing.
+    The engine pass that accepts RELEASED (Rolling) or brake release
+    (Stationary) ends the hold and clears the cut fraction before the
+    snapshot. Every inactive snapshot from it to the next ACTIVE snapshot,
+    a gap, or the end of the capture publishes a zero cut fraction where it
+    carries one, and the counter of the release snapshot holds wherever a
+    snapshot carries it. The runtime takes no veto decision after release,
+    so a single cut request after the release snapshot fails. A dwell that a
+    decision at its arming suppressed at or before the release tick can
+    still miss its spark after the release without a cut request; at most
+    the spark of each such dwell is missing.
     """
     release = end + 1
+    stationary_release = (
+        kind == rolling_launch.Branch.STATIONARY
+        and abort_reason == rolling_launch.AbortReason.BRAKE_RELEASED
+    )
     if (
         release >= len(samples)
         or not _contiguous(samples, end, release)
         or samples[release].phase != rolling_launch.Phase.COOLDOWN
-        or not _released(samples[release])
+        or not (_released(samples[release]) or stationary_release)
     ):
         return None
     last = release
@@ -2218,7 +2291,18 @@ def _current_run(samples, start, end, calibration, timing=None):
                 failures.append((tick, f"applied trim {applied}, trim {max(trims)}"))
             if ready and not calibration.hold:
                 failures.append((tick, "an ignition command applies in observe mode"))
-            if ready and 0 < applied < max(trims):
+            if ready and (
+                0 < applied < max(trims)
+                or (
+                    applied == 0
+                    and max(trims) > 0
+                    and (
+                        sample.stock_command
+                        if sample.stock_command is not None
+                        else stock_apc_command(sample.final_timing_raw)
+                    ) >= slot.floor_command
+                )
+            ):
                 floor_ticks += 1
         if (
             sample.efficiency is not None
@@ -2302,7 +2386,10 @@ def _current_run(samples, start, end, calibration, timing=None):
     requested = owed = None
     if calibration.hold:
         requested, owed = _consumed_cuts(samples, start, end, failures)
-    release_cuts = _release_cuts(samples, end, failures)
+    abort_reason = _abort_reason(samples, end)
+    release_cuts = _release_cuts(
+        samples, end, failures, kind=kind, abort_reason=abort_reason
+    )
     veto = veto_check(samples, start, end, calibration)
     regulation = None
     if veto is not None and kind is not None:
@@ -2315,7 +2402,7 @@ def _current_run(samples, start, end, calibration, timing=None):
     return HoldRun(
         start_tick=samples[start].tick,
         end_tick=samples[end].tick,
-        abort_reason=_abort_reason(samples, end),
+        abort_reason=abort_reason,
         law_ticks=law_ticks,
         failures=tuple(sorted(set(failures))),
         target_speed=(
@@ -2600,10 +2687,19 @@ def audit_bus(capture, runs, *, reference=None):
         if ratios:
             gear_ratios[str(gear)] = statistics.median(ratios)
     buttons = capture.timing.button_frames
-    releases = [
+    button_releases = [
         time for (_, previous), (time, button) in zip(buttons, buttons[1:])
         if previous == rolling_launch.BUTTON_CANCEL
         and button == rolling_launch.BUTTON_RELEASED
+    ]
+    brake_frames = [
+        (time, bool(data[6] & 0x10))
+        for time, data in bus[BRAKE_FRAME_ID].frames
+        if len(data) >= 7
+    ]
+    brake_releases = [
+        time for (_, prev_brake), (time, cur_brake) in zip(brake_frames, brake_frames[1:])
+        if prev_brake and not cur_brake
     ]
     holds = []
     active_windows = []
@@ -2619,6 +2715,11 @@ def audit_bus(capture, runs, *, reference=None):
         times = capture.timing.first_page_ms[start_index:end_index + 1]
         start, end = times[0], times[-1]
         active_windows.append((start, end))
+        releases = (
+            brake_releases
+            if run.kind == rolling_launch.Branch.STATIONARY
+            else button_releases
+        )
         release = next((t for t in releases if start <= t <= end + 1000), None)
         row.update(covered=True, start_ms=start, end_ms=end, release_ms=release)
         frames = [f for f in tcm if start <= f.seconds * 1000 < end]
@@ -2663,7 +2764,10 @@ def audit_bus(capture, runs, *, reference=None):
                        release_rpm_age_ms=release - previous_frame[0],
                        next_torque_frame_cycles=delay * rpm / 120000)
         cut_timing = release_cut_request_timing(capture, start_index, end_index, release, bus[0x180])
-        if run.abort_reason == rolling_launch.AbortReason.BUTTON_RELEASED:
+        if run.abort_reason in (
+            rolling_launch.AbortReason.BUTTON_RELEASED,
+            rolling_launch.AbortReason.BRAKE_RELEASED,
+        ):
             # The runtime consumes the stable input after the stock ASCD
             # task and aborts in that pass. The input byte itself is absent.
             cut_timing["ecu_release_inferred_ms_bounds"] = [
