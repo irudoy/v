@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "base"
-to = "loose-mongoose/ram"
+to = "coherent_snapshot_src_1114_base/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -102,7 +102,7 @@ key = "body"
 
 [[link]]
 type = "base"
-to = "loose-mongoose/ram"
+to = "coherent_snapshot_src_1114_base/ram"
 offset = 0x0
 layouts = ["7mfk"]
 relies = "structure"

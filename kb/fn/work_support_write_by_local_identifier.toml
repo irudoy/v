@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "flat-mink/ram"
+to = "diag_rx_request_param_byte2/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -526,7 +526,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "flat-mink/ram"
+to = "diag_rx_request_param_byte2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

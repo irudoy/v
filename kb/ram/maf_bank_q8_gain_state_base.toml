@@ -1,0 +1,14 @@
+summary = """
+Base of the per-bank internal MAF correction state array scaled by \
+maf_bank_state_q8_gain_curve (00012c4a) via floor(x*U/256) in \
+maf_bank_correction_factor_builder."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3968"
+former = ["pearl-mouflon/ram/7mfk-ffff3968"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020be2"

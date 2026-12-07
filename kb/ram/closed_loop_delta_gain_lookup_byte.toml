@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit gain lookup byte from closed_loop_nonnegative_delta_gain \
+(00012522) used in closed_loop_sign_selected_delta_scaler (0005ac54)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff409c"
+former = ["intelligent-mantis/ram/7mfk-ffff409c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005ad54"
+
+[[link]]
+type = "lookup"
+to = "closed_loop_nonnegative_delta_gain/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

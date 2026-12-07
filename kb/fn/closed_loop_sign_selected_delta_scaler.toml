@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "modest-walrus/ram"
+to = "closed_loop_delta_scaled_out_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

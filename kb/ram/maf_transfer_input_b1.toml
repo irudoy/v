@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "annoying-foxhound/ram"
+to = "maf_b1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "maf_b1/ram"
+to = "maf_bank_corr_factor_k_b1_u32/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -192,27 +192,6 @@ key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
 
 [[link]]
 type = "input"
-to = "annoying-foxhound/ram"
-via = ["maf_bank_input_preprocessor/fn", "unsigned_divide/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-The selected unsigned 32-bit K word contributes floor(K*335/65536) through \
-two word-half products and their sum. Division by the saturated prior-word \
-denominator gives c; subtraction preserves only the low output word."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003af04"
-
-[[link.evidence]]
-kind = "test"
-path = "tools/kb/tests/test_airflow_compensation.py"
-key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
-
-[[link]]
-type = "input"
 to = "maf_b1/ram"
 via = ["maf_bank_input_preprocessor/fn", "unsigned_divide/fn"]
 layouts = ["7mfk"]
@@ -226,6 +205,27 @@ same word without evaluating c."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0003aeac"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_airflow_compensation.py"
+key = "test_maf_initialization_previous_word_numerator_and_wrap_match_stock"
+
+[[link]]
+type = "input"
+to = "maf_bank_corr_factor_k_b1_u32/ram"
+via = ["maf_bank_input_preprocessor/fn", "unsigned_divide/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The selected unsigned 32-bit K word contributes floor(K*335/65536) through \
+two word-half products and their sum. Division by the saturated prior-word \
+denominator gives c; subtraction preserves only the low output word."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003af04"
 
 [[link.evidence]]
 kind = "test"

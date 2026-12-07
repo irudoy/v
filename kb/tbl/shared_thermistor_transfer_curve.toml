@@ -192,7 +192,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "elegant-emu/ram"
+to = "fuel_temp_transfer_curve_output_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -200,7 +200,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuel_temp_transfer_curve_output_byte/ram"
+to = "startup_thermistor_transfer_init_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

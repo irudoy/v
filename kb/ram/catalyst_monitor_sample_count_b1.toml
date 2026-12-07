@@ -1,0 +1,22 @@
+summary = """
+Base of the two-bank catalyst-monitor sample counter array ffff3187+bank \
+incremented by catalyst_monitor_metric_accumulator and zeroed by \
+catalyst_monitor_bank_reset."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3187"
+former = ["ivory-gorilla/ram/7mfk-ffff3187"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2c6c"
+
+[[link]]
+type = "reader"
+to = "catalyst_monitor_metric_accumulator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -1,0 +1,28 @@
+summary = """
+Base of the two-bank Q8 gain lookup array ffff3993+bank interpolated from \
+00012c4a over axis 00011bbb by maf_bank_correction_factor_builder to scale \
+correction factor K."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3993"
+former = ["hysterical-kagu/ram/7mfk-ffff3993"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d92a"
+
+[[link]]
+type = "lookup"
+to = "maf_bank_state_q8_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = ["identity", "scale"]
+
+[[link]]
+type = "writer"
+to = "maf_bank_correction_factor_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

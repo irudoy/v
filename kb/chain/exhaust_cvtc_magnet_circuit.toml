@@ -13,7 +13,7 @@ home = "7mfk"
 order = 17
 
 [[step]]
-from = "divergent-koala/ram"
+from = "output_driver_device1_diag_word/ram"
 to = "exhaust_cvtc_magnet_driver_status_bytes/ram"
 effect = "converts"
 sign = "none"

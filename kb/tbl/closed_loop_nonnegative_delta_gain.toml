@@ -58,8 +58,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meaty-pheasant/ram"
+to = "closed_loop_delta_gain_index_byte/ram"
 type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "closed_loop_af_reference_pair_base/ram"
+type = "selector"
 end = "owner"
 relies = "structure"
 supports = "identity"
@@ -73,16 +81,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "selector"
-to = "subtle-inchworm/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "intelligent-mantis/ram"
+to = "closed_loop_delta_gain_lookup_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "modest-walrus/ram"
+to = "closed_loop_delta_scaled_out_words/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -295,7 +295,7 @@ retain their existing qualification."""
 
 [[link]]
 type = "index"
-to = "meaty-pheasant/ram"
+to = "closed_loop_delta_gain_index_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -316,14 +316,14 @@ supports = ["identity", "scale"]
 
 [[link]]
 type = "selector"
-to = "front_af_sensor_snapshot_pair_base/ram"
+to = "closed_loop_af_reference_pair_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "subtle-inchworm/ram"
+to = "front_af_sensor_snapshot_pair_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

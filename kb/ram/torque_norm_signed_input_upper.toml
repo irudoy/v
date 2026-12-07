@@ -1,0 +1,22 @@
+summary = """
+Signed 16-bit third input normalized into \
+raw_request_normalized_upper_operand by \
+torque_request_three_coordinate_normalizer (0007af78) and read by 0007b0a0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3396"
+former = ["precise-avocet/ram/7mfk-ffff3396"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d9f8"
+
+[[link]]
+type = "reader"
+to = "torque_request_three_coordinate_normalizer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

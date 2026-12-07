@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Bank 1 learned exhaust-cam phase offset (base of pair \
+ffff14ea/ffff14eb) computed by exhaust_cam_reference_learner (00090884) and \
+initialized by 0007f30c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14ea"
+former = ["wisteria-dormouse/ram/7mfk-ffff14ea"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f49e"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_reference_learner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit thermistor transfer output byte written during startup \
+initialization in airflow_curve_pair_one_shot_initialize (0003995a) via \
+shared_thermistor_transfer_curve."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1179"
+former = ["elegant-emu/ram/7mfk-ffff1179"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039a38"
+
+[[link]]
+type = "lookup"
+to = "shared_thermistor_transfer_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

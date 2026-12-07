@@ -1,0 +1,14 @@
+summary = """
+Base of the two-bank signed 16-bit reference word array ffff4020+2*i \
+subtracted from front_af_sensor_snapshot_pair_base (ffff288c+2*i) in \
+closed_loop_sign_selected_delta_scaler (0005ac54)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4020"
+former = ["subtle-inchworm/ram/7mfk-ffff4020"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005ac80"

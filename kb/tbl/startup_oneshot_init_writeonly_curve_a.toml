@@ -41,7 +41,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "writes"
-to = "unselfish-duck/ram"
+to = "startup_oneshot_curve_a_writeonly/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

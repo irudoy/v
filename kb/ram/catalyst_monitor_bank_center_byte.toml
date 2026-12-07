@@ -1,0 +1,20 @@
+summary = """
+Base of the two-bank catalyst-monitor neutral-centered byte array \
+ffff2c84+bank reset to 0x80 by catalyst_monitor_bank_reset."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c84"
+former = ["intrepid-lemming/ram/7mfk-ffff2c84"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3ca8"
+
+[[link]]
+type = "writer"
+to = "catalyst_monitor_bank_reset/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

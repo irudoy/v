@@ -1,0 +1,22 @@
+summary = """
+Base of the two-bank catalyst-monitor raw sample array ffff3300+bank scaled \
+by ROM8[0x8b0b]/ROM8[0x8b0c] in catalyst_monitor_metric_accumulator and \
+zeroed by catalyst_monitor_bank_reset."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3300"
+former = ["classy-piculet/ram/7mfk-ffff3300"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2d50"
+
+[[link]]
+type = "reader"
+to = "catalyst_monitor_metric_accumulator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

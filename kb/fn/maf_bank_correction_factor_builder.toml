@@ -174,33 +174,9 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "cerulean-rabbit/ram"
+to = "maf_bank_corr_enable_gate_b1_byte/ram"
 type = "selector"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "annoying-foxhound/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "eggplant-auk/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "hysterical-kagu/ram"
-type = "writer"
-end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -222,7 +198,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "maf_indexed_correction_output_byte_pair/ram"
+to = "maf_bank_corr_factor_k_b1_u32/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -230,7 +206,31 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "unselfish-okapi/ram"
+to = "maf_bank_corr_factor_k_b2_u32/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_bank_mean_curve_lookup_b1_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_bank_q8_gain_lookup_b1_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_indexed_correction_output_byte_pair/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -695,7 +695,7 @@ role = "indexed_by"
 
 [[link]]
 type = "selector"
-to = "cerulean-rabbit/ram"
+to = "maf_bank_corr_enable_gate_b1_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

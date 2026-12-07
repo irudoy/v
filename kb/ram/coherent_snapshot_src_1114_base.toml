@@ -1,0 +1,14 @@
+summary = """
+Base address of the ffff1114..ffff1193 live producer block copied to \
+ffff1094..ffff1113 by coherent_snapshot (00020dfe) and used as base pointer \
+for signed_surface_secondary_coordinate_base_word."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1114"
+former = ["loose-mongoose/ram/7mfk-ffff1114"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003ec0c"

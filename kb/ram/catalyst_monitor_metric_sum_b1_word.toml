@@ -1,0 +1,22 @@
+summary = """
+Base of the two-bank saturating uint16 catalyst-monitor metric sum array \
+ffff3336+2*bank accumulated by catalyst_monitor_metric_accumulator and \
+zeroed by catalyst_monitor_bank_reset."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3336"
+former = ["turquoise-poodle/ram/7mfk-ffff3336"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2c62"
+
+[[link]]
+type = "reader"
+to = "catalyst_monitor_metric_accumulator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

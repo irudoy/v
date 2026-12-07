@@ -1,0 +1,21 @@
+summary = """
+Base of the two-bank rear O2 heater monitor byte array ffff4295+bank cleared \
+to ROM8[0x8ab1]=0 when the heater command bit is inactive in \
+rear_o2_heater_command_state_observer (000a25fa)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4295"
+former = ["succinct-chameleon/ram/7mfk-ffff4295"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d332"
+
+[[link]]
+type = "writer"
+to = "rear_o2_heater_command_state_observer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

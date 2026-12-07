@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cvtc_reference_learning_gate/ram"
+to = "exhaust_cam_ref_learn_delay_timer_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "witty-doberman/ram"
+to = "exhaust_cvtc_reference_learning_gate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

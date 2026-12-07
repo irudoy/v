@@ -1,0 +1,28 @@
+summary = """
+Base of the per-channel signed/offset output word array ffff40a4 (500 +/- \
+floor(|d|*k/100)) written by closed_loop_sign_selected_delta_scaler \
+(0005ac54)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff40a4"
+former = ["modest-walrus/ram/7mfk-ffff40a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005ac6c"
+
+[[link]]
+type = "lookup"
+to = "closed_loop_nonnegative_delta_gain/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "closed_loop_sign_selected_delta_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

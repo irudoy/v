@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Bank 1 TPS correlation debounce countdown base (pair \
+ffff25e3/ffff25e4, reloaded to 0x32) for P2135/P1239 in \
+throttle_position_sensor_correlation_monitor (000a773a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff25e3"
+former = ["porcelain-python/ram/7mfk-ffff25e3"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c8b2"
+
+[[link]]
+type = "writer"
+to = "throttle_position_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

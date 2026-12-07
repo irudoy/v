@@ -200,7 +200,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "porcelain-python/ram"
+to = "tps_correlation_debounce_timer_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

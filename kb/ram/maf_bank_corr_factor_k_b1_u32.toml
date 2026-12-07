@@ -1,0 +1,31 @@
+summary = """
+Unsigned 32-bit Bank 1 MAF-word correction divisor K (base of pair \
+ffff3998/ffff399c) produced by maf_bank_correction_factor_builder and \
+applied by maf_bank_input_preprocessor (0003ae8a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3998"
+former = ["annoying-foxhound/ram/7mfk-ffff3998"]
+width = 32
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d920"
+
+[[link]]
+type = "reader"
+to = "maf_bank_input_preprocessor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "maf_bank_correction_factor_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,20 @@
+summary = """
+Base of the two-bank catalyst-monitor byte array ffff426c+bank seeded with \
+ROM8[0000848e] by catalyst_monitor_bank_reset and initialized by 0002d120."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff426c"
+former = ["platinum-cat/ram/7mfk-ffff426c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d33c"
+
+[[link]]
+type = "writer"
+to = "catalyst_monitor_bank_reset/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,22 @@
+summary = """
+Base of the two-bank signed 16-bit input array ffff2bde+2*bank multiplied by \
+diagnostic_path_2_bank_gain_q7 (00012272) in \
+dual_bank_q7_scaled_threshold_monitor (00094f26)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2bde"
+former = ["literate-sawfly/ram/7mfk-ffff2bde"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009556e"
+
+[[link]]
+type = "reader"
+to = "dual_bank_q7_scaled_threshold_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

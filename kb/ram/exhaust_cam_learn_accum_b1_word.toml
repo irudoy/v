@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit Bank 1 saturating exhaust-cam reference learning accumulator \
+(base of pair ffff17ea/ffff17ec) summed by exhaust_cam_reference_learner \
+(00090884) and initialized by 0007f30c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff17ea"
+former = ["tacky-hound/ram/7mfk-ffff17ea"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f4a4"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_reference_learner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

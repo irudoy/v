@@ -1,0 +1,23 @@
+summary = """
+Unsigned 16-bit retained fallback commanded-mixture word initialized by \
+retained_module_defaults_initializer (0002c254) and selected in \
+alternate_commanded_mixture_writer (00055596) when ROM8[000086f9].bit1 is \
+clear."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff557e"
+former = ["mysterious-nyala/ram/7mfk-ffff557e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c436"
+
+[[link]]
+type = "reader"
+to = "alternate_commanded_mixture_writer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

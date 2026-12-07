@@ -1,0 +1,14 @@
+summary = """
+Bitfield flag byte initialized by 0002d120; bit 1 selects alternate CAN \
+0x160 limited-request word in 00079e70, bit 7 packs into CAN 0x180 byte 7 \
+bit 4, and companion bits gate GPIO/PWM drivers 000405e4/000407c0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4248"
+former = ["inquisitive-spaniel/ram/7mfk-ffff4248"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d942"

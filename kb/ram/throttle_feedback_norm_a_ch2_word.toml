@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit Channel 2 normalized throttle-feedback word (ffff2660+2) \
+initialized by normal_startup_state_initialize (0002d120) and consumed by \
+throttle_regulator_coefficient_selector (000cb41c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2662"
+former = ["mahogany-barracuda/ram/7mfk-ffff2662"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d6aa"
+
+[[link]]
+type = "reader"
+to = "throttle_regulator_coefficient_selector/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

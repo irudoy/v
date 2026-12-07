@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit retained Bank 2 catalyst-monitor OBD Mode 0x06 test-value \
+byte (ffff491f, second of ffff491e/ffff491f pair) initialized to 0xff by \
+0002c254 and served by Mode 0x06 000362d2."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff491f"
+former = ["nostalgic-jaguarundi/ram/7mfk-ffff491f"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c31e"
+
+[[link]]
+type = "writer"
+to = "retained_module_defaults_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

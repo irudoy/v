@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Bank 1 exhaust-cam reference-learning delay timer base (pair \
+ffff2568/ffff2569) tested by exhaust_cam_reference_learning_gate (00090a84) \
+and initialized by 0007f30c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2568"
+former = ["witty-doberman/ram/7mfk-ffff2568"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f4a8"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_reference_learning_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

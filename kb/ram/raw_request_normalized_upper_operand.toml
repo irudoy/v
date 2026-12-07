@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "precise-avocet/ram"
+to = "torque_norm_signed_input_upper/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -114,7 +114,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "precise-avocet/ram"
+to = "torque_norm_signed_input_upper/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

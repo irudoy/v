@@ -1,0 +1,14 @@
+summary = """
+Base of the two-bank MAF correction-factor enable/countdown byte array \
+ffff439a+bank forcing K=0 when zero inside \
+maf_bank_correction_factor_builder and initialized by 0002d120."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff439a"
+former = ["cerulean-rabbit/ram/7mfk-ffff439a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d908"

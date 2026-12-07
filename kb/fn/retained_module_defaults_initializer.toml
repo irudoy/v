@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "accurate-sambar/ram"
+to = "catalyst_mode06_limit_b1_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ambitious-seagull/ram"
+to = "catalyst_mode06_limit_b2_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "artichoke-cat/ram"
+to = "catalyst_mode06_test_val_0_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -105,7 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "helpful-camel/ram"
+to = "catalyst_mode06_test_val_1_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mini-donkey/ram"
+to = "catalyst_mode06_test_val_b1_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -121,7 +121,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nostalgic-jaguarundi/ram"
+to = "catalyst_mode06_test_val_b2_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

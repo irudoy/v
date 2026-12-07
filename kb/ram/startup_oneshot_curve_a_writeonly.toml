@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit write-only RAM cell populated once at startup from flat 0xff \
+curve startup_oneshot_init_writeonly_curve_a (000120be) by \
+airflow_curve_pair_one_shot_initialize (0003995a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1934"
+former = ["unselfish-duck/ram/7mfk-ffff1934"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000399fa"
+
+[[link]]
+type = "lookup"
+to = "startup_oneshot_init_writeonly_curve_a/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

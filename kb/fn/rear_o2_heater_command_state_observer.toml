@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "succinct-chameleon/ram"
+to = "rear_o2_heater_off_timer_b1_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

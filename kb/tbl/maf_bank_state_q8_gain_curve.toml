@@ -34,7 +34,7 @@ scale = [12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "base"
-to = "pearl-mouflon/ram"
+to = "maf_bank_q8_gain_state_base/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hysterical-kagu/ram"
+to = "maf_bank_q8_gain_lookup_b1_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -67,7 +67,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hysterical-kagu/ram"
+to = "maf_bank_q8_gain_lookup_b1_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -289,7 +289,7 @@ masked words matching 7mfk:0003ad54)"""
 
 [[link]]
 type = "depends"
-to = "pearl-mouflon/ram"
+to = "maf_bank_q8_gain_state_base/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

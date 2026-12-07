@@ -1,0 +1,14 @@
+summary = """
+Third byte of the diagnostic request parameter buffer (CONTROL for Service \
+0x3b at ffff8007; read by SID 0xA0 and SID 0x30 handlers), also sharing \
+bootloader ISO-TP RX/FC workspace."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8007"
+former = ["flat-mink/ram/7mfk-ffff8007"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00002a54"

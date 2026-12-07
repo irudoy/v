@@ -1,0 +1,21 @@
+summary = """
+Base of the two-bank lookup array ffff3995+bank interpolated from 00012d82 \
+over axis 00011bc3 by maf_bank_correction_factor_builder to form latched \
+product ffff398e[bank]."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3995"
+former = ["eggplant-auk/ram/7mfk-ffff3995"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d932"
+
+[[link]]
+type = "writer"
+to = "maf_bank_correction_factor_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

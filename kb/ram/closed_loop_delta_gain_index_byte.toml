@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit coordinate indexing closed_loop_nonnegative_delta_gain \
+(00012522) and its negative-branch companion in \
+closed_loop_sign_selected_delta_scaler (0005ac54)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3529"
+former = ["meaty-pheasant/ram/7mfk-ffff3529"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005ac84"

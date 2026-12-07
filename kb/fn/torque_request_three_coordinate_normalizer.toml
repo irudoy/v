@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "notorious-falcon/ram"
+to = "torque_norm_signed_input_lower_0/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -99,7 +99,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "precise-avocet/ram"
+to = "torque_norm_signed_input_lower_1/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -108,7 +108,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tough-hoatzin/ram"
+to = "torque_norm_signed_input_upper/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit retained Bank 1 catalyst-monitor OBD Mode 0x06 test-value \
+byte (ffff491e, pair ffff491e/ffff491f) reset to 0xff by \
+catalyst_monitor_bank_reset and 0002c254 and served by Mode 0x06 000362d2."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff491e"
+former = ["accurate-sambar/ram/7mfk-ffff491e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c31a"
+
+[[link]]
+type = "writer"
+to = "catalyst_monitor_bank_reset/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "retained_module_defaults_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

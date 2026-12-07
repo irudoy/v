@@ -1,0 +1,16 @@
+summary = """
+Raw output-driver device-1 diagnostic status source decoded by \
+output_driver_diagnostic_status_decoder into \
+exhaust_cvtc_magnet_driver_status_bytes for P0078/P0084 monitoring."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1eb2"
+former = ["divergent-koala/ram/7mfk-ffff1eb2"]
+
+[[symbol.evidence]]
+kind = "indirect"
+supports = "identity"
+at = "7mfk:000a401e"
+value = 12
+mode = "base"

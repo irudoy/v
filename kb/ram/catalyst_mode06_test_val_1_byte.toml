@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit retained catalyst-monitor OBD Mode 0x06 test-value byte 1 \
+(ffff491d of ffff491c..ffff491f) initialized to 0xff by 0002c254 and \
+reported by carb_obd_mode06_test_results_handler (000362d2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff491d"
+former = ["artichoke-cat/ram/7mfk-ffff491d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c316"
+
+[[link]]
+type = "writer"
+to = "retained_module_defaults_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -171,7 +171,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "caped-crayfish/ram"
+to = "closed_loop_monitor_indexed_lookup_byte_pair/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -179,7 +179,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "closed_loop_monitor_indexed_lookup_byte_pair/ram"
+to = "closed_loop_monitor_inner_delay_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

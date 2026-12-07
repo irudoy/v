@@ -199,7 +199,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mauve-cicada/ram"
+to = "periodic_dispatcher_temp_block_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

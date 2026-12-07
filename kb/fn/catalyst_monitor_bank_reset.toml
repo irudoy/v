@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "accurate-sambar/ram"
+to = "catalyst_mode06_limit_b1_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -73,7 +73,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ambitious-seagull/ram"
+to = "catalyst_mode06_test_val_b1_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "catalyst_monitor_bank_center_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -97,15 +105,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intrepid-lemming/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "platinum-cat/ram"
+to = "catalyst_monitor_reset_seed_b1_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
