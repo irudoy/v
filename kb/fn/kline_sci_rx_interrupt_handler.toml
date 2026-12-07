@@ -1,0 +1,18 @@
+title = "Diagnostic K-Line SCI receive interrupt service routine"
+summary = """
+Checks SCI RX errors/break via 0002edea, routes received bytes to CARB RX \
+000379e4 (protocol 2) or KWP/factory RX FSM 0002ef04, and clears RDRF via \
+0002ee4c."""
+level = "code"
+role = "dispatch"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002ed8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ed8c"

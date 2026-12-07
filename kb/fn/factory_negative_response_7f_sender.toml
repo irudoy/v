@@ -1,0 +1,17 @@
+title = "Transmit 0x7F negative response in factory bench protocol"
+summary = """
+Builds a 0x7f <sid> <nrc> frame with 1-byte length header and checksum and \
+starts SCI transmission."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000304be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000304be"

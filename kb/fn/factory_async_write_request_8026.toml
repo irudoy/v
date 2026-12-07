@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0x80 0x26 async write/erase command"
+summary = """
+Queues an asynchronous command (0x71 or 0x72) with parameter byte to be \
+polled by 000305a2."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00030578"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00030578"

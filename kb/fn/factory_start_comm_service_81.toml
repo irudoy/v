@@ -1,0 +1,16 @@
+title = "Handle factory bench SID 0x81 start communication"
+summary = """
+Sends 3-byte header + positive response 0xc1 0xd5 0x8f + checksum via SCI."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000301bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000301bc"

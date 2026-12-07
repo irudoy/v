@@ -1,0 +1,17 @@
+title = "Pack 16-bit fuel level sensor word into DID 0x1114 byte"
+summary = """
+Right-shifts the 16-bit fuel level word by 9 bits and stores the 8-bit \
+result into fuel_level_sensor_voltage_did_1114 (ffff981c)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002e444"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e444"

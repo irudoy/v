@@ -1,0 +1,17 @@
+title = "Poll completion of factory async 0x80 0x25/0x26 requests"
+summary = """
+Polls pending async read/write status in 0002ea0a and transmits 0x65 (read \
+data) or 0x66 (write complete) response frames when done."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000305a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000305a2"

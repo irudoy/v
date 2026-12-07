@@ -1,0 +1,17 @@
+title = "Disable K-Line diagnostic SCI receive and RX interrupt"
+summary = """
+Clears RIE and RE bits (mask 0xaf) in the SH7058 diagnostic SCI SCR \
+register."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f866"
+former = ["private-sawfish/fn/7mfk-0002f866"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f866"

@@ -1,0 +1,17 @@
+title = "Decode KWP2000/factory RX format byte and payload length"
+summary = """
+Parses the incoming header format byte (bits 7..6 addressing mode -> header \
+length 1/3, bits 5..0 payload length or explicit length byte)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002ee5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ee5c"

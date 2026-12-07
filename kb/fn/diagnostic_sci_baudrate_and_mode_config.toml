@@ -1,0 +1,17 @@
+title = "Configure diagnostic SCI SMR and BRR for active protocol"
+summary = """
+Configures SH7058 diagnostic SCI framing and baud rate register (BRR=0x0f \
+for protocol 0, 0x3b for protocol 1/2, 0x40 for protocol 3)."""
+level = "code"
+role = "init"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f7ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f7ec"

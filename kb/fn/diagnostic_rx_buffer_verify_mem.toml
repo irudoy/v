@@ -1,0 +1,17 @@
+title = "Verify target memory bytes against diagnostic RX payload"
+summary = """
+Byte-compares param_3 bytes at pointer param_1 against the diagnostic RX \
+buffer starting at offset param_2 and returns true on exact match."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f34a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f34a"

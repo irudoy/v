@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0xA0 dynamic watch-list definition"
+summary = """
+Registers up to 40 1-, 2-, or 4-byte target memory addresses into the \
+factory periodic streaming watch table and replies 0xe0."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002ff60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ff60"

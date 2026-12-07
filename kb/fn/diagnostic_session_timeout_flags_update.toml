@@ -1,0 +1,18 @@
+title = "Update K-Line RX and session inactivity timeout flags"
+summary = """
+Monitors inter-byte RX and session inactivity countdowns for KWP2000 \
+(protocol 0), factory (protocol 1), and protocol 3, latching timeout bits \
+5..7."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002e982"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e982"

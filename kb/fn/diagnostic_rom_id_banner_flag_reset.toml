@@ -1,0 +1,17 @@
+title = "Reset diagnostic ROM banner flag in RAM mirror of 7MFKAVN86"
+summary = """
+Toggles status byte +0x26 ('Y' -> 'N') in the RAM mirror of the 7MFKAVN86 \
+ECU identification string and clears the banner latch bit."""
+level = "code"
+role = "init"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f822"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f822"

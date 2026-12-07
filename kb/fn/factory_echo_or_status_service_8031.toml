@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0x80 0x31 payload echo/status"
+summary = """
+Copies active request payload into a 0x71 positive response frame, appends \
+checksum, and transmits via SCI."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002fbb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002fbb4"

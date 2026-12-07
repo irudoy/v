@@ -1,0 +1,18 @@
+title = "Handle KWP2000/UDS SID 0x14 ClearDiagnosticInformation"
+summary = """
+Dispatched by nissan_diagnostic_service_dispatcher (0002f928) for SID 0x14. \
+Sends positive response 0x54, sets the diagnostic clear-request bit, and \
+records the 8-byte clear signature."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000306a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000306a4"

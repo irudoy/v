@@ -1,0 +1,17 @@
+title = "Initialize K-Line diagnostic SCI and ROM banner state"
+summary = """
+Calls diagnostic_sci_baudrate_and_mode_config (0002f7ec) and \
+diagnostic_rom_id_banner_flag_reset (0002f822) at startup."""
+level = "code"
+role = "init"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f664"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f664"

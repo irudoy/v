@@ -1,0 +1,19 @@
+title = "Dispatch periodic status DID packers and decrement diag timer"
+summary = """
+Calls diagnostic_status_dids_1302_1306_pack (0002e0d4), \
+diagnostic_dids_130a_130b_1311_pack (0002e2e8), \
+fuel_level_did_1114_voltage_pack (0002e444), and 00034e66, then decrements \
+the 16-bit diagnostic hold timer."""
+level = "code"
+role = "dispatch"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002e628"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e628"

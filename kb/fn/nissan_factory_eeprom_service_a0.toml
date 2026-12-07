@@ -1,0 +1,19 @@
+title = "Handle Nissan proprietary factory/EEPROM service 0xA0"
+summary = """
+Dispatched by nissan_diagnostic_service_dispatcher (0002f928) for SID 0xA0. \
+Supports factory test subfunctions (0x01..0x70) and Serial EEPROM \
+read/write/page/verify subfunctions (0x81..0x98), emitting NRC 0x78 \
+ResponsePending until ready and returning 0xE0."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000306f8"
+former = ["foamy-chowchow/fn/7mfk-000306f8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000306f8"

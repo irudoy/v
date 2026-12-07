@@ -1,0 +1,17 @@
+title = "Clear real-time readout bit 0 across DTC status table"
+summary = """
+Loops through every 3-byte DTC status entry and clears bit 0 after DID \
+0x120B or SID 0x21 real-time DTC readout."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002e8a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e8a8"

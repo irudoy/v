@@ -177,7 +177,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "cheerful-beluga/fn/7mfk"
+to = "service_30_output_control_state_reset/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

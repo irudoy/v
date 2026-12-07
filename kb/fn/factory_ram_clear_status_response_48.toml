@@ -1,0 +1,17 @@
+title = "Send factory bench 0x48 response for SID 0x80 0x08 RAM clear"
+summary = """
+Formats a 0x48 status response (including a 4-byte status word when param_1 \
+== 0) for conditional_startup_ram_clear_service (0002fc24)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002fcc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002fcc2"

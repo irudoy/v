@@ -1,0 +1,17 @@
+title = "Transmit next diagnostic TX buffer byte and arm TEIE on end"
+summary = """
+Writes the next byte from the diagnostic TX buffer to SCI TDR, advances the \
+TX index, and enables TEIE when the final byte is loaded."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002ecbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ecbe"

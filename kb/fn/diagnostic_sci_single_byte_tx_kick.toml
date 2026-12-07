@@ -1,0 +1,17 @@
+title = "Disable SCI RX and transmit one byte via diagnostic SCI"
+summary = """
+Calls diagnostic_sci_disable_rx_irq (0002f866), writes the argument byte to \
+diagnostic SCI TDR, and clears TDRE in SSR."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002e9e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e9e0"

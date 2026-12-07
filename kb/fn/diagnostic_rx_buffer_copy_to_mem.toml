@@ -1,0 +1,17 @@
+title = "Copy payload bytes from diagnostic RX buffer to target memory"
+summary = """
+Copies param_3 bytes starting at offset param_2 of the diagnostic RX buffer \
+into destination pointer param_1."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f306"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f306"

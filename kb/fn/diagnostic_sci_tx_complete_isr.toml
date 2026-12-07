@@ -155,7 +155,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "private-sawfish/fn/7mfk"
+to = "diagnostic_sci_disable_rx_irq/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

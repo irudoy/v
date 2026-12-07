@@ -1,0 +1,17 @@
+title = "Reset K-Line diagnostic transport state, buffers, and flags"
+summary = """
+Clears all KWP/factory transport state variables, timers, watch-stream \
+counters, and session flags, then reloads RX idle timer via 0002f74c."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f66e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f66e"

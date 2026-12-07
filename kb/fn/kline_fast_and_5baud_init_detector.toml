@@ -1,0 +1,18 @@
+title = "Detect K-Line 25 ms fast-init, factory init, and 5-baud 0x33"
+summary = """
+Measures K-Line low/high pulse widths to select protocol 0 (KWP2000), \
+protocol 1 (factory/bench), protocol 2 (CARB 5-baud ISO-9141-2), or protocol \
+3."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f40c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f40c"

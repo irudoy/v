@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "foamy-chowchow/fn"
+to = "nissan_factory_eeprom_service_a0/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -180,7 +180,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "foamy-chowchow/fn"
+to = "nissan_factory_eeprom_service_a0/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

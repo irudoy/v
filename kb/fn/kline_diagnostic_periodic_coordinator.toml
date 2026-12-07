@@ -1,0 +1,18 @@
+title = "Top-level periodic K-Line diagnostic task coordinator"
+summary = """
+Runs K-Line init detector 0002f40c, session timeout monitor 0002e982, and \
+status DID packers 0002e628, then dispatches CARB ISO-9141 handler 00035338 \
+(protocol 2) or KWP/factory transport FSM 0002ea0a."""
+level = "code"
+role = "dispatch"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002e928"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e928"

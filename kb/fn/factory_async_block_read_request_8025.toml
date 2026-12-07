@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0x80 0x25 async memory/EEPROM read"
+summary = """
+Queues an asynchronous block read request (mode 1 or 2, length up to 240 \
+bytes) to be polled by 000305a2."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00030514"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00030514"

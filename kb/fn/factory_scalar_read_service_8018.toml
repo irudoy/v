@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0x80 0x18 scalar memory read"
+summary = """
+Validates width (1, 2, or 4 bytes) and delegates to \
+factory_scalar_read_response_58 (00030378) or returns NRC 0x80."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003033c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003033c"

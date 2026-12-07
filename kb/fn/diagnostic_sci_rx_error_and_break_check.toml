@@ -1,0 +1,17 @@
+title = "Check diagnostic SCI framing/overrun errors and K-Line break"
+summary = """
+Inspects SCI SSR bits ORER/FER/PER (0x38), detects K-Line break/init pulses, \
+resets transport on framing break, and clears error flags."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002edea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002edea"

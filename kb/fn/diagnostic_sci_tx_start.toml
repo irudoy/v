@@ -1,0 +1,17 @@
+title = "Kick off diagnostic TX buffer transmission on SH7058 SCI"
+summary = """
+Disables SCI RX when appropriate, loads byte 0 into SCI TDR, clears TDRE, \
+and enables TIE/TEIE interrupts for frame transmission."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f76e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f76e"

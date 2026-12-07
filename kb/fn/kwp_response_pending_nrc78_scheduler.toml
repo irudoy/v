@@ -1,0 +1,17 @@
+title = "Schedule periodic KWP2000 NRC 0x78 ResponsePending frames"
+summary = """
+Tracks a pending long-running diagnostic request and periodically emits NRC \
+0x78 via 00034114 whenever the 10-tick pending timer expires."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002ecf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ecf8"

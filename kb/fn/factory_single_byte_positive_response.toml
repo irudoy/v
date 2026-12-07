@@ -1,0 +1,17 @@
+title = "Transmit 1-byte positive response in factory bench protocol"
+summary = """
+Wraps positive response byte param_1 with a 1-byte length header and \
+checksum and starts SCI transmission."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00030454"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00030454"

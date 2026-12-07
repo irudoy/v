@@ -1,0 +1,17 @@
+title = "Build and send 62-byte 7MFKAVN86 ECU banner in 0x5A response"
+summary = """
+Copies 62 bytes of the 7MFKAVN86 ECU identification string into a 0x5a \
+positive response frame and transmits via SCI."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000302da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000302da"

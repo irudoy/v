@@ -1,0 +1,17 @@
+title = "Aggregate SID 0x30 Active Test flags and run VTC active test"
+summary = """
+Scans the 18 Active Test enable flag bytes, sets/clears the aggregate Active \
+Test status bit, and calls vtc_output_control_active_test (0002e466)."""
+level = "code"
+role = "dispatch"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002e66c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e66c"

@@ -1,0 +1,18 @@
+title = "Sample factory periodic watch-list addresses and transmit frame"
+summary = """
+Called by 0002f1d8. When streaming is active and the interval expires, reads \
+all registered 1-, 2-, and 4-byte addresses into TX buffer and starts SCI \
+TX."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000300a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000300a2"

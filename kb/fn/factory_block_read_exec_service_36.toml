@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0x36 memory block read execution"
+summary = """
+Reads the block configured by SID 0x35 via 0002f32a into a 0x76 response \
+frame, appends checksum, and starts SCI TX (NRC 0x22 if unconfigured)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00030200"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00030200"

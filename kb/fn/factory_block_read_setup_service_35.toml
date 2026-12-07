@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0x35 memory block read setup"
+summary = """
+Stores the 32-bit source address and byte count for subsequent SID 0x36 \
+reads, sets armed flag, and returns 0x75."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00030294"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00030294"

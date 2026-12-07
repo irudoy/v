@@ -1,0 +1,18 @@
+title = "Finalize KWP2000 TX header, checksum, and start SCI TX"
+summary = """
+Builds the KWP2000 TX header via 0002f37c, computes and appends the additive \
+checksum via 0002f258, records total length, and kicks off SCI transmission \
+via 0002f76e."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002ec9a"
+former = ["capable-uakari/fn/7mfk-0002ec9a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ec9a"

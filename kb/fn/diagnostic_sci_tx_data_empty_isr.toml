@@ -1,0 +1,17 @@
+title = "Diagnostic SCI transmit-data-empty (TDRE) interrupt handler"
+summary = """
+Streams remaining TX buffer bytes into SCI TDR on TDRE interrupts and \
+disables TIE when the buffer completes."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002f0d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f0d8"

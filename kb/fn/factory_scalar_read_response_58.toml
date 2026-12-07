@@ -1,0 +1,17 @@
+title = "Build and send 0x58 response for scalar memory read"
+summary = """
+Copies 1, 2, or 4 bytes from target address into a 0x58 response frame, \
+appends checksum, and transmits via SCI."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00030378"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00030378"

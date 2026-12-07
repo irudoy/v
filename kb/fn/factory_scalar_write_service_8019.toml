@@ -1,0 +1,17 @@
+title = "Handle factory bench SID 0x80 0x19 scalar memory write"
+summary = """
+Validates width (1, 2, or 4 bytes), writes RX payload to target address, \
+verifies match, and returns 0x59 or NRC 0x40/0x80."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000303dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000303dc"
