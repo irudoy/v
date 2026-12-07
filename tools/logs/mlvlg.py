@@ -186,22 +186,70 @@ def decode_field(descriptor: bytes) -> FieldSpec:
     )
 
 
+def parse_header_and_fields(
+    path: Path, data: bytes | memoryview
+) -> tuple[int, int, tuple[FieldSpec, ...]]:
+    """Validate an MLVLG v2 header and decode its field descriptors from memory."""
+    mv = memoryview(data)
+    if len(mv) < MLG_HEADER_SIZE:
+        raise MlvlgError(f"{path}: truncated MLVLG header")
+    (
+        file_format,
+        version,
+        _timestamp,
+        info_data_start,
+        data_begin,
+        declared_record_length,
+        field_count,
+    ) = struct.unpack_from(">6sHIIIHH", mv, 0)
+    if file_format != b"MLVLG\x00":
+        raise MlvlgError(f"{path}: invalid MLVLG signature")
+    if version != MLG_FORMAT_VERSION:
+        raise MlvlgError(f"{path}: unsupported MLVLG version {version}")
+    if info_data_start != 0:
+        raise MlvlgError(f"{path}: unexpected MLVLG info-data section")
+    expected_data_begin = MLG_HEADER_SIZE + field_count * MLG_FIELD_SIZE
+    if data_begin != expected_data_begin:
+        raise MlvlgError(
+            f"{path}: data begins at {data_begin}, expected "
+            f"{expected_data_begin}"
+        )
+    if len(mv) < expected_data_begin:
+        raise MlvlgError(f"{path}: truncated MLVLG field descriptors")
+    descriptors = bytes(mv[MLG_HEADER_SIZE:expected_data_begin])
+    fields = tuple(
+        decode_field(
+            descriptors[
+                index * MLG_FIELD_SIZE : (index + 1) * MLG_FIELD_SIZE
+            ]
+        )
+        for index in range(field_count)
+    )
+    actual_record_length = record_length(fields)
+    if declared_record_length != actual_record_length:
+        raise MlvlgError(
+            f"{path}: record length is {declared_record_length}, "
+            f"descriptors require {actual_record_length}"
+        )
+    return data_begin, declared_record_length, fields
+
+
 def read_fields(path: Path) -> tuple[FieldSpec, ...]:
     """Return the field descriptors declared by an MLVLG header."""
 
-    data = Path(path).read_bytes()
-    if len(data) < MLG_HEADER_SIZE:
-        raise MlvlgError(f"{path}: truncated MLVLG header")
-    field_count = struct.unpack(">H", data[22:MLG_HEADER_SIZE])[0]
-    end = MLG_HEADER_SIZE + field_count * MLG_FIELD_SIZE
-    if len(data) < end:
+    with Path(path).open("rb") as stream:
+        header = stream.read(MLG_HEADER_SIZE)
+        if len(header) < MLG_HEADER_SIZE:
+            raise MlvlgError(f"{path}: truncated MLVLG header")
+        field_count = struct.unpack(">H", header[22:MLG_HEADER_SIZE])[0]
+        desc_len = field_count * MLG_FIELD_SIZE
+        descriptors = stream.read(desc_len)
+    if len(descriptors) < desc_len:
         raise MlvlgError(f"{path}: truncated MLVLG field descriptors")
     return tuple(
         decode_field(
-            data[
-                MLG_HEADER_SIZE
-                + index * MLG_FIELD_SIZE : MLG_HEADER_SIZE
-                + (index + 1) * MLG_FIELD_SIZE
+            descriptors[
+                index * MLG_FIELD_SIZE : (index + 1) * MLG_FIELD_SIZE
             ]
         )
         for index in range(field_count)
