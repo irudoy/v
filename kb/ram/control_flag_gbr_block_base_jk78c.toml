@@ -1,10 +1,16 @@
+summary = """
+JK78C-family shared control-flag byte and GBR block base (homologous to \
+7mfk:ffff2470) read/written by accelerator_pedal_high_state_comparator, \
+idle_air_drive_load_latch_sum, and ignition_bfs_coolant_window_ramp_update, \
+and loaded as GBR base in rev_fuel_cut_state_machine (+0x25 for \
+rev_fuel_cut_state, +0x79 for rev_fuel_cut_delay)."""
 home = "jk78c"
 
 [[symbol]]
 layout = "jk71b"
 address = "ffff2330"
-name = "radiant-scallop"
 level = "code"
+former = ["radiant-scallop/ram/jk71b-ffff2330"]
 note = """
 Direct stock-binary bin-reader match against jk78c:0006aec6 (reader \
 00069994, pool 00069b34, 95 masked words)."""
@@ -22,8 +28,8 @@ Direct stock-binary bin-reader match against jk78c:0006aec6 (reader \
 [[symbol]]
 layout = "jk75c"
 address = "ffff2340"
-name = "fair-mussel"
 level = "code"
+former = ["fair-mussel/ram/jk75c-ffff2340"]
 note = """
 Direct stock-binary bin-reader match against jk78c:0006aec6 (reader \
 00069ea0, pool 0006a040, 95 masked words)."""
@@ -41,7 +47,7 @@ Direct stock-binary bin-reader match against jk78c:0006aec6 (reader \
 [[symbol]]
 layout = "jk78c"
 address = "ffff23d0"
-name = "nonchalant-python"
+former = ["nonchalant-python/ram/jk78c-ffff23d0"]
 
 [[symbol.evidence]]
 kind = "l0"

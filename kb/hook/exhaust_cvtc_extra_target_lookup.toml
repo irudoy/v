@@ -1,10 +1,14 @@
+summary = """
+Dual-CVTC 8MFK literal-pool hook inside exhaust_cvtc_target_surface_lookup \
+(jk00c:000c5a44 / jk00d:000c5a80) pointing at exhaust_lookup/fn for the \
+separate exhaust-cam target surface family."""
 home = "jk00c"
 width = 32
 
 [[symbol]]
 layout = "jk00c"
 address = "000c5b58"
-name = "noisy-smilodon"
+former = ["noisy-smilodon/hook/jk00c-000c5b58"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -14,7 +18,7 @@ at = "jk00c:000c5aaa"
 [[symbol]]
 layout = "jk00d"
 address = "000c5b94"
-name = "thundering-mayfly"
+former = ["thundering-mayfly/hook/jk00d-000c5b94"]
 
 [[symbol.evidence]]
 kind = "l0"

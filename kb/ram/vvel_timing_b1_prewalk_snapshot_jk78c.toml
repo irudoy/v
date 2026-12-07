@@ -17,7 +17,7 @@ role = "shaft angle input"
 [[symbol]]
 layout = "jk78c"
 address = "ffff2670"
-name = "original-muskox"
+former = ["original-muskox/ram/jk78c-ffff2670"]
 
 [[symbol.evidence]]
 kind = "l0"

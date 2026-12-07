@@ -1,3 +1,10 @@
+summary = """
+Raw 16-bit Bank 1 VVEL timing word decoded from HCAN0 RX frame 0x22A bytes \
+0-1 by hcan0_rx_22a_decode_jk78c (000ee138) and published to \
+vvel_timing_b1_jk78c (ffff276e) by 000edf62."""
+width = 16
+signed = false
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
@@ -8,7 +15,7 @@ role = "received frame word"
 [[symbol]]
 layout = "jk78c"
 address = "ffff41ac"
-name = "scarlet-anteater"
+former = ["scarlet-anteater/ram/jk78c-ffff41ac"]
 
 [[symbol.evidence]]
 kind = "l0"

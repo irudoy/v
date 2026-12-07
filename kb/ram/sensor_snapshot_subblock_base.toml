@@ -1,10 +1,15 @@
+summary = """
+Base of the periodic sensor-snapshot sub-block (jk78c:ffff1084, \
+jk71b/jk75c:ffff1084; homologous to 7mfk:ffff1094) whose +0x00/+0x02 words \
+are read by closed_loop_af_dual_bank_iir_and_state_update and whose +0x61 \
+byte supplies rev_fuel_cut_selector to rev_fuel_cut_state_machine."""
 home = "jk78c"
 
 [[symbol]]
 layout = "jk71b"
 address = "ffff1084"
-name = "caped-reindeer"
 level = "code"
+former = ["caped-reindeer/ram/jk71b-ffff1084"]
 note = """
 Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
 00069994, pool 00069b1c, 95 masked words)."""
@@ -22,8 +27,8 @@ Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
 [[symbol]]
 layout = "jk75c"
 address = "ffff1084"
-name = "stirring-dormouse"
 level = "code"
+former = ["stirring-dormouse/ram/jk75c-ffff1084"]
 note = """
 Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
 00069ea0, pool 0006a028, 95 masked words)."""
@@ -41,7 +46,7 @@ Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
 [[symbol]]
 layout = "jk78c"
 address = "ffff1084"
-name = "cocky-quetzal"
+former = ["cocky-quetzal/ram/jk78c-ffff1084"]
 
 [[symbol.evidence]]
 kind = "l0"

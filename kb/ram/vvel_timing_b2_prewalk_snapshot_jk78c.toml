@@ -17,7 +17,7 @@ role = "shaft angle input"
 [[symbol]]
 layout = "jk78c"
 address = "ffff2672"
-name = "keen-seal"
+former = ["keen-seal/ram/jk78c-ffff2672"]
 
 [[symbol.evidence]]
 kind = "l0"

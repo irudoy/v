@@ -1,3 +1,9 @@
+summary = """
+Base address (0xffff3e5f) of the 30 x 10-byte HCAN0 (private VVEL bus) \
+mailbox software shadow array on JK78C, accessed by \
+hcan0_periodic_rx_dispatch_jk78c (000edc70) and \
+hcan0_periodic_tx_dispatch_jk78c (000ede12)."""
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
@@ -8,7 +14,7 @@ role = "HCAN0 shadow base"
 [[symbol]]
 layout = "jk78c"
 address = "ffff3e5f"
-name = "passionate-camel"
+former = ["passionate-camel/ram/jk78c-ffff3e5f"]
 
 [[symbol.evidence]]
 kind = "l0"

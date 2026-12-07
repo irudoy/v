@@ -36,9 +36,92 @@ kind = "spec"
 supports = "identity"
 key = "sensor-struct"
 
+[[symbol]]
+layout = "jk71b"
+address = "ffff118c"
+level = "code"
+former = ["amigurumi-marmoset/ram/jk71b-ffff118c"]
+note = """
+Direct stock-binary bin-reader match against jk78c:0006af1a (reader \
+00069994, pool 00069b20, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000699f6"
+to = "jk78c:0006af1a"
+value = {pool = "00069b20", reader = "00069994", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006af1a (reader \
+00069994, pool 00069b20, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk71b:000699f6"
+to = "jk78c:0006af1a"
+value = {pool = "00069b20", reader = "00069994", words = 95}
+
+[[symbol]]
+layout = "jk75c"
+address = "ffff118c"
+level = "code"
+former = ["orange-dalmatian/ram/jk75c-ffff118c"]
+note = """
+Direct stock-binary bin-reader match against jk78c:0006af1a (reader \
+00069ea0, pool 0006a02c, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00069f02"
+to = "jk78c:0006af1a"
+value = {pool = "0006a02c", reader = "00069ea0", words = 95}
+note = """
+Direct stock-binary bin-reader match against jk78c:0006af1a (reader \
+00069ea0, pool 0006a02c, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jk75c:00069f02"
+to = "jk78c:0006af1a"
+value = {pool = "0006a02c", reader = "00069ea0", words = 95}
+
+[[symbol]]
+layout = "jk78c"
+address = "ffff118c"
+former = ["nebulous-binturong/ram/jk78c-ffff118c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006b048"
+
 [[link]]
 type = "reader"
 to = "ignition_bfs_ramp_builder/fn"
 layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
+
+[[link]]
+type = "reader"
+to = "rev_fuel_cut_state_machine/fn"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006b048"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00069b20"
+value = "ffff118c"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0006a02c"
+value = "ffff118c"

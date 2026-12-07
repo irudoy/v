@@ -1,3 +1,10 @@
+summary = """
+Raw 16-bit Bank 2 VVEL timing word decoded from HCAN0 RX frame 0x22A bytes \
+2-3 by hcan0_rx_22a_decode_jk78c (000ee138) and published to \
+vvel_timing_b2_jk78c (ffff2770) by 000edf62."""
+width = 16
+signed = false
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
@@ -8,7 +15,7 @@ role = "received frame word"
 [[symbol]]
 layout = "jk78c"
 address = "ffff41ae"
-name = "gabby-scorpion"
+former = ["gabby-scorpion/ram/jk78c-ffff41ae"]
 
 [[symbol.evidence]]
 kind = "l0"

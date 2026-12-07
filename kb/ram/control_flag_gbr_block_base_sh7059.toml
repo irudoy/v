@@ -1,10 +1,15 @@
+summary = """
+SH7059 shared control-flag byte and GBR block base read/written by \
+accelerator_pedal_high_state_comparator, idle_air_drive_load_latch_sum, and \
+ignition_bfs_coolant_window_ramp_update, and loaded as GBR base in \
+rev_fuel_cut_state_machine (+0x28 for rev_fuel_cut_state)."""
 home = "1me3b"
 
 [[symbol]]
 layout = "1bu4a"
 address = "fffe9462"
-name = "pretty-alligator"
 level = "code"
+former = ["pretty-alligator/ram/1bu4a-fffe9462"]
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007af7e, pool 0007b130, 41 masked words)."""
@@ -22,7 +27,7 @@ Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "fffe946e"
-name = "juicy-peacock"
+former = ["juicy-peacock/ram/1ek7a-fffe946e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -31,7 +36,7 @@ at = "1ek7a:0007ca00"
 [[symbol]]
 layout = "1me3b"
 address = "fffe9462"
-name = "rapid-nyala"
+former = ["rapid-nyala/ram/1me3b-fffe9462"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -41,8 +46,8 @@ at = "1me3b:0007b310"
 [[symbol]]
 layout = "1mh2a"
 address = "fffe946a"
-name = "electric-husky"
 level = "code"
+former = ["electric-husky/ram/1mh2a-fffe946a"]
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007b740, pool 0007b8b0, 95 masked words)."""
@@ -60,8 +65,8 @@ Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 [[symbol]]
 layout = "1my2a"
 address = "fffe9474"
-name = "ebony-marmot"
 level = "code"
+former = ["ebony-marmot/ram/1my2a-fffe9474"]
 note = """
 Anchored stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007c5fe, pool 0007c7d4, anchor 0007c67e/0007b1bc, 19 shape-masked words)."""
@@ -77,10 +82,28 @@ Anchored stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007c5fe, pool 0007c7d4, anchor 0007c67e/0007b1bc, 19 shape-masked words)."""
 
 [[symbol]]
+layout = "1nd"
+address = "fffe9492"
+former = ["malachite-crane/ram/1nd-fffe9492"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00076c84"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000a19f8"
+to = "1me3b:000a79e8"
+count = 1
+value = 312
+
+[[symbol]]
 layout = "1nk6a"
 address = "fffe945e"
-name = "thundering-shrew"
 level = "code"
+former = ["thundering-shrew/ram/1nk6a-fffe945e"]
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007b4f0, pool 0007b660, 95 masked words)."""
@@ -98,8 +121,8 @@ Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 [[symbol]]
 layout = "1pn5a"
 address = "fffe946e"
-name = "astonishing-avocet"
 level = "code"
+former = ["astonishing-avocet/ram/1pn5a-fffe946e"]
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
 0007c894, pool 0007ca04, 95 masked words)."""
@@ -117,8 +140,8 @@ Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
 [[symbol]]
 layout = "1ww3b"
 address = "fffe9462"
-name = "banana-wolverine"
 level = "code"
+former = ["banana-wolverine/ram/1ww3b-fffe9462"]
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007b4d4, pool 0007b644, 95 masked words)."""
@@ -138,37 +161,19 @@ type = "reader"
 to = "rev_fuel_cut_state_machine/fn"
 
 [[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1me3b:0007b310"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:0007ca00"
-
-[[link.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "1pn5a:0007ca04"
-value = "fffe946e"
-
-[[link.evidence]]
 kind = "rom-bytes"
 supports = "identity"
 at = "1bu4a:0007b130"
 value = "fffe9462"
 
 [[link.evidence]]
-kind = "rom-bytes"
-supports = "identity"
-at = "1ww3b:0007b644"
-value = "fffe9462"
+kind = "l0"
+at = "1ek7a:0007ca00"
 
 [[link.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
-at = "1my2a:0007c7d4"
-value = "fffe9474"
+at = "1me3b:0007b310"
 
 [[link.evidence]]
 kind = "rom-bytes"
@@ -179,5 +184,28 @@ value = "fffe946a"
 [[link.evidence]]
 kind = "rom-bytes"
 supports = "identity"
+at = "1my2a:0007c7d4"
+value = "fffe9474"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00076c84"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
 at = "1nk6a:0007b660"
 value = "fffe945e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007ca04"
+value = "fffe946e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0007b644"
+value = "fffe9462"

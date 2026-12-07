@@ -938,7 +938,7 @@ hook = "eeprom_periodic_task/hook"
 replacement = "000e31a0"
 
 [target.hooks.exhaust_cvtc_target_lookup]
-hook = "noisy-smilodon/hook"
+hook = "exhaust_cvtc_extra_target_lookup/hook"
 replacement = "000e1700"
 
 [target.hooks.fuel_compensation_lookup_runtime]
@@ -1119,7 +1119,7 @@ hook = "eeprom_periodic_task/hook"
 replacement = "000e31a0"
 
 [target.hooks.exhaust_cvtc_target_lookup]
-hook = "noisy-smilodon/hook"
+hook = "exhaust_cvtc_extra_target_lookup/hook"
 replacement = "000e1700"
 
 [target.hooks.fuel_compensation_lookup_runtime]
