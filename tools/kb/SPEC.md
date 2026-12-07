@@ -2188,7 +2188,12 @@ security boundary: the gates validate every file whatever wrote it.
   `workdir` when supplied, otherwise the session working directory.
 - A directory above the guarded trees and projections stays open to reads
   and ignore-aware searches. Recursive grep and Git grep inspect ancestor
-  search scopes separately and refuse protected descendants.
+  search scopes separately and refuse protected descendants. Directory
+  mutations (`rm -r`/`-R`/`-d`, `mv`, and `cp -R`/`-a`) check protected edit
+  scopes across all guarded trees and projections, allow operations outside
+  protected scopes (including paths outside the repository), and inspect
+  overwritten targets when recursive `cp` merges into an existing repository
+  directory.
 - `.ignore` excludes the root trees `kb/` and `l0/` and guarded projections
   from ripgrep, so a repository-wide `Grep` does not return their contents.
 - The Memgraph MCP server and Memgraph Lab stay open for exploring the main

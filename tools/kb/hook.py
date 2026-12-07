@@ -741,7 +741,12 @@ class Guard:
                 return f"cannot inspect filesystem command: {error}; use supported literal operands."
             if filesystem is not None:
                 for mode, values in filesystem:
-                    reason = self.shell_paths(values, mode, cwd)
+                    if mode == "edit_scope":
+                        reason = self.edit_scopes(values, cwd)
+                    elif mode == "copy_dir":
+                        reason = self.copy_directory_targets(values, cwd)
+                    else:
+                        reason = self.shell_paths(values, mode, cwd)
                     if reason:
                         return reason
                 continue
@@ -874,6 +879,78 @@ class Guard:
                             for part, pattern in zip(relative, boundary))):
                         return ("the recursive search scope contains protected knowledge; "
                                 "use rg for ordinary sources or `uv run kb find <words>`.")
+        return None
+
+    def edit_scopes(self, values, cwd):
+        """Refuse directory mutations in or above guarded trees or projections.
+
+        Check explicit operands, then compare declared edit boundaries (all
+        guarded trees and all projections, regardless of read policy or marked
+        section). A glob has at least the scope of its fixed directory prefix.
+        """
+        reason = self.shell_paths(values, "edit", cwd)
+        if reason:
+            return reason
+        protected = [tree.split("/") for tree in self.trees]
+        protected += [pattern.split("/") for entry in self.projections
+                      for pattern in expand(split(entry["path"])[0])]
+        for value in values:
+            if not value or value == "-":
+                continue
+            literal = re.search(r"\s", value) and not getattr(value, "brace", False)
+            options = [value] if literal else expand(value)
+            for option in options:
+                path = os.path.expanduser(option)
+                first = next((index for index, char in enumerate(path) if char in "*?["), None)
+                if first is not None:
+                    prefix = path[:first]
+                    path = prefix if prefix.endswith("/") else str(Path(prefix).parent)
+                raw = Path(path) if os.path.isabs(path) else cwd / path
+                for scope in (raw.resolve(), Path(os.path.normpath(raw))):
+                    if self.root.is_relative_to(scope):
+                        relative = []
+                    elif scope.is_relative_to(self.root):
+                        relative = list(scope.relative_to(self.root).parts)
+                    else:
+                        continue
+                    for boundary in protected:
+                        self.overdue()
+                        if (len(relative) <= len(boundary) and all(fnmatch.fnmatchcase(part, pattern)
+                                for part, pattern in zip(relative, boundary))):
+                            return ("the directory mutation scope contains protected knowledge or "
+                                    "projections; use explicit non-protected file paths or the KB command.")
+        return None
+
+    def copy_directory_targets(self, pairs, cwd):
+        """Check overwritten destinations when recursive cp merges into an existing repository directory."""
+        for source, destination in pairs:
+            src = Path(os.path.expanduser(source))
+            if not src.is_absolute():
+                src = cwd / src
+            dst = Path(os.path.expanduser(destination))
+            if not dst.is_absolute():
+                dst = cwd / dst
+            if not src.is_dir() or not dst.is_dir():
+                continue
+            if self.relative(str(dst), cwd) is None:
+                continue
+            for dirpath, dirnames, filenames in os.walk(src, followlinks=False):
+                self.overdue()
+                rel = Path(dirpath).relative_to(src)
+                for name in dirnames:
+                    target = dst / rel / name
+                    reason = self.path_check(str(target), "edit")
+                    if reason:
+                        return reason
+                    if target.is_symlink():
+                        reason = self.edit_scopes([str(target)], cwd)
+                        if reason:
+                            return reason
+                for name in filenames:
+                    target = dst / rel / name
+                    reason = self.path_check(str(target), "edit")
+                    if reason:
+                        return reason
         return None
 
     def git_operation(self, words, cwd, environment=None):
@@ -1419,9 +1496,9 @@ def filesystem_profiles():
                           "--show-c-function", "--strip-trailing-cr", "--text", "--side-by-side"},
                          {"--algorithm", "--ifdef", "--ignore-matching-lines", "--show-function-line",
                           "--label", "--tabsize", "--width"}),
-        "cp": contract("edit", "cfinpPHLNsvXxl"),
+        "cp": contract("edit", "acfinpPHLNRsvXxl"),
         "mv": contract("edit", "finhv"),
-        "rm": contract("edit", "fiIvWx"),
+        "rm": contract("edit", "dfiIRrvWx"),
         "tee": contract("edit", "ai"),
         "touch": contract("edit", "achm", "Adt", {"-r"}),
         "truncate": contract("edit", "c", "s", {"-r"}),
@@ -1458,12 +1535,18 @@ def find_paths(args, profile):
     return paths
 
 
+def _is_dot_dir(path):
+    """Whether a path ends in a dot or root directory component."""
+    return path in {".", "..", "/"} or path.endswith(("/.", "/.."))
+
+
 def filesystem_operations(words, variables, cwd, environment=None):
     """Explicit file checks for a supported filesystem command, or None.
 
     Sources, references and destinations retain path checks. Only confirmed
-    data positions receive exemptions. Directory sources and indirect modes
-    require separate contracts and are refused by this finite subset.
+    data positions receive exemptions. Directory mutations (`rm -r/-R/-d`,
+    `mv`, and `cp -R/-a`) require protected edit-scope checks; dereferencing
+    recursive copies (`cp -RL`/`-r`) and indirect modes remain refused.
     """
     program = os.path.basename(shell_value(words[0], variables))
     profile = filesystem_profiles().get(program)
@@ -1526,16 +1609,53 @@ def filesystem_operations(words, variables, cwd, environment=None):
         raise ValueError("archive-member syntax")
     if program == "diff" and any((cwd / path).is_dir() for path in paths):
         raise ValueError("diff requires individual files; directory comparisons are unsupported")
+    if program == "rm":
+        if any(option in {"-d", "-R", "-r"} for option, _ in seen) or any(
+                (cwd / os.path.expanduser(path)).is_dir() for path in paths):
+            operations.append(("edit_scope", paths))
     if program in {"cp", "mv", "install"}:
         mkdir = program == "install" and any(option == "-d" for option, _ in seen)
         if not mkdir:
             if len(paths) < 2:
                 raise ValueError(f"{program} requires sources and a destination")
             sources, target = paths[:-1], paths[-1]
-            if any(glob.has_magic(path) or (cwd / path).is_dir() for path in sources):
-                raise ValueError("copy/move/install requires literal non-directory sources")
-            if (cwd / target).is_dir() or target.endswith("/") or len(sources) > 1:
-                operations.append(("edit", [str(Path(target) / Path(source).name) for source in sources]))
+            if any(glob.has_magic(path) or getattr(path, "brace", False) for path in sources):
+                raise ValueError("copy/move/install requires literal sources")
+            recursive = program == "cp" and any(option in {"-R", "-a"} for option, _ in seen)
+            if recursive and any(option == "-L" for option, _ in seen):
+                raise ValueError("recursive cp with -L is unsupported")
+            dir_sources = [path for path in sources if (cwd / os.path.expanduser(path)).is_dir()]
+            if dir_sources and (program == "install" or (program == "cp" and not recursive)):
+                raise ValueError(f"{program} requires literal non-directory sources")
+            target_is_dir = ((cwd / os.path.expanduser(target)).is_dir()
+                             or target.endswith("/") or len(sources) > 1)
+            no_follow_target = program == "mv" and any(option == "-h" for option, _ in seen)
+            if target_is_dir:
+                constructed = [
+                    str(Path(target) / Path(source).name)
+                    for source in sources
+                    if not (_is_dot_dir(source) or (program == "cp" and source.endswith("/")))
+                ]
+                if constructed:
+                    operations.append(("edit", constructed))
+            if program == "mv" or recursive:
+                scope_paths = list(sources)
+                copy_pairs = []
+                for source in sources:
+                    contents_only = program == "cp" and (source.endswith("/") or _is_dot_dir(source))
+                    if contents_only or _is_dot_dir(source) or not target_is_dir:
+                        dest = target
+                    elif no_follow_target:
+                        scope_paths.append(target)
+                        dest = str(Path(target) / Path(source).name)
+                    else:
+                        dest = str(Path(target) / Path(source).name)
+                    scope_paths.append(dest)
+                    if recursive:
+                        copy_pairs.append((source, dest))
+                operations.append(("edit_scope", scope_paths))
+                if copy_pairs:
+                    operations.append(("copy_dir", copy_pairs))
     return operations
 
 

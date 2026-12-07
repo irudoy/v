@@ -322,9 +322,9 @@ The accepted forms are a conservative subset of these manuals.
 | `strings` | Input files, representation data and documented initial `-number`; response files and archive-member syntax are refused | `man 1 strings` |
 | `cmp` | Input files receive read checks; byte limits and offsets are option data; positional offsets conservatively retain path checks | `man 1 cmp` |
 | `diff` | Individual input files and `-X` / `--exclude-from` pattern files receive read checks; labels and comparison/output-format settings are data; directory comparisons, recursion and pagers are refused | `man 1 diff` |
-| `cp` | Sources and destinations receive edit checks; destination directories also check every constructed filename | `man 1 cp` |
-| `mv` | The same destination checks; directory sources are refused | `man 1 mv` |
-| `rm` | File operands receive edit checks; recursive modes are refused | `man 1 rm` |
+| `cp` | Sources and destinations receive edit checks; destination directories also check every constructed filename; `-R` and `-a` accept literal directory sources outside protected edit scopes and check overwritten entries inside existing repository targets (`-r` and recursive `-L` are refused) | `man 1 cp` |
+| `mv` | Sources, destinations and constructed filenames receive edit checks; literal directory sources check protected edit scopes | `man 1 mv` |
+| `rm` | File operands receive edit checks; `-r`, `-R` and `-d` also check protected edit scopes for every operand and fixed glob prefix | `man 1 rm` |
 | `tee` | Output files receive edit checks | `man 1 tee` |
 | `touch` | Targets and reference files receive conservative edit checks; time adjustments remain literal data | `man 1 touch` |
 | `truncate` | Targets and reference files receive conservative edit checks; sizes remain literal data | `man 1 truncate` |
@@ -336,14 +336,20 @@ files or commands outside the visible argv. `sort` checks `TMPDIR` as a
 potential output directory, including inherited values. Prefix assignments
 receive the same checks as the inherited environment.
 
-Copy, move and install sources are literal paths to individual files; directory
-and pattern sources are refused. Backup, metadata-log, external-program and
-indirect file-list options are absent. `@` arguments and pager startup commands
-are refused. A file operand `-` is accepted only for the documented `cat` and
-`xxd` stream forms; use `./-` for an actual filename. Symbolic links and
-constructed destinations retain the ordinary path checks and budgets.
-Explicit executable paths receive read checks before command-name trust,
-including both the `uv` executable and its invoked program.
+Copy, move and install sources are literal paths without glob or brace
+patterns; non-recursive `cp` and `install` refuse directory sources. Recursive
+`cp` (`-R`, `-a`), `mv`, and recursive/directory `rm` (`-r`, `-R`, `-d`) check
+that neither source nor destination lies in or above any guarded tree or
+projection (including open-read and marked-section projections); recursive `cp`
+merging into an existing repository directory also checks each overwritten
+destination within `PATH_BUDGET`, and refuses `-r` and recursive `-L` because
+BSD dereferences symlinks during traversal. Backup, metadata-log,
+external-program and indirect file-list options are absent. `@` arguments and
+pager startup commands are refused. A file operand `-` is accepted only for the
+documented `cat` and `xxd` stream forms; use `./-` for an actual filename.
+Symbolic links and constructed destinations retain the ordinary path checks and
+budgets. Explicit executable paths receive read checks before command-name
+trust, including both the `uv` executable and its invoked program.
 
 `sed`, `awk` and `gawk` use a closed editor subset from the installed
 `man 1 sed` and `man 1 awk`. A positional program closes option parsing;

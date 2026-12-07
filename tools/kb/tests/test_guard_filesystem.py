@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from pathlib import Path
 import os
 import shlex
+import tempfile
 from unittest import mock
 
 from kb import project
@@ -123,7 +124,8 @@ class FilesystemOperandTest(GuardCase):
             "wc -lm open.txt", "ls -la open.txt", "less -NS open.txt", "more open.txt",
             "od -A x -N16 -t x1 open.txt", "xxd -c 8 -l 16 open.txt",
             "strings -n4 -t x open.txt", "strings -4 open.txt", "cp -np open.txt other.txt",
-            "mv -n open.txt other.txt", "rm -f open.txt", "tee -a other.txt",
+            "cp -R open.txt other.txt", "mv -n open.txt other.txt", "rm -f open.txt",
+            "rm -r other.txt", "rm -df other.txt", "tee -a other.txt",
             "touch -t 202601010000 other.txt", "truncate -s0 other.txt",
             "install -m644 -g staff open.txt other.txt", "install -d new-dir",
         )
@@ -138,9 +140,10 @@ class FilesystemOperandTest(GuardCase):
             "ls -R .", "ls -L .", "ls -D format .",
             "less -oother.txt open.txt", "less -kopen.txt other.txt", "less -Topen.txt",
             "more +!cat", "xxd -cols 8 open.txt", "xxd -c8 open.txt", "xxd -rp open.txt",
-            "strings @open.txt", "strings 'open.txt(member)'", "cp -R open.txt other.txt",
+            "strings @open.txt", "strings 'open.txt(member)'", "cp -r open.txt other.txt",
+            "cp -RL open.txt other.txt", "cp -aL open.txt other.txt",
             "cp -S suffix open.txt other.txt", "mv --backup open.txt other.txt",
-            "rm -r other.txt", "tee --output-error=warn other.txt", "touch --reference=open.txt other.txt",
+            "rm --recursive other.txt", "tee --output-error=warn other.txt", "touch --reference=open.txt other.txt",
             "truncate --size=0 other.txt", "install -D open.txt other.txt", "install -S open.txt other.txt",
             "install -Mmetalog open.txt other.txt", "cut -d kb/* -f1 open.txt",
         )
@@ -179,8 +182,71 @@ class FilesystemOperandTest(GuardCase):
                     self.assertIsNotNone(self.decision(f"{program} -- {args}"))
             with self.subTest(program=program):
                 self.assertIsNone(self.decision(f"{program} -- input/open.txt output/"))
-                self.assertIsNotNone(self.decision(f"{program} -- input output/"))
+                if program == "mv":
+                    self.assertIsNone(self.decision(f"{program} -- input output/"))
+                else:
+                    self.assertIsNotNone(self.decision(f"{program} -- input output/"))
                 self.assertIsNotNone(self.decision(f"{program} -- input/* output/"))
+                self.assertIsNotNone(self.decision(f"{program} -- input/{{open.txt,GUIDE.md}} output/"))
+
+    def test_directory_mutations_allow_non_protected_scopes_and_refuse_protected_ones(self):
+        source_dir = self.root / "input"
+        source_dir.mkdir()
+        for name in ("GUIDE.md", "JK08A.xml", "open.txt"):
+            (source_dir / name).write_text("synthetic\n", encoding="utf-8")
+        (self.root / "output").mkdir()
+        (self.root / "output/GUIDE.md").symlink_to(self.root / "GUIDE.md")
+        (self.root / "merge").mkdir()
+        (self.root / "merge/input").mkdir()
+        (self.root / "merge/input/GUIDE.md").symlink_to(self.root / "GUIDE.md")
+        (self.root / "tmp/app.bundle").mkdir(parents=True)
+        (self.root / "tmp/app.bundle/info.txt").write_text("bundle\n", encoding="utf-8")
+        (self.root / "tmp/clean_target").mkdir(parents=True)
+        self.alias("defs-link", "defs")
+        self.alias("root-link", ".")
+        self.alias("kb-link", "kb")
+        outside_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(outside_dir.cleanup)
+        outside = Path(outside_dir.name).resolve()
+        outside_src = outside / "App.app"
+        outside_dst = outside / "App v12.13.app"
+        outside_src.mkdir(parents=True, exist_ok=True)
+        for command in (
+            f"mv {shlex.quote(str(outside_src))} {shlex.quote(str(outside_dst))}",
+            f"cp -R {shlex.quote(str(outside_src))} {shlex.quote(str(outside_dst))}",
+            f"cp -a {shlex.quote(str(outside_src))} {shlex.quote(str(outside_dst))}",
+            f"rm -rf {shlex.quote(str(outside_dst))}",
+            f"rm -R {shlex.quote(str(outside_src))}",
+            f"cp -R tmp/app.bundle {shlex.quote(str(outside_dst))}",
+            "mv tmp/app.bundle tmp/app-moved.bundle",
+            "mv tmp/app.bundle .",
+            "cp -R tmp/app.bundle tmp/clean_target/",
+            "cp -a tmp/app.bundle tmp/app-copy.bundle",
+            "cp -R input output/",
+            "rm -rf tmp/app.bundle",
+            "rm -rf tmp/*",
+            f"rm -rf {shlex.quote(str(outside))}/*",
+        ):
+            with self.subTest(allowed=command):
+                self.assertIsNone(self.decision(command))
+        for command in (
+            "rm -rf .", "rm -rf ..", f"rm -rf ../{self.root.name}",
+            "rm -rf defs", "rm -rf defs/", "rm -rf defs/*", "rm -rf *",
+            "rm -rf kb", "rm -rf l0", "rm -rf l0/7mfk", "rm -rf GUIDE.md",
+            "rm -rf defs-link", "rm -rf root-link", "rm -rf kb-link",
+            "rm -d defs", "rm -d kb", "rm -d .",
+            "mv defs tmp/defs_bak", "mv kb tmp/kb_bak", "mv l0 tmp/l0_bak",
+            "mv . /outside/repo", "mv defs-link tmp/x", "mv root-link tmp/x",
+            "mv tmp/defs .", "mv tmp/kb .", "mv -h tmp/app.bundle defs-link",
+            "cp -R defs /outside/defs", "cp -R kb /outside/kb", "cp -R l0 /outside/l0",
+            "cp -R . /outside/repo", "cp -R defs-link /outside/defs",
+            "cp -R input/ .", "cp -R input/. .", "cp -R input/ defs/",
+            "cp -R input/ output/", "cp -R input/. output/", "cp -R input merge/",
+            "cp -RL tmp/app.bundle /outside/app", "cp -r tmp/app.bundle /outside/app",
+            "cp tmp/app.bundle /outside/app", "install tmp/app.bundle /outside/app",
+        ):
+            with self.subTest(denied=command):
+                self.assertIsNotNone(self.decision(command))
 
     def test_option_order_stream_markers_and_indirection_are_conservative(self):
         self.alias("-", "kb/names.csv")
