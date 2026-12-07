@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "real-sawfish/reg"
+to = "sh7058_addr4/reg"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -87,7 +87,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "real-sawfish/reg"
+to = "sh7058_addr4/reg"
 via = ["on_chip_adc_four_channel_sampler/fn"]
 layouts = ["7mfk"]
 relies = "structure"

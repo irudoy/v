@@ -38,6 +38,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "atu2_gr1e/reg"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "crank_identified_cylinder_number/ram"
 type = "input"
 end = "owner"
@@ -63,14 +71,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "event_timing_reference_capture_word/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "inescapable-bullfinch/reg"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,6 +139,13 @@ relies = "contract"
 
 [[link]]
 type = "input"
+to = "atu2_gr1e/reg"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "crank_identified_cylinder_number/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -161,13 +168,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "event_timing_reference_capture_word/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "inescapable-bullfinch/reg"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

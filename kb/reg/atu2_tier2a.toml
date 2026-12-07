@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 2 Timer Interrupt Enable Register 2A (TIER2A)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff630"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027268"

@@ -21,7 +21,7 @@ identity = [0, 1, 2]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-mamba/reg"
+to = "atu2_gr1f/reg"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "capable-mamba/reg"
+to = "atu2_gr1f/reg"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

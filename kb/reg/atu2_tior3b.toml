@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 3 Timer I/O Control Register 3B (TIOR3B)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff4aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002729c"

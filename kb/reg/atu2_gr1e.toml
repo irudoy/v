@@ -1,0 +1,21 @@
+summary = "SH7058 ATU-II Channel 1 General Register 1E (GR1E)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff44c"
+former = ["inescapable-bullfinch/reg/7mfk-fffff44c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000271cc"
+
+[[link]]
+type = "reader"
+to = "capture_interval_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

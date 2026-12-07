@@ -1,5 +1,16 @@
 title = "TIER3 timer interrupt enables"
 summary = "Bits 10 and 11 enable the IMI5A and IMI5B dwell timeout interrupts."
+home = "jk78c"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff482"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002727a"
 
 [[symbol]]
 layout = "jk78c"

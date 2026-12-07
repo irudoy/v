@@ -1,0 +1,13 @@
+summary = "SH7058 SCI1 Transmit Data Register (TDR1)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff00b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00004a7e"

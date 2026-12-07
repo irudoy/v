@@ -1,0 +1,13 @@
+summary = "SH7058 SCI3 Receive Data Register (RDR3)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff01d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00040ea0"

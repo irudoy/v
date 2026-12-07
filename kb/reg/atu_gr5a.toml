@@ -1,5 +1,16 @@
 title = "GR5A dwell timeout compare"
 summary = "ATU-II channel 5 compare for timeout slot A. It dispatches IMI5A."
+home = "jk78c"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff4e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000272c8"
 
 [[symbol]]
 layout = "jk78c"

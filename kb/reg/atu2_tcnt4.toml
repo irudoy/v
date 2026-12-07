@@ -1,0 +1,20 @@
+summary = "SH7058 ATU-II Channel 4 Timer Counter (TCNT4)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff4c0"
+former = ["ninja-ermine/reg/7mfk-fffff4c0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000272a4"
+
+[[link]]
+type = "writer"
+to = "atu2_timer_channel_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

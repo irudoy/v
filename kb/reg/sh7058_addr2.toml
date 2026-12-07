@@ -1,0 +1,13 @@
+summary = "SH7058 A/D Converter 0 Data Register 2 (ADDR2H/L)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff804"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002809e"

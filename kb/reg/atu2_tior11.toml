@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 11 Timer I/O Control Register (TIOR11)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff5c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027456"

@@ -1,0 +1,20 @@
+summary = "SH7058 ATU-II Channel 1 Timer Control Register 1B (TCR1B)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff45c"
+former = ["dainty-marmoset/reg/7mfk-fffff45c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00002ad2"
+
+[[link]]
+type = "writer"
+to = "atu2_timer_channel_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-mamba/reg"
+to = "atu2_gr1f/reg"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -139,7 +139,7 @@ relies = "contract"
 
 [[link]]
 type = "input"
-to = "capable-mamba/reg"
+to = "atu2_gr1f/reg"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

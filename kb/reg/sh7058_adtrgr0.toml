@@ -1,0 +1,13 @@
+summary = "SH7058 A/D Converter 0 Trigger Select Register (ADTRGR0)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff76e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00002afa"

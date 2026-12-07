@@ -65,6 +65,16 @@ SH7058/SH7059 Port C data register (PCDR, active-low EEPROM CS bit 4) on \
 1nd"""
 
 [[symbol]]
+layout = "7mfk"
+address = "fffff73e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000025b4"
+
+[[symbol]]
 layout = "jk00c"
 address = "fffff73e"
 level = "code"

@@ -16,7 +16,7 @@ home = "7mfk"
 order = 3
 
 [[step]]
-from = "real-sawfish/reg"
+from = "sh7058_addr4/reg"
 to = "maf_adc_sample_b1/ram"
 effect = "receives"
 sign = "positive"
@@ -24,7 +24,7 @@ via = ["on_chip_adc_four_channel_sampler/fn"]
 note = "ffff1d62 = uint16(fffff808) >> 6"
 
 [[step]]
-from = "zircon-stallion/reg"
+from = "sh7058_addr15/reg"
 to = "maf_adc_sample_b2/ram"
 effect = "receives"
 sign = "positive"

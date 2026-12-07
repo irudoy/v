@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Interval Timer Request Register 2B (ITVRR2B)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff428"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000271a8"

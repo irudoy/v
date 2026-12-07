@@ -2,6 +2,17 @@ title = "TSR3 timer status register"
 summary = """
 ATU-II status for channels 3 through 5. The timeout handlers acknowledge \
 their respective compare match flags."""
+home = "jk78c"
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff480"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020436"
 
 [[symbol]]
 layout = "jk78c"

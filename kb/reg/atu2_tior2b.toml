@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 2 Timer I/O Control Register 2B (TIOR2B)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff626"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0000299e"

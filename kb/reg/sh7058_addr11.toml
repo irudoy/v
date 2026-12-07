@@ -1,0 +1,13 @@
+summary = "SH7058 A/D Converter 0 Data Register 11 (ADDR11H/L)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff816"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00028854"

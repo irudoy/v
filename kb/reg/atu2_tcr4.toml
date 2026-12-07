@@ -1,0 +1,20 @@
+summary = "SH7058 ATU-II Channel 4 Timer Control Register (TCR4)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff4cc"
+former = ["portable-okapi/reg/7mfk-fffff4cc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000272c0"
+
+[[link]]
+type = "writer"
+to = "atu2_timer_channel_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

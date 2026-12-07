@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 9 Event Counter 9E (ECNT9E)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff688"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000273d2"

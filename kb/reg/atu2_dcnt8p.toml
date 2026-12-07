@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 8 One-Shot Down Counter 8P (DCNT8P)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff65e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000273a0"

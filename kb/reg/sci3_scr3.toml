@@ -1,0 +1,13 @@
+summary = "SH7058 SCI3 Serial Control Register (SCR3)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff01a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0000276e"

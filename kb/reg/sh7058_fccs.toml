@@ -1,0 +1,13 @@
+summary = "SH7058 Flash Code Control and Status Register (FCCS)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffe800"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00001228"

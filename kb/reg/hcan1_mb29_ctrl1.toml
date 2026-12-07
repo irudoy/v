@@ -1,0 +1,13 @@
+summary = "SH7058 HCAN1 Mailbox 29 Message Control 1 (EXTID[15:0])."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffdca2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0000251c"

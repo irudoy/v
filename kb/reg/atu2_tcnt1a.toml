@@ -1,0 +1,41 @@
+summary = "SH7058 ATU-II Channel 1 Timer Counter 1A (TCNT1A)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff440"
+former = ["pompous-impala/reg/7mfk-fffff440"]
+width = 16
+signed = false
+note = [
+    """
+The delayed-start programmer reads this exact 7mfk I/O location with MOV.W \
+at 0002b706/0002b71e. The candidate binds raw aligned unsigned16 storage; \
+synthetic register memory does not verify peripheral timing or hardware \
+behavior.""",
+]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00000dd8"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002b706"
+
+[[link]]
+type = "reader"
+to = "capture_interval_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "atu2_timer_channel_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

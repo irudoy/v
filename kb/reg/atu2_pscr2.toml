@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Prescaler Register 2 (PSCR2)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff406"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000274b6"

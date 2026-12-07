@@ -1,0 +1,13 @@
+summary = "SH7058 SCI0 Serial Control Register (SCR0)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff002"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00028d8e"

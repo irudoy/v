@@ -1,0 +1,13 @@
+summary = "SH7058 A/D Converter 1 Control Register (ADCR1)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff839"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002874a"

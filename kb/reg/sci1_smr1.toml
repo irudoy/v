@@ -1,0 +1,13 @@
+summary = "SH7058 SCI1 Serial Mode Register (SMR1)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff008"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0000292a"

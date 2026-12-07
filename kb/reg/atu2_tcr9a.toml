@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 9 Timer Control Register 9A (TCR9A)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff698"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000273ec"

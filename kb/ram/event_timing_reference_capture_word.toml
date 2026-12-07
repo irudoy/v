@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "capable-mamba/reg"
+to = "atu2_gr1e/reg"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "inescapable-bullfinch/reg"
+to = "atu2_gr1f/reg"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -283,14 +283,14 @@ captured timestamp."""
 
 [[link]]
 type = "input"
-to = "capable-mamba/reg"
+to = "atu2_gr1e/reg"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "inescapable-bullfinch/reg"
+to = "atu2_gr1f/reg"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

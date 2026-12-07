@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 2 Output Compare Register 2B (OCR2B)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff616"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002722c"

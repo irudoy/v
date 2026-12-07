@@ -1,0 +1,13 @@
+summary = "SH7058 HCAN1 Unread Message Status Register 0 (UMSR0, mailboxes 0-15)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffd85a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000024b6"

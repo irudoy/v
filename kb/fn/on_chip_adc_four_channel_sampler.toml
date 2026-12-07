@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "real-sawfish/reg"
+to = "sh7058_addr15/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "zircon-stallion/reg"
+to = "sh7058_addr4/reg"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

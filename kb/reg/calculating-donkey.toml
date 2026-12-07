@@ -1,9 +1,0 @@
-[[symbol]]
-layout = "7mfk"
-address = "fffff4c6"
-name = "calculating-donkey"
-
-[[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "7mfk:000272ac"

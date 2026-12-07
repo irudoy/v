@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 8 Reload Enable Register (RLDENR)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff66e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000273c4"

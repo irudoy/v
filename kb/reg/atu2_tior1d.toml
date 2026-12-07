@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 1 Timer I/O Control Register 1D (TIOR1D)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff45a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000029a6"

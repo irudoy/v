@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 10 32-bit Output Compare Register 10A (OCR10AH/L)."
+width = 32
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff6d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002741c"

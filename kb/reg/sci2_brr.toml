@@ -53,6 +53,16 @@ path = "patches/map-switching-cruise-free.md"
 note = "SH7058/SH7059 SCI2 bit rate register (BRR2) on 1nd"
 
 [[symbol]]
+layout = "7mfk"
+address = "fffff011"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000670ee"
+
+[[symbol]]
 layout = "jk00c"
 address = "fffff011"
 level = "code"

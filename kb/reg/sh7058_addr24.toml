@@ -1,0 +1,13 @@
+summary = "SH7058 A/D Converter 2 Data Register 24 (ADDR24H/L)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff840"
+former = ["vehement-hare/reg/7mfk-fffff840"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002892a"

@@ -1,0 +1,13 @@
+summary = "SH7058 DMAC Channel 3 Control Register (CHCR3)."
+width = 32
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffecfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027bbc"

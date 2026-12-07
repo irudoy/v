@@ -1,0 +1,13 @@
+summary = "SH7058 Port B Data Register (PBDR)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff738"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000025a6"

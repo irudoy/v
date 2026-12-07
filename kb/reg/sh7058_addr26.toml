@@ -1,0 +1,13 @@
+summary = "SH7058 A/D Converter 2 Data Register 26 (ADDR26H/L)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff844"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002894a"

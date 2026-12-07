@@ -1,0 +1,13 @@
+summary = "SH7058 SCI3 Serial Direction Control Register (SDCR3)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff01e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0000277c"

@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 4 Timer I/O Control Register 4B (TIOR4B)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff4ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000272bc"

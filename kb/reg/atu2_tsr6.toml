@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Channel 6 Timer Status Register (TSR6)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff522"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002713e"

@@ -230,7 +230,7 @@ continues to 0xC0CEE; clear: 140 while ffff1246 has a bank bit, then \
 128.\",\"sign\":\"positive\",\"to\":\"exhaust_cvtc_target/ram\",\"via\":[\"wild-taipan/fn\"]}"""
 
 [[step]]
-from = "almond-manul/reg"
+from = "atu2_gr4d/reg"
 to = "exhaust_cam_edge_phase_b1/ram"
 effect = "converts"
 sign = "positive"
@@ -273,7 +273,7 @@ ffff479b, curve 0x12F7E; DID \
 0x1164.\",\"sign\":\"positive\",\"to\":\"exhaust_cvtc_actual_b1/ram\",\"via\":[\"coherent_snapshot/fn\",\"black-vulture/fn\"]}"""
 
 [[step]]
-from = "calculating-donkey/reg"
+from = "atu2_gr4c/reg"
 to = "exhaust_cam_edge_phase_b2/ram"
 effect = "converts"
 sign = "positive"

@@ -248,7 +248,7 @@ original = """
 128.\",\"sign\":\"none\",\"to\":\"gainful-tarsier/ram\",\"via\":[\"amphibian-sponge/fn\"]}"""
 
 [[step]]
-from = "capable-mamba/reg"
+from = "atu2_gr1f/reg"
 to = "intake_cam_latched_edge_phase_b1/ram"
 effect = "converts"
 sign = "positive"
@@ -268,7 +268,7 @@ stored while ffff13c8 is 2, 4, 6; 0.5 \
 degCA.\",\"sign\":\"positive\",\"to\":\"evasive-degu/ram\",\"via\":[\"quick-mantis/fn\"]}"""
 
 [[step]]
-from = "inescapable-bullfinch/reg"
+from = "atu2_gr1e/reg"
 to = "intake_cam_latched_edge_phase_b2/ram"
 effect = "converts"
 sign = "positive"

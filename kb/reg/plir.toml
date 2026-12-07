@@ -68,6 +68,16 @@ path = "patches/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L input register (PLIR) on 1nd"
 
 [[symbol]]
+layout = "7mfk"
+address = "fffff75c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00002612"
+
+[[symbol]]
 layout = "jk00c"
 address = "fffff75c"
 level = "code"

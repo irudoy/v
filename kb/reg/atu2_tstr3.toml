@@ -1,0 +1,13 @@
+summary = "SH7058 ATU-II Timer Start Register 3 (TSTR3, channel 11)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff402"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000270f6"

@@ -1,0 +1,13 @@
+summary = "SH7058 SCI1 Receive Data Register (RDR1)."
+width = 8
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "fffff00d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000047f0"

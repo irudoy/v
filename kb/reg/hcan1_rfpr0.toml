@@ -1,0 +1,13 @@
+summary = "SH7058 HCAN1 Remote Request Register 0 (RFPR0, mailboxes 0-15)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffd84a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000024ae"

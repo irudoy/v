@@ -1,0 +1,13 @@
+summary = "SH7058 HCAN1 Mailbox 0 Message Timestamp (TMSTP)."
+width = 16
+signed = false
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffd906"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000024f2"
