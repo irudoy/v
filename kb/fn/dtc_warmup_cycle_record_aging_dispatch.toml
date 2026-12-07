@@ -1,0 +1,14 @@
+summary = """
+Checks OBD warm-up cycle completion flags and dispatches group-1/group-2 \
+warmup aging (0007d1dc/0007d2c0) plus full sweep 0007d3a2."""
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007d1a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007d1a2"

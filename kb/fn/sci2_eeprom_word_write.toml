@@ -1,0 +1,14 @@
+summary = """
+Writes a big-endian 16-bit word to Serial EEPROM at 8-bit word index (addr = \
+index << 1) via SCI2 SPI opcode 0x02."""
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000666b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000666b0"

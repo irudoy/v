@@ -1,0 +1,14 @@
+summary = """
+Predicate testing whether a MIL blink slot bit is active and unmasked in the \
+MIL blink state byte pair."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007fb12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007fb12"

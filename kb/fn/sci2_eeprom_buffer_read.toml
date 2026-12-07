@@ -1,0 +1,14 @@
+summary = """
+Reads a variable-length byte buffer from Serial EEPROM at a 16-bit byte \
+address via SCI2 SPI opcode 0x03."""
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00066efc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00066efc"

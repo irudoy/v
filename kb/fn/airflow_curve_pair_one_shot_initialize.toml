@@ -20,7 +20,7 @@ identity = [0]
 
 [[ledger.dependency]]
 role = "from_map"
-to = "jovial-capuchin/tbl"
+to = "startup_oneshot_init_writeonly_curve_a/tbl"
 type = "reader"
 end = "to"
 relies = "structure"
@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "strong-owl/tbl"
+to = "startup_oneshot_init_writeonly_curve_b/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

@@ -1,0 +1,14 @@
+summary = """
+Periodic diagnostic dispatch invoking misfire_gear_shift_transient_inhibit \
+and cold_start_control_monitor_evaluator."""
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007c4a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007c4a4"

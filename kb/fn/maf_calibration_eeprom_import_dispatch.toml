@@ -1,0 +1,14 @@
+summary = """
+Startup sequence invoking maf_calibration_eeprom_import_start, \
+maf_calibration_coefficient_import (00068724), and fallback handler."""
+role = "dispatch"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068794"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00068794"

@@ -1,0 +1,14 @@
+summary = """
+Sets the MAF EEPROM calibration import state byte to 7 prior to invoking \
+maf_calibration_coefficient_import."""
+role = "init"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068718"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00068718"

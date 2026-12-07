@@ -1,0 +1,14 @@
+summary = """
+Writes a big-endian 16-bit word to Serial EEPROM at a 16-bit word index \
+(index << 1) via sci2_eeprom_buffer_write."""
+role = "wrapper"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00066ba2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00066ba2"

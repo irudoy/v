@@ -1,0 +1,14 @@
+summary = """
+Increments group-2 warm-up cycle aging counter up to 80 (0x50) and clears \
+retained fault/freeze-frame state via 0007d84c."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007d2c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007d2c0"

@@ -1,0 +1,14 @@
+summary = """
+Sends SPI Write Disable command (opcode 0x04, WRDI) to Serial EEPROM over \
+SCI2 while asserting CS on PCDR.bit4."""
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000688ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000688ac"

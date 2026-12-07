@@ -1,0 +1,14 @@
+summary = """
+One-trip immediate MIL DTC handler called from dtc_fault_state_dispatcher: \
+latches confirmed/MIL bits and triggers freeze-frame capture."""
+role = "handler"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007e1d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007e1d6"

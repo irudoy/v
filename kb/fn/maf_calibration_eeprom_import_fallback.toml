@@ -1,0 +1,15 @@
+summary = """
+Applies stock ROM fallback MAF trim word when \
+maf_calibration_coefficient_import reports failure state 8, then clears \
+state byte."""
+role = "init"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068774"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00068774"

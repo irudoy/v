@@ -1,0 +1,12 @@
+summary = "Empty stub slot in the diagnostic periodic task group."
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007c420"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007c420"

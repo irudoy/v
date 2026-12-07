@@ -1,0 +1,14 @@
+summary = """
+Scales and saturates 16-bit fuel-trim and load words (>> 1 clamped to 0xff) \
+into OBD freeze-frame byte slots."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007ea00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007ea00"

@@ -1,0 +1,15 @@
+summary = """
+Startup diagnostic workspace initializer called by startup_initializer: \
+seeds monitor thresholds/timers and calls misfire flags init."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007f30c"
+former = ["unselfish-hawk/fn/7mfk-0007f30c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f30c"

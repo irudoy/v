@@ -2606,12 +2606,38 @@ functions = [
     "00025eec",
     "0007bfc4",
     "0007c3b4",
+    "0007c420",
+    "0007c424",
+    "0007c4a4",
+    "0007c53c",
+    "0007c556",
+    "0007ca6a",
+    "0007cce8",
     "0007cf14",
+    "0007d1a2",
+    "0007d1dc",
+    "0007d2c0",
+    "0007d3a2",
+    "0007d724",
+    "0007d84c",
     "0007d8b8",
     "0007dc32",
+    "0007dddc",
+    "0007dfc0",
+    "0007e1d6",
+    "0007e334",
+    "0007e560",
+    "0007ea00",
+    "0007eaf0",
+    "0007ebd4",
     "0007ebec",
     "0007f5b0",
     "0007f870",
+    "0007fb12",
+    "0007fb2e",
+    "0007fb6c",
+    "0007fd10",
+    "0007fdbc",
     "0008008e",
     "0008019e",
     "0008024a",
@@ -3030,6 +3056,11 @@ functions = [
     "00028628",
     "00028656",
     "000a9554",
+    "000d1dd4",
+    "000d1df8",
+    "000d1e6c",
+    "000d1ee0",
+    "000d1f70",
 ]
 maps = []
 signals = [
@@ -3100,9 +3131,10 @@ functions = [
     "0002fc24",
     "000381e0",
     "0003995a",
+    "0007f30c",
     "000d093c",
 ]
-maps = []
+maps = ["000120be", "00012c3a"]
 signals = []
 
 [[block]]
@@ -3234,14 +3266,35 @@ signals = []
 id = "nonvolatile"
 name = "Serial EEPROM"
 stage = "platform"
-summary = "SCI2-backed EEPROM read primitive and its stable read wrapper."
-specs = ["defs/analysis/diagnostics/JK08A.work-support.md"]
+summary = """
+Complete SH7058 SCI2 SPI Serial EEPROM driver (25Cxx \
+read/write/page-erase/WREN/WRDI), complement redundancy checks, and \
+persisted ECU state blocks."""
+specs = [
+    "defs/analysis/diagnostics/JK08A.work-support.md",
+    "defs/analysis/runtime/JK08A.eeprom.md",
+]
 functions = [
     "00034abe",
     "0003527a",
+    "00066510",
+    "000666b0",
+    "00066868",
+    "000669fa",
+    "00066ba2",
     "00066bd0",
+    "00066d84",
+    "00066efc",
+    "0006709a",
+    "000670c2",
+    "0006714c",
     "0006727c",
     "00067358",
+    "00068718",
+    "00068774",
+    "00068794",
+    "000688ac",
+    "00068952",
     "000a9ad0",
     "000a9d38",
     "000a9dc6",

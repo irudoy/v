@@ -1,0 +1,14 @@
+summary = """
+Evaluates active catalyst-damaging misfire MIL flash conditions and drives \
+the fast-blink half-period timer 0007fb2e."""
+role = "monitor"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007fb6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007fb6c"

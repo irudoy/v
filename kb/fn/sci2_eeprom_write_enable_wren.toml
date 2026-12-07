@@ -1,0 +1,14 @@
+summary = """
+Sends SPI Write Enable command (opcode 0x06, WREN) to Serial EEPROM over \
+SCI2 while asserting CS on PCDR.bit4."""
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00068952"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00068952"

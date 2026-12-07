@@ -1,0 +1,14 @@
+summary = """
+Copies 8/4/2/1-byte measurement pointer lists into the channel DAQ RAM \
+buffer (descriptor table 0x024c24) and writes sync magic word."""
+role = "service"
+block = "scheduler/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1f70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000d1f70"

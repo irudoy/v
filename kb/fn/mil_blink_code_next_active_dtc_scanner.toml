@@ -1,0 +1,14 @@
+summary = """
+Scans 3-byte DTC runtime records to select the next active MIL fault code \
+for dashboard self-diagnostic blink readout."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007fd10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007fd10"

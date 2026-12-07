@@ -1,0 +1,14 @@
+summary = """
+Erases one 32-byte Serial EEPROM page by writing 32 bytes of 0xff via SCI2 \
+SPI opcode 0x02 with WREN/WRDI framing."""
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00066510"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00066510"

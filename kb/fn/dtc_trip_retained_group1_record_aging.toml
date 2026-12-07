@@ -1,0 +1,14 @@
+summary = """
+Ages retained group-1 DTC records across 80 (0x50) fault-free driving cycles \
+and clears associated freeze-frame priority via 0007d84c."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007ca6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007ca6a"

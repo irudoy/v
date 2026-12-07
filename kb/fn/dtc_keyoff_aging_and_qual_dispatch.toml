@@ -1,0 +1,14 @@
+summary = """
+Key-off DTC aging master dispatch: invokes retained trip aging, runtime \
+record aging, qualification update, warmup aging, and MIL healing."""
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007c53c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007c53c"

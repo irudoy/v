@@ -1,0 +1,14 @@
+summary = """
+Aggregates steady and flashing MIL activation requests across fault groups \
+and advances mil_blink_code_fsm_update."""
+role = "monitor"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007fdbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007fdbc"

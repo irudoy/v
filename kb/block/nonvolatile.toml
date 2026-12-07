@@ -1,6 +1,12 @@
 title = "Serial EEPROM"
 stage = "platform/stage"
-summary = "SCI2-backed EEPROM read primitive and its stable read wrapper."
-specs = ["defs/analysis/diagnostics/JK08A.work-support.md"]
+summary = """
+Complete SH7058 SCI2 SPI Serial EEPROM driver (25Cxx \
+read/write/page-erase/WREN/WRDI), complement redundancy checks, and \
+persisted ECU state blocks."""
+specs = [
+    "defs/analysis/diagnostics/JK08A.work-support.md",
+    "defs/analysis/runtime/JK08A.eeprom.md",
+]
 home = "7mfk"
 order = 45

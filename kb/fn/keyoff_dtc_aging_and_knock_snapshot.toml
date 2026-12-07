@@ -1,0 +1,14 @@
+summary = """
+Key-off diagnostic hook called by ecm_main_relay_self_shutoff_fsm: runs \
+dtc_keyoff_aging_and_qual_dispatch and knock temp snapshot."""
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007ebd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007ebd4"

@@ -1,0 +1,14 @@
+summary = """
+Two-trip DTC group-A fault handler called from dtc_fault_state_dispatcher: \
+sets pending/confirmed flags and triggers freeze-frame capture."""
+role = "handler"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007dddc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007dddc"

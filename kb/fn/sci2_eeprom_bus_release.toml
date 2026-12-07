@@ -1,0 +1,14 @@
+summary = """
+Disables SCI2 TE/RE and restores saved PLIR, BRR2, and SDCR2 registers after \
+a Serial EEPROM transaction."""
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0006714c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0006714c"

@@ -1,0 +1,14 @@
+summary = """
+Saves PLIR/BRR2/SDCR2 and configures SH7058 SCI2 in clocked synchronous SPI \
+mode (SMR2=0x80, SDCR2=0xfa, BRR2=1, TE/RE enabled)."""
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000670c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000670c2"

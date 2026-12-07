@@ -1,0 +1,14 @@
+summary = """
+Generates a 50-tick (0x32) 50% duty-cycle blink pulse used for \
+catalyst-damaging misfire MIL flashing."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007fb2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007fb2e"

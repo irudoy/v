@@ -1,0 +1,14 @@
+summary = """
+Periodic diagnostic dispatch running fuel trim, rear O2 reset, P0605 \
+window/sub-CPU, CAN/ASCD bus-off, and ETC relay monitors."""
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007c424"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007c424"

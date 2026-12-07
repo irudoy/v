@@ -1,0 +1,14 @@
+summary = """
+Copies 10 descriptor-indexed telemetry bytes from the pointer table at \
+descriptor[idx*12+2]*0x28 into freeze-frame buffer 0 or 1."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007eaf0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007eaf0"

@@ -1,0 +1,14 @@
+summary = """
+Periodic scheduler slot for ETK/DAQ channel 0: invokes scatter-gather \
+sampler 000d1f70(0) and pulses PLDR.bit2 for 2 TCNT0 ticks."""
+role = "service"
+block = "scheduler/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1df8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000d1df8"

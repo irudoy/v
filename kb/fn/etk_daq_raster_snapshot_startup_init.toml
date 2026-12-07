@@ -1,0 +1,14 @@
+summary = """
+When ROM8[0x86f9].bit1 is set, zeroes the three ETK/DAQ descriptor headers \
+at ffff0000/ffff007c/ffff0138 and sets enable bit ffff423f.bit4."""
+role = "init"
+block = "scheduler/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000d1dd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000d1dd4"

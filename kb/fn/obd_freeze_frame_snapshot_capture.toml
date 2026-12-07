@@ -1,0 +1,14 @@
+summary = """
+Captures complete OBD Mode 02 freeze-frame telemetry snapshot on qualifying \
+DTC storage via 0007ea00 and 0007eaf0."""
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007e560"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007e560"

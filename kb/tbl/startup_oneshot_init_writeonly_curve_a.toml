@@ -1,6 +1,7 @@
 summary = """
-Physical semantics are unknown: the 1D lookup result is stored as an unnamed \
-byte in RAM ffff1934."""
+One-shot startup 1D-16 uint8 curve (stock all 0xff) read once in \
+airflow_curve_pair_one_shot_initialize (0003995a) into write-only RAM \
+ffff1934 (no external readers in stock JK08A)."""
 note = [
     """
 All 16 cells equal 0xff, so every lookup writes result 0xff. The call \
@@ -16,6 +17,7 @@ not been proven unreachable. Result disposition: writes.""",
 ]
 level = "candidate"
 role = "table"
+block = "startup/block"
 access = "explicit"
 unit = "raw"
 scale = "x"
@@ -48,7 +50,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "000143c2"
-name = "gregarious-puma"
+former = ["gregarious-puma/tbl/1me3b-000143c2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -68,7 +70,7 @@ The 16 stock bytes equal those of JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00014536"
-name = "busy-rook"
+former = ["busy-rook/tbl/1nd-00014536"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -88,7 +90,8 @@ stock bytes of 1ND0A and 1ND3B equal those of JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "00012c3a"
-name = "strong-owl"
+level = "code"
+former = ["strong-owl/tbl/7mfk-00012c3a"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -127,7 +130,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk78c"
 address = "00014090"
-name = "zippy-monkey"
+former = ["zippy-monkey/tbl/jk78c-00014090"]
 note = """
 First one-time curve of FUN_0003D092, loaded at 0x3D0EC and read through \
 000281B0 by byte ffff1edb into ffff192e under latch ffff240f.bit7, as JK08A \

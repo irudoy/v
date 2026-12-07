@@ -1,0 +1,14 @@
+summary = """
+Critical ETC/ASCD DTC fault handler: latches runtime fault flags, checks \
+descriptor match, and captures OBD freeze-frame snapshot."""
+role = "handler"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0007e334"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0007e334"

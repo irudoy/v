@@ -1,6 +1,7 @@
 summary = """
-Physical semantics are unknown; a constant 1D table produces raw byte 255 \
-for RAM ffff2ea2."""
+One-shot startup 1D-16 uint8 curve (stock all 0xff) read once in \
+airflow_curve_pair_one_shot_initialize (0003995a) into write-only RAM \
+ffff2ea2 (no external readers in stock JK08A)."""
 note = [
     """
 All 16 elements equal 0xff, so the written raw byte is 255 for any index. \
@@ -17,6 +18,7 @@ established from code. Result disposition: writes.""",
 ]
 level = "candidate"
 role = "table"
+block = "startup/block"
 access = "explicit"
 unit = "raw"
 scale = "x"
@@ -57,7 +59,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "0001393e"
-name = "placid-crab"
+former = ["placid-crab/tbl/1me3b-0001393e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -77,7 +79,7 @@ The 16 stock bytes equal those of JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00013b52"
-name = "daffodil-lorikeet"
+former = ["daffodil-lorikeet/tbl/1nd-00013b52"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -97,7 +99,8 @@ stock bytes of 1ND0A and 1ND3B equal those of JK78C."""
 [[symbol]]
 layout = "7mfk"
 address = "000120be"
-name = "jovial-capuchin"
+level = "code"
+former = ["jovial-capuchin/tbl/7mfk-000120be"]
 
 [[symbol.evidence]]
 kind = "unbound-constant"
@@ -164,7 +167,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk78c"
 address = "00013720"
-name = "hopeful-pudu"
+former = ["hopeful-pudu/tbl/jk78c-00013720"]
 note = """
 Second one-time curve of FUN_0003D092, loaded at 0x3D102 and read through \
 000281B0 by the same byte into ffff304e, as JK08A FUN_0003995A reads 0x120BE \
