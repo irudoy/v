@@ -1,0 +1,27 @@
+summary = """
+Unsigned 16-bit Q12 multiplier looked up from 0000d68e by \
+torque_q12_product_and_bound_update (0007ab18)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff31ba"
+former = ["tunneling-wapiti/ram/7mfk-ffff31ba"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d99e"
+
+[[link]]
+type = "lookup"
+to = "request_surface_multiplier_q12/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "torque_q12_product_and_bound_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

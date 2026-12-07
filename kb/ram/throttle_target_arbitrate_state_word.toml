@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit intermediate state word updated by \
+throttle_reciprocal_pair_lookup_or_bypass (00074728) and max-arbitrated in \
+throttle_target_signed_bound_arbitrate (000749bc)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3614"
+former = ["khaki-tanuki/ram/7mfk-ffff3614"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000747c0"
+
+[[link]]
+type = "lookup"
+to = "pedal_request_compensation_gain_q15/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

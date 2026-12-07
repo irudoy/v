@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "astonishing-wrasse/ram"
+to = "torque_req_paired_mult_factor_a/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "attentive-marten/ram"
+to = "torque_req_paired_mult_product_floor/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

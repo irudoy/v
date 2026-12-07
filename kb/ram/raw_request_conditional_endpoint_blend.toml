@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shiny-eagle/ram"
+to = "torque_req_rom_gated_endpoint_b/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -123,7 +123,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "shiny-eagle/ram"
+to = "torque_req_rom_gated_endpoint_b/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,15 @@
+summary = """
+Signed 16-bit lower torque-request bound candidate preset to 0x8000 by \
+torque_request_limits_init (00072038), updated by 000786da, and published \
+into lower bound ffff3484 by transmission_request_bound_publisher \
+(000777fa)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34c8"
+former = ["zippy-dragonfly/ram/7mfk-ffff34c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072088"

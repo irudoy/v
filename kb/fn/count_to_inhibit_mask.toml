@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "notorious-adder/ram"
+to = "prudent-centipede/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "prudent-centipede/ram"
+to = "torque_req_cylinder_cut_count_cmd/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

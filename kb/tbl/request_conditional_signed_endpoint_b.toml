@@ -54,14 +54,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meteoric-mouse/ram"
-type = "index"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_channel_0_scaled_word/ram"
 type = "index"
 end = "owner"
@@ -77,8 +69,16 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "torque_surface_secondary_speed_coord/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "selector"
-to = "intelligent-eel/ram"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shiny-eagle/ram"
+to = "torque_req_rom_gated_endpoint_b/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -317,13 +317,6 @@ at = "jk78c:00095968"
 
 [[link]]
 type = "index"
-to = "meteoric-mouse/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "index"
 to = "raw_request_channel_0_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -332,6 +325,13 @@ supports = "identity"
 [[link]]
 type = "index"
 to = "raw_request_shared_lookup_input_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "index"
+to = "torque_surface_secondary_speed_coord/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -367,7 +367,7 @@ at = "jk78c:00095978"
 
 [[link]]
 type = "selector"
-to = "intelligent-eel/ram"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

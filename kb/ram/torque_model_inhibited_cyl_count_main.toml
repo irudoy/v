@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit inhibited-cylinder count (0..6) returned by 00065d42 and \
+stored by pre_accessory_engine_torque_builder (00065cd8) to scale net torque \
+by (6-n)/6."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff16a2"
+former = ["swinging-whale/ram/7mfk-ffff16a2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065cf8"
+
+[[link]]
+type = "writer"
+to = "pre_accessory_engine_torque_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

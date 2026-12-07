@@ -1,0 +1,14 @@
+summary = """
+Signed 16-bit boundary torque-request reference written by \
+signed_request_boundary (00079030) and read by \
+automatic_transmission_request_coordinator (00077892)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34a4"
+former = ["premium-spider/ram/7mfk-ffff34a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00077d26"

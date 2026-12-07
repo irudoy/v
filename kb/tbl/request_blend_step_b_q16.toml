@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "righteous-aardwark/ram"
+to = "torque_blend_weight_ramp_step_q16/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

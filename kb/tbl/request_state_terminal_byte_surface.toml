@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "daring-mamba/ram"
+to = "request_state_terminal_surface_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

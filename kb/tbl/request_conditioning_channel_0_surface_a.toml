@@ -69,6 +69,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "request_cond_ch0_surface_a_lookup/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "request_conditioning_channel_0_publication/ram"
 type = "lookup"
 end = "to"
@@ -78,14 +86,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "request_conditioning_channel_0_q16_blend/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "super-coati/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

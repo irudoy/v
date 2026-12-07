@@ -176,22 +176,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "aromatic-nautilus/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "grumpy-coyote/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "shared_request_override_lower_bound_word/ram"
 type = "writer"
 end = "to"
@@ -200,7 +184,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "winged-unicorn/ram"
+to = "torque_lower_bound_accessory_sum/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_lower_bound_area_per_speed/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_lower_bound_qh0_col_coord/ram"
 type = "writer"
 end = "to"
 relies = "structure"

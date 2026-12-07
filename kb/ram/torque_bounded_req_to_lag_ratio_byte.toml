@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit ratio byte min(255, trunc0(256*S/ffff34d6)) for bounded \
+request ffff19cc computed by torque_state_lag_and_ratio_update (00064a1c) \
+and arbitrated in torque_reduction_ratio_builder (00065270)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff186c"
+former = ["brilliant-wolf/ram/7mfk-ffff186c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ce84"
+
+[[link]]
+type = "writer"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fascinating-tuatara/ram"
+to = "torque_gated_centered_addend_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

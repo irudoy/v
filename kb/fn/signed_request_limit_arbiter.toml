@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "misty-bumblebee/ram"
+to = "torque_req_limit_arbiter_min_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

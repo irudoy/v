@@ -117,7 +117,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fabulous-stork/ram"
+to = "throttle_shared_area_per_speed_u32/ram"
 type = "writer"
 end = "to"
 relies = "structure"

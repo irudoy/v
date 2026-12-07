@@ -1,0 +1,29 @@
+summary = """
+Unsigned 32-bit area-per-speed column coordinate written by \
+throttle_area_per_speed_builder (00072d32) and inverted by \
+throttle_area_per_speed_inverse_lookup (00072dfc)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff18fc"
+former = ["fabulous-stork/ram/7mfk-ffff18fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00072d86"
+
+[[link]]
+type = "reader"
+to = "throttle_area_per_speed_inverse_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "throttle_area_per_speed_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

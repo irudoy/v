@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit cylinder-cut-scaled torque divisor trunc0(D*(6-ffff16a3)/6) \
+computed by torque_state_lag_and_ratio_update (00064a1c) for ratio byte \
+ffff186c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34d6"
+former = ["cyber-zebra/ram/7mfk-ffff34d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064baa"
+
+[[link]]
+type = "writer"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

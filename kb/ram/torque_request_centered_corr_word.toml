@@ -1,0 +1,20 @@
+summary = """
+Signed 16-bit centered correction (lookup(00015276) - 32768) written by \
+request_centered_correction_update (0007654c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1792"
+former = ["tan-grebe/ram/7mfk-ffff1792"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000765d0"
+
+[[link]]
+type = "lookup"
+to = "request_centered_correction_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

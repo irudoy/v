@@ -28,15 +28,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "intelligent-eel/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "nissan_sid22_read_data_by_identifier/fn"
 type = "depends"
 end = "owner"
@@ -47,6 +38,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "throttle_release_detection_shared_flags/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -216,14 +216,6 @@ value = 42
 
 [[link]]
 type = "depends"
-to = "intelligent-eel/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "nissan_sid22_read_data_by_identifier/fn"
 layouts = ["7mfk"]
 relies = "level"
@@ -233,6 +225,14 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "throttle_release_detection_shared_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

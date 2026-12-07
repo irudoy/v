@@ -1,0 +1,23 @@
+summary = """
+Signed 16-bit rate-limited VDC/TCS upper torque-request bound published by \
+vdc_tcs_torque_request_bounds_ramp (00078d00) and read by \
+signed_request_boundary (00079030) and torque_state_lag_and_ratio_update \
+(00064a1c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34b8"
+former = ["armored-crow/ram/7mfk-ffff34b8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002da8a"
+
+[[link]]
+type = "reader"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

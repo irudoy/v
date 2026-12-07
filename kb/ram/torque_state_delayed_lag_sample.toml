@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit transport-delayed torque lag sample selected from history \
+ffff19f6..ffff1a08 by ROM8[00008c61] in torque_state_lag_and_ratio_update \
+(00064a1c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19a0"
+former = ["cuddly-pheasant/ram/7mfk-ffff19a0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064afc"
+
+[[link]]
+type = "writer"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

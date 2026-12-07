@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amber-kestrel/ram"
+to = "torque_driveline_damping_feedback_in/ram"
 type = "writer"
 end = "to"
 relies = "structure"

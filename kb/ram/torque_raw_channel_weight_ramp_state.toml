@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit ramped Q15 weight state adjusted by ROM16[000093b8] and \
+clamped against 00014fa2 into ffff31e2 by \
+torque_request_raw_channel_common_weight (0007a4de)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff31e6"
+former = ["discreet-potoo/ram/7mfk-ffff31e6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d9b0"
+
+[[link]]
+type = "writer"
+to = "torque_request_raw_channel_common_weight/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

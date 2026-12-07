@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit QH0 column coordinate looked up from 00015690 over 00015500 \
+to evaluate lower bound ffff413a on 0000e98e in \
+signed_torque_request_lower_bound_builder (0007a9fc)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3494"
+former = ["grumpy-coyote/ram/7mfk-ffff3494"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007aaea"
+
+[[link]]
+type = "writer"
+to = "signed_torque_request_lower_bound_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

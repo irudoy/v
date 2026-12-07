@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit channel-2 override source word copied to ffff35ea by \
+torque_request_channel2_override_update (00079ba4) and cross-checked for DTC \
+0x5E by 000a73a8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff277c"
+former = ["mutant-ant/ram/7mfk-ffff277c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079bd4"
+
+[[link]]
+type = "reader"
+to = "torque_request_channel2_override_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit Bank 2 ETC servo raw PWM duty command (0..500 -> 0..320 \
+ATU-II counts) consumed by atu2_throttle_pwm_publisher (000407c0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff374e"
+former = ["married-inchworm/ram/7mfk-ffff374e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00040936"
+
+[[link]]
+type = "reader"
+to = "atu2_throttle_pwm_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

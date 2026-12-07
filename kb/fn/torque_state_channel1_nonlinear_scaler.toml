@@ -79,7 +79,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "simple-piculet/ram"
+to = "torque_model_ch1_spark_offset_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neon-taipan/ram"
+to = "torque_model_ch1_spark_scaled_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"

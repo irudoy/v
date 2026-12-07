@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "swinging-whale/ram"
+to = "torque_model_inhibited_cyl_count_main/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "resourceful-fennec/ram"
+to = "request_state_4x4_threshold_lookup/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

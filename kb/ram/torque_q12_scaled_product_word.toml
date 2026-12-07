@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit Q12 product floor(ffff31ba*lookup(000153f0)/4096) written by \
+torque_q12_product_and_bound_update (0007ab18)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3078"
+former = ["fascinating-newt/ram/7mfk-ffff3078"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d99a"
+
+[[link]]
+type = "writer"
+to = "torque_q12_product_and_bound_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

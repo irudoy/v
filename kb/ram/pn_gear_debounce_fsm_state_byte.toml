@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit P/N <-> IN-GEAR 4-state debounce FSM state maintained by \
+discrete_switch_input_state_builder (00038618)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff39c4"
+former = ["enormous-herring/ram/7mfk-ffff39c4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020d04"
+
+[[link]]
+type = "writer"
+to = "discrete_switch_input_state_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

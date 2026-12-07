@@ -39,14 +39,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "exotic-wapiti/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_signed_endpoint_pair/ram"
 type = "input"
 end = "owner"
@@ -56,6 +48,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "raw_request_signed_endpoint_q16_weight/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "torque_req_secondary_endpoint_b/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -83,13 +83,6 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "exotic-wapiti/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "raw_request_signed_endpoint_pair/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -98,6 +91,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "raw_request_signed_endpoint_q16_weight/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "torque_req_secondary_endpoint_b/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

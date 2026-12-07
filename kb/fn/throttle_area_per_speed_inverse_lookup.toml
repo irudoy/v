@@ -48,15 +48,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fabulous-stork/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "throttle_area_speed_lower_primary_axis/axis"
 type = "depends"
 end = "owner"
@@ -74,8 +65,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_shared_area_per_speed_u32/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "tasteful-bandicoot/ram"
+to = "throttle_shared_inverse_flow_coord/ram"
 type = "writer"
 end = "to"
 relies = "structure"

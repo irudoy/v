@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 
 [[ledger.dependency]]
 role = "base"
-to = "huge-okapi/ram"
+to = "request_state_norm_numerator_word/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "boisterous-porcupine/ram"
+to = "request_state_norm_divisor_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "chestnut-scorpion/ram"
+to = "request_state_normalized_ratio_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -254,7 +254,7 @@ retained."""
 
 [[link]]
 type = "depends"
-to = "huge-okapi/ram"
+to = "request_state_norm_numerator_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

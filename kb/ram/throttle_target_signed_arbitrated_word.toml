@@ -1,0 +1,14 @@
+summary = """
+Signed 16-bit arbitrated torque/throttle word written by \
+throttle_target_signed_bound_arbitrate (000749bc), copied to ffff35d2 by \
+0007b3f4, and cross-checked by P0605 monitor 0009131c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1d26"
+former = ["translucent-butterfly/ram/7mfk-ffff1d26"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074aa8"

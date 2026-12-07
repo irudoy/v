@@ -1,0 +1,28 @@
+summary = """
+Unsigned 16-bit endpoint-A lookup from 0001050e written by \
+torque_request_primary_surface_conditioner (00070e4c) for Q16 crossfade into \
+ffff1212."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff133a"
+former = ["super-coati/ram/7mfk-ffff133a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070e82"
+
+[[link]]
+type = "lookup"
+to = "request_conditioning_channel_0_surface_a/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "torque_request_primary_surface_conditioner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

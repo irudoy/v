@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit effective driveline gear ratio coordinated by \
+driveline_gear_ratio_coordinator (00074ff0) and 00074e4e, and consumed by \
+pedal_request_scaler (00075230), shuffle damping, and idle air."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff23fc"
+former = ["thick-weasel/ram/7mfk-ffff23fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d724"
+
+[[link]]
+type = "reader"
+to = "pedal_request_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

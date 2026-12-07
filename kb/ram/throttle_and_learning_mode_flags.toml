@@ -1,0 +1,22 @@
+summary = """
+Bitfield updated by throttle_target_mode_gate_update (0006e56e, bit 3), \
+throttle_position_hysteresis_flag_update (0006e620, bit 4), \
+idle_air_learning_enable_gate (00043bf4), evap_purge_control_periodic_update \
+(00069374), and exhaust_cam_rest_edge_learner (000bfb4a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2475"
+former = ["daffodil-kagu/ram/7mfk-ffff2475"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043c18"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_rest_edge_learner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

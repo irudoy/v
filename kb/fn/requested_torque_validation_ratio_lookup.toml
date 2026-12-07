@@ -42,6 +42,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "driveline_output_speed_for_torque_ratio/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "fragrant-hippo/ram"
 type = "reader"
 end = "to"
@@ -59,17 +68,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "wild-chinchilla/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "proficient-turkey/ram"
+to = "req_torque_valid_ratio_curve_out/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -77,7 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "subtle-hedgehog/ram"
+to = "req_torque_valid_ratio_scaled_coord/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "versatile-pigeon/ram"
+to = "req_torque_valid_speed_ratio_raw/ram"
 type = "writer"
 end = "to"
 relies = "structure"

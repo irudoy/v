@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit normalization denominator looked up from 00014afa in \
+torque_override_bounds_and_normalization (0007b2c8) to scale \
+ffff412a*255/M."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2cfe"
+former = ["cute-penguin/ram/7mfk-ffff2cfe"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b31c"
+
+[[link]]
+type = "lookup"
+to = "request_alternate_byte_ratio_divisor/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,14 @@
+summary = """
+Shared bitfield containing torque-blend inhibit bit 0 (00074b68/00074c08), \
+A/C low-speed cut, idle work-support, EVAP purge, and spark-retard gate \
+bits."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff249b"
+former = ["analytic-marmot/ram/7mfk-ffff249b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004224e"

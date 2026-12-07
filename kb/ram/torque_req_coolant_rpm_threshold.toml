@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit coolant-indexed engine-speed threshold looked up from \
+00012e1a by torque_request_speed_gated_pass (000793d2) and read by CAN 0x182 \
+serializer 000c5558."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff351b"
+former = ["translucent-wasp/ram/7mfk-ffff351b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079400"
+
+[[link]]
+type = "writer"
+to = "torque_request_speed_gated_pass/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

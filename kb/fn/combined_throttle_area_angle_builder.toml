@@ -60,25 +60,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "gigantic-cockle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "olivine-corgi/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "primary_request_opening_area_times_2/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_area_idle_gain_addend/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -104,8 +95,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "throttle_target_ch1_doubled_area_alt/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "attractive-skua/ram"
+to = "throttle_combined_angle_coord_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "conscious-seahorse/ram"
+to = "throttle_combined_angle_scaled_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -121,7 +121,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "unyielding-oxpecker/ram"
+to = "throttle_combined_opening_area_sum/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,36 @@
+summary = """
+Unsigned 16-bit Q16 crossfade weight looked up from 0001488a by \
+torque_request_primary_surface_conditioner (00070e4c) and reused by \
+torque_request_secondary_surface_conditioner (000720c4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff190e"
+former = ["papaya-cuttlefish/ram/7mfk-ffff190e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070ec2"
+
+[[link]]
+type = "lookup"
+to = "request_conditioning_crossfade_weight_q16/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = ["identity", "scale"]
+
+[[link]]
+type = "reader"
+to = "torque_request_secondary_surface_conditioner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "torque_request_primary_surface_conditioner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

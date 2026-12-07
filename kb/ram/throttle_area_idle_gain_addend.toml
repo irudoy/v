@@ -1,0 +1,37 @@
+summary = """
+Unsigned 16-bit throttle-area gain addend computed by \
+throttle_area_gain_product_builder (0006e490) from \
+u8[ffff1766]*ROM16[000093c8] and summed in \
+combined_throttle_area_angle_builder (0006e4c8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1300"
+former = ["olivine-corgi/ram/7mfk-ffff1300"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e4c2"
+
+[[link]]
+type = "lookup"
+to = "idle_coolant_normalizable_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "combined_throttle_area_angle_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "idle_coolant_curve_normalized_gain_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

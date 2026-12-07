@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit throttle-angle coordinate looked up from 000155a0 over axis \
+00013202 by combined_throttle_area_angle_builder (0006e4c8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1c92"
+former = ["unyielding-oxpecker/ram/7mfk-ffff1c92"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e51c"
+
+[[link]]
+type = "writer"
+to = "combined_throttle_area_angle_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

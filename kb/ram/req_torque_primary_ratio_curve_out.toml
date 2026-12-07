@@ -1,0 +1,29 @@
+summary = """
+Unsigned 16-bit torque-ratio curve output looked up from 00015770 by \
+requested_torque_primary_ratio_lookup (00075174) and consumed by \
+pedal_request_scaler (00075230) and TCM limiters."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19a2"
+former = ["artichoke-tarantula/ram/7mfk-ffff19a2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007195c"
+
+[[link]]
+type = "reader"
+to = "pedal_request_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "requested_torque_primary_ratio_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

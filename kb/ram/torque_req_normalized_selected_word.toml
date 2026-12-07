@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit selected normalized torque-request word published by \
+torque_request_normalized_boundary_apply (0007ae80) and consumed by 0007a090 \
+and 0007b2c8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff412a"
+former = ["righteous-elk/ram/7mfk-ffff412a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a256"
+
+[[link]]
+type = "writer"
+to = "torque_request_normalized_boundary_apply/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit flow-coordinate threshold built from 00015062/00015082 by \
+request_coordinate_coordinator (000730fc) and read by \
+validation_throttle_flow_coordinate_selector (000737f0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1734"
+former = ["rugged-cormorant/ram/7mfk-ffff1734"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000731c8"
+
+[[link]]
+type = "writer"
+to = "request_coordinate_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

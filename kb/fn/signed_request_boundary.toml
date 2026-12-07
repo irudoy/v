@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "holistic-doberman/ram"
+to = "throttle_request_bounded/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "throttle_request_bounded/ram"
+to = "torque_req_boundary_unclamped_copy/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit offset-binary full-open torque baseline looked up from \
+0000e98e at column 0xffff by coolant_gated_torque_request_limit_builder \
+(00075c48)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1682"
+former = ["prompt-hornet/ram/7mfk-ffff1682"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00075d42"
+
+[[link]]
+type = "writer"
+to = "coolant_gated_torque_request_limit_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

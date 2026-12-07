@@ -1,0 +1,22 @@
+summary = """
+Signed 16-bit primary wheel-scaled torque computed by \
+engine_to_wheel_torque_scaler (00074b04) and blended against ffff18e6 in \
+torque_request_gated_state_blend (00074c08)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff18e8"
+former = ["saffron-honeybee/ram/7mfk-ffff18e8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074b5a"
+
+[[link]]
+type = "reader"
+to = "torque_request_gated_state_blend/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit RPM-scaled offset byte min(255, \
+floor(u8[ffff1766]*0x5c3/(80*u8[ffff11b3]))+50) written by \
+throttle_area_rpm_scaled_offset_byte (0006e442)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f86"
+former = ["daring-mosquito/ram/7mfk-ffff1f86"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e48e"
+
+[[link]]
+type = "lookup"
+to = "idle_coolant_normalizable_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "idle_coolant_curve_normalized_gain_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

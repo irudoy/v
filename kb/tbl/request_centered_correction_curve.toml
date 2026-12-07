@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tan-grebe/ram"
+to = "torque_request_centered_corr_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

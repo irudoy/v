@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit channel-1 normalized torque input written by \
+raw_request_channel_1_limit_compositor (0007b0a0) and consumed by \
+torque_final_word_and_centered_correction (0007b3f4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff35ce"
+former = ["glossy-auk/ram/7mfk-ffff35ce"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b248"
+
+[[link]]
+type = "reader"
+to = "torque_final_word_and_centered_correction/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

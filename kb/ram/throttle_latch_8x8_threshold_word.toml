@@ -1,0 +1,27 @@
+summary = """
+Unsigned 16-bit 8x8 threshold lookup from 0000bb5a written by \
+throttle_threshold_latch_update (00073bdc) and compared against ffff3d66."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3d58"
+former = ["righteous-camel/ram/7mfk-ffff3d58"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073c8a"
+
+[[link]]
+type = "lookup"
+to = "throttle_threshold_latch_set_map/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "throttle_threshold_latch_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

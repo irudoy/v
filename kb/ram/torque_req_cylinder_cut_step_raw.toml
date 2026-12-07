@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit raw cylinder-cut step (6 - active_cut)*3 computed by \
+torque_request_cylinder_cut_step_update (00079358) and gated into ffff3368 \
+by torque_request_speed_gated_pass (000793d2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff336b"
+former = ["transparent-dachshund/ram/7mfk-ffff336b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000793c4"
+
+[[link]]
+type = "reader"
+to = "torque_request_speed_gated_pass/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

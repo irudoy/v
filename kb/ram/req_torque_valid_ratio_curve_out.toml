@@ -1,0 +1,28 @@
+summary = """
+Unsigned 16-bit trustful torque-ratio curve output looked up from 00019190 \
+by requested_torque_validation_ratio_lookup (000743c4) and consumed by \
+00074478/00074656."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1d16"
+former = ["proficient-turkey/ram/7mfk-ffff1d16"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007444a"
+
+[[link]]
+type = "lookup"
+to = "request_secondary_ratio_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "requested_torque_validation_ratio_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -46,14 +46,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glossy-auk/ram"
-type = "index"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "request_gated_centered_surface_x_axis/axis"
 type = "depends"
 end = "owner"
@@ -73,6 +65,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm_div_3p125_snapshot_word/ram"
+type = "index"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "torque_final_ch1_norm_input_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -455,14 +455,14 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "glossy-auk/ram"
+to = "rpm_div_3p125_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "index"
-to = "rpm_div_3p125_snapshot_word/ram"
+to = "torque_final_ch1_norm_input_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit speed-gated cylinder-cut step written by \
+torque_request_speed_gated_pass (000793d2) and consumed by \
+torque_request_dynamic_counter_reset (00079538) and \
+parallel_inhibited_cyl_count_for_torque (000657ac)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3368"
+former = ["imaginary-gaur/ram/7mfk-ffff3368"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000657e0"
+
+[[link]]
+type = "writer"
+to = "torque_request_speed_gated_pass/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

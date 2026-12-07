@@ -31,6 +31,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "tcm_torque_req_lower_bound_candidate/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "transmission_signed_request_candidate/ram"
 type = "input"
 end = "owner"
@@ -40,14 +48,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "work_support_and_tcm_hold_shared_flags/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "zippy-dragonfly/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -141,6 +141,13 @@ role = "writes"
 
 [[link]]
 type = "input"
+to = "tcm_torque_req_lower_bound_candidate/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "transmission_signed_request_candidate/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -149,13 +156,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "work_support_and_tcm_hold_shared_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "zippy-dragonfly/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

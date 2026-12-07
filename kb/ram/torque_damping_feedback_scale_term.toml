@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16-bit positive scale factor written by \
+torque_limiter_feedback_state_update (000702c6) and multiplied with filter \
+output ffff188c in torque_limiter_signed_state_scale (00070d20)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19c4"
+former = ["finicky-tarantula/ram/7mfk-ffff19c4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070348"

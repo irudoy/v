@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherubic-sponge/ram"
+to = "rpm_torque_difference_correction_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rpm_torque_difference_correction_word/ram"
+to = "torque_rpm_correction_intermediate/ram"
 type = "writer"
 end = "to"
 relies = "structure"

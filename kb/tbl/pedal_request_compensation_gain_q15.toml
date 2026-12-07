@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "khaki-tanuki/ram"
+to = "throttle_target_arbitrate_state_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

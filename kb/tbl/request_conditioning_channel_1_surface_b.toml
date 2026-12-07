@@ -70,6 +70,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "request_cond_ch1_surface_b_lookup/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "request_conditioning_channel_1_publication/ram"
 type = "lookup"
 end = "to"
@@ -79,14 +87,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "request_conditioning_channel_1_q16_blend/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "tiny-marmoset/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

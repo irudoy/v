@@ -1,0 +1,22 @@
+summary = """
+Signed 8-bit latched ignition timing angle subtracted from base timing \
+ffff23f1 in torque_state_channel2_nonlinear_scaler (00065b08) to index \
+spark-efficiency table 00011d24."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff11a2"
+former = ["tacky-bulldog/ram/7mfk-ffff11a2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065bba"
+
+[[link]]
+type = "reader"
+to = "torque_state_channel2_nonlinear_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit Q16 blend weight ramped by torque_blend_weight_ramp_update \
+(00074b68) and applied in torque_request_gated_state_blend (00074c08) and \
+validation channel 00074478/00074618/00074634."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2422"
+former = ["amazing-labradoodle/ram/7mfk-ffff2422"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000744f4"
+
+[[link]]
+type = "reader"
+to = "torque_request_gated_state_blend/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

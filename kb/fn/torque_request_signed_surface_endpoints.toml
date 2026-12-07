@@ -47,15 +47,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meteoric-mouse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_channel_0_scaled_word/ram"
 type = "reader"
 end = "to"
@@ -73,8 +64,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "torque_surface_secondary_speed_coord/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "selector"
-to = "intelligent-eel/ram"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exotic-wapiti/ram"
+to = "raw_request_signed_endpoint_pair/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "raw_request_signed_endpoint_pair/ram"
+to = "torque_req_secondary_endpoint_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -322,7 +322,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "intelligent-eel/ram"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,22 @@
+summary = """
+Signed 8-bit channel-1 spark-offset input consumed by \
+torque_state_channel1_nonlinear_scaler (000655b4) when ROM8[00008710].bit5 \
+is clear."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff11c2"
+former = ["simple-piculet/ram/7mfk-ffff11c2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00065618"
+
+[[link]]
+type = "reader"
+to = "torque_state_channel1_nonlinear_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

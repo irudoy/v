@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit rate-limited coolant-gated torque-request limit candidate \
+written by coolant_gated_torque_request_limit_builder (00075c48) and \
+arbitrated in signed_request_limit_arbiter (00071508)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1544"
+former = ["beneficial-poodle/ram/7mfk-ffff1544"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d020"
+
+[[link]]
+type = "writer"
+to = "coolant_gated_torque_request_limit_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

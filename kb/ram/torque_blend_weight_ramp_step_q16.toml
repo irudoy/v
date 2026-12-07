@@ -1,0 +1,34 @@
+summary = """
+Unsigned 16-bit Q16 ramp step looked up from 000153b0/000153b8 by \
+torque_request_state_blend_step_lookup (00074c82) to slew weight ffff2422."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff17f8"
+former = ["righteous-aardwark/ram/7mfk-ffff17f8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074b94"
+
+[[link]]
+type = "lookup"
+to = "request_blend_step_a_q16/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "request_blend_step_b_q16/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "torque_request_state_blend_step_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

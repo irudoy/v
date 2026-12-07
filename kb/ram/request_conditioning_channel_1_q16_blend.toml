@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "papaya-cuttlefish/ram"
+to = "request_cond_shared_crossfade_weight/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -98,7 +98,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "papaya-cuttlefish/ram"
+to = "request_cond_shared_crossfade_weight/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

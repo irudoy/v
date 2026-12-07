@@ -1,0 +1,22 @@
+summary = """
+Signed 16-bit driveline-damping controller torque output written by \
+torque_limiter_signed_state_scale (00070d20) and arbitrated in \
+request_limit_selector (00070d82) and validation_torque_request_min_selector \
+(00072328)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19c0"
+former = ["complex-ara/ram/7mfk-ffff19c0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070d5c"
+
+[[link]]
+type = "writer"
+to = "torque_limiter_signed_state_scale/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

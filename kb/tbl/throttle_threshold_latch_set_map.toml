@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "righteous-camel/ram"
+to = "throttle_latch_8x8_threshold_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

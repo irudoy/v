@@ -1,0 +1,13 @@
+summary = """
+Unsigned 16-bit numerator word scaled by 200 and divided by ffff2be4 to form \
+ffff2c74 in request_state_mix_and_normalize (0007a090)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c78"
+former = ["huge-okapi/ram/7mfk-ffff2c78"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a112"

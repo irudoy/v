@@ -4373,10 +4373,10 @@ reason = "writer 7mfk-ffff1284/ram -> 7mfk-00020dfe/fn: no matching normalized L
 kind = "access"
 subject = "7mfk-ffff1300/ram"
 layout = "7mfk"
-claim_sha256 = "332deef9fe43ff56878464dbbebbdcf901d6c240c57f4132f6770af902b134ba"
+claim_sha256 = "d21f4c3185acde1366f4c9fd2708835c441dcd36a9623c69912b6dd5ec5547fd"
 l0 = "3654af9a03beca9a"
 detail = "writer 7mfk-ffff1300/ram -> 7mfk-0006e3d8/fn: no matching normalized L0 access; the original claim remains unresolved"
-sources = ["kb/ram/olivine-corgi.toml"]
+sources = ["kb/ram/throttle_area_idle_gain_addend.toml"]
 state = "unresolved"
 reason = "writer 7mfk-ffff1300/ram -> 7mfk-0006e3d8/fn: no matching normalized L0 access; the original claim remains unresolved"
 
@@ -5264,10 +5264,10 @@ reason = "writer 7mfk-ffff1e58/ram -> 7mfk-000209d8/fn: no matching normalized L
 kind = "access"
 subject = "7mfk-ffff1f86/ram"
 layout = "7mfk"
-claim_sha256 = "b4d4b8f22ded1ee750f04fa2cd5c76908151a387d62c782a96c886b3e4bdacd4"
+claim_sha256 = "b55edd11ac70d82832a6db2bda044ee71d11198208a29cccfcea436b6a405f02"
 l0 = "3654af9a03beca9a"
 detail = "writer 7mfk-ffff1f86/ram -> 7mfk-0006e3d8/fn: no matching normalized L0 access; the original claim remains unresolved"
-sources = ["kb/ram/daring-mosquito.toml"]
+sources = ["kb/ram/throttle_area_rpm_scaled_offset.toml"]
 state = "unresolved"
 reason = "writer 7mfk-ffff1f86/ram -> 7mfk-0006e3d8/fn: no matching normalized L0 access; the original claim remains unresolved"
 

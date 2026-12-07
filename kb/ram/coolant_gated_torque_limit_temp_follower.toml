@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit rate-limited coolant temperature follower (ffff1071*256 \
+scale) maintained by coolant_gated_torque_request_limit_builder (00075c48)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1548"
+former = ["certain-porcupine/ram/7mfk-ffff1548"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002d012"
+
+[[link]]
+type = "writer"
+to = "coolant_gated_torque_request_limit_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

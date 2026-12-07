@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit divisor looked up from request_state_unsigned_divisor in \
+request_state_mix_and_normalize (0007a090) to compute ffff2c74 = \
+floor(200*ffff2c78/y)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2be4"
+former = ["chestnut-scorpion/ram/7mfk-ffff2be4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a21e"
+
+[[link]]
+type = "lookup"
+to = "request_state_unsigned_divisor/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit ROM16[000162f2]-scaled speed-ratio coordinate indexing \
+trustful table 00019190 in requested_torque_validation_ratio_lookup \
+(000743c4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1cc8"
+former = ["subtle-hedgehog/ram/7mfk-ffff1cc8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00074440"
+
+[[link]]
+type = "writer"
+to = "requested_torque_validation_ratio_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

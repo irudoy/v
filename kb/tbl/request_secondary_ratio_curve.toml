@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "proficient-turkey/ram"
+to = "req_torque_valid_ratio_curve_out/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

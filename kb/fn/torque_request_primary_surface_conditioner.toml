@@ -122,7 +122,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "big-locust/ram"
+to = "request_cond_ch0_processed_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -130,7 +130,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "papaya-cuttlefish/ram"
+to = "request_cond_ch0_surface_a_lookup/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "request_cond_ch0_surface_b_lookup/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "request_cond_shared_crossfade_weight/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -147,22 +163,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "request_conditioning_channel_0_q16_blend/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "super-coati/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "vengeful-whale/ram"
 type = "writer"
 end = "to"
 relies = "structure"

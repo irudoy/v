@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit intermediate minimum torque-request limit written by \
+signed_request_limit_arbiter (00071508) and read by 000771f4, 00079030, and \
+00079238."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff349a"
+former = ["misty-bumblebee/ram/7mfk-ffff349a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002dab2"
+
+[[link]]
+type = "writer"
+to = "signed_request_limit_arbiter/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

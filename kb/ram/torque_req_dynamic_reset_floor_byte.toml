@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit lower bound M looked up from 0000aaea by \
+torque_request_dynamic_counter_reset (00079538) for threshold T=max(Q,M)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3449"
+former = ["icy-otter/ram/7mfk-ffff3449"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000796f0"
+
+[[link]]
+type = "lookup"
+to = "request_counter_threshold_floor/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

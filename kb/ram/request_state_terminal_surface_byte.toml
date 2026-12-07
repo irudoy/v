@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit lookup result from 8x8 surface \
+request_state_terminal_byte_surface written by \
+request_state_mix_and_normalize (0007a090)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c7a"
+former = ["daring-mamba/ram/7mfk-ffff2c7a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a378"
+
+[[link]]
+type = "lookup"
+to = "request_state_terminal_byte_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

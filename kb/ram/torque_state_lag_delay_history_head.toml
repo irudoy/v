@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit head word of the 10-word torque-lag delay line \
+(ffff19f6..ffff1a08) shifted each pass by torque_state_lag_and_ratio_update \
+(00064a1c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19f6"
+former = ["refreshing-baboon/ram/7mfk-ffff19f6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064aba"
+
+[[link]]
+type = "writer"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

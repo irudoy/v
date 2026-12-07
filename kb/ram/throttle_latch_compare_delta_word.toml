@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16-bit positive throttle-delta word computed and compared against \
+threshold ffff3d58 in throttle_threshold_latch_update (00073bdc) to latch \
+ffff24b2.bit7."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3d66"
+former = ["rare-millipede/ram/7mfk-ffff3d66"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00073c3a"

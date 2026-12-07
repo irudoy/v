@@ -1,0 +1,14 @@
+summary = """
+Signed 16-bit rate-limited VDC/TCS lower torque-request bound published by \
+vdc_tcs_torque_request_bounds_ramp (00078d00) and read by transmission \
+coordinators 00077892/00077dec and signed_request_boundary (00079030)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34ba"
+former = ["bulky-pegasus/ram/7mfk-ffff34ba"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002da90"

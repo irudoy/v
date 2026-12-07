@@ -60,15 +60,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "papaya-cuttlefish/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "raw_request_channel_1_scaled_word/ram"
 type = "reader"
 end = "to"
@@ -86,8 +77,17 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
+role = "indexed_by"
+to = "request_cond_shared_crossfade_weight/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
 role = "writes"
-to = "grumpy-quail/ram"
+to = "request_cond_ch1_processed_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -95,7 +95,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magic-owl/ram"
+to = "request_cond_ch1_surface_a_lookup/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "request_cond_ch1_surface_b_lookup/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -112,14 +120,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "request_conditioning_channel_1_q16_blend/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "tiny-marmoset/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "translucent-butterfly/ram"
+to = "throttle_target_signed_arbitrated_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -141,7 +141,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "translucent-butterfly/ram"
+to = "throttle_target_signed_arbitrated_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

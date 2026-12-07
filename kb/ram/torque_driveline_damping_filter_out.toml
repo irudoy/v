@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16-bit driveline damping filter output scaled back from Q7 by \
+driveline_damping_filter_output_scale (00070cd6) and multiplied by ffff19c4 \
+in torque_limiter_signed_state_scale (00070d20)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff188c"
+former = ["feathered-dingo/ram/7mfk-ffff188c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004cf70"

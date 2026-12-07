@@ -117,7 +117,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rugged-cormorant/ram"
+to = "throttle_req_coord_arbiter_threshold/ram"
 type = "writer"
 end = "to"
 relies = "structure"

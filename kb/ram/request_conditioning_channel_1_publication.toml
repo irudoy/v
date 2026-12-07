@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "grumpy-quail/ram"
+to = "raw_request_channel_1_scaled_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raw_request_channel_1_scaled_word/ram"
+to = "request_cond_ch1_processed_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -119,14 +119,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "grumpy-quail/ram"
+to = "raw_request_channel_1_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "raw_request_channel_1_scaled_word/ram"
+to = "request_cond_ch1_processed_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

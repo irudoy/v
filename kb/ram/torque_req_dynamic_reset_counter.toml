@@ -1,0 +1,13 @@
+summary = """
+Unsigned 16-bit counter compared against dynamic threshold T=max(Q,M) in \
+torque_request_dynamic_counter_reset (00079538) to clear ffff41e1.bit0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3446"
+former = ["observant-emu/ram/7mfk-ffff3446"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000796f6"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit normalized throttle-angle byte computed from \
+ffff1c92/ROM16[00008ff0] by combined_throttle_area_angle_builder \
+(0006e4c8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1c91"
+former = ["conscious-seahorse/ram/7mfk-ffff1c91"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e564"
+
+[[link]]
+type = "writer"
+to = "combined_throttle_area_angle_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,35 @@
+summary = """
+Unsigned 16-bit floored multiplier product max(u8[ffff17c7]*u8[ffff17c8], \
+0x4000) written by torque_multiplier_pair_product_floor (00071650) and read \
+by TCM mode limiters."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19a4"
+former = ["astonishing-wrasse/ram/7mfk-ffff19a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071722"
+
+[[link]]
+type = "lookup"
+to = "request_paired_byte_multiplier_a/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "request_paired_byte_multiplier_b/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "torque_multiplier_pair_product_floor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

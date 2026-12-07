@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fascinating-newt/ram"
+to = "torque_q12_scaled_product_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tunneling-wapiti/ram"
+to = "torque_q12_surface_multiplier_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -75,14 +75,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "daring-mosquito/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "nickel-adder/ram"
 type = "lookup"
 end = "to"
@@ -91,7 +83,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "olivine-corgi/ram"
+to = "throttle_area_idle_gain_addend/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "throttle_area_rpm_scaled_offset/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

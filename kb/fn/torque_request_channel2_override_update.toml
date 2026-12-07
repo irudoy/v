@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mutant-ant/ram"
+to = "torque_req_ch2_override_source_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

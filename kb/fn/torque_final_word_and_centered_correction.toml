@@ -96,15 +96,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "glossy-auk/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "request_gated_byte_ratio_divisor_axis/axis"
 type = "depends"
 end = "owner"
@@ -140,10 +131,11 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "meticulous-boobook/ram"
-type = "writer"
+role = "indexed_by"
+to = "torque_final_ch1_norm_input_word/ram"
+type = "reader"
 end = "to"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -165,7 +157,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "skilled-chipmunk/ram"
+to = "torque_final_ch1_norm_divisor_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_final_ch1_norm_ratio_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

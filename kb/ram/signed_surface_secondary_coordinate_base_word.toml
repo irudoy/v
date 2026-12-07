@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "intelligent-eel/ram"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -162,7 +162,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "intelligent-eel/ram"
+to = "torque_surface_and_etc_failsafe_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

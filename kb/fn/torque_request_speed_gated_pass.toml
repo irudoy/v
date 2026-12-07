@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "transparent-dachshund/ram"
+to = "torque_req_cylinder_cut_step_raw/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -145,14 +145,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "imaginary-gaur/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "organic-jaybird/ram"
 type = "writer"
 end = "to"
@@ -161,7 +153,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "translucent-wasp/ram"
+to = "torque_req_coolant_rpm_threshold/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "torque_req_speed_gated_cut_step/ram"
 type = "writer"
 end = "to"
 relies = "structure"

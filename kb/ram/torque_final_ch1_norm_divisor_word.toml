@@ -1,0 +1,28 @@
+summary = """
+Unsigned 16-bit normalization denominator looked up from \
+request_gated_byte_ratio_divisor by \
+torque_final_word_and_centered_correction (0007b3f4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff35d8"
+former = ["skilled-chipmunk/ram/7mfk-ffff35d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b46e"
+
+[[link]]
+type = "lookup"
+to = "request_gated_byte_ratio_divisor/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "torque_final_word_and_centered_correction/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

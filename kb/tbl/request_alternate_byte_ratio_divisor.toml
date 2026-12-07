@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cute-penguin/ram"
+to = "torque_override_norm_denominator_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

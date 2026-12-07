@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "shiny-eagle/ram"
+to = "torque_req_rom_gated_endpoint_b/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

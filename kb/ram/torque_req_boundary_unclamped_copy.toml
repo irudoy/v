@@ -1,0 +1,29 @@
+summary = """
+Signed 16-bit torque-request boundary snapshot written by \
+signed_request_boundary (00079030) and consumed by \
+torque_state_lag_and_ratio_update (00064a1c) for ratio byte ffff186c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19cc"
+former = ["holistic-doberman/ram/7mfk-ffff19cc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ce92"
+
+[[link]]
+type = "reader"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "signed_request_boundary/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

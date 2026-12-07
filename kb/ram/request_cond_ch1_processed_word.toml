@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit processed channel-1 conditioning word written by \
+torque_request_secondary_surface_conditioner (000720c4) and selectable for \
+publication when ROM8[000089fb].bit3 is set."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1cb4"
+former = ["grumpy-quail/ram/7mfk-ffff1cb4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000721c2"
+
+[[link]]
+type = "writer"
+to = "torque_request_secondary_surface_conditioner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "festive-macaque/ram"
+to = "validation_throttle_area_angle_coord/ram"
 type = "writer"
 end = "to"
 relies = "structure"

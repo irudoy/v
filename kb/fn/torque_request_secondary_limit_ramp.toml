@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "meteoric-mouse/ram"
+to = "torque_surface_secondary_speed_coord/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit inverse-averaged throttle angle written by \
+throttle_selected_pair_angle_builder (0003e63c) and min-selected in \
+tps_combined_min_percent_byte_builder (0006f1fa)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2848"
+former = ["nickel-jellyfish/ram/7mfk-ffff2848"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e700"
+
+[[link]]
+type = "writer"
+to = "throttle_selected_pair_angle_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

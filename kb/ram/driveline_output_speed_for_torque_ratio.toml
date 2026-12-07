@@ -1,0 +1,30 @@
+summary = """
+Unsigned 16-bit driveline/turbine speed input compared with ffff1582 in \
+requested_torque_primary_ratio_lookup (00075174) and \
+requested_torque_validation_ratio_lookup (000743c4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10d6"
+former = ["wild-chinchilla/ram/7mfk-ffff10d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046f26"
+
+[[link]]
+type = "reader"
+to = "requested_torque_primary_ratio_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "requested_torque_validation_ratio_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

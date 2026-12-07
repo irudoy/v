@@ -50,24 +50,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "puzzling-crab/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "slim-hornet/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "throttle_sensor_pair_first_corrected/ram"
 type = "reader"
 end = "to"
@@ -85,10 +67,20 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "selector"
-to = "pompous-lemur/ram"
-type = "selector"
-end = "owner"
+role = "indexed_by"
+to = "tps_pair_corrected_source_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "tps_pair_corrected_source_b2/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -101,10 +93,10 @@ relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "nickel-jellyfish/ram"
-type = "writer"
-end = "to"
+role = "selector"
+to = "throttle_pair_angle_select_mode_flags/ram"
+type = "selector"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
@@ -119,6 +111,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "throttle_b2_selected_feedback_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "tps_selected_pair_mean_angle_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -253,14 +253,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "pompous-lemur/ram"
+to = "throttle_area_inverse_input_select_flags/ram"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "throttle_area_inverse_input_select_flags/ram"
+to = "throttle_pair_angle_select_mode_flags/ram"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"

@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "big-locust/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "raw_request_channel_0_scaled_word/ram"
+to = "request_cond_ch0_processed_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -149,14 +149,14 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "big-locust/ram"
+to = "raw_request_channel_0_scaled_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "raw_request_channel_0_scaled_word/ram"
+to = "request_cond_ch0_processed_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

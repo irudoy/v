@@ -1,0 +1,36 @@
+summary = """
+Signed 16-bit endpoint-B lookup (0000e08e - 32768) written by \
+torque_request_rom_gated_surface_endpoints (0007604c) and blended in \
+torque_request_rom_gated_endpoint_blend (00076108)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff18ee"
+former = ["shiny-eagle/ram/7mfk-ffff18ee"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000760bc"
+
+[[link]]
+type = "lookup"
+to = "request_conditional_signed_endpoint_b/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "torque_request_rom_gated_endpoint_blend/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "torque_request_rom_gated_surface_endpoints/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

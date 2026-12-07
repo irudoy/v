@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "swinging-whale/ram"
+to = "torque_model_inhibited_cyl_count_main/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "swinging-whale/ram"
+to = "torque_model_inhibited_cyl_count_main/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

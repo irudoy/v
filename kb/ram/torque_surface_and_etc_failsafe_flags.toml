@@ -1,0 +1,14 @@
+summary = """
+Shared bitfield carrying ETC servo failsafe inhibit bit 3 (000cc804 -> DID \
+0x130A bit 4 in 0002e2e8) and secondary torque-surface coordinate max-select \
+bit 7 (read by 00074028, 0007604c, 00076ad0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4255"
+former = ["intelligent-eel/ram/7mfk-ffff4255"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e388"

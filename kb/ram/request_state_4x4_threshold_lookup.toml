@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit 4x4 threshold lookup from 00009c5a written by \
+torque_request_scaled_threshold_flag_update (0007a43e); 4*M is compared \
+against ffff2c3c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3072"
+former = ["resourceful-fennec/ram/7mfk-ffff3072"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007a4a6"
+
+[[link]]
+type = "lookup"
+to = "request_state_threshold_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

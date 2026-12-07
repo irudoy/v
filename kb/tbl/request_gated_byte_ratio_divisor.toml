@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "skilled-chipmunk/ram"
+to = "torque_final_ch1_norm_divisor_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

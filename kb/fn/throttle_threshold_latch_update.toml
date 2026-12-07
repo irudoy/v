@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "rare-millipede/ram"
+to = "throttle_latch_compare_delta_word/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "giga-cormorant/ram"
+to = "throttle_latch_8x8_threshold_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "righteous-camel/ram"
+to = "throttle_threshold_latch_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -231,7 +231,7 @@ role = "indexed_by"
 
 [[link]]
 type = "threshold"
-to = "rare-millipede/ram"
+to = "throttle_latch_compare_delta_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

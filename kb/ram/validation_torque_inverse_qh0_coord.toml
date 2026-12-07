@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit trustful inverse-search QH0 coordinate from 00018ac6 written \
+by validation_torque_row_inverse_lookup (00073628) and read by \
+validation_throttle_flow_coordinate_selector (000737f0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1d14"
+former = ["thankful-snail/ram/7mfk-ffff1d14"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000737d8"
+
+[[link]]
+type = "writer"
+to = "validation_torque_row_inverse_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

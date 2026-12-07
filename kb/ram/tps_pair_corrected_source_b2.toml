@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit corrected throttle sensor source word (Bank 2 / channel B) \
+read by throttle_area_mean_angle_builder (0003e548) and \
+throttle_selected_pair_angle_builder (0003e63c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2858"
+former = ["puzzling-crab/ram/7mfk-ffff2858"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e59e"
+
+[[link]]
+type = "reader"
+to = "throttle_selected_pair_angle_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

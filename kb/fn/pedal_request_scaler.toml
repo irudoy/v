@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "artichoke-tarantula/ram"
+to = "driveline_effective_gear_ratio_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "thick-weasel/ram"
+to = "req_torque_primary_ratio_curve_out/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

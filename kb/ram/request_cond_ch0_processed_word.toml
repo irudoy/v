@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit processed channel-0 conditioning word written by \
+torque_request_primary_surface_conditioner (00070e4c) and selectable for \
+publication when ROM8[000089fb].bit3 is set."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1330"
+former = ["big-locust/ram/7mfk-ffff1330"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00070ef8"
+
+[[link]]
+type = "writer"
+to = "torque_request_primary_surface_conditioner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

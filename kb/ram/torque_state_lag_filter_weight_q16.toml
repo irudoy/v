@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit Q16 first-order lag filter weight looked up from 00014e52 by \
+torque_state_lag_and_ratio_update (00064a1c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1608"
+former = ["berserk-starfish/ram/7mfk-ffff1608"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064a4a"
+
+[[link]]
+type = "writer"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit bounded sum of paired lookups 00018c96/00018c76 written by \
+throttle_paired_lookup_bounded_sum (00072378) and summed in \
+validation_throttle_area_compositor (00073040)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1cbe"
+former = ["furry-tamarin/ram/7mfk-ffff1cbe"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000723d6"
+
+[[link]]
+type = "reader"
+to = "validation_throttle_area_compositor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

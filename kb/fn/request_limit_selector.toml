@@ -29,24 +29,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "bizarre-flamingo/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "complex-ara/ram"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
 to = "exotic-bird/ram"
 type = "depends"
 end = "owner"
@@ -65,7 +47,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
+to = "torque_damping_controller_signed_out/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "torque_request_minimum_limit/ram"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
+to = "validation_torque_req_select_timer/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -181,22 +181,6 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
-to = "bizarre-flamingo/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "complex-ara/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
 to = "exotic-bird/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -213,7 +197,23 @@ role = "consumer"
 
 [[link]]
 type = "depends"
+to = "torque_damping_controller_signed_out/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "torque_request_minimum_limit/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
+to = "validation_torque_req_select_timer/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

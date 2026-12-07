@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit normalized ratio byte min(255, floor(u16[ffff35ce]*255/M)) \
+written by torque_final_word_and_centered_correction (0007b3f4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff35d6"
+former = ["meticulous-boobook/ram/7mfk-ffff35d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007b498"
+
+[[link]]
+type = "writer"
+to = "torque_final_word_and_centered_correction/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

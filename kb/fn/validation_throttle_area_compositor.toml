@@ -33,25 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "acoustic-albatross/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "arbitrated_request_opening_area_word/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "furry-tamarin/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -79,6 +61,24 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "throttle_piecewise_channel_input_words/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "validation_throttle_alt_target_ch2/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "validation_throttle_paired_area_sum/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

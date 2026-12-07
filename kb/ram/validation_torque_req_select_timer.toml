@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit countdown timer updated by \
+validation_torque_req_select_timer_update (00070dc2) controlling min vs \
+direct selection of ffff19c0 in 00070d82 and 00072328."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff25d6"
+former = ["bizarre-flamingo/ram/7mfk-ffff25d6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000705a2"

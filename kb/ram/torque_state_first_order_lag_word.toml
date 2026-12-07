@@ -1,0 +1,20 @@
+summary = """
+Signed 16-bit first-order lagged torque request maintained by \
+torque_state_lag_and_ratio_update (00064a1c) using Q16 weight ffff1608."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff199e"
+former = ["agate-stallion/ram/7mfk-ffff199e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064a72"
+
+[[link]]
+type = "writer"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

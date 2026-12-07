@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "discreet-potoo/ram"
+to = "raw_request_common_trim_q15/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "raw_request_common_trim_q15/ram"
+to = "torque_raw_channel_weight_ramp_state/ram"
 type = "writer"
 end = "to"
 relies = "structure"

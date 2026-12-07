@@ -1,0 +1,23 @@
+summary = """
+Unsigned 8-bit cylinder-cut count (0..6) written by \
+torque_request_dynamic_counter_reset (00079538) and read by \
+count_to_inhibit_mask (0005079c) and torque cylinder-cut counters \
+000657ac/00065d42."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2ece"
+former = ["notorious-adder/ram/7mfk-ffff2ece"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000507a8"
+
+[[link]]
+type = "reader"
+to = "count_to_inhibit_mask/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

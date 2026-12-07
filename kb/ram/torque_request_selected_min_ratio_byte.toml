@@ -20,22 +20,6 @@ at = "7mfk:00063fe4"
 
 [[link]]
 type = "input"
-to = "brilliant-wolf/ram"
-via = ["torque_reduction_ratio_builder/fn"]
-layouts = ["7mfk"]
-note = """
-The byte at ffff186c limits the requested ratio independently of the \
-transmission state."""
-
-[[link.evidence]]
-kind = "l0-context"
-supports = "identity"
-at = "7mfk:00065340"
-value = {named = ["ffff186c", "00065270"], span = 1}
-key = "reference"
-
-[[link]]
-type = "input"
 to = "combined_torque_reduction_state/ram"
 via = ["torque_reduction_ratio_builder/fn"]
 layouts = ["7mfk"]
@@ -48,6 +32,22 @@ kind = "l0-context"
 supports = "identity"
 at = "7mfk:00065290"
 value = {named = ["ffff1870", "00065270"], span = 1}
+key = "reference"
+
+[[link]]
+type = "input"
+to = "torque_bounded_req_to_lag_ratio_byte/ram"
+via = ["torque_reduction_ratio_builder/fn"]
+layouts = ["7mfk"]
+note = """
+The byte at ffff186c limits the requested ratio independently of the \
+transmission state."""
+
+[[link.evidence]]
+kind = "l0-context"
+supports = "identity"
+at = "7mfk:00065340"
+value = {named = ["ffff186c", "00065270"], span = 1}
 key = "reference"
 
 [[link]]

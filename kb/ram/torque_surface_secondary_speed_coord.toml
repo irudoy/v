@@ -1,0 +1,40 @@
+summary = """
+Unsigned 16-bit secondary speed coordinate selected via max(ffff10d2, \
+ffff10e2) when ffff4255.bit7 is set in \
+torque_request_signed_surface_endpoints (00074028) and \
+torque_request_rom_gated_surface_endpoints (0007604c), and input to \
+torque_request_secondary_limit_ramp (00075798)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10e2"
+former = ["meteoric-mouse/ram/7mfk-ffff10e2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007404a"
+
+[[link]]
+type = "reader"
+to = "torque_request_rom_gated_surface_endpoints/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "torque_request_secondary_limit_ramp/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "torque_request_signed_surface_endpoints/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

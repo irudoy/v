@@ -34,15 +34,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dexterous-marmoset/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "engine_torque_state/ram"
 type = "reader"
 end = "to"
@@ -88,7 +79,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tacky-bulldog/ram"
+to = "torque_model_ch2_spark_offset_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "torque_model_latched_ignition_angle/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

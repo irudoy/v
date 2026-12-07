@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit closed-loop torque-limiter feedback input computed by \
+torque_limiter_feedback_state_update (000702c6) and fed into \
+driveline_damping_filter_input_prep (0007038a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1878"
+former = ["amber-kestrel/ram/7mfk-ffff1878"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004cf6a"
+
+[[link]]
+type = "writer"
+to = "torque_limiter_feedback_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

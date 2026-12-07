@@ -1,0 +1,23 @@
+summary = """
+Unsigned 16-bit Bank 1 actual throttle opening word checked against tracking \
+bounds by etc_over_opening_status_flag_update (0006faa6), \
+etc_under_opening_status_flag_update (0006fb3a), \
+etc_b1_over_opening_integrator (0006fb98), and P2135 monitor."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2746"
+former = ["true-ara/ram/7mfk-ffff2746"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006fac4"
+
+[[link]]
+type = "reader"
+to = "throttle_position_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

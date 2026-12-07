@@ -1,0 +1,20 @@
+summary = """
+Bitfield whose bit 7 is latched when uint16[ffff3d66] exceeds 8x8 map \
+0000bb5a in throttle_threshold_latch_update (00073bdc)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff24b2"
+former = ["giga-cormorant/ram/7mfk-ffff24b2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020d18"
+
+[[link]]
+type = "writer"
+to = "throttle_threshold_latch_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

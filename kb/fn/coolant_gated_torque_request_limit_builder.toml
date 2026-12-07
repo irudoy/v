@@ -158,7 +158,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "arcane-sawfish/ram"
+to = "coolant_gated_torque_limit_ramped/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -166,7 +166,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beneficial-poodle/ram"
+to = "coolant_gated_torque_limit_target/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -174,7 +174,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "certain-porcupine/ram"
+to = "coolant_gated_torque_limit_temp_follower/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -182,7 +182,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "functional-spoonbill/ram"
+to = "coolant_limit_full_open_torque_base/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "coolant_limit_rpm_table_torque_cap/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -191,14 +199,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "intake_cvtc_control_flags_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "prompt-hornet/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -81,14 +81,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "daffodil-kagu/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "exhaust_cvtc_learned_rest_edge_b1/ram"
 type = "writer"
 end = "to"
@@ -122,6 +114,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "russet-crow/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "throttle_and_learning_mode_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

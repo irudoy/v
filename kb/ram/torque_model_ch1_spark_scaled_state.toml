@@ -1,0 +1,30 @@
+summary = """
+Signed 16-bit channel-1 spark-efficiency scaled torque state written by \
+torque_state_channel1_nonlinear_scaler (000655b4) and consumed by \
+parallel_net_torque_builder (0006570c) and torque_state_lag_and_ratio_update \
+(00064a1c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff18d4"
+former = ["neon-taipan/ram/7mfk-ffff18d4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064b2e"
+
+[[link]]
+type = "reader"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "torque_state_channel1_nonlinear_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

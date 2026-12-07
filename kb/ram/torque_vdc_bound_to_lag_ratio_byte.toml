@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit ratio byte min(255, trunc0(256*S/ffff19a0)) for VDC/TCS bound \
+ffff34b8 computed by torque_state_lag_and_ratio_update (00064a1c) and read \
+by torque_request_cylinder_cut_step_update (00079358)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1864"
+former = ["nonchalant-lobster/ram/7mfk-ffff1864"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ce8e"
+
+[[link]]
+type = "writer"
+to = "torque_state_lag_and_ratio_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

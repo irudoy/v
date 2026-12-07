@@ -70,7 +70,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magic-owl/ram"
+to = "request_cond_ch1_surface_a_lookup/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
