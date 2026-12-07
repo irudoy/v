@@ -1,0 +1,17 @@
+title = "Two-instruction tail-jump thunk to nats_dtc_fault_code_reporter"
+summary = """
+Tail-branch thunk forwarding directly to nats_dtc_fault_code_reporter \
+(000bcba4)."""
+level = "code"
+role = "kernel"
+block = "immobilizer/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bcc46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcc46"

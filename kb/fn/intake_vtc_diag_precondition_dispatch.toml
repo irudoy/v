@@ -1,0 +1,18 @@
+title = "Check cam/crank/ROM DTC gates and dispatch Intake VTC diag"
+summary = """
+Resets VTC diag latches via 0008df4c on init, checks P0340/P0335 \
+(0x47..0x4C) and P0605 (0x60) preconditions, then calls 0008e148 and \
+0008f054."""
+level = "code"
+role = "dispatch"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008de54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008de54"

@@ -923,7 +923,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "defiant-worm/fn/7mfk"
+to = "battery_current_monitor_defaults_init/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

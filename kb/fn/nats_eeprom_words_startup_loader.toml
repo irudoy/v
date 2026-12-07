@@ -1,0 +1,17 @@
+title = "Load four NATS immobilizer words from EEPROM at startup"
+summary = """
+Reads NATS non-volatile words from Serial EEPROM slots 0xFF (+0x4C), 0xF7 \
+(+0x1E), 0xFE (+0x4E), and 0xFD (+0x28) while EEPROM ready bit is clear."""
+level = "code"
+role = "service"
+block = "immobilizer/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bcc58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcc58"

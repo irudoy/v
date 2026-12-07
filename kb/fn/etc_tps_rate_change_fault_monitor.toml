@@ -1,0 +1,17 @@
+title = "Monitor throttle sensor step-change rate across passes"
+summary = """
+Tracks two-pass delayed throttle sensor history and asserts fault bit 3 when \
+sensor drop exceeds +4 counts for 4 consecutive passes."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008dd1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008dd1e"

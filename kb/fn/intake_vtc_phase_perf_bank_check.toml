@@ -1,0 +1,17 @@
+title = "Evaluate per-bank Intake VTC phase tracking (P0011/P0021)"
+summary = """
+Monitors Bank 1/2 intake cam phase error against ROM tolerance over timed \
+window and reports P0011 (0xD0) or P0021 (0xD1) on sustained deviation."""
+level = "code"
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008eb12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008eb12"

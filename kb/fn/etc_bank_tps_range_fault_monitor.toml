@@ -1,0 +1,18 @@
+title = "Monitor per-bank TPS1/TPS2 open/closed bounds (P0222/P0123)"
+summary = """
+Checks Bank 1/2 throttle sensor readings against expected closed/open \
+tolerance windows and triggers Bank 1 (0xE7 P0222 / 0xE8 P0123) or Bank 2 \
+TPS DTCs."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008da6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008da6e"

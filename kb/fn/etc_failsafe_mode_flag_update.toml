@@ -1,0 +1,17 @@
+title = "Update ETC fail-safe active flag from throttle fault gates"
+summary = """
+Clears fail-safe latch after 100-tick recovery timer when clean, or asserts \
+bit 4 when APP/TPS fault gates or active throttle faults hold."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008dc8a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008dc8a"

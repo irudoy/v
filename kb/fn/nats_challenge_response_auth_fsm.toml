@@ -1,0 +1,18 @@
+title = "Run NATS-V challenge-response authentication and lock FSM"
+summary = """
+Main 547-instruction NATS authentication state machine: handles 3-retry \
+timeout recovery, 16-bit ID capture, challenge-response crypto check (opcode \
+0x23), lock/unlock transitions, and fault flag latching."""
+level = "code"
+role = "service"
+block = "immobilizer/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bc388"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bc388"

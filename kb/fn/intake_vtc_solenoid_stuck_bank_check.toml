@@ -1,0 +1,17 @@
+title = "Monitor per-bank Intake VTC solenoid stuck-open/closed faults"
+summary = """
+Tracks per-bank VTC solenoid duty saturation (0x00 or 0xFF) against cam \
+response counters and sets stuck-solenoid status bits."""
+level = "code"
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008edc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008edc8"

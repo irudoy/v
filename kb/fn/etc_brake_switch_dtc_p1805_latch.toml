@@ -1,0 +1,17 @@
+title = "Latch ETC brake-switch fault bit when DTC P1805 is active"
+summary = """
+Queries diagnostic_record_byte1_bit7_predicate(0x6E) (P1805 brake switch) \
+and sets ETC brake-fault flag bit 5 when active."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008dda8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008dda8"

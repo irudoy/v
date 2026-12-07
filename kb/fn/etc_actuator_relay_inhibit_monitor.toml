@@ -1,0 +1,17 @@
+title = "Update ETC actuator relay inhibit flag with 5/100-tick timers"
+summary = """
+Asserts ETC relay inhibit bit 1 on active throttle/APP fault or 5-tick \
+timeout, and clears it after a 100-tick clean recovery delay."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008ddc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008ddc2"

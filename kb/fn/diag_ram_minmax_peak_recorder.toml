@@ -1,0 +1,17 @@
+title = "Track u8/u16 min and max peak values across 8 pointer tables"
+summary = """
+Scans 8 tables of up to 16 bounded RAM pointers (dual u8 max/min and u16 \
+max/min sets) and latches running minimum/maximum peak values."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d810"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d810"

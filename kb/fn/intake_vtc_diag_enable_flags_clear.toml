@@ -1,0 +1,17 @@
+title = "Clear Bank 1/2 Intake VTC diagnostic enable flag bits"
+summary = """
+Clears low 2 bits (& 0xFC) of the two Intake VTC monitor enable flag bytes \
+on initialization."""
+level = "code"
+role = "service"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008df4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008df4c"

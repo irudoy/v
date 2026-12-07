@@ -1,0 +1,17 @@
+title = "Clear NATS lock attempt counter byte"
+summary = """
+Zeroes the NATS lock attempt counter byte evaluated by \
+nats_lock_state_update (0008d724)."""
+level = "code"
+role = "service"
+block = "immobilizer/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d7e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d7e6"

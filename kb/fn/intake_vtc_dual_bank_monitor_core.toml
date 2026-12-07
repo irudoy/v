@@ -1,0 +1,18 @@
+title = "Evaluate Intake VTC hysteresis gates and run Bank 1/2 checks"
+summary = """
+Computes RPM/coolant/load hysteresis enable flags, looks up 8x8 target-phase \
+error map, and invokes 0008eb12, 0008edc8, and 0008ef74 for Bank 1 and Bank \
+2."""
+level = "code"
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008e148"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008e148"

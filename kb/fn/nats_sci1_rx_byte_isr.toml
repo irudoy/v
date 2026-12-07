@@ -1,0 +1,17 @@
+title = "SCI1 receive interrupt handler for NATS immobilizer line"
+summary = """
+Reads SCI1 RDR (0xFFFFF005) and SSR (0xFFFFF004); stores incoming NATS byte \
+on clean frame or clears error bits (0x38) and flags RX error."""
+level = "code"
+role = "driver"
+block = "immobilizer/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bbbe8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bbbe8"

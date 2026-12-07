@@ -1,0 +1,17 @@
+title = "Report active NATS immobilizer DTCs P1610 through P1615"
+summary = """
+Tests the 6 NATS fault flag bits masked by ROM enable byte and reports DTC \
+indices 0x28..0x2D (P1610 Lock Mode through P1615)."""
+level = "code"
+role = "monitor"
+block = "immobilizer/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bcba4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcba4"

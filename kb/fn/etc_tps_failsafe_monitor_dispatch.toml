@@ -1,0 +1,18 @@
+title = "Periodic dispatcher for ETC TPS/failsafe diagnostic monitors"
+summary = """
+Calls dual-bank TPS rationality check 0008da6e(0/1) plus \
+fail-safe/brake-switch/relay monitors 0008dc8a, 0008dd1e, 0008dda8, and \
+0008ddc2."""
+level = "code"
+role = "dispatch"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008da54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008da54"

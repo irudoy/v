@@ -1,0 +1,17 @@
+title = "Report Intake VTC DTCs P0011/P0021 and P0075/P0081"
+summary = """
+Dispatches pass/fail DTC reports for Bank 1/2 Intake VTC performance (0xD0 \
+P0011, 0xD1 P0021) and solenoid circuit (0x32 P0075, 0x33 P0081)."""
+level = "code"
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008f054"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008f054"

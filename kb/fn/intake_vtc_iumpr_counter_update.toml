@@ -1,0 +1,17 @@
+title = "Update SAE J1979 IUMPR numerator/denominator for Intake VTC"
+summary = """
+Increments Intake VTC IUMPR completion numerators and general denominators \
+with 0xFFFF right-shift halving saturation."""
+level = "code"
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008df7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008df7e"

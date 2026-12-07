@@ -1655,13 +1655,23 @@ NATS registration and lock handlers and the developer-immobilizer state \
 machine that forms the engine inhibit."""
 functions = [
     "0008d724",
+    "0008d7d6",
+    "0008d7e6",
     "000937dc",
     "00093b60",
     "000a3f96",
+    "000bbbe8",
     "000bbc88",
+    "000bc00e",
+    "000bc220",
+    "000bc388",
     "000bc82e",
     "000bc9e4",
+    "000bca22",
     "000bcb60",
+    "000bcba4",
+    "000bcc46",
+    "000bcc58",
 ]
 maps = []
 signals = []
@@ -1777,6 +1787,12 @@ functions = [
     "0006ffbc",
     "00070018",
     "0007008c",
+    "0008da54",
+    "0008da6e",
+    "0008dc8a",
+    "0008dd1e",
+    "0008dda8",
+    "0008ddc2",
     "000cafbc",
     "000cb078",
     "000cb140",
@@ -2130,6 +2146,15 @@ summary = """
 Exhaust-VTC position, magnet-retarder circuit, and cam reference monitors."""
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
 functions = [
+    "0008de54",
+    "0008df4c",
+    "0008df7e",
+    "0008e148",
+    "0008e6f8",
+    "0008eb12",
+    "0008edc8",
+    "0008ef74",
+    "0008f054",
     "0008f168",
     "00090086",
     "0009018c",
@@ -2179,6 +2204,8 @@ functions = [
     "000a75c0",
     "000a773a",
     "000bb844",
+    "000bbb7a",
+    "000bbb98",
 ]
 maps = []
 signals = [
@@ -2395,6 +2422,7 @@ functions = [
     "00037b8e",
     "00037bc8",
     "0008083c",
+    "0008d810",
     "000b997c",
     "000ca47c",
     "000ca520",

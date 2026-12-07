@@ -1,0 +1,17 @@
+title = "Monitor per-bank Intake VTC solenoid full-duty circuit fault"
+summary = """
+Increments fault counter while per-bank VTC duty stays pinned at 0xFF with \
+fault bit set, latching solenoid circuit fault bit at threshold."""
+level = "code"
+role = "monitor"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008ef74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008ef74"

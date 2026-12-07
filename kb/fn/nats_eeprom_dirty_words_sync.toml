@@ -1,0 +1,18 @@
+title = "Queue modified NATS ID/seed/lock words to Serial EEPROM"
+summary = """
+Compares the four NATS RAM words (+0x4C ID, +0x1E reg, +0x4E seed, +0x28 \
+lock/counters) against cached copies and queues dirty writes to EEPROM slots \
+0xFF, 0xF7, 0xFE, and 0xFD."""
+level = "code"
+role = "service"
+block = "immobilizer/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bca22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bca22"

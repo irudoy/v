@@ -1,0 +1,17 @@
+title = "Reset Bank 1 and Bank 2 Intake VTC diagnostic states/timers"
+summary = """
+Clears per-bank Intake VTC fault latches, status nibbles, and reloads ROM \
+debounce/window timers for both Bank 1 and Bank 2."""
+level = "code"
+role = "service"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008e6f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008e6f8"
