@@ -32,6 +32,7 @@ from patches import calibration_file
 from patches import extract_calibration
 from patches import preflash
 from patches import runtime_targets
+from tools.can_dashboard import PRODUCT_SLUG
 
 DEFAULT_REPO = "irudoy/v"
 
@@ -86,8 +87,8 @@ def _download_release_assets(
     dash_cmd = [
         "gh", "release", "download", *tag_args,
         "--repo", repo,
-        "--pattern", "vq-can-telemetry-*-windows-x64-setup.exe",
-        "--pattern", "vq-can-telemetry-*-macos-arm64.zip",
+        "--pattern", f"{PRODUCT_SLUG}-*-windows-x64-setup.exe",
+        "--pattern", f"{PRODUCT_SLUG}-*-macos-arm64.zip",
         "--dir", str(dashboard_dir),
         "--clobber",
     ]
@@ -116,7 +117,7 @@ def _download_release_assets(
         archives = sorted(tmp_dir.glob("vq-defs-*.zip"))
         if not archives:
             raise FlashKitError(f"release {release} contained no vq-defs-*.zip archive")
-        want = {f"{rom}.xml", f"{rom}.xdf", "vq-rom-defs.json"}
+        want = {f"{rom}.xml", "vq-rom-defs.json"}
         extracted = 0
         with zipfile.ZipFile(archives[0]) as zf:
             for member in zf.namelist():
@@ -135,7 +136,6 @@ def _copy_local_defs(rom: str, defs_dir: Path) -> None:
     candidates = [
         defs_root / "vq-rom-defs.json",
         defs_root / f"{rom}.xml",
-        defs_root / f"{rom}.xdf",
     ]
     copied = 0
     for path in candidates:
