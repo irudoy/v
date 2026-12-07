@@ -17,6 +17,7 @@ contract = [0]
 [[symbol]]
 layout = "7mfk"
 address = "000224fa"
+level = "code"
 former = ["illustrious-vulture/fn/7mfk-000224fa"]
 
 [[symbol.evidence]]

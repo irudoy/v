@@ -17,6 +17,7 @@ block = "fuel_closed_loop/block"
 [[symbol]]
 layout = "7mfk"
 address = "ffff424f"
+level = "code"
 former = ["umber-trogon/ram/7mfk-ffff424f"]
 
 [[symbol.evidence]]

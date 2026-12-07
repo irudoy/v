@@ -7,6 +7,7 @@ block = "startup/block"
 [[symbol]]
 layout = "7mfk"
 address = "0000284e"
+level = "code"
 former = ["futuristic-elephant/fn/7mfk-0000284e"]
 
 [[symbol.evidence]]

@@ -7,6 +7,7 @@ block = "o2_catalyst/block"
 [[symbol]]
 layout = "7mfk"
 address = "00093c40"
+level = "code"
 former = ["asparagus-chachalaca/fn/7mfk-00093c40"]
 
 [[symbol.evidence]]

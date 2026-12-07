@@ -18,6 +18,7 @@ contract = [0, 1]
 [[symbol]]
 layout = "7mfk"
 address = "0002235c"
+level = "code"
 former = ["exuberant-stallion/fn/7mfk-0002235c"]
 
 [[symbol.evidence]]

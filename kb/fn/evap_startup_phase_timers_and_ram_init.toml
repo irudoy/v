@@ -7,6 +7,7 @@ block = "evap/block"
 [[symbol]]
 layout = "7mfk"
 address = "000b566c"
+level = "code"
 former = ["tasteful-ladybug/fn/7mfk-000b566c"]
 
 [[symbol.evidence]]

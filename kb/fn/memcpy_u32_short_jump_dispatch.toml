@@ -29,6 +29,7 @@ supports = "contract"
 [[symbol]]
 layout = "7mfk"
 address = "000220f8"
+level = "code"
 former = ["acoustic-waxbill/fn/7mfk-000220f8"]
 
 [[symbol.evidence]]

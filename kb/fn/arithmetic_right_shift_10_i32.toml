@@ -17,6 +17,7 @@ contract = [0]
 [[symbol]]
 layout = "7mfk"
 address = "00022508"
+level = "code"
 former = ["arcane-manatee/fn/7mfk-00022508"]
 
 [[symbol.evidence]]

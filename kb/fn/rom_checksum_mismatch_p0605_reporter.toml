@@ -21,6 +21,7 @@ contract = [0, 1, 2, 3, 4]
 [[symbol]]
 layout = "7mfk"
 address = "00021714"
+level = "code"
 former = ["graceful-python/fn/7mfk-00021714"]
 
 [[symbol.evidence]]

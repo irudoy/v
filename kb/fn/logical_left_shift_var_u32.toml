@@ -21,6 +21,7 @@ contract = [0, 1, 2, 3]
 [[symbol]]
 layout = "7mfk"
 address = "000221bc"
+level = "code"
 former = ["copper-crayfish/fn/7mfk-000221bc"]
 
 [[symbol.evidence]]

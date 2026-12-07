@@ -41,6 +41,7 @@ note = "0x551 dispatcher resolves this serializer"
 [[symbol]]
 layout = "7mfk"
 address = "000c5372"
+level = "code"
 former = ["energetic-kakapo/fn/7mfk-000c5372"]
 
 [[symbol.evidence]]

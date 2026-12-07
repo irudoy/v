@@ -106,6 +106,7 @@ at = "1nd:00090f96"
 [[symbol]]
 layout = "7mfk"
 address = "00064cb2"
+level = "code"
 former = ["strange-mushroom/fn/7mfk-00064cb2"]
 
 [[symbol.evidence]]

@@ -7,6 +7,7 @@ block = "evap/block"
 [[symbol]]
 layout = "7mfk"
 address = "000b3284"
+level = "code"
 former = ["humongous-coati/fn/7mfk-000b3284"]
 
 [[symbol.evidence]]

@@ -58,6 +58,7 @@ at = "1nd:0011363c"
 [[symbol]]
 layout = "7mfk"
 address = "000c338a"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

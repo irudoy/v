@@ -19,6 +19,7 @@ contract = [0, 1]
 [[symbol]]
 layout = "7mfk"
 address = "0002248a"
+level = "code"
 former = ["ubiquitous-turtle/fn/7mfk-0002248a"]
 
 [[symbol.evidence]]

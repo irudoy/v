@@ -8,6 +8,7 @@ block = "o2_catalyst/block"
 [[symbol]]
 layout = "7mfk"
 address = "00097018"
+level = "code"
 former = ["divergent-spoonbill/fn/7mfk-00097018"]
 
 [[symbol.evidence]]

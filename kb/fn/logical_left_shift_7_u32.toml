@@ -20,6 +20,7 @@ contract = [0, 1]
 [[symbol]]
 layout = "7mfk"
 address = "000221e6"
+level = "code"
 former = ["refreshing-seal/fn/7mfk-000221e6"]
 
 [[symbol.evidence]]

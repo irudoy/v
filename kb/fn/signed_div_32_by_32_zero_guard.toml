@@ -21,6 +21,7 @@ contract = [0, 1, 2]
 [[symbol]]
 layout = "7mfk"
 address = "00021e14"
+level = "code"
 former = ["sage-tapir/fn/7mfk-00021e14"]
 
 [[symbol.evidence]]

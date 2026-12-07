@@ -7,6 +7,7 @@ block = "startup/block"
 [[symbol]]
 layout = "7mfk"
 address = "0007f30c"
+level = "code"
 former = ["unselfish-hawk/fn/7mfk-0007f30c"]
 
 [[symbol.evidence]]

@@ -28,6 +28,7 @@ supports = "contract"
 [[symbol]]
 layout = "7mfk"
 address = "0002227c"
+level = "code"
 former = ["solemn-coua/fn/7mfk-0002227c"]
 
 [[symbol.evidence]]

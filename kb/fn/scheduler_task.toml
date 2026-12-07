@@ -30,6 +30,7 @@ note = "The stock task of entry 1 is displaced by the periodic wrapper"
 [[symbol]]
 layout = "7mfk"
 address = "000a9554"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

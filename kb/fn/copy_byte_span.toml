@@ -17,6 +17,7 @@ contract = [0]
 [[symbol]]
 layout = "7mfk"
 address = "00022558"
+level = "code"
 former = ["mahogany-bobcat/fn/7mfk-00022558"]
 note = [
     """

@@ -7,6 +7,7 @@ block = "transmission/block"
 [[symbol]]
 layout = "7mfk"
 address = "00090f24"
+level = "code"
 former = ["majestic-carp/fn/7mfk-00090f24"]
 
 [[symbol.evidence]]

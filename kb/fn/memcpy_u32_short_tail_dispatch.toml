@@ -28,6 +28,7 @@ supports = "contract"
 [[symbol]]
 layout = "7mfk"
 address = "00022104"
+level = "code"
 former = ["certain-sloth/fn/7mfk-00022104"]
 
 [[symbol.evidence]]

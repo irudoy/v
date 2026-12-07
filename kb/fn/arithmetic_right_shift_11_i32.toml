@@ -17,6 +17,7 @@ contract = [0]
 [[symbol]]
 layout = "7mfk"
 address = "0002251c"
+level = "code"
 former = ["festive-marmot/fn/7mfk-0002251c"]
 
 [[symbol.evidence]]

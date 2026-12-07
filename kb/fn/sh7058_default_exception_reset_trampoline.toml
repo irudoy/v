@@ -22,6 +22,7 @@ contract = [0, 1, 2]
 [[symbol]]
 layout = "7mfk"
 address = "00021b98"
+level = "code"
 former = ["wakeful-wombat/fn/7mfk-00021b98"]
 
 [[symbol.evidence]]

@@ -19,6 +19,7 @@ contract = [0, 1, 2]
 [[symbol]]
 layout = "7mfk"
 address = "00021dd0"
+level = "code"
 former = ["excellent-lizard/fn/7mfk-00021dd0"]
 
 [[symbol.evidence]]

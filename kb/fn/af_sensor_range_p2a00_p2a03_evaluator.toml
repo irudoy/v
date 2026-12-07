@@ -7,6 +7,7 @@ block = "o2_catalyst/block"
 [[symbol]]
 layout = "7mfk"
 address = "0009678c"
+level = "code"
 former = ["sloppy-pudu/fn/7mfk-0009678c"]
 
 [[symbol.evidence]]

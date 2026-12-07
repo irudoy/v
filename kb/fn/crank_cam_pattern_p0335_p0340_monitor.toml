@@ -7,6 +7,7 @@ block = "sensor_monitors/block"
 [[symbol]]
 layout = "7mfk"
 address = "00098e48"
+level = "code"
 former = ["carrot-dragon/fn/7mfk-00098e48"]
 
 [[symbol.evidence]]

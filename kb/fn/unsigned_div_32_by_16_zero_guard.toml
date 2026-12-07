@@ -29,6 +29,7 @@ supports = "contract"
 [[symbol]]
 layout = "7mfk"
 address = "00021f40"
+level = "code"
 former = ["charcoal-reindeer/fn/7mfk-00021f40"]
 
 [[symbol.evidence]]

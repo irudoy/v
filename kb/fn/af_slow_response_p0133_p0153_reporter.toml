@@ -7,6 +7,7 @@ block = "o2_catalyst/block"
 [[symbol]]
 layout = "7mfk"
 address = "0009609c"
+level = "code"
 former = ["helpful-alligator/fn/7mfk-0009609c"]
 
 [[symbol.evidence]]

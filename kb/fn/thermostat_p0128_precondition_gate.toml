@@ -7,6 +7,7 @@ block = "thermostat_coldstart/block"
 [[symbol]]
 layout = "7mfk"
 address = "000b5b92"
+level = "code"
 former = ["huge-stoat/fn/7mfk-000b5b92"]
 
 [[symbol.evidence]]

@@ -27,6 +27,7 @@ contract = [0, 1, 2]
 [[symbol]]
 layout = "7mfk"
 address = "00021bbc"
+level = "code"
 former = ["pompous-firefly/fn/7mfk-00021bbc"]
 
 [[symbol.evidence]]

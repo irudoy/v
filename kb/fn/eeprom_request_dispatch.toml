@@ -64,6 +64,7 @@ note = "Stock EEPROM background write worker on 1nd"
 [[symbol]]
 layout = "7mfk"
 address = "00067358"
+level = "code"
 former = ["warping-pigeon/fn/7mfk-00067358"]
 
 [[symbol.evidence]]

@@ -7,6 +7,7 @@ block = "transmission/block"
 [[symbol]]
 layout = "7mfk"
 address = "00093424"
+level = "code"
 former = ["impossible-eel/fn/7mfk-00093424"]
 
 [[symbol.evidence]]

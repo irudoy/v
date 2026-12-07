@@ -20,6 +20,7 @@ contract = [0, 1]
 [[symbol]]
 layout = "7mfk"
 address = "00021774"
+level = "code"
 former = ["cute-turaco/fn/7mfk-00021774"]
 
 [[symbol.evidence]]

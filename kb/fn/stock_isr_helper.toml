@@ -8,6 +8,7 @@ block = "can_network/block"
 [[symbol]]
 layout = "7mfk"
 address = "000c6b68"
+level = "code"
 former = ["granite-bobcat/fn/7mfk-000c6b68"]
 
 [[symbol.evidence]]

@@ -20,6 +20,7 @@ contract = [0, 1]
 [[symbol]]
 layout = "7mfk"
 address = "000222a6"
+level = "code"
 former = ["dandelion-wolverine/fn/7mfk-000222a6"]
 
 [[symbol.evidence]]
