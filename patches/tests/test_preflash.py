@@ -19,6 +19,8 @@ from patches import runtime_targets
 
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+FW_COMMIT = "1111111111111111111111111111111111111111"
+VERIFIED_COMMIT = "2222222222222222222222222222222222222222"
 RUN_URL = "https://github.com/irudoy/vhrev/actions/runs/7"
 
 
@@ -290,8 +292,28 @@ def test_image_that_does_not_rebuild_is_refused(monkeypatch):
 class Runner:
     """Answer the commands of preflash and record them in order."""
 
-    def __init__(self, *, status="", runs=None, pytest=0, gate=0):
-        self.answers = {"status": status, "runs": runs, "pytest": pytest, "gate": gate}
+    def __init__(
+        self,
+        *,
+        status="",
+        head=COMMIT,
+        fw_commit=COMMIT,
+        runs=None,
+        success_runs=None,
+        ancestors=(),
+        pytest=0,
+        gate=0,
+    ):
+        self.answers = {
+            "status": status,
+            "head": head,
+            "fw_commit": fw_commit,
+            "runs": runs,
+            "success_runs": success_runs,
+            "ancestors": set(ancestors),
+            "pytest": pytest,
+            "gate": gate,
+        }
         self.commands = []
 
     def __call__(self, command, **kwargs):
@@ -299,18 +321,37 @@ class Runner:
         if command[:2] == ["git", "status"]:
             return SimpleNamespace(returncode=0, stdout=self.answers["status"], stderr="")
         if command[:2] == ["git", "rev-parse"]:
-            return SimpleNamespace(returncode=0, stdout=COMMIT + "\n", stderr="")
+            return SimpleNamespace(returncode=0, stdout=self.answers["head"] + "\n", stderr="")
+        if command[:2] == ["git", "log"]:
+            return SimpleNamespace(returncode=0, stdout=self.answers["fw_commit"] + "\n", stderr="")
+        if command[:3] == ["git", "merge-base", "--is-ancestor"]:
+            pair = (command[3], command[4])
+            ok = pair[0] == pair[1] or pair in self.answers["ancestors"]
+            return SimpleNamespace(returncode=0 if ok else 1, stdout="", stderr="")
         if command[:3] == ["gh", "run", "list"]:
+            if "--status" in command:
+                runs = self.answers["success_runs"]
+                if runs is None:
+                    runs = []
+                return SimpleNamespace(returncode=0, stdout=json.dumps(runs), stderr="")
             runs = self.answers["runs"]
             if runs is None:
-                runs = [dict(databaseId=7, status="completed", conclusion="success", url=RUN_URL)]
+                runs = [
+                    dict(
+                        databaseId=7,
+                        status="completed",
+                        conclusion="success",
+                        url=RUN_URL,
+                        headSha=self.answers["head"],
+                    )
+                ]
             return SimpleNamespace(returncode=0, stdout=json.dumps(runs), stderr="")
         if command[0].endswith("run.sh"):
             return SimpleNamespace(returncode=self.answers["gate"])
         return SimpleNamespace(returncode=self.answers["pytest"])
 
 
-def test_green_run_is_looked_up_for_the_exact_commit_only():
+def test_green_run_checks_exact_commit_first():
     runner = Runner()
     assert preflash.green_run(COMMIT, runner)["url"] == RUN_URL
     [command] = runner.commands
@@ -318,8 +359,50 @@ def test_green_run_is_looked_up_for_the_exact_commit_only():
     assert command[command.index("--workflow") + 1] == "Verify"
 
 
+def test_green_run_accepts_descendant_commit_covering_firmware_commit():
+    runner = Runner(
+        head=COMMIT,
+        fw_commit=FW_COMMIT,
+        runs=[],
+        success_runs=[
+            dict(
+                databaseId=9,
+                status="completed",
+                conclusion="success",
+                url=RUN_URL,
+                headSha=VERIFIED_COMMIT,
+            )
+        ],
+        ancestors={(FW_COMMIT, VERIFIED_COMMIT), (VERIFIED_COMMIT, COMMIT)},
+    )
+    run = preflash.green_run(FW_COMMIT, runner, head=COMMIT)
+    assert run["databaseId"] == 9
+    assert run["headSha"] == VERIFIED_COMMIT
+
+
+def test_green_run_rejects_older_success_predating_firmware_commit():
+    older = "9999999999999999999999999999999999999999"
+    runner = Runner(
+        head=COMMIT,
+        fw_commit=FW_COMMIT,
+        runs=[],
+        success_runs=[
+            dict(
+                databaseId=5,
+                status="completed",
+                conclusion="success",
+                url=RUN_URL,
+                headSha=older,
+            )
+        ],
+        ancestors={(older, FW_COMMIT), (older, COMMIT)},
+    )
+    with pytest.raises(preflash.PreflashError, match="has no green Verify run"):
+        preflash.green_run(FW_COMMIT, runner, head=COMMIT)
+
+
 @pytest.mark.parametrize(("runs", "message"), (
-    ([], "has no Verify run"),
+    ([], "has no green Verify run"),
     ([dict(databaseId=7, status="in_progress", conclusion="", url=RUN_URL)], "has not finished"),
     ([dict(databaseId=7, status="completed", conclusion="failure", url=RUN_URL)], "concluded failure"),
     ([dict(databaseId=7, status="completed", conclusion="cancelled", url=RUN_URL)], "concluded cancelled"),
@@ -337,9 +420,13 @@ def test_any_green_run_of_the_commit_qualifies_it():
     assert preflash.green_run(COMMIT, Runner(runs=runs))["databaseId"] == 7
 
 
-def test_dirty_tracked_worktree_is_refused():
-    with pytest.raises(preflash.PreflashError, match="tracked files differ from HEAD"):
-        preflash.head_commit(Runner(status=" M patches/build_rom.py\n"))
+def test_dirty_firmware_worktree_is_refused():
+    runner = Runner(status=" M patches/build_rom.py\n")
+    with pytest.raises(preflash.PreflashError, match="tracked firmware files differ from HEAD"):
+        preflash.firmware_commit(runner)
+    status_cmd = runner.commands[0]
+    assert status_cmd[:4] == ["git", "status", "--porcelain", "--untracked-files=no"]
+    assert tuple(status_cmd[5:]) == preflash.FIRMWARE_PATHS
 
 
 @pytest.fixture
@@ -349,10 +436,36 @@ def image(tmp_path):
     return path
 
 
-def test_qualified_image_runs_the_rom_tests_then_the_rom_gate(image, capsys):
+def test_default_preflash_skips_duplicate_local_gates_when_ci_is_green(image, capsys):
+    runner = Runner(head=COMMIT, fw_commit=FW_COMMIT)
+    assert preflash.main([str(image), "--rom", "JK08A"], runner) == 0
+    assert [cmd[:2] for cmd in runner.commands] == [
+        ["git", "status"],
+        ["git", "rev-parse"],
+        ["git", "log"],
+        ["gh", "run"],
+    ]
+    image_sha256 = hashlib.sha256(built("JK08A")).hexdigest()
+    final = capsys.readouterr().out.splitlines()[-1]
+    assert final.startswith(f"PREFLASH status=PASS rom=JK08A image_sha256={image_sha256} ")
+    assert final.endswith(f" commit={FW_COMMIT} ci_run={RUN_URL}")
+
+
+def test_image_only_preflash_runs_no_git_or_ci_command(image, capsys):
     runner = Runner()
-    assert preflash.main([str(image), "--rom", "JK08A", "--pytest", "uv run pytest"], runner) == 0
-    tests, gate = runner.commands[3:]
+    assert preflash.main([str(image), "--rom", "JK08A", "--image-only"], runner) == 0
+    assert runner.commands == []
+    final = capsys.readouterr().out.splitlines()[-1]
+    assert final.endswith(" mode=image-only")
+
+
+def test_local_gates_flag_runs_the_rom_tests_then_the_rom_gate(image, capsys):
+    runner = Runner()
+    assert preflash.main(
+        [str(image), "--rom", "JK08A", "--local-gates", "--pytest", "uv run pytest"],
+        runner,
+    ) == 0
+    tests, gate = runner.commands[4:]
     assert tests[:4] == ["uv", "run", "pytest", "-q"]
     assert tests[tests.index("--rom") + 1] == "JK08A" and set(preflash.TESTS) <= set(tests)
     assert gate == [str(preflash.GATE), "--rom", "JK08A"]
@@ -362,14 +475,14 @@ def test_qualified_image_runs_the_rom_tests_then_the_rom_gate(image, capsys):
     assert final.endswith(f" commit={COMMIT} ci_run={RUN_URL}")
 
 
-@pytest.mark.parametrize(("answers", "executed"), (
-    (dict(runs=[]), 3),
-    (dict(pytest=1), 4),
-    (dict(gate=1), 5),
+@pytest.mark.parametrize(("argv_extra", "answers", "executed"), (
+    ([], dict(runs=[]), 4),
+    (["--local-gates"], dict(pytest=1), 5),
+    (["--local-gates"], dict(gate=1), 6),
 ))
-def test_refusal_stops_the_qualification(image, capsys, answers, executed):
+def test_refusal_stops_the_qualification(image, capsys, argv_extra, answers, executed):
     runner = Runner(**answers)
-    assert preflash.main([str(image), "--rom", "JK08A"], runner) == 1
+    assert preflash.main([str(image), "--rom", "JK08A", *argv_extra], runner) == 1
     assert len(runner.commands) == executed
     assert "PREFLASH status=REFUSE rom=JK08A" in capsys.readouterr().err
 

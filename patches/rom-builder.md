@@ -243,20 +243,34 @@ families whose target slots changed and the changed byte count, and marks the
 output `hardware_status=UNTESTED`. The Rolling Launch flash gates and the
 commit and CI qualification remain those of `make preflash`.
 
-## Pre-flash qualification
+## Pre-flash qualification and flash-kit assembly
 
 `preflash.py` (`make preflash`) accepts an image for flashing only when the
-builder at HEAD reproduces it byte for byte from the registered stock image.
+builder reproduces it byte for byte in memory from the registered stock image.
 An image without a runtime must equal the stock image with its calibration
 elements and recalculated checksums. An image with the current runtime must
-equal a build with the Rolling Launch and CAN telemetry settings of its own
-configuration records, followed by the application of its calibration
-elements. A registered historical runtime endpoint and settings that the
-profile schema cannot express are refused. The Rolling Launch efficiency table
-must equal the table derived from F of the image; a stale table is refused
-with the refresh command of the editor section below. A record that enables a
-map in `hold` mode is refused while the Rolling Launch layout declares no hold
-actuator. The commit, CI, and test conditions are in the root `README.md`.
+equal a build with the Launch Control, CAN telemetry, Map Switching, and
+Rotational Idle settings of its own configuration records, followed by the
+application of its calibration elements. A registered historical runtime endpoint
+and settings that the profile schema cannot express are refused. The Launch
+Control efficiency table must equal the table derived from F of the image; a
+stale table is refused with the refresh command of the editor section below. A
+record that enables a map while the target layout declares no hold actuator is
+refused.
+
+By default, `preflash.py` checks that tracked firmware paths (`patches/`,
+`tools/sh-elf-run/`, `rom-images/`) have no uncommitted edits and that a green
+CI `Verify` run covers the latest firmware commit (unrelated edits in dashboard,
+KB, or mapkit tools do not block qualification, and local gates are not
+re-executed unless `--local-gates` is passed). Pass `--image-only` for the
+offline in-memory rebuild check alone.
+
+`flash_kit.py` (`make flash-kit`) combines stock build, calibration transfer
+(from `--calibration` or directly from a previous ROM via `--from-image`),
+`preflash` qualification, rollback images, optional GitHub Release dashboard
+and definition packaging (`--release`), optional dashboard session/guide files,
+and `SHA256SUMS.txt` into a single output directory without intermediate base
+images or staging directories.
 
 ## Relocated address profiles
 
@@ -684,7 +698,7 @@ The command rewrites only the efficiency table from F of the edited image and
 the checksum fields. It rejects invalid independent settings, unknown or
 partial runtimes, illegal calibration changes, and a result that does not
 rebuild byte for byte. It never replaces the input. The image remains
-`UNTESTED`; the clean-commit, exact-commit CI and executable checks of preflash
+`UNTESTED`; the firmware-scoped clean-commit and CI `Verify` checks of preflash
 remain mandatory. A direct editor save of F with a stale table is refused by
 preflash with the normalization command.
 

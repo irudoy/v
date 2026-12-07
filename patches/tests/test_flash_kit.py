@@ -1,0 +1,115 @@
+"""Tests for the single-pass flash-kit builder."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from types import SimpleNamespace
+import zipfile
+
+import pytest
+
+from patches import flash_kit
+from patches.tests.test_preflash import COMMIT, RUN_URL, Runner, built, edited, map_edits
+
+
+def test_build_flash_kit_from_previous_image_in_one_pass(tmp_path):
+    prev = tmp_path / "1JK08A-prev.bin"
+    prev_data = edited("JK08A", built("JK08A"), map_edits("JK08A"))
+    prev.write_bytes(prev_data)
+
+    session = tmp_path / "session.json"
+    session.write_text(json.dumps({"version": 1, "tabs": []}), encoding="utf-8")
+    guide = tmp_path / "guide.md"
+    guide.write_text("# Rollout guide\n", encoding="utf-8")
+
+    kit_dir = tmp_path / "jk08a-kit"
+    result = flash_kit.build_flash_kit(
+        rom="JK08A",
+        output_dir=kit_dir,
+        name="1JK08A-next",
+        from_image_path=prev,
+        session_path=session,
+        guide_path=guide,
+        local_defs=True,
+        runner=Runner(),
+    )
+
+    assert result.rom == "JK08A"
+    assert result.commit == COMMIT
+    assert result.ci_run_url == RUN_URL
+    assert result.image_path == kit_dir / "firmware" / "1JK08A-next.bin"
+    assert result.image_path.read_bytes() == prev_data
+    # No intermediate -base.bin or manifest sidecars should exist in the kit.
+    assert not list(kit_dir.rglob("*-base.bin"))
+    assert not list(kit_dir.rglob("*.manifest.json"))
+    # Stock image and previous image rollback are included automatically.
+    assert (kit_dir / "firmware" / "1JK08A-20260726-stock.bin").is_file()
+    assert (kit_dir / "firmware" / "1JK08A-prev.bin").is_file()
+    assert (kit_dir / "firmware" / "1JK08A-next.calibration.toml").is_file()
+    assert (kit_dir / "dashboard" / "session.json").is_file()
+    assert (kit_dir / "defs" / "vq-rom-defs.json").is_file()
+    assert (kit_dir / "guide.md").is_file()
+
+    # SHA256SUMS.txt matches every file in the kit.
+    sums_lines = (kit_dir / "SHA256SUMS.txt").read_text("utf-8").splitlines()
+    assert len(sums_lines) == result.file_count
+    for line in sums_lines:
+        digest, rel = line.split("  ", 1)
+        assert hashlib.sha256((kit_dir / rel).read_bytes()).hexdigest() == digest
+
+
+def test_build_flash_kit_downloads_release_assets(tmp_path):
+    base_runner = Runner()
+
+    def runner(command, **kwargs):
+        if command[:3] == ["gh", "release", "download"]:
+            out_dir = command[command.index("--dir") + 1]
+            if "vq-defs-*.zip" in command:
+                archive = tmp_path / "dl" / "vq-defs-test.zip"
+                archive.parent.mkdir(parents=True, exist_ok=True)
+                with zipfile.ZipFile(archive, "w") as zf:
+                    zf.writestr("defs/JK08A.xml", "<rom/>")
+                    zf.writestr("defs/vq-rom-defs.json", "{}")
+                    zf.writestr("defs/JK00D.xml", "<other/>")
+                (tmp_path / "dl" / "vq-defs-test.zip").replace(
+                    f"{out_dir}/vq-defs-test.zip"
+                )
+            else:
+                for fname in (
+                    "vq-can-telemetry-v14.1.4-windows-x64-setup.exe",
+                    "vq-can-telemetry-v14.1.4-macos-arm64.zip",
+                ):
+                    (tmp_path / "_dummy").write_bytes(b"bin")
+                    (tmp_path / "_dummy").replace(f"{out_dir}/{fname}")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        return base_runner(command, **kwargs)
+
+    kit_dir = tmp_path / "kit-release"
+    rc = flash_kit.main(
+        [
+            "--rom", "JK08A",
+            "--output-dir", str(kit_dir),
+            "--name", "1JK08A-test",
+            "--release", "build-test",
+            "--skip-ci",
+        ],
+        runner=runner,
+    )
+    assert rc == 0
+    assert (kit_dir / "dashboard" / "vq-can-telemetry-v14.1.4-windows-x64-setup.exe").is_file()
+    assert (kit_dir / "dashboard" / "vq-can-telemetry-v14.1.4-macos-arm64.zip").is_file()
+    assert (kit_dir / "defs" / "JK08A.xml").is_file()
+    assert (kit_dir / "defs" / "vq-rom-defs.json").is_file()
+    assert not (kit_dir / "defs" / "JK00D.xml").exists()
+
+
+def test_build_flash_kit_refuses_dirty_firmware_unless_skip_ci(tmp_path, capsys):
+    kit_dir = tmp_path / "kit-dirty"
+    rc = flash_kit.main(
+        ["--rom", "JK08A", "--output-dir", str(kit_dir)],
+        runner=Runner(status=" M patches/build_rom.py\n"),
+    )
+    assert rc == 1
+    assert "FLASH_KIT status=REFUSE" in capsys.readouterr().err
+    assert not (kit_dir / "firmware").exists()

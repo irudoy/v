@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
 """Qualify one built image of one ROM for flashing.
 
-The image qualifies when it is the deterministic build of the registered stock
-image of its ROM at HEAD:
+The image qualifies when it is a deterministic rebuild of the registered stock
+image of its ROM and the tracked firmware sources are covered by a green CI
+``Verify`` run:
 
 - its immutable bytes identify the requested ROM;
 - every difference from stock lies inside the calibration ranges, builder
-  write sets, or checksum fields, and the checksums are valid;
-- it carries no runtime settings that the current profile cannot express, and
-  a rebuild from the stock image with the settings and calibration that the
-  image carries reproduces it byte for byte;
-- its Rolling Launch record enables no map in hold mode while the runtime has
-  no hold actuator, the payload that withholds ignition events;
-- its Rolling Launch efficiency table equals the table derived from F of the
-  image;
-- the tracked worktree equals HEAD, and the `Verify` workflow of GitHub Actions
-  has a green run of the exact HEAD commit. A running, failed, cancelled, or
-  missing run refuses the image; runs of other commits do not count.
+  write sets, or checksum fields, and a rebuild from stock with the extracted
+  settings and calibration reproduces the image byte for byte;
+- its Launch Control record enables no map while the target layout lacks the
+  hold actuator, and its efficiency table matches the image's F table;
+- no tracked file under ``FIRMWARE_PATHS`` (``patches/``, ``tools/sh-elf-run/``,
+  ``rom-images/``) has uncommitted edits, and a green GitHub Actions ``Verify``
+  run covers the latest commit touching those paths (unrelated worktree edits
+  in dashboard, KB, or mapkit tools do not block qualification).
 
-The command then runs the patch tests of the ROM and the GNU SH-2E gate
-restricted to it. It prints its results and writes no tracked file.
+Pass ``--image-only`` for the fast offline binary rebuild check alone, or
+``--local-gates`` to additionally re-run the ROM patch tests and GNU SH-2E gate
+locally. The command prints its results and writes no tracked file.
 """
 
 import argparse
@@ -49,6 +48,8 @@ from patches import runtime_targets
 
 WORKFLOW = "Verify"
 GATE = ROOT / "tools/sh-elf-run/run.sh"
+# Tracked paths whose changes can affect built ROM bytes or firmware gates.
+FIRMWARE_PATHS = ("patches/", "tools/sh-elf-run/", "rom-images/")
 # Patch tests of the builder, calibration transfer, checksums, runtime
 # targets, and CAN telemetry; `--rom` deselects the cases of other ROMs.
 TESTS = (
@@ -213,33 +214,88 @@ def _output(command, runner):
     return result.stdout
 
 
-def head_commit(runner=subprocess.run):
-    """Return HEAD when the tracked worktree equals it."""
-    if _output(["git", "status", "--porcelain", "--untracked-files=no"], runner).strip():
-        raise PreflashError("tracked files differ from HEAD; qualify a committed build")
-    return _output(["git", "rev-parse", "HEAD"], runner).strip()
+def _is_ancestor(ancestor, descendant, runner):
+    result = runner(
+        ["git", "merge-base", "--is-ancestor", ancestor, descendant],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode == 0
 
 
-def green_run(commit, runner=subprocess.run):
-    """Return the successful `Verify` run of exactly this commit."""
-    runs = json.loads(_output([
-        "gh", "run", "list", "--workflow", WORKFLOW, "--commit", commit,
-        "--json", "databaseId,status,conclusion,url", "--limit", "20",
-    ], runner))
-    if not runs:
-        raise PreflashError(f"commit {commit} has no {WORKFLOW} run")
+def firmware_commit(runner=subprocess.run):
+    """Return ``(fw_commit, head)`` when tracked firmware paths are clean."""
+    dirty = _output(
+        ["git", "status", "--porcelain", "--untracked-files=no", "--", *FIRMWARE_PATHS],
+        runner,
+    ).strip()
+    if dirty:
+        raise PreflashError(
+            "tracked firmware files differ from HEAD; qualify a committed firmware state"
+        )
+    head = _output(["git", "rev-parse", "HEAD"], runner).strip()
+    fw_commit = _output(
+        ["git", "log", "-n", "1", "--format=%H", "--", *FIRMWARE_PATHS],
+        runner,
+    ).strip()
+    return (fw_commit or head), head
+
+
+def _first_green(runs):
     for run in runs:
-        if run["status"] == "completed" and run["conclusion"] == "success":
+        if run.get("status") == "completed" and run.get("conclusion") == "success":
             return run
+    return None
+
+
+def green_run(commit, runner=subprocess.run, *, head=None):
+    """Return a green ``Verify`` run covering ``commit`` (up to ``head``)."""
+    target = head or commit
+    runs = json.loads(_output([
+        "gh", "run", "list", "--workflow", WORKFLOW, "--commit", target,
+        "--json", "databaseId,status,conclusion,url,headSha", "--limit", "20",
+    ], runner))
+    matched = _first_green(runs)
+    if matched is not None:
+        return matched
+
+    if head and head != commit:
+        candidates = json.loads(_output([
+            "gh", "run", "list", "--workflow", WORKFLOW, "--status", "success",
+            "--json", "databaseId,status,conclusion,url,headSha", "--limit", "30",
+        ], runner))
+        for run in candidates:
+            sha = run.get("headSha")
+            if (
+                run.get("status") == "completed"
+                and run.get("conclusion") == "success"
+                and isinstance(sha, str)
+                and sha
+                and (sha == commit or _is_ancestor(commit, sha, runner))
+                and (sha == head or _is_ancestor(sha, head, runner))
+            ):
+                return run
+
+    if not runs:
+        raise PreflashError(f"firmware commit {commit} has no green {WORKFLOW} run")
     for run in runs:
         if run["status"] != "completed":
             raise PreflashError(
-                f"the {WORKFLOW} run of commit {commit} has not finished: {run['url']}"
+                f"the {WORKFLOW} run of commit {target} has not finished: {run['url']}"
             )
     run = runs[0]
     raise PreflashError(
-        f"the {WORKFLOW} run of commit {commit} concluded {run['conclusion']}: {run['url']}"
+        f"the {WORKFLOW} run of commit {target} concluded {run['conclusion']}: {run['url']}"
     )
+
+
+def qualify_firmware_ci(runner=subprocess.run):
+    """Return ``(fw_commit, run)`` when firmware paths are clean and CI-verified."""
+    fw_commit, head = firmware_commit(runner)
+    run = green_run(fw_commit, runner, head=head)
+    return fw_commit, run
 
 
 def _execute(command, runner, failure):
@@ -261,6 +317,16 @@ def main(argv=None, runner=subprocess.run):
     parser.add_argument("image", type=Path, help="built image to qualify")
     parser.add_argument("--rom", required=True, choices=runtime_targets.SUPPORTED_ROMS)
     parser.add_argument(
+        "--image-only",
+        action="store_true",
+        help="run the offline binary rebuild check only (skip git and CI lookup)",
+    )
+    parser.add_argument(
+        "--local-gates",
+        action="store_true",
+        help="also re-run ROM patch tests and the local GNU SH-2E gate",
+    )
+    parser.add_argument(
         "--pytest", default="uv run pytest", help="pytest command (default: %(default)s)"
     )
     args = parser.parse_args(argv)
@@ -276,11 +342,22 @@ def main(argv=None, runner=subprocess.run):
             f"calibration_bytes={report.calibration_bytes}",
             flush=True,
         )
-        commit = head_commit(runner)
-        run = green_run(commit, runner)
-        print(f"preflash: commit {commit} {WORKFLOW} {run['url']}", flush=True)
-        run_tests(args.rom, shlex.split(args.pytest), runner)
-        run_gate(args.rom, runner)
+        if args.image_only:
+            print(
+                f"PREFLASH status=PASS rom={report.rom} image_sha256={report.sha256} "
+                f"stock_sha256={report.stock_sha256} mode=image-only"
+            )
+            return 0
+        commit, run = qualify_firmware_ci(runner)
+        ci_commit = run.get("headSha") or commit
+        print(
+            f"preflash: firmware_commit={commit} verified_commit={ci_commit} "
+            f"{WORKFLOW} {run['url']}",
+            flush=True,
+        )
+        if args.local_gates:
+            run_tests(args.rom, shlex.split(args.pytest), runner)
+            run_gate(args.rom, runner)
     except PreflashError as error:
         print(f"PREFLASH status=REFUSE rom={args.rom} reason={error}", file=sys.stderr)
         return 1

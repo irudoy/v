@@ -23,8 +23,17 @@ CAN_DASHBOARD_MACOS_BUILD_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-macos-build-env
 CAN_DASHBOARD_QT_TEST_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-qt-test-env
 INPUT ?=
 OUTPUT ?=
+OUTPUT_DIR ?=
+NAME ?=
 PROFILE ?=
 CALIBRATION ?=
+FROM_IMAGE ?=
+ROLLBACK ?=
+SESSION ?=
+GUIDE ?=
+RELEASE ?=
+PREFLASH_ARGS ?=
+FLASH_KIT_ARGS ?=
 REPLACE_SETTINGS ?=
 CORRESPONDENCE_SOURCE_EXPORT ?=
 CORRESPONDENCE_TARGET_EXPORT ?=
@@ -37,7 +46,7 @@ CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)"
 .PHONY: help setup check test-python test-js test verify-firmware verify-npkern verify vendor-catalog
 .PHONY: test-python-fast test-full test-changed test-hardware-records
 .PHONY: dashboard-qt-test-env test-dashboard-qt
-.PHONY: romviz dashboard-package dashboard-package-macos defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash
+.PHONY: romviz dashboard-package dashboard-package-macos defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
 
 help:
 	@printf '%s\n' \
@@ -64,7 +73,7 @@ help:
 		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
 		'  dashboard-package Build the native Windows x64 PCAN dashboard installer.' \
 		'  dashboard-package-macos Build the native macOS PCAN dashboard app and ZIP.' \
-		'  defs-generate     Regenerate XML, XDF, and the map ledger from Memgraph.' \
+		'  defs-generate     Regenerate primary JSON definitions, compatibility XML, and the map ledger from Memgraph.' \
 		'  runtime-targets-generate Rebuild GNU SH-2E payload locks for relocated ROMs.' \
 		'  telemetry-update  Derive the JK08A CAN telemetry layout locks and payload manifest' \
 		'                    from the telemetry sources, then rebuild the relocated payloads.' \
@@ -75,6 +84,7 @@ help:
 		'  rom-extract       Extract the calibration and build profile of a ROM; requires INPUT.' \
 		'  rom-calibrate     Apply a calibration file over a fresh build; requires INPUT, CALIBRATION, and OUTPUT.' \
 		'  preflash          Qualify a built image of one ROM for flashing; requires INPUT and an exact ROM.' \
+		'  flash-kit         Build, qualify, and package one self-contained flash-kit directory; requires ROM and OUTPUT_DIR.' \
 		'' \
 		'Variables:' \
 		'  ROM               Exact ROM or auto detection for ROM builds (default: auto); exact for preflash.' \
@@ -223,4 +233,18 @@ rom-calibrate:
 preflash:
 	@test -n "$(strip $(INPUT))" || { printf '%s\n' 'INPUT is required' >&2; exit 2; }
 	@test "$(ROM)" != auto || { printf '%s\n' 'ROM must name the exact ROM of the image' >&2; exit 2; }
-	$(PYTHON) patches/preflash.py "$(INPUT)" --rom "$(ROM)" --pytest "$(PYTEST)"
+	$(PYTHON) patches/preflash.py "$(INPUT)" --rom "$(ROM)" --pytest "$(PYTEST)" $(PREFLASH_ARGS)
+
+flash-kit:
+	@test -n "$(strip $(OUTPUT_DIR))" || { printf '%s\n' 'OUTPUT_DIR is required' >&2; exit 2; }
+	@test "$(ROM)" != auto || { printf '%s\n' 'ROM must name the exact ROM of the kit' >&2; exit 2; }
+	$(PYTHON) patches/flash_kit.py --rom "$(ROM)" --output-dir "$(OUTPUT_DIR)" \
+		$(if $(strip $(NAME)),--name "$(NAME)",) \
+		$(PROFILE_OPTION) \
+		$(CALIBRATION_OPTION) \
+		$(if $(strip $(FROM_IMAGE)),--from-image "$(FROM_IMAGE)",) \
+		$(if $(strip $(ROLLBACK)),--rollback "$(ROLLBACK)",) \
+		$(if $(strip $(SESSION)),--session "$(SESSION)",) \
+		$(if $(strip $(GUIDE)),--guide "$(GUIDE)",) \
+		$(if $(strip $(RELEASE)),--release "$(RELEASE)",) \
+		$(FLASH_KIT_ARGS)

@@ -11,8 +11,9 @@ and Infiniti VQ25HR, VQ35HR, and VQ37VHR engines.
 
 ## Implemented features
 
-- **Editor definitions** for [RomRaider and TunerPro](defs/README.md), with
-  calibration tables, axes, and supported switches for each registered ROM.
+- **Editor definitions** in [`defs/vq-rom-defs.json`](defs/README.md) (primary
+  format for VQ CAN Telemetry) and compatibility RomRaider XML, with calibration
+  tables, axes, and supported switches for each registered ROM.
 - **[ROM builder](patches/rom-builder.md)** with calibration transfer, checksum
   verification, and a build manifest.
 - **[Map Switching](patches/map-switching-selector.md)** for selecting calibration
@@ -81,16 +82,21 @@ make rom-extract INPUT=tmp/tuned.bin \
 make rom-calibrate INPUT=tmp/output.bin \
   CALIBRATION=tmp/tuned-calibration.toml OUTPUT=tmp/calibrated.bin
 make preflash INPUT=tmp/calibrated.bin ROM=JK08A
+make flash-kit ROM=JK08A PROFILE=tmp/profile.toml FROM_IMAGE=tmp/prev.bin \
+  OUTPUT_DIR=tmp/jk08a-flash-kit NAME=1JK08A-tune RELEASE=latest
 ```
 
 The [builder guide](patches/rom-builder.md) covers runtime profiles, calibration
 transfer, and supported targets. Keep tuned images and profiles outside Git.
 
-Before flashing, run `make preflash` with GitHub CLI (`gh`) available.
-It requires a clean checkout and a successful `Verify` run for its exact
-commit. It rebuilds the image byte for byte from the matching stock ROM and runs
-the patch tests and SH-2E gate for that ROM. Actual flashing uses a separate
-tool and its supported OBD interface.
+Before flashing, run `make preflash` (or build directly with `make flash-kit`)
+with GitHub CLI (`gh`) available. It rebuilds the image byte for byte in memory
+from the matching stock ROM, verifies that tracked firmware paths (`patches/`,
+`tools/sh-elf-run/`, `rom-images/`) are clean, and confirms a green `Verify` CI
+run covers the latest firmware commit without re-running local gates (pass
+`PREFLASH_ARGS=--local-gates` to run the ROM patch tests and SH-2E gate locally,
+or `--image-only` for the offline binary check alone). Actual flashing uses a
+separate tool and its supported OBD interface.
 
 ```sh
 make check
@@ -132,8 +138,8 @@ timestamp and first eight SHA characters in `build-YYYYMMDD-HHMMSS-<sha8>` forma
 notes include the changes since the previous build tag and the download
 checksums.
 
-The definitions ZIP preserves the `defs/` directory and includes its README
-and every registered RomRaider XML and TunerPro XDF. `VERSION.txt` records the
+The definitions ZIP preserves the `defs/` directory and includes its README,
+`defs/vq-rom-defs.json`, and every registered compatibility RomRaider XML. `VERSION.txt` records the
 source commit and `MANIFEST.json` lists the SHA-256 of each archived payload.
 Build the same ZIP locally with
 `uv run python tools/ci/package_defs.py --output tmp/defs.zip`.
