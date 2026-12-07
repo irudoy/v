@@ -67,21 +67,32 @@ mov r2,r0
 and 0x18,r0
 cmp/eq 0x8,r0
 bf lc_adj_clear_tach
+stc sr,r6
+mov r6,r0
+or 0xf0,r0
+ldc r0,sr
 mov.w @(0xa,r7),r0
 extu.w r0,r0
 tst r0,r0
-bt lc_adj_check_permit
+bt lc_adj_tick_unmask
 add -0x1,r0
 mov.w r0,@(0xa,r7)
 tst r0,r0
-bf lc_adj_check_permit
+bf lc_adj_tick_unmask
 mov.w r0,@(0xc,r7)
+lc_adj_tick_unmask:
+ldc r6,sr
 bra lc_adj_check_permit
 nop
 lc_adj_clear_tach:
+stc sr,r6
+mov r6,r0
+or 0xf0,r0
+ldc r0,sr
 mov #0x0,r0
 mov.w r0,@(0xa,r7)
 mov.w r0,@(0xc,r7)
+ldc r6,sr
 
 lc_adj_check_permit:
 // Require config_valid, rpm_step > 0, phase == IDLE, brake && stationary && !accel.
@@ -211,16 +222,22 @@ mov r6,r1
 add 0x20,r2
 
 lc_adj_commit_target:
-// Store offset = new_target - base into live_rpm_offsets[r4], arm tach display.
+// Store offset = new_target - base into live_rpm_offsets[r4], arm tach display
+// atomically with rpm written before timer so CAN TX never sees timer>0 && rpm==0.
 mov r1,r6
 sub r5,r6
 mov r4,r0
 shll r0
 mov.w r6,@(r0,r7)
-mov.w @(lc_adj_tach_ticks,pc),r0
-mov.w r0,@(0xa,r7)
+stc sr,r6
+mov r6,r0
+or 0xf0,r0
+ldc r0,sr
 mov r1,r0
 mov.w r0,@(0xc,r7)
+mov.w @(lc_adj_tach_ticks,pc),r0
+mov.w r0,@(0xa,r7)
+ldc r6,sr
 
 lc_adj_finish:
 mov.w @(0xa,r7),r0

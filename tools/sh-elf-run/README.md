@@ -243,7 +243,7 @@ adapter, the spark-cut actuator, or the spark-event helpers; the
 and vehicle acceptance remain open in issue #150.
 
 `rolling_launch_rows.py` derives every row from the schema 6 model in
-`patches/rolling_launch.py` and renders it as the C header that
+`patches/launch_control.py` and renders it as the C header that
 `rolling_launch_harness.c` includes; the verifier compiles the harness once
 for each row set. Engine rows reject each check of the configuration head,
 the five map slots and the efficiency table alone, cross the gates at their

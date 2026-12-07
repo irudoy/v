@@ -71,3 +71,18 @@ _invoke_with_saved_pr:
     rts
     nop
     .size _invoke_with_saved_pr,.-_invoke_with_saved_pr
+
+    ! Call entry (r4) with explicit r3 (arg2 in r5) and r5 (arg3 in r6).
+    .global _invoke_r3_r5
+    .type _invoke_r3_r5,@function
+_invoke_r3_r5:
+    sts.l pr,@-r15
+    mov r4,r0
+    mov r5,r3
+    mov r6,r5
+    jsr @r0
+    nop
+    lds.l @r15+,pr
+    rts
+    nop
+    .size _invoke_r3_r5,.-_invoke_r3_r5

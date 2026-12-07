@@ -131,9 +131,13 @@ def validate_structure(layout: Layout) -> None:
     if spans and not layout.free_rom.contains(spans[-1][1]):
         k_last, s_last = spans[-1]
         raise ValueError(f"ROM span {k_last} ({s_last}) lies outside free_rom ({layout.free_rom})")
-    for span in layout.ram.active_spans:
+    ram_spans = sorted(layout.ram.active_spans, key=lambda item: item.start)
+    for span in ram_spans:
         if not layout.ram.proven_free.contains(span):
             raise ValueError(f"RAM span {span} lies outside proven_free ({layout.ram.proven_free})")
+    for s1, s2 in zip(ram_spans, ram_spans[1:]):
+        if s1.end > s2.start:
+            raise ValueError(f"overlapping RAM spans {s1} and {s2}")
 
 
 def validate_assembled_blob(unit: common.AssemblyUnit, blob: bytes) -> bytes:

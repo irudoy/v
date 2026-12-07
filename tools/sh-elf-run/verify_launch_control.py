@@ -86,12 +86,13 @@ def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> byte
     return raw.read_bytes()[pad:]
 
 
-def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
+def _install_stubs(fixture: bytearray, build_dir: Path, ms_l: ms_layout.Layout) -> int:
     """Install documented simulator-only stock/Map-Switching stubs.
 
     Note: stock unsigned divider 0x00021CE0 and MSCF v2 helpers (0x000D6AE8,
     0x000D6CA0, 0x000D6CC0, 0x000D6D1C, 0x000D6D5C) run verbatim from ROM!
     """
+    ms_regions = {region.key: region.entry for region in ms_l.code_regions}
     stubs = {
         0x000A9554: f"""
             mov.l 1f, r1
@@ -103,7 +104,7 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
             .align 4
         1:  .long {STUB_LOG + 0x00:#x}
         """,
-        0x000D22A0: f"""
+        ms_regions["startup_wrapper"]: f"""
             mov.l 1f, r1
             mov.l @r1, r0
             add #1, r0
@@ -113,7 +114,7 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
             .align 4
         1:  .long {STUB_LOG + 0x04:#x}
         """,
-        0x000D2108: f"""
+        ms_regions["selector_host"]: f"""
             mov.l 1f, r1
             mov.l @r1, r0
             add #1, r0
@@ -144,7 +145,7 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
             .align 4
         1:  .long {STUB_LOG + 0x10:#x}
         """,
-        0x000D35E0: f"""
+        ms_regions["cruise_feedback_wrapper"]: f"""
             mov.l 1f, r1
             mov.l @r1, r0
             add #1, r0
@@ -154,7 +155,7 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
             .align 4
         1:  .long {STUB_LOG + 0x18:#x}
         """,
-        0x000D2200: f"""
+        ms_regions["limiter_commit"]: f"""
             mov.l 1f, r1
             mov.l @r1, r0
             add #1, r0
@@ -258,7 +259,7 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         fixture = bytearray(expected_rom)
         lc_relocated = base_verifier.relocate_assembly_ram_literals(fixture, parsed)
         ms_relocated = base_verifier.relocate_assembly_ram_literals(fixture, ms_parsed)
-        stub_count = _install_stubs(fixture, build_dir)
+        stub_count = _install_stubs(fixture, build_dir, ms_l)
 
         fixture_path = build_dir / "launch-control.sim-fixture"
         rom_obj = build_dir / "launch-control-rom.o"

@@ -5,6 +5,7 @@
 extern uint32_t invoke_r0(uint32_t entry);
 extern uint32_t invoke_r4(uint32_t entry, uint32_t r4);
 extern uint32_t invoke_r4_r0(uint32_t entry, uint32_t r4);
+extern void invoke_r3_r5(uint32_t entry, uint32_t r3, uint32_t r5);
 
 #define RAM_BASE 0x01000000u
 #define R8(off)  (*(volatile uint8_t  *)(RAM_BASE + (off)))
@@ -309,6 +310,20 @@ static void test_state_check_exhaustive(void) {
 
     reset_clean_idle(); R8(LC_BASE + 0x01u) = 27u;
     assert_corrupt_detected("sc: abort_reason > 26");
+
+    /* H1 regression: base+0x1F (reset_phase) > 3 must recover cleanly to 0 so
+     * subsequent ticks do not loop STATE_CORRUPT while RPM == 0. */
+    reset_clean_idle(); R8(LC_BASE + 0x1Fu) = 4u;
+    assert_corrupt_detected("sc: reset_phase > 3 detected");
+    check(R8(LC_BASE + 0x1Fu) == 0u, "sc: STATE_CORRUPT clears base+0x1F (reset_phase)",
+          R8(LC_BASE + 0x1Fu), 0u);
+    {
+        uint32_t prev_commit = STUB_LIM_COMMIT;
+        step_tick();
+        check(STUB_LIM_COMMIT == prev_commit && R8(LC_BASE + 0x00u) == 2u && R16(LC_BASE + 0x08u) == 1u,
+              "sc: post-recovery tick stays in COOLDOWN without repeat STATE_CORRUPT",
+              STUB_LIM_COMMIT, prev_commit);
+    }
 
     reset_clean_idle(); R8(LC_EXT + 0x0Bu) = 2u;
     assert_corrupt_detected("sc: ext.actuation_ready > 1");
@@ -728,15 +743,30 @@ static void test_actuators_and_feedback_exhaustive(void) {
     /* Direct lc_control_publisher (0x000D6500) in IDLE clears ready=0 (covers lc_act_control_idle) */
     reset_clean_idle();
     R8(LC_EXT + 0x0Bu) = 1u;
-    invoke_r4(0x000D6500u, RAM_BASE + LC_BASE);
+    invoke_r3_r5(0x000D6500u, 1000u, RAM_BASE + LC_BASE);
     check(R8(LC_EXT + 0x0Bu) == 0u && R16(LC_BASE + 0x1Au) == 0u,
           "actuation: lc_control_publisher in IDLE forces ready=0 q=0", R8(LC_EXT + 0x0Bu), 0u);
 
     /* Direct lc_control_publisher in ACTIVE with branch==0 also forces ready=0 */
     R8(LC_BASE) = 1u; R8(LC_BASE + 0x05u) = 0u; R8(LC_EXT + 0x0Bu) = 1u;
-    invoke_r4(0x000D6500u, RAM_BASE + LC_BASE);
+    invoke_r3_r5(0x000D6500u, 500u, RAM_BASE + LC_BASE);
     check(R8(LC_EXT + 0x0Bu) == 0u, "actuation: lc_control_publisher branch==0 forces ready=0",
           R8(LC_EXT + 0x0Bu), 0u);
+
+    /* L2: Spark-cut boundary checks q == 0 (0/6 cuts) and q == 1000 (6/6 cuts) */
+    reset_clean_idle();
+    R8(RAM_BRAKE_FLAGS) = 0x80u; R16(RAM_RPM) = 200u; R16(RAM_PEDAL) = 150u;
+    step_tick();
+    step_ign(80u);
+    R16(LC_BASE + 0x1Au) = 0u;
+    step_spark_cut(0x01u); /* cold -> hold */
+    unsigned cuts_q0 = 0u;
+    for (int c = 0; c < 6; c++) cuts_q0 += step_spark_cut(cyl_masks[c]);
+    check(cuts_q0 == 0u, "spark_cut: q==0 cuts 0 of 6 cylinders", cuts_q0, 0u);
+    R16(LC_BASE + 0x1Au) = 1000u;
+    unsigned cuts_q1000 = 0u;
+    for (int c = 0; c < 6; c++) cuts_q1000 += step_spark_cut(cyl_masks[c]);
+    check(cuts_q1000 == 6u, "spark_cut: q==1000 cuts all 6 cylinders", cuts_q1000, 6u);
 
     /* IDLE quiet_events saturation at 255 + misfire_latch != 1 */
     reset_clean_idle();
@@ -1036,6 +1066,51 @@ static void test_engine_branches_exhaustive(void) {
     check(S16(LC_BASE + 0x12u) == -320, "speed_ctrl: sum<=0 and r1==0 stays -320",
           (uint32_t)S16(LC_BASE + 0x12u), (uint32_t)-320);
     restore_rom(LC_CONFIG_ROM, cfg_orig, sizeof(cfg_orig));
+
+    /* H2 regression: IDLE Rolling SPEED_BELOW_WINDOW must clear Flag.SPEED_OK (0x0040) */
+    reset_clean_idle();
+    R8(RAM_CF_STAT_FLAGS) = 0x01u;
+    /* Capture speed=500 while target_speed_offset=+50 -> target=550, error=-50 < -abort_below(-40)
+     * Use valid offset (< abort_below) on first tick then raise offset? No: keep offset=0,
+     * capture at 500 while blocked by PEDAL_LOW, then drop speed to 390 (< 500 - 100) and raise pedal! */
+    R16(RAM_SPEED) = 500u; R8(RAM_SPEED_RAW_HI) = 0x13u; R8(RAM_SPEED_RAW_LO) = 0x88u;
+    R16(RAM_RPM) = 280u; R16(RAM_PEDAL) = 0u; R8(RAM_BUTTON) = 0x02u;
+    step_tick(); /* captures speed=500 while IDLE (blocked by PEDAL_LOW) */
+    check(R8(LC_BASE) == 0u && R16(LC_EXT + 0x1Au) == 500u,
+          "H2 setup: captured speed=500 while IDLE", R16(LC_EXT + 0x1Au), 500u);
+    R16(RAM_SPEED) = 390u; R16(RAM_PEDAL) = 150u; /* error = 390 - 500 = -110 < -100 (abort_below) */
+    step_tick();
+    check(R8(LC_BASE) == 0u && R8(LC_BASE + 0x01u) == 21u,
+          "H2: IDLE Rolling reports SPEED_BELOW_WINDOW (21)", R8(LC_BASE + 0x01u), 21u);
+    check((R16(LC_BASE + 0x02u) & 0x0040u) == 0u,
+          "H2: IDLE Rolling SPEED_BELOW_WINDOW clears Flag.SPEED_OK (0x0040)",
+          R16(LC_BASE + 0x02u), 0u);
+
+    /* L2: Negative target_speed_offset latches target = speed + offset cleanly into ACTIVE */
+    reset_clean_idle();
+    R8(RAM_CF_STAT_FLAGS) = 0x01u;
+    ROM16(LC_CONFIG_ROM + 0x1Eu) = (uint16_t)-20; /* -2.0 km/h */
+    R16(RAM_SPEED) = 500u; R8(RAM_SPEED_RAW_HI) = 0x13u; R8(RAM_SPEED_RAW_LO) = 0x88u;
+    R16(RAM_RPM) = 280u; R16(RAM_PEDAL) = 150u; R8(RAM_BUTTON) = 0x02u;
+    step_tick();
+    check(R8(LC_BASE) == 1u && R16(LC_BASE + 0x0Cu) == 480u,
+          "L2: negative target_speed_offset (-20) latches target_speed=480",
+          R16(LC_BASE + 0x0Cu), 480u);
+    restore_rom(LC_CONFIG_ROM, cfg_orig, sizeof(cfg_orig));
+
+    /* L2: Approach-band exact boundary (-band - 1 -> trim=0 vs -band -> trim=40) */
+    reset_clean_idle();
+    R8(RAM_BRAKE_FLAGS) = 0x80u; R16(RAM_PEDAL) = 150u;
+    R16(RAM_RPM) = 287u; /* target=320, band=32 -> err=-33 == -band-1 -> trim=0 */
+    step_tick();
+    check(R8(LC_BASE) == 1u && R8(LC_BASE + 0x1Eu) == 0u,
+          "L2: err == -band - 1 (-33) leaves active_max_trim == 0",
+          R8(LC_BASE + 0x1Eu), 0u);
+    R16(RAM_RPM) = 288u; /* err=-32 == -band -> trim=40 */
+    step_tick();
+    check(R8(LC_BASE + 0x1Eu) == 40u,
+          "L2: err == -band (-32) enables active_max_trim == 40",
+          R8(LC_BASE + 0x1Eu), 40u);
 }
 
 int main(void) {

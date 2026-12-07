@@ -10,13 +10,12 @@
 .org 0x000D6400
 lc_rpm_controller:
 sts.l pr,@-r15
-mov.l @(lc_rpm_input_address,pc),r1
-mov.w @r1,r0
+mov.l @(lc_rpm_extension_address,pc),r7
+mov.w @(0x4,r7),r0
 extu.w r0,r6
 mov.w @(0x14,r5),r0
 extu.w r0,r0
 sub r0,r6
-mov.l @(lc_rpm_extension_address,pc),r7
 stc sr,r3
 mov r3,r0
 or 0xf0,r0
@@ -68,8 +67,6 @@ jmp @r0
 nop
 
 .align 4
-lc_rpm_input_address:
-.long 0xFFFF11BC
 lc_rpm_extension_address:
 .long 0xFFFF6100
 lc_rpm_control_publisher:

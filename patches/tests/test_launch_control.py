@@ -450,10 +450,11 @@ def test_apply_launch_control_patches_and_verifies_checksums():
         efficiency=efficiency,
         expected_source_sha256=None,
     )
+    from patches import launch_control_layout as lc_layout
     assert checksums.verify(result.data).valid
     assert result.configuration == cal.to_bytes()
     assert result.efficiency == efficiency.to_bytes()
-    assert result.instruction_count == 2163
+    assert result.instruction_count == lc_layout.load_layout().assembled_instruction_count
 
 
 def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit():

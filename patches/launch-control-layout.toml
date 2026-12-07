@@ -5,7 +5,7 @@ rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 base_composition_sha256 = "9ec07b2c237f4464233fd3402b9b1336dd0a0a88a87003895f49ce443e651865"
-expected_composition_sha256 = "68394815ad48542018bd4da6fabe2d4472aa7446d8f75579f4ed007fb406c2cd"
+expected_composition_sha256 = "f48a00bd2850a8d516a1c6ae52abfd41d7efdefc3129effb2979e259b2fae2e8"
 free_rom_start = 0x000D3860
 free_rom_end = 0x000E1C2A
 configuration_address = 0x000D6320
@@ -169,9 +169,9 @@ start = 0x000d40c0
 end = 0x000d41e0
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "237da7008925e7ea81493705050259a0c9660d5aa91ad9912d027e39116a1fef"
-instruction_count = 113
-data_bytes = 18
+expected_sha256 = "4e880c4996d4cf7b801ccb25eda39f29e0181e5bf63ae77616b4e7aac64c2456"
+instruction_count = 112
+data_bytes = 14
 code_regions = ["speed_controller"]
 
 [[assembly_unit]]
@@ -217,9 +217,9 @@ start = 0x000d6400
 end = 0x000d6500
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "e4efc6eb6d4938616663e4322ade45a5e5660aee1a5b2011190d57ff1c672cbc"
-instruction_count = 72
-data_bytes = 18
+expected_sha256 = "cbafc66726db9114edfcf23079ef7e3d368026eab582e7b4f5ac4985716a5ae6"
+instruction_count = 71
+data_bytes = 14
 code_regions = ["rpm_controller", "rpm_fraction"]
 
 [[assembly_unit]]
@@ -241,8 +241,8 @@ start = 0x000d9000
 end = 0x000d9200
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "99fcfc6ab81b062b292e294440a504f45265d7e30d8ee18a76932ceab94296ab"
-instruction_count = 174
+expected_sha256 = "4e54428591321d667a0034741caf24702a0a52ea6a3e5aad10a9031a02f89131"
+instruction_count = 189
 data_bytes = 34
 code_regions = ["live_adjust"]
 
@@ -265,9 +265,9 @@ start = 0x000d9400
 end = 0x000d9b00
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "d0082abbc9cbbedb2b8563fc058d6b6a09bbda755bbd6a3cc04838ca911147da"
-instruction_count = 728
-data_bytes = 104
+expected_sha256 = "868e246b65351e0e8c40e42a05648592aaf83f943244e3f66dd19f5923594ce1"
+instruction_count = 786
+data_bytes = 100
 code_regions = ["engine"]
 
 [[assembly_unit]]

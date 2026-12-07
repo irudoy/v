@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 from patches import launch_control_layout as layout_model
 from patches import map_switching_assembly as common
+from patches import map_switching_layout as base_layout_model
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("launch-control-payloads.toml")
 ALLOWED_MNEMONICS = common.SH7058S_SH2E_MNEMONICS | {"bsr"}
@@ -55,6 +56,15 @@ INTERNAL_ENTRIES = (
     ("actuation", "lc_act_views", "state_check", "lc_views"),
     ("state_check", "lc_sc_q_entry", "actuation", "lc_q"),
     ("state_check", "lc_sc_byte_limits", "state_check", "lc_sc_byte_limit_table"),
+)
+
+EXTERNAL_MAP_SWITCHING_ENTRIES = (
+    ("engine", "lc_eng_limiter_commit", "limiter_commit"),
+    ("wrappers", "lc_map_selector_host", "selector_host"),
+    ("wrappers", "lc_startup_base_chain", "startup_wrapper"),
+    ("feedback_arbiter", "lc_feedback_base_wrapper", "cruise_feedback_wrapper"),
+    ("tach_wrappers", "lc_tach_chain_180", "tach_180_wrapper"),
+    ("tach_wrappers", "lc_tach_chain_1f9", "tach_1f9_wrapper"),
 )
 
 
@@ -137,5 +147,18 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
         if actual != dst_addr:
             raise ValueError(
                 f"{src_unit}:{lit_label} = {actual:#010x}, expected {dst_unit}:{dst_label} = {dst_addr:#010x}"
+            )
+
+    # Verify every cross-layer literal against Map Switching layout entries.
+    ms_regions = {region.key: region.entry for region in base_layout_model.load_layout().code_regions}
+    for src_unit, lit_label, ms_region_key in EXTERNAL_MAP_SWITCHING_ENTRIES:
+        src_pu = parsed[src_unit]
+        lit_addr = src_pu.labels[lit_label]
+        lit_stmt = next(s for s in src_pu.statements if s.address == lit_addr and s.kind == "long")
+        actual = int(lit_stmt.text.split()[-1], 0)
+        expected = ms_regions[ms_region_key]
+        if actual != expected:
+            raise ValueError(
+                f"{src_unit}:{lit_label} = {actual:#010x}, expected map_switching:{ms_region_key} = {expected:#010x}"
             )
     return parsed

@@ -108,13 +108,25 @@ nop
 lc_sample_no_capture:
 mov #0x0,r0
 lc_sample_store:
-mov.w r0,@(0x1a,r9)
+mov r0,r2
+mov r3,r5
+mov r6,r1
+stc sr,r6
 mov r6,r0
+or 0xf0,r0
+ldc r0,sr
+mov r2,r0
+mov.w r0,@(0x1a,r9)
+mov r1,r0
 mov.b r0,@(0x1,r9)
-mov r3,r0
+mov r5,r0
 shll8 r0
 or r7,r0
 mov.w r0,@(0x14,r9)
+bsr lc_commit_views
+nop
+ldc r6,sr
+mov r5,r3
 
 // Service live Stationary RPM adjustment (brake + RES/SET) and tach timer.
 mov.l @(lc_eng_live_adjust,pc),r0
@@ -173,6 +185,10 @@ mov.w @r2,r0
 cmp/hs r0,r1
 mov r1,r0
 bf lc_cd_store_rearm
+stc sr,r6
+mov r6,r0
+or 0xf0,r0
+ldc r0,sr
 mov #0x0,r0
 mov.b r0,@r8
 mov.w r0,@(0x2,r8)
@@ -183,6 +199,12 @@ mov #0x0,r2
 mov #0x1e,r0
 mov.b r2,@(r0,r8)
 mov #0x0,r0
+mov.w r0,@(0x8,r8)
+bsr lc_commit_views
+nop
+ldc r6,sr
+bra lc_engine_pop
+nop
 lc_cd_store_rearm:
 mov.w r0,@(0x8,r8)
 bra lc_engine_exit
@@ -271,14 +293,19 @@ lc_branch_ready:
 mov #0x0,r11
 mov #0x0,r13
 
-// Mirror brake into Flag.BRAKE_HELD (0x2000).
+// Mirror brake into Flag.BRAKE_HELD (0x2000) and sample pedal once for the pass.
 mov.l @(lc_eng_brake_addr2,pc),r1
 mov.b @r1,r0
 tst 0x80,r0
-bt lc_gate_cfg
+bt lc_gate_sample_pedal
 mov #0x20,r1
 shll8 r1
 or r1,r11
+lc_gate_sample_pedal:
+mov.l @(lc_eng_pedal_addr,pc),r1
+mov.w @r1,r0
+extu.w r0,r0
+mov.l r0,@-r15
 
 lc_gate_cfg:
 mov r12,r0
@@ -373,16 +400,14 @@ bf lc_gate_stat_trig_check
 mov #0x10,r1
 or r1,r11
 lc_gate_stat_trig_check:
-mov.l @(lc_eng_brake_addr2,pc),r1
-mov.b @r1,r0
-tst 0x80,r0
+mov r11,r0
+shlr8 r0
+tst 0x20,r0
 bt lc_gate_stat_brake_eval
 mov r12,r0
 tst 0x1,r0
 bt lc_gate_stat_brake_eval
-mov.l @(lc_eng_pedal_addr,pc),r1
-mov.w @r1,r0
-extu.w r0,r7
+mov.l @r15,r7
 mov.w @(0x12,r10),r0
 extu.w r0,r0
 cmp/hs r0,r7
@@ -390,9 +415,9 @@ bf lc_gate_stat_brake_eval
 mov #0x20,r1
 or r1,r11
 lc_gate_stat_brake_eval:
-mov.l @(lc_eng_brake_addr2,pc),r1
-mov.b @r1,r0
-tst 0x80,r0
+mov r11,r0
+shlr8 r0
+tst 0x20,r0
 mov #0x0,r1
 mov #0x12,r2
 bsr lc_gate_fail_t
@@ -510,9 +535,7 @@ bsr lc_gate_valid_pass_t
 nop
 
 // Gate pedal: stationary_min_pedal (+0x12) vs rolling_min_pedal (+0x14).
-mov.l @(lc_eng_pedal_addr,pc),r7
-mov.w @r7,r0
-extu.w r0,r7
+mov.l @r15+,r7
 mov r14,r0
 cmp/eq 0x1,r0
 bf lc_gate_pedal_roll
@@ -605,59 +628,20 @@ mulu.w r5,r0
 sts macl,r1
 add r10,r1
 add 0x30,r1
-// Clear tach display timer on launch entry.
 mov r9,r2
 add 0x20,r2
-mov #0x0,r0
-mov.w r0,@(0xa,r2)
-mov.w r0,@(0xc,r2)
-
-mov #0x1,r0
-mov.b r0,@r8
-mov r5,r0
-mov.b r0,@(0x4,r8)
-mov r14,r0
-mov.b r0,@(0x5,r8)
-mov #0x7d,r0
-shll2 r0
-shll r0
-mov.w r0,@(0x16,r9)
-mov r14,r0
-mov.b r0,@r9
-mov.w @(0x4,r9),r0
-mov.w r0,@(0xa,r8)
-mov #0x0,r0
-mov.w r0,@(0x6,r8)
-mov.w r0,@(0x8,r8)
-mov.l r0,@(0x10,r8)
-mov.w r0,@(0x16,r8)
-mov.l r0,@(0x18,r8)
-mov.b r0,@(0xb,r9)
-mov.w r0,@(0x1a,r8)
-mov.w r0,@(0x2,r9)
+// Precompute target (r6) and initial active_max_trim (r7) before masking SR.
 mov r14,r0
 cmp/eq 0x1,r0
-bt lc_activate_stationary
-
-// Activate ROLLING.
-mov #0x0,r0
-mov.w r0,@(0x14,r8)
-mov r6,r0
-mov.w r0,@(0xc,r8)
-mov.w r0,@(0x1c,r9)
-mov #0x7d,r0
-shll2 r0
-shll r0
-mov.w r0,@(0xe,r8)
+bt lc_act_prep_stationary
 mov.b @(0x7,r1),r0
-bra lc_activate_store_trim
+extu.b r0,r7
+bra lc_act_commit
 nop
 
-// Activate STATIONARY: compute effective_target_rpm = clamp(slot.rpm + live_offset[r5], min, max).
-lc_activate_stationary:
-mov #0x0,r0
-mov.w r0,@(0xc,r8)
-mov.w r0,@(0xe,r8)
+// Precompute STATIONARY effective_target_rpm = clamp(slot.rpm + live_offset[r5], min, max)
+// and initial approach-band trim.
+lc_act_prep_stationary:
 mov.w @r1,r0
 extu.w r0,r6
 mov r5,r0
@@ -676,26 +660,83 @@ cmp/gt r7,r6
 bf lc_act_rpm_ready
 mov r7,r6
 lc_act_rpm_ready:
+mov.w @(0x4,r9),r0
+extu.w r0,r3
+sub r6,r3
+mov.w @(0x16,r10),r0
+extu.w r0,r4
+mov.b @(0x6,r1),r0
+extu.b r0,r7
+tst r4,r4
+bt lc_act_commit
+neg r4,r4
+cmp/ge r4,r3
+bt lc_act_commit
+mov #0x0,r7
+
+lc_act_commit:
+stc sr,r4
+mov r4,r0
+or 0xf0,r0
+ldc r0,sr
+// Clear tach display timer on launch entry.
+mov #0x0,r0
+mov.w r0,@(0xa,r2)
+mov.w r0,@(0xc,r2)
+mov r5,r0
+mov.b r0,@(0x4,r8)
+mov r14,r0
+mov.b r0,@(0x5,r8)
+mov.b r0,@r9
+mov #0x7d,r0
+shll2 r0
+shll r0
+mov.w r0,@(0x16,r9)
+mov.w @(0x4,r9),r0
+mov.w r0,@(0xa,r8)
+mov #0x0,r0
+mov.w r0,@(0x6,r8)
+mov.w r0,@(0x8,r8)
+mov.l r0,@(0x10,r8)
+mov.w r0,@(0x16,r8)
+mov.l r0,@(0x18,r8)
+mov.b r0,@(0xb,r9)
+mov.w r0,@(0x1a,r8)
+mov.w r0,@(0x2,r9)
+mov r14,r0
+cmp/eq 0x1,r0
+bt lc_act_commit_stationary
+
+// Commit ROLLING fields.
+mov #0x0,r0
+mov.w r0,@(0x14,r8)
+mov r6,r0
+mov.w r0,@(0xc,r8)
+mov.w r0,@(0x1c,r9)
+mov #0x7d,r0
+shll2 r0
+shll r0
+mov.w r0,@(0xe,r8)
+bra lc_act_commit_phase
+nop
+
+// Commit STATIONARY fields.
+lc_act_commit_stationary:
+mov #0x0,r0
+mov.w r0,@(0xc,r8)
+mov.w r0,@(0xe,r8)
 mov r6,r0
 mov.w r0,@(0x14,r8)
 mov.w r0,@(0x1c,r9)
-// Initial approach-band trim check.
-mov.w @(0x4,r9),r0
-extu.w r0,r7
-sub r6,r7
-mov.w @(0x16,r10),r0
-extu.w r0,r2
-mov.b @(0x6,r1),r0
-tst r2,r2
-bt lc_activate_store_trim
-neg r2,r2
-cmp/ge r2,r7
-bt lc_activate_store_trim
-mov #0x0,r0
-lc_activate_store_trim:
-mov r0,r2
+
+lc_act_commit_phase:
 mov #0x1e,r0
-mov.b r2,@(r0,r8)
+mov.b r7,@(r0,r8)
+mov #0x1,r0
+mov.b r0,@r8
+bsr lc_commit_views
+nop
+ldc r4,sr
 bra lc_publish_active
 nop
 
@@ -715,9 +756,9 @@ mov r13,r2
 mov r14,r0
 cmp/eq 0x1,r0
 bf lc_active_roll_abort
-mov.l @(lc_eng_brake_addr3,pc),r1
-mov.b @r1,r0
-tst 0x80,r0
+mov r11,r0
+shlr8 r0
+tst 0x20,r0
 bf lc_abort
 mov #0x12,r2
 bra lc_abort
@@ -783,6 +824,10 @@ bra lc_engine_exit
 nop
 
 lc_abort:
+stc sr,r6
+mov r6,r0
+or 0xf0,r0
+ldc r0,sr
 mov #0x2,r0
 mov.b r0,@r8
 mov r2,r0
@@ -793,7 +838,10 @@ mov #0x0,r0
 mov.w r0,@(0x8,r8)
 mov.w r0,@(0x1a,r8)
 mov.b r0,@(0xb,r9)
-bra lc_engine_exit
+bsr lc_commit_views
+nop
+ldc r6,sr
+bra lc_engine_pop
 nop
 
 lc_corrupt_state:
@@ -801,6 +849,10 @@ mov #0x0,r4
 mov.l @(lc_eng_limiter_commit,pc),r0
 jsr @r0
 nop
+stc sr,r6
+mov r6,r0
+or 0xf0,r0
+ldc r0,sr
 mov r8,r1
 mov #0x0,r0
 mov #0x7,r2
@@ -811,7 +863,7 @@ dt r2
 bf lc_corrupt_clear_base
 mov #0x1e,r0
 mov #0x0,r2
-mov.b r2,@(r0,r8)
+mov.w r2,@(r0,r8)
 mov r9,r1
 mov #0x0,r0
 mov #0x10,r2
@@ -829,20 +881,21 @@ mov.l r0,@(0xc,r9)
 mov #0x2e,r0
 mov #0x20,r2
 mov.b r2,@(r0,r9)
+bsr lc_commit_views
+nop
+ldc r6,sr
+bra lc_engine_pop
+nop
 
 lc_engine_exit:
-mov r9,r7
 stc sr,r6
 mov r6,r0
 or 0xf0,r0
 ldc r0,sr
-mov.l @(lc_eng_load_views,pc),r0
-jsr @r0
+bsr lc_commit_views
 nop
-mov.l r3,@(0xc,r9)
-mov r1,r0
-mov.w r0,@(0x1e,r9)
 ldc r6,sr
+lc_engine_pop:
 mov.l @r15+,r14
 mov.l @r15+,r13
 mov.l @r15+,r12
@@ -850,6 +903,21 @@ mov.l @r15+,r11
 mov.l @r15+,r10
 mov.l @r15+,r9
 mov.l @r15+,r8
+lds.l @r15+,pr
+rts
+nop
+
+// Recompute and store wire views while caller holds SR.I = 0xF0.
+// Preserves r4, r5, r6, r8..r15; clobbers r0..r3, r7.
+lc_commit_views:
+sts.l pr,@-r15
+mov r9,r7
+mov.l @(lc_eng_load_views,pc),r0
+jsr @r0
+nop
+mov.l r3,@(0xc,r9)
+mov r1,r0
+mov.w r0,@(0x1e,r9)
 lds.l @r15+,pr
 rts
 nop
@@ -887,6 +955,8 @@ nop
 // Rolling speed abort-window check: r4 = speed, r6 = target_speed.
 lc_window:
 sts.l pr,@-r15
+mov #-0x41,r0
+and r0,r11
 mov r4,r7
 sub r6,r7
 mov r10,r1
@@ -922,14 +992,12 @@ rts
 nop
 
 .align 4
-lc_eng_brake_addr3:
-.long 0xFFFF2451
 lc_eng_spd_ctrl:
 .long 0x000D40C0
 lc_eng_rpm_ctrl:
 .long 0x000D6400
 lc_eng_limiter_commit:
-.long 0x000D2200
+.long 0x000D3660
 lc_eng_load_views:
 .long 0x000D9D00
 lc_eng_default_eff:

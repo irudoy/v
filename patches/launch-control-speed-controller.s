@@ -16,13 +16,12 @@
 .org 0x000D40C0
 lc_speed_controller:
 sts.l pr,@-r15
-mov.l @(lc_spd_speed_address,pc),r1
-mov.w @r1,r2
-extu.w r2,r2
+mov.l @(lc_spd_extension_address,pc),r7
+mov.w @(0x6,r7),r0
+extu.w r0,r2
 mov.w @(0xC,r5),r0
 extu.w r0,r0
 sub r0,r2
-mov.l @(lc_spd_extension_address,pc),r7
 stc sr,r6
 mov r6,r0
 or 0xf0,r0
@@ -149,8 +148,6 @@ jmp @r0
 nop
 
 .align 4
-lc_spd_speed_address:
-.long 0xFFFF113C
 lc_spd_extension_address:
 .long 0xFFFF6100
 lc_spd_unsigned_divide:
