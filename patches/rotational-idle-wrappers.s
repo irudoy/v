@@ -8,11 +8,11 @@
 // 1. ri_startup_wrapper @ 0x000D8100 (48 bytes)
 // Hooked at 0x00027D28 (replaces 0x000D42F0 CAN telemetry startup wrapper).
 // Clears 0xFFFF6200..0xFFFF623F (64 bytes) so Rotational Idle always starts
-// OFF after ignition reset, then chains into the existing startup chain.
+// OFF after ignition reset, then tail-jumps into the existing startup chain
+// without pushing PR so warm operational reinit preserves PR == 0x00027C4C.
 // ---------------------------------------------------------------------------
 .org 0x000D8100
 ri_startup_wrapper:
-sts.l pr,@-r15
 mov.l @(ri_startup_ram,pc),r1
 mov #0x0,r0
 mov #0x10,r2
@@ -22,10 +22,7 @@ add 0x4,r1
 dt r2
 bf ri_startup_clear_loop
 mov.l @(ri_startup_chain,pc),r0
-jsr @r0
-nop
-lds.l @r15+,pr
-rts
+jmp @r0
 nop
 
 .align 4

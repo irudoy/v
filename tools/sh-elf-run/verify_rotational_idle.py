@@ -27,9 +27,14 @@ ROOT = TOOL_DIR.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import verify_can_telemetry as ct_verifier
 import verify_map_switching as base_verifier
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
+from patches import can_telemetry_assembly
+from patches import can_telemetry_layout
+from patches import launch_control_assembly
+from patches import launch_control_layout
 from patches import map_switching_assembly
 from patches import map_switching_layout
 from patches import rotational_idle_assembly
@@ -38,6 +43,7 @@ from patches import rotational_idle_layout
 
 
 HARNESS_SOURCE = TOOL_DIR / "rotational_idle_harness.c"
+COMPOSED_STARTUP_HARNESS_SOURCE = TOOL_DIR / "composed_startup_harness.c"
 STUB_LOG = 0x0100FE00
 S30_FLAGS_ALIAS = 0x010099C4
 S30_VAL_ALIAS = 0x01009925
@@ -301,6 +307,152 @@ def assemble_all_units(layout, parsed_by_unit, build_dir: Path, verbose=False):
     return assembled
 
 
+def verify_composed_startup_chain(
+    composition_data: bytes,
+    ms_parsed: dict,
+    ri_parsed: dict,
+    build_dir: Path,
+    verbose: bool = False,
+) -> None:
+    """Execute the full 4-layer JK08A startup chain (RI -> CT -> LC -> MS ->
+    eeprom_warm_sync) from real stock 0x00027C42 and verify warm reinit and
+    cold boot with zero stubs between the four startup wrappers."""
+    lc_parsed = launch_control_assembly.validate_assembly_sources(
+        launch_control_layout.load_layout()
+    )
+    ct_parsed = can_telemetry_assembly.validate_assembly_sources(
+        can_telemetry_layout.load_layout()
+    )
+
+    fixture = bytearray(composition_data)
+    base_verifier.relocate_assembly_ram_literals(fixture, ms_parsed, keep_mmio=True)
+    base_verifier.relocate_assembly_ram_literals(fixture, lc_parsed)
+    ct_verifier.relocate_telemetry_ram_literals(fixture, ct_parsed)
+    base_verifier.relocate_assembly_ram_literals(fixture, ri_parsed)
+    base_verifier.install_warm_reinit_fixture(fixture)
+
+    stubs = {
+        # 0x0002C648: stock initializer -> increment STUB_STOCK_INIT
+        0x0002C648: f"""
+            mov.l 1f, r1
+            mov.l @r1, r0
+            add #1, r0
+            mov.l r0, @r1
+            rts
+            nop
+            .align 4
+        1:  .long {STUB_LOG + 0x00:#x}
+        """,
+        # 0x000D7210: eeprom_boot_restore (cold boot only) -> count & return slot 2
+        0x000D7210: f"""
+            mov.l 1f, r1
+            mov.l @r1, r0
+            add #1, r0
+            mov.l r0, @r1
+            mov #2, r0
+            rts
+            nop
+            .align 4
+        1:  .long {STUB_LOG + 0x04:#x}
+        """,
+        # 0x000D3660: limiter_commit -> count & record r4
+        0x000D3660: f"""
+            mov.l 1f, r1
+            mov.l @r1, r0
+            add #1, r0
+            mov.l r0, @r1
+            mov.l r4, @(4, r1)
+            rts
+            nop
+            .align 4
+        1:  .long {STUB_LOG + 0x08:#x}
+        """,
+    }
+    for addr, text in stubs.items():
+        code = _assemble_stub(addr, text, build_dir, f"composed_stub_{addr:08x}")
+        fixture[addr : addr + len(code)] = code
+
+    fixture_path = build_dir / "composed-startup.sim-fixture"
+    rom_obj = build_dir / "composed-startup-rom.o"
+    fixture_path.write_bytes(bytes(fixture))
+    base_verifier.run_command([
+        base_verifier.OBJCOPY,
+        "-I", "binary",
+        "-O", "elf32-sh",
+        "-B", "sh",
+        "--rename-section", ".data=.rom,alloc,load,code,data,contents",
+        str(fixture_path),
+        str(rom_obj),
+    ])
+
+    invoke_obj = build_dir / "invoke.o"
+    elf_path = build_dir / "composed_startup_harness.elf"
+    base_verifier.run_command([
+        base_verifier.GCC,
+        "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+        f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
+        "-Wl,--section-start=.rom=0",
+        "-o", str(elf_path),
+        str(COMPOSED_STARTUP_HARNESS_SOURCE), str(invoke_obj), str(rom_obj),
+    ], timeout=120)
+    try:
+        require_separate_storage(elf_path, ((base_verifier.TEST_RAM_BASE, 65536),))
+    except (ELFStorageError, OSError) as error:
+        raise VerificationError(f"composed startup ELF storage: {error}") from error
+
+    trace_path = build_dir / "composed_startup.pc-trace"
+    trace_ranges = ",".join((
+        "d22a0:d2300",
+        "d38a0:d38fc",
+        "d42f0:d4340",
+        "d7330:d73c0",
+        "d8100:d8130",
+    ))
+    env = {
+        **os.environ,
+        "VQ_SH_PC_TRACE_FILE": str(trace_path),
+        "VQ_SH_PC_TRACE_FORMAT": "v1",
+        "VQ_SH_PC_TRACE_RANGES": trace_ranges,
+    }
+    result = base_verifier.run_command(
+        [base_verifier.RUN, f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k", str(elf_path)],
+        timeout=120,
+        env=env,
+    )
+    run_out = result.stdout + result.stderr
+    if verbose:
+        print(run_out.strip())
+    if "VQ_SH_ELF_COMPOSED_STARTUP status=PASS" not in run_out:
+        raise VerificationError(f"composed startup harness failed:\n{run_out}")
+
+    trace_records = base_verifier.read_pc_trace(trace_path)
+    executed_pcs = set()
+    for pc, opcode, _delay in trace_records:
+        expected_op = int.from_bytes(composition_data[pc : pc + 2], "big")
+        if opcode != expected_op:
+            raise VerificationError(
+                f"composed startup opcode mismatch at {pc:#010x}: "
+                f"sim={opcode:#06x} rom={expected_op:#06x}"
+            )
+        executed_pcs.add(pc)
+    required_entries = {
+        "ri_startup_wrapper": 0x000D8100,
+        "telemetry_startup_wrapper": 0x000D42F0,
+        "lc_startup_wrapper": 0x000D38A0,
+        "ms_startup_wrapper": 0x000D22A0,
+        "eeprom_warm_sync": 0x000D7330,
+    }
+    missing = [
+        f"{name}@{addr:#010x}"
+        for name, addr in required_entries.items()
+        if addr not in executed_pcs
+    ]
+    if missing:
+        raise VerificationError(
+            f"composed startup chain missed entries: {', '.join(missing)}"
+        )
+
+
 def verify(verbose=False, check_toolchain=True) -> dict:
     if check_toolchain:
         base_verifier.require_toolchain_version()
@@ -412,6 +564,10 @@ def verify(verbose=False, check_toolchain=True) -> dict:
                 f"({100.0 * covered_insns / total_insns:.1f}%), "
                 f"all {len(layout.code_regions)} entries executed"
             )
+
+        verify_composed_startup_chain(
+            composition.data, ms_parsed, parsed, build_dir, verbose=verbose
+        )
 
         return {
             "composition_sha256": composition.sha256,

@@ -382,12 +382,26 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
     build_entry = layout.code_region_by_key["build_bank"].entry
     isr_entry = layout.code_region_by_key["sle1_isr"].entry
     isr_span = layout.code_region_by_key["sle1_isr"].span
+    startup_region = layout.code_region_by_key.get("startup_wrapper")
+    startup_span = getattr(startup_region, "span", None)
+    startup_hook = layout.hook_by_key.get("startup_state_clear")
+    startup_chain = startup_hook.stock if startup_hook is not None else None
     completion_entry = layout.code_region_by_key["completion"].entry
     capture_callees = {request_entry, build_entry}
     tail_chain = getattr(layout, "variant", "") == "mailbox26-tail-chain"
     stock_isr = layout.hook_by_key["hcan1_sle1_vector"].stock if tail_chain else None
     instructions, outcomes, slots, call_targets, direct_targets, tail_targets, config_calls = (
         {}, set(), set(), {}, {}, {}, set())
+    if (
+        startup_chain is not None
+        and startup_chain == launch_control_layout.load_layout().code_region_by_key["startup_wrapper"].entry
+    ):
+        lc_layout = launch_control_layout.load_layout()
+        lc_span = lc_layout.code_region_by_key["startup_wrapper"].span
+        ms_startup = map_switching_layout.load_layout().code_region_by_key["startup_wrapper"].entry
+        for pc in range(lc_span.start, lc_span.end, 2):
+            if pc + 2 <= len(fixture) and int.from_bytes(fixture[pc : pc + 2], "big") == 0x402B:
+                tail_targets[pc] = ms_startup
     for key in CAN_COVERAGE_UNITS:
         parsed = parsed_by_unit[key]
         regions = _measured_regions(key)
@@ -401,16 +415,23 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
             instructions[pc] = int.from_bytes(fixture[pc:pc + 2], "big")
             mnemonic = map_switching_assembly._mnemonic(row)
             if mnemonic == "jmp":
-                if not (tail_chain and isr_span.start <= pc < isr_span.end and row.text == "jmp @r0"):
+                in_isr = tail_chain and isr_span.start <= pc < isr_span.end
+                in_startup = (
+                    startup_span is not None
+                    and startup_chain is not None
+                    and startup_span.start <= pc < startup_span.end
+                )
+                if not ((in_isr or in_startup) and row.text == "jmp @r0"):
                     raise VerificationError(f"unsupported CAN wrapper transfer at {pc:#010x}")
                 previous = parsed.statement_by_address.get(pc - 2)
                 literal = map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
                 if (literal is None or literal.group("width") != "l" or literal.group("register") != "r0"):
                     raise VerificationError(f"unbound CAN wrapper call at {pc:#010x}")
                 pool = parsed.labels[literal.group("label")]
-                if int.from_bytes(fixture[pool:pool + 4], "big") != stock_isr:
-                    raise VerificationError(f"SLE1 tail does not target the stock ISR at {pc:#010x}")
-                tail_targets[pc] = stock_isr
+                expected_target = stock_isr if in_isr else startup_chain
+                if int.from_bytes(fixture[pool:pool + 4], "big") != expected_target:
+                    raise VerificationError(f"CAN tail does not target {expected_target:#010x} at {pc:#010x}")
+                tail_targets[pc] = expected_target
                 slots.add(pc + 2)
                 continue
             if mnemonic == "rte" and not (isr_span.start <= pc < isr_span.end):

@@ -51,10 +51,10 @@ lc_map_selector_host:
 // Startup wrapper: clears 44-byte base state (0xFFFF5D40), 32-byte extension
 // (0xFFFF6100), and 32-byte live-adjust block (0xFFFF6120), seeds default
 // efficiency 1000/1000 at extension+0x0C and prev_adjust_button=0x20 at
-// live_adjust+0x0E, then chains to Map Switching startup (0x000D22A0).
+// live_adjust+0x0E, then tail-jumps to Map Switching startup (0x000D22A0)
+// without pushing PR so warm operational reinit preserves PR == 0x00027C4C.
 .org 0x000D38A0
 lc_startup_wrapper:
-sts.l pr,@-r15
 mov.l @(lc_startup_state_addr,pc),r1
 mov #0x0,r0
 mov #0xb,r2
@@ -77,10 +77,7 @@ mov #0x2e,r0
 mov #0x20,r2
 mov.b r2,@(r0,r1)
 mov.l @(lc_startup_base_chain,pc),r0
-jsr @r0
-nop
-lds.l @r15+,pr
-rts
+jmp @r0
 nop
 
 .align 4

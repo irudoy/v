@@ -61,7 +61,6 @@ telemetry_knock_stock:
 
 .org 0x000D42F0
 telemetry_startup_wrapper:
-sts.l pr,@-r15
 mov.l @(telemetry_startup_state,pc),r1
 mov #0x68,r2
 mov #0x0,r0
@@ -79,10 +78,7 @@ add 0x2,r1
 dt r2
 bf telemetry_startup_margin_loop
 mov.l @(telemetry_startup_stock,pc),r0
-jsr @r0
-nop
-lds.l @r15+,pr
-rts
+jmp @r0
 nop
 
 .align 4

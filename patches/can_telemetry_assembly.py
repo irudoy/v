@@ -242,8 +242,12 @@ def _validate_wrappers(parsed):
         "jsr @r0", "nop", "lds.l @r15+,pr", "rts", "nop",
     ]:
         raise ValueError("main telemetry wrapper ABI differs")
-    if texts.count("jsr @r0") != 5 or texts.count("lds.l @r15+,pr") != 3:
-        raise ValueError("wrapper call or PR preservation count differs")
+    if (
+        texts.count("jsr @r0") != 4
+        or texts.count("lds.l @r15+,pr") != 2
+        or texts.count("jmp @r0") != 1
+    ):
+        raise ValueError("wrapper call, tail-jump, or PR preservation count differs")
     if "mov #0x68,r2" not in texts:
         raise ValueError("startup does not clear exactly 416 active RAM bytes (0x68 longs)")
 

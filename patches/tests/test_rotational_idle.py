@@ -341,12 +341,21 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             self.assertEqual(set(digests), unit_keys, key)
             for digest in digests.values():
                 self.assertEqual(len(digest), 64, key)
-        # Reconstruct an exact ricf-v2-can-pn image (erased isc_freeze + stock ISC hooks).
+        # Reconstruct an exact ricf-v2-can-pn image (erased isc_freeze, pre-tail-jump
+        # ri_startup_wrapper, and stock ISC hooks).
         built_can_pn = bytearray(build_rom.build_image(self.stock, rom="JK08A").data)
         isc_unit = layout.assembly_unit_by_key["isc_freeze"]
         built_can_pn[isc_unit.span.start : isc_unit.span.end] = (
             bytes([0xFF]) * isc_unit.span.size
         )
+        wrappers_unit = layout.assembly_unit_by_key["wrappers"]
+        pre_tail_jump_startup = bytes.fromhex(
+            "4f22d106e000e2102102710442108bfbd003400b00094f26000b0009ffff6200"
+            "000d42f0ffffffffffffffffffffffff"
+        )
+        built_can_pn[
+            wrappers_unit.span.start : wrappers_unit.span.start + len(pre_tail_jump_startup)
+        ] = pre_tail_jump_startup
         for hook_key in ("isc_learning", "isc_feedback"):
             hook = layout.hook_by_key[hook_key]
             built_can_pn[hook.address : hook.address + hook.width] = (

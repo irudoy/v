@@ -332,7 +332,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         self.assertEqual(self.layout.reserved_rom.size, 0x1000)
         self.assertEqual(self.layout.ram.active.size, 0x1A0)
         self.assertEqual(self.layout.ram.future.size, 0x60)
-        self.assertEqual(self.layout.assembled_instruction_count, 1245)
+        self.assertEqual(self.layout.assembled_instruction_count, 1241)
         self.assertEqual(self.layout.assembled_data_bytes, 578)
 
     def test_static_assembly_and_default_composition_are_locked(self):
@@ -342,7 +342,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         audit = can_telemetry_assembly.validate_instruction_semantics(
             self.layout, parsed, self.blobs
         )
-        self.assertEqual(audit.instructions, 1245)
+        self.assertEqual(audit.instructions, 1241)
         composition = can_telemetry_compose.compose(
             layout=self.layout, blobs=self.blobs
         )
@@ -350,7 +350,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             composition.sha256,
             self.layout.expected_composition_sha256,
         )
-        self.assertEqual(composition.instruction_count, 1245)
+        self.assertEqual(composition.instruction_count, 1241)
         self.assertEqual(composition.code_entry_count, 13)
         self.assertEqual(
             composition.data[

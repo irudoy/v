@@ -114,7 +114,7 @@ def test_rendered_layout_differs_in_the_changed_lock_lines_alone():
     ("edit", "message"),
     (
         (
-            lambda text: text.replace("instruction_count = 48\n", "", 1),
+            lambda text: re.sub(r"instruction_count = \d+\n", "", text, count=1),
             r"unit 'wrappers' lacks \['instruction_count'\]",
         ),
         (
@@ -124,8 +124,8 @@ def test_rendered_layout_differs_in_the_changed_lock_lines_alone():
             "wrappers.data_bytes is declared twice",
         ),
         (
-            lambda text: text.replace(
-                "instruction_count = 48", "instruction_count = 0x30", 1
+            lambda text: re.sub(
+                r"instruction_count = \d+", "instruction_count = 0x30", text, count=1
             ),
             "instruction_count is not a literal lock value",
         ),
