@@ -1619,19 +1619,43 @@ class MoveMeaningTest(unittest.TestCase):
         document["symbol"].append({"layout": "jk78c", "address": f"{THROTTLE_JK78C:08x}",
                                    "evidence": [SPEC]})
         document["note"] = f"probe of [[{cls.WRONG}]] and [[{INHIBIT}/jk78c]]"
-        cls.base = compile.build(repo.ROOT, {cls.INHIBIT_FILE: store.render("ram", document)})
-        cls.ACCESSOR = min(
-            meaning.key for meaning, _ in cls.base.files.values()
-            if meaning is not None and meaning.kind == "fn" and not meaning.semantic
-            and not meaning.props and not meaning.tables
-            and set(meaning.symbols) == {"jk78c"})
+        overrides = {cls.INHIBIT_FILE: store.render("ram", document)}
+        probe = compile.build(repo.ROOT, overrides)
+        jk78c_unnamed = sorted(
+            (meaning for meaning, _ in probe.files.values()
+             if meaning is not None and meaning.kind == "fn" and not meaning.semantic
+             and not meaning.props and not meaning.tables
+             and set(meaning.symbols) == {"jk78c"}
+             and (repo.ROOT / store.path_of("fn", meaning.name)).is_file()),
+            key=lambda meaning: meaning.key)
+        cls.ACCESSOR = jk78c_unnamed[0].key
         wrapper = min(
-            (meaning for meaning, _ in cls.base.files.values()
+            (meaning for meaning, _ in probe.files.values()
              if meaning is not None and meaning.kind == "fn" and not meaning.semantic
              and "jk00c" in meaning.symbols and len(meaning.symbols) > 1
              and meaning.home != "jk00c"
              and (repo.ROOT / store.path_of("fn", meaning.name)).is_file()),
-            key=lambda meaning: meaning.key)
+            key=lambda meaning: meaning.key,
+            default=None)
+        if wrapper is None:
+            wrapper_src = jk78c_unnamed[1]
+            wrapper_file = store.path_of("fn", wrapper_src.name)
+            wrapper_doc = tomllib.loads((repo.ROOT / wrapper_file).read_text(encoding="utf-8"))
+            wrapper_doc["home"] = "jk78c"
+            jk00c_addr = min(
+                addr for addr in probe.functions["jk00c"]
+                if SymbolKey("jk00c", "fn", addr) not in probe.symbols)
+            wrapper_doc["symbol"].append({
+                "layout": "jk00c",
+                "address": f"{jk00c_addr:08x}",
+                "name": "amber-marmot",
+                "evidence": [SPEC],
+            })
+            overrides[wrapper_file] = store.render("fn", wrapper_doc)
+            cls.base = compile.build(repo.ROOT, overrides)
+            wrapper = cls.base.meaning_of(wrapper_src.symbols["jk78c"].key)
+        else:
+            cls.base = probe
         cls.WRAPPER = wrapper.key
         cls.WRAPPER_NAME = wrapper.name
         cls.WRAPPER_HOME = wrapper.symbols[wrapper.home].key
