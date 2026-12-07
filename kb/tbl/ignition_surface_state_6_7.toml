@@ -376,30 +376,19 @@ at = "1ek7a:0007af32"
 
 [[link]]
 type = "reader"
-to = "accomplished-sponge/fn"
+to = "vvel_state_ignition_surface_coordinator/fn"
 role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:0007b0b4"
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "1me3b:000799cc"
 
-[[link]]
-type = "reader"
-to = "roaring-bullmastiff/fn"
-role = "accessor"
-
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "1nd:00074fac"
-
-[[link]]
-type = "reader"
-to = "sociable-leopard/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:0007b0b4"

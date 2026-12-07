@@ -1,0 +1,14 @@
+summary = """
+1ND VVEL shaft-angle monitor secondary floor A curve lookup reading \
+vvel_shaft_angle_monitor_floor_a_second."""
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "00062774"
+former = ["peach-fulmar/fn/1nd-00062774"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00062780"

@@ -365,16 +365,6 @@ at = "1ek7a:000687c2"
 
 [[link]]
 type = "reader"
-to = "singing-wrasse/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0006306c"
-
-[[link]]
-type = "reader"
 to = "vvel_hot_intake_idle_gate_jk78c/fn"
 role = "accessor"
 
@@ -392,6 +382,16 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:0006757c"
+
+[[link]]
+type = "reader"
+to = "vvel_hot_intake_threshold_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006306c"
 
 [[link]]
 type = "reader"

@@ -417,38 +417,22 @@ key = "test_timing_state_addend_alternate_scale"
 
 [[link]]
 type = "reader"
-to = "dynamic-gharial/fn"
-layouts = ["1ek7a"]
+to = "signed_timing_state_accumulator/fn"
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00074bec"
 
-[[link]]
-type = "reader"
-to = "gray-nightingale/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0006f6fc"
-
-[[link]]
-type = "reader"
-to = "paper-dinosaur/fn"
-role = "accessor"
-
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "1me3b:00073404"
 
-[[link]]
-type = "reader"
-to = "signed_timing_state_accumulator/fn"
-role = "accessor"
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006f6fc"
 
 [[link.evidence]]
 kind = "l0"

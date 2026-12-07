@@ -1,0 +1,14 @@
+summary = """
+1ND VVEL idle-model duration floor hold and release update reading \
+vvel_duration_running and vvel_idle_model_duration_floor tables."""
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "0005fd88"
+former = ["daft-mackerel/fn/1nd-0005fd88"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005fdd0"

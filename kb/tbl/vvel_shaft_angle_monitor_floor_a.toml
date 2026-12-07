@@ -403,16 +403,6 @@ at = "1ek7a:000630f8"
 
 [[link]]
 type = "reader"
-to = "alluring-sponge/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0005e58c"
-
-[[link]]
-type = "reader"
 to = "vvel_mode_and_command_task_jk78c/fn"
 role = "accessor"
 
@@ -440,3 +430,13 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00061f8c"
+
+[[link]]
+type = "reader"
+to = "vvel_target_task_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e58c"

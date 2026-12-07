@@ -369,16 +369,6 @@ at = "1ek7a:0006501c"
 
 [[link]]
 type = "reader"
-to = "daft-mackerel/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0005fe50"
-
-[[link]]
-type = "reader"
 to = "vvel_idle_duration_floor_hold_release/fn"
 layouts = ["1ek7a"]
 role = "accessor"
@@ -396,6 +386,16 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00063ed4"
+
+[[link]]
+type = "reader"
+to = "vvel_idle_model_duration_floor_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005fe50"
 
 [[link]]
 type = "reader"

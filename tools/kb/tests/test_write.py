@@ -348,7 +348,7 @@ class PlanTest(unittest.TestCase):
         self.assertIn("finds jk00c:000142d3 on jk00c, not jk00c:000142d4",
                       self.refused(bind(TABLE, "jk00c:000142d4")))
         self.assertIn("jk00c:0004b27c is knock_slice_evaluator/fn/jk00c-0004b27c; `kb merge`",
-                      self.refused(bind("heavenly-fox/fn", "jk00c:0004b27c")))
+                      self.refused(bind("vvel_state_ignition_surface_coordinator/fn", "jk00c:0004b27c")))
         self.assertIn(f"{THROTTLE} has {THROTTLE}/jk00d-ffff17ec on jk00d",
                       self.refused(bind(THROTTLE, "jk00d:ffff17ee")))
         self.assertIn(f"`kb bind {THROTTLE} jk78c:{THROTTLE_JK78C:08x}` records it",
@@ -750,38 +750,66 @@ def merge(meaning, other, **keys):
 @pytest.mark.slow
 class MergeTest(unittest.TestCase):
     """Merges over a base that splits the JK00C symbol of EVALUATOR out into the
-    unnamed meaning CAPUCHIN, as the conversion of the targets of the knock
-    margin latch stated it, and that adds a second file MARMOT of the symbol of
-    the unnamed target FOX, as a second session would. The search from the 7mfk
+    unnamed meaning CAPUCHIN, splits the SH7059 symbols out into unnamed FOX
+    (1me3b, 1ek7a) and BOOBOOK (1nd), and adds a second file MARMOT of the
+    1me3b symbol of FOX, as a second session would. The search from the 7mfk
     symbol of EVALUATOR finds the JK00C symbol and nothing on 1ND and 1ME3B."""
 
-    EVALUATOR, CAPUCHIN, FOX, MARMOT = ("knock_slice_evaluator/fn", "vivid-capuchin/fn",
-                                        "heavenly-fox/fn", "sturdy-marmot/fn")
+    EVALUATOR, CAPUCHIN, FOX, MARMOT, BOOBOOK = (
+        "knock_slice_evaluator/fn", "vivid-capuchin/fn",
+        "heavenly-fox/fn", "sturdy-marmot/fn", "ruby-boobook/fn")
     HOOK = store.path_of("hook", "knock_margin_latch")
     FILES = {name: store.path_of("fn", name.partition("/")[0])
-             for name in (EVALUATOR, CAPUCHIN, FOX, MARMOT)}
+             for name in (EVALUATOR, CAPUCHIN, FOX, MARMOT, BOOBOOK)}
 
     @classmethod
     def setUpClass(cls):
-        paths = (cls.FILES[cls.EVALUATOR], cls.HOOK, cls.FILES[cls.FOX])
-        cls.tree = {path: (repo.ROOT / path).read_text(encoding="utf-8") for path in paths}
-        evaluator = tomllib.loads(cls.tree[cls.FILES[cls.EVALUATOR]])
-        entry = next(entry for entry in evaluator["symbol"] if entry["layout"] == "jk00c")
-        evaluator["symbol"].remove(entry)
-        capuchin = {"symbol": [{"layout": "jk00c", "address": entry["address"],
-                                "name": "vivid-capuchin", "evidence": [
-                                    item for item in entry["evidence"] if item["kind"] == "l0"]}]}
-        hook = tomllib.loads(cls.tree[cls.HOOK])
+        paths = (cls.FILES[cls.EVALUATOR], cls.HOOK)
+        raw = {path: (repo.ROOT / path).read_text(encoding="utf-8") for path in paths}
+        evaluator = tomllib.loads(raw[cls.FILES[cls.EVALUATOR]])
+        hook = tomllib.loads(raw[cls.HOOK])
         link = next(link for link in hook["link"] if link["to"] == cls.EVALUATOR)
-        item = next(item for item in link["evidence"] if item["at"].startswith("jk00c:"))
-        link["evidence"].remove(item)
-        hook["link"].append({"type": "target", "to": cls.CAPUCHIN, "evidence": [item]})
-        fox = tomllib.loads(cls.tree[cls.FILES[cls.FOX]])
+
+        def pop_symbol(layout):
+            entry = next(item for item in evaluator["symbol"] if item["layout"] == layout)
+            evaluator["symbol"].remove(entry)
+            return entry
+
+        def move_link_evidence(layouts, target):
+            moved = [item for item in link["evidence"]
+                     if any(item.get("at", "").startswith(f"{lay}:") for lay in layouts)]
+            for item in moved:
+                link["evidence"].remove(item)
+            if moved:
+                hook["link"].append({"type": "target", "to": target, "evidence": moved})
+
+        fox_1me3b = {**pop_symbol("1me3b"), "name": "heavenly-fox"}
+        fox_1me3b.pop("former", None)
+        fox_1ek7a = {**pop_symbol("1ek7a"), "name": "aboriginal-chupacabra"}
+        fox_1ek7a.pop("former", None)
+        fox = {"home": "1me3b", "symbol": [fox_1ek7a, fox_1me3b]}
         cls.fox_symbols = {entry["layout"]: entry for entry in fox["symbol"]}
+        boobook_1nd = {**pop_symbol("1nd"), "name": "ruby-boobook"}
+        boobook_1nd.pop("former", None)
+        boobook = {"home": "1nd", "symbol": [boobook_1nd]}
+        move_link_evidence(("1me3b", "1ek7a"), cls.FOX)
+        move_link_evidence(("1nd",), cls.BOOBOOK)
+        cls.tree = {
+            cls.FILES[cls.EVALUATOR]: store.render("fn", evaluator),
+            cls.HOOK: store.render("hook", hook),
+        }
+
+        jk00c = pop_symbol("jk00c")
+        capuchin = {"symbol": [{"layout": "jk00c", "address": jk00c["address"],
+                                "name": "vivid-capuchin", "evidence": [
+                                    item for item in jk00c["evidence"] if item["kind"] == "l0"]}]}
+        move_link_evidence(("jk00c",), cls.CAPUCHIN)
         marmot = {"symbol": [{**cls.fox_symbols["1me3b"], "name": "sturdy-marmot", "note": "probe"}]}
         cls.base = compile.build(repo.ROOT, {
             cls.FILES[cls.EVALUATOR]: store.render("fn", evaluator),
             cls.FILES[cls.CAPUCHIN]: store.render("fn", capuchin),
+            cls.FILES[cls.FOX]: store.render("fn", fox),
+            cls.FILES[cls.BOOBOOK]: store.render("fn", boobook),
             cls.HOOK: store.render("hook", hook),
             cls.FILES[cls.MARMOT]: store.render("fn", marmot)})
 

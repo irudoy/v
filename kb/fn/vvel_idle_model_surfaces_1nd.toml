@@ -1,0 +1,14 @@
+summary = """
+1ND VVEL idle-model base surface evaluator reading vvel_idle_model_duration, \
+phase, and reference-phase 16x16 surfaces."""
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "00060244"
+former = ["inescapable-bettong/fn/1nd-00060244"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00060244"

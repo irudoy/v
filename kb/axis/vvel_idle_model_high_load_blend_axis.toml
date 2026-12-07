@@ -434,16 +434,6 @@ mode = "base"
 
 [[link]]
 type = "reader"
-to = "olivine-husky/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:00060358"
-
-[[link]]
-type = "reader"
 to = "stylish-shrew/fn"
 role = "accessor"
 
@@ -472,3 +462,13 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00063a04"
+
+[[link]]
+type = "reader"
+to = "vvel_idle_model_targets_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00060358"

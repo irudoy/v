@@ -18,7 +18,7 @@ from = "vvel_fine_engine_speed_snapshot_1nd/ram"
 to = "vvel_duration_running/tbl"
 effect = "indexes"
 sign = "none"
-via = ["alluring-sponge/fn", "glaring-llama/fn"]
+via = ["vvel_target_task_1nd/fn", "vvel_target_resolver_1nd/fn"]
 specs = ["defs/analysis/valve-timing/VQ37.running-rpm-axis-scale.md"]
 
 [[step]]
@@ -27,8 +27,8 @@ to = "vvel_bounded_shaft_word_1nd/ram"
 effect = "feeds"
 sign = "none"
 via = [
-    "glaring-llama/fn",
-    "alluring-sponge/fn",
+    "vvel_target_resolver_1nd/fn",
+    "vvel_target_task_1nd/fn",
     "vvel_target_selection_sh7059/fn",
 ]
 specs = [
@@ -42,9 +42,9 @@ to = "vvel_bounded_shaft_word_1nd/ram"
 effect = "feeds"
 sign = "none"
 via = [
-    "spicy-waxbill/fn",
-    "glaring-llama/fn",
-    "alluring-sponge/fn",
+    "vvel_startup_duration_1nd/fn",
+    "vvel_target_resolver_1nd/fn",
+    "vvel_target_task_1nd/fn",
     "vvel_target_selection_sh7059/fn",
 ]
 
@@ -53,14 +53,14 @@ from = "vvel_mode_index_1nd/ram"
 to = "vvel_bounded_shaft_word_1nd/ram"
 effect = "selects"
 sign = "none"
-via = ["alluring-sponge/fn", "vvel_target_selection_sh7059/fn"]
+via = ["vvel_target_task_1nd/fn", "vvel_target_selection_sh7059/fn"]
 
 [[step]]
 from = "vvel_shaft_angle_axis/axis"
 to = "vvel_bounded_shaft_word_1nd/ram"
 effect = "converts"
 sign = "none"
-via = ["alluring-sponge/fn"]
+via = ["vvel_target_task_1nd/fn"]
 specs = ["defs/analysis/valve-timing/VQ37.command-count-scales.md"]
 
 [[step]]
@@ -68,7 +68,7 @@ from = "vvel_command_shaft_angle/tbl"
 to = "vvel_bounded_shaft_word_1nd/ram"
 effect = "converts"
 sign = "none"
-via = ["alluring-sponge/fn"]
+via = ["vvel_target_task_1nd/fn"]
 specs = ["defs/analysis/valve-timing/VQ37.command-count-scales.md"]
 
 [[step]]
@@ -76,5 +76,5 @@ from = "vvel_bounded_shaft_word_1nd/ram"
 to = "vvel_command_reverse_word_1nd/ram"
 effect = "looks-up"
 sign = "none"
-via = ["alluring-sponge/fn"]
+via = ["vvel_target_task_1nd/fn"]
 specs = ["defs/analysis/valve-timing/VQ37.command-count-scales.md"]

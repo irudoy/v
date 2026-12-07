@@ -487,16 +487,6 @@ mode = "base"
 
 [[link]]
 type = "reader"
-to = "glaring-llama/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0005f7b0"
-
-[[link]]
-type = "reader"
 to = "vvel_duration_and_intake_phase_candidates/fn"
 layouts = ["1ek7a"]
 role = "accessor"
@@ -514,3 +504,13 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00063430"
+
+[[link]]
+type = "reader"
+to = "vvel_target_resolver_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005f7b0"

@@ -379,36 +379,6 @@ at = "jk78c:000569f8"
 
 [[link]]
 type = "reader"
-to = "alluring-sponge/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0005e9b8"
-
-[[link]]
-type = "reader"
-to = "glaring-llama/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0005f584"
-
-[[link]]
-type = "reader"
-to = "lurking-wolverine/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:00055318"
-
-[[link]]
-type = "reader"
 to = "vvel_actual_duration_filter_jk78c/fn"
 role = "accessor"
 
@@ -449,6 +419,16 @@ at = "1me3b:00066bd4"
 
 [[link]]
 type = "reader"
+to = "vvel_measured_shaft_conversion_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00055318"
+
+[[link]]
+type = "reader"
 to = "vvel_mode_and_command_task_jk78c/fn"
 role = "accessor"
 
@@ -479,6 +459,16 @@ at = "1me3b:000630e0"
 
 [[link]]
 type = "reader"
+to = "vvel_target_resolver_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005f584"
+
+[[link]]
+type = "reader"
 to = "vvel_target_task_1me3b/fn"
 role = "accessor"
 
@@ -486,3 +476,13 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00062508"
+
+[[link]]
+type = "reader"
+to = "vvel_target_task_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005e9b8"

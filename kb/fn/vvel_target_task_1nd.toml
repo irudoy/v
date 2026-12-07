@@ -10,7 +10,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1nd"
 address = "0005e2a0"
-name = "alluring-sponge"
+former = ["alluring-sponge/fn/1nd-0005e2a0"]
 
 [[symbol.evidence]]
 kind = "l0"

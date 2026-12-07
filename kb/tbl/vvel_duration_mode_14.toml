@@ -194,7 +194,7 @@ at = "1nd:0005f6ac"
 
 [[link]]
 type = "reader"
-to = "glaring-llama/fn"
+to = "vvel_target_resolver_1nd/fn"
 role = "accessor"
 
 [[link.evidence]]

@@ -269,6 +269,40 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00074826"
+former = ["dynamic-gharial/fn/1ek7a-00074826"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00074826"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00074826"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007323e"
+former = ["paper-dinosaur/fn/1me3b-0007323e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00073378"
+
+[[symbol]]
+layout = "1nd"
+address = "0006f37a"
+former = ["gray-nightingale/fn/1nd-0006f37a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006f51a"
+
+[[symbol]]
 layout = "7mfk"
 address = "0004afdc"
 

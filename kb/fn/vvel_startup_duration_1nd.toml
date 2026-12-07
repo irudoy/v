@@ -9,7 +9,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1nd"
 address = "0005f9f0"
-name = "spicy-waxbill"
+former = ["spicy-waxbill/fn/1nd-0005f9f0"]
 
 [[symbol.evidence]]
 kind = "l0"

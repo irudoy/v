@@ -1,0 +1,51 @@
+summary = """
+SH7059 VVEL mode-selected ignition surface coordinator reading \
+ignition_surface_cold, ignition_surface_hot, and state-code 8x8 surfaces 3 \
+through 6/7 with crossfade progress weighting."""
+home = "1me3b"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0007aeb4"
+former = ["sociable-leopard/fn/1ek7a-0007aeb4"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0007aeb4"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0007b308"
+to = "1me3b:00079c20"
+count = 1
+value = 56
+
+[[symbol]]
+layout = "1me3b"
+address = "000797cc"
+former = ["accomplished-sponge/fn/1me3b-000797cc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007984a"
+
+[[symbol]]
+layout = "1nd"
+address = "00074d98"
+former = ["roaring-bullmastiff/fn/1nd-00074d98"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00074e1a"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00074de6"
+to = "1me3b:00079810"
+count = 1
+value = 14

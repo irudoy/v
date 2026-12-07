@@ -459,16 +459,6 @@ at = "jk78c:000569d8"
 
 [[link]]
 type = "reader"
-to = "glaring-llama/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0005f78c"
-
-[[link]]
-type = "reader"
 to = "vvel_duration_phase_candidate_builder_jk78c/fn"
 role = "accessor"
 
@@ -476,6 +466,16 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000569d8"
+
+[[link]]
+type = "reader"
+to = "vvel_target_resolver_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005f78c"
 
 [[link]]
 type = "reader"

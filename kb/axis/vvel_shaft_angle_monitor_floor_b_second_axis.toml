@@ -325,16 +325,6 @@ at = "jk78c:00059bac"
 
 [[link]]
 type = "reader"
-to = "lurking-peccary/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:00062790"
-
-[[link]]
-type = "reader"
 to = "vvel_second_floor_b_1me3b/fn"
 role = "accessor"
 
@@ -342,6 +332,16 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00066c4c"
+
+[[link]]
+type = "reader"
+to = "vvel_second_floor_b_1nd/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00062790"
 
 [[link]]
 type = "reader"

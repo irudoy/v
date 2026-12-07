@@ -1,0 +1,14 @@
+summary = """
+1ND VVEL shaft-angle monitor secondary floor B curve lookup reading \
+vvel_shaft_angle_monitor_floor_b_second."""
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "0006275c"
+former = ["lurking-peccary/fn/1nd-0006275c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00062768"

@@ -1,0 +1,14 @@
+summary = """
+1ND VVEL primary shaft-angle conversion helper reading \
+vvel_command_shaft_angle over vvel_shaft_angle_axis."""
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "0005514a"
+former = ["lurking-wolverine/fn/1nd-0005514a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00055168"

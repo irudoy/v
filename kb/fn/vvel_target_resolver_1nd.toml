@@ -9,7 +9,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1nd"
 address = "0005f468"
-name = "glaring-llama"
+former = ["glaring-llama/fn/1nd-0005f468"]
 
 [[symbol.evidence]]
 kind = "l0"

@@ -1,0 +1,15 @@
+summary = """
+1ND VVEL hot-intake idle latch threshold evaluator reading \
+vvel_hot_intake_threshold and vvel_hot_intake_threshold_knock over \
+vvel_hot_intake_threshold_axis."""
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "00062ecc"
+former = ["singing-wrasse/fn/1nd-00062ecc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00062ecc"

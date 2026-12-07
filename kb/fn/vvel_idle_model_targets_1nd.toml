@@ -1,0 +1,14 @@
+summary = """
+1ND VVEL idle-model high-load target evaluator reading \
+vvel_idle_model_high_load duration, phase, and blend tables."""
+block = "vvel/block"
+
+[[symbol]]
+layout = "1nd"
+address = "00060146"
+former = ["olivine-husky/fn/1nd-00060146"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00060146"
