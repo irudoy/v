@@ -178,7 +178,7 @@
 
     <table type="Switch" name="DTC P1610 [index 39] - Descriptor" category="Diagnostics//DTC"
            storageaddress="0x1BB84" storagetype="uint8" sizey="12" endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 39 (nats): NATS LOCK MODE. The associated attribute at 0x17624 is already disabled in stock. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 39 (nats): NATS lock mode immobilizer fault (P1610). The associated attribute at 0x17624 is already disabled in stock. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="0D 05 00 00 00 00 16 10 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -246,14 +246,14 @@
     <table type="Switch" name="DTC P0075 [index 49] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1BBFC" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 49 (intake_vtc): Intake valve timing control solenoid valve circuit bank 1. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 49 (intake_vtc): Intake valve timing control solenoid valve bank 1 circuit (P0075). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="13 04 00 00 00 00 00 75 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0075 [index 49] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x177C2" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 49 (intake_vtc): Intake valve timing control solenoid valve circuit bank 1. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 49 (intake_vtc): Intake valve timing control solenoid valve bank 1 circuit (P0075). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -261,14 +261,14 @@
     <table type="Switch" name="DTC P0081 [index 50] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1BC08" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 50 (intake_vtc): Intake valve timing control solenoid valve circuit bank 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 50 (intake_vtc): Intake valve timing control solenoid valve bank 2 circuit (P0081). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="13 03 00 00 00 00 00 81 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0081 [index 50] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x177C4" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 50 (intake_vtc): Intake valve timing control solenoid valve circuit bank 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 50 (intake_vtc): Intake valve timing control solenoid valve bank 2 circuit (P0081). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -516,7 +516,7 @@
     <table type="Switch" name="DTC P0011 [index 194] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1C2C8" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 194 (intake_vtc): Intake valve timing control performance bank 1. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 194 (intake_vtc): Intake valve timing control performance bank 1 (P0011). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="37 03 00 00 00 00 00 11 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -524,7 +524,7 @@
     <table type="Switch" name="DTC P0011 [index 194] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x177B6" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 194 (intake_vtc): Intake valve timing control performance bank 1. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 194 (intake_vtc): Intake valve timing control performance bank 1 (P0011). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -532,7 +532,7 @@
     <table type="Switch" name="DTC P0021 [index 195] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1C2D4" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 195 (intake_vtc): Intake valve timing control performance bank 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 195 (intake_vtc): Intake valve timing control performance bank 2 (P0021). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="37 02 00 00 00 00 00 21 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -540,7 +540,7 @@
     <table type="Switch" name="DTC P0021 [index 195] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x177B8" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 195 (intake_vtc): Intake valve timing control performance bank 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 195 (intake_vtc): Intake valve timing control performance bank 2 (P0021). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -644,7 +644,7 @@
     <table type="Switch" name="DTC P1422 [index 265] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1C61C" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 265 (manufacturer_specific): Local physical monitor name unresolved. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 265 (manufacturer_specific): Manufacturer-specific diagnostic fault (P1422). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="46 01 00 00 00 00 14 22 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -652,7 +652,7 @@
     <table type="Switch" name="DTC P1422 [index 265] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x174D2" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact JK71B only. Internal DTC record 265 (manufacturer_specific): Local physical monitor name unresolved. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact JK71B only. Internal DTC record 265 (manufacturer_specific): Manufacturer-specific diagnostic fault (P1422). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>

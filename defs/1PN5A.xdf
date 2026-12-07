@@ -84,7 +84,7 @@
     <XDFPATCHENTRY name="P0300 [16] attribute" address="0x18560" datasize="0x2" patchdata="0000" basedata="00B8" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x303C" flags="0x0">
-    <title>DTC P1610 [index 42] - NATS LOCK MODE</title>
+    <title>DTC P1610 [index 42] - NATS lock mode immobilizer fault (P1610)</title>
     <description>Exact 1PN5A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P1610 [42] descriptor" address="0x1CB98" datasize="0xC" patchdata="000000000000000000000000" basedata="0D0500000000161000000000" />
@@ -104,14 +104,14 @@
     <XDFPATCHENTRY name="P0447 [51] attribute" address="0x1845E" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x17D" flags="0x0">
-    <title>DTC P0075 [index 52] - Intake valve timing control solenoid valve circuit bank 1</title>
+    <title>DTC P0075 [index 52] - Intake valve timing control solenoid valve bank 1 circuit (P0075)</title>
     <description>Exact 1PN5A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0075 [52] descriptor" address="0x1CC10" datasize="0xC" patchdata="000000000000000000000000" basedata="130400000000007500000000" />
     <XDFPATCHENTRY name="P0075 [52] attribute" address="0x18704" datasize="0x2" patchdata="0000" basedata="00A8" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x31EB" flags="0x0">
-    <title>DTC P0081 [index 53] - Intake valve timing control solenoid valve circuit bank 2</title>
+    <title>DTC P0081 [index 53] - Intake valve timing control solenoid valve bank 2 circuit (P0081)</title>
     <description>Exact 1PN5A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0081 [53] descriptor" address="0x1CC1C" datasize="0xC" patchdata="000000000000000000000000" basedata="130300000000008100000000" />
@@ -181,14 +181,14 @@
     <XDFPATCHENTRY name="P0445 [193] attribute" address="0x184C6" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x6712" flags="0x0">
-    <title>DTC P0011 [index 199] - Intake valve timing control performance bank 1</title>
+    <title>DTC P0011 [index 199] - Intake valve timing control performance bank 1 (P0011)</title>
     <description>Exact 1PN5A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0011 [199] descriptor" address="0x1D2F4" datasize="0xC" patchdata="000000000000000000000000" basedata="370300000000001100000000" />
     <XDFPATCHENTRY name="P0011 [199] attribute" address="0x186F8" datasize="0x2" patchdata="0000" basedata="00A8" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xDAA6" flags="0x0">
-    <title>DTC P0021 [index 200] - Intake valve timing control performance bank 2</title>
+    <title>DTC P0021 [index 200] - Intake valve timing control performance bank 2 (P0021)</title>
     <description>Exact 1PN5A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0021 [200] descriptor" address="0x1D300" datasize="0xC" patchdata="000000000000000000000000" basedata="370200000000002100000000" />

@@ -8,12 +8,12 @@ index,dtc,record_addr,attribute_addr,stock_attribute,disabled_attribute,group,co
 16,P0300,0001c02c,00017b3e,00b8,0000,misfire,code,Random or multiple cylinder misfire detected (P0300)
 17,P0420,0001c038,00017a4a,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 1 (P0420)
 18,P0430,0001c044,00017a4c,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 2 (P0430)
-41,P1610,0001c158,00017b22,0000,0000,nats,code,NATS LOCK MODE; descriptor suppression only because attribute is already zero
+41,P1610,0001c158,00017b22,0000,0000,nats,code,NATS lock mode immobilizer fault (P1610)
 48,P0448,0001c1ac,00017a52,00a0,0000,evap,code,EVAP canister vent control valve circuit shorted (P0448)
 49,P0455,0001c1b8,00017adc,00a0,0000,evap,code,EVAP control system gross leak detected (P0455)
 50,P0447,0001c1c4,00017a54,00a0,0000,evap,code,EVAP canister vent control valve circuit open (P0447)
-51,P0075,0001c1d0,00017cdc,00a8,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 1
-52,P0081,0001c1dc,00017cde,00a8,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 2
+51,P0075,0001c1d0,00017cdc,00a8,0000,intake_vtc,code,Intake valve timing control solenoid valve bank 1 circuit (P0075)
+52,P0081,0001c1dc,00017cde,00a8,0000,intake_vtc,code,Intake valve timing control solenoid valve bank 2 circuit (P0081)
 161,P0139,0001c6f8,00017b74,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 slow response (P0139)
 162,P0159,0001c704,00017b84,00a0,0000,rear_o2,code,Rear O2 sensor bank 2 sensor 2 slow response (P0159)
 163,P0138,0001c710,00017b6e,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 high voltage path A (P0138)
@@ -29,8 +29,8 @@ index,dtc,record_addr,attribute_addr,stock_attribute,disabled_attribute,group,co
 186,P0451,0001c824,00017acc,00a0,0000,evap,code,EVAP control system pressure sensor range/performance (P0451)
 192,P0444,0001c86c,00017ab2,00a0,0000,evap,code,EVAP canister purge volume control valve circuit open (P0444)
 193,P0445,0001c878,00017ab4,00a0,0000,evap,code,EVAP canister purge volume control valve circuit shorted (P0445)
-199,P0011,0001c8c0,00017cd0,00a8,0000,intake_vtc,code,Intake valve timing control performance bank 1
-200,P0021,0001c8cc,00017cd2,00a8,0000,intake_vtc,code,Intake valve timing control performance bank 2
+199,P0011,0001c8c0,00017cd0,00a8,0000,intake_vtc,code,Intake valve timing control performance bank 1 (P0011)
+200,P0021,0001c8cc,00017cd2,00a8,0000,intake_vtc,code,Intake valve timing control performance bank 2 (P0021)
 201,P0452,0001c8d8,00017aaa,00a0,0000,evap,code,EVAP control system pressure sensor low input (P0452)
 202,P0453,0001c8e4,00017aa8,00a0,0000,evap,code,EVAP control system pressure sensor high input (P0453)
 203,P0441,0001c8f0,00017aba,00a0,0000,evap,code,EVAP control system incorrect purge flow (P0441)

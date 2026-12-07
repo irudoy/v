@@ -8,19 +8,19 @@ index,dtc,record_addr,attribute_addr,stock_attribute,disabled_attribute,group,co
 16,P0300,0001c5c0,000185e4,0030,0000,misfire,code,Random or multiple cylinder misfire detected (P0300)
 17,P0420,0001c5cc,00018508,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 1 (P0420)
 18,P0430,0001c5d8,0001850a,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 2 (P0430)
-40,P1610,0001c6e0,000185cc,0000,0000,nats,code,NATS LOCK MODE; descriptor suppression only because attribute is already zero
+40,P1610,0001c6e0,000185cc,0000,0000,nats,code,NATS lock mode immobilizer fault (P1610)
 46,P0443,0001c728,00018564,00a0,0000,evap,code,EVAP canister purge volume control valve circuit (P0443)
 47,P0448,0001c734,0001850e,00a0,0000,evap,code,EVAP canister vent control valve circuit shorted (P0448)
 48,P0455,0001c740,0001858e,00a0,0000,evap,code,EVAP control system gross leak detected (P0455)
 49,P0447,0001c74c,00018510,00a0,0000,evap,code,EVAP canister vent control valve circuit open (P0447)
-50,P0075,0001c758,00018784,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 1
-51,P0081,0001c764,00018786,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 2
-64,P0078,0001c800,0001879c,00a0,0000,exhaust_vtc,code,Exhaust valve timing control magnet retarder circuit bank 1
-65,P0084,0001c80c,0001879e,00a0,0000,exhaust_vtc,code,Exhaust valve timing control magnet retarder circuit bank 2
-129,P1078,0001cb0c,00018794,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path A bank 1
-130,P1084,0001cb18,00018796,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path A bank 2
-131,P1078,0001cb24,00018798,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path B bank 1
-132,P1084,0001cb30,0001879a,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor path B bank 2
+50,P0075,0001c758,00018784,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve bank 1 circuit (P0075)
+51,P0081,0001c764,00018786,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve bank 2 circuit (P0081)
+64,P0078,0001c800,0001879c,00a0,0000,exhaust_vtc,code,Exhaust valve timing control magnet retarder bank 1 circuit (P0078)
+65,P0084,0001c80c,0001879e,00a0,0000,exhaust_vtc,code,Exhaust valve timing control magnet retarder bank 2 circuit (P0084)
+129,P1078,0001cb0c,00018794,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor bank 1 path A (P1078)
+130,P1084,0001cb18,00018796,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor bank 2 path A (P1084)
+131,P1078,0001cb24,00018798,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor bank 1 path B (P1078)
+132,P1084,0001cb30,0001879a,02a0,0000,exhaust_vtc,code,Exhaust valve timing control position sensor bank 2 path B (P1084)
 164,P0139,0001ccb0,00018616,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 slow response (P0139)
 165,P0159,0001ccbc,00018626,00a0,0000,rear_o2,code,Rear O2 sensor bank 2 sensor 2 slow response (P0159)
 166,P0138,0001ccc8,00018610,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 high voltage path A (P0138)
@@ -36,14 +36,14 @@ index,dtc,record_addr,attribute_addr,stock_attribute,disabled_attribute,group,co
 192,P0451,0001ce00,0001857e,00a0,0000,evap,code,EVAP control system pressure sensor range/performance (P0451)
 198,P0444,0001ce48,00018566,00a0,0000,evap,code,EVAP canister purge volume control valve circuit open (P0444)
 199,P0445,0001ce54,00018568,00a0,0000,evap,code,EVAP canister purge volume control valve circuit shorted (P0445)
-205,P0011,0001ce9c,0001877c,0020,0000,intake_vtc,code,Intake valve timing control performance bank 1
-206,P0021,0001cea8,0001877e,0020,0000,intake_vtc,code,Intake valve timing control performance bank 2
-207,P0014,0001ceb4,00018778,0020,0000,exhaust_vtc,code,Exhaust valve timing control performance bank 1
-208,P0024,0001cec0,0001877a,0020,0000,exhaust_vtc,code,Exhaust valve timing control performance bank 2
+205,P0011,0001ce9c,0001877c,0020,0000,intake_vtc,code,Intake valve timing control performance bank 1 (P0011)
+206,P0021,0001cea8,0001877e,0020,0000,intake_vtc,code,Intake valve timing control performance bank 2 (P0021)
+207,P0014,0001ceb4,00018778,0020,0000,exhaust_vtc,code,Exhaust valve timing control performance bank 1 (P0014)
+208,P0024,0001cec0,0001877a,0020,0000,exhaust_vtc,code,Exhaust valve timing control performance bank 2 (P0024)
 209,P0452,0001cecc,00018560,00a0,0000,evap,code,EVAP control system pressure sensor low input (P0452)
 210,P0453,0001ced8,0001855e,00a0,0000,evap,code,EVAP control system pressure sensor high input (P0453)
 211,P0441,0001cee4,0001856e,00a0,0000,evap,code,EVAP control system incorrect purge flow (P0441)
 212,P0447,0001cef0,00018512,00a0,0000,evap,code,EVAP canister vent control valve circuit open alternate path (P0447)
 213,P0456,0001cefc,0001857c,00a0,0000,evap,code,EVAP control system very small leak detected (P0456)
 215,P0442,0001cf14,00018576,00a0,0000,evap,code,EVAP control system small leak detected (P0442)
-290,P1422,0001d298,00018478,00a0,0000,manufacturer_specific,code,Local physical monitor name unresolved
+290,P1422,0001d298,00018478,00a0,0000,manufacturer_specific,code,Manufacturer-specific diagnostic fault (P1422)

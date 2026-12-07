@@ -93,7 +93,7 @@
     <XDFPATCHENTRY name="P0430 [18] attribute" address="0x1907A" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x6186" flags="0x0">
-    <title>DTC P1610 [index 41] - NATS LOCK MODE</title>
+    <title>DTC P1610 [index 41] - NATS lock mode immobilizer fault (P1610)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P1610 [41] descriptor" address="0x1D270" datasize="0xC" patchdata="000000000000000000000000" basedata="0D0500000000161000000000" />
@@ -127,56 +127,56 @@
     <XDFPATCHENTRY name="P0447 [50] attribute" address="0x19080" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x50C7" flags="0x0">
-    <title>DTC P0075 [index 51] - Intake valve timing control solenoid valve circuit bank 1</title>
+    <title>DTC P0075 [index 51] - Intake valve timing control solenoid valve bank 1 circuit (P0075)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0075 [51] descriptor" address="0x1D2E8" datasize="0xC" patchdata="000000000000000000000000" basedata="130400000000007500000000" />
     <XDFPATCHENTRY name="P0075 [51] attribute" address="0x19306" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x17D" flags="0x0">
-    <title>DTC P0081 [index 52] - Intake valve timing control solenoid valve circuit bank 2</title>
+    <title>DTC P0081 [index 52] - Intake valve timing control solenoid valve bank 2 circuit (P0081)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0081 [52] descriptor" address="0x1D2F4" datasize="0xC" patchdata="000000000000000000000000" basedata="130300000000008100000000" />
     <XDFPATCHENTRY name="P0081 [52] attribute" address="0x19308" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xF78B" flags="0x0">
-    <title>DTC P0078 [index 64] - Exhaust valve timing control magnet retarder circuit bank 1</title>
+    <title>DTC P0078 [index 64] - Exhaust valve timing control magnet retarder bank 1 circuit (P0078)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0078 [64] descriptor" address="0x1D384" datasize="0xC" patchdata="000000000000000000000000" basedata="160100000000007800000000" />
     <XDFPATCHENTRY name="P0078 [64] attribute" address="0x1931E" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xC71D" flags="0x0">
-    <title>DTC P0084 [index 65] - Exhaust valve timing control magnet retarder circuit bank 2</title>
+    <title>DTC P0084 [index 65] - Exhaust valve timing control magnet retarder bank 2 circuit (P0084)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0084 [65] descriptor" address="0x1D390" datasize="0xC" patchdata="000000000000000000000000" basedata="160000000000008400000000" />
     <XDFPATCHENTRY name="P0084 [65] attribute" address="0x19320" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x373C" flags="0x0">
-    <title>DTC P1078 [index 130] - Exhaust valve timing control position sensor path A bank 1</title>
+    <title>DTC P1078 [index 130] - Exhaust valve timing control position sensor bank 1 path A (P1078)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P1078 [130] descriptor" address="0x1D69C" datasize="0xC" patchdata="000000000000000000000000" basedata="290700000000107800000000" />
     <XDFPATCHENTRY name="P1078 [130] attribute" address="0x19316" datasize="0x2" patchdata="0000" basedata="06A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x7AA" flags="0x0">
-    <title>DTC P1084 [index 131] - Exhaust valve timing control position sensor path A bank 2</title>
+    <title>DTC P1084 [index 131] - Exhaust valve timing control position sensor bank 2 path A (P1084)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P1084 [131] descriptor" address="0x1D6A8" datasize="0xC" patchdata="000000000000000000000000" basedata="290600000000108400000000" />
     <XDFPATCHENTRY name="P1084 [131] attribute" address="0x19318" datasize="0x2" patchdata="0000" basedata="06A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x5610" flags="0x0">
-    <title>DTC P1078 [index 132] - Exhaust valve timing control position sensor path B bank 1</title>
+    <title>DTC P1078 [index 132] - Exhaust valve timing control position sensor bank 1 path B (P1078)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P1078 [132] descriptor" address="0x1D6B4" datasize="0xC" patchdata="000000000000000000000000" basedata="290500000000107800000000" />
     <XDFPATCHENTRY name="P1078 [132] attribute" address="0x1931A" datasize="0x2" patchdata="0000" basedata="06A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x6686" flags="0x0">
-    <title>DTC P1084 [index 133] - Exhaust valve timing control position sensor path B bank 2</title>
+    <title>DTC P1084 [index 133] - Exhaust valve timing control position sensor bank 2 path B (P1084)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P1084 [133] descriptor" address="0x1D6C0" datasize="0xC" patchdata="000000000000000000000000" basedata="290400000000108400000000" />
@@ -288,28 +288,28 @@
     <XDFPATCHENTRY name="P0445 [200] attribute" address="0x190DE" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x7F93" flags="0x0">
-    <title>DTC P0011 [index 206] - Intake valve timing control performance bank 1</title>
+    <title>DTC P0011 [index 206] - Intake valve timing control performance bank 1 (P0011)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0011 [206] descriptor" address="0x1DA2C" datasize="0xC" patchdata="000000000000000000000000" basedata="370300000000001100000000" />
     <XDFPATCHENTRY name="P0011 [206] attribute" address="0x192FE" datasize="0x2" patchdata="0000" basedata="0020" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x4F05" flags="0x0">
-    <title>DTC P0021 [index 207] - Intake valve timing control performance bank 2</title>
+    <title>DTC P0021 [index 207] - Intake valve timing control performance bank 2 (P0021)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0021 [207] descriptor" address="0x1DA38" datasize="0xC" patchdata="000000000000000000000000" basedata="370200000000002100000000" />
     <XDFPATCHENTRY name="P0021 [207] attribute" address="0x19300" datasize="0x2" patchdata="0000" basedata="0020" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x5294" flags="0x0">
-    <title>DTC P0014 [index 208] - Exhaust valve timing control performance bank 1</title>
+    <title>DTC P0014 [index 208] - Exhaust valve timing control performance bank 1 (P0014)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0014 [208] descriptor" address="0x1DA44" datasize="0xC" patchdata="000000000000000000000000" basedata="370100000000001400000000" />
     <XDFPATCHENTRY name="P0014 [208] attribute" address="0x192FA" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x6202" flags="0x0">
-    <title>DTC P0024 [index 209] - Exhaust valve timing control performance bank 2</title>
+    <title>DTC P0024 [index 209] - Exhaust valve timing control performance bank 2 (P0024)</title>
     <description>Exact 1CJ0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="2" />
     <XDFPATCHENTRY name="P0024 [209] descriptor" address="0x1DA50" datasize="0xC" patchdata="000000000000000000000000" basedata="370000000000002400000000" />
