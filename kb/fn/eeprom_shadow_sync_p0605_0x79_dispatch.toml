@@ -1,0 +1,15 @@
+title = "EEPROM shadow-sync P0605 (0x79) dispatcher"
+summary = "Dispatches either the EEPROM shadow-sync FSM or its abort/reset service."
+level = "code"
+role = "dispatch"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aa3cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aa3cc"

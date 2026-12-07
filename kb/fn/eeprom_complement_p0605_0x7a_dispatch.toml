@@ -1,0 +1,17 @@
+title = "EEPROM complement-pair P0605 (0x7A) dispatcher"
+summary = """
+Runs either the EEPROM complement-pair self-test or its abort/reset \
+handler."""
+level = "code"
+role = "dispatch"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9dc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9dc6"

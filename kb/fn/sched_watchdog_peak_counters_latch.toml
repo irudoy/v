@@ -1,0 +1,17 @@
+title = "Scheduler watchdog peak-stall counters latch"
+summary = """
+Resets on key-on/diagnostic clear and tracks peak missed-heartbeat counts \
+across 5 monitored scheduler tasks."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9140"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9140"

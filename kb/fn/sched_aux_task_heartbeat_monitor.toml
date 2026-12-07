@@ -1,0 +1,17 @@
+title = "Scheduler auxiliary task heartbeat check (P0605)"
+summary = """
+Verifies auxiliary task heartbeat bit 2 and latches fault flag +0x14 for DTC \
+0x74 (P0605) after 20 missed ticks."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a956c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a956c"

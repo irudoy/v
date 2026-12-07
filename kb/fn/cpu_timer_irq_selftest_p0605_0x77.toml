@@ -1,0 +1,18 @@
+title = "CPU timer/vector self-test monitor (P0605 0x77)"
+summary = """
+Runs a 200-iteration timed self-test invoking the vector handler at VBR+0xFC \
+under masked interrupts, reporting DTC 0x77 (P0605) if the acknowledgement \
+fails or retry limit is exceeded."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a969c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a969c"

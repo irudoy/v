@@ -1,0 +1,17 @@
+title = "Scheduler fast-task heartbeat strobe"
+summary = """
+Increments the fast-task execution counter and sets its alive bit (0x40) for \
+the scheduler watchdog."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9214"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9214"

@@ -1,0 +1,17 @@
+title = "EDR diagnostic command and word-range decoder"
+summary = """
+Decodes EDR diagnostic service requests (0x01/0x02 read blocks, 0x71/0x72 \
+erase blocks) and computes the EEPROM word offset and transfer length."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a8d22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a8d22"

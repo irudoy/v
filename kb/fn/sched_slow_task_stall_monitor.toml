@@ -1,0 +1,17 @@
+title = "Scheduler slow-task stall monitor (P0605 0x74)"
+summary = """
+Checks and clears the slow-task alive bit, latching fault flag +0x14 for DTC \
+0x74 (P0605) if missed for 20 consecutive ticks."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a92f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a92f6"

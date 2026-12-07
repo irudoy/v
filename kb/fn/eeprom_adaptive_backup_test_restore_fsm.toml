@@ -1,0 +1,18 @@
+title = "EEPROM adaptive backup, pattern test, and restore FSM"
+summary = """
+Backs up 12 dual-bank adaptive words (slots 0..2, 0x78..0x7a, 0x100..0x105), \
+writes test patterns (0x78/0xFF87/0xE6), waits for calibration delay \
+0x08b93, and restores saved adaptive values."""
+level = "code"
+role = "driver"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aa400"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aa400"

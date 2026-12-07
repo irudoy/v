@@ -1,0 +1,17 @@
+title = "EEPROM shadow-sync abort and semaphore reset"
+summary = """
+Releases pending dual-bank EEPROM read/write semaphores and resets the \
+shadow-sync FSM state."""
+level = "code"
+role = "service"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aa2e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aa2e0"

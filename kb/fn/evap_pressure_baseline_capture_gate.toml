@@ -1,0 +1,17 @@
+title = "EVAP fuel-tank pressure baseline capture gate"
+summary = """
+Waits for purge duty to match calibration 0x0899f before latching arming bit \
+3 and invoking evap_pressure_baseline_settle_capture."""
+level = "code"
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aaac4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aaac4"

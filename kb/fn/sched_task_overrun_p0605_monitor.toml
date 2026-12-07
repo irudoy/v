@@ -1,0 +1,17 @@
+title = "Scheduler fast/slow task overrun monitor (P0605)"
+summary = """
+Monitors excessive fast-task (>10) or slow-task (>5) execution counts per \
+check window and latches fault flag +0x14 after 20 consecutive overruns."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a938a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a938a"

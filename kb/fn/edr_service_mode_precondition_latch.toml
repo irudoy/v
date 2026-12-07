@@ -1,0 +1,17 @@
+title = "EDR diagnostic service mode precondition latch"
+summary = """
+Verifies stationary/safe voltage and sensor preconditions before arming the \
+EDR diagnostic read/erase command state machine."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a8c5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a8c5a"

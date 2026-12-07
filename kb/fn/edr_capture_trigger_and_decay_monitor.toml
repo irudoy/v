@@ -1,0 +1,18 @@
+title = "EDR capture trigger and aging monitor"
+summary = """
+Monitors DTC pending flags and vehicle deceleration/impact trigger criteria \
+to arm the 500-tick EDR post-trigger capture window and ages stored priority \
+after 50 drive cycles."""
+level = "code"
+role = "monitor"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a7a88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a7a88"

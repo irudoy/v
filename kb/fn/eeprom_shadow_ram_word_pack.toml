@@ -1,0 +1,17 @@
+title = "EEPROM shadow-sync RAM-to-word packer"
+summary = """
+Packs 16-bit or paired 8-bit RAM values indexed through 0x241f3 into a \
+16-bit EEPROM word for comparison and writeback."""
+level = "code"
+role = "service"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9e28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9e28"

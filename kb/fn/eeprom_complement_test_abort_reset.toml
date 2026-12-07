@@ -1,0 +1,17 @@
+title = "EEPROM complement-pair test abort and reset"
+summary = """
+Cleanly releases the EEPROM read semaphore and clears complement-pair \
+self-test state on diagnostic clear or pending abort."""
+level = "code"
+role = "service"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9d38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9d38"

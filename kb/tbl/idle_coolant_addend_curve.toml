@@ -35,6 +35,14 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "consumer"
+to = "edr_freeze_frame_snapshot_packager/fn"
+type = "reader"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "idle_air_coasting_term_update/fn"
 type = "reader"
 end = "owner"
@@ -68,14 +76,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "throttle_bank_balance_entry_gate_update/fn"
-type = "reader"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "thundering-sambar/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -210,6 +210,13 @@ supports = "identity"
 
 [[link]]
 type = "reader"
+to = "edr_freeze_frame_snapshot_packager/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
 to = "idle_air_coasting_term_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -246,13 +253,6 @@ reverse_supports = "identity"
 [[link]]
 type = "reader"
 to = "throttle_bank_balance_entry_gate_update/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "thundering-sambar/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

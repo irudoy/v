@@ -1,0 +1,17 @@
+title = "EDR diagnostic EEPROM read/erase executor"
+summary = """
+Executes word-by-word EEPROM reads into the diagnostic response buffer or \
+zero-erases selected EDR EEPROM address ranges via tables 0x23fa4/0x2409a."""
+level = "code"
+role = "driver"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a8e96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a8e96"

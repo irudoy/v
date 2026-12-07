@@ -1,0 +1,17 @@
+title = "CPU timer self-test ready status updater"
+summary = """
+Projects self-test pass/active state into bit 7 of the self-test status byte \
+at base+0x8b."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a989c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a989c"

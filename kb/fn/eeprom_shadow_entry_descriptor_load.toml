@@ -1,0 +1,17 @@
+title = "EEPROM shadow-sync descriptor loader"
+summary = """
+Loads the EEPROM word address (0x24184) and packing/bank mode nibbles \
+(0x241ce) for the current shadow-sync entry index."""
+level = "code"
+role = "service"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9df8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9df8"

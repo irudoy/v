@@ -1,0 +1,18 @@
+title = "EDR DTC trigger priority rank updater"
+summary = """
+Computes the 1..4 priority rank of a newly triggered DTC from descriptor \
+attribute bits 0..1 at 0x1a14c and updates the active EDR recording priority \
+if higher."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a7a42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a7a42"

@@ -1,0 +1,17 @@
+title = "CPU timer self-test IRQ acknowledgement check"
+summary = """
+Verifies interrupt acknowledgement bit 7 and updates self-test pass/fail \
+status bits while DTC 0x77 is clear."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9826"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9826"

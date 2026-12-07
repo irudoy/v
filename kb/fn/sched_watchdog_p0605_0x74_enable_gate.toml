@@ -1,0 +1,17 @@
+title = "Scheduler watchdog P0605 (0x74) enable gate"
+summary = """
+Sets or clears scheduler watchdog monitoring enable bit 3 based on \
+calibration bit 0x186c8[0x24] bit 1 and ECU failsafe inhibit."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9608"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9608"

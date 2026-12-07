@@ -1,0 +1,17 @@
+title = "Scheduler watchdog P0605 (0x74) DTC reporter"
+summary = """
+Reports DTC 0x74 (P0605) and clears the latched watchdog fault flag when any \
+scheduler stall/overrun monitor triggers."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9636"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9636"

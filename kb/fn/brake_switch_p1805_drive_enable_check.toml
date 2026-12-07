@@ -1,0 +1,17 @@
+title = "Brake switch P1805 driving enable checker"
+summary = """
+Checks sustained load/RPM and vehicle-speed conditions (without P0500) to \
+latch brake-switch rationality test enable bit 7."""
+level = "code"
+role = "monitor"
+block = "discrete_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a996c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a996c"

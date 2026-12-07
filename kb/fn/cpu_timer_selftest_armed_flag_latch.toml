@@ -1,0 +1,17 @@
+title = "CPU timer self-test armed completion latch"
+summary = """
+Latches self-test completion bit 5 when both armed bit 0 and enable bit 1 \
+hold without DTC 0x77."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9866"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9866"

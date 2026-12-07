@@ -1,0 +1,17 @@
+title = "EEPROM complement-pair self-test (P0605 0x7A)"
+summary = """
+Reads 8 paired EEPROM words indexed by table 0x24164, verifying word0 ^ \
+word1 == 0xFFFF for each pair, and reports DTC 0x7A (P0605) on mismatch."""
+level = "code"
+role = "monitor"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9ad0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9ad0"

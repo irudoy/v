@@ -185,7 +185,7 @@ name = "Discrete inputs"
 stage = "acquisition"
 summary = "PHDR port sampling into packed current input byte 0xFFFF1164."
 specs = ["defs/analysis/runtime/JK08A.start-signal-temperature-selector.md"]
-functions = ["00038618"]
+functions = ["00038618", "000a996c", "000a99ca", "000a9a82"]
 maps = []
 signals = ["ffff1f3f", "ffff2a85"]
 
@@ -2218,6 +2218,9 @@ functions = [
     "0006e14c",
     "0006e170",
     "0006e1c0",
+    "000aaa40",
+    "000aaac4",
+    "000aaaee",
     "000aab54",
     "000aacc0",
     "000ab844",
@@ -2635,6 +2638,22 @@ functions = [
     "00080954",
     "0008096a",
     "0008d810",
+    "000a797c",
+    "000a79ec",
+    "000a7a42",
+    "000a7a88",
+    "000a7c6a",
+    "000a81b4",
+    "000a8398",
+    "000a89b6",
+    "000a8a5a",
+    "000a8b50",
+    "000a8b98",
+    "000a8c5a",
+    "000a8d22",
+    "000a8e96",
+    "000a90e4",
+    "000a9106",
     "000b997c",
     "000ca47c",
     "000ca520",
@@ -2905,6 +2924,24 @@ functions = [
     "000a736c",
     "000a73a8",
     "000a73ca",
+    "000a9140",
+    "000a9214",
+    "000a923e",
+    "000a92cc",
+    "000a92f6",
+    "000a938a",
+    "000a94b2",
+    "000a956c",
+    "000a9608",
+    "000a9636",
+    "000a9656",
+    "000a969c",
+    "000a97f0",
+    "000a9826",
+    "000a9866",
+    "000a989c",
+    "000a9910",
+    "000a993c",
     "000cd85c",
 ]
 maps = []
@@ -2916,7 +2953,22 @@ name = "Serial EEPROM"
 stage = "platform"
 summary = "SCI2-backed EEPROM read primitive and its stable read wrapper."
 specs = ["defs/analysis/diagnostics/JK08A.work-support.md"]
-functions = ["00034abe", "0003527a", "00066bd0", "0006727c", "00067358"]
+functions = [
+    "00034abe",
+    "0003527a",
+    "00066bd0",
+    "0006727c",
+    "00067358",
+    "000a9ad0",
+    "000a9d38",
+    "000a9dc6",
+    "000a9df8",
+    "000a9e28",
+    "000a9eb6",
+    "000aa2e0",
+    "000aa3cc",
+    "000aa400",
+]
 maps = []
 signals = []
 

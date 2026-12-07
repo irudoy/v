@@ -1,0 +1,17 @@
+title = "EDR EEPROM elapsed-timer word commit service"
+summary = """
+Commits the EDR elapsed countdown word to EEPROM slot 0xF2 on key-off when \
+pending."""
+level = "code"
+role = "driver"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a89b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a89b6"

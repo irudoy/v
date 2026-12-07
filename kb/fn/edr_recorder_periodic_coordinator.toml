@@ -1,0 +1,17 @@
+title = "EDR black-box recorder periodic coordinator"
+summary = """
+Dispatches EDR trigger monitoring, 20-sample ring recording, freeze-frame \
+packaging, EEPROM commit/verify FSM, timer commit, and erase FSM."""
+level = "code"
+role = "dispatch"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a8b50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a8b50"

@@ -1,0 +1,17 @@
+title = "EDR EEPROM record erase state machine"
+summary = """
+Zero-erases all 123 primary and 100 secondary EDR EEPROM words on diagnostic \
+clear request."""
+level = "code"
+role = "driver"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a8a5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a8a5a"

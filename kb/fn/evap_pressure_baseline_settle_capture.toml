@@ -1,0 +1,17 @@
+title = "EVAP fuel-tank pressure baseline settle capture"
+summary = """
+Counts settle ticks up to calibration 0x0836c while EVAP state equals 0x80, \
+then snapshots tank pressure baseline and latches capture-complete flags."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aaa40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aaa40"

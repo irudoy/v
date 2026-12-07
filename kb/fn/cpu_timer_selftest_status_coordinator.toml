@@ -1,0 +1,17 @@
+title = "CPU timer self-test status coordinator"
+summary = """
+Resets self-test state on clear and updates IRQ ack check, armed latch, and \
+ready status."""
+level = "code"
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a993c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a993c"

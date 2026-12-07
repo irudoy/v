@@ -1,0 +1,17 @@
+title = "EVAP pressure drop delta min/max recorder"
+summary = """
+Computes clamped baseline-minus-current EVAP pressure drop, updates \
+diagnostic min/max extrema, and transitions EVAP completion flags."""
+level = "code"
+role = "service"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000aaaee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aaaee"

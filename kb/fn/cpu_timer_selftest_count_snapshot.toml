@@ -1,0 +1,17 @@
+title = "CPU timer self-test pass count snapshot"
+summary = """
+Snapshots and resets the self-test pass counter on ignition-off when no DTC \
+0x77 (P0605) is active."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a97f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a97f0"

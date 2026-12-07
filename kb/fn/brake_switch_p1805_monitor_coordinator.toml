@@ -1,0 +1,17 @@
+title = "Brake switch P1805 monitor coordinator"
+summary = """
+Runs brake-switch driving enable check followed by the P1805 rationality \
+monitor."""
+level = "code"
+role = "dispatch"
+block = "discrete_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9a82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9a82"

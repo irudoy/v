@@ -1,0 +1,17 @@
+title = "EDR diagnostic service entry switch detector"
+summary = """
+Debounces the 10-tick diagnostic trigger input sequence used to authorize \
+EDR service access."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a8b98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a8b98"

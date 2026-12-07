@@ -1,0 +1,15 @@
+title = "Scheduler watchdog P0605 (0x74) coordinator"
+summary = "Runs scheduler watchdog enable gate and DTC 0x74 (P0605) reporter."
+level = "code"
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9656"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9656"

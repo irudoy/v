@@ -1,0 +1,15 @@
+title = "EDR 12-channel 20-sample ring buffer clear"
+summary = "Zeroes the 12-channel x 20-sample primary EDR pre-trigger ring buffer."
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a797c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a797c"

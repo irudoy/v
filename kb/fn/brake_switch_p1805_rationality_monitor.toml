@@ -1,0 +1,17 @@
+title = "Brake switch rationality monitor (P1805)"
+summary = """
+Counts brake-switch stuck-on duration during driving and sets or clears DTC \
+0x6E (P1805) against calibration threshold 0x08ca0."""
+level = "code"
+role = "monitor"
+block = "discrete_inputs/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a99ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a99ca"

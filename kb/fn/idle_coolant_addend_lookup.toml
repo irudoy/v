@@ -21,6 +21,15 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "consumer"
+to = "edr_freeze_frame_snapshot_packager/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "idle_air_coasting_term_update/fn"
 type = "depends"
 end = "owner"
@@ -58,15 +67,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "consumer"
 to = "throttle_bank_balance_entry_gate_update/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "thundering-sambar/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -147,6 +147,14 @@ at = "jk78c:0002f572"
 
 [[link]]
 type = "depends"
+to = "edr_freeze_frame_snapshot_packager/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+
+[[link]]
+type = "depends"
 to = "idle_air_coasting_term_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -180,14 +188,6 @@ role = "consumer"
 [[link]]
 type = "depends"
 to = "throttle_bank_balance_entry_gate_update/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-
-[[link]]
-type = "depends"
-to = "thundering-sambar/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

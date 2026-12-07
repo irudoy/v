@@ -1,0 +1,17 @@
+title = "EDR diagnostic response completion handshake"
+summary = """
+Clears the EDR service busy indicator and returns the state machine to idle \
+once the host consumes the response."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a90e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a90e4"

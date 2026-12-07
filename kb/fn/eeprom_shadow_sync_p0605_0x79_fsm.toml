@@ -1,0 +1,18 @@
+title = "EEPROM shadow-sync and verify FSM (P0605 0x79)"
+summary = """
+Iterates 37 learned-value EEPROM entries across both EEPROM banks, reading, \
+comparing against packed RAM values, writing updates, and setting or \
+clearing DTC 0x79 (P0605)."""
+level = "code"
+role = "monitor"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a9eb6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a9eb6"
