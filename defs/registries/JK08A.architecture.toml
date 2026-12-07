@@ -178,7 +178,7 @@ summary = "PHDR port sampling into packed current input byte 0xFFFF1164."
 specs = ["defs/analysis/runtime/JK08A.start-signal-temperature-selector.md"]
 functions = ["00038618"]
 maps = []
-signals = ["ffff2a85"]
+signals = ["ffff1f3f", "ffff2a85"]
 
 [[block]]
 id = "throttle-sensing"
@@ -1812,7 +1812,15 @@ functions = [
     "000b9614",
 ]
 maps = []
-signals = ["ffff24ca", "ffff24d0", "ffff2c53", "ffff2c54", "ffff2c56"]
+signals = [
+    "ffff24ca",
+    "ffff24d0",
+    "ffff2c52",
+    "ffff2c53",
+    "ffff2c54",
+    "ffff2c55",
+    "ffff2c56",
+]
 
 [[block]]
 id = "misfire"
@@ -1931,7 +1939,30 @@ functions = [
     "000a3c00",
 ]
 maps = []
-signals = ["ffff22c4", "ffff22c5", "ffff2377", "ffff2722"]
+signals = [
+    "ffff22c4",
+    "ffff22c5",
+    "ffff2377",
+    "ffff2722",
+    "ffff4140",
+    "ffff4141",
+    "ffff4142",
+    "ffff4143",
+    "ffff4144",
+    "ffff4145",
+    "ffff4146",
+    "ffff4147",
+    "ffff4148",
+    "ffff4149",
+    "ffff414a",
+    "ffff414b",
+    "ffff414c",
+    "ffff414d",
+    "ffff414e",
+    "ffff414f",
+    "ffff4150",
+    "ffff4151",
+]
 
 [[block]]
 id = "evap"
@@ -2129,7 +2160,25 @@ functions = [
     "000b4ef8",
 ]
 maps = []
-signals = ["ffff16d4", "ffff2bda", "ffff41da", "ffff54ea"]
+signals = [
+    "ffff16d4",
+    "ffff2bda",
+    "ffff41da",
+    "ffff493e",
+    "ffff513a",
+    "ffff513b",
+    "ffff513c",
+    "ffff513d",
+    "ffff513e",
+    "ffff513f",
+    "ffff5140",
+    "ffff5141",
+    "ffff5142",
+    "ffff5143",
+    "ffff54ea",
+    "ffff56da",
+    "ffff56db",
+]
 
 [[block]]
 id = "diag-services"
@@ -2160,7 +2209,7 @@ functions = [
     "000b997c",
 ]
 maps = []
-signals = []
+signals = ["ffff3346"]
 
 [[block]]
 id = "can-network"
@@ -2203,7 +2252,7 @@ functions = [
     "000c7914",
 ]
 maps = []
-signals = []
+signals = ["ffff3d0d", "ffff3d0e"]
 
 [[block]]
 id = "work-support"

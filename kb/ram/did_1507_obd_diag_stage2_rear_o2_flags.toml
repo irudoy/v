@@ -1,0 +1,21 @@
+summary = """
+Stage 2 diagnostic monitor result byte for rear O2/heater monitors (C3P: \
+RO2HZ1..2/RO2RO1..2/RO2LO1..2; DID 0x1507)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4148"
+level = "code"
+former = ["natural-agama/ram/7mfk-ffff4148"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b44"
+value = "ffff4148"

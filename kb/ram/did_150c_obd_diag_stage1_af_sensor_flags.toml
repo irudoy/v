@@ -1,0 +1,21 @@
+summary = """
+Stage 1 diagnostic monitor status byte for A/F sensor 1 monitors (C3P: \
+FAFOP1..2/FAFRS1..2/FAFMR1..2; DID 0x150C)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4144"
+level = "code"
+former = ["fortunate-gecko/ram/7mfk-ffff4144"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b6c"
+value = "ffff4144"

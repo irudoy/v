@@ -1,0 +1,21 @@
+summary = """
+Stage 3 diagnostic monitor bank byte for rear O2 sub-tests (C3P: \
+RO2B11..RO2B24; DID 0x150A)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff414e"
+level = "code"
+former = ["eggplant-lobster/ram/7mfk-ffff414e"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b5c"
+value = "ffff414e"

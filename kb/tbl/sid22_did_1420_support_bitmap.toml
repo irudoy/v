@@ -1,0 +1,19 @@
+summary = """
+Four-byte ROM support bitmap for SID 0x22 Freeze Frame DIDs 0x1421..0x143F. \
+Stock JK08A = 0x00000000."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011d9d"
+level = "code"
+former = ["roaring-giraffe/tbl/7mfk-00011d9d"]
+storage = "uint32"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b08"
+value = "00011d9d"

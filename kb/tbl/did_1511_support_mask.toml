@@ -1,0 +1,19 @@
+summary = """
+ROM support bitmask paired with diagnostic monitor status DID 0x1511 (stock \
+JK08A = 0x00)."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011a80"
+level = "code"
+former = ["cornflower-barnacle/tbl/7mfk-00011a80"]
+storage = "uint8"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00011a80"
+value = "00"

@@ -1,0 +1,19 @@
+summary = """
+ROM support bitmask paired with CAN monitor status DID 0x130F (stock JK08A = \
+0xff)."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "000119ce"
+level = "code"
+former = ["archetypal-porcupine/tbl/7mfk-000119ce"]
+storage = "uint8"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000119ce"
+value = "ff"

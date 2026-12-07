@@ -1,0 +1,19 @@
+summary = """
+ROM support bitmask paired with OBD readiness status DID 0x130C (stock JK08A \
+= 0x00)."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011aa5"
+level = "code"
+former = ["steadfast-silkworm/tbl/7mfk-00011aa5"]
+storage = "uint8"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00011aa5"
+value = "00"

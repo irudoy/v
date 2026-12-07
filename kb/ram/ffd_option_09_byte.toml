@@ -1,0 +1,21 @@
+summary = """
+Freeze Frame Data DID 0x141A option slot 9 byte cleared by \
+diagnostic_state_reset 00080b54 (C3P: OPTION 9)."""
+level = "code"
+block = "dtc_manager/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5142"
+level = "code"
+former = ["jasmine-groundhog/ram/7mfk-ffff5142"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022af0"
+value = "ffff5142"

@@ -1,0 +1,21 @@
+summary = """
+DID 0x1310 CAN communication monitor node-presence bitfield high byte (bits \
+0..1) updated by 00092844 (ROM mask 0x000119cf = 0x03)."""
+level = "code"
+block = "can_network/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3d0e"
+level = "code"
+former = ["honest-anaconda/ram/7mfk-ffff3d0e"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022a60"
+value = "ffff3d0e"

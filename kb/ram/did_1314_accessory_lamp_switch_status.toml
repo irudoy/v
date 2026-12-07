@@ -1,0 +1,22 @@
+summary = """
+DID 0x1314 body accessory/lamp load switch status byte updated by 00038618 \
+(C3P: BLOWER FAN SW bit1, DEFOGGER SW bit2, FR FOG/HI BEAM/LOW BEAM/LIGHT SW \
+1ST bits 3..6; ROM mask 0x00008850 = 0x00)."""
+level = "code"
+block = "discrete_inputs/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f3f"
+level = "code"
+former = ["white-adder/ram/7mfk-ffff1f3f"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022a80"
+value = "ffff1f3f"

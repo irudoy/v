@@ -1,0 +1,21 @@
+summary = """
+Freeze Frame Data DID 0x1415 option slot 4 byte cleared by \
+diagnostic_state_reset 00080b54 (C3P: OPTION 4)."""
+level = "code"
+block = "dtc_manager/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff513d"
+level = "code"
+former = ["sepia-starling/ram/7mfk-ffff513d"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022adc"
+value = "ffff513d"

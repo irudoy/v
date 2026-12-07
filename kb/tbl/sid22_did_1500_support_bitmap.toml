@@ -1,0 +1,19 @@
+summary = """
+Four-byte ROM support bitmap for SID 0x22 diagnostic monitor status DIDs \
+0x1501..0x1513. Stock JK08A = 0x00000000."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011db1"
+level = "code"
+former = ["denim-chinchilla/tbl/7mfk-00011db1"]
+storage = "uint32"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b0c"
+value = "00011db1"

@@ -64,6 +64,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF56DB",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1405 calculated load value byte captured at DTC trigger and read by OBD Mode 02 handler 00035f7c (C3P: CAL/LD VALUE, raw * 100 / 255 pct).",
+      "digits": 0,
+      "group": "Air & Load",
+      "label": "Ffd calculated load value",
+      "name": "ffd_calculated_load_value",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF56E6",
       "candidate": false,
       "conversion": {
@@ -430,6 +448,42 @@
       "signed": false,
       "unit": "count",
       "width": 2
+    },
+    {
+      "address": "0xFFFF3D0D",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "DID 0x130F CAN communication monitor node-presence bitfield low byte (bits 0..7) updated by 00092844 (ROM mask 0x000119ce = 0xff).",
+      "digits": 0,
+      "group": "CAN & Vehicle",
+      "label": "Did 130f can node monitor status lo",
+      "name": "did_130f_can_node_monitor_status_lo",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF3D0E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "DID 0x1310 CAN communication monitor node-presence bitfield high byte (bits 0..1) updated by 00092844 (ROM mask 0x000119cf = 0x03).",
+      "digits": 0,
+      "group": "CAN & Vehicle",
+      "label": "Did 1310 can node monitor status hi",
+      "name": "did_1310_can_node_monitor_status_hi",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
     },
     {
       "address": "0xFFFF56E4",
@@ -2819,6 +2873,24 @@
       "width": 2
     },
     {
+      "address": "0xFFFF3346",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "DID 0x1301 switch and learning status byte packed by 0002e0d4 (C3P: SNOW MODE SW bit0, CLSD THL/P SW bit1, CVTC LEARNING bit2; ROM mask 0x00011e45 = 0x01).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1301 switch learning status byte",
+      "name": "did_1301_switch_learning_status_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF3343",
       "candidate": false,
       "conversion": {
@@ -2836,6 +2908,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF2C52",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "DID 0x1306 intake/VIAS solenoid status byte packed by 0002e2e8 (C3P: INT/V SOL-B1/B2, VIAS S/V, VARI DUCT/RESO S/V; ROM mask 0x00011a35 = 0x00 in JK08A).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1306 vias intv solenoid status byte",
+      "name": "did_1306_vias_intv_solenoid_status_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF2C53",
       "candidate": false,
       "conversion": {
@@ -2846,6 +2936,276 @@
       "group": "ECU RAM",
       "label": "Did 1307 ac relay status byte",
       "name": "did_1307_ac_relay_status_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF2C55",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "DID 0x1309 auxiliary solenoid status byte packed by 0002e2e8 (C3P: PURG CONT S/V bit2, VC/V BYPASS/V bit3, MAP/BARO SW/V bit4, P/REG CONT/V bit5; ROM mask 0x00011a38 = 0x00 in JK08A).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1309 purge baro valve status byte",
+      "name": "did_1309_purge_baro_valve_status_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF493E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "DID 0x130C OBD-II System Readiness Test (SRT) completion status byte read by Mode 01 handler 00035856 (C3P: CATALYST, HO2S, HO2S HTR, EGR/VVT SYSTEM; ROM mask 0x00011aa5 = 0x00 in JK08A).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 130c obd readiness status byte",
+      "name": "did_130c_obd_readiness_status_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1F3F",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "DID 0x1314 body accessory/lamp load switch status byte updated by 00038618 (C3P: BLOWER FAN SW bit1, DEFOGGER SW bit2, FR FOG/HI BEAM/LOW BEAM/LIGHT SW 1ST bits 3..6; ROM mask 0x00008850 = 0x00).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1314 accessory lamp switch status",
+      "name": "did_1314_accessory_lamp_switch_status",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4140",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 1 diagnostic monitor status byte for EVAP/EGR/LUCS monitors (C3P: PCONTV/CVBV/LUCS/EGR; DID 0x1502).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1502 obd diag stage1 egr evap flags",
+      "name": "did_1502_obd_diag_stage1_egr_evap_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4141",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 1 diagnostic monitor status byte for front O2/heater monitors (C3P: FO2HZ1..2/FO2LS1..2/FO2OP1..2; DID 0x1503).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1503 obd diag stage1 front o2 flags",
+      "name": "did_1503_obd_diag_stage1_front_o2_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4142",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 1 diagnostic monitor status byte for rear O2/heater monitors (C3P: RO2HZ1..2/RO2RO1..2/RO2LO1..2; DID 0x1504).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1504 obd diag stage1 rear o2 flags",
+      "name": "did_1504_obd_diag_stage1_rear_o2_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4146",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 2 diagnostic monitor result byte for EVAP/EGR/LUCS monitors (C3P: PCONTV/CVBV/LUCS/EGR; DID 0x1505).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1505 obd diag stage2 egr evap flags",
+      "name": "did_1505_obd_diag_stage2_egr_evap_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4147",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 2 diagnostic monitor result byte for front O2/heater monitors (C3P: FO2HZ1..2/FO2LS1..2/FO2OP1..2; DID 0x1506).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1506 obd diag stage2 front o2 flags",
+      "name": "did_1506_obd_diag_stage2_front_o2_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4148",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 2 diagnostic monitor result byte for rear O2/heater monitors (C3P: RO2HZ1..2/RO2RO1..2/RO2LO1..2; DID 0x1507).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1507 obd diag stage2 rear o2 flags",
+      "name": "did_1507_obd_diag_stage2_rear_o2_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF414C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 3 diagnostic monitor bank byte for EVAP/EGR/LUCS monitors (C3P: PCONTV/CVBV/LUCS/EGR; DID 0x1508).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1508 obd diag stage3 egr evap flags",
+      "name": "did_1508_obd_diag_stage3_egr_evap_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF414D",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 3 diagnostic monitor bank byte for front O2 sub-tests (C3P: FO2B11..FO2B23; DID 0x1509).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1509 obd diag stage3 front o2 flags",
+      "name": "did_1509_obd_diag_stage3_front_o2_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF414E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 3 diagnostic monitor bank byte for rear O2 sub-tests (C3P: RO2B11..RO2B24; DID 0x150A).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 150a obd diag stage3 rear o2 flags",
+      "name": "did_150a_obd_diag_stage3_rear_o2_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4143",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 1 diagnostic monitor status byte for rear O2 trim/heater sub-tests (C3P: RO2HZ1T..RO2LO2T; DID 0x150B).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 150b obd diag stage1 rear o2 trim",
+      "name": "did_150b_obd_diag_stage1_rear_o2_trim",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4149",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 2 diagnostic monitor result byte for rear O2 trim/heater sub-tests (C3P: RO2HZ1T..RO2LO2T; DID 0x150E).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 150e obd diag stage2 rear o2 trim",
+      "name": "did_150e_obd_diag_stage2_rear_o2_trim",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF414F",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 3 diagnostic monitor bank byte for rear O2 trim sub-tests (C3P: RO2B21T..RO2B32T; DID 0x1511).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Did 1511 obd diag stage3 rear o2 trim",
+      "name": "did_1511_obd_diag_stage3_rear_o2_trim",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -3157,6 +3517,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF56DA",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x140E intake manifold absolute pressure byte captured at DTC trigger and read by OBD Mode 02 handler 00035f7c (C3P: INT MANI PRES, 1 kPa/count).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd intake manifold pressure",
+      "name": "ffd_intake_manifold_pressure",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF56E2",
       "candidate": false,
       "conversion": {
@@ -3184,6 +3562,186 @@
       "group": "ECU RAM",
       "label": "Ffd ng code low byte",
       "name": "ffd_ng_code_low_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF513A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1412 option slot 1 byte written by 0007eaf0 and cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 1).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 01 byte",
+      "name": "ffd_option_01_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF513B",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1413 option slot 2 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 2).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 02 byte",
+      "name": "ffd_option_02_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF513C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1414 option slot 3 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 3).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 03 byte",
+      "name": "ffd_option_03_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF513D",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1415 option slot 4 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 4).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 04 byte",
+      "name": "ffd_option_04_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF513E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1416 option slot 5 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 5).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 05 byte",
+      "name": "ffd_option_05_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF513F",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1417 option slot 6 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 6).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 06 byte",
+      "name": "ffd_option_06_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF5140",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1418 option slot 7 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 7).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 07 byte",
+      "name": "ffd_option_07_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF5141",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x1419 option slot 8 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 8).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 08 byte",
+      "name": "ffd_option_08_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF5142",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x141A option slot 9 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 9).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 09 byte",
+      "name": "ffd_option_09_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF5143",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Freeze Frame Data DID 0x141B option slot 10 byte cleared by diagnostic_state_reset 00080b54 (C3P: OPTION 10).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Ffd option 10 byte",
+      "name": "ffd_option_10_byte",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -4064,6 +4622,114 @@
       "group": "Fuel",
       "label": "Did 1308 fuel pump relay status byte",
       "name": "did_1308_fuel_pump_relay_status_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4144",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 1 diagnostic monitor status byte for A/F sensor 1 monitors (C3P: FAFOP1..2/FAFRS1..2/FAFMR1..2; DID 0x150C).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 150c obd diag stage1 af sensor flags",
+      "name": "did_150c_obd_diag_stage1_af_sensor_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4145",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 1 diagnostic monitor status byte for A/F sensor 1 drift and EGR pressure monitors (C3P: FAFDR1..2/A/F SEN1 DIAG1/EGRPR; DID 0x150D).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 150d obd diag stage1 af drift flags",
+      "name": "did_150d_obd_diag_stage1_af_drift_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF414A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 2 diagnostic monitor result byte for A/F sensor 1 monitors (C3P: FAFOP1..2/FAFRS1..2/FAFMR1..2; DID 0x150F).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 150f obd diag stage2 af sensor flags",
+      "name": "did_150f_obd_diag_stage2_af_sensor_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF414B",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 2 diagnostic monitor result byte for A/F sensor 1 drift and EGR pressure monitors (C3P: FAFDR1..2/DIAG STAGE2 RESULT B2/EGRPR; DID 0x1510).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 1510 obd diag stage2 af drift flags",
+      "name": "did_1510_obd_diag_stage2_af_drift_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4150",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 3 diagnostic monitor bank byte for A/F sensor 1 sub-tests (C3P: FAFB11..FAFB42; DID 0x1512).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 1512 obd diag stage3 af sensor flags",
+      "name": "did_1512_obd_diag_stage3_af_sensor_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF4151",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Stage 3 diagnostic monitor bank byte for A/F sensor 1 diag3 and EGRPC sub-tests (C3P: EGRPC/A/F SEN1 DIAG3/FAFB51..52; DID 0x1513).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Did 1513 obd diag stage3 af drift flags",
+      "name": "did_1513_obd_diag_stage3_af_drift_flags",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,

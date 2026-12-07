@@ -1,0 +1,21 @@
+summary = """
+Stage 2 diagnostic monitor result byte for rear O2 trim/heater sub-tests \
+(C3P: RO2HZ1T..RO2LO2T; DID 0x150E)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4149"
+level = "code"
+former = ["uncovered-ape/ram/7mfk-ffff4149"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b7c"
+value = "ffff4149"

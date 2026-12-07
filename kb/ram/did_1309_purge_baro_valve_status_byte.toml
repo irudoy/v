@@ -1,0 +1,22 @@
+summary = """
+DID 0x1309 auxiliary solenoid status byte packed by 0002e2e8 (C3P: PURG CONT \
+S/V bit2, VC/V BYPASS/V bit3, MAP/BARO SW/V bit4, P/REG CONT/V bit5; ROM \
+mask 0x00011a38 = 0x00 in JK08A)."""
+level = "code"
+block = "aux_outputs/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c55"
+level = "code"
+former = ["accomplished-mouflon/ram/7mfk-ffff2c55"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022a28"
+value = "ffff2c55"

@@ -1,0 +1,21 @@
+summary = """
+Stage 2 diagnostic monitor result byte for A/F sensor 1 monitors (C3P: \
+FAFOP1..2/FAFRS1..2/FAFMR1..2; DID 0x150F)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff414a"
+level = "code"
+former = ["adamant-condor/ram/7mfk-ffff414a"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b84"
+value = "ffff414a"

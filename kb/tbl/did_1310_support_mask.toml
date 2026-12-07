@@ -1,0 +1,19 @@
+summary = """
+ROM support bitmask paired with CAN monitor status DID 0x1310 (stock JK08A = \
+0x03)."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "000119cf"
+level = "code"
+former = ["overjoyed-heron/tbl/7mfk-000119cf"]
+storage = "uint8"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000119cf"
+value = "03"

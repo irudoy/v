@@ -1,0 +1,22 @@
+summary = """
+Freeze Frame Data DID 0x140E intake manifold absolute pressure byte captured \
+at DTC trigger and read by OBD Mode 02 handler 00035f7c (C3P: INT MANI PRES, \
+1 kPa/count)."""
+level = "code"
+block = "dtc_manager/block"
+unit = "kPa"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff56da"
+level = "code"
+former = ["juicy-orca/ram/7mfk-ffff56da"]
+width = 8
+signed = false
+unit = "kPa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ac0"
+value = "ffff56da"

@@ -1,0 +1,17 @@
+summary = "ROM support bitmask paired with status DID 0x1306 (stock JK08A = 0x00)."
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011a35"
+level = "code"
+former = ["curly-limpet/tbl/7mfk-00011a35"]
+storage = "uint8"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00011a35"
+value = "00"

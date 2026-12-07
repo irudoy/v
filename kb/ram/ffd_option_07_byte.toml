@@ -1,0 +1,21 @@
+summary = """
+Freeze Frame Data DID 0x1418 option slot 7 byte cleared by \
+diagnostic_state_reset 00080b54 (C3P: OPTION 7)."""
+level = "code"
+block = "dtc_manager/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5140"
+level = "code"
+former = ["offbeat-tiger/ram/7mfk-ffff5140"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ae8"
+value = "ffff5140"

@@ -1,0 +1,21 @@
+summary = """
+Stage 1 diagnostic monitor status byte for front O2/heater monitors (C3P: \
+FO2HZ1..2/FO2LS1..2/FO2OP1..2; DID 0x1503)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4141"
+level = "code"
+former = ["rainbow-sparrow/ram/7mfk-ffff4141"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b24"
+value = "ffff4141"

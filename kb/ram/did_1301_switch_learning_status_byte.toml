@@ -1,0 +1,22 @@
+summary = """
+DID 0x1301 switch and learning status byte packed by 0002e0d4 (C3P: SNOW \
+MODE SW bit0, CLSD THL/P SW bit1, CVTC LEARNING bit2; ROM mask 0x00011e45 = \
+0x01)."""
+level = "code"
+block = "diag_services/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3346"
+level = "code"
+former = ["overjoyed-penguin/ram/7mfk-ffff3346"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000229e8"
+value = "ffff3346"

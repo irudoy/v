@@ -1,0 +1,22 @@
+summary = """
+DID 0x130C OBD-II System Readiness Test (SRT) completion status byte read by \
+Mode 01 handler 00035856 (C3P: CATALYST, HO2S, HO2S HTR, EGR/VVT SYSTEM; ROM \
+mask 0x00011aa5 = 0x00 in JK08A)."""
+level = "code"
+block = "dtc_manager/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff493e"
+level = "code"
+former = ["imposing-eagle/ram/7mfk-ffff493e"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022a40"
+value = "ffff493e"

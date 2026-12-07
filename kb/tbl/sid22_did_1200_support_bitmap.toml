@@ -1,0 +1,19 @@
+summary = """
+Four-byte ROM support bitmap for SID 0x22 DIDs 0x1201..0x121F. Stock JK08A = \
+0x9f2f00f1."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011da1"
+level = "code"
+former = ["sloppy-starfish/tbl/7mfk-00011da1"]
+storage = "uint32"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0002289c"
+value = "00011da1"

@@ -1,0 +1,21 @@
+summary = """
+Stage 3 diagnostic monitor bank byte for A/F sensor 1 sub-tests (C3P: \
+FAFB11..FAFB42; DID 0x1512)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4150"
+level = "code"
+former = ["cocky-panther/ram/7mfk-ffff4150"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b9c"
+value = "ffff4150"

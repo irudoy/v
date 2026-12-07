@@ -1,0 +1,21 @@
+summary = """
+Freeze Frame Data DID 0x1417 option slot 6 byte cleared by \
+diagnostic_state_reset 00080b54 (C3P: OPTION 6)."""
+level = "code"
+block = "dtc_manager/block"
+unit = "raw"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff513f"
+level = "code"
+former = ["fierce-mastodon/ram/7mfk-ffff513f"]
+width = 8
+signed = false
+unit = "raw"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ae4"
+value = "ffff513f"

@@ -1,0 +1,21 @@
+summary = """
+Stage 3 diagnostic monitor bank byte for rear O2 trim sub-tests (C3P: \
+RO2B21T..RO2B32T; DID 0x1511)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff414f"
+level = "code"
+former = ["athletic-beaver/ram/7mfk-ffff414f"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b94"
+value = "ffff414f"

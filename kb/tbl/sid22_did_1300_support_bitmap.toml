@@ -1,0 +1,19 @@
+summary = """
+Four-byte ROM support bitmap for SID 0x22 DIDs 0x1301..0x1314. Stock JK08A = \
+0x7b6ca000."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00011dad"
+level = "code"
+former = ["enchanted-mushroom/tbl/7mfk-00011dad"]
+storage = "uint32"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000229e0"
+value = "00011dad"

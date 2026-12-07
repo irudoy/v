@@ -1,0 +1,21 @@
+summary = """
+Stage 2 diagnostic monitor result byte for A/F sensor 1 drift and EGR \
+pressure monitors (C3P: FAFDR1..2/DIAG STAGE2 RESULT B2/EGRPR; DID 0x1510)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff414b"
+level = "code"
+former = ["sloppy-crow/ram/7mfk-ffff414b"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b8c"
+value = "ffff414b"

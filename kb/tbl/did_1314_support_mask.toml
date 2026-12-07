@@ -1,0 +1,19 @@
+summary = """
+ROM support bitmask paired with accessory switch status DID 0x1314 (stock \
+JK08A = 0x00)."""
+level = "code"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008850"
+level = "code"
+former = ["versatile-owl/tbl/7mfk-00008850"]
+storage = "uint8"
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00008850"
+value = "00"

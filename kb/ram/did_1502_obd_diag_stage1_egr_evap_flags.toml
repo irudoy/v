@@ -1,0 +1,21 @@
+summary = """
+Stage 1 diagnostic monitor status byte for EVAP/EGR/LUCS monitors (C3P: \
+PCONTV/CVBV/LUCS/EGR; DID 0x1502)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4140"
+level = "code"
+former = ["solid-chital/ram/7mfk-ffff4140"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022b1c"
+value = "ffff4140"

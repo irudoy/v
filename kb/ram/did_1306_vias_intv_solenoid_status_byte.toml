@@ -1,0 +1,22 @@
+summary = """
+DID 0x1306 intake/VIAS solenoid status byte packed by 0002e2e8 (C3P: INT/V \
+SOL-B1/B2, VIAS S/V, VARI DUCT/RESO S/V; ROM mask 0x00011a35 = 0x00 in \
+JK08A)."""
+level = "code"
+block = "aux_outputs/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c52"
+level = "code"
+former = ["hypnotic-heron/ram/7mfk-ffff2c52"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022a10"
+value = "ffff2c52"

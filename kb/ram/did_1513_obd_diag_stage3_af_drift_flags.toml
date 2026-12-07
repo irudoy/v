@@ -1,0 +1,21 @@
+summary = """
+Stage 3 diagnostic monitor bank byte for A/F sensor 1 diag3 and EGRPC \
+sub-tests (C3P: EGRPC/A/F SEN1 DIAG3/FAFB51..52; DID 0x1513)."""
+level = "code"
+block = "o2_catalyst/block"
+unit = "bitfield"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4151"
+level = "code"
+former = ["agile-pheasant/ram/7mfk-ffff4151"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00022ba4"
+value = "ffff4151"
