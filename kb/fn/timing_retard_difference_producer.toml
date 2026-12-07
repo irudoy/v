@@ -48,23 +48,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "copper-sawfish/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "didactic-slug/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "ignition_rpm_coolant_retard/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "timing_retard_diff_coolant_term/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "timing_retard_diff_rpm_term/ram"
 type = "writer"
 end = "to"
 relies = "structure"

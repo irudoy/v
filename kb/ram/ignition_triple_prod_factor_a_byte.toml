@@ -1,0 +1,27 @@
+summary = """
+Unsigned 8-bit first multiplier looked up from 0001211e by \
+ignition_triple_lookup_product_builder (0004ac7a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14d8"
+former = ["lilac-worm/ram/7mfk-ffff14d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ad34"
+
+[[link]]
+type = "lookup"
+to = "state_byte_product_multiplier_a/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "ignition_triple_lookup_product_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

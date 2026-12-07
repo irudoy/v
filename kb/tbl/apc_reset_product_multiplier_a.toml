@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "horned-turkey/ram"
+to = "apc_reset_offset_mult_factor_a/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

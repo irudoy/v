@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "strong-dragon/ram"
+to = "timing_gated_prod_mult_q8_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "strong-dragon/ram"
+to = "timing_gated_prod_mult_q8_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "abstract-snake/ram"
+to = "fuel_upper_bound_blended_limit_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

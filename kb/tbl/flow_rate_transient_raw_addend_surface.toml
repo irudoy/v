@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "original-nightingale/ram"
+to = "flow_rate_transient_raw_addend_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

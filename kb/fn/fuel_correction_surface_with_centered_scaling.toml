@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "watchful-penguin/ram"
+to = "injection_pipeline_base_index_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silky-beetle/ram"
+to = "fuel_film_evap_centered_gain_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

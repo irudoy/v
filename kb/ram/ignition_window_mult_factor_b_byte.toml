@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit second Q0.8 multiplier looked up from 00011e56 in \
+ignition_four_factor_correction_builder (0004b9b4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1296"
+former = ["quiet-curassow/ram/7mfk-ffff1296"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b9ea"
+
+[[link]]
+type = "lookup"
+to = "timing_window_multiplier_b/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

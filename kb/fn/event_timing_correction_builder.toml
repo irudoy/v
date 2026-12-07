@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "crazy-degu/ram"
+to = "event_timing_sub_amplitude_index/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -191,14 +191,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "artichoke-capuchin/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "ignition_conditional_correction_lookup_word/ram"
 type = "writer"
 end = "to"
@@ -232,6 +224,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ignition_event_slew_accumulator_longword/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_event_subtractive_corr_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

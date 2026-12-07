@@ -73,7 +73,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "writes"
-to = "merciful-chipmunk/ram"
+to = "fuel_scaled_curve1_output_copy/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "victorious-roadrunner/ram"
+to = "fuel_scaled_curve1_output_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit branch-selected upper target level H from 00012462/00012472 \
+stored by ignition_bfs_ramp_builder (0004bbee)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15ee"
+former = ["acoustic-moth/ram/7mfk-ffff15ee"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004bc30"
+
+[[link]]
+type = "lookup"
+to = "timing_bfs_ramp_upper_bit_clear/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Signed 8-bit blended ignition angle clamp_s8(s8[ffff23f1]-G(y)) written by \
+ignition_forward_inverse_blend_builder (0006469c) and read by \
+shift_cylinder_cut_mode_gate_update (00064744)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1346"
+former = ["hopeful-sawfly/ram/7mfk-ffff1346"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064738"
+
+[[link]]
+type = "writer"
+to = "ignition_forward_inverse_blend_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

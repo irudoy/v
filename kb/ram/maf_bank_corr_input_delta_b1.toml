@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit per-bank input byte written by fuel_compensation_coordinator \
+(0003bd74) and threshold-checked against ROM8[0000829f] in \
+maf_bank_correction_factor_builder (0003aa12)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3a1e"
+former = ["weightless-elephant/ram/7mfk-ffff3a1e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003aa3c"
+
+[[link]]
+type = "reader"
+to = "maf_bank_correction_factor_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -115,7 +115,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "arboreal-rook/ram"
+to = "closed_loop_bank_monitor_status_bits/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "closed_loop_fuel_system_status_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -156,14 +164,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "steady-groundhog/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "ubiquitous-manul/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -461,7 +461,14 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "arboreal-rook/ram"
+to = "closed_loop_bank_monitor_status_bits/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "closed_loop_fuel_system_status_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -497,13 +504,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "steady-groundhog/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "ubiquitous-manul/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

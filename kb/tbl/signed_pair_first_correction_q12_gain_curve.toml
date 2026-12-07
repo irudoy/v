@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "manipulative-copperhead/ram"
+to = "target_af_shaping_q12_out_b1/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

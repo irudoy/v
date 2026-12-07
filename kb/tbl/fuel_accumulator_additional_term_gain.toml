@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beneficial-ringtail/ram"
+to = "fuel_composite_accumulator_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

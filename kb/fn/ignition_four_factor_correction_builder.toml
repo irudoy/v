@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "colorful-giraffe/ram"
+to = "ignition_four_factor_window_retard/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hungry-sidewinder/ram"
+to = "ignition_window_mult_factor_a_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -90,7 +90,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spicy-leopard/ram"
+to = "ignition_window_mult_factor_c_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

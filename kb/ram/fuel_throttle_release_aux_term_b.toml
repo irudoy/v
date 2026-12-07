@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit Q7-scaled throttle-release term min(255, \
+(ffff1534*ffff152a)>>7) written by fuel_throttle_release_correction_builder \
+(0005185c) and read by injector_channel_additive_correction_builder \
+(0004e614)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1535"
+former = ["axiomatic-taipan/ram/7mfk-ffff1535"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e8a4"
+
+[[link]]
+type = "writer"
+to = "fuel_throttle_release_correction_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

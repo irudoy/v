@@ -300,41 +300,7 @@ tooth period."""
 
 [[link]]
 type = "input"
-to = "injection_start_phase_remainder/ram"
-via = ["injector_delayed_start_compare_programmer/fn", "split_u8_by_ten/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Bounded 7mfk entry 0002b6d4 reads unsigned period word ffff22bc and unsigned \
-remainder byte ffff193b, computes M=P*R, and executes the real helper \
-00028e7c with word output ffff16c2 and byte output ffff166c. The outputs are \
-Q=floor(uint32(6554*M)/65536) and uint8(M-10*Q). MACL contains M after the \
-helper restores it. P=8192,R=4 gives Q=3277 rather than floor(M/10)=3276; \
-P=25000,R=8 gives Q=20001 and residue byte 246. Product wrap seams make the \
-full consumer-domain sign none. The preceding zero-count decision, physical \
-timer scale, compare programming and hardware remain separate evidence."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
-key = "test_injection_sequencing_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
-key = "test_injection_sequencing_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.injection.md"
-key = "Bounded injection offset multiplication"
-
-[[link]]
-type = "input"
-to = "nippy-caribou/ram"
+to = "injection_start_intra_event_snap/ram"
 via = [
     "sequential_injection_event_task/fn",
     "injector_delayed_start_compare_programmer/fn",
@@ -375,6 +341,40 @@ key = "Connected injection calculation and raw scheduling"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
+
+[[link]]
+type = "input"
+to = "injection_start_phase_remainder/ram"
+via = ["injector_delayed_start_compare_programmer/fn", "split_u8_by_ten/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Bounded 7mfk entry 0002b6d4 reads unsigned period word ffff22bc and unsigned \
+remainder byte ffff193b, computes M=P*R, and executes the real helper \
+00028e7c with word output ffff16c2 and byte output ffff166c. The outputs are \
+Q=floor(uint32(6554*M)/65536) and uint8(M-10*Q). MACL contains M after the \
+helper restores it. P=8192,R=4 gives Q=3277 rather than floor(M/10)=3276; \
+P=25000,R=8 gives Q=20001 and residue byte 246. Product wrap seams make the \
+full consumer-domain sign none. The preceding zero-count decision, physical \
+timer scale, compare programming and hardware remain separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_sequencing_chain.py"""
+key = "test_injection_sequencing_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection offset multiplication"
 
 [[link]]
 type = "reader"

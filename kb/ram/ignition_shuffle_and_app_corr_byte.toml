@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit pedal/opening status byte read by \
+ignition_shuffle_initial_pulse_gate (0004c6f8) and \
+accelerator_pedal_sensor_correlation_monitor (000a71a0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff269a"
+former = ["hungry-jackal/ram/7mfk-ffff269a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c732"
+
+[[link]]
+type = "reader"
+to = "accelerator_pedal_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

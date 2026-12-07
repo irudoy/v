@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vanilla-wapiti/ram"
+to = "ignition_triple_prod_word_mult_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

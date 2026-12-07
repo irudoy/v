@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "onyx-dinosaur/ram"
+to = "ignition_retard_request_source_a_q8/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "ignition_retard_bit2_snapshot_flags/ram"
+to = "ignition_retard_and_pedal_inhibit_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "spirited-malkoha/ram"
+to = "ignition_retard_bit2_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -146,7 +146,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "onyx-dinosaur/ram"
+to = "ignition_retard_request_source_a_q8/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -196,14 +196,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "ignition_retard_bit2_snapshot_flags/ram"
+to = "ignition_retard_and_pedal_inhibit_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "spirited-malkoha/ram"
+to = "ignition_retard_bit2_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

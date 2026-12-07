@@ -1,0 +1,14 @@
+summary = """
+Bitfield of per-bank closed-loop active/open-loop status flags updated by \
+closed_loop_fuel_correction_calculator (0005cbec) and encoded into OBD Mode \
+01 fuel system status by 0008096a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff22e3"
+former = ["arboreal-rook/ram/7mfk-ffff22e3"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005d2ca"

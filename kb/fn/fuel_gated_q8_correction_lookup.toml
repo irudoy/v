@@ -33,7 +33,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cunning-gerbil/ram"
+to = "fuel_multiplier_q8_lower_bound_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

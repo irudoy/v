@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit coolant-indexed curve lookup subtracted from ffff12da into \
+ffff12dc by timing_retard_difference_producer (0004bbac)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff12d9"
+former = ["didactic-slug/ram/7mfk-ffff12d9"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004bbc2"
+
+[[link]]
+type = "writer"
+to = "timing_retard_difference_producer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

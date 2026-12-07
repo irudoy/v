@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit per-cylinder transient enrichment byte selected from \
+000121b6/000121be by injection_cylinder_delta_bfs_coeff_select (000520ec) \
+and read by 00051a98 and 00052de8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1527"
+former = ["adventurous-gibbon/ram/7mfk-ffff1527"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00051e40"

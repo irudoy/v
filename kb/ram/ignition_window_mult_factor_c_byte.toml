@@ -1,0 +1,27 @@
+summary = """
+Unsigned 8-bit third Q0.8 coolant-indexed multiplier looked up from 00011e5e \
+in ignition_four_factor_correction_builder (0004b9b4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1297"
+former = ["colorful-giraffe/ram/7mfk-ffff1297"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ba08"
+
+[[link]]
+type = "lookup"
+to = "timing_window_multiplier_c/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "ignition_four_factor_correction_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

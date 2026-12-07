@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eminent-tench/ram"
+to = "ignition_triple_prod_factor_a_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lilac-worm/ram"
+to = "ignition_triple_prod_factor_b_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nonchalant-lizard/ram"
+to = "ignition_triple_prod_scaled_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

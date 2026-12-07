@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit normalized triple product min(255, (M*N*B)>>14) written by \
+ignition_triple_lookup_product_builder (0004ac7a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14d9"
+former = ["eminent-tench/ram/7mfk-ffff14d9"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ad7c"
+
+[[link]]
+type = "writer"
+to = "ignition_triple_lookup_product_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

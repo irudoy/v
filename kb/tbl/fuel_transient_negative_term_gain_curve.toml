@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "attractive-donkey/ram"
+to = "fuel_transient_negative_gain_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

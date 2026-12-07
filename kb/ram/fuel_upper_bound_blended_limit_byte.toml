@@ -1,0 +1,35 @@
+summary = """
+Unsigned 8-bit blended upper bound min(255, \
+(ffff165a*ROM8[0000886e]+ffff165b*min(000126b0,000126b8))/256) written by \
+fuel_upper_bound_blend_update (00052f00) and read by 000532ae."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15df"
+former = ["abstract-snake/ram/7mfk-ffff15df"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005323a"
+
+[[link]]
+type = "lookup"
+to = "fuel_bound_blend_bfs_limit_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "fuel_bound_blend_rpm_limit_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_upper_bound_blend_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

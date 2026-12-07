@@ -84,7 +84,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "benign-stingray/ram"
+to = "ambient_temp_raw_for_knock_monitor/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -102,7 +102,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dancing-junglefowl/ram"
+to = "knock_monitor_coolant_temp_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

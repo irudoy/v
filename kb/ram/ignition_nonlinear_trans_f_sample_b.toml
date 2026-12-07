@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit forward-domain F(x) sample B written on the bit2-set branch \
+of nonlinear_transition_controller (00063f30) and read by 000657ac and \
+00079538."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2ec3"
+former = ["cherubic-dogfish/ram/7mfk-ffff2ec3"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00063f58"
+
+[[link]]
+type = "writer"
+to = "nonlinear_transition_controller/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

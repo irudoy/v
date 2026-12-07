@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mysterious-nyala/ram"
+to = "alt_commanded_mixture_input_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "urban-lizard/ram"
+to = "mysterious-nyala/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

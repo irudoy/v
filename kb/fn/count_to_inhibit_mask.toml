@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "prudent-centipede/ram"
+to = "ignition_trans_cyl_cut_aux_count/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

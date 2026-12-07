@@ -1,0 +1,43 @@
+summary = """
+Unsigned 8-bit injection-end angle add-on summed with lookup(00012302) \
+before 2*min(sum, 209) in injection_end_angle_and_mode_state_update \
+(00056bd0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff340c"
+former = ["orchid-angelfish/ram/7mfk-ffff340c"]
+width = 8
+signed = false
+note = [
+    """
+The exact consumer contract binds unsigned8 storage on7mfk; physical units \
+and upstream acquisition retain separate evidence.""",
+]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00056db8"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_injection_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Connected injection calculation and raw scheduling"

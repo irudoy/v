@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intelligent-panda/ram"
+to = "target_af_shaping_q12_out_b2/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intelligent-panda/ram"
+to = "target_af_shaping_q12_out_b2/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

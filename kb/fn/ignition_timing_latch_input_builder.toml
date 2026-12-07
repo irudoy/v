@@ -34,7 +34,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beautiful-wrasse/ram"
+to = "ignition_timing_latch_alt_angle/ram"
 type = "writer"
 end = "to"
 relies = "structure"

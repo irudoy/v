@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intrepid-robin/ram"
+to = "ignition_pos_delta_retard_gain_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

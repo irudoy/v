@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gray-fox/ram"
+to = "fuel_cranking_rpm_coeff_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

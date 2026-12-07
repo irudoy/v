@@ -1,0 +1,21 @@
+summary = """
+Bitmask (bit 0 = Bank 1, bit 1 = Bank 2) latched after ROM8[0000829e] \
+consecutive low-delta passes in maf_bank_correction_factor_builder \
+(0003aa12)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3977"
+former = ["noisy-seagull/ram/7mfk-ffff3977"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003aa7c"
+
+[[link]]
+type = "writer"
+to = "maf_bank_correction_factor_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -93,7 +93,7 @@ key = "reference"
 
 [[link]]
 type = "base"
-to = "hungry-sidewinder/ram"
+to = "ignition_four_factor_window_retard/ram"
 offset = 0x2
 via = ["knock_function/fn"]
 layouts = ["7mfk"]

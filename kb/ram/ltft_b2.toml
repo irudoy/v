@@ -698,7 +698,7 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "threshold"
-to = "gay-bloodhound/ram"
+to = "fuel_upper_blend_saturated_word/ram"
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]
 relies = "structure"

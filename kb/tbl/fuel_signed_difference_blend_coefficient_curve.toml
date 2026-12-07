@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "aspiring-starling/ram"
+to = "fuel_upper_blend_coeff_k_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

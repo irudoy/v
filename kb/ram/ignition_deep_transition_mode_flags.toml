@@ -1,0 +1,14 @@
+summary = """
+Bitfield carrying deep-transition mode flag bit 2 set by \
+shift_cylinder_cut_mode_gate_update (00064744) and selecting the mode of \
+nonlinear_transition_controller (00063f30)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2482"
+former = ["puzzling-squirrel/ram/7mfk-ffff2482"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00052c36"

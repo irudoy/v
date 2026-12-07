@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit RPM multiplier looked up by \
+fuel_centered_cam_factor_and_accumulator_update (00055098) for the \
+four-factor fuel accumulator product."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1955"
+former = ["rare-manul/ram/7mfk-ffff1955"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000551dc"
+
+[[link]]
+type = "lookup"
+to = "fuel_accumulator_rpm_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

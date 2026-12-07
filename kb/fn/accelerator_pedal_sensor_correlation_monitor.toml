@@ -121,7 +121,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hungry-jackal/ram"
+to = "ignition_shuffle_and_app_corr_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

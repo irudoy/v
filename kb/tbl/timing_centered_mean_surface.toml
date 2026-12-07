@@ -60,22 +60,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amaranth-loon/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "delightful-skylark/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "ignition_alternate_state_sum/ram"
 type = "lookup"
 end = "to"
@@ -85,6 +69,22 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ignition_centered_cvtc_bank_pair_term/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "timing_centered_mean_sample_b1/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "timing_centered_mean_sample_b2/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

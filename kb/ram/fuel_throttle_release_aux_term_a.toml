@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit intermediate throttle-release lookup from 0001220e scaled by \
+ffff152a into ffff1535 in fuel_throttle_release_correction_builder \
+(0005185c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1534"
+former = ["pastoral-shellfish/ram/7mfk-ffff1534"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000518d6"
+
+[[link]]
+type = "writer"
+to = "fuel_throttle_release_correction_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

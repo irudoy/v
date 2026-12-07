@@ -1,0 +1,22 @@
+summary = """
+Per-cylinder catch-up injection eligibility bitmask updated by \
+injection_catchup_timer_and_mask_update (000514d0) and gated in \
+injection_channel_duration_builder (00051a98)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1574"
+former = ["coral-wolverine/ram/7mfk-ffff1574"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005162c"
+
+[[link]]
+type = "reader"
+to = "injection_channel_duration_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

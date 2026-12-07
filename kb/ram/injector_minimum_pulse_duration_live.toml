@@ -1,0 +1,119 @@
+summary = """
+Unsigned 16-bit live minimum injection pulse duration written by \
+00056714/00056a7a, snapshotted by coherent_snapshot (00020dfe) to \
+injector_minimum_pulse_duration_snapshot, and consumed by \
+transformed_pulse_maximum (000521a8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff241c"
+former = ["devout-swift/ram/7mfk-ffff241c"]
+width = 16
+signed = false
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000521f2"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000521f2"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_chain_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_registered_stock_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection start-delay publication"
+
+[[link]]
+type = "base"
+to = "amorphous-ape/ram"
+offset = 0x60
+via = ["transformed_pulse_maximum/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+The exact stock pool and natural consumer bind this address plus the stated \
+byte offset. This is an address-base relation only, without a numeric \
+base-value input, producer, full structure extent or physical claim."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000521f2"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection start-delay publication"
+
+[[link]]
+type = "reader"
+to = "coherent_snapshot/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link.evidence]]
+kind = "indirect"
+supports = "identity"
+at = "7mfk:00021318"
+to = "coherent_snapshot/fn/7mfk"
+value = {direction = "reader", offset_bytes = 96, width_bits = 16}
+mode = "snapshot-copy"
+path = "defs/analysis/fuel/JK08A.injection-copy.toml"
+key = "snapshot-copy-v1:jk08a-injection-140"
+
+[[link]]
+type = "reader"
+to = "transformed_pulse_maximum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000521f2"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection start-delay publication"

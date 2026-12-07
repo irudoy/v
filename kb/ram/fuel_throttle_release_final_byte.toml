@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit final throttle-release fuel correction normalized by >>14 in \
+fuel_throttle_release_correction_builder (0005185c) and consumed by \
+injector_channel_additive_correction_builder (0004e614)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1532"
+former = ["resolute-pug/ram/7mfk-ffff1532"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e8a8"
+
+[[link]]
+type = "lookup"
+to = "fuel_throttle_release_base_correction_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_throttle_release_correction_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

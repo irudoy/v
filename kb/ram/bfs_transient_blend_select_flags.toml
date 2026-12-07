@@ -1,0 +1,14 @@
+summary = """
+Bitfield updated by base_fuel_schedule_producer (0003b75c) whose bit 7 \
+selects transient BFS blend surface 00009e4a in \
+fuel_compensation_coordinator (0003bd74)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff24af"
+former = ["winged-moose/ram/7mfk-ffff24af"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020bd4"

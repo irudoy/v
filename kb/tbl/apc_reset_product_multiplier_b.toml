@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "olivine-tiger/ram"
+to = "apc_reset_offset_mult_factor_b/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,15 @@
+summary = """
+Bitfield whose bits 1 and 2 are read by \
+closed_loop_fuel_correction_calculator (0005cbec) and \
+closed_loop_function_monitor_enable_test (00088bba) to gate per-bank \
+closed-loop monitoring."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10c8"
+former = ["ubiquitous-manul/ram/7mfk-ffff10c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005ccbe"

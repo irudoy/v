@@ -147,6 +147,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "maf_bank_corr_input_delta_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "maf_bank_state_q8_gain_index_axis/axis"
 type = "depends"
 end = "owner"
@@ -159,15 +168,6 @@ role = "indexed_by"
 to = "maf_bank_thermal_rate_index_axis/axis"
 type = "depends"
 end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "weightless-elephant/ram"
-type = "reader"
-end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -206,23 +206,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "maf_bank_corr_active_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_bank_corr_debounce_counter_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "maf_indexed_correction_output_byte_pair/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "noisy-seagull/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "resilient-donkey/ram"
 type = "writer"
 end = "to"
 relies = "structure"

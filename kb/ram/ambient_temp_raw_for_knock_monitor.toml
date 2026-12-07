@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit offset ambient temperature byte (+0x32) read by \
+knock_sensor_temperature_threshold_lookup (000a543c), \
+knock_monitor_ambient_temp_baseline (000a56f4), and 000420b8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2739"
+former = ["benign-stingray/ram/7mfk-ffff2739"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004275a"
+
+[[link]]
+type = "reader"
+to = "knock_sensor_temperature_threshold_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

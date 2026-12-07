@@ -1,0 +1,84 @@
+summary = """
+Signed 16-bit intake-port wall-wetting fuel-film transient transfer word \
+computed by fuel_film_transient_transfer_update (0005279c) and consumed by \
+0005262e, 000528be, 00052902, and 0004e614."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1a66"
+former = ["urban-degu/ram/7mfk-ffff1a66"]
+width = 16
+signed = true
+note = [
+    """
+Natural function00052902 publishes signed16 atffff2300: \
+trunc0(uint8(ffff150a)*int16(ffff1a66)/256), or0 whenffff245d.bit5 \
+andROM8[00008b40].bit2 are both set. The admitted product \
+bounds-32640..32639 make the explicit signed saturation unreachable. No \
+physical transient qualifier or cadence is inferred.""",
+    "The admitted additive context binds this storage as 16-bit raw data.",
+]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e6a4"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_owner_contract"
+
+[[symbol.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_fuel_upstream_chain.py"""
+key = "test_fuel_upstream_stock_regions_contract"
+
+[[symbol.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Upstream fuel pulse calculations"
+
+[[link]]
+type = "reader"
+to = "transient_fuel_additive/fn"
+via = ["transient_fuel_additive/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+note = """
+Natural function00052902 publishes signed16 atffff2300: \
+trunc0(uint8(ffff150a)*int16(ffff1a66)/256), or0 whenffff245d.bit5 \
+andROM8[00008b40].bit2 are both set. The admitted product \
+bounds-32640..32639 make the explicit signed saturation unreachable. No \
+physical transient qualifier or cadence is inferred."""
+
+[[link]]
+type = "reader"
+to = "transient_fuel_term_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

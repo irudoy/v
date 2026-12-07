@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Q0.7 forward spark-offset-to-torque-efficiency factor looked \
+up from complement_index_q7_prescale_curve by \
+state_selected_limit_correction_update (00062c68)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff229e"
+former = ["satisfied-nautilus/ram/7mfk-ffff229e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00062cd4"
+
+[[link]]
+type = "lookup"
+to = "complement_index_q7_prescale_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit saturating after-start call counter maintained by \
+closed_loop_after_start_enable_timer (0005d6ae) to enable closed-loop fuel \
+control."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34e2"
+former = ["blue-harrier/ram/7mfk-ffff34e2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005d716"
+
+[[link]]
+type = "writer"
+to = "closed_loop_after_start_enable_timer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

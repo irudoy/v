@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit capped multiplier min(255, interp_u16(000147ca)) stored by \
+signed_timing_state_accumulator (0004afdc) to compute ffff1349."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1347"
+former = ["cunning-manul/ram/7mfk-ffff1347"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b458"
+
+[[link]]
+type = "lookup"
+to = "timing_addend_word_multiplier/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

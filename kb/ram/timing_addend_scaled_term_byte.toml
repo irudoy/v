@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit scaled addend min(255, \
+floor(ffff1900*ffff134b*ffff1347/500000)) computed by \
+signed_timing_state_accumulator (0004afdc)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1349"
+former = ["diamond-jellyfish/ram/7mfk-ffff1349"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b482"
+
+[[link]]
+type = "lookup"
+to = "timing_addend_word_multiplier/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

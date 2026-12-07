@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "puzzling-squirrel/ram"
+to = "ignition_deep_transition_mode_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -105,7 +105,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherubic-dogfish/ram"
+to = "ignition_nonlinear_trans_f_sample_a/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "ignition_nonlinear_trans_f_sample_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -114,14 +122,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ignition_transition_state_q8/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "sticky-lemur/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -403,7 +403,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "puzzling-squirrel/ram"
+to = "ignition_deep_transition_mode_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

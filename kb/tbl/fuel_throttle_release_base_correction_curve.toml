@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "heretic-kangaroo/ram"
+to = "fuel_throttle_release_base_scaled/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -96,7 +96,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "resolute-pug/ram"
+to = "fuel_throttle_release_final_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

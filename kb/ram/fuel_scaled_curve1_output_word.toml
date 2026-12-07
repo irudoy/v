@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit scaled output min(65535, \
+(ffff165e*lookup(00012d22)*100)>>14) written by 00056714/00056a7a and copied \
+to ffff2416."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2414"
+former = ["victorious-roadrunner/ram/7mfk-ffff2414"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00056932"
+
+[[link]]
+type = "lookup"
+to = "fuel_scaled_output_2414_multiplier_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

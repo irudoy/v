@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit rate-limited follower of ffff2363 (step <= 5 counts/call) \
+written by ignition_timing_rate_limited_byte_update (0004e0c2) and \
+snapshotted as the ignition subtraction threshold."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff11e7"
+former = ["nifty-aardwolf/ram/7mfk-ffff11e7"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e0d2"
+
+[[link]]
+type = "writer"
+to = "ignition_timing_rate_limited_byte_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

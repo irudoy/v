@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit RPM gain multiplier written by \
+injection_mode_selected_multiplier_update (00051700) to compute ffff152c = \
+min(255, (M*ffff152d)>>7)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1529"
+former = ["brass-galago/ram/7mfk-ffff1529"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00051818"
+
+[[link]]
+type = "lookup"
+to = "injection_multiplier_cascade_rpm_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

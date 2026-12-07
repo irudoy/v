@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "bfs/ram"
+to = "airflow_monitor_prev_reference_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "weightless-hippo/ram"
+to = "bfs/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

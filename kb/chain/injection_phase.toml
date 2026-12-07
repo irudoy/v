@@ -96,7 +96,7 @@ specs = [
 ]
 
 [[step]]
-from = "orchid-angelfish/ram"
+from = "injection_end_angle_normal_addon/ram"
 to = "injection_end_angle/ram"
 effect = "adds"
 sign = "positive"
@@ -214,7 +214,7 @@ C = uint8(ffff4251)&1; to = (1-C)*uint8(q)+3*C"""
 
 [[step]]
 from = "injection_start_lead_events/ram"
-to = "fabulous-koel/ram"
+to = "injection_start_lead_events_snap/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
@@ -226,7 +226,7 @@ specs = [
 
 [[step]]
 from = "injection_start_intra_event_angle/ram"
-to = "nippy-caribou/ram"
+to = "injection_start_intra_event_snap/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn", "copy_byte_span/fn"]
@@ -237,7 +237,7 @@ specs = [
 ]
 
 [[step]]
-from = "fabulous-koel/ram"
+from = "injection_start_lead_events_snap/ram"
 to = "injection_current_target_slot/ram"
 effect = "indexes"
 sign = "none"
@@ -282,7 +282,7 @@ specs = [
 ]
 
 [[step]]
-from = "nippy-caribou/ram"
+from = "injection_start_intra_event_snap/ram"
 to = "apc_compare_shared_offset_word/ram"
 effect = "converts"
 sign = "none"

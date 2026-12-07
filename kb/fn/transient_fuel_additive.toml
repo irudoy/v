@@ -27,7 +27,16 @@ identity = [0, 1, 2, 3, 4, 5]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "attractive-donkey/ram"
+to = "fuel_film_transient_transfer_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_transient_negative_gain_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -37,15 +46,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "injection_reference_and_stationary_ready_flags/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "urban-degu/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

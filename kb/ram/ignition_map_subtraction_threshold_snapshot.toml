@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nifty-aardwolf/ram"
+to = "ignition_timing_rate_limited_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -94,7 +94,7 @@ role = "consumer"
 
 [[link]]
 type = "input"
-to = "nifty-aardwolf/ram"
+to = "ignition_timing_rate_limited_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

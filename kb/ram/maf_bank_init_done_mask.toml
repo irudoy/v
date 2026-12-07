@@ -1,0 +1,23 @@
+summary = """
+Bitmask (bit 0 = Bank 1, bit 1 = Bank 2) tracking first-pass initialization \
+in maf_bank_input_preprocessor (0003ae8a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3976"
+former = ["shapeless-bandicoot/ram/7mfk-ffff3976"]
+width = 8
+signed = false
+unit = "bitfield"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003aea0"
+
+[[link]]
+type = "writer"
+to = "maf_bank_input_preprocessor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

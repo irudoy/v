@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "skilled-malkoha/ram"
+to = "fuel_upper_blend_correction_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vermilion-grouse/ram"
+to = "fuel_upper_blend_signed_ref_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

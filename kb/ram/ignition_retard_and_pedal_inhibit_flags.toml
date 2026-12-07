@@ -1,0 +1,14 @@
+summary = """
+Bitfield whose bits 4..5 (mask 0x30) zero ignition retard request ffff11f9 \
+in ignition_retard_request_builder (00062e10) and companion 00062ef0, and \
+also read by accelerator_pedal_pair_selector (0006ec68)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4242"
+former = ["spirited-malkoha/ram/7mfk-ffff4242"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002134c"

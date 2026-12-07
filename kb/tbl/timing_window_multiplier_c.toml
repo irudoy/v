@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "colorful-giraffe/ram"
+to = "ignition_four_factor_window_retard/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hungry-sidewinder/ram"
+to = "ignition_window_mult_factor_c_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "hungry-sidewinder/ram"
+to = "ignition_four_factor_window_retard/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -439,7 +439,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "hungry-sidewinder/ram"
+to = "ignition_four_factor_window_retard/ram"
 relies = "structure"
 supports = "scale"
 role = "consumer"

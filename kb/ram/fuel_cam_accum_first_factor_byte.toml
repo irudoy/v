@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit first factor looked up from 000123c2 by \
+fuel_centered_cam_factor_and_accumulator_update (00055098) and read by \
+000532ae."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1680"
+former = ["red-elk/ram/7mfk-ffff1680"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005341c"
+
+[[link]]
+type = "lookup"
+to = "fuel_composite_first_factor_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,36 @@
+summary = """
+Unsigned 8-bit capped normalized-BFS byte min(x, 224) from 00012006 written \
+by ignition_coordinate_cap_lookup (0004ac60) and multiplied with ffff14dc in \
+base_ignition_angle_builder (0004ae6c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff17b8"
+former = ["carmine-ape/ram/7mfk-ffff17b8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ac78"
+
+[[link]]
+type = "lookup"
+to = "state_product_bfs_limit_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "base_ignition_angle_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "ignition_coordinate_cap_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

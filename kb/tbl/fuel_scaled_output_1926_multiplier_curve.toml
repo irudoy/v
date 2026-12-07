@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beneficial-emu/ram"
+to = "fuel_scaled_curve2_output_copy/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "merry-mongrel/ram"
+to = "fuel_scaled_curve2_output_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

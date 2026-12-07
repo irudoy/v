@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit subtractive fuel correction looked up from 0001215e by \
+fuel_subtractive_correction_lookup (00052be8) and consumed by \
+injector_channel_additive_correction_builder (0004e614)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14fc"
+former = ["upbeat-weasel/ram/7mfk-ffff14fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e7da"
+
+[[link]]
+type = "lookup"
+to = "fuel_channel_subtractive_correction_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_subtractive_correction_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

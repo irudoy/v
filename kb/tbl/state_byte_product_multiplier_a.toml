@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lilac-worm/ram"
+to = "ignition_triple_prod_factor_a_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,27 @@
+summary = """
+Unsigned 8-bit bounded BFS ramp output clamp(H*(ffff1048-L)/(C-L), 0, H) \
+written by ignition_bfs_ramp_builder (0004bbee)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15ec"
+former = ["tungsten-crow/ram/7mfk-ffff15ec"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004bd0a"
+
+[[link]]
+type = "lookup"
+to = "timing_bfs_ramp_upper_bit_clear/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "ignition_bfs_ramp_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,20 @@
+summary = """
+Signed 8-bit reference level looked up by fuel_upper_bound_blend_update \
+(00052f00) and doubled in fuel_upper_bound_blend_term_builder (000532ae)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1660"
+former = ["skilled-malkoha/ram/7mfk-ffff1660"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005324a"
+
+[[link]]
+type = "lookup"
+to = "weighted_calculation_signed_reference_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

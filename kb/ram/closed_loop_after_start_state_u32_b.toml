@@ -1,0 +1,21 @@
+summary = """
+32-bit companion state word in the closed-loop after-start enable workspace \
+updated by closed_loop_after_start_enable_timer (0005d6ae) and read by \
+closed_loop_fuel_correction_calculator (0005cbec)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8960"
+former = ["arrogant-walrus/ram/7mfk-ffff8960"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005cf72"
+
+[[link]]
+type = "writer"
+to = "closed_loop_after_start_enable_timer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

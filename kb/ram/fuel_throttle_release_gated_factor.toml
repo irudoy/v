@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit conditionally updated multiplier from 000121de stored by \
+fuel_throttle_release_correction_builder (0005185c) and initialized in \
+fuel_trim_init (000593ac)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff152b"
+former = ["cordial-auk/ram/7mfk-ffff152b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00051946"
+
+[[link]]
+type = "lookup"
+to = "fuel_throttle_release_gated_product_factor/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

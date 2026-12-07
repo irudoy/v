@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "watchful-penguin/ram"
+to = "injection_pipeline_base_index_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silky-beetle/ram"
+to = "fuel_film_evap_centered_gain_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -387,7 +387,7 @@ role = "from_map"
 
 [[link]]
 type = "index"
-to = "watchful-penguin/ram"
+to = "injection_pipeline_base_index_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

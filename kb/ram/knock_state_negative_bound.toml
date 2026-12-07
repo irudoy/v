@@ -41,7 +41,7 @@ key = "Bounded knock state selection"
 
 [[link]]
 type = "base"
-to = "hungry-sidewinder/ram"
+to = "ignition_four_factor_window_retard/ram"
 offset = 0x12
 via = ["knock_function/fn"]
 layouts = ["7mfk"]

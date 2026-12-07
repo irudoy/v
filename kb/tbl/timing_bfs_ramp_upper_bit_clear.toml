@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "acoustic-moth/ram"
+to = "ignition_bfs_ramp_output_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tungsten-crow/ram"
+to = "ignition_bfs_ramp_upper_target_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

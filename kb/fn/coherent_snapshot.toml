@@ -215,15 +215,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "devout-swift/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "engine_control_mode_flags_live_byte/ram"
 type = "reader"
 end = "to"
@@ -306,6 +297,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "injection_transformed_pulse_words/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injector_minimum_pulse_duration_live/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

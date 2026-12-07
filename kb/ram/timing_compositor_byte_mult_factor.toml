@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit multiplier looked up from 00011f02 by timing_state_compositor \
+(0004bdc2) to compute ffff134a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff134c"
+former = ["invaluable-sheep/ram/7mfk-ffff134c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004be42"
+
+[[link]]
+type = "lookup"
+to = "timing_compositor_byte_multiplier/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

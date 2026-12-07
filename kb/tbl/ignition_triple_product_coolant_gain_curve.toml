@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gigantic-dragon/ram"
+to = "ignition_base_angle_triple_prod_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -74,7 +74,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grinning-saluki/ram"
+to = "ignition_triple_prod_coolant_gain/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

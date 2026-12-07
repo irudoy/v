@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit coolant temperature diagnostic snapshot written by \
+knock_monitor_temp_diag_snapshot (000a58d8) and read by \
+knock_sensor_temperature_threshold_lookup (000a543c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff54d0"
+former = ["dancing-junglefowl/ram/7mfk-ffff54d0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5452"
+
+[[link]]
+type = "reader"
+to = "knock_sensor_temperature_threshold_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

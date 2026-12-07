@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit scaled output min(65535, \
+(ffff165e*lookup(00012d52)*100)>>14) written by 00056714/00056a7a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff192a"
+former = ["optimistic-boobook/ram/7mfk-ffff192a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00056a08"
+
+[[link]]
+type = "lookup"
+to = "fuel_scaled_output_192a_multiplier_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

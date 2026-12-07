@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit cascaded injection multiplier min(255, \
+(ffff1529*ffff152d)>>7) written by injection_mode_selected_multiplier_update \
+(00051700) and read by 00051a98 and 00052de8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff152c"
+former = ["refreshing-peccary/ram/7mfk-ffff152c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005183c"
+
+[[link]]
+type = "writer"
+to = "injection_mode_selected_multiplier_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

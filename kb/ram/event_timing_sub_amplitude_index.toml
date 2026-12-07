@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit lookup coordinate indexing \
+event_timing_subtraction_amplitude (000147da) in \
+event_timing_correction_builder (0004d99c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff237e"
+former = ["crazy-degu/ram/7mfk-ffff237e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004da82"
+
+[[link]]
+type = "reader"
+to = "event_timing_correction_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

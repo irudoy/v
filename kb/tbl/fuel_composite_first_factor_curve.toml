@@ -74,7 +74,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "writes"
-to = "red-elk/ram"
+to = "fuel_cam_accum_first_factor_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

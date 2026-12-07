@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit secondary cascade multiplier computed by \
+injection_mode_selected_multiplier_update (00051700) to form ffff152c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff152d"
+former = ["vehement-vulture/ram/7mfk-ffff152d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00051808"
+
+[[link]]
+type = "writer"
+to = "injection_mode_selected_multiplier_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

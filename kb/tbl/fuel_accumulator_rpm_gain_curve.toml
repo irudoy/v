@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rare-manul/ram"
+to = "fuel_cam_accum_rpm_gain_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

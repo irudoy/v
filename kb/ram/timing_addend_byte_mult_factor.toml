@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit multiplier looked up from 00011efa by \
+signed_timing_state_accumulator (0004afdc) to compute ffff1349."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff134b"
+former = ["quixotic-labradoodle/ram/7mfk-ffff134b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b43a"
+
+[[link]]
+type = "lookup"
+to = "timing_addend_byte_multiplier/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

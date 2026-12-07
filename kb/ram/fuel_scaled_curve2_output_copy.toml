@@ -1,0 +1,18 @@
+summary = "Unsigned 16-bit mirror copy of ffff1926 written by 00056714/00056a7a."
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2418"
+former = ["beneficial-emu/ram/7mfk-ffff2418"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00056a2e"
+
+[[link]]
+type = "lookup"
+to = "fuel_scaled_output_1926_multiplier_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

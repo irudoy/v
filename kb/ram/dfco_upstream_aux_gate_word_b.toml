@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit second threshold word tested (< 20) by \
+dfco_upstream_aux_gate (0008c3fa)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff34e6"
+former = ["dexterous-ladybug/ram/7mfk-ffff34e6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c430"
+
+[[link]]
+type = "reader"
+to = "dfco_upstream_aux_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

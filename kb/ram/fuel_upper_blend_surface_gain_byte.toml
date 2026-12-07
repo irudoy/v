@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit 2D gain operand stored by fuel_upper_bound_blend_update \
+(00052f00) and multiplied by 4*ffff1601 into ffff15fc."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff17ef"
+former = ["super-taipan/ram/7mfk-ffff17ef"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00052f64"
+
+[[link]]
+type = "lookup"
+to = "fuel_saturated_product_byte_gain_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

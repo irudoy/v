@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit consecutive-pass counter maintained by \
+maf_bank_correction_factor_builder (0003aa12) to latch ffff3977."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3978"
+former = ["resilient-donkey/ram/7mfk-ffff3978"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003aaf0"
+
+[[link]]
+type = "writer"
+to = "maf_bank_correction_factor_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

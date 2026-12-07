@@ -1,0 +1,18 @@
+summary = "Unsigned 16-bit mirror copy of ffff2414 written by 00056714/00056a7a."
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2416"
+former = ["merciful-chipmunk/ram/7mfk-ffff2416"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00056a1c"
+
+[[link]]
+type = "lookup"
+to = "fuel_scaled_output_2414_multiplier_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

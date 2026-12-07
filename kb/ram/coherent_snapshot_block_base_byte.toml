@@ -1,0 +1,14 @@
+summary = """
+Base address (0xffff2330) of the 140-byte coherent scheduler snapshot block \
+copied from 0xffff23bc by coherent_snapshot (00020dfe) and read by \
+fuel_trim_monitor_bank_preconditions (00087d44)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2330"
+former = ["pastel-marmot/ram/7mfk-ffff2330"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021314"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Q14-scaled fuel blend correction byte produced by \
+fuel_upper_bound_blend_term_builder (000532ae) and consumed by \
+fuel_composite_accumulator_update (00054ee0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1600"
+former = ["vermilion-grouse/ram/7mfk-ffff1600"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005348e"
+
+[[link]]
+type = "lookup"
+to = "weighted_calculation_signed_reference_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

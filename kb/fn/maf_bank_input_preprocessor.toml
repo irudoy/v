@@ -81,6 +81,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "maf_bank_init_done_mask/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "maf_transfer_input_b1/ram"
 type = "writer"
 end = "to"
@@ -90,14 +98,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "maf_transfer_input_b2/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "shapeless-bandicoot/ram"
 type = "writer"
 end = "to"
 relies = "structure"

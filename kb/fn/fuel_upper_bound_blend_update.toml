@@ -95,7 +95,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "abstract-snake/ram"
+to = "fuel_base_signed_state_longword/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuel_base_signed_state_longword/ram"
+to = "fuel_upper_bound_blended_limit_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

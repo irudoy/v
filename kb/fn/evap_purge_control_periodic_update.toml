@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "whispering-urchin/ram"
+to = "load_evap_and_throttle_hyst_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -374,7 +374,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "whispering-urchin/ram"
+to = "load_evap_and_throttle_hyst_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

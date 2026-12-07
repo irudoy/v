@@ -338,7 +338,7 @@ key = "Bounded injection start-delay publication"
 
 [[link]]
 type = "input"
-to = "orchid-angelfish/ram"
+to = "injection_end_angle_normal_addon/ram"
 via = ["injection_end_angle_and_mode_state_update/fn"]
 layouts = ["7mfk"]
 relies = "structure"

@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "carmine-ape/ram"
+to = "ignition_base_bfs_capped_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

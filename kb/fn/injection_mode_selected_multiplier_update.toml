@@ -111,7 +111,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "refreshing-peccary/ram"
+to = "injection_cascade_combined_mult_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vehement-vulture/ram"
+to = "injection_cascade_secondary_mult_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

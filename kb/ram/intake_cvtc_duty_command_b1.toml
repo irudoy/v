@@ -26,7 +26,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "base"
-to = "pastel-marmot/ram"
+to = "coherent_snapshot_block_base_byte/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -225,7 +225,7 @@ the output stage of every VQ37 image"""
 
 [[link]]
 type = "base"
-to = "pastel-marmot/ram"
+to = "coherent_snapshot_block_base_byte/ram"
 offset = 0x84
 layouts = ["7mfk"]
 relies = "structure"

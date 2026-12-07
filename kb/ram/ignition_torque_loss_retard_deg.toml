@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit inverse torque-loss-to-spark-retard angle (0..75 deg CA) \
+looked up from signed_difference_u8_reference_curve by \
+state_selected_limit_correction_update (00062c68)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff22ae"
+former = ["encouraging-zebu/ram/7mfk-ffff22ae"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00062d2e"
+
+[[link]]
+type = "lookup"
+to = "signed_difference_u8_reference_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

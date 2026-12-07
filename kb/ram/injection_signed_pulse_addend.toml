@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "attractive-donkey/ram"
+to = "fuel_film_transient_transfer_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "urban-degu/ram"
+to = "fuel_transient_negative_gain_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -144,14 +144,14 @@ key = "Upstream fuel pulse calculations"
 
 [[link]]
 type = "input"
-to = "attractive-donkey/ram"
+to = "fuel_film_transient_transfer_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "urban-degu/ram"
+to = "fuel_transient_negative_gain_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

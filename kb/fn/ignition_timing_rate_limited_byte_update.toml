@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "delicate-newt/ram"
+to = "ignition_timing_rate_limit_target/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nifty-aardwolf/ram"
+to = "ignition_timing_rate_limited_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

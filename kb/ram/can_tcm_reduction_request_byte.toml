@@ -37,7 +37,7 @@ value = "1/256=0.00390625"
 
 [[link]]
 type = "input"
-to = "exuberant-bulldog/ram"
+to = "can_tcm_reduction_req_snapshot/ram"
 via = ["gear_indexed_timing_transition_selector/fn"]
 layouts = ["7mfk"]
 note = """

@@ -1,0 +1,22 @@
+summary = """
+Scheduler snapshot of CAN 0x177 payload byte 4 (TCM shift torque-reduction \
+fraction) copied into ffff3373 by gear_indexed_timing_transition_selector \
+(0006425a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff273a"
+former = ["exuberant-bulldog/ram/7mfk-ffff273a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00064276"
+
+[[link]]
+type = "reader"
+to = "gear_indexed_timing_transition_selector/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

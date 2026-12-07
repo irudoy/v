@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pragmatic-flounder/ram"
+to = "ignition_neg_delta_retard_gain_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

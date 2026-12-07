@@ -1,0 +1,45 @@
+summary = """
+Unsigned 16-bit Q8.8 percent Bank 1 LTFT learning input (initialized to \
+neutral 0x6400 in fuel_trim_init 000593ac) consumed by \
+ltft_grid_cell_update."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff134e"
+former = ["chestnut-mouflon/ram/7mfk-ffff134e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00057d06"
+
+[[link]]
+type = "reader"
+to = "ltft_grid_cell_update/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:00057d1e"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_publication_chain.py"""
+key = "test_grid_learning_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_closed_loop_publication_chain.py"""
+key = "test_registered_closed_loop_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+key = "Bounded learned-grid update"

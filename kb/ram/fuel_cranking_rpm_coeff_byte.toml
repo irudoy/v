@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit cranking-RPM fuel coefficient looked up from \
+fuel_raw_lookup_15f1_curve in fuel_coefficient_product_lookup_scaler \
+(00056714) and initialized in fuel_trim_init (000593ac)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15f1"
+former = ["gray-fox/ram/7mfk-ffff15f1"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005678c"
+
+[[link]]
+type = "lookup"
+to = "fuel_raw_lookup_15f1_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

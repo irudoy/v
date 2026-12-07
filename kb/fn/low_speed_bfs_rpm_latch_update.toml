@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "enigmatic-bullfinch/ram"
+to = "fuel_inhibit_low_speed_bfs_rpm_delay/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuel_inhibit_low_speed_bfs_rpm_delay/ram"
+to = "low_speed_bfs_rpm_latch_threshold/ram"
 type = "writer"
 end = "to"
 relies = "structure"

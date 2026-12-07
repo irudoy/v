@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "energetic-slug/ram"
+to = "fuel_base_composite_additive_base_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuel_base_composite_additive_base_word/ram"
+to = "fuel_base_subtraction_curve_copy/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

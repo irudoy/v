@@ -43,24 +43,6 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "chestnut-mouflon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "invaluable-barracuda/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "ltft_learned_b1/ram"
 type = "reader"
 end = "to"
@@ -71,6 +53,24 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "ltft_learned_b2/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ltft_learning_input_word_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "ltft_learning_input_word_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

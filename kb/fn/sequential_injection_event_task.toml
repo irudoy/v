@@ -96,7 +96,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fabulous-koel/ram"
+to = "injection_start_intra_event_snap/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_start_lead_events_snap/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -106,15 +115,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "knock_channel_primary/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "nippy-caribou/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -140,7 +140,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "misfire_engine_test_and_cruise_flags_byte/ram"
+to = "injector_delayed_start_pending_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -148,7 +148,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "provocative-anteater/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -156,7 +156,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "arcane-chinchilla/ram"
+to = "engine_event_injection_counter_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -173,6 +173,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "injection_current_target_slot/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "injection_event_fired_cyl_mask/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -220,15 +228,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lime-caracara/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "transparent-grebe/ram"
+to = "injector_event_active_cyl_mask_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -805,14 +805,14 @@ key = "Bounded injection slot construction"
 
 [[link]]
 type = "selector"
-to = "misfire_engine_test_and_cruise_flags_byte/ram"
+to = "injector_delayed_start_pending_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "provocative-anteater/ram"
+to = "misfire_engine_test_and_cruise_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

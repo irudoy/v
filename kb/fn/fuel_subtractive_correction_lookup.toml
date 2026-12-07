@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "upbeat-weasel/ram"
+to = "fuel_channel_subtractive_corr_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

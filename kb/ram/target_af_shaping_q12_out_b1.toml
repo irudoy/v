@@ -1,0 +1,20 @@
+summary = """
+Signed 16-bit Bank 1 Q12-scaled target-A/F shaping correction written by \
+signed_pair_gain_and_counter_update (000617ea)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff33b2"
+former = ["manipulative-copperhead/ram/7mfk-ffff33b2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00061986"
+
+[[link]]
+type = "lookup"
+to = "signed_pair_first_correction_q12_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

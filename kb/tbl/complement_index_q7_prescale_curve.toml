@@ -50,7 +50,7 @@ scale = [7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "writes"
-to = "satisfied-nautilus/ram"
+to = "ignition_spark_to_torque_eff_q7/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

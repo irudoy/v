@@ -180,7 +180,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "orange-lemur/ram"
+to = "timing_compositor_surface_mult_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

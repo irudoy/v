@@ -33,7 +33,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dexterous-ladybug/ram"
+to = "dfco_upstream_aux_gate_word_a/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "dfco_upstream_aux_gate_word_b/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -61,15 +70,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "pn_switch_and_mode_snapshot_flags/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "solid-meerkat/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -1,0 +1,29 @@
+summary = """
+Unsigned 16-bit product word produced by \
+ignition_triple_lookup_product_builder (0004ac7a) and consumed by \
+base_ignition_angle_builder (0004ae6c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff14dc"
+former = ["grinning-saluki/ram/7mfk-ffff14dc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ae52"
+
+[[link]]
+type = "lookup"
+to = "ignition_triple_product_coolant_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "base_ignition_angle_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

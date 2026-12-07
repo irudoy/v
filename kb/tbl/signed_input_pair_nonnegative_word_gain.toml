@@ -108,7 +108,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cherry-swift/ram"
+to = "catalyst_osc_low_speed_gain_word_b1/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -116,7 +116,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "futuristic-bettong/ram"
+to = "catalyst_osc_low_speed_gain_word_b2/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

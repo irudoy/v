@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quixotic-labradoodle/ram"
+to = "timing_addend_byte_mult_factor/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

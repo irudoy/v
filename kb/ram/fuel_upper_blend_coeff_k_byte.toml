@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit coefficient K looked up from \
+fuel_signed_difference_blend_coefficient_curve in \
+fuel_upper_bound_blend_update (00052f00) and consumed by 000532ae."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1601"
+former = ["aspiring-starling/ram/7mfk-ffff1601"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00052f30"
+
+[[link]]
+type = "lookup"
+to = "fuel_signed_difference_blend_coefficient_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

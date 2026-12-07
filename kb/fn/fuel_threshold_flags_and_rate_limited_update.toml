@@ -56,7 +56,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "competent-pillbug/ram"
+to = "fuel_rate_limited_enrichment_base/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_rate_limited_enrichment_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -76,14 +84,6 @@ to = "mixture_and_knock_shared_gate_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "precise-chamois/ram"
-type = "writer"
-end = "to"
-relies = "structure"
 supports = "identity"
 
 [[symbol]]

@@ -241,7 +241,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "shapeless-bandicoot/ram"
+to = "maf_bank_init_done_mask/ram"
 slot = "bit1"
 via = ["maf_bank_input_preprocessor/fn"]
 layouts = ["7mfk"]

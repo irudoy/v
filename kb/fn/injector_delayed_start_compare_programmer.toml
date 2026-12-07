@@ -98,7 +98,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "provocative-anteater/ram"
+to = "injector_delayed_start_pending_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

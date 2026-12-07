@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit target timing byte tracked by rate-limited follower ffff11e7 \
+in ignition_timing_rate_limited_byte_update (0004e0c2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2363"
+former = ["delicate-newt/ram/7mfk-ffff2363"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e0c8"
+
+[[link]]
+type = "reader"
+to = "ignition_timing_rate_limited_byte_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "finicky-shellfish/ram"
+to = "ignition_four_factor_window_retard/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hungry-sidewinder/ram"
+to = "ignition_gated_product_retard_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "inquisitive-dalmatian/ram"
+to = "ignition_retard_subtraction_term/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -78,21 +78,21 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "finicky-shellfish/ram"
+to = "ignition_four_factor_window_retard/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "hungry-sidewinder/ram"
+to = "ignition_gated_product_retard_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "inquisitive-dalmatian/ram"
+to = "ignition_retard_subtraction_term/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

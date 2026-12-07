@@ -25,7 +25,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fabulous-koel/ram"
+to = "injection_start_lead_events_snap/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -157,7 +157,7 @@ key = "Bounded injection pending-mask selection"
 
 [[link]]
 type = "input"
-to = "fabulous-koel/ram"
+to = "flawless-silkworm/ram"
 via = ["sequential_injection_event_task/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -194,7 +194,7 @@ key = "Bounded injection slot construction"
 
 [[link]]
 type = "input"
-to = "flawless-silkworm/ram"
+to = "injection_start_lead_events_snap/ram"
 via = ["sequential_injection_event_task/fn"]
 layouts = ["7mfk"]
 relies = "structure"

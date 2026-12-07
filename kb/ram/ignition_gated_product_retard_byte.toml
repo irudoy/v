@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit gated ignition retard product floor(M*ffff14e1/256) written \
+by timing_gated_multiplier_and_product_update (0004b790) and summed in \
+ignition_retard_sum_builder (0004bb6a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff22fe"
+former = ["inquisitive-dalmatian/ram/7mfk-ffff22fe"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000466fc"
+
+[[link]]
+type = "reader"
+to = "ignition_retard_sum_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

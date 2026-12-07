@@ -1,0 +1,28 @@
+summary = """
+Unsigned 16-bit Q8 lower bound (lookup(000123b2)<<8 or 0) written by \
+fuel_gated_q8_correction_lookup (00055648) and applied in \
+fuel_multiplier_publisher (000556ec)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15cc"
+former = ["cunning-gerbil/ram/7mfk-ffff15cc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000556e2"
+
+[[link]]
+type = "lookup"
+to = "fuel_gated_q8_lower_bound_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_gated_q8_correction_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

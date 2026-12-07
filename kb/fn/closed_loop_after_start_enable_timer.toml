@@ -139,7 +139,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "arrogant-walrus/ram"
+to = "closed_loop_after_start_state_u32_a/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -147,7 +147,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "blue-harrier/ram"
+to = "closed_loop_after_start_state_u32_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -155,7 +155,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "crazy-lynx/ram"
+to = "closed_loop_after_start_timer_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

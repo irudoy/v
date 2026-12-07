@@ -145,6 +145,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "load_evap_and_throttle_hyst_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "organic-jaybird/ram"
 type = "writer"
 end = "to"
@@ -162,14 +170,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "torque_req_speed_gated_cut_step/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "whispering-urchin/ram"
 type = "writer"
 end = "to"
 relies = "structure"

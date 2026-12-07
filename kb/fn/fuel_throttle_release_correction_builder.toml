@@ -136,7 +136,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "axiomatic-taipan/ram"
+to = "fuel_throttle_release_aux_term_a/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -144,7 +144,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "heretic-kangaroo/ram"
+to = "fuel_throttle_release_aux_term_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -152,7 +152,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pastoral-shellfish/ram"
+to = "fuel_throttle_release_base_scaled/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -160,7 +160,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "resolute-pug/ram"
+to = "fuel_throttle_release_final_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

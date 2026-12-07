@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "cunning-gerbil/ram"
+to = "fuel_multiplier_q8_lower_bound_word/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cunning-gerbil/ram"
+to = "fuel_multiplier_q8_lower_bound_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -241,7 +241,7 @@ supports = "identity"
 
 [[link]]
 type = "threshold"
-to = "cunning-gerbil/ram"
+to = "fuel_multiplier_q8_lower_bound_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

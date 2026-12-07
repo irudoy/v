@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit RPM-indexed curve lookup from which ffff12d9 is subtracted \
+into ffff12dc by timing_retard_difference_producer (0004bbac)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff12da"
+former = ["copper-sawfish/ram/7mfk-ffff12da"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004bbd0"
+
+[[link]]
+type = "writer"
+to = "timing_retard_difference_producer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

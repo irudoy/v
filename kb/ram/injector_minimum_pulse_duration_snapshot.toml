@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "devout-swift/ram"
+to = "injector_minimum_pulse_duration_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -63,7 +63,7 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "devout-swift/ram"
+to = "injector_minimum_pulse_duration_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

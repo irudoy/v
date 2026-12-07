@@ -46,7 +46,7 @@ key = "Bounded LTFT publication"
 
 [[link]]
 type = "base"
-to = "hungry-sidewinder/ram"
+to = "ignition_four_factor_window_retard/ram"
 offset = 0x16
 via = ["ltft_raw_word_publisher/fn"]
 layouts = ["7mfk"]

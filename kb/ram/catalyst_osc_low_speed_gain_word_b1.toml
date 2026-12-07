@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit Bank 1 low-speed catalyst OSC adsorption/desorption gain \
+word updated by signed_input_pair_gain_and_bound_update (000602f2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8c38"
+former = ["futuristic-bettong/ram/7mfk-ffff8c38"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000603a8"
+
+[[link]]
+type = "lookup"
+to = "signed_input_pair_nonnegative_word_gain/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

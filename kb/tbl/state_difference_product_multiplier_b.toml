@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hallowed-pelican/ram"
+to = "ignition_compositor_combined_retard/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ignition_compositor_combined_retard/ram"
+to = "ignition_retard_sub_mult_b_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

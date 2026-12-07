@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Q0.8 multiplier stored by \
+timing_gated_multiplier_and_product_update (0004b790) to form ffff22fe = \
+floor(M*ffff14e1/256)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2f2a"
+former = ["strong-dragon/ram/7mfk-ffff2f2a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b7c0"
+
+[[link]]
+type = "lookup"
+to = "timing_component_byte_multiplier/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = ["identity", "scale"]

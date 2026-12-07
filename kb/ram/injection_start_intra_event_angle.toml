@@ -32,14 +32,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "devout-swift/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "injection_end_angle/ram"
 type = "input"
 end = "owner"
@@ -49,6 +41,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "injection_transformed_pulse_words/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injector_minimum_pulse_duration_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -201,39 +201,6 @@ key = "Bounded injection start-delay publication"
 
 [[link]]
 type = "input"
-to = "devout-swift/ram"
-via = ["transformed_pulse_maximum/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-Unsigned16 floor ffff241c participates in P=max(floor,six unsigned pulse \
-words). Its producer, physical scale and scheduler snapshot remain separate \
-facts."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:000521f2"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
-key = "test_injection_start_delay_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
-key = "test_injection_start_delay_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.injection.md"
-key = "Bounded injection start-delay publication"
-
-[[link]]
-type = "input"
 to = "injection_end_angle/ram"
 via = ["transformed_pulse_maximum/fn"]
 layouts = ["7mfk"]
@@ -283,6 +250,39 @@ upstream transform is executed."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:000521e2"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection start-delay publication"
+
+[[link]]
+type = "input"
+to = "injector_minimum_pulse_duration_live/ram"
+via = ["transformed_pulse_maximum/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+Unsigned16 floor ffff241c participates in P=max(floor,six unsigned pulse \
+words). Its producer, physical scale and scheduler snapshot remain separate \
+facts."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000521f2"
 
 [[link.evidence]]
 kind = "test"

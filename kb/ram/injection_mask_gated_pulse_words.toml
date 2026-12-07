@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3, 4, 5, 6]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "adventurous-gibbon/ram"
+to = "injection_cascade_combined_mult_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "coral-wolverine/ram"
+to = "injection_catchup_pending_cyl_mask/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -39,6 +39,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "injection_common_pulse_gain_q14/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "injection_cyl_delta_bfs_enrich_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -55,14 +63,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "injector_channel_signed_difference_words/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "refreshing-peccary/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -149,14 +149,14 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "adventurous-gibbon/ram"
+to = "injection_cascade_combined_mult_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "coral-wolverine/ram"
+to = "injection_catchup_pending_cyl_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -164,6 +164,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "injection_common_pulse_gain_q14/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "injection_cyl_delta_bfs_enrich_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -178,13 +185,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "injector_channel_signed_difference_words/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "refreshing-peccary/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

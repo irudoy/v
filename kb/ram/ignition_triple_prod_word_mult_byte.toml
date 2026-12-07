@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit multiplicative factor combined with 00012dca to compute \
+ffff14dc in ignition_triple_lookup_product_builder (0004ac7a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff179a"
+former = ["vanilla-wapiti/ram/7mfk-ffff179a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004ae2c"
+
+[[link]]
+type = "lookup"
+to = "state_word_product_multiplier/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

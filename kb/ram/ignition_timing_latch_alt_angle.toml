@@ -1,0 +1,43 @@
+summary = """
+Unsigned 8-bit capped (<= 127) alternate timing angle built from 00011fbe by \
+ignition_timing_latch_input_builder (0004c02e) and copied to ffff2404 by \
+timing_state_latch (0004c136)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1831"
+former = ["beautiful-wrasse/ram/7mfk-ffff1831"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004c128"
+
+[[link]]
+type = "lookup"
+to = "state_byte_product_base_multiplier/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "state_byte_product_companion_limit/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "timing_state_latch/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "ignition_timing_latch_input_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

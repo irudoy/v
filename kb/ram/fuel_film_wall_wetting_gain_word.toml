@@ -1,0 +1,29 @@
+summary = """
+Unsigned 16-bit wall-wetting gain word \
+(interp(00014ed2)*interp(0000a8ea)>>7) written by \
+fuel_correction_surface_times_word_curve (00052576) and consumed by 0004e59c \
+and fuel_film_target_mass_update (000525d8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1652"
+former = ["victorious-koel/ram/7mfk-ffff1652"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004e5ae"
+
+[[link]]
+type = "lookup"
+to = "fuel_word_product_base_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_correction_surface_times_word_curve/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

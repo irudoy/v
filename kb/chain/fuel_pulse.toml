@@ -119,7 +119,7 @@ specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
 from = "fuel_rate_limited_term_base_curve/tbl"
-to = "competent-pillbug/ram"
+to = "fuel_rate_limited_enrichment_word/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["fuel_threshold_flags_and_rate_limited_update/fn"]
@@ -141,7 +141,7 @@ E*min(V,max(0,ROM16[0000929a]-RAM16[ffff22e8]+16384))"""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 
 [[step]]
-from = "competent-pillbug/ram"
+from = "fuel_rate_limited_enrichment_word/ram"
 to = "fuel_base_saturated_sum_word/ram"
 effect = "adds"
 sign = "none"

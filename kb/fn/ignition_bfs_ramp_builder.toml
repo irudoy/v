@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tungsten-crow/ram"
+to = "ignition_bfs_ramp_output_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

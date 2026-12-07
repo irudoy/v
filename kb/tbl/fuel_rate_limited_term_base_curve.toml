@@ -68,7 +68,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "writes"
-to = "competent-pillbug/ram"
+to = "fuel_rate_limited_enrichment_base/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -76,7 +76,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "precise-chamois/ram"
+to = "fuel_rate_limited_enrichment_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

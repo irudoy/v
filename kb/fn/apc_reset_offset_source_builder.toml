@@ -80,7 +80,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "horned-turkey/ram"
+to = "apc_reset_offset_mult_factor_a/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "apc_reset_offset_mult_factor_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -89,14 +97,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ignition_dwell_angle_live/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "olivine-tiger/ram"
 type = "writer"
 end = "to"
 relies = "structure"

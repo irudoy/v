@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit auxiliary transition cylinder-cut count cleared by \
+ignition_transition_auxiliary_mode_clear (000641a2) and max-combined with \
+ffff2ece in count_to_inhibit_mask (0005079c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff22fd"
+former = ["prudent-centipede/ram/7mfk-ffff22fd"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005079e"
+
+[[link]]
+type = "reader"
+to = "count_to_inhibit_mask/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

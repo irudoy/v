@@ -48,7 +48,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "encouraging-zebu/ram"
+to = "ignition_torque_loss_retard_deg/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit input byte read by stock-disabled \
+alternate_commanded_mixture_writer (00055596)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2732"
+former = ["urban-lizard/ram/7mfk-ffff2732"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005561e"
+
+[[link]]
+type = "reader"
+to = "alternate_commanded_mixture_writer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "winged-moose/ram"
+to = "bfs_transient_blend_select_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -362,7 +362,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "winged-moose/ram"
+to = "bfs_transient_blend_select_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

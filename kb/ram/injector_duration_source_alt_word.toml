@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit alternate injection-duration source word read by \
+injector_duration_array_builder (00054d3e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff238a"
+former = ["outstanding-magpie/ram/7mfk-ffff238a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00054d6e"
+
+[[link]]
+type = "reader"
+to = "injector_duration_array_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
