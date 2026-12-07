@@ -1,0 +1,14 @@
+summary = """
+ETC throttle actuator motor open-circuit monitor (DTC 0xed P2100 bank 1, \
+0xf2 P1290 bank 2) gated by P2101/P1233."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7f24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7f24"

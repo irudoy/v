@@ -1,0 +1,14 @@
+summary = """
+Power steering pressure sensor circuit/rationality monitor (DTC 0x4d P0550) \
+reporting/clearing via 0007d8b8/0008c348."""
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9890"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b9890"

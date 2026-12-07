@@ -1,0 +1,15 @@
+summary = """
+Mirrors CAN-received TCM fault flags into ECM OBD-II DTCs \
+(P0705/P0710/P0720/P0725/P0731-P0734/P0740/P0744-P0746/P0750/P0755/P1705/P1760) \
+via 0007d8b8."""
+role = "monitor"
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000baba0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000baba0"

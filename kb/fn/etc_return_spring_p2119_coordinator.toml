@@ -1,0 +1,14 @@
+summary = """
+Coordinator called by 0007c166 orchestrating dual-bank ETC throttle \
+return-spring and default-stop monitors (P2119 0x6f/0x70)."""
+role = "dispatch"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8fc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8fc2"

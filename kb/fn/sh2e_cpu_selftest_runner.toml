@@ -1,0 +1,14 @@
+summary = """
+Runs SH-2E CPU ALU/register self-test 000b9ec4 followed by full instruction \
+self-test 000ba048 if stage 1 passes."""
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bab32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000bab32"

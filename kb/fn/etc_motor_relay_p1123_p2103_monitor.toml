@@ -1,0 +1,14 @@
+summary = """
+ETC throttle motor power relay stuck-on/open monitor (DTC 0x68/0x69 P1123, \
+0xee P2103) using startup ADC average 000289ba."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b920e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b920e"

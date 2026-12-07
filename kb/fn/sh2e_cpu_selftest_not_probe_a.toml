@@ -1,0 +1,14 @@
+summary = """
+Helper returning ~r0 called indirectly by 000ba048 to verify JSR/RTS \
+call-return integrity (probe A)."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ba8dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000ba8dc"

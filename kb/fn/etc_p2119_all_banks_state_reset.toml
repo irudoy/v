@@ -1,0 +1,14 @@
+summary = """
+Resets shared ETC P2119 return-spring test state bytes across both throttle \
+banks under 000b8fc2."""
+role = "init"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8ed6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8ed6"

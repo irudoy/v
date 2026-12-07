@@ -1,0 +1,14 @@
+summary = """
+Checks periodic execution budget and fault flags for ECM self-test \
+coordinator 000b9e7c."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9c90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b9c90"

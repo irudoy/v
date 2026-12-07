@@ -1,0 +1,14 @@
+summary = """
+Evaluates throttle plate limp-home default-stop angle window for ETC P2119 \
+monitor 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b89c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b89c4"

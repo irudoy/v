@@ -1,0 +1,14 @@
+summary = """
+Checks ignition-off and engine-stop entry conditions for ETC return-spring \
+P2119 check under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b890c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b890c"

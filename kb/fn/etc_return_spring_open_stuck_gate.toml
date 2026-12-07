@@ -1,0 +1,14 @@
+summary = """
+Evaluates per-bank ETC throttle return-spring open-stuck preconditions \
+(gated by P0223 0xe6) under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b83ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b83ae"

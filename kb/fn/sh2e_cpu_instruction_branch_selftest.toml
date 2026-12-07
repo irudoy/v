@@ -1,0 +1,14 @@
+summary = """
+SH-2E CPU full instruction-set, addressing-mode, MAC, branch, and delay-slot \
+self-test stage 2 invoked by 000bab32."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ba048"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000ba048"

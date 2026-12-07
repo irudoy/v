@@ -292,7 +292,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "infrared-yak/fn/7mfk"
+to = "eeprom_diag_table_startup_loader/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

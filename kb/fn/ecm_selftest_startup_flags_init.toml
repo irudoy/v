@@ -1,0 +1,14 @@
+summary = """
+Initializes startup precondition flags for ECM CPU self-test top-level \
+wrapper 000b9eae."""
+role = "init"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9d8a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b9d8a"

@@ -1,0 +1,14 @@
+summary = """
+Updates per-bank ETC P2119 return-spring test completion and limp-home \
+inhibit flags under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8de4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8de4"

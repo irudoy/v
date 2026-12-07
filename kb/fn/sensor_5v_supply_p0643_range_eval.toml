@@ -1,0 +1,14 @@
+summary = """
+Evaluates 5V sensor reference supply voltage bounds for P0643/P0120 monitor \
+coordinator 000b7ee8."""
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7e38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7e38"

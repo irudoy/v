@@ -1,0 +1,14 @@
+summary = """
+Helper returning (r1 - stack_pointer) used by SH-2E CPU self-test to verify \
+stack-relative addressing."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ba8c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000ba8c0"

@@ -1,0 +1,14 @@
+summary = """
+Computes torque/throttle safety ratio via unsigned_divide (00021ce0) for \
+P0605 (0x57/0x120) monitor."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b96d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b96d2"

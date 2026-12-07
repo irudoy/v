@@ -1,0 +1,14 @@
+summary = """
+ETC throttle actuator motor current/short monitor (DTC 0xf0 P2118 bank 1, \
+0xf3 P1236 bank 2) gated by P2101/P1233."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7fa6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7fa6"

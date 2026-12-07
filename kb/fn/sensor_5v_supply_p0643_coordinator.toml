@@ -1,0 +1,14 @@
+summary = """
+Coordinator called by 0007c166 dispatching 5V sensor power supply monitor \
+reset (000b7ed6), eval (000b7e38), and reporter (000b7e6e)."""
+role = "dispatch"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7ee8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7ee8"

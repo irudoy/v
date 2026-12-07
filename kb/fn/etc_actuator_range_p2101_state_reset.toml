@@ -1,0 +1,14 @@
+summary = """
+Resets per-bank ETC P2101 tracking error debounce counters and latches \
+called by 000b82b4."""
+role = "init"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b824e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b824e"

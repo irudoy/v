@@ -1,0 +1,14 @@
+summary = """
+Helper returning ~r0 used by SH-2E CPU self-test to verify branch/subroutine \
+return integrity (probe C)."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ba922"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000ba922"

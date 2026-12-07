@@ -1,0 +1,14 @@
+summary = """
+Updates ETC throttle motor relay diagnostic readiness and failsafe status \
+flags under 000b95c4."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9548"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b9548"

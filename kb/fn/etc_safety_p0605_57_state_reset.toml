@@ -1,0 +1,14 @@
+summary = """
+Resets debounce counters and flags for ECM/ETC safety plausibility monitor \
+000b984e."""
+role = "init"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b983c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b983c"

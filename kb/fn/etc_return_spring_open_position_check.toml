@@ -1,0 +1,14 @@
+summary = """
+Checks per-bank ETC throttle opening deviation against return-spring test \
+limits (00008cb6) under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8528"

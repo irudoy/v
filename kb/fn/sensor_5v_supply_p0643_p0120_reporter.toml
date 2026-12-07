@@ -1,0 +1,14 @@
+summary = """
+Reports DTC 0xe5 (P0643 sensor power supply) and 0x56 (P0120 TPS circuit) \
+via 0007d8b8 under 000b7ee8."""
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b7e6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b7e6e"

@@ -1,0 +1,14 @@
+summary = """
+Direct tail-call thunk forwarding from 0007c166 to EEPROM diagnostic table \
+sync service 000bb780."""
+role = "service"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bb818"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000bb818"

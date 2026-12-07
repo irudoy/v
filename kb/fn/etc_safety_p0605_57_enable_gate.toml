@@ -1,0 +1,14 @@
+summary = """
+Evaluates enable mask and run preconditions for ECM/ETC safety plausibility \
+monitor P0605 (0x57/0x120)."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b964c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b964c"

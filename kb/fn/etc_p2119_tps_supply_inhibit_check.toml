@@ -1,0 +1,14 @@
+summary = """
+Checks TPS/5V supply DTC inhibits (P0120 0x56, P0643 0xe5) for ETC \
+return-spring test under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8956"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8956"

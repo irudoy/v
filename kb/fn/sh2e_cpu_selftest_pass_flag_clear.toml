@@ -1,0 +1,14 @@
+summary = """
+Clears the SH-2E CPU self-test pass byte on fault detection inside \
+000ba048."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bab22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000bab22"

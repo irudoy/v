@@ -1,0 +1,14 @@
+summary = """
+Reports ECM CPU/instruction self-test failure DTC 0x54 (P0605) via 0007d8b8 \
+under 000b9eae."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9df0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b9df0"

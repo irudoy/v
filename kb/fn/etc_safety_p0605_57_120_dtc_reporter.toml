@@ -1,0 +1,14 @@
+summary = """
+Reports ECM/ETC safety plausibility faults DTC 0x57 and 0x120 (P0605) via \
+0007d8b8."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b97d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b97d6"

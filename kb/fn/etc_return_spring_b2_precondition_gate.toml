@@ -1,0 +1,14 @@
+summary = """
+Evaluates bank 2 ETC throttle return-spring test preconditions (gated by \
+P0223 0xe6 and 00008cb6) under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8b08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8b08"

@@ -1,0 +1,14 @@
+summary = """
+Top-level ECM CPU/memory integrity self-test dispatcher sequencing init \
+(000b9d8a), coordinator (000b9e7c), and P0605 0x54 reporter (000b9df0)."""
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9eae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b9eae"

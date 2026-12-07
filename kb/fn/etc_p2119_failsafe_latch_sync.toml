@@ -1,0 +1,14 @@
+summary = """
+Synchronizes ETC P2119 return-spring fault results with global throttle \
+failsafe flags under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8f42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8f42"

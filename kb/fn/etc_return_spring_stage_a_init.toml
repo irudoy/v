@@ -1,0 +1,14 @@
+summary = """
+Initializes per-bank ETC throttle return-spring / P2119 monitor stage A \
+timers and state bytes."""
+role = "init"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b82d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b82d4"

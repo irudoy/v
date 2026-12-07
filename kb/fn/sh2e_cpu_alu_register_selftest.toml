@@ -1,0 +1,14 @@
+summary = """
+SH-2E CPU arithmetic, logic, shift, and register-file self-test stage 1 \
+invoked by 000bab32."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b9ec4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b9ec4"

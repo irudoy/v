@@ -1,0 +1,14 @@
+summary = """
+Periodic EEPROM diagnostic table dirty-check and write-back scheduler for \
+descriptor table 00024448."""
+role = "service"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000bb780"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000bb780"

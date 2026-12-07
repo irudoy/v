@@ -1,0 +1,14 @@
+summary = """
+Reports per-bank ETC default-stop fault via 0007d8b8 when P2119 dwell timer \
+expires under 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8a98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8a98"

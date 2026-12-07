@@ -1,0 +1,14 @@
+summary = """
+ETC throttle actuator position tracking range/performance monitor (DTC 0x61 \
+P2101) comparing target vs actual throttle opening."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b8040"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b8040"

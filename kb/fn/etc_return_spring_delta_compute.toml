@@ -1,0 +1,14 @@
+summary = """
+Computes absolute throttle return-spring position delta via 00022590 for ETC \
+P2119 monitor 000b8fc2."""
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b85c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b85c6"

@@ -1,0 +1,14 @@
+summary = """
+Direct tail-call thunk forwarding to throttle_motor_relay_control_update \
+(000b9614)."""
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000b963c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000b963c"
