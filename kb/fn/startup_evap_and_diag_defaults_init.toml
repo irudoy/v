@@ -1,0 +1,15 @@
+summary = """
+Startup initializer called by normal_startup_state_initialize: loads \
+EVAP/diagnostic default counters and calls \
+evap_retained_monitor_defaults_init."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002dbfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002dbfc"

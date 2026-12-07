@@ -1,0 +1,14 @@
+summary = """
+Per-bank startup initializer called by normal_startup_state_initialize: \
+seeds nominal 0x6400 (100%) fuel/O2 trim and timer words."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002dd66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002dd66"

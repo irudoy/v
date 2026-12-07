@@ -1,0 +1,14 @@
+summary = """
+Per-bank A/F sensor 1 DTC group predicate checking 4 fault indices per bank \
+(0x133/0x144-0x146 bank 1, 0x134/0x141-0x143 bank 2)."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00025b9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00025b9c"

@@ -1,0 +1,38 @@
+summary = """
+Latches completed ROM additive and XOR checksum words into diagnostic \
+readout slots and zeroes running accumulators."""
+role = "init"
+block = "memory_integrity/block"
+contract = """
+Not arithmetic: ROM self-test pass epilogue. It takes no arguments and runs \
+unconditionally after every completed pass. It performs four writes: \
+0xFFFF2B1C <- 0xFFFF3000 (XOR latch), 0xFFFF2B20 <- 0xFFFF3008 (sum latch), \
+then clears both accumulators for the next pass. It returns no result and \
+has no diagnostic channel."""
+contract_level = "code"
+
+[[ledger]]
+registry = "funcs"
+order = 28
+fields = ["role", "contract", "contract_conf"]
+contract = [0, 1]
+
+[[symbol]]
+layout = "7mfk"
+address = "00021774"
+former = ["cute-turaco/fn/7mfk-00021774"]
+
+[[symbol.evidence]]
+kind = "unbound-constant"
+supports = "contract"
+value = "000217ac"
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "contract"
+key = "sh2-decode"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00021774"

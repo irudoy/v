@@ -312,41 +312,6 @@ key = "Bounded comparison contract"
 
 [[link]]
 type = "selector"
-to = "copper-crayfish/fn"
-via = ["knock_slice_evaluator/fn", "copper-crayfish/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-For 1 <= c <= 6, calls at 0004a342 and 0004a420 use real helper 000221bc \
-with R0 = 1 and R1 = c-1 in the delay slot. This caller uses shifts 0..5. \
-Direct helper shifts 6/7, negative counts and counts >=32 are isolated \
-contexts; positive counts 8..31 are outside this executable envelope. The \
-selected mask is 1<<(c-1), without a physical channel-order claim."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0004a342"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_comparison_chain.py"""
-key = "test_knock_comparison_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_comparison_chain.py"""
-key = "test_knock_comparison_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/ignition/JK08A.knock-detection.md"
-key = "Bounded comparison contract"
-
-[[link]]
-type = "selector"
 to = "knock_current_metric_comparison_shared_flags/ram"
 slot = "bit6"
 via = ["knock_slice_evaluator/fn"]
@@ -396,6 +361,41 @@ mode values are artificial contexts without live reachability claims."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0004a2f6"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_comparison_chain.py"""
+key = "test_knock_comparison_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_knock_comparison_chain.py"""
+key = "test_knock_comparison_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/ignition/JK08A.knock-detection.md"
+key = "Bounded comparison contract"
+
+[[link]]
+type = "selector"
+to = "logical_left_shift_var_u32/fn"
+via = ["knock_slice_evaluator/fn", "logical_left_shift_var_u32/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+For 1 <= c <= 6, calls at 0004a342 and 0004a420 use real helper 000221bc \
+with R0 = 1 and R1 = c-1 in the delay slot. This caller uses shifts 0..5. \
+Direct helper shifts 6/7, negative counts and counts >=32 are isolated \
+contexts; positive counts 8..31 are outside this executable envelope. The \
+selected mask is 1<<(c-1), without a physical channel-order claim."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0004a342"
 
 [[link.evidence]]
 kind = "test"

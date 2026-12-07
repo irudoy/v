@@ -331,7 +331,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "sage-tapir/fn/7mfk"
+to = "signed_div_32_by_32_zero_guard/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -428,8 +428,8 @@ value = 13
 
 [[link]]
 type = "depends"
-to = "sage-tapir/fn"
-via = ["transformed_pulse_maximum/fn", "sage-tapir/fn"]
+to = "signed_div_32_by_32_zero_guard/fn"
+via = ["transformed_pulse_maximum/fn", "signed_div_32_by_32_zero_guard/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

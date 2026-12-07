@@ -1,0 +1,14 @@
+summary = """
+SH7058 vector 12 (0x020030) handler: toggles SYSCR1 RAME bit across a \
+SYSCR2-selected delay loop and clears DMAC DMAOR address-error flag."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027d74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027d74"

@@ -17,7 +17,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "illustrious-vulture/fn"
+to = "arithmetic_right_shift_6_i32/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -314,7 +314,7 @@ at = "jk78c:0005ffc4"
 
 [[link]]
 type = "depends"
-to = "illustrious-vulture/fn"
+to = "arithmetic_right_shift_6_i32/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

@@ -1,0 +1,13 @@
+summary = """
+ROM table of 16-bit Serial EEPROM word addresses used by \
+edr_diag_eeprom_read_erase_executor (000a8e96)."""
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00023fa4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000a8ed0"

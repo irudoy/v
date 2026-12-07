@@ -1,0 +1,14 @@
+summary = """
+Asserts SH7058 Port L bit 6 (PLDR |= 0x40) to latch the ECM main power-hold \
+relay active after startup."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027968"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027968"

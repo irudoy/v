@@ -1,0 +1,14 @@
+summary = """
+Initializes SH7058 Port C I/O direction, control, and data registers \
+(PCIOR=0x15, PCCR=0x55, PCDR=0x15, including EEPROM CS high)."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00028cdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00028cdc"

@@ -1,0 +1,14 @@
+summary = """
+Validates all 64+64 retained dual-bank LTFT learned cells against calibrated \
+lower/upper byte bounds during startup."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00026ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00026ea0"

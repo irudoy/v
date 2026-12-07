@@ -21,7 +21,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "solemn-coua/fn"
+to = "logical_right_shift_var_u32/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -204,7 +204,7 @@ separate working meanings."""
 
 [[link]]
 type = "depends"
-to = "solemn-coua/fn"
+to = "logical_right_shift_var_u32/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

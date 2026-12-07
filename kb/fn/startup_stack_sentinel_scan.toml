@@ -1,0 +1,14 @@
+summary = """
+Scans downward through the stack watermark sentinel array (0xFFFFFFFF guard \
+words) when marker 'U' is active at startup."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027de4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027de4"

@@ -1,0 +1,14 @@
+summary = """
+Enables the SH7058 on-chip Watchdog Timer by writing password/config word \
+0xa53f to WDT TCSR (0xffffec10)."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027a6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027a6c"

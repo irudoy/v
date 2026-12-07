@@ -1,0 +1,14 @@
+summary = """
+Startup entry called from application_startup_and_periodic_dispatch_loop to \
+initialize SH7058 peripherals and latch main power relay."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027b88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027b88"

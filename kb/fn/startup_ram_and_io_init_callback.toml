@@ -1,0 +1,14 @@
+summary = """
+Startup callback entry (table 0x0225e0): runs secondary RAM init 00027c50, \
+tail dispatch 00027ce4, and PFC/ATU2/DMAC init 00027d2c."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027c42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027c42"

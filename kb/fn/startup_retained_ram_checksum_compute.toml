@@ -1,0 +1,14 @@
+summary = """
+Computes 8-bit additive checksum over the retained KAM RAM region plus two \
+header words for startup integrity verification."""
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00026dc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00026dc4"

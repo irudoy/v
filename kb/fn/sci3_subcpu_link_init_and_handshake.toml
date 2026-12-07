@@ -1,0 +1,14 @@
+summary = """
+Configures Ports B/F/L and SH7058 SCI3 in clocked synchronous SPI mode, \
+transmits handshake byte 0x41, and awaits TEND completion."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027f48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027f48"

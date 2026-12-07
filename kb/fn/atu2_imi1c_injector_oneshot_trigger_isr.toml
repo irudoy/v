@@ -1,0 +1,14 @@
+summary = """
+SH7058 ATU-II IMI1C compare-match ISR (VBR+0x188): triggers cylinder 1..6 \
+one-shot injection down-counters (DCNT8A..F) via PKCRL and DSTR."""
+role = "handler"
+block = "injector_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002bf9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002bf9c"

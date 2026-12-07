@@ -1,0 +1,14 @@
+summary = """
+Initializes SH7058 Port L registers (PLIOR, PLCRH=0, PLCRL=0x4000, PLIR=0, \
+PLDR) for main relay, watchdog, and DAQ pins."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00028cea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00028cea"

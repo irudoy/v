@@ -1,0 +1,14 @@
+summary = """
+Verifies 11 redundant retained-RAM word pairs against their bitwise \
+complements (a ^ b == 0xffff); returns 0 if intact, 0xff on mismatch."""
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00026fd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00026fd0"

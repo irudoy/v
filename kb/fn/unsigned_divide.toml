@@ -25,7 +25,7 @@ contract = [1, 2, 3]
 
 [[ledger.dependency]]
 role = "homolog"
-to = "charcoal-reindeer/fn"
+to = "unsigned_div_32_by_16_zero_guard/fn"
 type = "depends"
 end = "owner"
 link_role = "homolog"
@@ -230,14 +230,6 @@ note = "Exact unsigned division helper is recovered from target callers"
 
 [[link]]
 type = "depends"
-to = "charcoal-reindeer/fn"
-layouts = ["7mfk"]
-relies = "contract"
-supports = "contract"
-role = "homolog"
-
-[[link]]
-type = "depends"
 to = "raw_q12_ramp_and_output_pair_update/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -251,3 +243,11 @@ layouts = ["7mfk"]
 relies = "level"
 supports = "identity"
 role = "consumer"
+
+[[link]]
+type = "depends"
+to = "unsigned_div_32_by_16_zero_guard/fn"
+layouts = ["7mfk"]
+relies = "contract"
+supports = "contract"
+role = "homolog"

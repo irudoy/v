@@ -243,7 +243,7 @@ relies = "contract"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "charcoal-reindeer/fn/7mfk"
+to = "unsigned_div_32_by_16_zero_guard/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

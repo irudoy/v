@@ -1,0 +1,14 @@
+summary = """
+Shutdown callback sequence (table 0x0225e4): runs CPU timer self-test, \
+clears NATS lock counter, initializes 5cf4 record, and releases main relay."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027a38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027a38"

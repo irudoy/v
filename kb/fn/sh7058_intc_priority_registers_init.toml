@@ -1,0 +1,14 @@
+summary = """
+Programs all 12 SH7058 INTC Interrupt Priority Registers (IPRA..IPRL) and \
+clears ICR during startup."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00028d3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00028d3c"

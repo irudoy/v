@@ -394,40 +394,6 @@ value = 32
 
 [[link]]
 type = "depends"
-to = "copper-crayfish/fn"
-via = ["injector_duration_array_builder/fn", "copper-crayfish/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "consumer"
-note = """
-The connected contract executes the actual admitted callee path and natural \
-return; omitted entry domains retain separate evidence."""
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
-key = "test_connected_injection_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
-key = "test_connected_stock_regions_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.fuel.md"
-key = "Connected injection calculation and raw scheduling"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.injection.md"
-key = "Connected injection calculation and raw scheduling"
-
-[[link]]
-type = "depends"
 to = "crank_tooth_ici0a_capture_and_dispatch_isr/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -478,6 +444,40 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
+
+[[link]]
+type = "depends"
+to = "logical_left_shift_var_u32/fn"
+via = ["injector_duration_array_builder/fn", "logical_left_shift_var_u32/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "consumer"
+note = """
+The connected contract executes the actual admitted callee path and natural \
+return; omitted entry domains retain separate evidence."""
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_injection_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_connected_injection_chain.py"""
+key = "test_connected_stock_regions_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.fuel.md"
+key = "Connected injection calculation and raw scheduling"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Connected injection calculation and raw scheduling"
 
 [[link]]
 type = "depends"

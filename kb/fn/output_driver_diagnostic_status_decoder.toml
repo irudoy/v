@@ -54,7 +54,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "solemn-coua/fn/7mfk"
+to = "logical_right_shift_var_u32/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]

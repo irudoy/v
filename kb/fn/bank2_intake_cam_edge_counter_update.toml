@@ -1,0 +1,14 @@
+summary = """
+Increments saturating bank 2 intake cam edge counters and sets \
+synchronization status bits for bank2_intake_cam_imi1e_capture_isr."""
+role = "service"
+block = "crank_cam/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002a4b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002a4b2"

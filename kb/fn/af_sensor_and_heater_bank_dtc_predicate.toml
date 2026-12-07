@@ -1,0 +1,14 @@
+summary = """
+Per-bank combined A/F sensor and heater DTC group predicate checking 9 fault \
+indices per bank via 000259e4."""
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00025f14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00025f14"

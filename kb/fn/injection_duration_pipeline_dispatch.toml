@@ -48,20 +48,20 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
+to = "arithmetic_right_shift_6_i32/fn"
+type = "depends"
+end = "owner"
+link_role = "consumer"
+relies = "contract"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "consumer"
 to = "fuel_throttle_release_correction_builder/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
 relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "consumer"
-to = "illustrious-vulture/fn"
-type = "depends"
-end = "owner"
-link_role = "consumer"
-relies = "contract"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -368,17 +368,17 @@ value = 35
 
 [[link]]
 type = "depends"
-to = "fuel_throttle_release_correction_builder/fn"
+to = "arithmetic_right_shift_6_i32/fn"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "contract"
 supports = "identity"
 role = "consumer"
 
 [[link]]
 type = "depends"
-to = "illustrious-vulture/fn"
+to = "fuel_throttle_release_correction_builder/fn"
 layouts = ["7mfk"]
-relies = "contract"
+relies = "structure"
 supports = "identity"
 role = "consumer"
 

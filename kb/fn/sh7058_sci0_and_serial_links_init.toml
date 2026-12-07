@@ -1,0 +1,14 @@
+summary = """
+Initializes SH7058 SCI0 synchronous serial registers (SMR0/BRR0/SCR0/SDCR0) \
+and dispatches K-line SCI and output-driver SPI init."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00028d80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00028d80"

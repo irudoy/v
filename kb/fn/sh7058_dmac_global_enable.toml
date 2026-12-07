@@ -1,0 +1,14 @@
+summary = """
+Enables the SH7058 DMAC master enable bit (DMAOR = 0x0001) during peripheral \
+initialization."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00028bf0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00028bf0"

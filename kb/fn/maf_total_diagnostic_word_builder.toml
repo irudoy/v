@@ -137,7 +137,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "copper-crayfish/fn/7mfk"
+to = "logical_left_shift_var_u32/fn/7mfk"
 relies = "contract"
 
 [[symbol]]

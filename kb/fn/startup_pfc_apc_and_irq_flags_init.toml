@@ -1,0 +1,14 @@
+summary = """
+Initializes SH7058 PFC/GPIO ports via 00028bfc, pulses ATU-II channel 11 \
+compare match, clears APC POPCR, and clears DMAC/ATU2 flags."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027d2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027d2c"

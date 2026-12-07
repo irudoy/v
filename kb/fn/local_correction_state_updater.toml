@@ -33,7 +33,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "festive-marmot/fn"
+to = "arithmetic_right_shift_11_i32/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -328,7 +328,7 @@ helpers, clamps and byte output."""
 
 [[link]]
 type = "depends"
-to = "festive-marmot/fn"
+to = "arithmetic_right_shift_11_i32/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

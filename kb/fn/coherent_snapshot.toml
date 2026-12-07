@@ -1103,19 +1103,19 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "complex-bug/fn/7mfk"
+to = "memcpy_u32_unrolled_dispatch/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "acoustic-waxbill/fn/7mfk"
+to = "memcpy_u32_short_jump_dispatch/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "certain-sloth/fn/7mfk"
+to = "memcpy_u32_short_tail_dispatch/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

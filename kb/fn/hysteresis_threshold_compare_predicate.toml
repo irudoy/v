@@ -1,0 +1,14 @@
+summary = """
+Shared hysteresis comparator: returns (value - hyst >= threshold) when state \
+is 0, else (value >= threshold)."""
+role = "kernel"
+block = "library/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00025998"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00025998"

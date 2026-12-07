@@ -48,7 +48,7 @@ scale = [10, 11, 12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "festive-marmot/fn"
+to = "arithmetic_right_shift_11_i32/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "festive-marmot/fn"
+to = "arithmetic_right_shift_11_i32/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -295,7 +295,7 @@ masked words matching 7mfk:0003c4fe), calling 0002636c at 0003c518"""
 
 [[link]]
 type = "reader"
-to = "festive-marmot/fn"
+to = "arithmetic_right_shift_11_i32/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

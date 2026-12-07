@@ -1,0 +1,14 @@
+summary = """
+Clears DMAC transfer-end flags across CHCR0..CHCR3 and clears pending ATU-II \
+timer status flags across TSR0..TSR11."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027ba4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027ba4"

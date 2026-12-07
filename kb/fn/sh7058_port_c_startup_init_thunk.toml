@@ -1,0 +1,14 @@
+summary = """
+Startup trampoline calling sh7058_port_c_startup_init (00028cdc) from \
+application_startup_and_periodic_dispatch_loop."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027b92"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027b92"

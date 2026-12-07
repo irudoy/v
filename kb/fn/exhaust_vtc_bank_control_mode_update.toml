@@ -52,7 +52,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "charcoal-reindeer/fn"
+to = "unsigned_div_32_by_16_zero_guard/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -355,7 +355,7 @@ value = 37
 
 [[link]]
 type = "depends"
-to = "charcoal-reindeer/fn"
+to = "unsigned_div_32_by_16_zero_guard/fn"
 layouts = ["7mfk"]
 relies = "contract"
 supports = "identity"

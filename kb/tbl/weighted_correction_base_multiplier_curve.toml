@@ -183,7 +183,7 @@ key = "linked"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "illustrious-vulture/fn/7mfk"
+to = "arithmetic_right_shift_6_i32/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

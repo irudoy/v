@@ -1,0 +1,14 @@
+summary = """
+Halts all SH7058 ATU-II timer counters (TSTR1/2/3 = 0) and clears all \
+channel timer status registers (TSR0..TSR11)."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000270ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000270ec"

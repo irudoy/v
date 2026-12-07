@@ -1,0 +1,14 @@
+summary = """
+Clears the SH7058 Advanced Pulse Controller output control register (POPCR = \
+0) during hardware init."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002749a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002749a"

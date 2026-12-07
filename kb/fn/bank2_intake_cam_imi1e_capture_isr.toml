@@ -1,0 +1,14 @@
+summary = """
+SH7058 ATU-II IMI1E interrupt handler (VBR+0x190): latches bank 2 intake cam \
+GR1E/TCNT0 edge, clears TSR1A, and advances cam sync state."""
+role = "handler"
+block = "crank_cam/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002a2be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002a2be"

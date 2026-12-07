@@ -1,0 +1,14 @@
+summary = """
+Tests bit 7 of byte 1 in a 3-byte DTC runtime record (returns false for -1); \
+used by ETC actuator range monitor P2101."""
+role = "monitor"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00025eec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00025eec"

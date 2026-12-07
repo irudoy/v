@@ -1,0 +1,14 @@
+summary = """
+Tests bit 0 of byte 2 in a 3-byte DTC runtime record (returns 0 for sentinel \
+index -1); used by knock fault monitor."""
+role = "monitor"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00025c16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00025c16"

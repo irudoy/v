@@ -1,0 +1,14 @@
+summary = """
+Startup dispatch called by normal_startup_state_initialize: runs all 7 \
+closed-loop A/F and catalyst diagnostic workspace initializers."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002de5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002de5c"

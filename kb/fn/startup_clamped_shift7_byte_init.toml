@@ -1,0 +1,14 @@
+summary = """
+Startup helper called by startup_initializer: clamps \
+arithmetic_right_shift_7 result at zero and stores initialization byte."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002c5c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002c5c0"

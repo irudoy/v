@@ -1,0 +1,14 @@
+summary = """
+Master SH7058 on-chip peripheral initialization sequence: stops/configures \
+ATU-II, APC, ADC, DMAC, INTC, SCI, prescalers, BSC, and WDT."""
+role = "dispatch"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000274de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000274de"

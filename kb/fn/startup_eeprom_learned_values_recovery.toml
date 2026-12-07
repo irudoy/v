@@ -1,0 +1,14 @@
+summary = """
+When complementary KAM pairs fail 00026fd0, reloads IAVL, throttle bank \
+balance, APP closed position, and ETC limits from Serial EEPROM."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00026f5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00026f5a"

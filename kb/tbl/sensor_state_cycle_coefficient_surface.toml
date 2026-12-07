@@ -312,13 +312,13 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "optimistic-woodlouse/fn/7mfk"
+to = "arithmetic_right_shift_12_i32/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "diligent-goose/fn/7mfk"
+to = "arithmetic_right_shift_13_i32/fn/7mfk"
 relies = "contract"
 
 [[symbol.evidence]]

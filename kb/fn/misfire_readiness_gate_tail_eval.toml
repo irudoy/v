@@ -1,0 +1,14 @@
+summary = """
+Tail evaluator of misfire readiness gate 000276ea checking countdown timer \
+and updating ffff24ba.bit6."""
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027768"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027768"

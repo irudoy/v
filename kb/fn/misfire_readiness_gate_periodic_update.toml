@@ -1,0 +1,14 @@
+summary = """
+Periodic scheduler task updating misfire readiness gate timers and status \
+flag ffff24ba.bit6 via misfire_dtc_record_readiness_gate."""
+role = "monitor"
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000276ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000276ea"

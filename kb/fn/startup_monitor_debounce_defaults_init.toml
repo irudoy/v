@@ -1,0 +1,14 @@
+summary = """
+Startup initializer called by normal_startup_state_initialize: loads default \
+debounce timers and thresholds into diagnostic RAM."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002dc3e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002dc3e"

@@ -1,0 +1,14 @@
+summary = """
+Per-mode EVAP leak inhibit DTC group predicate checking 6 diagnostic record \
+slots via 000259e4 (all 0xffff disabled in stock JK08A)."""
+role = "monitor"
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00025a8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00025a8c"

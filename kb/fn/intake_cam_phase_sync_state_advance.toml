@@ -1,0 +1,14 @@
+summary = """
+Advances 6-cylinder intake cam phase synchronization state machine and \
+updates capture interval via capture_interval_update."""
+role = "service"
+block = "crank_cam/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002a51e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002a51e"

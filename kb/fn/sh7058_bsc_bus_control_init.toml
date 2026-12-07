@@ -1,0 +1,14 @@
+summary = """
+Initializes SH7058 Bus State Controller registers (BCR1 = 0x000f, BCR2, WCR, \
+RAMER = 0) during startup."""
+role = "init"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000274ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000274ca"

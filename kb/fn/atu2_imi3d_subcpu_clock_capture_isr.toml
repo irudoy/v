@@ -1,0 +1,15 @@
+summary = """
+SH7058 ATU-II IMI3D input-capture ISR (VBR+0x1EC): captures GR3D edge \
+interval into ffff4074 with min/max tracking for P0605 (0x78) clock \
+monitor."""
+role = "handler"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002dea4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002dea4"

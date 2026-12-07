@@ -1,0 +1,12 @@
+summary = "Empty stub slot invoked by periodic_pending_task_dispatcher."
+role = "service"
+block = "scheduler/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00028656"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00028656"

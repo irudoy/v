@@ -1,0 +1,15 @@
+summary = """
+SH7058 ATU-II IMI1B compare-match ISR (VBR+0x184): clears TSR1A flag, \
+toggles TIOR1A output mode, and schedules GR1B second edge or disables \
+TIER1A."""
+role = "handler"
+block = "injector_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002bdbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:0002bdbc"

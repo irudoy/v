@@ -119,8 +119,8 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
-to = "copper-crayfish/fn"
-via = ["knock_selected_difference_sum/fn", "copper-crayfish/fn"]
+to = "logical_left_shift_var_u32/fn"
+via = ["knock_selected_difference_sum/fn", "logical_left_shift_var_u32/fn"]
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

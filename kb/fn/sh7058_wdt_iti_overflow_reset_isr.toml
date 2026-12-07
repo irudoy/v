@@ -1,0 +1,15 @@
+summary = """
+SH7058 WDT interval timer overflow ISR (vector 224 at VBR 0x020004): stops \
+WDT (0xa518), clears retained RAM magic ffff5cf6, and jumps to reset \
+vector."""
+role = "handler"
+block = "startup/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00027a7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:00027a7c"

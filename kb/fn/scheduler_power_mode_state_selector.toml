@@ -1,0 +1,14 @@
+summary = """
+Periodic scheduler task selecting operating power mode (0/1/2) in RAM \
+ffff84a8 for application_startup_and_periodic_dispatch_loop."""
+role = "dispatch"
+block = "scheduler/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000277ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+at = "7mfk:000277ac"
