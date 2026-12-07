@@ -9809,20 +9809,80 @@
     },
     {
       "address": "0xFFFF6201",
-      "candidate": false,
-      "conversion": {
-        "factor": 1.0,
-        "offset": 0.0
-      },
       "description": "Rotational Idle gate/abort reason code.",
       "digits": 0,
       "group": "Rotational Idle",
       "label": "RI abort reason",
       "name": "ri_abort_reason",
       "origin": "runtime_state",
-      "scale": "raw count",
+      "scale": "enumeration: 0 NONE, 1 CONFIG_INVALID, 2 MODE_OFF, 3 SLOT_DISABLED, 4 ASCD_MAIN_ON, 5 RL_NOT_IDLE, 6 MENU_OPEN, 7 NOT_STATIONARY, 8 PEDAL_PRESSED, 9 BRAKE_PRESSED, 10 NOT_PN, 11 RPM_LOW, 12 RPM_HIGH, 13 ECU_FAULT, 14 USER_TOGGLE_OFF, 15 REARM_ACTIVE",
       "signed": false,
-      "unit": "count",
+      "values": [
+        {
+          "name": "NONE",
+          "value": 0
+        },
+        {
+          "name": "CONFIG_INVALID",
+          "value": 1
+        },
+        {
+          "name": "MODE_OFF",
+          "value": 2
+        },
+        {
+          "name": "SLOT_DISABLED",
+          "value": 3
+        },
+        {
+          "name": "ASCD_MAIN_ON",
+          "value": 4
+        },
+        {
+          "name": "RL_NOT_IDLE",
+          "value": 5
+        },
+        {
+          "name": "MENU_OPEN",
+          "value": 6
+        },
+        {
+          "name": "NOT_STATIONARY",
+          "value": 7
+        },
+        {
+          "name": "PEDAL_PRESSED",
+          "value": 8
+        },
+        {
+          "name": "BRAKE_PRESSED",
+          "value": 9
+        },
+        {
+          "name": "NOT_PN",
+          "value": 10
+        },
+        {
+          "name": "RPM_LOW",
+          "value": 11
+        },
+        {
+          "name": "RPM_HIGH",
+          "value": 12
+        },
+        {
+          "name": "ECU_FAULT",
+          "value": 13
+        },
+        {
+          "name": "USER_TOGGLE_OFF",
+          "value": 14
+        },
+        {
+          "name": "REARM_ACTIVE",
+          "value": 15
+        }
+      ],
       "width": 1
     },
     {
@@ -9830,17 +9890,16 @@
       "candidate": false,
       "conversion": {
         "factor": 1.0,
-        "offset": 0.0
+        "offset": 1.0
       },
-      "description": "Map slot index read by Rotational Idle.",
+      "description": "Map slot index read by Rotational Idle (0..4 -> Map 1..5).",
       "digits": 0,
       "group": "Rotational Idle",
       "label": "RI active slot",
       "name": "ri_slot",
       "origin": "runtime_state",
-      "scale": "raw count",
+      "scale": "raw + 1; 0 through 4 select Maps 1 through 5",
       "signed": false,
-      "unit": "count",
       "width": 1
     },
     {
@@ -9863,38 +9922,102 @@
     },
     {
       "address": "0xFFFF6204",
+      "description": "Rotational Idle cylinder fuel-cut master enable flag.",
+      "digits": 0,
+      "group": "Rotational Idle",
+      "label": "RI cut enable",
+      "name": "ri_cut_enable",
+      "origin": "runtime_state",
+      "scale": "enumeration: 0 OFF, 1 ON",
+      "signed": false,
+      "values": [
+        {
+          "name": "OFF",
+          "value": 0
+        },
+        {
+          "name": "ON",
+          "value": 1
+        }
+      ],
+      "width": 1
+    },
+    {
+      "address": "0xFFFF6205",
       "candidate": false,
       "conversion": {
-        "factor": 0.1,
+        "factor": 0.390625,
         "offset": 0.0
       },
-      "description": "Rotational Idle cylinder fuel-cut fraction q.",
+      "description": "Rotational Idle cylinder fuel-cut fraction q (0..255).",
       "digits": 1,
       "group": "Rotational Idle",
       "label": "RI cut fraction q",
       "name": "ri_cut_q",
       "origin": "runtime_state",
-      "scale": "raw / 10 percent",
+      "scale": "raw * 100 / 256 percent",
       "signed": false,
       "unit": "percent",
-      "width": 2
+      "width": 1
     },
     {
       "address": "0xFFFF6202",
-      "candidate": false,
-      "conversion": {
-        "factor": 1.0,
-        "offset": 0.0
-      },
+      "bits": [
+        {
+          "bit": 0,
+          "name": "ACTIVE_ACTUATING"
+        },
+        {
+          "bit": 2,
+          "name": "PN_OK"
+        },
+        {
+          "bit": 3,
+          "name": "STATIONARY_OK"
+        },
+        {
+          "bit": 4,
+          "name": "BUTTON_HELD"
+        },
+        {
+          "bit": 5,
+          "name": "ATTEMPT_FAILED"
+        },
+        {
+          "bit": 6,
+          "name": "MISFIRE_OWNED"
+        },
+        {
+          "bit": 7,
+          "name": "CONFIG_VALID"
+        }
+      ],
       "description": "Rotational Idle status flags.",
       "digits": 0,
       "group": "Rotational Idle",
       "label": "RI flags",
       "name": "ri_flags",
       "origin": "runtime_state",
-      "scale": "raw count",
+      "scale": "bits: 0 ACTIVE_ACTUATING, 2 PN_OK, 3 STATIONARY_OK, 4 BUTTON_HELD, 5 ATTEMPT_FAILED, 6 MISFIRE_OWNED, 7 CONFIG_VALID",
       "signed": false,
-      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF6209",
+      "candidate": false,
+      "conversion": {
+        "factor": -1.0,
+        "offset": 110.0
+      },
+      "description": "Rotational Idle fixed ignition command (110 - raw deg BTDC).",
+      "digits": 0,
+      "group": "Rotational Idle",
+      "label": "RI ignition command",
+      "name": "ri_ign_cmd",
+      "origin": "runtime_state",
+      "scale": "110 - raw degBTDC",
+      "signed": false,
+      "unit": "degBTDC",
       "width": 1
     },
     {
@@ -9905,7 +10028,7 @@
       "label": "RI phase",
       "name": "ri_phase",
       "origin": "runtime_state",
-      "scale": "enumeration: 0 IDLE, 1 ACTIVE, 2 EXITING",
+      "scale": "enumeration: 0 IDLE, 1 ACTIVE, 2 RAMP_OUT, 3 COOLDOWN",
       "signed": false,
       "values": [
         {
@@ -9917,11 +10040,91 @@
           "value": 1
         },
         {
-          "name": "EXITING",
+          "name": "RAMP_OUT",
           "value": 2
+        },
+        {
+          "name": "COOLDOWN",
+          "value": 3
         }
       ],
       "width": 1
+    },
+    {
+      "address": "0xFFFF6210",
+      "candidate": false,
+      "conversion": {
+        "factor": 0.00152587890625,
+        "offset": 0.0
+      },
+      "description": "Rotational Idle Q8 PI cut-fraction integrator term.",
+      "digits": 1,
+      "group": "Rotational Idle",
+      "label": "RI PI integrator",
+      "name": "ri_integrator",
+      "origin": "runtime_state",
+      "scale": "raw * 100 / 65536 percent",
+      "signed": true,
+      "unit": "percent",
+      "width": 4
+    },
+    {
+      "address": "0xFFFF620E",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Rotational Idle engine speed error (actual - target; positive raises q).",
+      "digits": 1,
+      "group": "Rotational Idle",
+      "label": "RI RPM error",
+      "name": "ri_rpm_error",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": true,
+      "unit": "rpm",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF6207",
+      "description": "Rotational Idle trim/learning/ISC freeze gate (STFT, LTFT, IAVL, ISC).",
+      "digits": 0,
+      "group": "Rotational Idle",
+      "label": "RI suppress trims",
+      "name": "ri_suppress_trims",
+      "origin": "runtime_state",
+      "scale": "enumeration: 0 OFF, 1 ON",
+      "signed": false,
+      "values": [
+        {
+          "name": "OFF",
+          "value": 0
+        },
+        {
+          "name": "ON",
+          "value": 1
+        }
+      ],
+      "width": 1
+    },
+    {
+      "address": "0xFFFF620C",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Rotational Idle slot target engine speed.",
+      "digits": 0,
+      "group": "Rotational Idle",
+      "label": "RI target RPM",
+      "name": "ri_target_rpm",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": false,
+      "unit": "rpm",
+      "width": 2
     },
     {
       "address": "0xFFFF6228",
@@ -9935,6 +10138,24 @@
       "group": "Rotational Idle",
       "label": "RI total cuts",
       "name": "ri_total_cuts",
+      "origin": "runtime_state",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF6226",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Cumulative Rotational Idle injection event counter.",
+      "digits": 0,
+      "group": "Rotational Idle",
+      "label": "RI total events",
+      "name": "ri_total_events",
       "origin": "runtime_state",
       "scale": "raw count",
       "signed": false,
@@ -10707,6 +10928,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF122A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Idle air target input term prior to opening-area scaling.",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "Idle air target",
+      "name": "idle_air_target_raw",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF1710",
       "candidate": false,
       "conversion": {
@@ -10723,6 +10962,24 @@
       "signed": true,
       "unit": "count",
       "width": 1
+    },
+    {
+      "address": "0xFFFF133E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Saturated idle throttle opening-area upper bound.",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "Idle opening area",
+      "name": "idle_opening_area_raw",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
     },
     {
       "address": "0xFFFF2266",
@@ -10795,6 +11052,60 @@
       "signed": false,
       "unit": "count",
       "width": 2
+    },
+    {
+      "address": "0xFFFF4960",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Learned closed-loop idle speed control offset (0x00044408 / 0x00043E62).",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "ISC learned offset",
+      "name": "isc_learned_offset",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": true,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF1230",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Live idle speed control closed-loop feedback term.",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "ISC live feedback",
+      "name": "isc_live_feedback",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": true,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF13F7",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Idle speed control underspeed latch state.",
+      "digits": 0,
+      "group": "Throttle & Idle",
+      "label": "ISC underspeed latch",
+      "name": "isc_underspeed_latch",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
     },
     {
       "address": "0xFFFF275E",
@@ -11209,6 +11520,42 @@
       "width": 2
     },
     {
+      "address": "0xFFFF27DE",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Transmission current gear decoded from CAN 0x174.",
+      "digits": 0,
+      "group": "Torque & Transmission",
+      "label": "TCM 0x174 current gear",
+      "name": "tcm_174_current_gear",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF266A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Transmission target gear decoded from CAN 0x174.",
+      "digits": 0,
+      "group": "Torque & Transmission",
+      "label": "TCM 0x174 target gear",
+      "name": "tcm_174_target_gear",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF186A",
       "candidate": false,
       "conversion": {
@@ -11286,8 +11633,26 @@
         "ri_flags",
         "ri_slot",
         "ri_cut_q",
+        "ri_suppress_trims",
         "ri_air_cmd",
-        "ri_total_cuts"
+        "ri_rpm_error",
+        "ri_integrator"
+      ]
+    },
+    {
+      "divider": 1,
+      "id": "rotational_idle_isc",
+      "label": "Rotational Idle & ISC Freeze",
+      "slots": [
+        "ri_phase",
+        "ri_cut_q",
+        "ri_suppress_trims",
+        "ri_air_cmd",
+        "isc_live_feedback",
+        "isc_underspeed_latch",
+        "isc_learned_offset",
+        "idle_opening_area_raw",
+        "tcm_174_current_gear"
       ]
     },
     {

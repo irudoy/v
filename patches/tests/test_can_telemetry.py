@@ -471,5 +471,86 @@ class RuntimeStateSpanTest(unittest.TestCase):
             )
 
 
+class DynamicWatchCatalogTest(unittest.TestCase):
+    def test_rotational_idle_entries_and_presets_match_ricf_v2_layout(self):
+        from patches import can_telemetry_watch_catalog
+        from tools.logs import can_telemetry_schema
+
+        catalog = can_telemetry_watch_catalog.build_catalog()
+        params = {item["name"]: item for item in catalog["parameters"]}
+
+        self.assertEqual(params["ri_cut_enable"]["address"], "0xFFFF6204")
+        self.assertEqual(params["ri_cut_enable"]["width"], 1)
+        self.assertFalse(params["ri_cut_enable"]["signed"])
+
+        self.assertEqual(params["ri_cut_q"]["address"], "0xFFFF6205")
+        self.assertEqual(params["ri_cut_q"]["width"], 1)
+        self.assertFalse(params["ri_cut_q"]["signed"])
+        self.assertAlmostEqual(
+            params["ri_cut_q"]["conversion"]["factor"], 100.0 / 256.0
+        )
+        self.assertEqual(params["ri_cut_q"]["digits"], 1)
+
+        self.assertEqual(
+            [row["name"] for row in params["ri_phase"]["values"]],
+            ["IDLE", "ACTIVE", "RAMP_OUT", "COOLDOWN"],
+        )
+        self.assertEqual(len(params["ri_abort_reason"]["values"]), 16)
+        self.assertEqual(
+            {row["bit"]: row["name"] for row in params["ri_flags"]["bits"]},
+            {
+                0: "ACTIVE_ACTUATING",
+                2: "PN_OK",
+                3: "STATIONARY_OK",
+                4: "BUTTON_HELD",
+                5: "ATTEMPT_FAILED",
+                6: "MISFIRE_OWNED",
+                7: "CONFIG_VALID",
+            },
+        )
+        self.assertEqual(params["ri_slot"]["conversion"], {"factor": 1.0, "offset": 1.0})
+        self.assertEqual(params["ri_integrator"]["address"], "0xFFFF6210")
+        self.assertEqual(params["ri_integrator"]["width"], 4)
+        self.assertTrue(params["ri_integrator"]["signed"])
+        self.assertAlmostEqual(
+            params["ri_integrator"]["conversion"]["factor"], 100.0 / 65536.0
+        )
+
+        expected_stock = {
+            "isc_live_feedback": ("0xFFFF1230", 2, True),
+            "isc_underspeed_latch": ("0xFFFF13F7", 1, False),
+            "isc_learned_offset": ("0xFFFF4960", 2, True),
+            "idle_air_target_raw": ("0xFFFF122A", 2, False),
+            "idle_opening_area_raw": ("0xFFFF133E", 2, False),
+            "tcm_174_target_gear": ("0xFFFF266A", 1, False),
+            "tcm_174_current_gear": ("0xFFFF27DE", 1, False),
+        }
+        for name, (addr, width, signed) in expected_stock.items():
+            with self.subTest(parameter=name):
+                self.assertIn(name, params)
+                self.assertEqual(params[name]["address"], addr)
+                self.assertEqual(params[name]["width"], width)
+                self.assertEqual(params[name]["signed"], signed)
+
+        presets = {item["id"]: item for item in catalog["presets"]}
+        for preset_id, expected_groups in (
+            ("rotational_idle", 2),
+            ("rotational_idle_isc", 2),
+        ):
+            with self.subTest(preset=preset_id):
+                preset = presets[preset_id]
+                slots = [
+                    can_telemetry_schema.WatchSlotSpec(
+                        name=slot_name,
+                        address=int(params[slot_name]["address"], 16),
+                        width=params[slot_name]["width"],
+                        signed=params[slot_name]["signed"],
+                    )
+                    for slot_name in preset["slots"]
+                ]
+                groups = can_telemetry_schema.pack_watch_slots(slots)
+                self.assertEqual(len(groups), expected_groups)
+
+
 if __name__ == "__main__":
     unittest.main()

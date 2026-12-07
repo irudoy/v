@@ -2,7 +2,7 @@
 """Auto-generate the Dynamic Watch RAM catalog for CAN Telemetry v3.
 
 Harvests every watchable aligned RAM parameter on JK08A (7mfk) from:
-- Custom firmware runtimes: Rolling Launch, Rotational Idle, Map Switching,
+- Custom firmware runtimes: Launch Control, Rotational Idle, Map Switching,
   and CAN Telemetry internal knock-margin latches.
 - All named, width-bound ECU RAM meanings in ``kb/ram/*.toml`` inside the
   SH7058 safe on-chip RAM window ``0xFFFF0000..0xFFFFBFFF``.
@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import launch_control
+from patches import rotational_idle
 from tools.logs import can_telemetry_schema
 
 
@@ -277,25 +278,53 @@ def _rotational_idle_entries():
     with ROTATIONAL_IDLE_LAYOUT.open("rb") as handle:
         layout = tomllib.load(handle)
     base = layout["ram"]["active_start"]
+    phase_scale = "enumeration: " + ", ".join(
+        f"{int(member)} {member.name}" for member in rotational_idle.Phase
+    )
+    abort_scale = "enumeration: " + ", ".join(
+        f"{int(member)} {member.name}" for member in rotational_idle.AbortReason
+    )
     specs = (
         ("ri_phase", "RI phase", base + 0x00, 1, False,
-         "enumeration: 0 IDLE, 1 ACTIVE, 2 EXITING", 0,
+         phase_scale, 0,
          "Rotational Idle state machine phase."),
         ("ri_abort_reason", "RI abort reason", base + 0x01, 1, False,
-         "raw count", 0,
+         abort_scale, 0,
          "Rotational Idle gate/abort reason code."),
         ("ri_flags", "RI flags", base + 0x02, 1, False,
-         "raw count", 0,
+         "bits: 0 ACTIVE_ACTUATING, 2 PN_OK, 3 STATIONARY_OK, 4 BUTTON_HELD, "
+         "5 ATTEMPT_FAILED, 6 MISFIRE_OWNED, 7 CONFIG_VALID", 0,
          "Rotational Idle status flags."),
         ("ri_slot", "RI active slot", base + 0x03, 1, False,
-         "raw count", 0,
-         "Map slot index read by Rotational Idle."),
-        ("ri_cut_q", "RI cut fraction q", base + 0x04, 2, False,
-         "raw / 10 percent", 1,
-         "Rotational Idle cylinder fuel-cut fraction q."),
+         "raw + 1; 0 through 4 select Maps 1 through 5", 0,
+         "Map slot index read by Rotational Idle (0..4 -> Map 1..5)."),
+        ("ri_cut_enable", "RI cut enable", base + 0x04, 1, False,
+         "enumeration: 0 OFF, 1 ON", 0,
+         "Rotational Idle cylinder fuel-cut master enable flag."),
+        ("ri_cut_q", "RI cut fraction q", base + 0x05, 1, False,
+         "raw * 100 / 256 percent", 1,
+         "Rotational Idle cylinder fuel-cut fraction q (0..255)."),
+        ("ri_suppress_trims", "RI suppress trims", base + 0x07, 1, False,
+         "enumeration: 0 OFF, 1 ON", 0,
+         "Rotational Idle trim/learning/ISC freeze gate (STFT, LTFT, IAVL, ISC)."),
+        ("ri_ign_cmd", "RI ignition command", base + 0x09, 1, False,
+         "110 - raw degBTDC", 0,
+         "Rotational Idle fixed ignition command (110 - raw deg BTDC)."),
         ("ri_air_cmd", "RI air command", base + 0x0A, 2, False,
          "raw count", 0,
          "Rotational Idle additional ISC air command."),
+        ("ri_target_rpm", "RI target RPM", base + 0x0C, 2, False,
+         "raw * 12.5 rpm", 0,
+         "Rotational Idle slot target engine speed."),
+        ("ri_rpm_error", "RI RPM error", base + 0x0E, 2, True,
+         "raw * 12.5 rpm", 1,
+         "Rotational Idle engine speed error (actual - target; positive raises q)."),
+        ("ri_integrator", "RI PI integrator", base + 0x10, 4, True,
+         "raw * 100 / 65536 percent", 1,
+         "Rotational Idle Q8 PI cut-fraction integrator term."),
+        ("ri_total_events", "RI total events", base + 0x26, 2, False,
+         "raw count", 0,
+         "Cumulative Rotational Idle injection event counter."),
         ("ri_total_cuts", "RI total cuts", base + 0x28, 2, False,
          "raw count", 0,
          "Cumulative Rotational Idle fuel-cut event counter."),
@@ -307,6 +336,40 @@ def _rotational_idle_entries():
             digits=digits, description=desc,
         )
         for name, label, addr, width, signed, scale, digits, desc in specs
+    ]
+
+
+def _stock_idle_and_tcm_entries():
+    specs = (
+        ("isc_live_feedback", "ISC live feedback", 0xFFFF1230, 2, True,
+         "raw count", "Throttle & Idle", 0,
+         "Live idle speed control closed-loop feedback term."),
+        ("isc_underspeed_latch", "ISC underspeed latch", 0xFFFF13F7, 1, False,
+         "raw count", "Throttle & Idle", 0,
+         "Idle speed control underspeed latch state."),
+        ("isc_learned_offset", "ISC learned offset", 0xFFFF4960, 2, True,
+         "raw count", "Throttle & Idle", 0,
+         "Learned closed-loop idle speed control offset (0x00044408 / 0x00043E62)."),
+        ("idle_air_target_raw", "Idle air target", 0xFFFF122A, 2, False,
+         "raw count", "Throttle & Idle", 0,
+         "Idle air target input term prior to opening-area scaling."),
+        ("idle_opening_area_raw", "Idle opening area", 0xFFFF133E, 2, False,
+         "raw count", "Throttle & Idle", 0,
+         "Saturated idle throttle opening-area upper bound."),
+        ("tcm_174_target_gear", "TCM 0x174 target gear", 0xFFFF266A, 1, False,
+         "raw count", "Torque & Transmission", 0,
+         "Transmission target gear decoded from CAN 0x174."),
+        ("tcm_174_current_gear", "TCM 0x174 current gear", 0xFFFF27DE, 1, False,
+         "raw count", "Torque & Transmission", 0,
+         "Transmission current gear decoded from CAN 0x174."),
+    )
+    return [
+        _make_entry(
+            name=name, label=label, address=addr, width=width, signed=signed,
+            scale=scale, group=group, origin="ecu_ram",
+            digits=digits, description=desc,
+        )
+        for name, label, addr, width, signed, scale, group, digits, desc in specs
     ]
 
 
@@ -462,8 +525,26 @@ def _presets(available_names):
                 "ri_flags",
                 "ri_slot",
                 "ri_cut_q",
+                "ri_suppress_trims",
                 "ri_air_cmd",
-                "ri_total_cuts",
+                "ri_rpm_error",
+                "ri_integrator",
+            ],
+        },
+        {
+            "id": "rotational_idle_isc",
+            "label": "Rotational Idle & ISC Freeze",
+            "divider": 1,
+            "slots": [
+                "ri_phase",
+                "ri_cut_q",
+                "ri_suppress_trims",
+                "ri_air_cmd",
+                "isc_live_feedback",
+                "isc_underspeed_latch",
+                "isc_learned_offset",
+                "idle_opening_area_raw",
+                "tcm_174_current_gear",
             ],
         },
         {
@@ -526,6 +607,7 @@ def build_catalog():
     entries.extend(_launch_control_entries())
     entries.extend(_rotational_idle_entries())
     entries.extend(_map_switching_and_telemetry_entries())
+    entries.extend(_stock_idle_and_tcm_entries())
     existing_names = {entry["name"] for entry in entries}
     existing_addresses = {(int(entry["address"], 16), entry["width"]) for entry in entries}
     entries.extend(_kb_ram_entries(existing_names, existing_addresses))
