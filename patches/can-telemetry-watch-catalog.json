@@ -2873,6 +2873,24 @@
       "width": 2
     },
     {
+      "address": "0xFFFF10CA",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit crank-tooth engine-speed word (12.5 RPM/count) indexing timing_addend_word_multiplier, timing_compositor_surface_multiplier, fuel_raw_lookup_15f1_curve, and transformed_pulse_maximum (000521a8).",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Crank tooth rpm div 12p5 snapshot word",
+      "name": "crank_tooth_rpm_div_12p5_snapshot_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF1937",
       "candidate": false,
       "conversion": {
@@ -4648,6 +4666,24 @@
       "width": 2
     },
     {
+      "address": "0xFFFF11EB",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 8-bit live engine speed min(255, ffff1196>>7) (25 RPM/count) written by engine_speed_rpm_div_25_byte_publisher (000384cc), snapshotted to rpm_div_25_snapshot_byte by coherent_snapshot (00020dfe), and consumed by BFS/misfire/switch builders.",
+      "digits": 0,
+      "group": "ECU RAM",
+      "label": "Rpm div 25 live byte",
+      "name": "rpm_div_25_live_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF11B3",
       "candidate": false,
       "conversion": {
@@ -5260,6 +5296,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF8513",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bitfield updated by crank_tooth_ici0a_capture_and_dispatch_isr (00028ea2) and sequential_injection_event_task (00054a44) whose bit 5 selects snapshot lead ffff2364 vs fallback constant 3.",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Crank event injection lead mode flags",
+      "name": "crank_event_injection_lead_mode_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF48DC",
       "candidate": false,
       "conversion": {
@@ -5437,6 +5491,60 @@
       "signed": false,
       "unit": "count",
       "width": 1
+    },
+    {
+      "address": "0xFFFF4555",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 8-bit saturating engine-event counter incremented on every firing event by sequential_injection_event_task (00054a44) and read by coherent_snapshot (00020dfe) and ignition_startup_retard_ramp_update (0004bf6c).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Engine event injection counter byte",
+      "name": "engine_event_injection_counter_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF40B6",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit Bank 1 EVAP vapor fuel compensation multiplier (neutral 0x6400) written by evap_purge_control_periodic_update (00069374) and applied in injection_pulse_precursor_builder (0004e974).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Evap vapor fuel comp factor b1",
+      "name": "evap_vapor_fuel_comp_factor_b1",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF40B8",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit Bank 2 EVAP vapor fuel compensation multiplier (neutral 0x6400) written by evap_purge_control_periodic_update (00069374) and applied in injection_pulse_precursor_builder (0004e974).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Evap vapor fuel comp factor b2",
+      "name": "evap_vapor_fuel_comp_factor_b2",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
     },
     {
       "address": "0xFFFF56E7",
@@ -5718,6 +5826,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF230C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit composite fuel accumulator written by fuel_composite_accumulator_update (00054ee0), summed into ffff231a by fuel_base_accumulator (000554ae), and subtracted in ignition_load_delta_scaled_word_builder (0004ab94).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel composite accumulator word",
+      "name": "fuel_composite_accumulator_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF15DC",
       "candidate": false,
       "conversion": {
@@ -5752,6 +5878,24 @@
       "signed": false,
       "unit": "count",
       "width": 1
+    },
+    {
+      "address": "0xFFFF1A66",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Signed 16-bit intake-port wall-wetting fuel-film transient transfer word computed by fuel_film_transient_transfer_update (0005279c) and consumed by 0005262e, 000528be, 00052902, and 0004e614.",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel film transient transfer word",
+      "name": "fuel_film_transient_transfer_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": true,
+      "unit": "count",
+      "width": 2
     },
     {
       "address": "0xFFFF2497",
@@ -5984,6 +6128,42 @@
       "width": 1
     },
     {
+      "address": "0xFFFF15DD",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 8-bit base multiplier looked up from 00012422 by fuel_threshold_flags_and_rate_limited_update (0005525a) to form ffff15da.",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel rate limited enrichment base",
+      "name": "fuel_rate_limited_enrichment_base",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF15DA",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit rate-limited and upper-capped fuel enrichment term updated by fuel_threshold_flags_and_rate_limited_update (0005525a), summed in fuel_base_accumulator (000554ae), and checked in ltft_sensor_ready_permit_check (000577b2).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel rate limited enrichment word",
+      "name": "fuel_rate_limited_enrichment_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
       "address": "0xFFFF12E7",
       "candidate": false,
       "conversion": {
@@ -6071,6 +6251,42 @@
       "signed": false,
       "unit": "count",
       "width": 1
+    },
+    {
+      "address": "0xFFFF150A",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 8-bit transient fuel gain byte (half of 00012176 when s16[ffff1a66]<0, else 64) written by transient_fuel_term_coordinator (000528be) and multiplied in transient_fuel_additive (00052902).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel transient negative gain byte",
+      "name": "fuel_transient_negative_gain_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF15FC",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit saturated product min(0xffff, 4*u8[ffff17ef]*u8[ffff1601]) written by fuel_upper_bound_blend_update (00052f00) and consumed by ignition_retard_subtraction_term_builder (0004ba48) and ltft_raw_word_publisher (00057b26).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Fuel upper blend saturated word",
+      "name": "fuel_upper_blend_saturated_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
     },
     {
       "address": "0xFFFF90F0",
@@ -6464,6 +6680,42 @@
       "width": 2
     },
     {
+      "address": "0xFFFF340C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 8-bit injection-end angle add-on summed with lookup(00012302) before 2*min(sum, 209) in injection_end_angle_and_mode_state_update (00056bd0).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Injection end angle normal addon",
+      "name": "injection_end_angle_normal_addon",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF1526",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bitmask of fired cylinder one-hot bits ORed on each engine event by sequential_injection_event_task (00054a44) and maintained by injection_catchup_timer_and_mask_update (000514d0).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Injection event fired cyl mask",
+      "name": "injection_event_fired_cyl_mask",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF1935",
       "candidate": false,
       "conversion": {
@@ -6806,6 +7058,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF2333",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Scheduler snapshot of delayed injection-start intra-event angle (4 deg CA/count) copied by coherent_snapshot (00020dfe) and consumed by sequential_injection_event_task (00054a44).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Injection start intra event snap",
+      "name": "injection_start_intra_event_snap",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF23F0",
       "candidate": false,
       "conversion": {
@@ -6817,6 +7087,24 @@
       "group": "Fuel",
       "label": "Injection start lead events",
       "name": "injection_start_lead_events",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF2364",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Scheduler snapshot of injection start lead in 120-degree engine events copied by coherent_snapshot (00020dfe) and consumed by sequential_injection_event_task (00054a44).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Injection start lead events snap",
+      "name": "injection_start_lead_events_snap",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
@@ -7002,6 +7290,60 @@
       "signed": false,
       "unit": "count",
       "width": 1
+    },
+    {
+      "address": "0xFFFF84EC",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bitfield whose bit 7 latches a pending delayed injection-start ATU-II IMI1A compare (set by 0002b64a, cleared by injector_event_isr 0002be40, read by 00028ea2 and 00054a44).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Injector delayed start pending flags",
+      "name": "injector_delayed_start_pending_flags",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF8514",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Active/scheduled cylinder bitmask word updated by sequential_injection_event_task (00054a44) and injector_event_isr (0002be40).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Injector event active cyl mask word",
+      "name": "injector_event_active_cyl_mask_word",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF241C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit live minimum injection pulse duration written by 00056714/00056a7a, snapshotted by coherent_snapshot (00020dfe) to injector_minimum_pulse_duration_snapshot, and consumed by transformed_pulse_maximum (000521a8).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Injector minimum pulse duration live",
+      "name": "injector_minimum_pulse_duration_live",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
     },
     {
       "address": "0xFFFF23AA",
@@ -7562,6 +7904,60 @@
       "signed": false,
       "unit": "V",
       "width": 2
+    },
+    {
+      "address": "0xFFFF3998",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 32-bit Bank 1 MAF-word correction divisor K (base of pair ffff3998/ffff399c) produced by maf_bank_correction_factor_builder and applied by maf_bank_input_preprocessor (0003ae8a).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Maf bank corr factor k b1 u32",
+      "name": "maf_bank_corr_factor_k_b1_u32",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 4
+    },
+    {
+      "address": "0xFFFF399C",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 32-bit Bank 2 MAF-word correction divisor K (second element of ffff3998 pair) produced by maf_bank_correction_factor_builder and applied by maf_bank_input_preprocessor (0003ae8a).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Maf bank corr factor k b2 u32",
+      "name": "maf_bank_corr_factor_k_b2_u32",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 4
+    },
+    {
+      "address": "0xFFFF3976",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Bitmask (bit 0 = Bank 1, bit 1 = Bank 2) tracking first-pass initialization in maf_bank_input_preprocessor (0003ae8a).",
+      "digits": 0,
+      "group": "Fuel",
+      "label": "Maf bank init done mask",
+      "name": "maf_bank_init_done_mask",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
     },
     {
       "address": "0xFFFF1E00",
@@ -10429,6 +10825,24 @@
       "width": 1
     },
     {
+      "address": "0xFFFF1FC6",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 8-bit pre-calibration battery ADC byte uint8(ffff1d6e>>2) written by battery_voltage_publish (00039a9e) before Q1.15 scaling into battery_voltage.",
+      "digits": 0,
+      "group": "Temperatures & Supply",
+      "label": "Battery voltage adc raw byte",
+      "name": "battery_voltage_adc_raw_byte",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 1
+    },
+    {
       "address": "0xFFFF1D6E",
       "candidate": false,
       "conversion": {
@@ -10440,6 +10854,24 @@
       "group": "Temperatures & Supply",
       "label": "Battery voltage adc sample",
       "name": "battery_voltage_adc_sample",
+      "origin": "ecu_ram",
+      "scale": "raw count",
+      "signed": false,
+      "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF1FC4",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Unsigned 16-bit copy of battery_voltage_adc_sample (ffff1d6e) written by battery_voltage_publish (00039a9e).",
+      "digits": 0,
+      "group": "Temperatures & Supply",
+      "label": "Battery voltage adc sample copy",
+      "name": "battery_voltage_adc_sample_copy",
       "origin": "ecu_ram",
       "scale": "raw count",
       "signed": false,
