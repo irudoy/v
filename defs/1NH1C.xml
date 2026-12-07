@@ -43,14 +43,14 @@
 
     <table type="Switch" name="DTC P0306 [index 9] - 1/2 Descriptor" category="Diagnostics//DTC"
            storageaddress="0x122E8" storagetype="uint8" sizey="12" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 9 (misfire): Cylinder 6 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 9 (misfire): Cylinder 6 misfire detected (P0306). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="05 05 0D 00 00 00 03 06 40 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0306 [index 9] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10D56" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 9 (misfire): Cylinder 6 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 9 (misfire): Cylinder 6 misfire detected (P0306). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 B0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -58,14 +58,14 @@
     <table type="Switch" name="DTC P0305 [index 10] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x122F4" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 10 (misfire): Cylinder 5 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 10 (misfire): Cylinder 5 misfire detected (P0305). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="05 04 0D 00 00 00 03 05 40 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0305 [index 10] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10D54" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 10 (misfire): Cylinder 5 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 10 (misfire): Cylinder 5 misfire detected (P0305). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 B0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -73,14 +73,14 @@
     <table type="Switch" name="DTC P0304 [index 11] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12300" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 11 (misfire): Cylinder 4 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 11 (misfire): Cylinder 4 misfire detected (P0304). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="05 03 0D 00 00 00 03 04 40 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0304 [index 11] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10D52" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 11 (misfire): Cylinder 4 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 11 (misfire): Cylinder 4 misfire detected (P0304). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 B0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -88,14 +88,14 @@
     <table type="Switch" name="DTC P0303 [index 12] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1230C" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 12 (misfire): Cylinder 3 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 12 (misfire): Cylinder 3 misfire detected (P0303). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="05 02 0D 00 00 00 03 03 40 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0303 [index 12] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10D50" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 12 (misfire): Cylinder 3 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 12 (misfire): Cylinder 3 misfire detected (P0303). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 B0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -103,14 +103,14 @@
     <table type="Switch" name="DTC P0302 [index 13] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12318" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 13 (misfire): Cylinder 2 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 13 (misfire): Cylinder 2 misfire detected (P0302). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="05 01 0D 00 00 00 03 02 40 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0302 [index 13] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10D4E" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 13 (misfire): Cylinder 2 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 13 (misfire): Cylinder 2 misfire detected (P0302). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 B0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -118,14 +118,14 @@
     <table type="Switch" name="DTC P0301 [index 14] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12324" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 14 (misfire): Cylinder 1 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 14 (misfire): Cylinder 1 misfire detected (P0301). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="05 00 0D 00 00 00 03 01 40 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0301 [index 14] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10D4C" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 14 (misfire): Cylinder 1 misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 14 (misfire): Cylinder 1 misfire detected (P0301). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 B0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -133,14 +133,14 @@
     <table type="Switch" name="DTC P0300 [index 15] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12330" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 15 (misfire): Random or multiple cylinder misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 15 (misfire): Random or multiple cylinder misfire detected (P0300). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="06 07 0D 00 00 00 03 00 40 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0300 [index 15] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10D58" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 15 (misfire): Random or multiple cylinder misfire detected. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 15 (misfire): Random or multiple cylinder misfire detected (P0300). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 B0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -148,14 +148,14 @@
     <table type="Switch" name="DTC P0420 [index 16] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1233C" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 16 (catalyst): Catalyst efficiency bank 1. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 16 (catalyst): Catalyst system efficiency below threshold bank 1 (P0420). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="06 06 0C 00 00 00 04 20 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0420 [index 16] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10C68" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 16 (catalyst): Catalyst efficiency bank 1. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 16 (catalyst): Catalyst system efficiency below threshold bank 1 (P0420). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -163,14 +163,14 @@
     <table type="Switch" name="DTC P0430 [index 17] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12348" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 17 (catalyst): Catalyst efficiency bank 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 17 (catalyst): Catalyst system efficiency below threshold bank 2 (P0430). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="06 05 0C 00 00 00 04 30 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0430 [index 17] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10C6A" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 17 (catalyst): Catalyst efficiency bank 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 17 (catalyst): Catalyst system efficiency below threshold bank 2 (P0430). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -185,14 +185,14 @@
     <table type="Switch" name="DTC P0448 [index 47] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x124B0" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 47 (evap): Vent control circuit short. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 47 (evap): EVAP canister vent control valve circuit shorted (P0448). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="0F 01 06 00 00 00 04 48 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0448 [index 47] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10C6E" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 47 (evap): Vent control circuit short. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 47 (evap): EVAP canister vent control valve circuit shorted (P0448). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -200,14 +200,14 @@
     <table type="Switch" name="DTC P0455 [index 48] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x124BC" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 48 (evap): Gross leak. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 48 (evap): EVAP control system gross leak detected (P0455). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="0F 00 09 00 00 00 04 55 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0455 [index 48] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10CF4" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 48 (evap): Gross leak. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 48 (evap): EVAP control system gross leak detected (P0455). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -215,14 +215,14 @@
     <table type="Switch" name="DTC P0447 [index 49] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x124C8" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 49 (evap): Vent control circuit open. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 49 (evap): EVAP canister vent control valve circuit open (P0447). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="10 07 08 00 00 00 04 47 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
     <table type="Switch" name="DTC P0447 [index 49] - 2/2 Attribute" category="Diagnostics//DTC"
            storageaddress="0x10C70" storagetype="uint8" sizey="2" endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 49 (evap): Vent control circuit open. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 49 (evap): EVAP canister vent control valve circuit open (P0447). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -354,7 +354,7 @@
     <table type="Switch" name="DTC P0139 [index 152] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1299C" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 152 (rear_o2): Slow response bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 152 (rear_o2): Rear O2 sensor bank 1 sensor 2 slow response (P0139). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 07 03 00 00 00 01 39 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -362,7 +362,7 @@
     <table type="Switch" name="DTC P0139 [index 152] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D8A" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 152 (rear_o2): Slow response bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 152 (rear_o2): Rear O2 sensor bank 1 sensor 2 slow response (P0139). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -370,7 +370,7 @@
     <table type="Switch" name="DTC P0159 [index 153] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129A8" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 153 (rear_o2): Slow response bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 153 (rear_o2): Rear O2 sensor bank 2 sensor 2 slow response (P0159). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 06 04 00 00 00 01 59 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -378,7 +378,7 @@
     <table type="Switch" name="DTC P0159 [index 153] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D9A" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 153 (rear_o2): Slow response bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 153 (rear_o2): Rear O2 sensor bank 2 sensor 2 slow response (P0159). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -386,7 +386,7 @@
     <table type="Switch" name="DTC P0138 [index 154] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129B4" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 154 (rear_o2): High voltage path A bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 154 (rear_o2): Rear O2 sensor bank 1 sensor 2 high voltage path A (P0138). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 05 03 00 00 00 01 38 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -394,7 +394,7 @@
     <table type="Switch" name="DTC P0138 [index 154] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D84" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 154 (rear_o2): High voltage path A bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 154 (rear_o2): Rear O2 sensor bank 1 sensor 2 high voltage path A (P0138). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -402,7 +402,7 @@
     <table type="Switch" name="DTC P0158 [index 155] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129C0" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 155 (rear_o2): High voltage path A bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 155 (rear_o2): Rear O2 sensor bank 2 sensor 2 high voltage path A (P0158). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 04 04 00 00 00 01 58 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -410,7 +410,7 @@
     <table type="Switch" name="DTC P0158 [index 155] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D94" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 155 (rear_o2): High voltage path A bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 155 (rear_o2): Rear O2 sensor bank 2 sensor 2 high voltage path A (P0158). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -418,7 +418,7 @@
     <table type="Switch" name="DTC P0137 [index 156] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129CC" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 156 (rear_o2): Low voltage bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 156 (rear_o2): Rear O2 sensor bank 1 sensor 2 low voltage (P0137). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 03 03 00 00 00 01 37 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -426,7 +426,7 @@
     <table type="Switch" name="DTC P0137 [index 156] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D8C" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 156 (rear_o2): Low voltage bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 156 (rear_o2): Rear O2 sensor bank 1 sensor 2 low voltage (P0137). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -434,7 +434,7 @@
     <table type="Switch" name="DTC P0157 [index 157] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129D8" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 157 (rear_o2): Low voltage bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 157 (rear_o2): Rear O2 sensor bank 2 sensor 2 low voltage (P0157). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 02 04 00 00 00 01 57 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -442,7 +442,7 @@
     <table type="Switch" name="DTC P0157 [index 157] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D9C" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 157 (rear_o2): Low voltage bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 157 (rear_o2): Rear O2 sensor bank 2 sensor 2 low voltage (P0157). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -450,7 +450,7 @@
     <table type="Switch" name="DTC P0138 [index 158] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129E4" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 158 (rear_o2): High voltage path B bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 158 (rear_o2): Rear O2 sensor bank 1 sensor 2 high voltage path B (P0138). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 01 03 00 00 00 01 38 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -458,7 +458,7 @@
     <table type="Switch" name="DTC P0138 [index 158] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D82" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 158 (rear_o2): High voltage path B bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 158 (rear_o2): Rear O2 sensor bank 1 sensor 2 high voltage path B (P0138). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -466,7 +466,7 @@
     <table type="Switch" name="DTC P0158 [index 159] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129F0" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 159 (rear_o2): High voltage path B bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 159 (rear_o2): Rear O2 sensor bank 2 sensor 2 high voltage path B (P0158). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="32 00 04 00 00 00 01 58 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -474,7 +474,7 @@
     <table type="Switch" name="DTC P0158 [index 159] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10D92" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 159 (rear_o2): High voltage path B bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 159 (rear_o2): Rear O2 sensor bank 2 sensor 2 high voltage path B (P0158). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -482,7 +482,7 @@
     <table type="Switch" name="DTC P0038 [index 160] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x129FC" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 160 (rear_o2_heater): Heater control high bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 160 (rear_o2_heater): Rear O2 sensor heater bank 1 sensor 2 control circuit high (P0038). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="33 07 03 00 00 00 00 38 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -490,7 +490,7 @@
     <table type="Switch" name="DTC P0038 [index 160] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10DC2" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 160 (rear_o2_heater): Heater control high bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 160 (rear_o2_heater): Rear O2 sensor heater bank 1 sensor 2 control circuit high (P0038). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -498,7 +498,7 @@
     <table type="Switch" name="DTC P0058 [index 161] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12A08" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 161 (rear_o2_heater): Heater control high bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 161 (rear_o2_heater): Rear O2 sensor heater bank 2 sensor 2 control circuit high (P0058). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="33 06 04 00 00 00 00 58 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -506,7 +506,7 @@
     <table type="Switch" name="DTC P0058 [index 161] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10DC4" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 161 (rear_o2_heater): Heater control high bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 161 (rear_o2_heater): Rear O2 sensor heater bank 2 sensor 2 control circuit high (P0058). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -514,7 +514,7 @@
     <table type="Switch" name="DTC P0037 [index 162] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12A14" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 162 (rear_o2_heater): Heater control low bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 162 (rear_o2_heater): Rear O2 sensor heater bank 1 sensor 2 control circuit low (P0037). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="33 05 03 00 00 00 00 37 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -522,7 +522,7 @@
     <table type="Switch" name="DTC P0037 [index 162] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10DC6" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 162 (rear_o2_heater): Heater control low bank 1 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 162 (rear_o2_heater): Rear O2 sensor heater bank 1 sensor 2 control circuit low (P0037). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -530,7 +530,7 @@
     <table type="Switch" name="DTC P0057 [index 163] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12A20" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 163 (rear_o2_heater): Heater control low bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 163 (rear_o2_heater): Rear O2 sensor heater bank 2 sensor 2 control circuit low (P0057). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="33 04 04 00 00 00 00 57 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -538,7 +538,7 @@
     <table type="Switch" name="DTC P0057 [index 163] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10DC8" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 163 (rear_o2_heater): Heater control low bank 2 sensor 2. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 163 (rear_o2_heater): Rear O2 sensor heater bank 2 sensor 2 control circuit low (P0057). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -546,7 +546,7 @@
     <table type="Switch" name="DTC P0451 [index 179] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12AE0" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 179 (evap): Pressure sensor range or performance. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 179 (evap): EVAP control system pressure sensor range/performance (P0451). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="35 00 06 00 00 00 04 51 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -554,7 +554,7 @@
     <table type="Switch" name="DTC P0451 [index 179] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CE4" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 179 (evap): Pressure sensor range or performance. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 179 (evap): EVAP control system pressure sensor range/performance (P0451). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -562,7 +562,7 @@
     <table type="Switch" name="DTC P0444 [index 185] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12B28" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 185 (evap): Purge control valve circuit open. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 185 (evap): EVAP canister purge volume control valve circuit open (P0444). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="36 02 06 00 00 00 04 44 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -570,7 +570,7 @@
     <table type="Switch" name="DTC P0444 [index 185] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CCA" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 185 (evap): Purge control valve circuit open. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 185 (evap): EVAP canister purge volume control valve circuit open (P0444). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -578,7 +578,7 @@
     <table type="Switch" name="DTC P0445 [index 186] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12B34" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 186 (evap): Purge control valve circuit short. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 186 (evap): EVAP canister purge volume control valve circuit shorted (P0445). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="36 01 06 00 00 00 04 45 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -586,7 +586,7 @@
     <table type="Switch" name="DTC P0445 [index 186] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CCC" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 186 (evap): Purge control valve circuit short. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 186 (evap): EVAP canister purge volume control valve circuit shorted (P0445). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -658,7 +658,7 @@
     <table type="Switch" name="DTC P0452 [index 196] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12BAC" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 196 (evap): Pressure sensor low. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 196 (evap): EVAP control system pressure sensor low input (P0452). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="38 03 06 00 00 00 04 52 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -666,7 +666,7 @@
     <table type="Switch" name="DTC P0452 [index 196] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CC2" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 196 (evap): Pressure sensor low. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 196 (evap): EVAP control system pressure sensor low input (P0452). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -674,7 +674,7 @@
     <table type="Switch" name="DTC P0453 [index 197] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12BB8" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 197 (evap): Pressure sensor high. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 197 (evap): EVAP control system pressure sensor high input (P0453). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="38 02 06 00 00 00 04 53 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -682,7 +682,7 @@
     <table type="Switch" name="DTC P0453 [index 197] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CC0" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 197 (evap): Pressure sensor high. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 197 (evap): EVAP control system pressure sensor high input (P0453). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -690,7 +690,7 @@
     <table type="Switch" name="DTC P0441 [index 198] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12BC4" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 198 (evap): Incorrect purge flow. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 198 (evap): EVAP control system incorrect purge flow (P0441). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="38 01 07 00 00 00 04 41 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -698,7 +698,7 @@
     <table type="Switch" name="DTC P0441 [index 198] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CD2" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 198 (evap): Incorrect purge flow. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 198 (evap): EVAP control system incorrect purge flow (P0441). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -706,7 +706,7 @@
     <table type="Switch" name="DTC P0447 [index 199] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12BD0" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 199 (evap): Vent control circuit open alternate path. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 199 (evap): EVAP canister vent control valve circuit open alternate path (P0447). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="38 00 06 00 00 00 04 47 00 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -714,7 +714,7 @@
     <table type="Switch" name="DTC P0447 [index 199] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10C72" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 199 (evap): Vent control circuit open alternate path. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 199 (evap): EVAP canister vent control valve circuit open alternate path (P0447). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -722,7 +722,7 @@
     <table type="Switch" name="DTC P0456 [index 200] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12BDC" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 200 (evap): Very small leak. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 200 (evap): EVAP control system very small leak detected (P0456). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="39 07 09 00 00 00 04 56 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -730,7 +730,7 @@
     <table type="Switch" name="DTC P0456 [index 200] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CE0" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 200 (evap): Very small leak. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 200 (evap): EVAP control system very small leak detected (P0456). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>
@@ -738,7 +738,7 @@
     <table type="Switch" name="DTC P0442 [index 202] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x12BF4" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 202 (evap): Small leak. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 202 (evap): EVAP control system small leak detected (P0442). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="39 05 09 00 00 00 04 42 10 00 00 00"/>
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
@@ -746,7 +746,7 @@
     <table type="Switch" name="DTC P0442 [index 202] - 2/2 Attribute"
            category="Diagnostics//DTC" storageaddress="0x10CDA" storagetype="uint8" sizey="2"
            endian="big" userlevel="5">
-      <description>Exact 1NH1C only. Internal DTC record 202 (evap): Small leak. Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <description>Exact 1NH1C only. Internal DTC record 202 (evap): EVAP control system small leak detected (P0442). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
       <state name="Enabled (Stock)" data="00 A0"/>
       <state name="Disabled" data="00 00"/>
     </table>

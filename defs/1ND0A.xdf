@@ -49,63 +49,63 @@
     <XDFPATCHENTRY name="Developer Immobilizer" address="0x8668" datasize="0x1" patchdata="00" basedata="01" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xA555" flags="0x0">
-    <title>DTC P0306 [index 10] - Cylinder 6 misfire detected</title>
+    <title>DTC P0306 [index 10] - Cylinder 6 misfire detected (P0306)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0306 [10] descriptor" address="0x1BE78" datasize="0xC" patchdata="000000000000000000000000" basedata="05050D000000030640000000" />
     <XDFPATCHENTRY name="P0306 [10] attribute" address="0x17A6E" datasize="0x2" patchdata="0000" basedata="00B0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x95C3" flags="0x0">
-    <title>DTC P0305 [index 11] - Cylinder 5 misfire detected</title>
+    <title>DTC P0305 [index 11] - Cylinder 5 misfire detected (P0305)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0305 [11] descriptor" address="0x1BE84" datasize="0xC" patchdata="000000000000000000000000" basedata="05040D000000030540000000" />
     <XDFPATCHENTRY name="P0305 [11] attribute" address="0x17A6C" datasize="0x2" patchdata="0000" basedata="00B0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xC479" flags="0x0">
-    <title>DTC P0304 [index 12] - Cylinder 4 misfire detected</title>
+    <title>DTC P0304 [index 12] - Cylinder 4 misfire detected (P0304)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0304 [12] descriptor" address="0x1BE90" datasize="0xC" patchdata="000000000000000000000000" basedata="05030D000000030440000000" />
     <XDFPATCHENTRY name="P0304 [12] attribute" address="0x17A6A" datasize="0x2" patchdata="0000" basedata="00B0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xF4EF" flags="0x0">
-    <title>DTC P0303 [index 13] - Cylinder 3 misfire detected</title>
+    <title>DTC P0303 [index 13] - Cylinder 3 misfire detected (P0303)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0303 [13] descriptor" address="0x1BE9C" datasize="0xC" patchdata="000000000000000000000000" basedata="05020D000000030340000000" />
     <XDFPATCHENTRY name="P0303 [13] attribute" address="0x17A68" datasize="0x2" patchdata="0000" basedata="00B0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x614C" flags="0x0">
-    <title>DTC P0302 [index 14] - Cylinder 2 misfire detected</title>
+    <title>DTC P0302 [index 14] - Cylinder 2 misfire detected (P0302)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0302 [14] descriptor" address="0x1BEA8" datasize="0xC" patchdata="000000000000000000000000" basedata="05010D000000030240000000" />
     <XDFPATCHENTRY name="P0302 [14] attribute" address="0x17A66" datasize="0x2" patchdata="0000" basedata="00B0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x51DA" flags="0x0">
-    <title>DTC P0301 [index 15] - Cylinder 1 misfire detected</title>
+    <title>DTC P0301 [index 15] - Cylinder 1 misfire detected (P0301)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0301 [15] descriptor" address="0x1BEB4" datasize="0xC" patchdata="000000000000000000000000" basedata="05000D000000030140000000" />
     <XDFPATCHENTRY name="P0301 [15] attribute" address="0x17A64" datasize="0x2" patchdata="0000" basedata="00B0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x60" flags="0x0">
-    <title>DTC P0300 [index 16] - Random or multiple cylinder misfire detected</title>
+    <title>DTC P0300 [index 16] - Random or multiple cylinder misfire detected (P0300)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0300 [16] descriptor" address="0x1BEC0" datasize="0xC" patchdata="000000000000000000000000" basedata="06070D000000030040000000" />
     <XDFPATCHENTRY name="P0300 [16] attribute" address="0x17A70" datasize="0x2" patchdata="0000" basedata="00B0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x30F6" flags="0x0">
-    <title>DTC P0420 [index 17] - Catalyst efficiency bank 1</title>
+    <title>DTC P0420 [index 17] - Catalyst system efficiency below threshold bank 1 (P0420)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0420 [17] descriptor" address="0x1BECC" datasize="0xC" patchdata="000000000000000000000000" basedata="06060C000000042010000000" />
     <XDFPATCHENTRY name="P0420 [17] attribute" address="0x1797E" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x2D67" flags="0x0">
-    <title>DTC P0430 [index 18] - Catalyst efficiency bank 2</title>
+    <title>DTC P0430 [index 18] - Catalyst system efficiency below threshold bank 2 (P0430)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0430 [18] descriptor" address="0x1BED8" datasize="0xC" patchdata="000000000000000000000000" basedata="06050C000000043010000000" />
@@ -118,28 +118,28 @@
     <XDFPATCHENTRY name="P1610 [42] descriptor" address="0x1BFF8" datasize="0xC" patchdata="000000000000000000000000" basedata="0D0500000000161000000000" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xD922" flags="0x0">
-    <title>DTC P0443 [index 48] - Purge control valve circuit</title>
+    <title>DTC P0443 [index 48] - EVAP canister purge volume control valve circuit (P0443)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0443 [48] descriptor" address="0x1C040" datasize="0xC" patchdata="000000000000000000000000" basedata="0F0206000000044300000000" />
     <XDFPATCHENTRY name="P0443 [48] attribute" address="0x179E2" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xE9B4" flags="0x0">
-    <title>DTC P0448 [index 49] - Vent control circuit short</title>
+    <title>DTC P0448 [index 49] - EVAP canister vent control valve circuit shorted (P0448)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0448 [49] descriptor" address="0x1C04C" datasize="0xC" patchdata="000000000000000000000000" basedata="0F0106000000044810000000" />
     <XDFPATCHENTRY name="P0448 [49] attribute" address="0x17986" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x6051" flags="0x0">
-    <title>DTC P0455 [index 50] - Gross leak</title>
+    <title>DTC P0455 [index 50] - EVAP control system gross leak detected (P0455)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0455 [50] descriptor" address="0x1C058" datasize="0xC" patchdata="000000000000000000000000" basedata="0F0009000000045510000000" />
     <XDFPATCHENTRY name="P0455 [50] attribute" address="0x17A10" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x50C7" flags="0x0">
-    <title>DTC P0447 [index 51] - Vent control circuit open</title>
+    <title>DTC P0447 [index 51] - EVAP canister vent control valve circuit open (P0447)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0447 [51] descriptor" address="0x1C064" datasize="0xC" patchdata="000000000000000000000000" basedata="100708000000044700000000" />
@@ -160,105 +160,105 @@
     <XDFPATCHENTRY name="P0081 [53] attribute" address="0x17C0C" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xC379" flags="0x0">
-    <title>DTC P0139 [index 160] - Slow response bank 1 sensor 2</title>
+    <title>DTC P0139 [index 160] - Rear O2 sensor bank 1 sensor 2 slow response (P0139)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0139 [160] descriptor" address="0x1C580" datasize="0xC" patchdata="000000000000000000000000" basedata="320703000000013910000000" />
     <XDFPATCHENTRY name="P0139 [160] attribute" address="0x17AA6" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xF3EF" flags="0x0">
-    <title>DTC P0159 [index 161] - Slow response bank 2 sensor 2</title>
+    <title>DTC P0159 [index 161] - Rear O2 sensor bank 2 sensor 2 slow response (P0159)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0159 [161] descriptor" address="0x1C58C" datasize="0xC" patchdata="000000000000000000000000" basedata="320604000000015910000000" />
     <XDFPATCHENTRY name="P0159 [161] attribute" address="0x17AB6" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xA255" flags="0x0">
-    <title>DTC P0138 [index 162] - High voltage path A bank 1 sensor 2</title>
+    <title>DTC P0138 [index 162] - Rear O2 sensor bank 1 sensor 2 high voltage path A (P0138)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0138 [162] descriptor" address="0x1C598" datasize="0xC" patchdata="000000000000000000000000" basedata="320503000000013810000000" />
     <XDFPATCHENTRY name="P0138 [162] attribute" address="0x17AA0" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x92C3" flags="0x0">
-    <title>DTC P0158 [index 163] - High voltage path A bank 2 sensor 2</title>
+    <title>DTC P0158 [index 163] - Rear O2 sensor bank 2 sensor 2 high voltage path A (P0158)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0158 [163] descriptor" address="0x1C5A4" datasize="0xC" patchdata="000000000000000000000000" basedata="320404000000015810000000" />
     <XDFPATCHENTRY name="P0158 [163] attribute" address="0x17AB0" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x760" flags="0x0">
-    <title>DTC P0137 [index 164] - Low voltage bank 1 sensor 2</title>
+    <title>DTC P0137 [index 164] - Rear O2 sensor bank 1 sensor 2 low voltage (P0137)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0137 [164] descriptor" address="0x1C5B0" datasize="0xC" patchdata="000000000000000000000000" basedata="320303000000013710000000" />
     <XDFPATCHENTRY name="P0137 [164] attribute" address="0x17AA8" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x37F6" flags="0x0">
-    <title>DTC P0157 [index 165] - Low voltage bank 2 sensor 2</title>
+    <title>DTC P0157 [index 165] - Rear O2 sensor bank 2 sensor 2 low voltage (P0157)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0157 [165] descriptor" address="0x1C5BC" datasize="0xC" patchdata="000000000000000000000000" basedata="320204000000015710000000" />
     <XDFPATCHENTRY name="P0157 [165] attribute" address="0x17AB8" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x664C" flags="0x0">
-    <title>DTC P0138 [index 166] - High voltage path B bank 1 sensor 2</title>
+    <title>DTC P0138 [index 166] - Rear O2 sensor bank 1 sensor 2 high voltage path B (P0138)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0138 [166] descriptor" address="0x1C5C8" datasize="0xC" patchdata="000000000000000000000000" basedata="320103000000013800000000" />
     <XDFPATCHENTRY name="P0138 [166] attribute" address="0x17A9E" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x56DA" flags="0x0">
-    <title>DTC P0158 [index 167] - High voltage path B bank 2 sensor 2</title>
+    <title>DTC P0158 [index 167] - Rear O2 sensor bank 2 sensor 2 high voltage path B (P0158)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0158 [167] descriptor" address="0x1C5D4" datasize="0xC" patchdata="000000000000000000000000" basedata="320004000000015800000000" />
     <XDFPATCHENTRY name="P0158 [167] attribute" address="0x17AAE" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x4B4B" flags="0x0">
-    <title>DTC P0038 [index 168] - Heater control high bank 1 sensor 2</title>
+    <title>DTC P0038 [index 168] - Rear O2 sensor heater bank 1 sensor 2 control circuit high (P0038)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0038 [168] descriptor" address="0x1C5E0" datasize="0xC" patchdata="000000000000000000000000" basedata="330703000000003800000000" />
     <XDFPATCHENTRY name="P0038 [168] attribute" address="0x17AE6" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x7BDD" flags="0x0">
-    <title>DTC P0058 [index 169] - Heater control high bank 2 sensor 2</title>
+    <title>DTC P0058 [index 169] - Rear O2 sensor heater bank 2 sensor 2 control circuit high (P0058)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0058 [169] descriptor" address="0x1C5EC" datasize="0xC" patchdata="000000000000000000000000" basedata="330604000000005800000000" />
     <XDFPATCHENTRY name="P0058 [169] attribute" address="0x17AE8" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xF238" flags="0x0">
-    <title>DTC P0037 [index 170] - Heater control low bank 1 sensor 2</title>
+    <title>DTC P0037 [index 170] - Rear O2 sensor heater bank 1 sensor 2 control circuit low (P0037)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0037 [170] descriptor" address="0x1C5F8" datasize="0xC" patchdata="000000000000000000000000" basedata="330503000000003700000000" />
     <XDFPATCHENTRY name="P0037 [170] attribute" address="0x17AEA" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xC2AE" flags="0x0">
-    <title>DTC P0057 [index 171] - Heater control low bank 2 sensor 2</title>
+    <title>DTC P0057 [index 171] - Rear O2 sensor heater bank 2 sensor 2 control circuit low (P0057)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0057 [171] descriptor" address="0x1C604" datasize="0xC" patchdata="000000000000000000000000" basedata="330404000000005700000000" />
     <XDFPATCHENTRY name="P0057 [171] attribute" address="0x17AEC" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x1A78" flags="0x0">
-    <title>DTC P0451 [index 185] - Pressure sensor range or performance</title>
+    <title>DTC P0451 [index 185] - EVAP control system pressure sensor range/performance (P0451)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0451 [185] descriptor" address="0x1C6AC" datasize="0xC" patchdata="000000000000000000000000" basedata="350006000000045110000000" />
     <XDFPATCHENTRY name="P0451 [185] attribute" address="0x17A00" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xEF20" flags="0x0">
-    <title>DTC P0444 [index 191] - Purge control valve circuit open</title>
+    <title>DTC P0444 [index 191] - EVAP canister purge volume control valve circuit open (P0444)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0444 [191] descriptor" address="0x1C6F4" datasize="0xC" patchdata="000000000000000000000000" basedata="360206000000044400000000" />
     <XDFPATCHENTRY name="P0444 [191] attribute" address="0x179E6" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xBE9A" flags="0x0">
-    <title>DTC P0445 [index 192] - Purge control valve circuit short</title>
+    <title>DTC P0445 [index 192] - EVAP canister purge volume control valve circuit shorted (P0445)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0445 [192] descriptor" address="0x1C700" datasize="0xC" patchdata="000000000000000000000000" basedata="360106000000044500000000" />
@@ -279,42 +279,42 @@
     <XDFPATCHENTRY name="P0021 [199] attribute" address="0x17C00" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xDAA6" flags="0x0">
-    <title>DTC P0452 [index 200] - Pressure sensor low</title>
+    <title>DTC P0452 [index 200] - EVAP control system pressure sensor low input (P0452)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0452 [200] descriptor" address="0x1C760" datasize="0xC" patchdata="000000000000000000000000" basedata="380306000000045200000000" />
     <XDFPATCHENTRY name="P0452 [200] attribute" address="0x179DE" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xEA30" flags="0x0">
-    <title>DTC P0453 [index 201] - Pressure sensor high</title>
+    <title>DTC P0453 [index 201] - EVAP control system pressure sensor high input (P0453)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0453 [201] descriptor" address="0x1C76C" datasize="0xC" patchdata="000000000000000000000000" basedata="380206000000045300000000" />
     <XDFPATCHENTRY name="P0453 [201] attribute" address="0x179DC" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0xBB8A" flags="0x0">
-    <title>DTC P0441 [index 202] - Incorrect purge flow</title>
+    <title>DTC P0441 [index 202] - EVAP control system incorrect purge flow (P0441)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0441 [202] descriptor" address="0x1C778" datasize="0xC" patchdata="000000000000000000000000" basedata="380107000000044100000000" />
     <XDFPATCHENTRY name="P0441 [202] attribute" address="0x179EE" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x8B1C" flags="0x0">
-    <title>DTC P0447 [index 203] - Vent control circuit open alternate path</title>
+    <title>DTC P0447 [index 203] - EVAP canister vent control valve circuit open alternate path (P0447)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0447 [203] descriptor" address="0x1C784" datasize="0xC" patchdata="000000000000000000000000" basedata="380006000000044700000000" />
     <XDFPATCHENTRY name="P0447 [203] attribute" address="0x1798A" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x1EBF" flags="0x0">
-    <title>DTC P0456 [index 204] - Very small leak</title>
+    <title>DTC P0456 [index 204] - EVAP control system very small leak detected (P0456)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0456 [204] descriptor" address="0x1C790" datasize="0xC" patchdata="000000000000000000000000" basedata="390709000000045610000000" />
     <XDFPATCHENTRY name="P0456 [204] attribute" address="0x179FC" datasize="0x2" patchdata="0000" basedata="00A0" />
   </XDFPATCH>
   <XDFPATCH uniqueid="0x7F93" flags="0x0">
-    <title>DTC P0442 [index 206] - Small leak</title>
+    <title>DTC P0442 [index 206] - EVAP control system small leak detected (P0442)</title>
     <description>Exact 1ND0A only. Applying this patch suppresses the DTC descriptor and its mutable attribute as one operation. It does not disable the physical monitor. This patch overlaps its DTC group patch; use individual or group scope consistently.</description>
     <CATEGORYMEM index="0" category="3" />
     <XDFPATCHENTRY name="P0442 [206] descriptor" address="0x1C7A8" datasize="0xC" patchdata="000000000000000000000000" basedata="390509000000044210000000" />

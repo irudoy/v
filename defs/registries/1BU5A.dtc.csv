@@ -1,39 +1,39 @@
 index,dtc,record_addr,attribute_addr,stock_attribute,disabled_attribute,group,confidence,note
-10,P0306,0001c324,00017e98,00b0,0000,misfire,code,Cylinder 6 misfire detected
-11,P0305,0001c330,00017e96,00b0,0000,misfire,code,Cylinder 5 misfire detected
-12,P0304,0001c33c,00017e94,00b0,0000,misfire,code,Cylinder 4 misfire detected
-13,P0303,0001c348,00017e92,00b0,0000,misfire,code,Cylinder 3 misfire detected
-14,P0302,0001c354,00017e90,00b0,0000,misfire,code,Cylinder 2 misfire detected
-15,P0301,0001c360,00017e8e,00b0,0000,misfire,code,Cylinder 1 misfire detected
-16,P0300,0001c36c,00017e9a,00b0,0000,misfire,code,Random or multiple cylinder misfire detected
-17,P0420,0001c378,00017da6,00a0,0000,catalyst,code,Catalyst efficiency bank 1
-18,P0430,0001c384,00017da8,00a0,0000,catalyst,code,Catalyst efficiency bank 2
+10,P0306,0001c324,00017e98,00b0,0000,misfire,code,Cylinder 6 misfire detected (P0306)
+11,P0305,0001c330,00017e96,00b0,0000,misfire,code,Cylinder 5 misfire detected (P0305)
+12,P0304,0001c33c,00017e94,00b0,0000,misfire,code,Cylinder 4 misfire detected (P0304)
+13,P0303,0001c348,00017e92,00b0,0000,misfire,code,Cylinder 3 misfire detected (P0303)
+14,P0302,0001c354,00017e90,00b0,0000,misfire,code,Cylinder 2 misfire detected (P0302)
+15,P0301,0001c360,00017e8e,00b0,0000,misfire,code,Cylinder 1 misfire detected (P0301)
+16,P0300,0001c36c,00017e9a,00b0,0000,misfire,code,Random or multiple cylinder misfire detected (P0300)
+17,P0420,0001c378,00017da6,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 1 (P0420)
+18,P0430,0001c384,00017da8,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 2 (P0430)
 41,P1610,0001c498,00017e7e,0000,0000,nats,code,NATS LOCK MODE; descriptor suppression only because attribute is already zero
-48,P0448,0001c4ec,00017dae,00a0,0000,evap,code,Vent control circuit short
-49,P0455,0001c4f8,00017e38,00a0,0000,evap,code,Gross leak
-50,P0447,0001c504,00017db0,00a0,0000,evap,code,Vent control circuit open
+48,P0448,0001c4ec,00017dae,00a0,0000,evap,code,EVAP canister vent control valve circuit shorted (P0448)
+49,P0455,0001c4f8,00017e38,00a0,0000,evap,code,EVAP control system gross leak detected (P0455)
+50,P0447,0001c504,00017db0,00a0,0000,evap,code,EVAP canister vent control valve circuit open (P0447)
 51,P0075,0001c510,00018038,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 1
 52,P0081,0001c51c,0001803a,00a0,0000,intake_vtc,code,Intake valve timing control solenoid valve circuit bank 2
-161,P0139,0001ca38,00017ed0,00a0,0000,rear_o2,code,Slow response bank 1 sensor 2
-162,P0159,0001ca44,00017ee0,00a0,0000,rear_o2,code,Slow response bank 2 sensor 2
-163,P0138,0001ca50,00017eca,00a0,0000,rear_o2,code,High voltage path A bank 1 sensor 2
-164,P0158,0001ca5c,00017eda,00a0,0000,rear_o2,code,High voltage path A bank 2 sensor 2
-165,P0137,0001ca68,00017ed2,00a0,0000,rear_o2,code,Low voltage bank 1 sensor 2
-166,P0157,0001ca74,00017ee2,00a0,0000,rear_o2,code,Low voltage bank 2 sensor 2
-167,P0138,0001ca80,00017ec8,00a0,0000,rear_o2,code,High voltage path B bank 1 sensor 2
-168,P0158,0001ca8c,00017ed8,00a0,0000,rear_o2,code,High voltage path B bank 2 sensor 2
-169,P0038,0001ca98,00017f10,00a0,0000,rear_o2_heater,code,Heater control high bank 1 sensor 2
-170,P0058,0001caa4,00017f12,00a0,0000,rear_o2_heater,code,Heater control high bank 2 sensor 2
-171,P0037,0001cab0,00017f14,00a0,0000,rear_o2_heater,code,Heater control low bank 1 sensor 2
-172,P0057,0001cabc,00017f16,00a0,0000,rear_o2_heater,code,Heater control low bank 2 sensor 2
-186,P0451,0001cb64,00017e28,00a0,0000,evap,code,Pressure sensor range or performance
-192,P0444,0001cbac,00017e0e,00a0,0000,evap,code,Purge control valve circuit open
-193,P0445,0001cbb8,00017e10,00a0,0000,evap,code,Purge control valve circuit short
+161,P0139,0001ca38,00017ed0,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 slow response (P0139)
+162,P0159,0001ca44,00017ee0,00a0,0000,rear_o2,code,Rear O2 sensor bank 2 sensor 2 slow response (P0159)
+163,P0138,0001ca50,00017eca,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 high voltage path A (P0138)
+164,P0158,0001ca5c,00017eda,00a0,0000,rear_o2,code,Rear O2 sensor bank 2 sensor 2 high voltage path A (P0158)
+165,P0137,0001ca68,00017ed2,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 low voltage (P0137)
+166,P0157,0001ca74,00017ee2,00a0,0000,rear_o2,code,Rear O2 sensor bank 2 sensor 2 low voltage (P0157)
+167,P0138,0001ca80,00017ec8,00a0,0000,rear_o2,code,Rear O2 sensor bank 1 sensor 2 high voltage path B (P0138)
+168,P0158,0001ca8c,00017ed8,00a0,0000,rear_o2,code,Rear O2 sensor bank 2 sensor 2 high voltage path B (P0158)
+169,P0038,0001ca98,00017f10,00a0,0000,rear_o2_heater,code,Rear O2 sensor heater bank 1 sensor 2 control circuit high (P0038)
+170,P0058,0001caa4,00017f12,00a0,0000,rear_o2_heater,code,Rear O2 sensor heater bank 2 sensor 2 control circuit high (P0058)
+171,P0037,0001cab0,00017f14,00a0,0000,rear_o2_heater,code,Rear O2 sensor heater bank 1 sensor 2 control circuit low (P0037)
+172,P0057,0001cabc,00017f16,00a0,0000,rear_o2_heater,code,Rear O2 sensor heater bank 2 sensor 2 control circuit low (P0057)
+186,P0451,0001cb64,00017e28,00a0,0000,evap,code,EVAP control system pressure sensor range/performance (P0451)
+192,P0444,0001cbac,00017e0e,00a0,0000,evap,code,EVAP canister purge volume control valve circuit open (P0444)
+193,P0445,0001cbb8,00017e10,00a0,0000,evap,code,EVAP canister purge volume control valve circuit shorted (P0445)
 199,P0011,0001cc00,0001802c,0020,0000,intake_vtc,code,Intake valve timing control performance bank 1
 200,P0021,0001cc0c,0001802e,0020,0000,intake_vtc,code,Intake valve timing control performance bank 2
-201,P0452,0001cc18,00017e06,00a0,0000,evap,code,Pressure sensor low
-202,P0453,0001cc24,00017e04,00a0,0000,evap,code,Pressure sensor high
-203,P0441,0001cc30,00017e16,00a0,0000,evap,code,Incorrect purge flow
-204,P0447,0001cc3c,00017db2,00a0,0000,evap,code,Vent control circuit open alternate path
-205,P0456,0001cc48,00017e24,00a0,0000,evap,code,Very small leak
-207,P0442,0001cc60,00017e1e,00a0,0000,evap,code,Small leak
+201,P0452,0001cc18,00017e06,00a0,0000,evap,code,EVAP control system pressure sensor low input (P0452)
+202,P0453,0001cc24,00017e04,00a0,0000,evap,code,EVAP control system pressure sensor high input (P0453)
+203,P0441,0001cc30,00017e16,00a0,0000,evap,code,EVAP control system incorrect purge flow (P0441)
+204,P0447,0001cc3c,00017db2,00a0,0000,evap,code,EVAP canister vent control valve circuit open alternate path (P0447)
+205,P0456,0001cc48,00017e24,00a0,0000,evap,code,EVAP control system very small leak detected (P0456)
+207,P0442,0001cc60,00017e1e,00a0,0000,evap,code,EVAP control system small leak detected (P0442)
