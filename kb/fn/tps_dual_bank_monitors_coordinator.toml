@@ -1,0 +1,17 @@
+title = "Dual-bank TPS sensor monitors coordinator"
+summary = """
+Invokes TPS1 range, TPS2 range, and TPS correlation monitors for both Bank 1 \
+(0) and Bank 2 (1)."""
+level = "code"
+role = "dispatch"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a7926"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a7926"

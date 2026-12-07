@@ -1,0 +1,17 @@
+title = "Sensor state coefficient workspace zero initializer"
+summary = """
+Zeroes the 24-word coefficient array and state variables used by \
+sensor_state_coefficient_and_correction_update."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6392"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6392"

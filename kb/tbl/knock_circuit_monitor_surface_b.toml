@@ -178,7 +178,7 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cherubic-narwhal/fn"
+to = "knock_monitor_load_energy_integrator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -186,7 +186,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "defiant-galago/fn"
+to = "knock_monitor_warmup_latch_gate/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -194,7 +194,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "garnet-wombat/fn"
+to = "knock_sensor_p0327_p0333_circuit_mon/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -202,7 +202,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "hungry-mushroom/fn"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -322,28 +322,14 @@ this load takes the operand in the place of 0x0000ABFA."""
 
 [[link]]
 type = "reader"
-to = "cherubic-narwhal/fn"
+to = "knock_monitor_load_energy_integrator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "defiant-galago/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "garnet-wombat/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
-to = "hungry-mushroom/fn"
+to = "knock_monitor_warmup_latch_gate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -354,3 +340,17 @@ to = "knock_sensor_monitor_surface_lookup/fn"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "knock_sensor_p0327_p0333_circuit_mon/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "reader"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

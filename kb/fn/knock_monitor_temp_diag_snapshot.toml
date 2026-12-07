@@ -1,0 +1,17 @@
+title = "Knock monitor modeled temperature diagnostic snapshot"
+summary = """
+Copies current coolant and filtered modeled temperature values into \
+diagnostic RAM snapshot slots."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a58d8"
+former = ["maize-roadrunner/fn/7mfk-000a58d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a58d8"

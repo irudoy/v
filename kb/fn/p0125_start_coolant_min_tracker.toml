@@ -1,0 +1,17 @@
+title = "P0125 minimum start coolant temperature tracker"
+summary = """
+Tracks minimum observed coolant temperature during the initial monitor \
+window and resets the thermal integrator when a new minimum is recorded."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a64d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a64d0"

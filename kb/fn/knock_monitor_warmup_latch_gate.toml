@@ -1,0 +1,17 @@
+title = "Knock monitor thermal warmup threshold latch"
+summary = """
+Sets warmup-complete bit 3 at base+0x5b once the integrated thermal energy \
+exceeds the calibrated startup threshold."""
+level = "code"
+role = "monitor"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a5530"
+former = ["defiant-galago/fn/7mfk-000a5530"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5530"

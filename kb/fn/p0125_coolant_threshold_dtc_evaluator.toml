@@ -1,0 +1,18 @@
+title = "Closed-loop coolant temperature monitor DTC evaluator (P0125)"
+summary = """
+Checks whether coolant temperature reached the calibrated closed-loop target \
+once accumulated thermal energy expires, updating IUMPR and reporting DTC \
+0x16 (P0125) on failure."""
+level = "code"
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a65ca"
+former = ["archetypal-peccary/fn/7mfk-000a65ca"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a65ca"

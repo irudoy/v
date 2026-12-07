@@ -1,0 +1,17 @@
+title = "P0125 closed-loop coolant temperature monitor coordinator"
+summary = """
+Gated on 0x186c8[8] bit 0; handles reset and dispatches enable gate, min \
+tracker, threshold lookup, accumulator, and P0125 DTC evaluation."""
+level = "code"
+role = "dispatch"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a66e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a66e8"

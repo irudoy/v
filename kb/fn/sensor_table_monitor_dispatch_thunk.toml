@@ -1,0 +1,17 @@
+title = "Table-driven sensor monitor config dispatch entry"
+summary = """
+Checks calibration bits 0x186c8[0x14]/[0x38] and invokes \
+dtc_table_driven_entry_evaluator for entries 0 and 6."""
+level = "code"
+role = "dispatch"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a7014"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a7014"

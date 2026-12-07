@@ -1,0 +1,17 @@
+title = "IAT rationality monitor vehicle-speed enable gate"
+summary = """
+Latches bit 7 at base+0x31 once vehicle speed stays above calibration \
+0x08b60[1] for duration 0x08b60[0]."""
+level = "code"
+role = "monitor"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a48bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a48bc"

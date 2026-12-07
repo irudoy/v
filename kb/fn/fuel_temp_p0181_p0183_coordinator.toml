@@ -1,0 +1,17 @@
+title = "Fuel temperature sensor diagnostics coordinator (P0181-P0183)"
+summary = """
+Checks enable bits in 0x186c8[3]/[0x36], handles clear, and dispatches all \
+fuel temperature circuit, rationality, IUMPR, and DTC reporting functions."""
+level = "code"
+role = "dispatch"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a51fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a51fc"

@@ -11,7 +11,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "defiant-galago/fn"
+to = "knock_monitor_warmup_latch_gate/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -29,7 +29,7 @@ at = "7mfk:000a54be"
 
 [[link]]
 type = "reader"
-to = "defiant-galago/fn"
+to = "knock_monitor_warmup_latch_gate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

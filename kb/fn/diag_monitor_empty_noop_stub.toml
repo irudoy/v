@@ -1,0 +1,15 @@
+title = "Diagnostic monitor empty no-op stub"
+summary = "Two-instruction empty return stub target for diagnostic dispatch hooks."
+level = "code"
+role = "service"
+block = "ignition_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3fea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3fea"

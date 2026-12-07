@@ -1,0 +1,17 @@
+title = "Dual-bank IAT diagnostic monitor coordinator"
+summary = """
+Checks IAT calibration enable bits in 0x186c8, resets IUMPR on clear, \
+updates speed enable gate, and runs IAT monitoring for Bank 1 and Bank 2."""
+level = "code"
+role = "dispatch"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4bf4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4bf4"

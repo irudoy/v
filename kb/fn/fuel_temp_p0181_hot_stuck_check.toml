@@ -1,0 +1,17 @@
+title = "Fuel temperature sensor hot-stuck rationality check (P0181)"
+summary = """
+Checks for fuel temperature reading stuck excessively high during cold \
+operation and latches the P0181 fault flag after debounce 0x084ec."""
+level = "code"
+role = "monitor"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4cfa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4cfa"

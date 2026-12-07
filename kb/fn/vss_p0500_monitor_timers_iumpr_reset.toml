@@ -1,0 +1,17 @@
+title = "VSS P0500 monitor timers and IUMPR reset"
+summary = """
+Reloads P0500 debounce timers from 0x08c67/0x08dae and clears the P0500 \
+IUMPR completion flag and counter on diagnostic clear."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6c50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6c50"

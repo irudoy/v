@@ -1,0 +1,17 @@
+title = "Knock thermal model primary IIR filter step"
+summary = """
+Initializes from ambient baseline before warmup and advances the primary \
+thermal estimate via knock_sensor_q16_iir_filter_kernel."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a5720"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5720"

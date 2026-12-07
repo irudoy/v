@@ -1,0 +1,17 @@
+title = "Knock thermal model 8-point airflow curve interpolation"
+summary = """
+Interpolates the 16-bit target value from 8-point table 0x15620 / 0x14e72 \
+indexed by current airflow/load."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a55bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a55bc"

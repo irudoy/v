@@ -19,7 +19,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cherubic-narwhal/fn"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -152,7 +152,7 @@ value = 27
 
 [[link]]
 type = "depends"
-to = "cherubic-narwhal/fn"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

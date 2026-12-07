@@ -1,0 +1,17 @@
+title = "Knock sensor circuit DTC active summary flag updater"
+summary = """
+Queries stored/active status of DTCs 0xB3-0xB6 (P0327/P0328/P0332/P0333) and \
+mirrors the OR summary into bit 7."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4844"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4844"

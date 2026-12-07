@@ -1,0 +1,17 @@
+title = "Ignition coil P0350 monitor state reset"
+summary = """
+Clears the P0350 fault event counter and monitor enable latch bit 7 on \
+diagnostic clear."""
+level = "code"
+role = "service"
+block = "ignition_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a407a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a407a"

@@ -1,0 +1,17 @@
+title = "Knock thermal model filtered temperature publisher"
+summary = """
+Publishes the computed 8-bit modeled temperature when output enable bit 0 is \
+set."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a58be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a58be"

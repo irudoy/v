@@ -27,7 +27,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "exuberant-wombat/fn"
+to = "vss_p0500_drive_signal_loss_monitor/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "ultramarine-booby/fn"
+to = "vss_p0500_iumpr_completion_monitor/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -168,7 +168,7 @@ value = 30
 
 [[link]]
 type = "depends"
-to = "exuberant-wombat/fn"
+to = "vss_p0500_drive_signal_loss_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -176,7 +176,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "ultramarine-booby/fn"
+to = "vss_p0500_iumpr_completion_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

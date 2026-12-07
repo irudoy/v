@@ -1,0 +1,17 @@
+title = "Fuel temperature monitor timers and IUMPR reset"
+summary = """
+Reloads fuel temperature rationality debounce timers from 0x084eb/0x08654 \
+and clears IUMPR counters on diagnostic clear."""
+level = "code"
+role = "service"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a51be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a51be"

@@ -1,0 +1,18 @@
+title = "Idle speed control RPM low/high monitor (P0506/P0507)"
+summary = """
+Evaluates closed-throttle idle preconditions, hysteresis windows, and \
+absence of upstream faults to detect underspeed (0xA5 P0506) or overspeed \
+(0xA6 P0507) and update IUMPR."""
+level = "code"
+role = "monitor"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a40f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a40f4"

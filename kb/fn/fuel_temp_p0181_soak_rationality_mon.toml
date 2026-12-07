@@ -1,0 +1,17 @@
+title = "Fuel temperature sensor soak-rationality monitor (P0181)"
+summary = """
+Tracks cold-soak start temperature and cross-checks fuel temperature against \
+coolant and intake air temperatures to detect P0181 rationality faults."""
+level = "code"
+role = "monitor"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4d7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4d7c"

@@ -1,0 +1,17 @@
+title = "Vehicle speed sensor P0500 monitor coordinator"
+summary = """
+Gated on 0x186c8[0] bit 4; runs reset, load-bound lookups, P0500 signal-loss \
+monitor, and P0500 IUMPR monitor."""
+level = "code"
+role = "dispatch"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6c9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6c9a"

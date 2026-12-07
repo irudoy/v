@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 (0x5E) channel delta calculator"
+summary = """
+Computes the absolute 16-bit difference between the paired internal channels \
+for DTC 0x5E."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a73a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a73a8"

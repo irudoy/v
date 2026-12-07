@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 (0x5E) state reset"
+summary = """
+Reloads the 20-tick debounce timer and clears the latched discrepancy word \
+for DTC 0x5E."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a735a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a735a"

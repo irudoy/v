@@ -1,0 +1,17 @@
+title = "Table-driven sensor monitor pass/fail flag transition helper"
+summary = """
+Applies bitmask transitions to the target monitor status byte and latches \
+stage bits 7/6 based on table-driven evaluator outcome."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6d18"
+former = ["lyrical-dove/fn/7mfk-000a6d18"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6d18"

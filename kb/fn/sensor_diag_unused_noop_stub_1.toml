@@ -1,0 +1,17 @@
+title = "Sensor diagnostic unused no-op stub 1"
+summary = """
+Two-instruction empty return stub in the bank 0xA0000 sensor diagnostics \
+block."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a7960"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a7960"

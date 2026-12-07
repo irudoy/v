@@ -1,0 +1,17 @@
+title = "Accelerator pedal sensor monitors coordinator"
+summary = """
+Sequentially invokes APP1 range, APP2 range, and APP1/APP2 correlation \
+monitors."""
+level = "code"
+role = "dispatch"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a72d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a72d4"

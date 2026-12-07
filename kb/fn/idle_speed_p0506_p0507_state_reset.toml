@@ -1,0 +1,17 @@
+title = "Idle speed P0506/P0507 monitor state reset"
+summary = """
+Reloads idle speed monitor debounce timers from 0x08bd4 and clears fault \
+latches and IUMPR counters on diagnostic clear."""
+level = "code"
+role = "service"
+block = "idle_air/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a454e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a454e"

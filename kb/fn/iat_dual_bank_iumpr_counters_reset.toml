@@ -1,0 +1,17 @@
+title = "Dual-bank IAT monitor IUMPR counters reset"
+summary = """
+Clears Bank 1 and Bank 2 IAT IUMPR completion counters and flags on \
+diagnostic clear when enabled."""
+level = "code"
+role = "service"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4bbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4bbe"

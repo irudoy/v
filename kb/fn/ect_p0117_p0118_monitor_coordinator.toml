@@ -1,0 +1,17 @@
+title = "ECT P0117/P0118 circuit monitor coordinator"
+summary = """
+Checks enable bits in 0x186c8[0]/[0x35], invokes reset stub on clear, and \
+runs ect_p0117_p0118_circuit_range_monitor."""
+level = "code"
+role = "dispatch"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a67d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a67d4"

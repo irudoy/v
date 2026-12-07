@@ -12,7 +12,7 @@ fields = ["semantics", "units", "confidence"]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cherubic-narwhal/fn"
+to = "knock_monitor_load_energy_integrator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -20,7 +20,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "hungry-mushroom/fn"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -60,14 +60,14 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "cherubic-narwhal/fn"
+to = "knock_monitor_load_energy_integrator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "reader"
-to = "hungry-mushroom/fn"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

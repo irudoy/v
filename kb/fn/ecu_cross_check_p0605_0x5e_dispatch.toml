@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 (0x5E) monitor dispatcher"
+summary = """
+Runs reset on clear, enable gate, delta calculation, and DTC 0x5E (P0605) \
+fault evaluation."""
+level = "code"
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a73ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a73ca"

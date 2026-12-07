@@ -1,0 +1,18 @@
+title = "Fuel temperature sensor circuit low/high monitor (P0182/P0183)"
+summary = """
+Monitors fuel temperature ADC against low (0x0881c) and high (0x086ba) \
+limits with 50-tick debounce and latches P0182 (bit 2) or P0183 (bit 0) \
+request bits."""
+level = "code"
+role = "monitor"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4f32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4f32"

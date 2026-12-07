@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 (0x5E) fault monitor"
+summary = """
+Debounces redundant calculation delta >= 0x1B for 20 ticks to report DTC \
+0x5E (P0605), or clears it on key-off."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a7304"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a7304"

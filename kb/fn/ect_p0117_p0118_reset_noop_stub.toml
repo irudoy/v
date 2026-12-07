@@ -1,0 +1,17 @@
+title = "ECT P0117/P0118 circuit monitor reset no-op stub"
+summary = """
+Two-instruction empty reset hook called by \
+ect_p0117_p0118_monitor_coordinator on diagnostic clear."""
+level = "code"
+role = "service"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a67d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a67d0"

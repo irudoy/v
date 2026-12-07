@@ -1,0 +1,17 @@
+title = "P0125 closed-loop coolant monitor enable gate"
+summary = """
+Sets bit 7 at base+0x34 when engine is running, no upstream ECT circuit \
+faults exist, and P0125 has not already completed this cycle."""
+level = "code"
+role = "monitor"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6492"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6492"

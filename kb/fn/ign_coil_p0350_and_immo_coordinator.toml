@@ -1,0 +1,17 @@
+title = "Ignition P0350 and immobilizer diagnostic coordinator"
+summary = """
+Gated on 0x186c8[0x34] bit 0; handles reset, P0350 inhibit timer reload, \
+developer_immobilizer_diagnostic_monitor, and P0350 fault monitoring."""
+level = "code"
+role = "dispatch"
+block = "ignition_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4096"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4096"

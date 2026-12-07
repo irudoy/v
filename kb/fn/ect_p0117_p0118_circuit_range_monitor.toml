@@ -1,0 +1,17 @@
+title = "Engine coolant temperature circuit monitor (P0117/P0118)"
+summary = """
+Checks raw ECT voltage against low (<3 -> 0xBE P0117) and high (>=0xF2 -> \
+0xBF P0118) limits with 50-tick debounce."""
+level = "code"
+role = "monitor"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6738"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6738"

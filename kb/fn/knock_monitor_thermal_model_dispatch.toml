@@ -1,0 +1,17 @@
+title = "Knock/sensor thermal estimation model coordinator"
+summary = """
+Runs the full 13-step thermal estimation pipeline from surface lookup \
+through filtered output publication."""
+level = "code"
+role = "dispatch"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a5904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5904"

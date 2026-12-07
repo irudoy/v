@@ -73,7 +73,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "archetypal-peccary/fn"
+to = "p0125_coolant_threshold_dtc_evaluator/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -514,7 +514,7 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
-to = "archetypal-peccary/fn"
+to = "p0125_coolant_threshold_dtc_evaluator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

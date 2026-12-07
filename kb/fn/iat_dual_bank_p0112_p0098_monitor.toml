@@ -1,0 +1,20 @@
+title = """
+Dual-bank IAT circuit and rationality monitor \
+(P0112/P0113/P0127/P0096-P0098)"""
+summary = """
+Monitors Bank 1 IAT1 (0xC0 P0112, 0xC1 P0113, 0xC2 P0127) and Bank 2 IAT2 \
+(0x42 P0097, 0x41 P0098, 0x40 P0096) circuit limits, rationality, and \
+IUMPR."""
+level = "code"
+role = "monitor"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a48f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a48f0"

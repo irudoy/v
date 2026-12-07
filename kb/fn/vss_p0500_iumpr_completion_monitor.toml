@@ -1,0 +1,17 @@
+title = "Vehicle speed sensor P0500 IUMPR completion monitor"
+summary = """
+Tracks qualifying driving-window duration for the P0500 VSS monitor and \
+increments the saturating 16-bit IUMPR numerator once per drive cycle."""
+level = "code"
+role = "monitor"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6aa0"
+former = ["exuberant-wombat/fn/7mfk-000a6aa0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6aa0"

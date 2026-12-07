@@ -1,0 +1,18 @@
+title = "Dual-bank knock sensor circuit monitor (P0327/P0328/P0332/P0333)"
+summary = """
+Monitors Bank 1 and Bank 2 knock sensor voltages against low (0x087de) and \
+high (0x087dd) thresholds with 50-tick debounce and sets or clears DTCs \
+0xB3-0xB6 (P0327/P0328/P0332/P0333)."""
+level = "code"
+role = "monitor"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a45ec"
+former = ["garnet-wombat/fn/7mfk-000a45ec"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a45ec"

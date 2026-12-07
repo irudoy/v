@@ -1,0 +1,17 @@
+title = "Fuel temperature P0181/P0182/P0183 DTC reporter"
+summary = """
+Consumes latched fuel temperature fault request bits and reports DTCs 0xC5 \
+(P0182), 0xC6 (P0183), and 0xC4 (P0181)."""
+level = "code"
+role = "service"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a5160"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5160"

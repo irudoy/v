@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 (0x5E) enable gate"
+summary = """
+Checks calibration bit 0x186c8[0x20] bit 4, battery voltage >= 100, and \
+run-state flags to enable DTC 0x5E monitoring."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a736c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a736c"

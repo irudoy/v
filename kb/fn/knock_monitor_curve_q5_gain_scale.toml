@@ -1,0 +1,17 @@
+title = "Knock thermal model Q5 gain scaling helper"
+summary = """
+Scales the interpolated thermal curve output by calibration byte 0x087b5 >> \
+5 with 16-bit saturation."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a56c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a56c8"

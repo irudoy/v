@@ -1,0 +1,17 @@
+title = "Knock sensor circuit monitor reset no-op stub"
+summary = """
+Two-instruction empty reset hook invoked by \
+knock_sensor_circuit_mon_coordinator on clear."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a488e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a488e"

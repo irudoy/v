@@ -1,0 +1,17 @@
+title = "Vehicle speed sensor signal-loss monitor (P0500)"
+summary = """
+Verifies driving load/RPM window without P0850 or upstream faults, debounces \
+zero-speed driving conditions, and sets or clears DTC 0x00 (P0500)."""
+level = "code"
+role = "monitor"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a6854"
+former = ["ultramarine-booby/fn/7mfk-000a6854"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6854"

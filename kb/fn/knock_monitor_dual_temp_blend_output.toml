@@ -1,0 +1,17 @@
+title = "Knock thermal model dual-estimate blend combiner"
+summary = """
+Blends primary and secondary thermal estimates using calibration weight \
+0x08786 when warmup is active."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a57ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a57ee"

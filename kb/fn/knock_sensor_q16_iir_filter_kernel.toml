@@ -1,0 +1,17 @@
+title = "Knock thermal model Q16 IIR low-pass filter kernel"
+summary = """
+Computes a saturating 16-bit first-order IIR update combining the prior \
+value and weighted target using Q16 smoothing coefficients."""
+level = "code"
+role = "kernel"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a5284"
+former = ["cherubic-narwhal/fn/7mfk-000a5284"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5284"

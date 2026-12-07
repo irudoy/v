@@ -1,0 +1,17 @@
+title = "P0125 closed-loop coolant monitor state reset"
+summary = """
+Clears P0125 completion flags, thermal accumulators, and optional IUMPR \
+counter on diagnostic clear."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a66b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a66b4"

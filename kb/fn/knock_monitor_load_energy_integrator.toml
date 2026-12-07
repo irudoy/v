@@ -1,0 +1,17 @@
+title = "Knock monitor airflow/load energy integrator"
+summary = """
+Integrates excess load/airflow energy above calibration threshold 0x08cba \
+using shift scaling 0x08a0d into the thermal warmup accumulator."""
+level = "code"
+role = "service"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a5398"
+former = ["hungry-mushroom/fn/7mfk-000a5398"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5398"

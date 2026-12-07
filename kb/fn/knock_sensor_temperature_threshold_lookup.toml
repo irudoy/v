@@ -67,7 +67,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "defiant-galago/fn"
+to = "knock_monitor_warmup_latch_gate/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -431,7 +431,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "maize-roadrunner/fn/7mfk"
+to = "knock_monitor_temp_diag_snapshot/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
@@ -477,7 +477,7 @@ value = 62
 
 [[link]]
 type = "depends"
-to = "defiant-galago/fn"
+to = "knock_monitor_warmup_latch_gate/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

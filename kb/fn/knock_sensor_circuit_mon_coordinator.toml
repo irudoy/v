@@ -1,0 +1,18 @@
+title = "Knock sensor circuit diagnostics coordinator"
+summary = """
+Invokes knock circuit reset hook on clear, runs \
+knock_sensor_p0327_p0333_circuit_mon, and updates the knock fault summary \
+bit."""
+level = "code"
+role = "dispatch"
+block = "knock/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4892"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4892"

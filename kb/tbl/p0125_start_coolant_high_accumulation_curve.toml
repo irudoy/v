@@ -45,7 +45,7 @@ scale = [7, 8, 9, 10, 11]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "archetypal-peccary/fn"
+to = "p0125_coolant_threshold_dtc_evaluator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "archetypal-peccary/fn"
+to = "p0125_coolant_threshold_dtc_evaluator/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -204,7 +204,7 @@ masked words matching 7mfk:000a647c), calling 0002636c at 000a602c"""
 
 [[link]]
 type = "reader"
-to = "archetypal-peccary/fn"
+to = "p0125_coolant_threshold_dtc_evaluator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = ["identity", "scale"]

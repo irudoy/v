@@ -1,0 +1,17 @@
+title = "Sensor state model drift timer and signed delta helper"
+summary = """
+Advances a 100-tick prescaled counter, multiplies by signed gain 0x08ec0, \
+and computes a saturating 16-bit tracking delta."""
+level = "code"
+role = "service"
+block = "sensor_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a595c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a595c"

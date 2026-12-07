@@ -35,7 +35,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cherubic-narwhal/fn"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
 type = "reader"
 end = "owner"
 relies = "structure"
@@ -163,13 +163,6 @@ masked words matching 7mfk:000a55a4), calling 0002636c at 000a5154"""
 
 [[link]]
 type = "reader"
-to = "cherubic-narwhal/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "reader"
 to = "conditional_blend_factor_publisher/fn"
 layouts = ["7mfk", "jk78c"]
 reverse_relies = "structure"
@@ -179,3 +172,10 @@ reverse_supports = "identity"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000c95c6"
+
+[[link]]
+type = "reader"
+to = "knock_sensor_q16_iir_filter_kernel/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

@@ -1,0 +1,17 @@
+title = "Fuel temperature P0181 cold-window IUMPR tracker"
+summary = """
+Tracks cold-window qualifying duration and increments the fuel temperature \
+P0181 IUMPR counter once per drive cycle."""
+level = "code"
+role = "monitor"
+block = "temperatures/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a4fce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a4fce"

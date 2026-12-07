@@ -132,7 +132,7 @@ key = "reference"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "lyrical-dove/fn/7mfk"
+to = "sensor_table_monitor_flag_transition/fn/7mfk"
 relies = "structure"
 
 [[symbol]]

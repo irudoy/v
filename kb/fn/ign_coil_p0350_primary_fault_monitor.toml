@@ -1,0 +1,17 @@
+title = "Ignition coil primary signal fault monitor (P0350)"
+summary = """
+Polls all six cylinder ignition-monitor feedback flags when enabled and \
+reports DTC 0xBD (P0350) after 10 fault events."""
+level = "code"
+role = "monitor"
+block = "ignition_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3fee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3fee"
