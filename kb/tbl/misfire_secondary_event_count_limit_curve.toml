@@ -15,7 +15,7 @@ increments of ffff37da occur at 00086680/00086768 with stores \
 increment regions; counter reset/completion grouping and any numbered window \
 are outside it.""",
 ]
-level = "candidate"
+level = "code"
 role = "threshold"
 access = "explicit"
 unit = "counts"
@@ -32,6 +32,7 @@ identity = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 0]
 [[symbol]]
 layout = "7mfk"
 address = "00014982"
+level = "code"
 former = ["economic-kagu/tbl/7mfk-00014982"]
 
 [[symbol.evidence]]

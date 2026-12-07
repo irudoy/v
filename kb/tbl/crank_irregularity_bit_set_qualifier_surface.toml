@@ -32,11 +32,14 @@ byte value passes it; consumption does not imply a physical scale.""",
 level = "code"
 role = "threshold"
 access = "explicit"
+unit = "raw qualifier (0x80=inhibit)"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"
 order = 77
-fields = ["confidence", "role", "semantics"]
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
 notes = [0]
 identity = [0, 1, 2, 3]
 

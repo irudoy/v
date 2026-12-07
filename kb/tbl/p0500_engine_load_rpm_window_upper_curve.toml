@@ -12,23 +12,34 @@ at/above ffff357c. All 16 stock upper-bound samples are 255, so high byte \
 255 fails the window. The regression gate covers the source lookup and both \
 interval checks, not their later diagnostic completion paths.""",
 ]
-level = "candidate"
+level = "code"
 role = "threshold"
 access = "explicit"
-unit = "raw"
-scale = "x"
-to_raw = "x"
+unit = "ms"
+scale = "x/8"
+to_raw = "x*8"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 228
-fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
-identity = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0]
+identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+scale = [15]
 
 [[symbol]]
 layout = "7mfk"
 address = "00012e52"
+level = "code"
 former = ["amigurumi-pug/tbl/7mfk-00012e52"]
 
 [[symbol.evidence]]
@@ -115,6 +126,14 @@ at = "7mfk:000a6b1c"
 kind = "unverified-site"
 supports = "identity"
 at = "7mfk:000a6b24"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "scale"
+at = "7mfk:000a683e"
+note = """
+Stored to ffff357c and compared in 000a68f4/000a6afa against high byte of \
+BFS word ffff1024 (u16 = ms*2048 => high8 = ms*8, scale x/8 ms)."""
 
 [[symbol]]
 layout = "jk78c"

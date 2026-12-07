@@ -1,0 +1,221 @@
+title = "Catalyst system efficiency below threshold bank 1 (P0420)"
+level = "code"
+block = "o2_catalyst/block"
+code = "P0420"
+group = "catalyst"
+disabled = "0000"
+
+[[ledger]]
+registry = "dtc"
+order = 7
+fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
+identity = [0, 1, 2]
+
+[[symbol]]
+layout = "1ek7a"
+address = "0001ca64"
+level = "code"
+former = ["fanatic-sturgeon/dtc/1ek7a-0001ca64"]
+index = 17
+attribute = "00018450"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001ca64"
+value = "06060c000000042014000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:00018450"
+value = "00a0"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c024"
+level = "code"
+former = ["peculiar-unicorn/dtc/1me3b-0001c024"]
+index = 17
+attribute = "00017a42"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c024"
+value = "06060c000000042010000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:00017a42"
+value = "00a0"
+
+[[symbol]]
+layout = "1nd"
+address = "0001becc"
+level = "code"
+former = ["hidden-sidewinder/dtc/1nd-0001becc"]
+index = 17
+attribute = "0001797e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001becc"
+value = "06060c000000042010000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001cdc8"
+value = "0001797e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001797e"
+value = "00a0"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001942c"
+former = ["clay-wallaby/dtc/7mfk-0001942c"]
+index = 17
+attribute = "0001603a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0001603a"
+value = "00a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0001942c"
+value = "06060c000000042010000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0001a190"
+value = "0001603a"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001c5ac"
+level = "code"
+former = ["cerulean-saluki/dtc/jk00c-0001c5ac"]
+index = 17
+attribute = "000184e8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:0001c5ac"
+value = "06060c000000042010000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:0001d2f8"
+value = "000184e8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:000184e8"
+value = "00a0"
+
+[[symbol]]
+layout = "jk00d"
+address = "0001c5cc"
+level = "code"
+former = ["archetypal-ocelot/dtc/jk00d-0001c5cc"]
+index = 17
+attribute = "00018508"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:0001c5cc"
+value = "06060c000000042010000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:0001d318"
+value = "00018508"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:00018508"
+value = "00a0"
+
+[[symbol]]
+layout = "jk78c"
+address = "0001b878"
+level = "code"
+former = ["gigantic-camel/dtc/jk78c-0001b878"]
+index = 17
+attribute = "00017358"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:0001b878"
+value = "06060c000000042010000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:0001c630"
+value = "00017358"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:00017358"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "catalyst_result_reports_sh7059/fn"
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000f423e"
+value = "450be411"
+note = "The primary report call passes local index 17 when enabled."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00107ef6"
+value = "450be411"
+note = "The primary report call passes local index 17 when enabled."
+
+[[link]]
+type = "monitor"
+to = "catalyst_secondary_reports_sh7059/fn"
+layouts = ["1me3b", "1ek7a", "1nd"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000f5476"
+value = "420be411"
+note = "The secondary report call passes local index 17."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:001091bc"
+value = "420be411"
+note = "The secondary report call passes local index 17."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "1nd:000e8c3a"
+value = "420be411"
+note = "The secondary report call passes local index 17."

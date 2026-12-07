@@ -18,13 +18,26 @@ and >>8 -> 00082c8a:uVar1<(uVar12&0xff).""",
 level = "code"
 role = "threshold"
 access = "explicit"
+unit = "ms"
+scale = "x/8"
+to_raw = "x*8"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 210
-fields = ["confidence", "role", "semantics"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7]
+scale = [8]
 
 [[ledger.dependency]]
 role = "consumer"
@@ -112,6 +125,14 @@ supports = "identity"
 at = "7mfk:000839f2"
 value = {named = ["0001264a", "00012cbe", "00082c8a"], span = 1}
 key = "body"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "scale"
+at = "7mfk:000839d4"
+note = """
+Compared directly against high byte of BFS word ffff1024 (u16 = ms*2048 => \
+high8 = ms*8, scale x/8 ms)."""
 
 [[symbol]]
 layout = "jk78c"

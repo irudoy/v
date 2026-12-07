@@ -1,0 +1,36 @@
+title = "EVAP control system small leak detected (P0442)"
+level = "code"
+code = "P0442"
+group = "evap"
+disabled = "0000"
+
+[[ledger]]
+registry = "dtc"
+order = 46
+fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
+identity = [0, 1, 2]
+
+[[symbol]]
+layout = "7mfk"
+address = "00019d98"
+former = ["hidden-shark/dtc/7mfk-00019d98"]
+index = 218
+attribute = "000160a8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000160a8"
+value = "00a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00019d98"
+value = "390509000000044210000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0001a4b4"
+value = "000160a8"

@@ -27,13 +27,26 @@ path 000839c0/000839c2 clears 0x40 and 000839c8 sets 0x20, while lower path \
 level = "code"
 role = "threshold"
 access = "explicit"
+unit = "ms"
+scale = "x/8"
+to_raw = "x*8"
+scale_level = "code"
 
 [[ledger]]
 registry = "findings"
 order = 157
-fields = ["confidence", "role", "semantics"]
+fields = [
+    "confidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+scale = [11]
 
 [[ledger.dependency]]
 role = "from_map"
@@ -134,6 +147,14 @@ supports = "identity"
 at = "7mfk:000839ce"
 value = {named = ["0001261a", "0001264a"], span = 1}
 key = "linked"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "scale"
+at = "7mfk:00083980"
+note = """
+Compared directly in 000839a4 against high byte of BFS word ffff1024 (u16 = \
+ms*2048 => high8 = ms*8, scale x/8 ms)."""
 
 [[symbol]]
 layout = "jk78c"
