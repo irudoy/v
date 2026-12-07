@@ -1,0 +1,17 @@
+title = "DTC runtime byte1 bit6 latch or clear sweep"
+summary = """
+Clears byte1 bit 6 across all 3-byte DTC runtime records on \
+diagnostic/ignition clear, or latches bit 6 whenever active bit 7 is set."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c042"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c042"

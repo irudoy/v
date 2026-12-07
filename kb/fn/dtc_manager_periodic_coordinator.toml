@@ -1,0 +1,18 @@
+title = "DTC runtime manager periodic coordinator"
+summary = """
+Periodic DTC manager dispatcher: runs key-off clear and attribute \
+projections every cycle, alternating-cycle failsafe aggregators \
+(P0605/APP/TPS) on odd ticks, and the 5-phase table scanner every 10 ticks."""
+level = "code"
+role = "dispatch"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008bff0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008bff0"

@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cooperative-alligator/fn"
+to = "exhaust_cam_position_no_edge_monitor/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cam_position_no_edge_monitor/fn"
+to = "exhaust_vtc_diag_dual_bank_state_reset/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -101,16 +101,16 @@ supports = "identity"
 
 [[link]]
 type = "writer"
-to = "cooperative-alligator/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
 to = "exhaust_cam_position_no_edge_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 reverse_relies = "structure"
 reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_diag_dual_bank_state_reset/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"

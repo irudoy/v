@@ -1,0 +1,17 @@
+title = "ETC safety monitor DFCO auxiliary inhibit gate"
+summary = """
+Combines dfco_upstream_aux_gate with active safety fault flags to set or \
+clear bit 7 of the ETC safety inhibit byte at base+5."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d240"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d240"

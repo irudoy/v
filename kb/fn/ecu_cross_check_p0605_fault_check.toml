@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 (0x60) debounce fault check"
+summary = """
+Reloads the 20-tick debounce timer when the cross-check delta is below 6 or \
+inhibited, and reports DTC 0x60 (P0605) when the timer expires."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008ca6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008ca6a"

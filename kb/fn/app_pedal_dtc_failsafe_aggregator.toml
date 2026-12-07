@@ -1,0 +1,17 @@
+title = "Accelerator pedal DTC failsafe aggregator (P2123)"
+summary = """
+Aggregates active APP sensor DTCs (0xdf..0xe3, including P2123) into the \
+combined pedal failsafe flag and separate APP1/APP2 fault bits."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c470"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c470"

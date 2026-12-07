@@ -1,0 +1,18 @@
+title = "DTC runtime active bit7 clear on key-off"
+summary = """
+Clears active fault bit 7 across all 3-byte DTC runtime records, resets \
+global DTC summary flags, and sets lowest active DTC code to 0xFFFF on \
+ignition-off at near-zero engine speed."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c09c"
+former = ["cobalt-mussel/fn/7mfk-0008c09c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c09c"

@@ -1,0 +1,17 @@
+title = "ECU P0605 group 3 RAM check fault predicate"
+summary = """
+Returns non-zero if any P0605 RAM-integrity DTC record (0x74, 0x75, 0x76, \
+0x77, 0x7b) has active bit 7 set."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c204"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c204"

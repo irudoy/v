@@ -1,0 +1,18 @@
+title = "Background incremental RAM march test (P0605)"
+summary = """
+Tests 2 longwords per cycle up to 0xFFFFC000 using DMA-safe bitwise \
+inversion and restoration, reporting DTCs 0x76 and 0x7B (P0605) on readback \
+mismatch."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008ceea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008ceea"

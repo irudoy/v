@@ -1,0 +1,17 @@
+title = "ECU P0605 group 1 cross-check fault predicate"
+summary = """
+Returns non-zero if any P0605 cross-check DTC record (0x5d, 0x5e, 0x5f, \
+0x60, 0x124) has active bit 7 set."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c136"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c136"

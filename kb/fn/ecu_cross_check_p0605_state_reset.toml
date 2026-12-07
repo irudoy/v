@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 state and peak reset"
+summary = """
+Reloads the 20-tick debounce timer and resets recorded max-delta (0x00) and \
+min-timer (0xFF) extrema on ignition/diagnostic clear."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008cae0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008cae0"

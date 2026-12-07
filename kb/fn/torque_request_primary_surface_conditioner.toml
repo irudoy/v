@@ -27,7 +27,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "certain-finch/fn"
+to = "ecu_paired_word_p0605_0x5d_monitor/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -451,7 +451,7 @@ value = 18
 
 [[link]]
 type = "depends"
-to = "certain-finch/fn"
+to = "ecu_paired_word_p0605_0x5d_monitor/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

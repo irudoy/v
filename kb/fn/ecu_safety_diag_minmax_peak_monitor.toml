@@ -1,0 +1,17 @@
+title = "ECU safety diagnostic min/max extrema recorder"
+summary = """
+Resets buffers on key-on/diagnostic clear and latches running minimum and \
+maximum safety/ETC monitoring values across 11 tracked slots."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d424"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d424"

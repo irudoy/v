@@ -69,6 +69,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "ecu_cross_check_p0605_enable_gate/fn"
+type = "writer"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_vtc_enable_hysteresis_update/fn"
 type = "writer"
 end = "owner"
@@ -102,14 +110,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "request_context_upper_bound_update/fn"
-type = "writer"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "versed-marmot/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -282,6 +282,13 @@ supports = "identity"
 
 [[link]]
 type = "writer"
+to = "ecu_cross_check_p0605_enable_gate/fn"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "writer"
 to = "exhaust_vtc_enable_hysteresis_update/fn"
 layouts = ["7mfk"]
 relies = "level"
@@ -315,13 +322,6 @@ reverse_supports = "identity"
 [[link]]
 type = "writer"
 to = "request_context_upper_bound_update/fn"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "writer"
-to = "versed-marmot/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

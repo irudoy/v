@@ -1,0 +1,17 @@
+title = "ECU ADC channel 2 P0605 cross-check enable gate"
+summary = """
+Checks calibration bit 0x186c8[0x46] bit 4 and run-state flags to enable \
+redundant ADC channel 2 cross-check monitoring."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d36c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d36c"

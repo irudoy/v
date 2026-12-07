@@ -1,0 +1,18 @@
+title = "DTC runtime pending and MIL flag setter"
+summary = """
+Sets byte2 bit 3 and byte1 bit 5 on a 3-byte DTC runtime record, latches the \
+global pending flag, and sets the MIL-pending flag if attribute bit 4 (0x10) \
+is set."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c900"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c900"

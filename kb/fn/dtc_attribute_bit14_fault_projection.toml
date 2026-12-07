@@ -1,0 +1,18 @@
+title = "DTC attribute bit14 stored fault projection"
+summary = """
+Polls stored DTCs carrying attribute mask 0x4000 via \
+dtc_stored_fault_poll_by_attribute and mirrors the result into bit 7 of the \
+status byte at base+0x6b."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c2ae"
+former = ["cherry-trout/fn/7mfk-0008c2ae"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c2ae"

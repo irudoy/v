@@ -1,0 +1,17 @@
+title = "ECU ADC channel 2 cross-check delta snapshot"
+summary = """
+Stores the current channel 2 redundant ADC discrepancy word to diagnostic \
+RAM while channel 2 monitoring is enabled."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d3ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d3ec"

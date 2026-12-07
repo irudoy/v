@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 channel delta calculator"
+summary = """
+Computes the absolute difference between the two monitored byte channels \
+(+0x72 and +0x7e) whenever the cross-check enable gate is set."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008ca3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008ca3a"

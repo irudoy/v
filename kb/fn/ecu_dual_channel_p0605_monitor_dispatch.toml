@@ -1,0 +1,17 @@
+title = "ECU dual-channel cross-check monitor dispatcher"
+summary = """
+Sequentially invokes ecu_paired_word_p0605_0x5d_monitor and \
+paired_request_disagreement_monitor."""
+level = "code"
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d100"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d100"

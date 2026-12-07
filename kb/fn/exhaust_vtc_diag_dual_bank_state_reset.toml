@@ -1,0 +1,18 @@
+title = "Exhaust VTC diagnostic dual-bank state reset"
+summary = """
+Clears Bank 1 and Bank 2 exhaust VTC diagnostic flags, bitfields, and \
+counters and reloads all bank debounce timers from calibrations at 0x08396, \
+0x0855d, 0x0871f, 0x08e1c, and 0x08e40."""
+level = "code"
+role = "service"
+block = "vtc_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008fc6a"
+former = ["cooperative-alligator/fn/7mfk-0008fc6a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008fc6a"

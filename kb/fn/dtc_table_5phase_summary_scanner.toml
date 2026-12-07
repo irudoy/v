@@ -1,0 +1,19 @@
+title = "DTC runtime table 5-phase summary scanner"
+summary = """
+Cycles through 5 phases across the 3-byte DTC runtime table: phase 0 finds \
+the lowest active DTC code from 0x19360, phase 1 checks pending/MIL \
+attribute 0x10 flags, phase 2 checks byte2 bit6, and phases 3-4 poll \
+attribute masks 0x400 and 0x2000."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c65c"
+former = ["lyrical-uakari/fn/7mfk-0008c65c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c65c"

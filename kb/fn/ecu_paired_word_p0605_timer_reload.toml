@@ -1,0 +1,17 @@
+title = "ECU paired-word P0605 debounce timer reload"
+summary = """
+Reloads the 20-tick (0x14) debounce timer at base+0xa0 for the DTC 0x5D \
+P0605 monitor."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d188"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d188"

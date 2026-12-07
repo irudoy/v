@@ -1,0 +1,17 @@
+title = "Throttle position DTC failsafe aggregator (P0223)"
+summary = """
+Aggregates active dual-bank TPS/ETC DTCs (0xe6..0x114, including P0223) into \
+the global throttle failsafe flag and per-bank TPS1/TPS2 fault bits."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c500"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c500"

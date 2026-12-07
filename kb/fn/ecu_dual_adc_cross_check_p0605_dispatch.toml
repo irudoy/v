@@ -1,0 +1,17 @@
+title = "ECU dual-channel ADC cross-check P0605 dispatcher"
+summary = """
+Runs enable check, delta calculation, debounce fault check (DTC 0x5F / 0x124 \
+P0605), and diagnostic snapshot for both redundant ADC channels."""
+level = "code"
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d2a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d2a8"

@@ -1,0 +1,17 @@
+title = "ECU ADC channel 1 cross-check delta calculator"
+summary = """
+Computes the absolute 16-bit difference between primary ADC channel 1 \
+(+0x24) and its redundant reference channel."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d316"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d316"

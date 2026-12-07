@@ -1,0 +1,17 @@
+title = "RAM march integrity test P0605 dispatcher"
+summary = """
+Checks calibration enable bit 0x186c8[0x25] bit 6 and dispatches either the \
+primary or background incremental RAM march test."""
+level = "code"
+role = "dispatch"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008cb68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008cb68"

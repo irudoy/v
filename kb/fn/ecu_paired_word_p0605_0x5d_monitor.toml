@@ -1,0 +1,18 @@
+title = "ECU paired-word cross-check monitor (P0605 0x5D)"
+summary = """
+Computes the absolute difference between paired 16-bit internal safety \
+variables and reports DTC 0x5D (P0605) if the discrepancy exceeds 0x17 for \
+20 ticks."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d10a"
+former = ["certain-finch/fn/7mfk-0008d10a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d10a"

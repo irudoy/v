@@ -29,7 +29,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cobalt-mussel/fn"
+to = "dtc_runtime_bit7_clear_on_key_off/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lyrical-uakari/fn"
+to = "dtc_table_5phase_summary_scanner/fn"
 type = "writer"
 end = "owner"
 relies = "structure"
@@ -95,7 +95,7 @@ role = "indexed_by"
 
 [[link]]
 type = "writer"
-to = "cobalt-mussel/fn"
+to = "dtc_runtime_bit7_clear_on_key_off/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -111,7 +111,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "writer"
-to = "lyrical-uakari/fn"
+to = "dtc_table_5phase_summary_scanner/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

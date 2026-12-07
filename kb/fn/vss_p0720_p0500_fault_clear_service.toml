@@ -1,0 +1,17 @@
+title = "VSS P0720 and P0500 paired fault report/clear service"
+summary = """
+Resets the vehicle speed diagnostic latch on clear and triggers paired DTC \
+0x19 (P0720) and 0x00 (P0500) handling when both condition flags hold."""
+level = "code"
+role = "service"
+block = "vehicle_speed/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c99c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c99c"

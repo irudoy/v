@@ -1,0 +1,17 @@
+title = "DTC descriptor attribute and active-bit predicate"
+summary = """
+Returns 1 when a DTC descriptor's attribute word matches the supplied mask \
+and its runtime record byte1 bit 7 is set."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c3de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c3de"

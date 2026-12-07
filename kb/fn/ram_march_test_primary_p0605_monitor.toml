@@ -1,0 +1,18 @@
+title = "Primary RAM invert-and-restore march test (P0605)"
+summary = """
+Performs DMA-safe non-destructive pattern-inversion RAM march verification \
+up to 0xFFFFC000, tracking complement cursor words and reporting DTCs 0x76 \
+and 0x7B (P0605) on mismatch."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008cba0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008cba0"

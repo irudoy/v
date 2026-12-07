@@ -1,0 +1,17 @@
+title = "ECU cross-check P0605 monitor enable gate"
+summary = """
+Evaluates calibration flag 0x186c8[0x20] bit 2 and operating-state flags to \
+enable or inhibit the ECU internal cross-check monitor (DTC 0x60 P0605)."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c9fe"
+former = ["versed-marmot/fn/7mfk-0008c9fe"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c9fe"

@@ -1,0 +1,17 @@
+title = "ECU internal P0605 fault failsafe flag aggregator"
+summary = """
+Combines the three P0605 DTC group predicates into bit 4 of the ECU failsafe \
+flag byte at base+0x0d."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c0f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c0f8"

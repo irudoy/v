@@ -1,0 +1,17 @@
+title = "Clear all stored DTCs with attribute bit5"
+summary = """
+Iterates the DTC descriptor pointer table at 0x1a14c and clears every stored \
+DTC whose attribute word has bit 5 (0x20) set."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c366"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c366"

@@ -1,0 +1,17 @@
+title = "DTC stored-fault status flag mirror"
+summary = """
+Mirrors the global stored-fault presence flag into bit 5 of the status byte \
+at base+0x30."""
+level = "code"
+role = "service"
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008c292"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008c292"

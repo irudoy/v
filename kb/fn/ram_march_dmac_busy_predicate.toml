@@ -1,0 +1,17 @@
+title = "RAM march test DMAC channel-active predicate"
+summary = """
+Checks the enable bit (bit 0) of all four SH7058 DMAC channels and returns 1 \
+if any DMA transfer is active so RAM march skips conflicting words."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d0cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d0cc"

@@ -1,0 +1,17 @@
+title = "ECU safety diagnostic min/max buffers reset"
+summary = """
+Clears safety monitoring flags and initializes scalar and 16-entry byte/word \
+min/max diagnostic tracking arrays to 0x00 and 0xFF/0xFFFF."""
+level = "code"
+role = "service"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d582"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d582"

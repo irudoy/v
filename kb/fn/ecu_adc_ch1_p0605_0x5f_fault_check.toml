@@ -1,0 +1,17 @@
+title = "ECU ADC channel 1 cross-check fault check (P0605 0x5F)"
+summary = """
+Reloads the 20-tick debounce timer while channel 1 delta is below 0x5D or \
+disabled, and reports DTC 0x5F (P0605) upon timer expiry."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d332"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d332"

@@ -26,7 +26,7 @@ contract = [4, 5, 6, 7]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "cherry-trout/fn"
+to = "dtc_attribute_bit14_fault_projection/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "lyrical-uakari/fn"
+to = "dtc_table_5phase_summary_scanner/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -157,7 +157,7 @@ value = 21
 
 [[link]]
 type = "depends"
-to = "cherry-trout/fn"
+to = "dtc_attribute_bit14_fault_projection/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -173,7 +173,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "lyrical-uakari/fn"
+to = "dtc_table_5phase_summary_scanner/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

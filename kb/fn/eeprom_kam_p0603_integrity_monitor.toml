@@ -1,0 +1,18 @@
+title = "EEPROM/KAM power-supply integrity monitor (P0603)"
+summary = """
+Reads EEPROM word 7 to update the KAM reset-count score (+3 on power loss, \
+-1 on normal start, clamped 0..13) and sets or clears DTC 0x72 (P0603) at \
+threshold 10 when no P0605 memory faults block it."""
+level = "code"
+role = "monitor"
+block = "memory_integrity/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0008d644"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008d644"
