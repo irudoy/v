@@ -2,24 +2,37 @@
 
 ## Status and Scope
 
-This document defines the architecture, memory ownership, hook contract, wire
-protocol, safety invariants, and verification plan for real-time RAM-backed
-calibration editing (**Dynamic RamTune**) across the Hitachi CAN SH7058 and
-SH7059 VQ HR / VHR ECU families.
+This document defines the architecture, memory ownership, hook and register ABI
+contract, wire protocol, safety invariants, and verification plan for real-time
+RAM-backed calibration editing (**Dynamic RamTune**) across the Hitachi CAN
+SH7058 and SH7059 VQ HR / VHR ECU families.
 
-- **Implementation status:** Specification approved; firmware implementation,
-  GNU SH-2E execution gate (`tools/sh-elf-run/`), and host integration are
-  planned.
+- **Implementation status:** Specification finalized and reviewed; firmware
+  implementation, GNU SH-2E execution gate (`tools/sh-elf-run/`), and host
+  integration are planned.
 - **Canonical target:** Exact `7MFKAVN86` family (`JK08A`, `JK00A`, `JK03A`,
-  `JK03B`), layered cleanly on top of the complete `Map Switching` (`MSCF v2`)
-  -> `Launch Control` (`LCCF v1`) -> `CAN Telemetry v3` -> `Rotational Idle`
-  (`RICF v2`) composition without modifying existing runtime instruction bytes.
+  `JK03B`), layered on top of the `Map Switching` (`MSCF v2`) ->
+  `Launch Control` (`LCCF v1`) -> `CAN Telemetry v3` -> `Rotational Idle`
+  (`RICF v2`) composition.
+- **Composition dependencies:**
+  - `CAN Telemetry v3` is **required** (owns HCAN1 mailbox 26 ROM record,
+    mailbox 31 initialization on `base + 0x0F`, `telemetry_config_valid`,
+    `telemetry_crc16`, and `telemetry_handle_completion`). Live Tuning operates
+    regardless of whether telemetry streaming is enabled (`enable = 0` or `1`).
+  - `Map Switching` (`MSCF v2`) is **optional**. When present, Live Tuning
+    interoperates with slots `Map 1..5`, mirrors/reverts limiter shadows
+    (`scalar_id 7, 8`) through `limiter_commit`, and redirects the two
+    4-byte stock-wrapper literals inside `full_dfco_adapter` and
+    `idle_ignition_adapter`. When absent, `scalar_id 7, 8` return
+    `ERR_UNAVAILABLE` and DFCO / Idle Ignition hook their stock caller
+    literal pools directly.
 - **Cross-ROM targets:** Relocated SH7058 layouts (`JK00C`, `JK00D`, `JK78C`)
   and SH7059 layouts (`1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`), ported
   after canonical `JK08A` software and hardware acceptance.
 
-Every stock modification uses 4-byte pointer hooks in literal pools or dispatch
-tables; no inline instruction patches are used in the canonical `7MFK` design.
+Every code redirection uses 4-byte pointer hooks in literal pools or vector
+tables; no inline instruction patches are used in the canonical `7MFK` design,
+and no existing runtime instruction bytes are modified.
 
 ## Hardware Constraints and Architectural Basis
 
@@ -79,7 +92,8 @@ safe with respect to interrupt- and DMA-level readers:
 
 No maskable ISR (`ICI0A`, `GR11A/B`, `HCAN1 SLE1`) and no DMAC transfer can
 observe the temporary test pattern. The Live RAM Pool requires no exclusion
-from the stock RAM self-test.
+from the stock RAM self-test on `7MFK`. Every relocated target requires the
+same RAM march test concurrency audit before porting.
 
 ## Memory Layout (`7MFK` / `JK08A`)
 
@@ -88,39 +102,45 @@ from the stock RAM self-test.
 The proven-free `7MFK` RAM span is `0xFFFF5D00..0xFFFF7000`
 (`patches/jk08a-runtime-reservations.toml`). Existing runtimes and their
 declared future reserves occupy `0xFFFF5D00..0xFFFF627F` (1,408 bytes),
-leaving `0xFFFF6280..0xFFFF6FFF` (3,456 bytes) unassigned:
+leaving `0xFFFF6280..0xFFFF6FFF` (3,456 bytes) for `live_tuning`
+(`3,392 B` active RAM + `64 B` exclusive `future_ram` reserve, matching the
+ledger invariant in `patches/jk08a_runtime_reservations.py`):
 
 | RAM range | Size | Purpose |
 | --- | ---: | --- |
-| `0xFFFF6280..0xFFFF62BF` | 64 B | Control state: session/unlock flags, `active_count`, `seq`, stream cursor and running CRC-16, pending `0x6FE` response slot, error/stat counters |
+| `0xFFFF6280..0xFFFF62BF` | 64 B | Control state: unlock/lock flags, `scan_limit` (`0..16`), `active_count`, `prep` staging state, `stream` cursor / mode / `seq` / running CRC-16, `resp_pending`, `lt_tx_active`, pending `0x6FE` response buffer (8 B), error/stat counters |
 | `0xFFFF62C0..0xFFFF62FF` | 64 B | **Scalar Shadow Block:** 18 B active MVP direct scalars + 46 B expansion reserve |
-| `0xFFFF6300..0xFFFF637F` | 128 B | **Redirect Table (hot path):** 16 entries x 8 B `{u32 rom_addr, u32 ram_addr}` |
+| `0xFFFF6300..0xFFFF637F` | 128 B | **Redirect Table (hot path):** 16 entries x 8 B `{u32 rom_addr, u32 ram_addr}` (`rom_addr == 0` marks an inactive slot) |
 | `0xFFFF6380..0xFFFF63BF` | 64 B | **Redirect Metadata:** 16 entries x 4 B `{u16 length, u8 flags, u8 gen}` |
-| `0xFFFF63C0..0xFFFF63FF` | 64 B | **Staging Buffer:** atomic multi-byte write staging for live-slot updates |
-| `0xFFFF6400..0xFFFF6FFF` | 3,072 B | **Dynamic Live RAM Pool:** dynamically allocated by host across any mapped 1D/2D tables and axes |
+| `0xFFFF63C0..0xFFFF63FF` | 64 B | **Staging Buffer:** atomic multi-byte write staging (`<= 64 B`) for live-slot and axis updates |
+| `0xFFFF6400..0xFFFF6FBF` | 3,008 B | **Dynamic Live RAM Pool:** dynamically allocated by host across any mapped 1D/2D tables and axes |
+| `0xFFFF6FC0..0xFFFF6FFF` | 64 B | Exclusive erased `future_ram` reserve for `live_tuning` |
 
-The 3,072-byte pool holds up to twelve `16x16 uint8` maps (256 B each)
-simultaneously, or a complete mixed working set (e.g., High-Octane Timing,
-High-Detonation Timing, Fuel Compensation Main, Target AFR Main, Intake CVTC,
-Exhaust CVTC, Engine Torque `512 B`, MAF Transfer `128 B`, and eight axes =
-`2,304 B` with `768 B` remaining). Tables can be unmapped and swapped on the
-fly without reflashing.
+The 3,008-byte pool holds up to eleven `16x16 uint8` maps (2,816 B + 192 B
+remaining) simultaneously, or a complete mixed working set (e.g., High-Octane
+Timing, High-Detonation Timing, Fuel Compensation Main, Target AFR Main, Intake
+CVTC, Exhaust CVTC, Engine Torque `512 B`, Dual MAF Bank 1 + Bank 2
+`2 x 128 B = 256 B`, and eight 16-entry `u16` axes `256 B` = `2,560 B` with
+`448 B` remaining). Tables can be unmapped and swapped on the fly without
+reflashing.
 
 ### ROM Allocation (`0x000DA000..0x000DB400`, 5,120 Bytes)
 
 Audited free ROM above `LCCF v1` (`0x000DA000`) runs through `0x000E1C2A`
 (31,786 bytes). Live Tuning claims `0x000DA000..0x000DB400` (5,120 bytes:
-executable code, build configuration record, and `future_rom` growth reserve),
-leaving ~26.6 KiB of free ROM unassigned.
+executable code, build configuration record with 32-bit ROM fingerprint and
+session key, and exclusive `future_rom` growth reserve), leaving ~26.6 KiB of
+free ROM unassigned.
 
 ## Firmware Redirection Architecture (`7MFK`)
 
-### 1. Universal 2D Table Redirection (15 Literal-Pool Hooks)
+### 1. Universal 2D Table Redirection (15 Finisher Literal Pools + 1 Inline Wrapper)
 
-Every 2D calibration lookup in `7MFK` passes through the modular interpolation
-library (`0x00026040..0x000266B0`), where all 14 2D wrappers tail-jump via
-4-byte literal pools to one of five core finishers with the table base address
-in `r4` and scratch registers `r6`/`r7` free:
+`7MFK` contains 16 2D lookup wrappers (`0x00026040..0x00026320` and
+`0x000265F0..0x00026660`):
+
+- **15 2D wrappers** tail-jump via 4-byte literal pools to one of five core
+  finishers with `r4 = table_base`:
 
 | Core finisher | Address | Wrapper literal pools | Covered surfaces |
 | --- | ---: | ---: | --- |
@@ -130,19 +150,32 @@ in `r4` and scratch registers `r6`/`r7` free:
 | `interp_bilinear_u16_core_copy2` | `0x00026B28` | 3 | Secondary 8x8/16x16 `u16` wrapper group |
 | `interp_2d_u7_or_128` | `0x000268A4` | 1 | High-bit-sentinel 16x16 `u8` surfaces |
 
-Each hooked finisher literal points to a thin per-finisher stub that runs
-`lt_redirect_r4` and tail-jumps to the stock finisher:
-- When `active_count == 0`, the fast path exits in 4 instructions (~50 ns at
-  80 MHz).
-- When `active_count > 0`, the 8-byte-stride loop checks `active_count`
-  entries in 4 instructions per entry (~0.3..0.5 us for 4..8 active maps).
+- **16th 2D wrapper (`0x000260BC`, 4x4 nearest-lower `u8`, single caller
+  `0x00079538`):** Performs `mov.b @r4, r0` inline without a core finisher. Its
+  explicit-axis calls (`0x00026944`) pass through literal `0x000260FC` with
+  `table_base` pushed at `@(0, r15)` on the first axis lookup (or it can be
+  covered via its single caller literal pool if required).
+
+**2D Finisher Register ABI Contract (verified on exact SH-2E disassembly):**
+- **Live-in registers:** `r0` (Y index), `r1` (Y frac), `r2` (X index), `r3` (X
+  frac), `r4` (`table_base`), `r5` (row stride).
+- **Free scratch registers:** `r6` and `r7` only.
+- **Fast path (`scan_limit == 0`):** Uses only `r6` and `r7` with zero stack
+  traffic (`mov.l`, `mov.b @r6, r7`, `tst r7, r7`, `bt` -> tail-jump to stock
+  finisher; ~50..80 ns at 80 MHz).
+- **Active path (`scan_limit > 0`):** Saves one scratch register (`mov.l r0, @-r15`),
+  scans `scan_limit` entries of `redirect_table` at 8-byte stride comparing
+  `rom_addr` against `r4` (skipping zero `rom_addr` entries naturally because
+  valid `r4` is non-zero), replaces `r4` on match, restores `r0`, and tail-jumps
+  to the stock finisher.
 
 ### 2. Universal Explicit Axis and Explicit 1D Table Redirection
 
-All explicit-axis wrappers in `0x00026040..0x00026740` call one of six
+All explicit-axis wrappers in `0x00026084..0x00026740` call one of six
 axis-search cores (`0x00026944`, `0x00026984`, `0x000269C4`, `0x00026A0C`,
 `0x00026B84`, `0x00026BC4`) through per-wrapper literal pools with the axis
-base pointer in `r0`.
+base pointer in `r0` (`0x00026040` uses implicit shift helper `0x00026AE0` and
+has no ROM axes).
 
 All nine explicit 1D wrappers (`0x00026474`, `0x000264A0`, `0x000264CC`,
 `0x000264F8`, `0x00026524`, `0x00026550`, `0x000266BC`, `0x000266E8`,
@@ -156,6 +189,22 @@ mov.l @(pool, pc), r7  ; -> hooked axis search entry
 jsr   @r7              ; entry sees r0 = axis_base, @(0, r15) = table_base
 ```
 
+**Axis-Search and Explicit-1D Register ABI Contract (critical):**
+- **Live-in registers:** `r0` (`axis_base`), `r4` (max byte/element index),
+  `r5` (input value).
+- **Callee-preserved registers across the first axis call in 2D wrappers:**
+  - `r6` holds the **X-axis base pointer** (`0x00026204: mov r6, r0`).
+  - `r7` holds the **function pointer** reused directly by the second
+    `jsr @r7` without reloading in all same-axis-type 2D wrappers (`0x26084`,
+    `0x260BC`, `0x26140`, `0x261B8`, `0x26270`, `0x262A8`, `0x26320`,
+    `0x265F0`, `0x26628`).
+- **Free scratch registers:** `r1`, `r2`, and `r3` only (all three are
+  clobbered unconditionally by every stock axis-search core `0x26944..0x26BC4`).
+- Therefore `lt_axis_hook_<core>` and `lt_1d_hook_<core>` MUST preserve `r6`
+  and `r7` untouched and execute all table lookup and tail-jump (`jmp @r3`)
+  work strictly in `r1`, `r2`, `r3` (zero stack usage on both fast and active
+  paths).
+
 Because each wrapper owns its own literal-pool entry:
 - **2D wrapper axis-search pools** target `lt_axis_hook_<core>`, which
   redirects `r0` only (2D table bases are redirected at the finisher).
@@ -164,48 +213,78 @@ Because each wrapper owns its own literal-pool entry:
   return, the wrapper pops the redirected RAM pointer into `r6` and reads the
   1D table directly from RAM.
 
-### 3. Implicit 1D Table Redirection (MAF, DFCO, Idle Ignition)
+### 3. Implicit 1D Table Redirection and `live_tunable` Coverage Boundary
 
 Implicit 1D wrappers read `@(r4 + max)` directly on upper-clamp paths without
 entering an internal finisher, so they are hooked at caller literal pools:
 
-- **MAF Transfer Curve (`64x1 uint16`):** `implicit_1d_u16_64_lookup`
-  (`0x00026410`) has a single caller in `7MFK`, `dual_bank_maf_coordinator`
-  (`0x0003A904`). One 4-byte caller literal hook redirects both Bank 1 and
-  Bank 2 MAF lookups across the entire voltage range including upper clamp.
-- **DFCO (`0x00026388`) and Idle Ignition (`0x00026370`):** Already intercepted
-  by `Map Switching` lookup adapters, which chain through `lt_redirect_r4`.
+- **Dual MAF Transfer Curves (`2 x 64x1 uint16` = `256 B`):**
+  `implicit_1d_u16_64_lookup` (`0x00026410`) has a single caller in `7MFK`,
+  `dual_bank_maf_coordinator` (`0x0003A904`, shared literal `0x0003AB64`). One
+  4-byte caller literal hook redirects both Bank 1 (`0x00014274`, 128 B) and
+  Bank 2 (`0x000141F4`, 128 B) across the entire voltage range including upper
+  clamp. Both banks must be mapped to keep Bank 1 and Bank 2 airflow balanced.
+- **DFCO (`0x00026388`) and Idle Ignition (`0x00026370`):**
+  - With `Map Switching` installed: Live Tuning redirects the 4-byte stock
+    wrapper data literals inside `full_dfco_adapter` (`0x000D24C8`) and
+    `idle_ignition_adapter` (`0x000D402C`) to thin `lt_redirect_r4` stubs
+    (replacing only the 4-byte pointer literals, not instruction bytes) so
+    `Map 1..5` DFCO and Idle Ignition bases redirect after slot selection.
+  - Without `Map Switching`: Live Tuning hooks the stock caller literals
+    (`0x0004FDD0`, `0x00050258`, `0x0004B224`) directly.
+- **Other implicit 1D tables (`flash_only` in MVP):** The remaining implicit 1D
+  wrappers (`0x26358`, `0x263A0`, `0x263BC`, `0x263D8`, `0x263F4`, `0x2642C`,
+  `0x266A0`) and non-DFCO/non-idle-ignition callers of `0x26370`/`0x26388` are
+  not hooked in the MVP. Host table metadata MUST classify every ROM definition
+  with an explicit `live_tunable` capability (`2d_finisher`, `explicit_1d`,
+  `explicit_axis`, `hooked_implicit_1d`, `direct_scalar`, `ms_limiter_shadow`,
+  or `flash_only`) and refuse live mapping of `flash_only` tables rather than
+  silently mapping a table the ECU still reads from Flash.
 
-### 4. Composition with Map Switching
+### 4. Composition with Map Switching and Startup Chain
 
-`Map Switching` hooks external caller literal pools and loads the active slot's
-ROM base address (`Map 1..5`) into `r4`. Live Tuning hooks downstream inside
-the interpolation library and matches on the exact `rom_addr` in `r4`. There
-are zero hook collisions, and a live overlay can target a specific slot (for
-example, editing `Map 2` live while keeping `Map 1` as an unmodified Flash
-safety slot reachable instantly via steering-wheel switches).
+- **Lookup composition:** `Map Switching` hooks external caller literal pools
+  and loads the active slot's ROM base address (`Map 1..5`) into `r4`. Live
+  Tuning hooks downstream and matches on the exact `rom_addr` in `r4`. A live
+  overlay can target a specific slot (e.g., editing `Map 2` live while keeping
+  `Map 1` as an unmodified Flash safety slot reachable instantly via
+  steering-wheel switches).
+- **Startup wrapper tail-jump contract:** `lt_startup_wrapper` hooks the
+  startup chain (`0x00027D28`), zeroes `0xFFFF6280..0xFFFF6FBF`, populates the
+  Scalar Shadow Block from Flash (straight-line loop, no `jsr`), and exits via
+  **tail-jump (`jmp @r0`) without pushing `PR` onto the stack**. This preserves
+  the incoming `PR` and stack depth for downstream cold-vs-warm detection
+  (`0x00027C4C`). On both cold boot and warm operational reinit, Live Tuning
+  resets cleanly to unmodified Flash behavior (fail-closed).
+- **Limiter shadow interaction:** When the driver changes the Map Switching
+  slot via steering-wheel controls, `limiter_commit` (`0x000D3660`) reloads
+  `0xFFFF5D10`, `0xFFFF5D20`, and `0xFFFF1796` from Flash. The host provider
+  must observe `active_map_slot` from CAN telemetry and clear the live-synced
+  badge on `scalar_id 7, 8` whenever the active slot changes.
 
 ### 5. Direct Scalar RAM Shadows (Zero Runtime Overhead)
 
 Direct scalars in `0x00008200..0x000097FF` are read through 4-byte literal
-pools. Redirecting those reader literal pools to the 64-byte static **Scalar
-Shadow Block** (`0xFFFF62C0..0xFFFF62FF`), populated from Flash by
-`lt_startup_wrapper` at cold boot, incurs zero runtime overhead and preserves
-byte-exact stock behavior until edited.
+pools. Exact SH-2E disassembly confirms every listed reader performs direct
+`@rN` or exact-span `GBR` loads with no out-of-span offsets (`0x5B7EC` reads
+strictly `@(0, gbr)..@(6, gbr)`). Redirecting those reader literal pools to the
+64-byte static **Scalar Shadow Block** (`0xFFFF62C0..0xFFFF62FF`), populated
+from Flash by `lt_startup_wrapper` at boot, incurs zero runtime overhead and
+preserves byte-exact stock behavior until edited.
 
 Canonical `7MFK` MVP direct scalar set:
 
-| Scalar ID | Meaning | Stock ROM | Width | Shadow offset | `7MFK` reader functions / pools |
-| ---: | --- | ---: | --- | ---: | --- |
-| `0` | `maf_fuel_k_value` (K-Value) | `0x00009284` | `u16` | `+0x00` | 3 (`0x3B75C`, `0x82604`, `0x5E278`) |
-| `1` | `maf_scaling_factor` (MAF Factor) | `0x00008A27` | `u8` | `+0x02` | 2 (`0x3B75C`, `0x82604`) |
-| `2` | `base_fuel_schedule_reference` | `0x00009534` | `u16` | `+0x04` | 6 (`0x3B75C`, `0x82604`, `0x65928`, `0x65C26`, `0x72E52`, `0x72F74`) |
-| `3` | Injector Latency @ 14V (`A`) | `0x00008C9E` | `u8` | `+0x06` | 1 (`0x56FC0`, pool `0x57014`) |
-| `4` | Injector Latency Voltage Slope (`Q`) | `0x000084F6` | `u8` | `+0x07` | 1 (`0x56FC0`, pool `0x57010`) |
-| `5` | Injector Min Pulse Precursor | `0x000094E8` | `u16` | `+0x08` | 4 (`0x4E974`, `0x54D3E`, `0x56714`, `0x69374`) |
-| `6` | Injector Min Pulse Affine Floor | `0x000091DA` | `4 x u16` | `+0x0A..+0x11` | 1 (`0x5B7EC`, pool `0x5B884` `GBR`) |
-| `7` | Fuel-Cut Limiter Cluster | Map Switching | `12 B` | `0xFFFF5D10` | Existing `Map Switching` RAM shadow |
-| `8` | Throttle Limiter Cluster | Map Switching | `28 B` | `0xFFFF5D20` | Existing `Map Switching` RAM shadow (+ `0xFFFF1796`) |
+| Scalar ID | Meaning | Stock ROM | Width | Shadow address | Guard / mirror rule | `7MFK` reader functions / pools |
+| ---: | --- | ---: | --- | ---: | --- | --- |
+| `0` | `maf_fuel_k_value` (K-Value) | `0x00009284` | `u16` | `0xFFFF62C0` (`+0x00`) | Reject `0` | 3 (`0x3B75C`, `0x82604`, `0x5E278`) |
+| `1` | `maf_scaling_factor` (MAF Factor) | `0x00008A27` | `u8` | `0xFFFF62C2` (`+0x02`) | Reject `0` | 2 (`0x3B75C`, `0x82604`) |
+| `2` | `base_fuel_schedule_reference` | `0x00009534` | `u16` | `0xFFFF62C4` (`+0x04`) | Reject `0` (divisor) | 6 (`0x3B75C`, `0x82604`, `0x65928`, `0x65C26`, `0x72E52`, `0x72F74`) |
+| `3` | Injector Latency @ 14V (`A`) | `0x00008C9E` | `u8` | `0xFFFF62C6` (`+0x06`) | Full `u8` | 1 (`0x56FC0`, pool `0x57014`) |
+| `4` | Injector Latency Voltage Slope (`Q`) | `0x000084F6` | `u8` | `0xFFFF62C7` (`+0x07`) | Full `u8` | 1 (`0x56FC0`, pool `0x57010`) |
+| `5` | Injector Min Pulse Precursor | `0x000094E8` | `u16` | `0xFFFF62C8` (`+0x08`) | Full `u16` | 4 (`0x4E974`, `0x54D3E`, `0x56714`, `0x69374`) |
+| `6` | Injector Min Pulse Affine Floor | `0x000091DA` | `4 x u16` | `0xFFFF62CA` (`+0x0A..+0x11`) | Even `sub_off` `0,2,4,6` | 1 (`0x5B7EC`, pool `0x5B884` `GBR`) |
+| `7` | Fuel-Cut Limiter Cluster | Map Switching | `12 B` | `0xFFFF5D10` | Requires `MSCF`; revert via `limiter_commit` | Existing `Map Switching` RAM shadow |
+| `8` | Throttle Limiter Cluster | Map Switching | `28 B` | `0xFFFF5D20` | Requires `MSCF`; writes at `sub_off == 8` MUST mirror `u16` to `0xFFFF1796`; revert via `limiter_commit` | Existing `Map Switching` RAM shadow + `0xFFFF1796` |
 
 Offsets `+0x12..+0x3F` (46 bytes) remain reserved in the Scalar Shadow Block
 for future direct scalars without relocating the RAM map.
@@ -214,81 +293,148 @@ for future direct scalars without relocating the RAM map.
 
 `JK08A` and `JU66B` have no free HCAN1 mailboxes beyond the two already owned
 by `CAN Telemetry v3` (TX mailbox 26 / RX mailbox 31 on `JK08A`; TX 31 / RX 15
-on `JU66B`; TX 26 / RX 22 on `1ME3B`). Live Tuning therefore multiplexes onto
-the existing `CAN Telemetry v3` mailbox pair and 16-ID block (`base..base+0x0F`,
-default `0x6F0..0x6FF`):
+on `JU66B`; TX 26 / RX 22 on `1ME3B`). Live Tuning multiplexes onto the
+existing `CAN Telemetry v3` mailbox pair and 16-ID block (`base..base+0x0F`,
+default `0x6F0..0x6FF`) **without modifying any `CAN Telemetry v3` instruction
+or literal bytes** and without violating SH7058S/SH7059 Manual 17.7.6 (`STDID`
+reconfiguration only while `TXPR == 0`).
 
-- **Command RX (`base + 0x0F`, default `0x6FF`):** Polled at the `10.24 ms`
-  main-loop scheduler boundary (interrupts already masked) by
-  `telemetry_control_poll`. CRC-16/CCITT-FALSE over bytes `0..5` against
-  `bytes 6..7` is verified before dispatch. Live Tuning chains
-  `telemetry_control_dispatch_entry` to handle opcodes `0x20..0x2F` and
-  forwards all other opcodes (`0x11..0x12`) to stock
-  `telemetry_control_dispatch`.
-- **Response TX (`base + 0x0E`, default `0x6FE`):** Transmitted through
-  physical TX mailbox 26 using the existing Multi-ID `STDID` reconfiguration
-  contract (SH7058S/SH7059 manual 17.7.6, valid whenever `TXPR == 0`). When
-  telemetry streaming is off, mailbox 26 transmits `0x6FE` immediately; when
-  telemetry is active (~1.8 ms burst per `10.24 ms` tick, ~8.4 ms idle),
-  mailbox 26 emits the queued `0x6FE` frame immediately after the last
-  scheduled telemetry frame in `SLE1` completion.
-- **Polling cadence and `LT_MAP_FLASH`:** Initial table population uses
-  in-ECU Flash-to-RAM copy (`LT_MAP_FLASH`, ~3 us for 256 bytes, ~10 ms
-  command latency) rather than uploading baseline tables over CAN. Single-cell
-  edits (1..3 bytes) apply in one `10.24 ms` tick; 4x4 region edits apply in
-  ~40..50 ms; full 256-byte table replacement streams in ~0.65 s without adding
-  any new HCAN1 RX interrupt handler or inline main-loop hook.
+### Clean Arbitration Without `TXPR[26]` Races
+
+Live Tuning hooks two stock 4-byte vectors above `CAN Telemetry v3`:
+
+1. **Main-loop hook (`0x00028090` -> `lt_main_wrapper`, interrupts already
+   masked at `10.24 ms` scheduler boundary):**
+   - Calls stock `0x00020DFE`.
+   - **Mailbox 31 pre-dispatch (`base + 0x0F`, default `0x6FF`):** If
+     `telemetry_config_valid() == 1` and `RXPR1[31] == 1` with `DLC == 8`,
+     peeks byte 0 (`opcode`) before clearing `RXPR1`:
+     - If `opcode >= 0x20`: reads the frame, clears `RXPR1`/`RFPR1`/`UMSR1`
+       for mailbox 31, verifies CRC-16/CCITT-FALSE via `telemetry_crc16`
+       (`0x000D44C0`), dispatches `lt_control_dispatch`, and queues the 8-byte
+       response (`resp_pending = 1`) **without touching `0xFFFF5EB0` Dynamic
+       Watch state, `cmd_status`, or Mailbox 26**. Because `RXPR1[31]` is now
+       cleared, `telemetry_control_poll` is a no-op on this tick.
+     - If `opcode < 0x20`: leaves `RXPR1[31]` set and calls
+       `telemetry_control_poll` (`0x000D4E80`) unchanged.
+   - **Mailbox 26 busy guard and self-healing:** If `lt_tx_active == 1`:
+     - If `(TXPR1 & mb26_mask) == 0 && (TXACK1 & mb26_mask) == 0` (e.g., after
+       HCAN1 bus-off recovery reinitialized mailboxes), clears `lt_tx_active = 0`.
+     - If `(TXPR1 & mb26_mask) != 0` (a previous `0x6FE` is still awaiting bus
+       ACK), skips `telemetry_capture` for this tick so `telemetry_capture`
+       cannot overwrite Mailbox 26 while `TXPR == 1` (and issues `TXCR1` abort
+       after a bounded tick timeout so telemetry cannot stall indefinitely).
+   - Calls `telemetry_capture` (`0x000D4340`).
+   - **Post-capture immediate transmit:** After `telemetry_capture` returns,
+     if `resp_pending == 1 && telemetry.tx_active == 0 && (TXPR1 & mb26_mask) == 0`,
+     loads `base + 0x0E` (`0x6FE`) into Mailbox 26, sets `lt_tx_active = 1`,
+     clears `resp_pending = 0`, and sets `TXPR1[26] = 1`.
+
+2. **HCAN1 `SLE1` ISR hook (`0x000203A0` -> `lt_sle1_isr`):**
+   - If `lt_tx_active == 1` and (`TXACK1[26] == 1` or `ABACK1[26] == 1`):
+     clears `TXACK1[26]`/`ABACK1[26]` and `IRR1` (`0x0100`), clears
+     `lt_tx_active = 0`, and skips `telemetry_handle_completion` (preventing
+     false telemetry `abort_count` increments if a `0x6FE` frame aborts).
+   - Otherwise calls `telemetry_handle_completion` (`0x000D4880`).
+   - Immediately afterward, if `resp_pending == 1 && telemetry.tx_active == 0 && (TXPR1 & mb26_mask) == 0`,
+     loads the queued `0x6FE` frame into Mailbox 26, sets `lt_tx_active = 1`,
+     clears `resp_pending = 0`, and sets `TXPR1[26] = 1`.
+   - Services stock Mailbox 28 completion/abort identically to
+     `telemetry_sle1_isr` (or tail-chains the stock `SLE1` ISR on relocated
+     layouts).
+
+- **Build-time CAN ID check:** Live Tuning composition MUST validate
+  `base + 0x0E` (`0x6FE`) against all active stock HCAN1 mailbox records in
+  addition to the `CAN Telemetry v3` checks on `base..base+9` and `base+0x0F`.
+- **Throughput and lockstep flow control:** Every command on `0x6FF` returns
+  exactly one `0x6FE` response. The host operates in strict request-response
+  lockstep (waiting for `0x6FE` before sending the next `0x6FF` frame) so
+  polled Mailbox 31 never overruns. Initial table population uses in-ECU
+  Flash-to-RAM copy (`LT_MAP_COMMIT` with `copy_flash = 1`, ~3..8 us copy,
+  ~10..20 ms round-trip). Single-cell edits (`LT_WRITE_SMALL`) complete in
+  ~10..20 ms; 4x4 region edits (`LT_STREAM_*`, 4 data frames) complete in
+  ~60..120 ms; full 256-byte table upload (66 frames in lockstep) completes in
+  ~1.3..1.4 s.
 
 ### Command Set (`0x6FF` -> `0x6FE`)
 
 Input frame (`0x6FF`): `[opcode:1] [arg0..arg4:5] [crc16:2]`.
 Response frame (`0x6FE`): `[opcode | 0x80] [status:1] [d0..d3:4] [crc16:2]`.
 
-| Opcode | Name | Payload (`arg0..arg4`) | ECU behavior |
+Status codes: `0 = OK`, `1 = ERR_CRC`, `2 = ERR_OPCODE`, `3 = ERR_LOCKED`,
+`4 = ERR_ARG`, `5 = ERR_BOUNDS`, `6 = ERR_SLOT_STATE`, `7 = ERR_SEQ`,
+`8 = ERR_STREAM_CRC`, `9 = ERR_UNAVAILABLE`.
+
+| Opcode | Name | Payload (`arg0..arg4`) | ECU behavior and `d0..d3` reply |
 | ---: | --- | --- | --- |
-| `0x20` | `LT_HELLO` | `00 00 00 00 00` | Returns protocol version, pool size (`3072`), active slot count, lock state, and build fingerprint |
-| `0x21` | `LT_UNLOCK` | `key[4], mode[1]` | Validates 32-bit ROM-bound session key; all mutating opcodes fail with `ERR_LOCKED` until unlocked |
-| `0x22` | `LT_REVERT_ALL` | `00 00 00 00 00` | Under `SR.I = 15`: sets `active_count = 0`, restores all direct scalar shadows from Flash, relocks session |
-| `0x23` | `LT_MAP_PREP` | `slot[1], rom_addr[3], flags[1]` | Stages `slot (0..15)`, 24-bit `rom_addr` (validated against calibration/map-slot ROM bounds), and flags (`bit0 = copy_flash`) |
-| `0x24` | `LT_MAP_COMMIT` | `slot[1], pool_off[2], len[2]` | Validates `pool_off + len <= 3072` and non-overlap with active slots; if `copy_flash=1`, copies `len` bytes from Flash `rom_addr` into `pool[pool_off]`; publishes `{rom_addr, ram_addr}` under `SR.I = 15` |
-| `0x25` | `LT_UNMAP` | `slot[1], 00 00 00 00` | Under `SR.I = 15`, removes `slot` from active redirect table (table reverts immediately to Flash) |
-| `0x26` | `LT_WRITE_SMALL` | `hdr[2] (off:12, len_m1:2, seq:2), data[3]` | Atomically writes 1..3 bytes into `pool[off]` under `SR.I = 15` (`off + len <= 3072`) |
-| `0x27` | `LT_STREAM_SET` | `pool_off[2], len[2], seq[1]` | Initializes bulk write cursor into inactive pool span or staging buffer and resets running CRC-16 |
-| `0x28` | `LT_STREAM_DATA` | `seq[1], data[4]` | Appends up to 4 bytes at cursor with strict `seq` check and running CRC-16 update |
-| `0x29` | `LT_STREAM_COMMIT` | `crc16[2], slot[1], mode[1], 00` | Verifies running CRC-16; under `SR.I = 15` either copies staging into active pool slot or atomically swaps `ram_addr` (ping-pong) |
-| `0x2A` | `LT_SCALAR_SET` | `scalar_id[1], sub_off[1], val[2], width_seq[1]` | Atomically writes 1 or 2 bytes into whitelisted scalar shadow (`0..8`) under `SR.I = 15` |
-| `0x2B` | `LT_SCALAR_REVERT` | `scalar_id[1], 00 00 00 00` | Restores one scalar (`0..6`) or all scalars (`0xFF`) from Flash under `SR.I = 15` |
-| `0x2C` | `LT_READ` | `region[1], off[2], len[1], seq[1]` | Reads 1..4 bytes from pool (`0`), scalar shadow (`1`), or limiter shadow (`2`) and replies on `0x6FE` |
+| `0x20` | `LT_HELLO` | `page[1], 00 00 00 00` | Read-only info (allowed while locked): `page 0` -> `[proto_ver:1][pool_size:2][flags:3\|active_count:5]`; `page 1` -> `[build_fingerprint_32:4]`; `page 2` -> `[max_slots:1][scalar_count:1][cap_flags:2]` |
+| `0x21` | `LT_UNLOCK` | `key[4], mode[1]` | Validates 32-bit ROM-bound session key from config record. `mode = 0`: unlock mutating opcodes; `mode = 1`: lock session while keeping active RAM overlays intact (`LOCK_KEEP_RAM`). Invalid key/mode fails closed |
+| `0x22` | `LT_REVERT_ALL` | `00 00 00 00 00` | Under `SR.I = 15`: sets `scan_limit = 0`, `active_count = 0`, zeroes `redirect_table` and `metadata`, clears `prep`/`stream` state, restores all direct scalar shadows (`0..6`) from Flash, invokes `limiter_commit(active_slot)` if `MSCF` is present, and relocks session |
+| `0x23` | `LT_MAP_PREP` | `slot[1], rom_addr[3], flags[1]` | Requires unlock. Validates `slot (0..15)` is inactive (`ERR_SLOT_STATE`), `rom_addr` is non-zero and not duplicated in any active slot, and `flags` (`bit0 = copy_flash`, `bit1 = axis_u8_mono`, `bit2 = axis_u16_mono`). Stages `prep_valid = 1` |
+| `0x24` | `LT_MAP_COMMIT` | `slot[1], pool_off[2], len[2]` | Requires unlock and `prep_valid && prep_slot == slot` (clears `prep_valid` on exit). Validates `1 <= len <= 1024`, `(pool_off & 3) == 0`, `pool_off + len <= pool_size`, `[rom_addr, rom_addr + len)` lies entirely within allowed calibration / Map 2..5 ROM bounds, and `[pool_off, pool_off + len)` does not overlap any active slot. If `copy_flash = 1`, copies `len` bytes from Flash into `pool[pool_off]`. Publishes `{rom_addr, ram_addr}`, metadata, `active_count`, and `scan_limit` under `SR.I = 15` |
+| `0x25` | `LT_UNMAP` | `slot[1], 00 00 00 00` | Requires unlock. Under `SR.I = 15`: clears `redirect_table[slot]` (`rom_addr = 0`) and `metadata[slot]`, decrements `active_count`, and recomputes `scan_limit = max_active_slot + 1` (`0` when empty) |
+| `0x26` | `LT_WRITE_SMALL` | `hdr[2] (off:15\|w2:1), seq[1], val[2]` | Requires unlock. Atomically writes 1 byte (`w2 = 0`, `val[0]`) or 2 bytes (`w2 = 1`, big-endian `u16`, requires `(off & 1) == 0`) into `pool[off]` under `SR.I = 15` (`off + len <= pool_size`). Rejects writes into slots flagged as monotonic axes (`ERR_ARG`; axes must commit atomically via `LT_STREAM_*`) |
+| `0x27` | `LT_STREAM_SET` | `pool_off[2], len[2], mode[1]` | Requires unlock. `mode = 0` (**staging atomic patch**): requires `1 <= len <= 64` and `pool_off + len <= pool_size`, writes into `0xFFFF63C0`. `mode = 1` (**inactive pool bulk / ping-pong**): requires `1 <= len <= 1024`, `(pool_off & 3) == 0`, `pool_off + len <= pool_size`, and non-overlap with all active slots, writes directly into `pool[pool_off]`. Resets `stream_seq = 0`, `stream_pos = 0`, and running CRC-16 (`0xFFFF`) |
+| `0x28` | `LT_STREAM_DATA` | `seq[1], data[4]` | Requires unlock and active stream. Verifies `seq == stream_seq` (`ERR_SEQ`), writes `n = min(4, remaining)` bytes at cursor, updates running CRC-16 over exact `n` bytes (requiring unused tail bytes `data[n..3] == 0x00`), advances cursor and `stream_seq = (stream_seq + 1) & 0xFF` |
+| `0x29` | `LT_STREAM_COMMIT` | `crc16[2], slot[1], commit_mode[1], 00` | Requires unlock, active stream at `remaining == 0`, and `running_crc16 == crc16` (clears `stream_active` on exit). If target slot has axis monotonicity flag, validates strict monotonicity (`a[i] < a[i+1]`) over the staged/pool buffer before commit. Under `SR.I = 15`: `commit_mode = 0` (from `mode = 0` staging) copies `len` bytes from staging into `pool[pool_off]`; `commit_mode = 1` (ping-pong from `mode = 1` pool span) verifies `slot` is active and `stream_len == metadata[slot].length`, then atomically swaps `redirect_table[slot].ram_addr = pool_base + pool_off` |
+| `0x2A` | `LT_SCALAR_SET` | `scalar_id[1], sub_off[1], val[2], width_seq[1]` | Requires unlock. Validates `scalar_id (0..8)`, `sub_off`, `width (1 or 2)`, even alignment for `u16`, non-zero value for `scalar_id 0, 1, 2`, and `MSCF` presence for `7, 8`. Writes atomically under `SR.I = 15`; for `scalar_id = 8, sub_off = 8`, mirrors `u16` to `0xFFFF1796` in the same critical section |
+| `0x2B` | `LT_SCALAR_REVERT` | `scalar_id[1], 00 00 00 00` | Requires unlock. Under `SR.I = 15`: restores one direct scalar (`0..6`) from Flash, restores limiter shadows (`7` or `8`) via `limiter_commit(active_slot)` when `MSCF` is present, or restores all (`0xFF`) |
+| `0x2C` | `LT_READ` | `region[1], off[2], len[1], seq[1]` | Read-only (allowed while locked). Reads `len (1..4)` bytes from `region 0` (pool `0..pool_size`), `region 1` (Scalar Shadow Block `0..63`), `region 2` (Map Switching limiter shadows when present), or `region 3` (`redirect_table` + `metadata`, `0..191`, enabling clean host reconnect discovery) and replies on `0x6FE` |
 
 ## Safety and Fail-Closed Invariants
 
 1. **Strict memory sandbox:** The protocol never accepts arbitrary 32-bit RAM
-   write addresses. Every write is bounds-checked against `0..3071` inside the
-   Dynamic Live RAM Pool or against the explicit scalar/limiter shadow table.
-2. **Session lock and per-frame CRC-16:** Every frame on `0x6FF` must pass
+   write addresses. Every write is bounds-checked against `0..pool_size-1`
+   inside the Dynamic Live RAM Pool, the 64-byte Staging Buffer, or the
+   explicit scalar/limiter shadow table.
+2. **Alignment and monotonicity enforcement:** `LT_MAP_COMMIT` and
+   `LT_STREAM_SET(mode=1)` enforce 4-byte alignment on `pool_off`, preventing
+   SH-2E `mov.w` Address Error exceptions on `u16` tables and axes. Axis slots
+   reject single-byte `LT_WRITE_SMALL` edits and enforce strict monotonicity on
+   atomic `LT_STREAM_COMMIT`, preventing zero or negative denominators in stock
+   axis-search division (`0x00026C78`/`0x00026D10`).
+3. **Session lock and per-frame CRC-16:** Every frame on `0x6FF` must pass
    CRC-16/CCITT-FALSE; every mutating command additionally requires a valid
-   `LT_UNLOCK` state.
-3. **Atomic publication:** All updates to `active_count`, `redirect_table`
-   entries, `LT_WRITE_SMALL`, `LT_STREAM_COMMIT`, and `LT_SCALAR_SET` execute
-   under `SR.I = 15`.
-4. **Cold-boot clean slate:** `lt_startup_wrapper` zeroes
-   `0xFFFF6280..0xFFFF6FFF` and copies every direct scalar shadow from Flash on
-   every startup, guaranteeing unmodified Flash behavior after ignition cycle.
-5. **Instant revert:** `LT_REVERT_ALL` returns all maps and scalars to Flash
-   atomically in one frame, and `Map Switching` slot change provides an
-   independent steering-wheel fallback to an unmodified Flash slot.
-6. **Host integration contract:** The companion host provider (`LiveTuningProvider`,
-   tracked in dashboard issue `#250`) validates ROM fingerprint match before
-   unlock, binds `RomSession` `ByteChange` transactions to `0x6FF`/`0x6FE`,
-   verifies readback, and exports checksum-closed `.bin` images for permanent
-   flashing.
+   `LT_UNLOCK` state, and `LT_UNLOCK(mode=1)` allows locking active RAM edits
+   during road pulls without reverting them.
+4. **Atomic publication:** All updates to `scan_limit`, `active_count`,
+   `redirect_table`, `LT_WRITE_SMALL`, `LT_STREAM_COMMIT`, and `LT_SCALAR_SET`
+   execute inside interrupt-masked context (`SR.I = 15`). Maximum single-slot
+   copy length is capped at `1024 B` (using 32-bit `mov.l` copy when aligned,
+   <= ~16 us).
+5. **Cold-boot and warm-reinit clean slate:** `lt_startup_wrapper` zeroes
+   `0xFFFF6280..0xFFFF6FBF` and copies every direct scalar shadow from Flash on
+   every startup without pushing `PR`, guaranteeing unmodified Flash behavior
+   after ignition cycle or warm reinit.
+6. **Instant revert and reconnect:** `LT_REVERT_ALL` returns all maps, direct
+   scalars, and Map Switching limiters to Flash atomically in one frame;
+   `Map Switching` slot change provides an independent steering-wheel fallback
+   to an unmodified Flash slot; `LT_READ(region=3)` allows a reconnecting host
+   to recover active slot state without dropping edits.
+7. **Host integration contract:** The companion host provider (`LiveTuningProvider`,
+   tracked in dashboard issue `#250`) validates the 32-bit ROM fingerprint
+   (`LT_HELLO page=1`) before unlock, blocks live edits on `flash_only` tables,
+   maps both MAF banks together on dual-MAF HR ROMs, tracks `active_map_slot`
+   for limiter shadow sync, binds `RomSession` `ByteChange` transactions to
+   `0x6FF`/`0x6FE` in lockstep, verifies readback, and exports checksum-closed
+   `.bin` images for permanent flashing.
 
 ## Cross-ROM Portability Notes
 
+Every non-`7MFK` port requires two mandatory pre-port gates before assembly:
+1. Exact SH-2E audit of the target ROM's background RAM march test (`SR.I = 15`
+   and DMAC-idle verification) and proven-free RAM boundaries (confirming no
+   DMA, stack, or diagnostic consumer overlaps the pool span).
+2. Build-time CAN ID collision validation including `base + 0x0E` (`0x6FE`).
+
+The wire protocol (`off:15` in `LT_WRITE_SMALL`, `u16 pool_size` in
+`LT_HELLO page=0`, `16-bit pool_off` in `LT_MAP_COMMIT`/`LT_STREAM_SET`) is
+identical across all SH7058 (`1.5..3.0 KiB`) and SH7059 (`16..20 KiB`) pools:
+
 | Layout family | MCU (RAM) | Interpolation library | Target Live RAM Pool | Porting strategy |
 | --- | --- | --- | ---: | --- |
-| `7MFK` (`JK08A` series) | SH7058 (48 KiB) | Modular | `3.0 KiB` | Canonical MVP |
-| `8MFK` (`JK00C`/`JK00D`) | SH7058 (48 KiB) | Modular | `~2.5 KiB` | Same internal finisher/axis/MAF/scalar literal hooks |
+| `7MFK` (`JK08A` series) | SH7058 (48 KiB) | Modular | `3,008 B` (+ `64 B` future) | Canonical MVP |
+| `8MFK` (`JK00C`/`JK00D`) | SH7058 (48 KiB) | Modular | `~2.4 KiB` | Same internal finisher/axis/MAF/scalar literal hooks |
 | `JK78C` (VQ37VHR) | SH7058 (48 KiB) | Modular | `~1.5..1.8 KiB` | Same hooks; compact dynamic pool (5..6 `16x16` maps at a time) |
 | `1ND` (`1ND0A`/`1ND3B`/`JU66B`) | SH7059 (80 KiB) | Modular | `16..20 KiB` | Same hooks; upper free RAM `0xFFFF1000..0xFFFF6FFF` supports full map set + VVEL + ping-pong |
 | `1ME3B`, `1EK7A` | SH7059 (80 KiB) | **Fused** (inlined finishers) | `16..18 KiB` | Caller literal-pool redirection for key interpolation wrappers (same pattern as `Map Switching`), identical `0x6FF`/`0x6FE` wire protocol |
@@ -296,20 +442,33 @@ Response frame (`0x6FE`): `[opcode | 0x80] [status:1] [d0..d3:4] [crc16:2]`.
 ## Verification Gate Plan
 
 1. **GNU SH-2E execution gate (`tools/sh-elf-run/`):**
-   - Stock parity when `active_count == 0` across all hooked 2D, explicit 1D,
-     MAF, and direct-scalar paths.
+   - Stock parity when `scan_limit == 0` across all hooked 2D, explicit 1D,
+     MAF, and direct-scalar paths, plus `r6`/`r7` preservation across
+     dual-axis 2D wrappers (`0x26270`, `0x261F0`, `0x26084`) and `r0..r5`
+     preservation across all 5 2D finishers.
    - Positive redirection for all 5 2D finishers, all 9 explicit 1D wrappers
-     (`@(0, r15)` + `r0`), explicit axes (`r0`), MAF (`0x00026410` including
-     upper clamp), and all 7 direct scalars + Map Switching limiter shadows.
-   - Composition with `Map Switching` (per-slot isolation) and `CAN Telemetry v3`
-     (`0x6FE` response arbitration while telemetry is active and while stopped).
+     (`@(0, r15)` + `r0`), explicit axes (`r0`), dual MAF (`0x00026410` both
+     banks including upper clamp), DFCO/Idle Ignition, and all 7 direct scalars
+     + Map Switching limiter shadows (including `0xFFFF1796` mirror and
+     `limiter_commit` revert).
+   - Composition with `Map Switching` (per-slot isolation, `lt_startup_wrapper`
+     tail-jump stack depth preservation) and `CAN Telemetry v3` (`0x6FF`
+     pre-dispatch without corrupting Dynamic Watch `cmd_status`/staging,
+     `TXPR1[26]` race prevention, `0x6FE` emission both while telemetry streams
+     and while stopped, `lt_tx_active` self-healing after bus-off recovery).
    - Negative / fail-closed tests: invalid CRC-16, locked-session write
-     rejection, out-of-bounds `pool_off + len`, overlapping active slots,
-     broken stream `seq`, bad stream CRC, `LT_REVERT_ALL`, and IRQ boundary
-     atomicity.
+     rejection, `LOCK_KEEP_RAM`, unaligned `pool_off` / `u16` offset,
+     out-of-bounds `[rom_addr, rom_addr + len)` and `pool_off + len`,
+     duplicate `rom_addr`, busy slot overwrite, `LT_UNMAP` hole + `scan_limit`
+     recomputation, overlapping active slots, non-monotonic axis rejection,
+     zero-divisor scalar rejection (`scalar_id 0, 1, 2`), broken stream `seq`,
+     non-multiple-of-4 stream tail CRC, ping-pong length mismatch, bad stream
+     CRC, `LT_READ(region=3)` reconnect discovery, `LT_REVERT_ALL`, and IRQ
+     boundary atomicity.
 2. **Bench and vehicle qualification (`23710-JK08A` / `23710-JK00D`):**
-   - End-to-end `LT_HELLO` -> `LT_UNLOCK` -> `LT_MAP_FLASH` -> `LT_WRITE_SMALL`
-     -> `LT_READ` round-trip over PCAN-USB while `CAN Telemetry v3` streams.
+   - End-to-end `LT_HELLO (page 0..2)` -> `LT_UNLOCK` -> `LT_MAP_PREP`/`COMMIT`
+     (`copy_flash=1`) -> `LT_WRITE_SMALL` -> `LT_STREAM_*` -> `LT_READ`
+     round-trip over PCAN-USB while `CAN Telemetry v3` streams.
    - Observable live response on a bounded safe calibration (e.g., idle
      ignition or stationary exhaust CVTC) with zero `P0605` (RAM march test /
      ROM checksum) and clean `LT_REVERT_ALL` + ignition-cycle reset.
