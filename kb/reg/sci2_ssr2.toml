@@ -65,7 +65,7 @@ at = "7mfk:0006655a"
 [[symbol]]
 layout = "jk00c"
 address = "fffff014"
-level = "candidate"
+level = "code"
 former = ["camouflaged-labrador/reg/jk00c-fffff014"]
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00c"
 
@@ -74,10 +74,15 @@ kind = "manual"
 key = "SH7058S-HW-Table-15.2-SSR2"
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00c"
 
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00068eea"
+
 [[symbol]]
 layout = "jk00d"
 address = "fffff014"
-level = "candidate"
+level = "code"
 former = ["silent-cheetah/reg/jk00d-fffff014"]
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00d"
 
@@ -86,10 +91,15 @@ kind = "manual"
 key = "SH7058S-HW-Table-15.2-SSR2"
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk00d"
 
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00068eea"
+
 [[symbol]]
 layout = "jk78c"
 address = "fffff014"
-level = "candidate"
+level = "code"
 former = ["mature-flounder/reg/jk78c-fffff014"]
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk78c"
 
@@ -97,6 +107,11 @@ note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk78c"
 kind = "manual"
 key = "SH7058S-HW-Table-15.2-SSR2"
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on jk78c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000851fe"
 
 [[link]]
 type = "reader"

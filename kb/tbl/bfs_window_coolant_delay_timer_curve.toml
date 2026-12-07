@@ -46,14 +46,13 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 [[symbol]]
 layout = "1me3b"
 address = "00014232"
-level = "candidate"
+level = "code"
 former = ["alluring-cat/tbl/1me3b-00014232"]
 
 [[symbol.evidence]]
 kind = "l0"
-supports = "homology"
+supports = "identity"
 at = "1me3b:00045598"
-to = "jk78c:00013f28"
 note = """
 Target reader 00045478 corresponds to JK78C FUN_0003E1C0: both run a \
 three-state gate and, on the entry from state 0, look up this 8-point curve \
@@ -69,14 +68,13 @@ four times the quarter-BFS word. Every stock cell is zero, as on JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "000143c6"
-level = "candidate"
+level = "code"
 former = ["carmine-jackal/tbl/1nd-000143c6"]
 
 [[symbol.evidence]]
 kind = "l0"
-supports = "homology"
+supports = "identity"
 at = "1nd:000420a0"
-to = "jk78c:00013f28"
 note = """
 Target reader 00041f80 corresponds to JK78C FUN_0003E1C0: both run a \
 three-state gate and, on the entry from state 0, look up this 8-point curve \

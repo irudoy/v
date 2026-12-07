@@ -21,7 +21,7 @@ explicit post-base contexts, not a claim that ordinary word inputs reach \
 them. Full-entry wide fallback references and changed fixture weights \
 similarly establish software boundaries without live reachability.""",
 ]
-level = "candidate"
+level = "code"
 unit = "raw MAF contribution"
 
 [[ledger]]
@@ -58,6 +58,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "ffff1dfc"
+level = "code"
 former = ["imposing-auk/ram/7mfk-ffff1dfc"]
 width = 32
 signed = true
@@ -93,7 +94,7 @@ key = "reference"
 [[symbol]]
 layout = "jk78c"
 address = "ffff1d70"
-level = "candidate"
+level = "code"
 former = ["successful-manul/ram/jk78c-ffff1d70"]
 
 [[symbol.evidence]]

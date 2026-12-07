@@ -9,9 +9,16 @@ unit = "raw mode state"
 [[symbol]]
 layout = "7mfk"
 address = "ffff43cb"
-level = "candidate"
+level = "code"
 width = 8
 signed = false
+
+[[symbol.evidence]]
+kind = "indirect"
+supports = "identity"
+at = "7mfk:0003af7a"
+value = 4
+mode = "base"
 
 [[symbol.evidence]]
 kind = "test"

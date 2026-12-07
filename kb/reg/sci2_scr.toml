@@ -65,7 +65,7 @@ at = "7mfk:000670fe"
 [[symbol]]
 layout = "jk00c"
 address = "fffff012"
-level = "candidate"
+level = "code"
 note = "SH7058/SH7059 SCI2 serial control register (SCR2)"
 
 [[symbol.evidence]]
@@ -73,24 +73,39 @@ kind = "manual"
 key = "SH7058S-HW-Table-15.2-SCR2"
 note = "SH7058/SH7059 SCI2 serial control register (SCR2) on jk00c"
 
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:000693be"
+
 [[symbol]]
 layout = "jk00d"
 address = "fffff012"
-level = "candidate"
+level = "code"
 note = "SH7058/SH7059 SCI2 serial control register (SCR2) on jk00d"
 
 [[symbol.evidence]]
 kind = "manual"
 key = "SH7058S-HW-Table-15.2-SCR2"
 note = "SH7058/SH7059 SCI2 serial control register (SCR2) on jk00d"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:000693be"
 
 [[symbol]]
 layout = "jk78c"
 address = "fffff012"
-level = "candidate"
+level = "code"
 note = "SH7058/SH7059 SCI2 serial control register (SCR2) on jk78c"
 
 [[symbol.evidence]]
 kind = "manual"
 key = "SH7058S-HW-Table-15.2-SCR2"
 note = "SH7058/SH7059 SCI2 serial control register (SCR2) on jk78c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000856d0"

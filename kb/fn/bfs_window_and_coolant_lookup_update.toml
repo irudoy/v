@@ -55,6 +55,44 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00045478"
+level = "code"
+note = """
+1ME3B 400-byte state machine matching JK08A 0003a750 and JK78C 0003e1c0: \
+looks up bfs_window_coolant_delay_timer_curve (00014232) at 00045598 on \
+state 0->1 transition."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00045478"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00045598"
+
+[[symbol]]
+layout = "1nd"
+address = "00041f80"
+level = "code"
+note = """
+1ND 400-byte state machine matching JK08A 0003a750 and JK78C 0003e1c0: looks \
+up bfs_window_coolant_delay_timer_curve (000143c6) at 000420a0 on state 0->1 \
+transition."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00041f80"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000420a0"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003a750"
 former = ["ultramarine-taipan/fn/7mfk-0003a750"]

@@ -65,7 +65,7 @@ at = "7mfk:0006656a"
 [[symbol]]
 layout = "jk00c"
 address = "fffff013"
-level = "candidate"
+level = "code"
 former = ["pygmy-tamarin/reg/jk00c-fffff013"]
 note = "SH7058/SH7059 SCI2 transmit data register (TDR2) on jk00c"
 
@@ -74,10 +74,15 @@ kind = "manual"
 key = "SH7058S-HW-Table-15.2-TDR2"
 note = "SH7058/SH7059 SCI2 transmit data register (TDR2) on jk00c"
 
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:000689d4"
+
 [[symbol]]
 layout = "jk00d"
 address = "fffff013"
-level = "candidate"
+level = "code"
 former = ["resourceful-hoatzin/reg/jk00d-fffff013"]
 note = "SH7058/SH7059 SCI2 transmit data register (TDR2) on jk00d"
 
@@ -86,10 +91,15 @@ kind = "manual"
 key = "SH7058S-HW-Table-15.2-TDR2"
 note = "SH7058/SH7059 SCI2 transmit data register (TDR2) on jk00d"
 
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:000689d4"
+
 [[symbol]]
 layout = "jk78c"
 address = "fffff013"
-level = "candidate"
+level = "code"
 former = ["asparagus-jerboa/reg/jk78c-fffff013"]
 note = "SH7058/SH7059 SCI2 transmit data register (TDR2) on jk78c"
 
@@ -97,6 +107,11 @@ note = "SH7058/SH7059 SCI2 transmit data register (TDR2) on jk78c"
 kind = "manual"
 key = "SH7058S-HW-Table-15.2-TDR2"
 note = "SH7058/SH7059 SCI2 transmit data register (TDR2) on jk78c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00084ce8"
 
 [[link]]
 type = "writer"
