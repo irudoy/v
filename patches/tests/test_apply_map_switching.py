@@ -8,11 +8,11 @@ from unittest import mock
 
 from patches import apply_map_switching as patcher
 from patches import apply_can_telemetry
-from patches import apply_rolling_launch
+from patches import apply_launch_control
 from patches import jk08a_checksums as checksums
+from patches import launch_control
+from patches import launch_control_compose
 from patches import map_switching_compose as composer
-from patches import rolling_launch
-from patches import rolling_launch_compose
 from patches import map_switching_layout as layout_model
 from tools.mapkit import rom as romkit
 
@@ -238,10 +238,10 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         )
 
     def test_each_cli_refuses_foreign_md5_before_publishing_a_rom(self):
-        rolling_result = apply_rolling_launch.patch_image(
+        rolling_result = apply_launch_control.patch_image(
             self.result.data,
-            calibration=rolling_launch.Calibration(),
-            efficiency=rolling_launch_compose.efficiency_table(self.result.data),
+            calibration=launch_control.Calibration(),
+            efficiency=launch_control_compose.efficiency_table(self.result.data),
             expected_source_sha256=patcher.sha256(self.result.data),
         )
         telemetry_result = apply_can_telemetry.patch_image(rolling_result.data)

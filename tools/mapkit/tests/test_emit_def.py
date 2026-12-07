@@ -3,7 +3,7 @@ import tomllib
 import unittest
 import xml.etree.ElementTree as ET
 
-from tools.mapkit import emit_def, presentation, presentation_audit
+from tools.mapkit import emit_def, launch_control as launch_projection, presentation, presentation_audit
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -30,28 +30,14 @@ COMMON_TABLES = {
     "MAF Sensor Transfer - Bank 1": "Fuelling / MAF Scaling",
     "MAF Sensor Transfer - Bank 2": "Fuelling / MAF Scaling",
     "Stationary Engine Speed Limit": "Limiters / Engine Speed / Stationary",
-    "Rolling Launch Enable by Map": "Rolling Launch / Map Enable",
-    "Rolling Launch Require Accelerator Pedal": "Rolling Launch / Activation",
-    "Rolling Launch Minimum Coolant Temperature": "Rolling Launch / Activation",
-    "Rolling Launch Minimum Vehicle Speed": "Rolling Launch / Activation",
-    "Rolling Launch Maximum Vehicle Speed": "Rolling Launch / Activation",
-    "Rolling Launch Minimum Engine Speed": "Rolling Launch / Activation",
-    "Rolling Launch Speed Frame Age Limit": "Rolling Launch / Activation",
-    "Rolling Launch Speed Window Width": "Rolling Launch / Speed Hold",
-    "Rolling Launch Speed Window Top": "Rolling Launch / Speed Hold",
-    "Rolling Launch Torque Fraction Rate Limit": "Rolling Launch / Speed Hold",
-    "Rolling Launch Integrator Limit": "Rolling Launch / Speed Hold",
-    "Rolling Launch Abort Above Target": "Rolling Launch / Speed Hold",
-    "Rolling Launch Abort Below Target": "Rolling Launch / Speed Hold",
+    "Launch Control Stationary Enable by Map": "Launch Control / Map Enable",
+    "Launch Control Rolling Enable by Map": "Launch Control / Map Enable",
+    "Rolling Launch Require Accelerator Pedal": "Launch Control / Rolling",
 }
 
 COMMON_TABLES.update({
-    f"Rolling Launch Map {slot} {label}": f"Rolling Launch / Map {slot}"
-    for slot in range(1, 6)
-    for label in (
-        "Launch Speed Threshold", "Launch RPM", "Launch Soft Width",
-        "RPM Trim", "Integral Gain", "Speed-Hold Trim", "Timing Floor",
-    )
+    control.name: control.category
+    for control in launch_projection.ALL_CONTROLS
 })
 COMMON_TABLES.update({
     "Rotational Idle Enable by Map": "Rotational Idle / Map Enable",
@@ -617,28 +603,34 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
             [],
         )
 
-    def test_tracked_xml_has_one_rolling_launch_bitwise_switch(self):
+    def test_tracked_xml_has_two_launch_control_bitwise_switches(self):
         rom = ET.parse(ROOT / "defs" / "JK08A.xml").getroot().find("./rom")
-        switches = [
-            table
+        switches = {
+            table.get("name"): table
             for table in rom.findall("./table")
             if table.get("type") == "BitwiseSwitch"
-            and (table.get("name") or "").startswith("Rolling Launch")
-        ]
-        self.assertEqual(len(switches), 1)
-        switch = switches[0]
-        self.assertEqual(switch.get("name"), "Rolling Launch Enable by Map")
-        self.assertEqual(switch.get("storageaddress"), "0xD6324")
+            and (table.get("name") or "").startswith("Launch Control")
+        }
         self.assertEqual(
-            [
-                (bit.get("name"), bit.get("position"))
-                for bit in switch.findall("./bit")
-            ],
-            [
-                (f"Map {slot} - Rolling Launch Enable", str(slot - 1))
-                for slot in range(1, 6)
-            ],
+            set(switches),
+            {
+                "Launch Control Stationary Enable by Map",
+                "Launch Control Rolling Enable by Map",
+            },
         )
+        for branch_label, addr in (("Stationary", "0xD6325"), ("Rolling", "0xD6326")):
+            switch = switches[f"Launch Control {branch_label} Enable by Map"]
+            self.assertEqual(switch.get("storageaddress"), addr)
+            self.assertEqual(
+                [
+                    (bit.get("name"), bit.get("position"))
+                    for bit in switch.findall("./bit")
+                ],
+                [
+                    (f"Map {slot} - {branch_label} Launch Enable", str(slot - 1))
+                    for slot in range(1, 6)
+                ],
+            )
         self.assertNotIn(
             "Rolling Launch Enable Mask (Raw)",
             {table.get("name") for table in rom.findall("./table")},
@@ -679,31 +671,29 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
             ],
         )
 
-    def test_tracked_xml_has_rolling_launch_activation_controls(self):
+    def test_tracked_xml_has_launch_control_activation_controls(self):
         rom = ET.parse(ROOT / "defs" / "JK08A.xml").getroot().find("./rom")
         by_name = {
             table.get("name"): table for table in rom.findall("./table")
         }
         expected = {
-            "Rolling Launch Minimum Coolant Temperature": "0xD6326",
-            "Rolling Launch Minimum Vehicle Speed": "0xD6328",
-            "Rolling Launch Maximum Vehicle Speed": "0xD632A",
-            "Rolling Launch Minimum Engine Speed": "0xD632C",
-            "Rolling Launch Require Accelerator Pedal": "0xD632E",
-            "Rolling Launch Speed Window Width": "0xD6332",
-            "Rolling Launch Speed Window Top": "0xD6333",
-            "Rolling Launch Torque Fraction Rate Limit": "0xD6334",
-            "Rolling Launch Integrator Limit": "0xD6338",
-            "Rolling Launch Abort Above Target": "0xD633A",
-            "Rolling Launch Abort Below Target": "0xD633B",
-            "Rolling Launch Speed Frame Age Limit": "0xD6342",
-            "Rolling Launch Map 1 Launch RPM": "0xD634E",
-            "Rolling Launch Map 5 Timing Floor": "0xD637C",
+            "Launch Control Minimum Coolant Temperature": "0xD6327",
+            "Launch Control Speed Frame Age Limit": "0xD6329",
+            "Stationary Launch Maximum Speed": "0xD632A",
+            "Rolling Launch Minimum Speed": "0xD632C",
+            "Rolling Launch Maximum Speed": "0xD632E",
+            "Launch Control Minimum Engine Speed": "0xD6330",
+            "Stationary Launch Minimum Pedal": "0xD6332",
+            "Rolling Launch Require Accelerator Pedal": "0xD6334",
+            "Rolling Launch Speed Window Width": "0xD6340",
+            "Rolling Launch Speed Window Top": "0xD6341",
+            "Rolling Launch Torque Fraction Rate Limit": "0xD6342",
+            "Rolling Launch Integrator Limit": "0xD6344",
+            "Rolling Launch Abort Above Target": "0xD6346",
+            "Rolling Launch Abort Below Target": "0xD6347",
+            "Launch Control Map 1 Stationary Launch RPM": "0xD6350",
+            "Launch Control Map 5 Timing Floor": "0xD6388",
         }
-        self.assertFalse(any(
-            name.startswith("Rolling Launch") and "RPM Ceiling" in name
-            for name in by_name
-        ))
         for name, address in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(by_name[name].get("storageaddress"), address)

@@ -1220,40 +1220,24 @@ def verify_simulator_irq():
         raise VerificationError(f'simulator IRQ gate failed: {error}') from error
 
 
-def verify_rolling_ignition():
-    import verify_rolling_launch_ignition
-    try:
-        return verify_rolling_launch_ignition.verify_kernel()
-    except Exception as error:
-        raise VerificationError(f"Rolling Launch ignition gate failed: {error}") from error
-
-
-def _stage_rolling_launch(verbose):
+def _stage_launch_control(verbose):
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_rolling_launch
+            import verify_launch_control
 
-            with stage('rolling_launch'):
-                result = verify_rolling_launch.verify(
+            with stage('launch_control'):
+                result = verify_launch_control.verify(
                     verbose=verbose, check_toolchain=False
                 )
         except Exception as error:
             raise VerificationError(
-                f"Rolling Launch executable gate failed: {error}"
+                f"Launch Control executable gate failed: {error}"
             ) from error
     return {
-        "instructions": result['audit'].instructions,
-        "dynamic_cases": result['dynamic_cases'],
+        "instructions": result['instruction_count'],
+        "covered": result['covered_instructions'],
     }, buffer.getvalue()
-
-
-def _stage_rolling_ignition():
-    buffer = io.StringIO()
-    with redirect_stdout(buffer):
-        with stage('rolling_ignition'):
-            print(verify_rolling_ignition())
-    return None, buffer.getvalue()
 
 
 def _stage_can_telemetry(verbose):
@@ -1299,12 +1283,7 @@ def _stage_rotational_idle(verbose):
 def _can_parallelize_native_stages():
     if (os.cpu_count() or 1) <= 1:
         return False
-    if (
-        getattr(verify_rolling_ignition, "__module__", None) != __name__
-        or getattr(verify_rolling_ignition, "__name__", "") != "verify_rolling_ignition"
-    ):
-        return False
-    for name in ("verify_rolling_launch", "verify_can_telemetry", "verify_rotational_idle"):
+    for name in ("verify_launch_control", "verify_can_telemetry", "verify_rotational_idle"):
         module = sys.modules.get(name)
         if module is not None and not isinstance(module, types.ModuleType):
             return False
@@ -1313,18 +1292,20 @@ def _can_parallelize_native_stages():
 
 def _run_native_stages_sequential(verbose):
     try:
-        import verify_rolling_launch
+        import verify_launch_control
 
-        with stage('rolling_launch'):
-            rolling_result = verify_rolling_launch.verify(
+        with stage('launch_control'):
+            lc_raw = verify_launch_control.verify(
                 verbose=verbose, check_toolchain=False
             )
+            launch_result = {
+                "instructions": lc_raw['instruction_count'],
+                "covered": lc_raw['covered_instructions'],
+            }
     except Exception as error:
         raise VerificationError(
-            f"Rolling Launch executable gate failed: {error}"
+            f"Launch Control executable gate failed: {error}"
         ) from error
-    with stage('rolling_ignition'):
-        print(verify_rolling_ignition())
     try:
         import verify_can_telemetry
 
@@ -1348,10 +1329,7 @@ def _run_native_stages_sequential(verbose):
             f"Rotational Idle executable gate failed: {error}"
         ) from error
     return (
-        {
-            "instructions": rolling_result['audit'].instructions,
-            "dynamic_cases": rolling_result['dynamic_cases'],
-        },
+        launch_result,
         {
             "instructions": telemetry_result['audit'].instructions,
             "dynamic_cases": telemetry_result['dynamic_cases'],
@@ -1415,23 +1393,21 @@ def verify(verbose=False, rom=None):
     if native:
         print(dynamic_marker, flush=True)
         if _can_parallelize_native_stages():
-            workers = min(4, max(1, os.cpu_count() or 1))
+            workers = min(3, max(1, os.cpu_count() or 1))
             with ProcessPoolExecutor(max_workers=workers) as pool:
-                rolling_future = pool.submit(_stage_rolling_launch, verbose)
-                ignition_future = pool.submit(_stage_rolling_ignition)
+                launch_future = pool.submit(_stage_launch_control, verbose)
                 telemetry_future = pool.submit(_stage_can_telemetry, verbose)
                 rotational_future = pool.submit(_stage_rotational_idle, verbose)
-                rolling_result, rolling_out = rolling_future.result()
-                _, ignition_out = ignition_future.result()
+                launch_result, launch_out = launch_future.result()
                 telemetry_result, telemetry_out = telemetry_future.result()
                 rotational_idle_result, rotational_out = rotational_future.result()
-            for output in (rolling_out, ignition_out, telemetry_out, rotational_out):
+            for output in (launch_out, telemetry_out, rotational_out):
                 if output:
                     sys.stdout.write(output)
             sys.stdout.flush()
         else:
             (
-                rolling_result,
+                launch_result,
                 telemetry_result,
                 rotational_idle_result,
             ) = _run_native_stages_sequential(verbose)
@@ -1461,8 +1437,8 @@ def verify(verbose=False, rom=None):
             ("direct_branches", audit.direct_branches),
             ("indirect_transfers", audit.indirect_transfers),
             ("composition_sha256", composition.sha256),
-            ("rolling_launch_instructions", rolling_result['instructions']),
-            ("rolling_launch_cases", rolling_result['dynamic_cases']),
+            ("launch_control_instructions", launch_result['instructions']),
+            ("launch_control_covered", launch_result['covered']),
             ("can_telemetry_instructions", telemetry_result['instructions']),
             ("can_telemetry_cases", telemetry_result['dynamic_cases']),
             ("rotational_idle_instructions", rotational_idle_result['instruction_count']),
@@ -1503,25 +1479,9 @@ def main(argv=None):
         choices=runtime_targets.SUPPORTED_ROMS,
         help="execute only the patch stages that cover this ROM",
     )
-    parser.add_argument(
-        "--rolling-ignition", action="store_true",
-        help="execute the coupled Rolling Launch ignition paths and simulator prerequisites",
-    )
     args = parser.parse_args(argv)
-    if args.rolling_ignition and args.rom:
-        parser.error("--rolling-ignition excludes --rom")
     try:
-        if args.rolling_ignition:
-            with stage('toolchain'):
-                require_toolchain_version()
-            with stage('simulator_memory'):
-                verify_simulator_memory()
-            with stage('simulator_irq'):
-                verify_simulator_irq()
-            with stage('rolling_ignition'):
-                print(verify_rolling_ignition())
-        else:
-            verify(verbose=args.verbose, rom=args.rom)
+        verify(verbose=args.verbose, rom=args.rom)
     except (OSError, ValueError, VerificationError) as error:
         traceback.print_exc(file=sys.stderr)
         print(f"VQ_SH_ELF_VERIFY status=FAIL error={error}", file=sys.stderr)

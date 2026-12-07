@@ -576,31 +576,34 @@ A full instruction and p-code RAM audit found no stock access to the claimed RAM
 range. These static results establish software ownership only; JK78C remains
 `UNTESTED` on bench and vehicle hardware.
 
-## Rolling Launch profile
+## Launch Control profile
 
-Without `--profile`, every target uses the built-in `observe` profile with
-every map disabled. It is a valid disabled record, not a hardware test
-profile. `make preflash` refuses a `hold` profile with an enabled map while
-the Rolling Launch layout declares no hold actuator. The relocated targets
-carry Map Switching and CAN telemetry. A separate local TOML file of
-profile schema 4 selects the mode, the enabled maps, and every Rolling Launch
-field on a Rolling Launch-capable family. The values below show the format and
-are not recommended settings:
+Without `--profile`, every target uses the built-in disabled `LCCF` v1 record
+with every Stationary and Rolling map disabled. It is a valid disabled record,
+not a hardware test profile. `make preflash` refuses an enabled map while the
+Launch Control layout declares no hold actuator. The relocated targets carry
+Map Switching and CAN telemetry. A separate local TOML file of profile schema 5
+selects the enabled Stationary and Rolling maps and every Launch Control field
+on a Launch Control-capable family. The values below show the format and are
+not recommended settings:
 
 ```toml
-schema_version = 4
+schema_version = 5
 rom = "sh7058_7mfkavn86"
-name = "launch-maps-1-3"
+name = "launch-maps-2-3"
 
-[rolling_launch]
-mode = "hold"
-enabled_maps = [1, 3]
+[launch_control]
+stationary_enabled_maps = [2, 3]
+rolling_enabled_maps = [2, 3]
 coolant_min = 10
 coolant_max = 220
-min_speed = 200
-max_speed = 1200
-min_rpm_native = 160
-min_pedal = 3
+stationary_max_speed = 30
+stationary_min_pedal = 150
+stationary_trim_band_native = 32
+rolling_min_speed = 200
+rolling_max_speed = 1200
+rolling_min_rpm_native = 160
+rolling_min_pedal = 3
 target_speed_offset = 0
 window_width = 40
 window_top = 20
@@ -611,13 +614,16 @@ abort_below = 100
 run_timeout_ticks = 781
 rearm_ticks = 98
 speed_frame_age_limit = 10
-launch_rpm_native = [400, 400, 360, 400, 400]
-launch_speed_threshold = 30
-launch_soft_width_native = [0, 0, 16, 0, 0]
-integral_gain = [0, 0, 2, 0, 0]
-max_trim_rpm = [0, 0, 10, 0, 0]
-max_trim_speed = [0, 0, 20, 0, 0]
-floor_command = [0, 0, 120, 0, 0]
+live_rpm_min_native = 200
+live_rpm_max_native = 440
+live_rpm_step_native = 8
+live_display_ticks = 195
+stationary_rpm_native = [320, 320, 360, 320, 320]
+stationary_soft_width_native = [0, 16, 16, 0, 0]
+stationary_trim = [0, 10, 10, 0, 0]
+rolling_ki = [0, 2, 2, 0, 0]
+rolling_trim = [0, 20, 20, 0, 0]
+floor_command = [0, 120, 120, 0, 0]
 
 [can_telemetry]
 enabled = false
@@ -633,46 +639,43 @@ make rom-build INPUT=INPUT.bin OUTPUT=OUTPUT.bin \
   PROFILE=LOCAL-PROFILE.toml
 ```
 
-The accepted mode names are `observe` and `hold`. `enabled_maps` uses one-based
-map numbers. `launch_rpm_native`, `launch_speed_threshold`,
-`launch_soft_width_native`, `integral_gain`, `max_trim_rpm`,
-`max_trim_speed`, and `floor_command` are map-slot fields: a scalar sets all
-five maps, and a list of five values sets Maps 1 through 5 in order.
-`max_trim_rpm`, `max_trim_speed`, and `floor_command` are optional and default
-to 0; every other field is mandatory. Unknown fields are rejected; the single
-`max_trim` field is refused as ambiguous, and the RPM-ceiling fields and
-profile schemas 1 through 3 have no automatic conversion. Every slot must
-satisfy its field contract whether or not its map is enabled, and the
-resulting 102-byte configuration must pass the independent fail-closed model.
+`stationary_enabled_maps` and `rolling_enabled_maps` use one-based map numbers.
+`stationary_rpm_native`, `stationary_soft_width_native`, `stationary_trim`,
+`rolling_ki`, `rolling_trim`, and `floor_command` are map-slot fields: a scalar
+sets all five maps, and a list of five values sets Maps 1 through 5 in order.
+`stationary_trim`, `rolling_trim`, and `floor_command` are optional and default
+to 0; every other field is mandatory. Unknown fields and legacy `[rolling_launch]`
+profiles (schemas 1 through 4) are rejected. Every slot must satisfy its field
+contract whether or not its map is enabled, and the resulting 108-byte `LCCF`
+v1 configuration must pass the independent fail-closed model.
 The builder writes the efficiency table from F of the image it builds; the
 table is not a profile field.
 `rom` may name an applicable registered family or one exact member. Enabled
-Rolling Launch settings require a member of `sh7058_7mfkavn86`. A relocated
+Launch Control settings require a member of `sh7058_7mfkavn86`. A relocated
 target uses the disabled record and applies its CAN telemetry settings.
-Speeds and the window and abort fields are km/h*10; `min_speed = 0` and
-`max_speed = 0` disable their side of the activation range, and
-`min_pedal = 0` disables the pedal-position activation gate. RPM fields are
-native counts of 12.5 RPM, `launch_speed_threshold` is km/h*10, the trims and
-the floor are APC command counts, the controller fractions are thousandths,
-the timers count runtime ticks, and `rolling-launch.md` states the regulators
-and the contract of every field.
+Speeds and the window and abort fields are km/h*10; `rolling_min_speed = 0` and
+`rolling_max_speed = 0` disable their side of the Rolling activation range, and
+`rolling_min_pedal = 0` disables the Rolling pedal-position activation gate.
+RPM fields are native counts of 12.5 RPM, `stationary_max_speed` is km/h*10,
+the trims and the floor are APC command counts, the controller fractions are
+thousandths, the timers count runtime ticks, and `launch-control.md` states the
+branches and the contract of every field.
 Concrete profiles remain local and are not versioned.
 
 ### Editor changes to map slots
 
-RomRaider and TunerPro expose each map's launch speed threshold in km/h, the
-launch RPM and the soft width in RPM, the RPM trim and the speed-hold trim in
-degrees, the integral gain, and the timing floor in degrees ATDC. A zero soft
-width is the hard two-step. The floor display is `floor_command - 110`; a
-negative ATDC value is before TDC. The unsigned stored gain has the runtime's
-signed-positive limit of 32767. Each trim is limited to 0..40 degrees. The
-efficiency table is hidden from the editors. A map-slot edit leaves the table
-current.
+RomRaider and TunerPro expose each map's Stationary RPM target and soft width
+in RPM, the Stationary and Rolling trims in degrees, the Rolling integral gain,
+and the timing floor in degrees ATDC. A zero soft width is the hard two-step.
+The floor display is `floor_command - 110`; a negative ATDC value is before TDC.
+The unsigned stored gain has the runtime's signed-positive limit of 32767. Each
+trim is limited to 0..40 degrees. The efficiency table is hidden from the
+editors. A map-slot edit leaves the table current.
 
 After editing the F table, normalize the image into a new file:
 
 ```bash
-uv run python patches/refresh_rolling_launch.py tmp/edited.bin \
+uv run python patches/refresh_launch_control.py tmp/edited.bin \
   --output tmp/ready.bin
 make preflash INPUT=tmp/ready.bin ROM=JK08A
 ```

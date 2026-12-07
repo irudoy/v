@@ -432,13 +432,13 @@
     },
     {
       "dashboard": {
-        "description": "Phase of the Rolling Launch runtime: IDLE while it evaluates the activation gates, ACTIVE while it runs the speed-hold controller and owns the RPM-ceiling fuel cut, and COOLDOWN after a run ends, until the buttons stay released for the rearm period.",
+        "description": "Phase of the Launch Control runtime (Stationary brake+gas or Rolling CANCEL): IDLE while evaluating activation gates, ACTIVE while holding target RPM or speed, and COOLDOWN until the trigger stays released for the rearm period.",
         "digits": 0,
         "group": "Context",
-        "label": "Rolling Launch phase",
+        "label": "Launch Control phase",
         "order": 80,
         "panel": "Temperatures and context",
-        "panel_label": "Rolling Launch"
+        "panel_label": "Launch Control"
       },
       "frame": 2,
       "name": "rolling_launch_phase",
@@ -1023,17 +1023,17 @@
     },
     {
       "dashboard": {
-        "description": "Reason code of the Rolling Launch runtime. In IDLE it names the first activation gate that fails, such as MAP DISABLED on a map without Rolling Launch or BUTTON INVALID while CANCEL is not held. ACTIVE reads NONE, and COOLDOWN keeps the reason that ended the run, such as SPEED BELOW WINDOW, SPEED FRAME STALE, or TIMEOUT.",
+        "description": "Reason code of the Launch Control runtime. In IDLE it names the first activation gate that fails, such as MAP DISABLED or PEDAL LOW. ACTIVE reads NONE, and COOLDOWN keeps the reason that ended the run, such as BRAKE RELEASED, BUTTON RELEASED, SPEED BELOW WINDOW, or TIMEOUT.",
         "digits": 0,
         "group": "Context",
-        "label": "Rolling Launch reason",
+        "label": "Launch Control reason",
         "order": 90,
         "panel": "Temperatures and context"
       },
       "frame": 7,
       "name": "rolling_launch_abort_reason",
       "offset": 3,
-      "scale": "enumeration: 0 NONE, 1 CONFIG_INVALID, 2 MAP_INDEX_INVALID, 3 MAP_DISABLED, 4 SELECTOR_BUSY, 5 FEEDBACK_BUSY, 6 MAIN_PRESSED, 7 BUTTON_RELEASED, 8 BUTTON_INVALID, 9 SPEED_LOW, 10 RPM_LOW, 11 PEDAL_LOW, 12 COOLANT_OUTSIDE, 13 SPEED_FRAME_STALE, 14 TIMEOUT, 15 MAP_REQUEST, 16 STATE_CORRUPT, 17 MAP_CHANGED, 18 MODE_CHANGED, 19 SPEED_HIGH, 20 SPEED_ABOVE_WINDOW, 21 SPEED_BELOW_WINDOW, 22 SPEED_VALUE_INVALID, 23 SPEED_SOURCE_NOT_READY, 24 RPM_INPUT_INVALID, 25 CANCEL_CAPTURE_INVALID",
+      "scale": "enumeration: 0 NONE, 1 CONFIG_INVALID, 2 MAP_INDEX_INVALID, 3 MAP_DISABLED, 4 SELECTOR_BUSY, 5 FEEDBACK_BUSY, 6 MAIN_PRESSED, 7 BUTTON_RELEASED, 8 BUTTON_INVALID, 9 SPEED_LOW, 10 RPM_LOW, 11 PEDAL_LOW, 12 COOLANT_OUTSIDE, 13 SPEED_FRAME_STALE, 14 TIMEOUT, 15 MAP_REQUEST, 16 STATE_CORRUPT, 17 MAP_CHANGED, 18 BRAKE_RELEASED, 19 SPEED_HIGH, 20 SPEED_ABOVE_WINDOW, 21 SPEED_BELOW_WINDOW, 22 SPEED_VALUE_INVALID, 23 SPEED_SOURCE_NOT_READY, 24 RPM_INPUT_INVALID, 25 CANCEL_CAPTURE_INVALID, 26 MENU_OPEN",
       "signed": false,
       "values": [
         {
@@ -1109,7 +1109,7 @@
           "value": 17
         },
         {
-          "name": "MODE_CHANGED",
+          "name": "BRAKE_RELEASED",
           "value": 18
         },
         {
@@ -1139,6 +1139,10 @@
         {
           "name": "CANCEL_CAPTURE_INVALID",
           "value": 25
+        },
+        {
+          "name": "MENU_OPEN",
+          "value": 26
         }
       ],
       "width": 1

@@ -23,7 +23,7 @@ from itertools import chain
 from patches import can_telemetry_compose
 from patches import map_switching_compose
 from patches import map_switching_layout
-from patches import rolling_launch_compose
+from patches import launch_control_compose
 from patches import rom_checksums
 from patches import rotational_idle_compose
 from patches import runtime_targets
@@ -70,7 +70,7 @@ def write_offsets(target):
     """Return every byte that the builder composes for ``target``."""
     ranges = map_switching_compose.composition_write_ranges(target.map_layout)
     if target.rolling_layout is not None:
-        ranges += rolling_launch_compose.composition_write_ranges(
+        ranges += launch_control_compose.composition_write_ranges(
             target.rolling_layout
         )
     if target.telemetry_layout is not None:

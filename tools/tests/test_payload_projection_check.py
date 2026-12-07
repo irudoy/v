@@ -24,7 +24,7 @@ def manifest(request, tmp_path, monkeypatch):
         monkeypatch.setattr(generator, 'build_locks', lambda rom: pytest.fail('wrong payload family'))
         flags = ['--telemetry']
     elif request.param == 'rolling':
-        monkeypatch.setattr(generator.rolling_launch_assembly, 'DEFAULT_PAYLOADS', path)
+        monkeypatch.setattr(generator.launch_control_assembly, 'DEFAULT_PAYLOADS', path)
         monkeypatch.setattr(generator, 'build_rolling', lambda: calls.append('rolling') or CONTENT)
         monkeypatch.setattr(generator, 'build_telemetry', lambda: pytest.fail('wrong payload family'))
         monkeypatch.setattr(generator, 'build_locks', lambda rom: pytest.fail('wrong payload family'))
@@ -210,7 +210,7 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
     assert all(not directory.exists() for directory in build_directory)
 
 
-@pytest.mark.parametrize('refuse', [None, 'structure', 'source', 'assembly', 'instructions', 'composition', 'render'])
+@pytest.mark.parametrize('refuse', [None, 'structure', 'source', 'assembly', 'composition', 'render'])
 def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
     layout = object()
     parsed = object()
@@ -224,10 +224,10 @@ def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
             raise ValueError(f'{name} lock fails')
         return value
 
-    monkeypatch.setattr(generator.rolling_launch_layout, 'load_layout', lambda: layout)
-    monkeypatch.setattr(generator.rolling_launch_layout, 'validate_structure',
+    monkeypatch.setattr(generator.launch_control_layout, 'load_layout', lambda: layout)
+    monkeypatch.setattr(generator.launch_control_layout, 'validate_structure',
                         lambda actual: step('structure', None) if actual is layout else pytest.fail())
-    monkeypatch.setattr(generator.rolling_launch_assembly, 'validate_assembly_sources',
+    monkeypatch.setattr(generator.launch_control_assembly, 'validate_assembly_sources',
                         lambda actual: step('source', parsed) if actual is layout else pytest.fail())
 
     def assemble(actual, instructions, directory, *, canonical):
@@ -238,16 +238,13 @@ def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
         return step('assembly', blobs)
 
     monkeypatch.setattr(generator, '_assemble', assemble)
-    monkeypatch.setattr(generator.rolling_launch_assembly, 'validate_instruction_semantics',
-                        lambda actual, instructions, data: step('instructions', None)
-                        if (actual is layout and instructions is parsed and data is blobs) else pytest.fail())
-    monkeypatch.setattr(generator.rolling_launch_compose, 'compose',
+    monkeypatch.setattr(generator.launch_control_compose, 'compose',
                         lambda **values: step('composition', None)
                         if values == dict(layout=layout, blobs=blobs) else pytest.fail())
-    monkeypatch.setattr(generator.rolling_launch_assembly, 'render_payloads',
+    monkeypatch.setattr(generator.launch_control_assembly, 'render_payloads',
                         lambda actual, data: step('render', CONTENT)
                         if actual is layout and data is blobs else pytest.fail())
-    stages = ['structure', 'source', 'assembly', 'instructions', 'composition', 'render']
+    stages = ['structure', 'source', 'assembly', 'composition', 'render']
     if refuse:
         with pytest.raises(ValueError, match=f'{refuse} lock fails'):
             generator.build_rolling()
@@ -273,7 +270,7 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     }
     for path in paths.values():
         path.write_bytes(CONTENT.encode())
-    monkeypatch.setattr(generator.rolling_launch_assembly, 'DEFAULT_PAYLOADS', paths['rolling'])
+    monkeypatch.setattr(generator.launch_control_assembly, 'DEFAULT_PAYLOADS', paths['rolling'])
     monkeypatch.setattr(generator.can_telemetry_assembly, 'DEFAULT_PAYLOADS', paths['telemetry'])
     monkeypatch.setattr(generator.rotational_idle_assembly, 'DEFAULT_PAYLOADS', paths['rotational_idle'])
     monkeypatch.setattr(generator.runtime_targets, 'DEFAULT_PAYLOADS', paths['relocated'])
@@ -285,7 +282,7 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     monkeypatch.setattr(generator, 'render', lambda locks: CONTENT if locks == ['FIRST', 'SECOND'] else '')
     assert generator.main(['--all', '--check']) == 0
     out = capsys.readouterr().out
-    assert 'family=rolling' in out
+    assert 'family=launch_control' in out
     assert 'family=telemetry' in out
     assert 'family=rotational_idle' in out
     assert 'targets=2' in out

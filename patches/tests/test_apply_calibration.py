@@ -10,7 +10,7 @@ from patches import apply_calibration
 from patches import build_rom
 from patches import calibration_file
 from patches import extract_calibration
-from patches import rolling_launch
+from patches import launch_control as rolling_launch
 from patches import rom_checksums
 from patches import runtime_targets
 
@@ -50,7 +50,11 @@ def custom_profile():
     return replace(
         profile,
         name="custom",
-        calibration=replace(profile.calibration, enable_mask=0x03),
+        calibration=replace(
+            profile.calibration,
+            stationary_enable_mask=0x03,
+            rolling_enable_mask=0x03,
+        ),
         telemetry=replace(profile.telemetry, enabled=True),
     )
 

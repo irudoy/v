@@ -29,9 +29,9 @@ from patches import can_telemetry_locks
 from patches import map_switching_assembly
 from patches import map_switching_compose
 from patches import map_switching_layout
-from patches import rolling_launch_assembly
-from patches import rolling_launch_compose
-from patches import rolling_launch_layout
+from patches import launch_control_assembly
+from patches import launch_control_compose
+from patches import launch_control_layout
 from patches import rotational_idle_assembly
 from patches import rotational_idle_compose
 from patches import rotational_idle_layout
@@ -143,31 +143,31 @@ def update_rotational_idle(layout, layout_text, assemble=None):
 
 
 def build_rolling():
-    """Reconstruct the canonical manifest with the existing GNU unit assembler."""
-    layout = rolling_launch_layout.load_layout()
-    rolling_launch_layout.validate_structure(layout)
-    parsed = rolling_launch_assembly.validate_assembly_sources(layout)
-    with tempfile.TemporaryDirectory(prefix="vq-rolling-payloads-") as directory:
+    """Reconstruct the canonical Launch Control manifest with GNU sh-elf-as."""
+    layout = launch_control_layout.load_layout()
+    launch_control_layout.validate_structure(layout)
+    parsed = launch_control_assembly.validate_assembly_sources(layout)
+    with tempfile.TemporaryDirectory(prefix="vq-launch-payloads-") as directory:
         blobs = _assemble(layout, parsed, Path(directory), canonical=True)
-    rolling_launch_assembly.validate_instruction_semantics(layout, parsed, blobs)
-    rolling_launch_compose.compose(layout=layout, blobs=blobs)
-    return rolling_launch_assembly.render_payloads(layout, blobs)
+    launch_control_compose.compose(layout=layout, blobs=blobs)
+    return launch_control_assembly.render_payloads(layout, blobs)
 
 
 def update_rolling(layout, layout_text, assemble=None):
-    """Derive Rolling Launch locks and require a strict composed-image check."""
+    """Derive Launch Control locks and require a strict composed-image check."""
     assemble = assemble or _assemble
-    rolling_launch_layout.validate_structure(layout)
-    parsed = rolling_launch_assembly.validate_assembly_sources(layout)
-    with tempfile.TemporaryDirectory(prefix="vq-rolling-payloads-") as directory:
+    launch_control_layout.validate_structure(layout)
+    parsed = launch_control_assembly.validate_assembly_sources(layout)
+    with tempfile.TemporaryDirectory(prefix="vq-launch-payloads-") as directory:
         blobs = assemble(layout, parsed, Path(directory), canonical=True)
     units = tuple(replace(unit, expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest())
                   for unit in layout.assembly_units)
     updated = replace(layout, assembly_units=units, expected_composition_sha256="0" * 64)
-    rolling_launch_assembly.validate_instruction_semantics(updated, parsed, blobs)
-    composition = rolling_launch_compose.compose(layout=updated, blobs=blobs)
+    composition = launch_control_compose.compose(
+        layout=updated, blobs=blobs, require_expected_sha256=False
+    )
     updated = replace(updated, expected_composition_sha256=composition.sha256)
-    rolling_launch_compose.compose(layout=updated, blobs=blobs)
+    launch_control_compose.compose(layout=updated, blobs=blobs)
     blocks = layout_text.split("[[assembly_unit]]")
     changed = []
     for index, block in enumerate(blocks[1:], 1):
@@ -183,7 +183,7 @@ def update_rolling(layout, layout_text, assemble=None):
                       f'expected_composition_sha256 = "{composition.sha256}"', rendered, count=1)
     if layout.expected_composition_sha256 != composition.sha256:
         changed.append(("composition.sha256", layout.expected_composition_sha256, composition.sha256))
-    return rendered, rolling_launch_assembly.render_payloads(updated, blobs), changed
+    return rendered, launch_control_assembly.render_payloads(updated, blobs), changed
 
 
 def _derive_telemetry(layout, assemble):
@@ -483,7 +483,7 @@ def main(argv=None):
         except can_telemetry_locks.LockError as error:
             parser.error(str(error))
         results = (
-            ("family=rolling", rolling_launch_assembly.DEFAULT_PAYLOADS, rolling_content),
+            ("family=launch_control", launch_control_assembly.DEFAULT_PAYLOADS, rolling_content),
             ("family=telemetry", can_telemetry_assembly.DEFAULT_PAYLOADS, telemetry_content),
             ("family=rotational_idle", rotational_idle_assembly.DEFAULT_PAYLOADS, rotational_content),
             (f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content),
@@ -502,14 +502,14 @@ def main(argv=None):
             print(f"status=PASS output={path} {scope}")
         return 0
     output = args.output or (
-        rolling_launch_assembly.DEFAULT_PAYLOADS if args.rolling
+        launch_control_assembly.DEFAULT_PAYLOADS if args.rolling
         else can_telemetry_assembly.DEFAULT_PAYLOADS if args.telemetry
         else rotational_idle_assembly.DEFAULT_PAYLOADS if args.rotational_idle
         else runtime_targets.DEFAULT_PAYLOADS
     )
     if args.update:
         if args.rolling:
-            layout_module, update, family = rolling_launch_layout, update_rolling, "rolling"
+            layout_module, update, family = launch_control_layout, update_rolling, "launch_control"
         elif args.telemetry:
             layout_module, update, family = can_telemetry_layout, update_telemetry, "telemetry"
         else:

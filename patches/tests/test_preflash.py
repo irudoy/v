@@ -9,10 +9,10 @@ from types import SimpleNamespace
 import pytest
 
 from patches import build_rom
+from patches import launch_control as rolling_launch
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import preflash
-from patches import rolling_launch
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_targets
@@ -160,39 +160,40 @@ def without_hold_actuator(monkeypatch):
 
 def test_hold_mode_maps_qualify_with_the_hold_actuator():
     assert target("JK08A").rolling_layout.hold_actuator is True
-    data = built_with("JK08A", mode=rolling_launch.Mode.HOLD, enable_mask=0x05)
+    data = built_with(
+        "JK08A", stationary_enable_mask=0x05, rolling_enable_mask=0x05
+    )
     assert preflash.check_image(data, "JK08A").runtime == "current"
 
 
 def test_hold_mode_map_is_refused_without_a_hold_actuator(monkeypatch):
-    data = built_with("JK08A", mode=rolling_launch.Mode.HOLD, enable_mask=0x05)
+    data = built_with("JK08A", rolling_enable_mask=0x05)
     without_hold_actuator(monkeypatch)
-    with pytest.raises(preflash.PreflashError, match=r"enables map 1, 3 in hold mode"):
+    with pytest.raises(preflash.PreflashError, match=r"has no hold actuator"):
         preflash.check_image(data, "JK08A")
 
 
-@pytest.mark.parametrize(("mode", "mask"), (
-    (rolling_launch.Mode.OBSERVE, 0x1F),
-    (rolling_launch.Mode.HOLD, 0x00),
-))
-def test_observe_or_disabled_hold_qualifies_without_a_hold_actuator(
-    monkeypatch, mode, mask
-):
-    data = built_with("JK08A", mode=mode, enable_mask=mask)
+def test_disabled_launch_control_qualifies_without_a_hold_actuator(monkeypatch):
+    data = built_with(
+        "JK08A", stationary_enable_mask=0x00, rolling_enable_mask=0x00
+    )
     without_hold_actuator(monkeypatch)
     report = preflash.check_image(data, "JK08A")
     assert (report.rom, report.runtime) == ("JK08A", "current")
 
 
 def trimmed_map_4():
-    slots = (rolling_launch.Slot(integral_gain=2),) * 3 + (
+    slots = (rolling_launch.Slot(rolling_ki=2),) * 3 + (
         rolling_launch.Slot(
-            integral_gain=2, max_trim_rpm=20, max_trim_speed=20, floor_command=120
+            rolling_ki=2, stationary_trim=20, rolling_trim=20, floor_command=120
         ),
         rolling_launch.Slot(),
     )
     return built_with(
-        "JK08A", mode=rolling_launch.Mode.HOLD, enable_mask=0x0E, slots=slots
+        "JK08A",
+        stationary_enable_mask=0x0E,
+        rolling_enable_mask=0x0E,
+        slots=slots,
     )
 
 
@@ -210,7 +211,7 @@ def test_trim_efficiency_that_differs_from_the_image_is_refused(field):
         # The F point of a trim of 20 APC counts.
         edit = (build_rom.TRIM_TABLE_ADDRESS + 7, 0x01)
     data = edited("JK08A", trimmed_map_4(), [edit])
-    with pytest.raises(preflash.PreflashError, match="refresh_rolling_launch.py"):
+    with pytest.raises(preflash.PreflashError, match="refresh_launch_control.py"):
         preflash.check_image(data, "JK08A")
 
 

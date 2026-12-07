@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from patches import jk08a_runtime_reservations as reservations
-from patches import rolling_launch_layout
+from patches import launch_control_layout
 
 
 @pytest.fixture
@@ -16,7 +16,11 @@ def _require_both_state_spans(actual):
     assert sorted(
         (item.span.start, item.span.end)
         for item in actual.active_ram if item.owner == "rolling_launch"
-    ) == [(0xFFFF5D40, 0xFFFF5D6C), (0xFFFF6100, 0xFFFF6120)]
+    ) == [
+        (0xFFFF5D40, 0xFFFF5D6C),
+        (0xFFFF6100, 0xFFFF6120),
+        (0xFFFF6120, 0xFFFF6140),
+    ]
     reservations.validate_ledger(replace(
         actual, active_ram=tuple(reversed(actual.active_ram)),
         future_ram=tuple(reversed(actual.future_ram)),
@@ -25,9 +29,9 @@ def _require_both_state_spans(actual):
 
 
 def test_abi_only_ledger_checks_both_rolling_launch_state_spans(monkeypatch):
-    layout = rolling_launch_layout.load_layout()
+    layout = launch_control_layout.load_layout()
     monkeypatch.setattr(
-        reservations.rolling_launch_layout, "load_layout",
+        reservations.launch_control_layout, "load_layout",
         lambda: replace(layout, payloads_ready=False),
     )
 
@@ -39,7 +43,7 @@ def test_abi_only_ledger_checks_both_rolling_launch_state_spans(monkeypatch):
 
 
 def test_ready_ledger_inspects_the_complete_composition(monkeypatch):
-    assert rolling_launch_layout.load_layout().payloads_ready
+    assert launch_control_layout.load_layout().payloads_ready
     compose = reservations.can_telemetry_compose.compose
     calls = []
 
@@ -68,8 +72,8 @@ def test_active_state_cannot_omit_the_extension(ledger):
 
 def test_same_owner_active_and_future_spans_cannot_overlap(ledger):
     rows = tuple(
-        replace(item, span=replace(item.span, start=0xFFFF6110))
-        if item.span.start == 0xFFFF6120 else item
+        replace(item, span=replace(item.span, start=0xFFFF6130))
+        if item.span.start == 0xFFFF6140 else item
         for item in ledger.future_ram
     )
     with pytest.raises(ValueError, match="all RAM: rolling_launch overlaps rolling_launch"):
@@ -95,7 +99,7 @@ def test_additional_can_rom_span_cannot_hide_behind_the_declared_reserve(ledger)
 
 @pytest.mark.parametrize("start,end,message", (
     (0, 4, "ROM reserve lies outside free ROM"),
-    (0xD6320, 0xD6800, "ROM reserve overlaps active write"),
+    (0xD9E80, 0xDA000, "ROM reserve overlaps active write"),
 ))
 def test_abi_only_layout_still_checks_rom_bounds_and_writes(ledger, start, end, message):
     rows = tuple(
@@ -108,15 +112,15 @@ def test_abi_only_layout_still_checks_rom_bounds_and_writes(ledger, start, end, 
 
 
 def test_abi_only_layout_still_excludes_checksum_bytes(ledger, monkeypatch):
-    monkeypatch.setattr(reservations.checksums, "checksum_byte_offsets", lambda: (0xD67F0,))
+    monkeypatch.setattr(reservations.checksums, "checksum_byte_offsets", lambda: (0xD9F00,))
     with pytest.raises(ValueError, match="ROM reserve overlaps a checksum"):
         reservations.validate_ledger(ledger)
 
 
 @pytest.mark.parametrize("erased", (True, False))
 def test_ready_layout_still_checks_the_complete_composition(ledger, monkeypatch, erased):
-    layout = replace(rolling_launch_layout.load_layout(), payloads_ready=True)
-    monkeypatch.setattr(reservations.rolling_launch_layout, "load_layout", lambda: layout)
+    layout = replace(launch_control_layout.load_layout(), payloads_ready=True)
+    monkeypatch.setattr(reservations.launch_control_layout, "load_layout", lambda: layout)
     data = bytearray(b"\xff" * 0x100000)
     if not erased:
         data[ledger.future_rom[0].span.start] = 0

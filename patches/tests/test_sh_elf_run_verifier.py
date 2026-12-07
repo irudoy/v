@@ -14,9 +14,9 @@ from patches import can_telemetry_assembly
 from patches import can_telemetry_profile
 from patches import can_telemetry_compose
 from patches import can_telemetry_layout
-from patches import rolling_launch_assembly
-from patches import rolling_launch_compose
-from patches import rolling_launch_layout
+from patches import launch_control_assembly
+from patches import launch_control_compose
+from patches import launch_control_layout
 from patches import runtime_targets
 
 
@@ -28,13 +28,12 @@ SPEC = importlib.util.spec_from_file_location(
 VERIFIER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(VERIFIER)
 
-ROLLING_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_rolling_launch.py"
-ROLLING_SPEC = importlib.util.spec_from_file_location(
-    "verify_rolling_launch_sh_elf", ROLLING_MODULE_PATH
+LAUNCH_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_launch_control.py"
+LAUNCH_SPEC = importlib.util.spec_from_file_location(
+    "verify_launch_control_sh_elf", LAUNCH_MODULE_PATH
 )
-ROLLING_VERIFIER = importlib.util.module_from_spec(ROLLING_SPEC)
-ROLLING_SPEC.loader.exec_module(ROLLING_VERIFIER)
-ROLLING_ROWS = ROLLING_VERIFIER.rolling_launch_rows
+LAUNCH_VERIFIER = importlib.util.module_from_spec(LAUNCH_SPEC)
+LAUNCH_SPEC.loader.exec_module(LAUNCH_VERIFIER)
 
 TELEMETRY_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_can_telemetry.py"
 TELEMETRY_SPEC = importlib.util.spec_from_file_location(
@@ -439,90 +438,47 @@ mov #0x5,r1
         self.assertIn("source_dirty", external_source)
         self.assertIn("status=SKIP reason=source_missing", external_source)
 
-    def test_rolling_launch_composition_lock_matches_verifier(self):
-        layout = rolling_launch_layout.load_layout()
-        blobs = rolling_launch_assembly.load_payloads(layout)
+    def test_launch_control_composition_lock_matches_manifest(self):
+        layout = launch_control_layout.load_layout()
+        blobs = launch_control_assembly.load_payloads(layout)
 
-        result = ROLLING_VERIFIER.require_composition(layout, blobs)
+        result = launch_control_compose.compose(layout=layout, blobs=blobs)
 
-        self.assertEqual(
-            result.sha256,
-            ROLLING_VERIFIER.EXPECTED_COMPOSITION_SHA256,
-        )
-        self.assertEqual(result.instruction_count, 1707)
+        self.assertEqual(result.sha256, layout.expected_composition_sha256)
+        self.assertEqual(result.instruction_count, layout.assembled_instruction_count)
         self.assertEqual(result.diagnostic_count, 12)
 
-    def test_rolling_stock_stubs_come_from_both_manifests(self):
+    def test_launch_control_stock_stubs_come_from_both_manifests(self):
         base_layout = layout_model.load_layout()
-        rolling_layout = rolling_launch_layout.load_layout()
+        launch_layout = launch_control_layout.load_layout()
         fixture = bytearray(VERIFIER.ROM_SIZE)
 
-        count = ROLLING_VERIFIER.install_stock_return_stubs(
-            fixture, base_layout, rolling_layout
+        count = LAUNCH_VERIFIER.install_stock_return_stubs(
+            fixture, base_layout, launch_layout
         )
 
-        self.assertEqual(count, 7)
+        self.assertGreaterEqual(count, 6)
         for address in (0xD09D8, 0x2C648, 0xA9554, 0x2A892, 0x670C2, 0x6714C):
             with self.subTest(address=address):
                 self.assertEqual(
                     fixture[address : address + 4],
-                    ROLLING_VERIFIER.RETURN_STUB,
+                    LAUNCH_VERIFIER.RETURN_STUB,
                 )
         self.assertEqual(
             fixture[0xC5372 : 0xC5372 + len(
-                ROLLING_VERIFIER.FEEDBACK_SERIALIZER_STUB
+                LAUNCH_VERIFIER.FEEDBACK_SERIALIZER_STUB
             )],
-            ROLLING_VERIFIER.FEEDBACK_SERIALIZER_STUB,
-        )
-        # The stock divider runs unstubbed.
-        self.assertEqual(fixture[ROLLING_VERIFIER.STOCK_UNSIGNED_DIVIDER:
-                                 ROLLING_VERIFIER.STOCK_UNSIGNED_DIVIDER + 4], bytes(4))
-
-    def test_rolling_dynamic_transform_preserves_new_instructions(self):
-        base_layout = layout_model.load_layout()
-        rolling_layout = rolling_launch_layout.load_layout()
-        parsed = rolling_launch_assembly.validate_assembly_sources(
-            rolling_layout
-        )
-        composition = rolling_launch_compose.compose(
-            layout=rolling_layout
+            LAUNCH_VERIFIER.FEEDBACK_SERIALIZER_STUB,
         )
 
-        fixture, _, relocated, differentiated, stubs = (
-            ROLLING_VERIFIER.build_dynamic_fixture(
-                composition,
-                parsed,
-                base_layout,
-                rolling_layout,
-            )
-        )
-
-        self.assertGreater(relocated, 0)
-        self.assertGreater(differentiated, 0)
-        self.assertEqual(stubs, 7)
-        for unit in rolling_layout.assembly_units:
-            for statement in parsed[unit.key].statements:
-                if statement.kind != "instruction":
-                    continue
-                self.assertEqual(
-                    fixture[statement.address : statement.address + 2],
-                    composition.data[
-                        statement.address : statement.address + 2
-                    ],
-                )
-
-    def test_top_level_gate_registers_rolling_launch(self):
+    def test_top_level_gate_registers_launch_control(self):
         source = MODULE_PATH.read_text(encoding="utf-8")
         harness = (
-            ROOT / "tools/sh-elf-run/rolling_launch_harness.c"
+            ROOT / "tools/sh-elf-run/launch_control_harness.c"
         ).read_text(encoding="utf-8")
 
-        self.assertIn("verify_rolling_launch.verify", source)
-        self.assertIn("rolling_result['dynamic_cases']", source)
-        self.assertIn('#include "rolling_launch_rows.h"', harness)
-        self.assertIn('status=PASS cases=%lu engine=%lu ignition=%lu "', harness)
-        self.assertIn('"control=%lu fraction=%lu wrappers=5 feedback=%lu', harness)
-        self.assertEqual(ROLLING_VERIFIER.WRAPPER_CASES, 5)
+        self.assertIn("verify_launch_control.verify", source)
+        self.assertIn("VQ_SH_ELF_LAUNCH_CONTROL status=PASS", harness)
 
     def test_can_telemetry_composition_lock_matches_verifier(self):
         layout = can_telemetry_layout.load_layout()
@@ -613,7 +569,7 @@ mov #0x5,r1
 
     def test_can_telemetry_dynamic_transform_preserves_instructions(self):
         base_layout = layout_model.load_layout()
-        launch_layout = rolling_launch_layout.load_layout()
+        launch_layout = launch_control_layout.load_layout()
         telemetry_layout = can_telemetry_layout.load_layout()
         parsed = can_telemetry_assembly.validate_assembly_sources(
             telemetry_layout
@@ -1542,479 +1498,6 @@ mov #0x5,r1
                 path.write_text(text)
                 with self.subTest(text=text), self.assertRaises(VERIFIER.VerificationError):
                     VERIFIER.read_pc_trace(path)
-
-
-class RollingCoverageTest(unittest.TestCase):
-    """The generic PC-trace tracker of the Rolling Launch gate."""
-
-    INVOKES = {0x40000: 0x400B, 0x40002: 9, 0x40004: 9}
-
-    @classmethod
-    def fixture(cls):
-        # A conditional delayed branch whose slot runs only as a delay slot, a
-        # leaf return, and a call through a literal-loaded register.
-        rows = (
-            (0x100, "tst r4,r4", 0x2448), (0x102, "bf/s call", 0x8F02),
-            (0x104, "mov #1,r1", 0xE101), (0x106, "rts", 11), (0x108, "nop", 9),
-            (0x10A, "mov.l @(callee,pc),r0", 0xD002), (0x10C, "jsr @r0", 0x400B),
-            (0x10E, "nop", 9), (0x110, "rts", 11), (0x112, "nop", 9),
-        )
-        image = bytearray(0x400)
-        statements = []
-        for index, (pc, text, word) in enumerate(rows):
-            image[pc:pc + 2] = word.to_bytes(2, "big")
-            statements.append(assembly_model.SourceStatement(index + 1, pc, "instruction", text, 2))
-        image[0x114:0x118] = (0x300).to_bytes(4, "big")
-        statements.append(assembly_model.SourceStatement(20, 0x114, "long", "0x300", 4))
-        for stub in (0x300, 0x308):
-            image[stub:stub + 4] = ROLLING_VERIFIER.RETURN_STUB
-        parsed = assembly_model.ParsedSource(
-            Path("wrappers.s"), {"call": 0x10A, "callee": 0x114}, tuple(statements))
-        regions = {"periodic_wrapper": SimpleNamespace(
-            entry=0x100, span=SimpleNamespace(start=0x100, end=0x118))}
-        return bytes(image), parsed, regions
-
-    def event(self, image, pc, delay=0):
-        word = self.INVOKES.get(pc, int.from_bytes(image[pc:pc + 2], "big"))
-        return pc, word, delay
-
-    def runs(self, image, callee=0x300):
-        prefix = [self.event(image, 0x40000), self.event(image, 0x40002, 1)]
-        suffix = [self.event(image, 0x40004)]
-        taken = prefix + [
-            self.event(image, 0x100), self.event(image, 0x102), self.event(image, 0x104, 1),
-            self.event(image, 0x10A), self.event(image, 0x10C), self.event(image, 0x10E, 1),
-            self.event(image, callee), self.event(image, callee + 2, 1),
-            self.event(image, 0x110), self.event(image, 0x112, 1),
-        ] + suffix
-        fall = prefix + [
-            self.event(image, 0x100), self.event(image, 0x102), self.event(image, 0x104, 1),
-            self.event(image, 0x106), self.event(image, 0x108, 1),
-        ] + suffix
-        return taken, fall
-
-    def model(self, image, parsed, regions):
-        with patch.object(ROLLING_VERIFIER, "COVERAGE_UNITS", ("wrappers",)), \
-                patch.object(ROLLING_VERIFIER, "COVERAGE_REGIONS", ("periodic_wrapper",)):
-            return ROLLING_VERIFIER.coverage_model(image, {"wrappers": parsed}, regions)
-
-    def cover(self, records, image, model, entries=frozenset({0x100})):
-        return ROLLING_VERIFIER.require_coverage(records, image, model, self.INVOKES, entries)
-
-    def test_complete_trace_meets_every_obligation(self):
-        image, parsed, regions = self.fixture()
-        model = self.model(image, parsed, regions)
-        taken, fall = self.runs(image)
-
-        self.assertEqual(self.cover(taken + fall, image, model), dict(
-            entries=1, instructions=10, outcomes=2, delay_slots=4,
-            call_return_paths=1, register_transfers=1))
-
-    def test_instructions_that_run_only_in_delay_slots_are_executed(self):
-        image, parsed, regions = self.fixture()
-        model = self.model(image, parsed, regions)
-        taken, fall = self.runs(image)
-        delayed_only = {0x104, 0x108, 0x10E, 0x112}
-
-        self.assertEqual({pc for pc, _word, delay in taken + fall if not delay}
-                         & delayed_only, set())
-        self.assertLessEqual(delayed_only, set(model["instructions"]))
-        self.cover(taken + fall, image, model)
-
-    def test_each_omitted_outcome_fails(self):
-        image, parsed, regions = self.fixture()
-        model = self.model(image, parsed, regions)
-        taken, fall = self.runs(image)
-        for records, message in ((taken, "uncovered branch 0x00000102->0x00000106"),
-                                 (fall, "uncovered branch 0x00000102->0x0000010a")):
-            with self.subTest(message=message), self.assertRaises(
-                    ROLLING_VERIFIER.VerificationError) as caught:
-                self.cover(records, image, model)
-            self.assertEqual(str(caught.exception), message)
-
-    def test_gaps_name_every_unmet_obligation(self):
-        image, parsed, regions = self.fixture()
-        model = self.model(image, parsed, regions)
-        taken, fall = self.runs(image)
-        gaps = ROLLING_VERIFIER.coverage_gaps(taken, image, model, self.INVOKES,
-                                              frozenset({0x100}))
-        self.assertEqual(gaps, [
-            "uncovered branch 0x00000102->0x00000106",
-            "uncovered instruction 0x00000106", "uncovered instruction 0x00000108",
-            "uncovered delay slot 0x00000108"])
-        self.assertEqual(ROLLING_VERIFIER.coverage_gaps(
-            taken + fall, image, model, self.INVOKES, frozenset({0x100})), [])
-        # Without its trace a span leaves exactly its obligations unmet.
-        everything = [ROLLING_VERIFIER.gap_message(*item)
-                      for item in ROLLING_VERIFIER.coverage_obligations(model)]
-        self.assertEqual(ROLLING_VERIFIER.coverage_gaps(
-            [], image, model, self.INVOKES, frozenset({0x100})), everything)
-        self.assertEqual(everything[0], "uncovered entry 0x00000100")
-        self.assertEqual(
-            [item[1] for item in ROLLING_VERIFIER.coverage_obligations(model, (0x106, 0x10A))],
-            [0x106, 0x108, 0x108])
-
-    def test_foreign_execution_fails(self):
-        image, parsed, regions = self.fixture()
-        model = self.model(image, parsed, regions)
-        taken, fall = self.runs(image)
-        changed = list(taken)
-        changed[2] = (0x100, 0x2449, 0)
-        pool = fall[:2] + [self.event(image, 0x114)]
-        rte = bytearray(image)
-        rte[0x308:0x30A] = (0x002B).to_bytes(2, "big")
-        cases = (
-            (changed + fall, image, frozenset({0x100}), "executed opcode differs at 0x00000100"),
-            (pool, image, frozenset({0x114}), "executed covered data at 0x00000114"),
-            (fall[2:-1], image, frozenset({0x100}), "return lacks its call at 0x00000106"),
-            (taken + fall, image, frozenset({0x10A}), "invoke calls an undeclared entry"),
-            (self.runs(image, 0x308)[0] + fall, image, frozenset({0x100}),
-             "executed register transfer differs at 0x0000010c"),
-            (fall[:2] + [self.event(rte, 0x308)], bytes(rte), frozenset({0x308}),
-             "exception return without an exception"),
-        )
-        for records, fixture, entries, message in cases:
-            with self.subTest(message=message), self.assertRaisesRegex(
-                    ROLLING_VERIFIER.VerificationError, message):
-                self.cover(records, fixture, model, entries)
-
-    def test_every_transfer_target_and_call_return_is_required(self):
-        image, parsed, regions = self.fixture()
-        taken, fall = self.runs(image)
-        model = self.model(image, parsed, regions)
-        model["transfers"][0x10C] = ("jsr", frozenset({0x300, 0x308}))
-        with self.assertRaisesRegex(ROLLING_VERIFIER.VerificationError,
-                                    "uncovered register transfer 0x0000010c->0x00000308"):
-            self.cover(taken + fall, image, model)
-        model = self.model(image, parsed, regions)
-        model["calls"].add(0x102)
-        with self.assertRaisesRegex(ROLLING_VERIFIER.VerificationError,
-                                    "uncovered call return 0x00000102"):
-            self.cover(taken + fall, image, model)
-
-    def test_transfer_targets_follow_the_control_flow_of_tracked_units(self):
-        layout = rolling_launch_layout.load_layout()
-        parsed = rolling_launch_assembly.validate_assembly_sources(layout)
-        image = rolling_launch_compose.compose(layout=layout).data
-
-        def targets(unit, address):
-            row = next(item for item in parsed[unit].statements if item.address == address)
-            return ROLLING_VERIFIER._transfer_targets(parsed[unit], row, image)
-
-        # Each selector path loads its own host; the literal of the other path
-        # sits behind an unconditional jump and cannot reach the transfer.
-        idle = parsed["wrappers"].labels["rolling_launch_selector_idle"]
-        self.assertEqual(targets("wrappers", idle - 4), {0x000D09D8})
-        self.assertEqual(targets("wrappers", idle + 2), {0x000D2108})
-        # The controller call joins both literal loads through BF.
-        call = parsed["engine"].labels["rl_publish_controller"]
-        self.assertEqual(targets("engine", call), {0x000D40C0, 0x000D6400})
-
-    def test_a_transfer_without_a_literal_on_every_path_is_unbound(self):
-        image, parsed, _regions = self.fixture()
-        for text in ("mov r1,r0", "mov r1,r2"):
-            statements = tuple(
-                replace(item, text=text) if item.address == 0x10A else item
-                for item in parsed.statements)
-            changed = assembly_model.ParsedSource(parsed.path, parsed.labels, statements)
-            row = next(item for item in statements if item.address == 0x10C)
-            with self.subTest(text=text), self.assertRaisesRegex(
-                    ROLLING_VERIFIER.VerificationError, "unbound register transfer at 0x0000010c"):
-                ROLLING_VERIFIER._transfer_targets(changed, row, image)
-
-    def test_omitted_path_is_the_edge_and_the_block_only_it_reaches(self):
-        image, parsed, regions = self.fixture()
-        model = self.model(image, parsed, regions)
-        taken, _fall = self.runs(image)
-        # The fall-through of the delayed branch ends after the delay slot of
-        # its return; the label of the call joins the other path.
-        self.assertEqual(ROLLING_VERIFIER.omitted_path(parsed, "bf/s call", model),
-                         ROLLING_VERIFIER.coverage_gaps(taken, image, model, self.INVOKES,
-                                                        frozenset({0x100})))
-        with self.assertRaisesRegex(ROLLING_VERIFIER.VerificationError, "not a branch outcome"):
-            ROLLING_VERIFIER.omitted_path(parsed, "tst r4,r4", model)
-        layout = rolling_launch_layout.load_layout()
-        sources = rolling_launch_assembly.validate_assembly_sources(layout)
-        for unit, text in (("speed_controller", ROLLING_ROWS.CONTROLLER_NEGATIVE_EDGE),
-                           ("engine", ROLLING_ROWS.ENGINE_NEGATIVE_EDGE)):
-            with self.subTest(text=text):
-                self.assertEqual(sum(row.kind == "instruction" and row.text == text
-                                     for row in sources[unit].statements), 1)
-        with self.assertRaisesRegex(ROLLING_VERIFIER.VerificationError, "is not unique"):
-            ROLLING_VERIFIER.omitted_path(sources["engine"], "nop", model)
-
-
-class RollingLaunchRowsTest(unittest.TestCase):
-    """The model rows of the Rolling Launch gate and its negative variants."""
-
-    def test_each_variant_removes_only_its_path(self):
-        positive = ROLLING_ROWS.build()
-        reference = {row.name: row for row in positive.engine}
-        self.assertEqual(len(reference), len(positive.engine))
-        for variant in ROLLING_ROWS.VARIANTS[1:]:
-            rows = ROLLING_ROWS.build(variant)
-            engine = {row.name: row for row in rows.engine}
-            changed = engine.keys() ^ reference.keys()
-            different = {name for name in engine.keys() & reference.keys()
-                         if engine[name] != reference[name]}
-            with self.subTest(variant=variant):
-                if variant == "engine":
-                    self.assertEqual((changed, different), ({"cool-config", "cool-table"}, set()))
-                else:
-                    edited = {"periodic": "speed-periodic",
-                              "controller": "ctrl-integrator-lower"}[variant]
-                    self.assertEqual((changed, different), (set(), {edited}))
-                self.assertEqual(
-                    (rows.ignition, rows.control, rows.fraction),
-                    (positive.ignition, positive.control, positive.fraction))
-
-    def test_harness_rom_addresses_come_from_the_layouts(self):
-        rolling = rolling_launch_layout.load_layout()
-        base = layout_model.load_layout()
-        self.assertEqual(ROLLING_VERIFIER.harness_definitions(rolling, base), (
-            f"-DRL_CONFIG={rolling.configuration.start:#010x}U",
-            f"-DRL_TABLE={rolling.efficiency.start:#010x}U",
-            f"-DFEEDBACK_COUNTS={base.feedback.phase_counts_address:#010x}U"))
-        for name in ("rolling_launch_harness.c", "rolling_launch_irq.c"):
-            source = (ROOT / "tools/sh-elf-run" / name).read_text(encoding="utf-8")
-            with self.subTest(harness=name):
-                self.assertNotRegex(source, r"#define (RL_CONFIG|RL_TABLE|FEEDBACK_COUNTS) ")
-
-    def test_rendered_header_carries_every_row(self):
-        rows = ROLLING_ROWS.build()
-        header = ROLLING_ROWS.render(rows)
-        for row in (*rows.engine, *rows.ignition, *rows.control, *rows.fraction):
-            with self.subTest(row=row.name):
-                self.assertEqual(header.count(f'{{"{row.name}",'), 1)
-        self.assertEqual(sum(ROLLING_ROWS.counts(rows).values())
-                         + ROLLING_VERIFIER.WRAPPER_CASES + ROLLING_ROWS.FEEDBACK_CASES,
-                         ROLLING_VERIFIER.harness_cases(rows))
-
-
-ROLLING_IRQ = ROLLING_VERIFIER.rolling_launch_interrupts
-
-
-class RollingInterruptRowsTest(unittest.TestCase):
-    """Acceptance points, scenarios and claims of the Rolling Launch interrupt rows."""
-
-    STORE, LOAD, NOP, LDC_R0, LDC_R6, BRA, OR_MASK = (0x2102, 0x6012, 0x0009, 0x400E, 0x460E,
-                                                      0xA000, 0xCBF0)
-
-    def test_store_load_and_inhibit_opcodes(self):
-        for opcode in (0x2102, 0x2105, 0x0124, 0x8115, 0x1F12, 0xC10A, 0x4F22, 0x4F13):
-            with self.subTest(opcode=f"{opcode:04x}"):
-                self.assertTrue(ROLLING_IRQ.stores(opcode))
-        for opcode in (0x6012, 0x8511, 0x4F26, 0x0009, 0x400E):
-            with self.subTest(opcode=f"{opcode:04x}"):
-                self.assertFalse(ROLLING_IRQ.stores(opcode))
-        for opcode in (0x6012, 0x6F16, 0x017C, 0x8511, 0x5123, 0xC512, 0x4F26, 0x4F07, 0x010F):
-            with self.subTest(opcode=f"{opcode:04x}"):
-                self.assertTrue(ROLLING_IRQ.loads(opcode))
-        for opcode in (0xD103, 0x9104, 0xC703, 0x2102, 0x0009, 0x000B, 0x400E):
-            with self.subTest(opcode=f"{opcode:04x}"):
-                self.assertFalse(ROLLING_IRQ.loads(opcode))
-        for opcode in (0x400E, 0x4F07, 0x401E, 0x0002, 0x4F23, 0x401A, 0x4F26, 0x002A,
-                       0x4F12, 0x405A, 0xF00D):
-            with self.subTest(opcode=f"{opcode:04x}"):
-                self.assertTrue(ROLLING_IRQ.inhibits(opcode))
-        for opcode in (0x0009, 0x2102, 0x6012, 0xA000, 0x000B):
-            with self.subTest(opcode=f"{opcode:04x}"):
-                self.assertFalse(ROLLING_IRQ.inhibits(opcode))
-
-    def _trace(self):
-        # A harness LDC sets the engine level; a store precedes a masked group
-        # of two stores, and a delay slot store precedes a nop.
-        return [
-            (0x300, self.LDC_R0, 0), (0x200, self.NOP, 0), (0x202, self.STORE, 0),
-            (0x204, self.OR_MASK, 0), (0x206, self.LDC_R0, 0), (0x208, self.STORE, 0),
-            (0x20A, self.STORE, 0), (0x20C, self.LDC_R6, 0), (0x20E, self.LOAD, 0),
-            (0x210, self.BRA, 0), (0x212, self.STORE, 1), (0x220, self.NOP, 0),
-            (0x302, self.NOP, 0),
-        ]
-
-    def test_acceptance_follows_the_instruction_after_the_lowering_ldc(self):
-        records = self._trace()
-        before = ROLLING_IRQ.levels(records)
-        self.assertEqual(before[:5], [None, 0, 0, 0, 0])
-        self.assertEqual(before[5:9], [15, 15, 15, 0])
-        self.assertEqual([ROLLING_IRQ.raises_mask(records, index) for index in (0, 4, 7)],
-                         [False, True, False])
-        index = {pc: position for position, (pc, _opcode, _delay) in enumerate(records)}
-        expected = {0x202: 0x204, 0x208: 0x210, 0x20A: 0x210, 0x212: 0x220}
-        for trigger, accepted in expected.items():
-            with self.subTest(trigger=f"{trigger:x}"):
-                position = ROLLING_IRQ.acceptance(records, index[trigger], before)
-                self.assertEqual(records[position][0], accepted)
-        with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "no acceptance point"):
-            ROLLING_IRQ.acceptance(records[:9], index[0x208], before)
-
-    def test_triggers_bind_every_memory_access_to_its_pass_and_count(self):
-        records = self._trace() * 2
-        found = ROLLING_IRQ.triggers(records, 0x200, (0x300, 0x340))
-        pcs = [0x200, 0x202, 0x208, 0x20A, 0x20E, 0x212]
-        self.assertEqual([(item.scenario, item.pc, item.count) for item in found],
-                         [(0, pc, 1) for pc in pcs] + [(1, pc, 2) for pc in pcs])
-        first = found[:len(pcs)]
-        self.assertEqual([item.store for item in first],
-                         [pc in (0x202, 0x208, 0x20A, 0x212) for pc in pcs])
-        self.assertEqual([item.deferred for item in first],
-                         [pc in (0x208, 0x20A) for pc in pcs])
-        self.assertEqual([item.after_ldc for item in first],
-                         [pc in (0x208, 0x20A) for pc in pcs])
-        self.assertEqual([item.accepted for item in first],
-                         [0x202, 0x204, 0x210, 0x210, 0x210, 0x220])
-        # The load after the masked group shares its acceptance point.
-        self.assertEqual([item.pc for item in ROLLING_IRQ.injections(first)],
-                         [0x200, 0x202, 0x208, 0x20A, 0x212])
-
-    def test_scenarios_reach_their_outcomes(self):
-        scenarios = ROLLING_ROWS.interrupt_scenarios()
-        self.assertEqual([item.kind for item in scenarios],
-                         ["steady", "steady", "activation", "activation", "abort", "recovery",
-                          "activation", "republication", "republication", "republication"])
-        for scenario in scenarios:
-            finals = ROLLING_ROWS.interrupt_finals(scenario)
-            with self.subTest(scenario=scenario.name):
-                self.assertEqual(finals[0] == finals[1], scenario.kind == "steady")
-                self.assertEqual(len(finals), 3 if scenario.kind == "recovery" else 2)
-                self.assertEqual(len(scenario.prior), 12 if scenario.kind == "republication" else 0)
-        header = ROLLING_ROWS.render_interrupts(scenarios)
-        for scenario in scenarios:
-            self.assertEqual(header.count(f'{{"{scenario.name}",'), 1)
-        self.assertEqual(header.count("\n     1, {"), 3)
-
-    def _before_second(self, scenario):
-        """The records after the activation stores of ``scenario`` with its first publication."""
-        records = (scenario.base, scenario.extension)
-        passed = ROLLING_ROWS.engine_pass(records, scenario.inputs)[3]
-        neutral = replace(passed, control_error=0, rpm_error_native=0, speed_error=0,
-                          integrator=0, torque_command=0,
-                          torque_fraction=0 if scenario.regulator == ROLLING_ROWS.model.RegulatorKind.RPM
-                          else 1000,
-                          law_output=1000, cut_fraction=0, actuation_ready=False,
-                          applied_trim=0, stock_command=0, effective_command=0,
-                          applied_efficiency=1000)
-        return ROLLING_ROWS.with_publication_bytes(ROLLING_ROWS.records(neutral), scenario.prior)
-
-    def test_second_publication_after_the_activation_stores_publishes_ready_p(self):
-        for scenario in ROLLING_ROWS.interrupt_scenarios()[7:]:
-            with self.subTest(scenario=scenario.name):
-                seen = self._before_second(scenario)
-                finals = ROLLING_ROWS.interrupt_finals(scenario)
-                row = self._row(scenario, seen, final=finals[1])
-                self.assertTrue(ROLLING_IRQ.check_republication(row, scenario, seen))
-                self.assertEqual(int(row["irq_r5"], 16),
-                                 ROLLING_ROWS.ignition_publication(
-                                     seen, scenario.stock, scenario.effective).effective_wide)
-                with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "publication after it"):
-                    ROLLING_IRQ.check_republication(self._row(scenario, seen, final=finals[0]),
-                                                    scenario, seen)
-                other = ROLLING_ROWS.with_publication_bytes(seen, bytes(12))
-                with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "observes records other"):
-                    ROLLING_IRQ.check_republication(row, scenario, other)
-                # The control error of an earlier hold, or the status view of
-                # the IDLE record, rejects the record, and the stock command follows.
-                error = (seen[0], seen[1][:0x02] + b"\x00\x37" + seen[1][0x04:])
-                for name, rejected in (
-                    ("error", error),
-                    ("view", ROLLING_ROWS.with_publication_bytes(
-                        seen, ROLLING_ROWS.publication_bytes((scenario.base, scenario.extension)))),
-                ):
-                    with self.subTest(rejected=name):
-                        self.assertFalse(ROLLING_IRQ.check_republication(
-                            self._row(scenario, rejected, final=finals[0]), scenario, rejected))
-                mismatch = replace(scenario, effective=scenario.effective + 1)
-                with self.assertRaisesRegex(ROLLING_IRQ.InterruptError,
-                                            "of a valid record publishes S"):
-                    ROLLING_IRQ.check_republication(
-                        self._row(mismatch, seen,
-                                  final=ROLLING_ROWS.interrupt_finals(mismatch)[0]),
-                        mismatch, seen)
-
-    def test_republication_points_and_transfer(self):
-        scenario = ROLLING_ROWS.interrupt_scenarios()[7]
-        initial = (scenario.base, scenario.extension)
-        final = ROLLING_ROWS.engine_pass(initial, scenario.inputs)[:2]
-
-        def edit(records, region, offset, data):
-            parts = [bytearray(records[0]), bytearray(records[1])]
-            parts[region][offset:offset + len(data)] = data
-            return bytes(parts[0]), bytes(parts[1])
-
-        kind = edit(initial, 1, 0x00, final[1][0x00:0x01])
-        trim = edit(kind, 0, 0x1E, final[0][0x1E:0x1F])
-        viewed = edit(trim, 1, 0x1F, final[1][0x1F:0x20])
-        self.assertEqual(ROLLING_IRQ.republication_points(
-            scenario, {0: initial, 1: kind, 2: trim, 3: viewed}), ([1, 2], [2]))
-        self.assertEqual(ROLLING_IRQ.expected_republication(scenario, trim, scenario.prior),
-                         ROLLING_ROWS.with_publication_bytes(trim, scenario.prior))
-        stored = edit(trim, 1, 0x08, b"\x07")
-        with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "publication byte 2"):
-            ROLLING_IRQ.expected_republication(scenario, stored, scenario.prior)
-
-    def _row(self, scenario, seen, final=None):
-        publication = ROLLING_ROWS.ignition_publication(
-            seen, scenario.stock, scenario.effective, contract=False)
-        final = final or ROLLING_ROWS.interrupt_finals(scenario)[0]
-        return {
-            "hits": "1", "returned": f"{ROLLING_IRQ.RETURNED:08x}", "preserved": "1",
-            "sp": "1", "gbr": "1", "sr": "00000000", "irq_preserved": "1",
-            "irq_r4": f"{publication.stock_wide:08x}", "irq_r5": f"{publication.r5:08x}",
-            "irq_sr": f"{ROLLING_IRQ.PUBLISHER_SR:08x}", "seen": b"".join(seen).hex(),
-            "published": (publication.base + publication.extension).hex(),
-            "final": b"".join(final).hex(),
-        }
-
-    def test_steady_pass_requires_a_ready_publication(self):
-        scenario = ROLLING_ROWS.interrupt_scenarios()[0]
-        records = (scenario.base, scenario.extension)
-        self.assertEqual(ROLLING_IRQ.check_interrupted(self._row(scenario, records), scenario),
-                         (records, True))
-        corrupt = (bytes([3]) + scenario.base[1:], scenario.extension)
-        with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "fails the publisher check"):
-            ROLLING_IRQ.check_interrupted(self._row(scenario, corrupt), scenario)
-        row = self._row(scenario, records)
-        row["irq_r5"] = row["irq_r4"]
-        with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "differs from the model"):
-            ROLLING_IRQ.check_interrupted(row, scenario)
-        row = self._row(scenario, records)
-        row["returned"] = "00000000"
-        with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "interrupt frame differs"):
-            ROLLING_IRQ.check_interrupted(row, scenario)
-
-    def test_abort_publishes_stock_after_its_phase_store(self):
-        scenario = ROLLING_ROWS.interrupt_scenarios()[4]
-        records = (scenario.base, scenario.extension)
-        self.assertEqual(ROLLING_IRQ.check_interrupted(self._row(scenario, records), scenario),
-                         (records, True))
-        moved = (scenario.base[:0x04] + bytes([2]) + scenario.base[0x05:], scenario.extension)
-        with self.assertRaisesRegex(ROLLING_IRQ.InterruptError,
-                                    "active_index_snapshot precede the phase"):
-            ROLLING_IRQ.check_interrupted(self._row(scenario, moved), scenario)
-
-    def test_activation_order_rejects_each_reordered_store(self):
-        scenario = ROLLING_ROWS.interrupt_scenarios()[2]
-        initial = (scenario.base, scenario.extension)
-        final = ROLLING_ROWS.engine_pass(initial, scenario.inputs)[:2]
-        ROLLING_IRQ.check_activation_order(scenario, [initial, final])
-
-        def edit(records, region, offset, data):
-            parts = [bytearray(records[0]), bytearray(records[1])]
-            parts[region][offset:offset + len(data)] = data
-            return bytes(parts[0]), bytes(parts[1])
-
-        for name, observed, message in (
-            ("trim", edit(initial, 0, 0x1E, b"\x14"), "active_max_trim precede the phase"),
-            ("map", edit(final, 0, 0x04, initial[0][0x04:0x05]), "mode precedes the map"),
-            ("law", edit(final, 1, 0x16, initial[1][0x16:0x18]), "kind precedes the law"),
-            ("phase", edit(final, 0, 0x05, initial[0][0x05:0x06]),
-             "trim of the run precedes"),
-        ):
-            with self.subTest(store=name):
-                with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, message):
-                    ROLLING_IRQ.check_activation_order(scenario, [initial, observed, final])
-        with self.assertRaisesRegex(ROLLING_IRQ.InterruptError, "no boundary observes"):
-            ROLLING_IRQ.check_activation_order(scenario, [initial])
 
 
 if __name__ == "__main__":

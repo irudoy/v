@@ -29,7 +29,6 @@ def pipeline(driver, monkeypatch, tmp_path):
     monkeypatch.setattr(driver, 'require_toolchain_version', lambda: ('simulator', 'gcc'))
     monkeypatch.setattr(driver, 'verify_simulator_memory', lambda: None)
     monkeypatch.setattr(driver, 'verify_simulator_irq', lambda: None)
-    monkeypatch.setattr(driver, 'verify_rolling_ignition', lambda: events.append('verify_rolling_ignition'))
     monkeypatch.setattr(driver.layout_model, 'load_layout', lambda: SimpleNamespace(assembly_units=()))
     monkeypatch.setattr(driver.assembly_model, 'validate_assembly_sources', lambda layout: {})
     monkeypatch.setattr(driver, 'assemble_all_units', lambda *args, **kwargs: {})
@@ -56,10 +55,12 @@ def pipeline(driver, monkeypatch, tmp_path):
             return [dict(dynamic_cases=31)]
         if name == 'verify_rotational_idle':
             return dict(instruction_count=1268, covered_instructions=1252)
-        return dict(audit=SimpleNamespace(instructions=17), dynamic_cases=19)
+        if name == 'verify_launch_control':
+            return dict(instruction_count=2163, covered_instructions=2163)
+        return dict(audit=SimpleNamespace(instructions=1245), dynamic_cases=19)
 
     for name in (
-        'verify_rolling_launch',
+        'verify_launch_control',
         'verify_can_telemetry',
         'verify_rotational_idle',
         'verify_runtime_targets',
@@ -79,13 +80,13 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         ('pipeline', 'simulator_irq'),
         ('pipeline', 'reconstruction_fixture'),
         ('pipeline', 'map_switching'), ('pipeline', 'delay_slot_probe'),
-        ('pipeline', 'rolling_launch'), ('pipeline', 'rolling_ignition'),
+        ('pipeline', 'launch_control'),
         ('pipeline', 'can_telemetry'), ('pipeline', 'rotational_idle'),
         ('pipeline', 'relocated_runtime_targets'),
     ]
     assert events == [
         'fuel_cut_binding', 'throttle_scalar_binding', 'throttle_cluster_binding',
-        'verify_rolling_launch', 'verify_rolling_ignition', 'verify_can_telemetry',
+        'verify_launch_control', 'verify_can_telemetry',
         'verify_rotational_idle', 'verify_runtime_targets',
     ]
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=full ' in report and 'stock_code_' not in report
@@ -101,25 +102,24 @@ def test_exact_rom_scope_runs_the_native_stages_only(pipeline, capsys):
     assert driver.main(['--rom', 'JK03B']) == 0
     report = capsys.readouterr().out
     assert _stages(report) == ['toolchain', 'simulator_memory', 'simulator_irq', 'reconstruction_fixture', 'map_switching',
-                               'delay_slot_probe', 'rolling_launch', 'rolling_ignition', 'can_telemetry', 'rotational_idle']
+                               'delay_slot_probe', 'launch_control', 'can_telemetry', 'rotational_idle']
     assert 'verify_runtime_targets' not in events
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=rom:JK03B ' in report
     assert 'runtime_targets=' not in report
 
 
-def test_failed_coupled_ignition_prevents_telemetry_and_target_execution(pipeline, monkeypatch, capsys):
+def test_failed_launch_control_prevents_telemetry_and_target_execution(pipeline, monkeypatch, capsys):
     driver, events = pipeline
 
-    def fail():
-        raise driver.VerificationError('controlled coupled ignition failure')
+    def fail(**kwargs):
+        raise driver.VerificationError('controlled launch control failure')
 
-    monkeypatch.setattr(driver, 'verify_rolling_ignition', fail)
+    monkeypatch.setattr(sys.modules['verify_launch_control'], 'verify', fail)
     assert driver.main([]) == 1
-    assert 'verify_rolling_launch' in events
     assert not {'verify_can_telemetry', 'verify_runtime_targets'} & set(events)
     execution = importlib.import_module('execution_report')
     rows = execution.read(capsys.readouterr().out)
-    assert rows[-1]['start']['name'] == 'rolling_ignition'
+    assert rows[-1]['start']['name'] == 'launch_control'
     assert rows[-1]['finish']['status'] == 'failed'
 
 
@@ -245,7 +245,7 @@ def test_failed_throttle_scalar_binding_prevents_execution(pipeline, monkeypatch
     assert 'VQ_SH_ELF_VERIFY status=PASS' not in capsys.readouterr().out
 
 
-@pytest.mark.parametrize('stage', ('verify_rolling_launch', 'verify_can_telemetry', 'verify_runtime_targets'))
+@pytest.mark.parametrize('stage', ('verify_launch_control', 'verify_can_telemetry', 'verify_runtime_targets'))
 def test_any_failed_patch_stage_prevents_the_gate_pass(pipeline, stage, monkeypatch, capsys):
     driver, _ = pipeline
 
@@ -276,7 +276,7 @@ class NoKnowledge(importlib.abc.MetaPathFinder):
   if fullname=='kb' or fullname.startswith('kb.'):
    raise AssertionError('patch gate imports '+fullname)
 sys.meta_path.insert(0,NoKnowledge())
-import docker_lifecycle,verify_map_switching,verify_rolling_launch,verify_can_telemetry
+import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry
 import verify_runtime_targets,verify_ignition_consumers
 if {load_targets!r}:
  targets=verify_runtime_targets.runtime_targets

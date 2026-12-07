@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import verify_map_switching as base_verifier
-import verify_rolling_launch as rolling_verifier
+import verify_launch_control as launch_verifier
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
 from patches import can_telemetry_assembly
@@ -31,8 +31,8 @@ from patches import can_telemetry_locks
 from patches import can_telemetry_profile
 from patches import map_switching_assembly
 from patches import map_switching_layout
-from patches import rolling_launch_assembly
-from patches import rolling_launch_layout
+from patches import launch_control_assembly
+from patches import launch_control_layout
 
 
 HARNESS_ISR_RETURNS = 5
@@ -221,7 +221,7 @@ def build_dynamic_fixture(
     base_parsed = map_switching_assembly.validate_assembly_sources(
         base_layout
     )
-    launch_parsed = rolling_launch_assembly.validate_assembly_sources(
+    launch_parsed = launch_control_assembly.validate_assembly_sources(
         launch_layout
     )
     base_relocated = base_verifier.relocate_assembly_ram_literals(
@@ -236,7 +236,7 @@ def build_dynamic_fixture(
     differentiated = base_verifier.differentiate_map_copies(
         fixture, base_layout
     )
-    lower_stubs = rolling_verifier.install_stock_return_stubs(
+    lower_stubs = launch_verifier.install_stock_return_stubs(
         fixture, base_layout, launch_layout
     )
     telemetry_stubs = install_stock_return_stubs(
@@ -797,7 +797,7 @@ def verify(verbose=False, check_toolchain=True):
     if check_toolchain:
         simulator, gcc_version = base_verifier.require_toolchain_version()
     base_layout = map_switching_layout.load_layout()
-    launch_layout = rolling_launch_layout.load_layout()
+    launch_layout = launch_control_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
     parsed = can_telemetry_assembly.validate_assembly_sources(
         telemetry_layout

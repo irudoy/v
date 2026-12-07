@@ -21,7 +21,7 @@ from patches import can_telemetry_assembly
 from patches import can_telemetry_layout
 from patches import can_telemetry_profile
 from patches import map_switching_layout as common
-from patches import rolling_launch_compose
+from patches import launch_control_compose
 
 
 @dataclass(frozen=True)
@@ -39,7 +39,7 @@ class Composition:
 
 
 def build_base_composition():
-    return rolling_launch_compose.compose().data
+    return launch_control_compose.compose().data
 
 
 def composition_write_ranges(layout):

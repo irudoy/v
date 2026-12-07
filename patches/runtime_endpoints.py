@@ -24,7 +24,7 @@ from patches import map_switching_compose
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import map_switching_layout
-from patches import rolling_launch
+from patches import launch_control
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_targets
@@ -736,6 +736,12 @@ def _speed_hold_fields(configuration, schema_version):
     return head, slots
 
 
+HISTORICAL_RL_MAGIC = 0x524C
+HISTORICAL_RL_MAGIC_INVERSE = 0xADB3
+HISTORICAL_RL_END_MARKER = 0xA55A
+HISTORICAL_RL_SLOT_COUNT = 5
+
+
 def _speed_hold_record_is_valid(configuration, schema_version):
     parsed = _speed_hold_fields(configuration, schema_version)
     if parsed is None:
@@ -746,7 +752,7 @@ def _speed_hold_record_is_valid(configuration, schema_version):
         else head["gain_word"] == 0
     )
     common = all((
-        head["magic"] == rolling_launch.CONFIG_MAGIC,
+        head["magic"] == HISTORICAL_RL_MAGIC,
         head["schema_version"] == schema_version,
         0 <= head["mode"] < len(SPEED_HOLD_MODE_NAMES),
         0 <= head["enable_mask"] <= 0x1F,
@@ -769,12 +775,12 @@ def _speed_hold_record_is_valid(configuration, schema_version):
         0 < head["speed_frame_age_limit"] <= SPEED_HOLD_FRAME_AGE_LIMIT_MAX,
         0 < head["rpm_ceiling_hysteresis_native"]
         <= min(0xFF, head["rpm_ceiling_offset_native"]),
-        head["magic_inverse"] == rolling_launch.CONFIG_MAGIC_INVERSE,
-        head["end_marker"] == rolling_launch.CONFIG_END_MARKER,
+        head["magic_inverse"] == HISTORICAL_RL_MAGIC_INVERSE,
+        head["end_marker"] == HISTORICAL_RL_END_MARKER,
     ))
     if schema_version == 4:
         return common
-    return common and head["slot_end_marker"] == rolling_launch.CONFIG_END_MARKER and all(
+    return common and head["slot_end_marker"] == HISTORICAL_RL_END_MARKER and all(
         0 <= slot["integral_gain"] <= 0x7FFF
         and 0 <= slot["max_trim"] <= SPEED_HOLD_TRIM_MAX
         and 0 < slot["trim_efficiency"] <= SPEED_HOLD_U_ONE
@@ -856,19 +862,19 @@ def historical_configuration_is_valid(configuration, schema_version):
         values = struct.unpack(
             HISTORICAL_SCHEMA_FORMATS[schema_version], bytes(configuration)
         )
-        options = rolling_launch.Option(values[4])
+        options = int(values[4])
     except (TypeError, ValueError, struct.error):
         return False
     common = all((
-        values[0] == rolling_launch.CONFIG_MAGIC,
+        values[0] == HISTORICAL_RL_MAGIC,
         values[1] == schema_version,
         0 <= values[2] < len(HISTORICAL_MODE_NAMES),
         0 <= values[3] <= 0x1F,
-        options == rolling_launch.Option.NONE,
+        options == 0,
         0 <= values[5] <= values[6] <= 0xFF,
         0 < values[9] <= 0xFFFF,
-        values[-2] == rolling_launch.CONFIG_MAGIC_INVERSE,
-        values[-1] == rolling_launch.CONFIG_END_MARKER,
+        values[-2] == HISTORICAL_RL_MAGIC_INVERSE,
+        values[-1] == HISTORICAL_RL_END_MARKER,
     ))
     if schema_version == 3:
         return all((
@@ -880,7 +886,7 @@ def historical_configuration_is_valid(configuration, schema_version):
             values[8] <= values[11],
             0 < values[14] <= 0x7FFF,
             0 < values[15] <= 0x7FFF,
-            len(values[16]) == rolling_launch.SLOT_COUNT,
+            len(values[16]) == HISTORICAL_RL_SLOT_COUNT,
             all(110 <= value <= 117 for value in values[16]),
             0 < values[17] <= 0xFF,
         ))
@@ -890,7 +896,7 @@ def historical_configuration_is_valid(configuration, schema_version):
         0 < values[12] < values[9],
         0 < values[13] <= 0x7FFF,
         0 < values[14] <= 0x7FFF,
-        len(values[15]) == rolling_launch.SLOT_COUNT,
+        len(values[15]) == HISTORICAL_RL_SLOT_COUNT,
         all(110 <= value <= 117 for value in values[15]),
         values[16] == 0,
     ))
@@ -1030,7 +1036,7 @@ def _matches_historical(source, layout, endpoint):
 
 
 def require_coherent_rolling_endpoint(
-    source, layout, payloads, context, rom
+    source, layout, payloads, context, rom, *, alternate_stock_hooks=None
 ):
     """Accept only an absent, current, or registered historical endpoint of
     the ROM."""
@@ -1063,7 +1069,12 @@ def require_coherent_rolling_endpoint(
         for span in layout.claimed_rom_ranges
     )
     hooks_stock = all(
-        hook_values[hook.key] == hook.stock for hook in layout.hooks
+        hook_values[hook.key] == hook.stock
+        or (
+            alternate_stock_hooks is not None
+            and hook_values[hook.key] == alternate_stock_hooks.get(hook.address)
+        )
+        for hook in layout.hooks
     )
     dids_stock = all(
         did_values[item.did] == item.stock for item in layout.diagnostics
@@ -1097,7 +1108,7 @@ def require_coherent_rolling_endpoint(
             )
         ) and words_restored
         try:
-            current_configuration = rolling_launch.Calibration.from_bytes(
+            current_configuration = launch_control.Calibration.from_bytes(
                 configuration
             ).is_valid()
         except (TypeError, ValueError):
@@ -1412,8 +1423,22 @@ def require_complete_map_endpoint(
                 "disabled Rolling Launch has unexpected payloads"
             )
         return "current"
+    alternate_stock_hooks = (
+        {
+            hook.address: hook.stock
+            for hook in map_layout.hooks
+            if hook.key in CRUISE_FREE_HOOK_KEYS
+        }
+        if legacy_pre_cf
+        else None
+    )
     return require_coherent_rolling_endpoint(
-        source, launch_layout, launch_payloads, context, rom
+        source,
+        launch_layout,
+        launch_payloads,
+        context,
+        rom,
+        alternate_stock_hooks=alternate_stock_hooks,
     )
 
 

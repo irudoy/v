@@ -122,7 +122,7 @@ if str(ROOT) not in sys.path:
 
 from patches import build_rom
 from patches import calibration_ranges
-from patches import rolling_launch
+from patches import launch_control as rolling_launch
 from patches import runtime_endpoints
 from patches import runtime_targets
 from tools.can_dashboard.model import (
@@ -183,22 +183,22 @@ HOLD_SOURCES = {
     "ignition_dwell_angle_raw": "dwell",
 }
 WATCH_HOLD_ALIASES = {
-    "rolling_launch_control_error_raw": "rl_control_error",
-    "rolling_launch_law_output_raw": "rl_law_output",
-    "rolling_launch_mode_trim": "rl_mode_trim",
-    "rolling_launch_consumed_q_sum_raw": "rl_consumed_q_sum",
-    "rolling_launch_cut_fraction_raw": "rl_cut_fraction",
-    "rolling_launch_cut_counter": "rl_cut_counter",
-    "rolling_launch_efficiency": "rl_efficiency",
-    "rolling_launch_speed_sample_raw": "rl_speed_sample",
-    "rolling_launch_selected_target_raw": "rl_selected_target",
-    "rolling_launch_status": "rl_status",
-    "rolling_launch_rpm_sample_raw": "rl_rpm_sample",
-    "rolling_launch_stock_command_raw": "rl_stock_timing",
-    "rolling_launch_effective_command_raw": "rl_effective_timing",
-    "rolling_launch_accepted_button_raw": "rl_accepted_button",
-    "rolling_launch_speed_age_raw": "rl_speed_age",
-    "ignition_dwell_angle_raw": "ignition_dwell_angle",
+    "rolling_launch_control_error_raw": ("lc_control_error", "rl_control_error"),
+    "rolling_launch_law_output_raw": ("lc_law_output", "rl_law_output"),
+    "rolling_launch_mode_trim": ("lc_mode_trim", "rl_mode_trim"),
+    "rolling_launch_consumed_q_sum_raw": ("lc_consumed_q_sum", "rl_consumed_q_sum"),
+    "rolling_launch_cut_fraction_raw": ("lc_cut_fraction", "rl_cut_fraction"),
+    "rolling_launch_cut_counter": ("lc_cut_counter", "rl_cut_counter"),
+    "rolling_launch_efficiency": ("lc_efficiency", "rl_efficiency"),
+    "rolling_launch_speed_sample_raw": ("lc_speed_sample", "rl_speed_sample"),
+    "rolling_launch_selected_target_raw": ("lc_selected_target", "rl_selected_target"),
+    "rolling_launch_status": ("lc_status", "rl_status"),
+    "rolling_launch_rpm_sample_raw": ("lc_rpm_sample", "rl_rpm_sample"),
+    "rolling_launch_stock_command_raw": ("lc_stock_timing", "rl_stock_timing"),
+    "rolling_launch_effective_command_raw": ("lc_effective_timing", "rl_effective_timing"),
+    "rolling_launch_accepted_button_raw": ("lc_accepted_button", "rl_accepted_button"),
+    "rolling_launch_speed_age_raw": ("lc_speed_age", "rl_speed_age"),
+    "ignition_dwell_angle_raw": ("ignition_dwell_angle",),
 }
 # The sample attributes of the schema 6 views of the current runtime.
 CURRENT_VIEWS = (
@@ -506,9 +506,9 @@ def read_mlg(path: Path) -> Capture:
         def value(name, idx=index):
             if name in columns:
                 return columns[name][idx]
-            alias = WATCH_HOLD_ALIASES.get(name)
-            if alias and alias in columns:
-                return columns[alias][idx]
+            for alias in WATCH_HOLD_ALIASES.get(name, ()):
+                if alias in columns:
+                    return columns[alias][idx]
             if name == "app1_raw" and app1_from_stock:
                 pct = _optional_float(columns["app_180_pct"][idx])
                 return None if pct is None else int(round(pct * 8.0))
@@ -597,9 +597,9 @@ def read_trc(
         def value(name):
             if name in snapshot.watch_fields:
                 return snapshot.watch_fields[name]
-            alias = WATCH_HOLD_ALIASES.get(name)
-            if alias and alias in snapshot.watch_fields:
-                return snapshot.watch_fields[alias]
+            for alias in WATCH_HOLD_ALIASES.get(name, ()):
+                if alias in snapshot.watch_fields:
+                    return snapshot.watch_fields[alias]
             if name in model.raw:
                 return model.raw[name]
             if name == "app1_raw":
@@ -888,7 +888,7 @@ def endpoint_calibration(record: bytes, state: str, table: bytes | None = None) 
             raise ValueError("the current efficiency table is invalid") from None
         return HoldCalibration(
             endpoint=state,
-            hold=calibration.mode == rolling_launch.Mode.HOLD,
+            hold=True,
             window_top=calibration.window_top,
             window_width=calibration.window_width,
             u_rate_limit=calibration.u_rate_limit,
@@ -1135,7 +1135,7 @@ def run_regulation(samples, start, end, kind, target, classified_ticks):
     a current run of one regulator `kind` and `target`: the launch RPM of
     the map slot, or the selected speed target, or None when the run
     publishes none."""
-    rpm = kind == rolling_launch.RegulatorKind.RPM
+    rpm = kind == rolling_launch.Branch.STATIONARY
     has_speed_sample = not rpm and any(
         sample.speed_sample is not None for sample in samples[start : end + 1]
     )
@@ -1387,11 +1387,11 @@ def _floor_clipped(sample, slot, calibration, kind):
         if sample.mode_trim is None or kind is None:
             return None
         trim = (
-            slot.max_trim_rpm if kind == rolling_launch.RegulatorKind.RPM
-            else slot.max_trim_speed
+            slot.stationary_trim if kind == rolling_launch.Branch.STATIONARY
+            else slot.rolling_trim
         )
         applied = sample.mode_trim & MODE_TRIM_VALUE_MASK
-        return _bit(sample.mode_trim, MODE_TRIM_READY_BIT) and applied < trim
+        return _bit(sample.mode_trim, MODE_TRIM_READY_BIT) and 0 < applied < trim
     if not calibration.hold or not slot.max_trim:
         return None
     return (
@@ -1450,7 +1450,7 @@ def run_acceptance(samples, start, end, calibration, kind, thresholds) -> Accept
         if sample.speed_kmh is not None
     ]
     zero_target = (
-        kind == rolling_launch.RegulatorKind.SPEED
+        kind == rolling_launch.Branch.ROLLING
         and _zero_speed_target(samples, start, end)
     )
     result = Acceptance(
@@ -1494,9 +1494,17 @@ def run_acceptance(samples, start, end, calibration, kind, thresholds) -> Accept
         ),
     )
     checks = []
-    if kind == rolling_launch.RegulatorKind.RPM:
-        launch = slot.launch_rpm_native * RPM_PER_COUNT
-        width = slot.launch_soft_width_native * RPM_PER_COUNT
+    if kind == rolling_launch.Branch.STATIONARY:
+        selected = {
+            s.selected_target
+            for s in samples[start : end + 1]
+            if s.selected_target is not None
+        }
+        launch_native = (
+            next(iter(selected)) if len(selected) == 1 else slot.stationary_rpm_native
+        )
+        launch = launch_native * RPM_PER_COUNT
+        width = slot.stationary_soft_width_native * RPM_PER_COUNT
         result = replace(
             result,
             peak_above=max(rpm_values) - launch,
@@ -1626,7 +1634,7 @@ def series_verdicts(acceptances, repeats) -> tuple[SeriesVerdict, ...]:
 
 
 def _kind_name(kind):
-    return "unknown" if kind is None else rolling_launch.RegulatorKind(kind).name
+    return "unknown" if kind is None else rolling_launch.Branch(kind).name
 
 
 def _acceptance_summary(item: Acceptance) -> str:
@@ -1651,7 +1659,7 @@ def _acceptance_summary(item: Acceptance) -> str:
         f"standstill={'yes' if item.standstill else 'no'}",
         f"rpm_p5_p95={spread(item.rpm)}",
     ]
-    if item.kind == rolling_launch.RegulatorKind.RPM:
+    if item.kind == rolling_launch.Branch.STATIONARY:
         parts.append(f"peak_above={number(item.peak_above, sign=True)}")
         parts.append(f"mean_error={number(item.mean_error, sign=True)} rpm")
     else:
@@ -1697,10 +1705,25 @@ def _replay(samples, start, end, calibration, slot, *, error="speed_error",
                 proportional = rolling_launch.proportional_fraction(
                     value, calibration
                 )
-                integrator = rolling_launch.update_integrator(
-                    integrator, proportional, value, calibration,
-                    slot.integral_gain,
-                )
+                if calibration.endpoint == "current":
+                    integrator = rolling_launch.update_integrator(
+                        integrator, proportional, value, calibration,
+                        slot.rolling_ki,
+                    )
+                else:
+                    delta = -slot.integral_gain * value
+                    total = proportional + (
+                        integrator >> rolling_launch.INTEGRATOR_SHIFT
+                    )
+                    if (total <= 0 and delta < 0) or (
+                        total >= unit and delta > 0
+                    ):
+                        delta = 0
+                    limit = (
+                        calibration.integrator_limit
+                        << rolling_launch.INTEGRATOR_SHIFT
+                    )
+                    integrator = max(-limit, min(integrator + delta, limit))
                 command = min(
                     max(
                         proportional
@@ -1911,7 +1934,7 @@ def _run(samples, start, end, calibration):
         requested_cuts=requested,
         owed=owed,
         floor_ticks=floor_ticks,
-        kind=rolling_launch.RegulatorKind.SPEED,
+        kind=rolling_launch.Branch.ROLLING,
         veto=veto_check(samples, start, end, calibration),
     )
 
@@ -2147,11 +2170,11 @@ def _current_run(samples, start, end, calibration, timing=None):
     if len(kinds) > 1:
         failures.append((samples[start].tick, "the regulator kind changes in the run"))
     kind = kinds.pop() if len(kinds) == 1 else None
-    rpm = kind == rolling_launch.RegulatorKind.RPM
+    rpm = kind == rolling_launch.Branch.STATIONARY
     slot = run_slot(samples, start, end, calibration)
-    trims = (slot.max_trim_rpm,) if rpm else (
-        (slot.max_trim_speed,) if kind is not None
-        else (slot.max_trim_rpm, slot.max_trim_speed)
+    trims = (slot.stationary_trim,) if rpm else (
+        (slot.rolling_trim,) if kind is not None
+        else (slot.stationary_trim, slot.rolling_trim)
     )
     efficiencies = {
         calibration.table.at(trim)
@@ -2159,22 +2182,32 @@ def _current_run(samples, start, end, calibration, timing=None):
     }
     law_ticks = actuation_ticks = input_ticks = floor_ticks = 0
     targets = set()
-    if kind == rolling_launch.RegulatorKind.SPEED:
+    if kind == rolling_launch.Branch.ROLLING:
         replayed, law_ticks, _bounds = _replay(
             samples, start, end, calibration, slot,
             error="control_error", fraction="law_output",
         )
         failures.extend(replayed)
+    published_rpm_targets = {
+        sample.selected_target
+        for sample in run
+        if sample.selected_target is not None
+    }
+    rpm_target = (
+        next(iter(published_rpm_targets))
+        if len(published_rpm_targets) == 1
+        else slot.stationary_rpm_native
+    )
     for sample in run:
         tick = sample.tick
         if rpm and sample.control_error is not None:
-            coordinate = sample.control_error + slot.launch_rpm_native
+            coordinate = sample.control_error + rpm_target
             if not sample.rpm_low <= coordinate <= sample.rpm_high:
                 failures.append((tick, f"RPM error {sample.control_error} off the stock engine speed"))
             if sample.law_output is not None:
                 law_ticks += 1
                 model = rolling_launch.rpm_fraction(
-                    sample.control_error, slot.launch_soft_width_native
+                    sample.control_error, slot.stationary_soft_width_native
                 )
                 if sample.law_output != model:
                     failures.append((tick, f"RPM fraction {sample.law_output}, model {model}"))
@@ -2185,7 +2218,7 @@ def _current_run(samples, start, end, calibration, timing=None):
                 failures.append((tick, f"applied trim {applied}, trim {max(trims)}"))
             if ready and not calibration.hold:
                 failures.append((tick, "an ignition command applies in observe mode"))
-            if ready and applied < max(trims):
+            if ready and 0 < applied < max(trims):
                 floor_ticks += 1
         if (
             sample.efficiency is not None
@@ -2212,13 +2245,13 @@ def _current_run(samples, start, end, calibration, timing=None):
                 failures.append((tick, "a speed input check fails in an ACTIVE snapshot"))
             if not ready_status_consistent(sample):
                 failures.append((tick, f"cut fraction {sample.cut_fraction} without an applied command"))
-            if sample.status & STATUS_BUTTON_MASK != 1 << STATUS_CANCEL_BIT:
+            if not rpm and sample.status & STATUS_BUTTON_MASK != 1 << STATUS_CANCEL_BIT:
                 failures.append((tick, "the accepted button is not CANCEL"))
         if sample.speed_sample is not None and sample.speed_sample > SPEED_SAMPLE_MAX:
             failures.append((tick, f"speed sample {sample.speed_sample} is no decoded speed"))
         if sample.accepted_button is not None:
             checked = True
-            if sample.accepted_button != rolling_launch.BUTTON_CANCEL:
+            if not rpm and sample.accepted_button != rolling_launch.BUTTON_CANCEL:
                 failures.append((tick, f"accepted button 0x{sample.accepted_button:02X}"))
         if sample.speed_age is not None and calibration.speed_frame_age_limit is not None:
             checked = True
@@ -2227,8 +2260,6 @@ def _current_run(samples, start, end, calibration, timing=None):
         if sample.selected_target is not None:
             checked = True
             targets.add(sample.selected_target)
-            if rpm and sample.selected_target != slot.launch_rpm_native:
-                failures.append((tick, f"target {sample.selected_target}, slot {slot.launch_rpm_native}"))
         if sample.rpm_sample is not None:
             checked = True
             if not sample.rpm_low <= sample.rpm_sample <= sample.rpm_high:
@@ -2244,11 +2275,11 @@ def _current_run(samples, start, end, calibration, timing=None):
         failures.append((samples[start].tick, "the target changes in the run"))
     target_check = None
     if targets:
-        # The RPM target follows the map slot snapshot by snapshot above.
+        # The Stationary target is fixed for the run (either the map slot or live-adjusted).
         target_check = "checked" if rpm else "unchecked"
         capture = (
             _cancel_capture(samples, start)
-            if kind == rolling_launch.RegulatorKind.SPEED else None
+            if kind == rolling_launch.Branch.ROLLING else None
         )
         if capture is not None and calibration.target_speed_offset is not None:
             low, high, target_check = capture
@@ -2275,7 +2306,7 @@ def _current_run(samples, start, end, calibration, timing=None):
     veto = veto_check(samples, start, end, calibration)
     regulation = None
     if veto is not None and kind is not None:
-        target = slot.launch_rpm_native if rpm else (
+        target = rpm_target if rpm else (
             next(iter(targets)) if len(targets) == 1 else None
         )
         regulation = run_regulation(
@@ -2289,7 +2320,7 @@ def _current_run(samples, start, end, calibration, timing=None):
         failures=tuple(sorted(set(failures))),
         target_speed=(
             (min(speeds), max(speeds))
-            if speeds and kind == rolling_launch.RegulatorKind.SPEED else None
+            if speeds and kind == rolling_launch.Branch.ROLLING else None
         ),
         requested_cuts=requested,
         owed=owed,
@@ -2416,12 +2447,12 @@ def _reference_ticks(capture, reference):
 def _speed_error(sample, kind):
     if sample.speed_error is not None:
         return sample.speed_error
-    if kind == rolling_launch.RegulatorKind.SPEED:
+    if kind == rolling_launch.Branch.ROLLING:
         return sample.control_error
     return None
 
 
-def _speed_targets(samples, times, bus, kind=rolling_launch.RegulatorKind.SPEED):
+def _speed_targets(samples, times, bus, kind=rolling_launch.Branch.ROLLING):
     """Intersect possible constant targets using the last two speed frames.
 
     RAM and the asynchronous CAN page do not share a sampling instant. The
@@ -2733,7 +2764,7 @@ def _veto_summary(veto: VetoCheck) -> str:
 
 def _regulation_summary(run: HoldRun) -> str:
     """One line of the regulation of the classes of a current run."""
-    rpm = run.kind == rolling_launch.RegulatorKind.RPM
+    rpm = run.kind == rolling_launch.Branch.STATIONARY
     name, scale, unit = (
         ("rpm_error", RPM_PER_COUNT, "rpm") if rpm else ("speed_error", 0.1, "km/h")
     )
@@ -2808,7 +2839,7 @@ def main(argv: list[str] | None = None) -> int:
             if run.requested_cuts is not None:
                 low, high = run.owed
                 requested = f"{run.requested_cuts} owed ({low:.2f}, {high:.2f}]"
-            kind = "unknown" if run.kind is None else rolling_launch.RegulatorKind(run.kind).name
+            kind = "unknown" if run.kind is None else rolling_launch.Branch(run.kind).name
             release = "n/a" if run.release_cuts is None else str(run.release_cuts)
             target_check = run.target_check or "n/a"
             sources = "n/a" if run.speed_source_ticks is None else str(run.speed_source_ticks)

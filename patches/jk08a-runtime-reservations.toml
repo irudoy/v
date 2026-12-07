@@ -27,13 +27,19 @@ purpose = "Cruise-free stationary 0x284 latch, dual-APP selector state, tachomet
 owner = "rolling_launch"
 start = 0xFFFF5D40
 end = 0xFFFF5D6C
-purpose = "Rolling Launch state record."
+purpose = "Launch Control base state record."
 
 [[active_ram]]
 owner = "rolling_launch"
 start = 0xFFFF6100
 end = 0xFFFF6120
-purpose = "Rolling Launch controller inputs, actuation diagnostics, and event integrals."
+purpose = "Launch Control controller inputs, actuation diagnostics, and event integrals."
+
+[[active_ram]]
+owner = "rolling_launch"
+start = 0xFFFF6120
+end = 0xFFFF6140
+purpose = "Launch Control live Stationary RPM offsets and tachometer display timer."
 
 [[active_ram]]
 owner = "can_telemetry"
@@ -55,9 +61,9 @@ purpose = "CAN telemetry executable and table expansion."
 
 [[future_rom]]
 owner = "rolling_launch"
-start = 0x000D67F0
-end = 0x000D6800
-purpose = "Rolling Launch executable and configuration expansion."
+start = 0x000D9EC0
+end = 0x000DA000
+purpose = "Launch Control executable and configuration expansion."
 
 [[future_rom]]
 owner = "map_switching"
@@ -91,15 +97,9 @@ purpose = "Map Switching state or shadow expansion."
 
 [[future_ram]]
 owner = "rolling_launch"
-start = 0xFFFF6120
-end = 0xFFFF6160
-purpose = "Rolling Launch veto-delivery scratch budget."
-
-[[future_ram]]
-owner = "rolling_launch"
-start = 0xFFFF6160
+start = 0xFFFF6140
 end = 0xFFFF6200
-purpose = "Rolling Launch state or controller expansion."
+purpose = "Launch Control state or controller expansion."
 
 [[future_ram]]
 owner = "rotational_idle"

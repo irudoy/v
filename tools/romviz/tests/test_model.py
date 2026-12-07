@@ -463,7 +463,7 @@ def test_jk08a_model_covers_reviewed_sources_and_composed_patches(rom_models):
     assert by_id[
         "custom-map:map-switching:exhaust_cvtc_target:map-2"
     ]["layer"] == "maps"
-    assert by_id["patch:rolling-launch:patch-code:engine"]["end"] == 0xD3EA0
+    assert by_id["patch:rolling-launch:patch-code:engine"]["end"] == 0xD9B00
     assert by_id["checksum-field:sum16_a"]["start"] == 0x8200
 
 

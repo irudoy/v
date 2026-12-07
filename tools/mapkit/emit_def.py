@@ -78,7 +78,7 @@ if __package__:
         editor_ranges,
         map_switching,
         presentation,
-        rolling_launch,
+        launch_control,
         rotational_idle,
         rom as romkit,
         tunerpro,
@@ -92,7 +92,7 @@ else:
         editor_ranges,
         map_switching,
         presentation,
-        rolling_launch,
+        launch_control,
         rotational_idle,
         rom as romkit,
         tunerpro,
@@ -1208,13 +1208,13 @@ def apply_definition_projections(
 
     launch_projection = None
     if launch_enabled:
-        launch_layout = launch_layout or rolling_launch.load_layout()
+        launch_layout = launch_layout or launch_control.load_layout()
         if launch_layout.rom != layout_rom:
             sys.exit(
-                f"Rolling Launch layout targets {launch_layout.rom}, "
+                f"Launch Control layout targets {launch_layout.rom}, "
                 f"not canonical source {layout_rom}"
             )
-        launch_projection = rolling_launch.project_definition_model(
+        launch_projection = launch_control.project_definition_model(
             maps, overrides, launch_layout, target_rom=rom
         )
         maps, overrides = launch_projection.maps, launch_projection.overrides
@@ -1570,7 +1570,7 @@ def emit_target(
         and definition_projection.rolling_launch is not None
     ):
         sources.append(
-            "patches/rolling-launch-layout.toml (Rolling Launch controls)"
+            "patches/launch-control-layout.toml (Launch Control controls)"
         )
     if (
         definition_projection is not None
@@ -1693,7 +1693,7 @@ def emit_target(
     ):
         launch = definition_projection.rolling_launch
         print(
-            "  Rolling Launch definition: "
+            "  Launch Control definition: "
             f"configuration tables={launch.table_count}; "
             f"switches={launch.switch_count}; "
             f"bitwise switches={launch.bitwise_switch_count}; "

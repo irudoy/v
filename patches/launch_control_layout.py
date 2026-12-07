@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Validated ROM, RAM, hook, and reserve layout model for Launch Control (LCCF v1)."""
+"""Validated ROM, RAM, hook, DID, and composition layout for JK08A Launch Control (LCCF v1)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,12 +10,14 @@ from pathlib import Path
 import sys
 import tomllib
 
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import launch_control
 from patches import map_switching_layout as common
+
 
 DEFAULT_MANIFEST = Path(__file__).with_name("launch-control-layout.toml")
 
@@ -26,6 +29,28 @@ class RamLayout:
     extension_state: common.AddressRange
     live_adjust_state: common.AddressRange
 
+    @property
+    def active_spans(self) -> tuple[common.AddressRange, ...]:
+        return (self.base_state, self.extension_state, self.live_adjust_state)
+
+
+@dataclass(frozen=True)
+class DiagnosticSlot:
+    did: int
+    pointer_address: int
+    stock: int
+    target: int
+    width: int
+    name: str
+
+
+@dataclass(frozen=True)
+class RestoredWord:
+    key: str
+    address: int
+    value: int
+    width: int = 4
+
 
 @dataclass(frozen=True)
 class Layout:
@@ -33,6 +58,9 @@ class Layout:
     rom: str
     byte_order: str
     source_sha256: str
+    base_composition_sha256: str
+    expected_composition_sha256: str
+    free_rom: common.AddressRange
     configuration: common.AddressRange
     efficiency: common.AddressRange
     default_configuration: bytes
@@ -40,6 +68,28 @@ class Layout:
     code_regions: tuple[common.CodeRegion, ...]
     assembly_units: tuple[common.AssemblyUnit, ...]
     hooks: tuple[common.Hook, ...]
+    diagnostics: tuple[DiagnosticSlot, ...]
+    restored_words: tuple[RestoredWord, ...]
+    hold_actuator: bool = True
+    payloads_ready: bool = True
+
+    @property
+    def claimed_rom_ranges(self) -> tuple[common.AddressRange, ...]:
+        return tuple(
+            sorted(
+                [u.span for u in self.assembly_units]
+                + [self.configuration, self.efficiency],
+                key=lambda item: item.start,
+            )
+        )
+
+    @property
+    def retired_configuration_spans(self) -> tuple[common.AddressRange, ...]:
+        return ()
+
+    @property
+    def erased_rom_ranges(self) -> tuple[common.AddressRange, ...]:
+        return ()
 
     @property
     def code_region_by_key(self) -> dict[str, common.CodeRegion]:
@@ -60,6 +110,30 @@ class Layout:
     @property
     def assembled_data_bytes(self) -> int:
         return sum(item.data_bytes for item in self.assembly_units)
+
+    @property
+    def source_text_by_unit(self) -> dict[str, str]:
+        return {}
+
+
+def validate_structure(layout: Layout) -> None:
+    """Validate structural invariants of a loaded Launch Control layout."""
+    spans = [(u.key, u.span) for u in layout.assembly_units] + [
+        ("configuration", layout.configuration),
+        ("efficiency", layout.efficiency),
+    ]
+    spans.sort(key=lambda item: item[1].start)
+    for (k1, s1), (k2, s2) in zip(spans, spans[1:]):
+        if s1.end > s2.start:
+            raise ValueError(f"overlapping ROM spans {k1} ({s1}) and {k2} ({s2})")
+        if not layout.free_rom.contains(s1):
+            raise ValueError(f"ROM span {k1} ({s1}) lies outside free_rom ({layout.free_rom})")
+    if spans and not layout.free_rom.contains(spans[-1][1]):
+        k_last, s_last = spans[-1]
+        raise ValueError(f"ROM span {k_last} ({s_last}) lies outside free_rom ({layout.free_rom})")
+    for span in layout.ram.active_spans:
+        if not layout.ram.proven_free.contains(span):
+            raise ValueError(f"RAM span {span} lies outside proven_free ({layout.ram.proven_free})")
 
 
 def validate_assembled_blob(unit: common.AssemblyUnit, blob: bytes) -> bytes:
@@ -98,22 +172,24 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
 
     ram_raw = raw["ram"]
     ram = RamLayout(
-        proven_free=common.AddressRange(ram_raw["proven_free_start"], ram_raw["proven_free_end"]),
+        proven_free=common.AddressRange(ram_raw["proven_free_start"], ram_raw["proven_free_end"], "ram.proven_free"),
         base_state=common.AddressRange(
-            ram_raw["state_start"], ram_raw["state_start"] + ram_raw["state_size"]
+            ram_raw["state_start"], ram_raw["state_start"] + ram_raw["state_size"], "ram.base_state"
         ),
         extension_state=common.AddressRange(
-            ram_raw["extension_start"], ram_raw["extension_start"] + ram_raw["extension_size"]
+            ram_raw["extension_start"], ram_raw["extension_start"] + ram_raw["extension_size"], "ram.extension_state"
         ),
         live_adjust_state=common.AddressRange(
-            ram_raw["live_adjust_start"], ram_raw["live_adjust_start"] + ram_raw["live_adjust_size"]
+            ram_raw["live_adjust_start"],
+            ram_raw["live_adjust_start"] + ram_raw["live_adjust_size"],
+            "ram.live_adjust_state",
         ),
     )
 
     regions = tuple(
         common.CodeRegion(
             key=item["key"],
-            span=common.AddressRange(item["start"], item["end"]),
+            span=common.AddressRange(item["start"], item["end"], f"code.{item['key']}"),
             entry=item["entry"],
         )
         for item in raw["code_region"]
@@ -122,7 +198,7 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         common.AssemblyUnit(
             key=item["key"],
             source=item["source"],
-            span=common.AddressRange(item["start"], item["end"]),
+            span=common.AddressRange(item["start"], item["end"], f"unit.{item['key']}"),
             fill=item["fill"],
             language=item["language"],
             expected_sha256=item["expected_sha256"],
@@ -143,11 +219,30 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         )
         for item in raw["hook"]
     )
+    diagnostics = tuple(
+        DiagnosticSlot(
+            did=item["did"],
+            pointer_address=item["pointer_address"],
+            stock=item["stock"],
+            target=item["target"],
+            width=item["width"],
+            name=item["name"],
+        )
+        for item in raw.get("diagnostic", ())
+    )
+    restored_words = tuple(
+        RestoredWord(
+            key=item["key"],
+            address=item["address"],
+            value=item["value"],
+            width=item.get("width", 4),
+        )
+        for item in raw.get("restored_word", ())
+    )
 
-    # Disjointness check across all assembly units, config, and efficiency spans.
     spans = [(u.key, u.span) for u in units] + [
-        ("configuration", common.AddressRange(cfg_start, cfg_start + cfg_size)),
-        ("efficiency", common.AddressRange(eff_start, eff_start + eff_size)),
+        ("configuration", common.AddressRange(cfg_start, cfg_start + cfg_size, "configuration")),
+        ("efficiency", common.AddressRange(eff_start, eff_start + eff_size, "efficiency")),
     ]
     spans.sort(key=lambda item: item[1].start)
     for (k1, s1), (k2, s2) in zip(spans, spans[1:]):
@@ -159,11 +254,16 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         rom=raw["rom"],
         byte_order=raw["byte_order"],
         source_sha256=raw["source_sha256"],
-        configuration=common.AddressRange(cfg_start, cfg_start + cfg_size),
-        efficiency=common.AddressRange(eff_start, eff_start + eff_size),
+        base_composition_sha256=raw["base_composition_sha256"],
+        expected_composition_sha256=raw["expected_composition_sha256"],
+        free_rom=common.AddressRange(raw["free_rom_start"], raw["free_rom_end"], "free_rom"),
+        configuration=common.AddressRange(cfg_start, cfg_start + cfg_size, "configuration"),
+        efficiency=common.AddressRange(eff_start, eff_start + eff_size, "efficiency"),
         default_configuration=default_cfg,
         ram=ram,
         code_regions=regions,
         assembly_units=units,
         hooks=hooks,
+        diagnostics=diagnostics,
+        restored_words=restored_words,
     )

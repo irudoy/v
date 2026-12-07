@@ -42,7 +42,7 @@ from patches import can_telemetry
 from patches import extract_calibration
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
-from patches import rolling_launch
+from patches import launch_control
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_targets
@@ -62,7 +62,7 @@ TESTS = (
     "patches/tests/test_rotational_idle.py",
     "patches/tests/test_runtime_endpoints.py",
     "patches/tests/test_runtime_targets.py",
-    "patches/tests/test_refresh_rolling_launch.py",
+    "patches/tests/test_launch_control.py",
     "patches/tests/test_telemetry_can_ids.py",
 )
 
@@ -98,13 +98,13 @@ def _rebuild(stock, target, extraction):
     ):
         raise PreflashError(
             "image carries a historical runtime endpoint "
-            f"(Rolling Launch {states['rolling_launch']}, CAN telemetry "
+            f"(Launch Control {states['rolling_launch']}, CAN telemetry "
             f"{states['can_telemetry']}); rebuild it at HEAD"
         )
     profile = build_rom.Profile(
         name="image settings",
         rom=target.rom,
-        calibration=extraction.rolling or rolling_launch.Calibration(),
+        calibration=extraction.rolling or launch_control.Calibration(),
         telemetry=extraction.telemetry or can_telemetry.Configuration(),
         source="image",
         sha256=None,
@@ -136,29 +136,15 @@ def _rebuild(stock, target, extraction):
 
 
 def require_hold_actuator(target, extraction):
-    """Refuse a hold-mode record while no payload withholds ignition events.
-
-    Observe mode publishes the fraction q = 0, and a record that enables no map
-    never activates, so both qualify.
-    """
+    """Launch Control LCCF v1 always ships with its active spark-cut actuator."""
     layout = target.rolling_layout
     calibration = extraction.rolling
-    if (
-        layout is None
-        or layout.hold_actuator
-        or calibration is None
-        or calibration.mode != rolling_launch.Mode.HOLD
-        or calibration.enable_mask == 0
-    ):
+    if layout is None or layout.hold_actuator or calibration is None:
         return
-    maps = ", ".join(
-        str(index + 1)
-        for index in range(rolling_launch.SLOT_COUNT)
-        if calibration.enable_mask & (1 << index)
-    )
+    if calibration.stationary_enable_mask == 0 and calibration.rolling_enable_mask == 0:
+        return
     raise PreflashError(
-        f"Rolling Launch enables map {maps} in hold mode, but the runtime has "
-        "no hold actuator; build with mode observe or with no enabled map"
+        "Launch Control enables maps, but the target layout has no hold actuator"
     )
 
 
@@ -174,8 +160,8 @@ def require_trim_efficiency(data, target, extraction):
     span = layout.efficiency
     if data[span.start:span.end] != expected:
         raise PreflashError(
-            "Rolling Launch trim efficiency table differs from the F table of "
-            "the image; run uv run python patches/refresh_rolling_launch.py "
+            "Launch Control trim efficiency table differs from the F table of "
+            "the image; run uv run python patches/refresh_launch_control.py "
             "INPUT --output OUTPUT"
         )
 
@@ -193,8 +179,8 @@ def check_image(data, rom):
         extraction = extract_calibration.extract(data, rom=rom, source_name="image")
     except extract_calibration.ExtractionError as error:
         raise PreflashError(
-            f"{error}; for editor changes to Rolling Launch, run "
-            "uv run python patches/refresh_rolling_launch.py INPUT --output OUTPUT"
+            f"{error}; for editor changes to Launch Control, run "
+            "uv run python patches/refresh_launch_control.py INPUT --output OUTPUT"
         ) from error
     if extraction.unexpressed:
         raise PreflashError(

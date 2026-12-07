@@ -27,11 +27,11 @@ path = "patches/map-switching-layout.toml"
 
 [[patch]]
 id = "rolling-launch"
-label = "Rolling Launch"
+label = "Launch Control"
 kind = "layout"
 status = "composed"
 source_rom = "JK08A"
-path = "patches/rolling-launch-layout.toml"
+path = "patches/launch-control-layout.toml"
 
 [[patch]]
 id = "can-telemetry"

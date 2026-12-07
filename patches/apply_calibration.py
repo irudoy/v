@@ -40,7 +40,7 @@ from patches import can_telemetry
 from patches import extract_calibration
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
-from patches import rolling_launch
+from patches import launch_control
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_targets
@@ -101,9 +101,9 @@ def _require_fresh_build(source, target, rom, source_name):
     records = _records(target, source)
     try:
         calibration = (
-            rolling_launch.Calibration.from_bytes(records["rolling_launch"])
+            launch_control.Calibration.from_bytes(records["rolling_launch"])
             if "rolling_launch" in records
-            else rolling_launch.Calibration()
+            else launch_control.Calibration()
         )
         telemetry = (
             can_telemetry.Configuration.from_bytes(records["can_telemetry"])
@@ -187,13 +187,13 @@ def _require_misfire_calibration(target, data):
     if (
         layout is not None
         and layout.hold_actuator
-        and data[rolling_launch.MISFIRE_CALIBRATION_ADDRESS]
-        == rolling_launch.MISFIRE_MARKER
+        and data[launch_control.MISFIRE_CALIBRATION_ADDRESS]
+        == launch_control.MISFIRE_MARKER
     ):
         raise ApplicationError(
-            f"calibration byte {rolling_launch.MISFIRE_CALIBRATION_ADDRESS:#x} "
-            f"equals the Rolling Launch misfire marker "
-            f"{rolling_launch.MISFIRE_MARKER:#04x}"
+            f"calibration byte {launch_control.MISFIRE_CALIBRATION_ADDRESS:#x} "
+            f"equals the Launch Control misfire marker "
+            f"{launch_control.MISFIRE_MARKER:#04x}"
         )
 
 

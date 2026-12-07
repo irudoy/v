@@ -2,7 +2,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from tools.mapkit import emit_def, rom as romkit, tunerpro
+from tools.mapkit import emit_def, launch_control as launch_projection, rom as romkit, tunerpro
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -23,26 +23,11 @@ COMMON_TABLES = {
     "MAF Sensor Transfer - Bank 1": "Fuelling / MAF Scaling",
     "MAF Sensor Transfer - Bank 2": "Fuelling / MAF Scaling",
     "Stationary Engine Speed Limit": "Limiters / Engine Speed / Stationary",
-    "Rolling Launch Minimum Coolant Temperature": "Rolling Launch / Activation",
-    "Rolling Launch Minimum Vehicle Speed": "Rolling Launch / Activation",
-    "Rolling Launch Maximum Vehicle Speed": "Rolling Launch / Activation",
-    "Rolling Launch Minimum Engine Speed": "Rolling Launch / Activation",
-    "Rolling Launch Speed Frame Age Limit": "Rolling Launch / Activation",
-    "Rolling Launch Speed Window Width": "Rolling Launch / Speed Hold",
-    "Rolling Launch Speed Window Top": "Rolling Launch / Speed Hold",
-    "Rolling Launch Torque Fraction Rate Limit": "Rolling Launch / Speed Hold",
-    "Rolling Launch Integrator Limit": "Rolling Launch / Speed Hold",
-    "Rolling Launch Abort Above Target": "Rolling Launch / Speed Hold",
-    "Rolling Launch Abort Below Target": "Rolling Launch / Speed Hold",
 }
 
 COMMON_TABLES.update({
-    f"Rolling Launch Map {slot} {label}": f"Rolling Launch / Map {slot}"
-    for slot in range(1, 6)
-    for label in (
-        "Launch Speed Threshold", "Launch RPM", "Launch Soft Width",
-        "RPM Trim", "Integral Gain", "Speed-Hold Trim", "Timing Floor",
-    )
+    control.name: control.category
+    for control in launch_projection.ALL_CONTROLS
 })
 COMMON_TABLES.update({
     "Rotational Idle Maximum Cut Fraction (Engineering)": "Rotational Idle / Engineering",
@@ -319,8 +304,13 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
 
         expected_flags = {
             **{
+                f"Map {slot} - Stationary Launch Enable":
+                    "Launch Control / Map Enable"
+                for slot in range(1, 6)
+            },
+            **{
                 f"Map {slot} - Rolling Launch Enable":
-                    "Rolling Launch / Map Enable"
+                    "Launch Control / Map Enable"
                 for slot in range(1, 6)
             },
             **{
@@ -338,7 +328,7 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
             "Developer Immobilizer": "NATS / Immobilizer",
             "Cruise Control Switch": "Cruise Control / Steering Switch",
             "Rolling Launch Require Accelerator Pedal":
-                "Rolling Launch / Activation",
+                "Launch Control / Rolling",
         }
         for title, category in expected_patches.items():
             with self.subTest(title=title):
@@ -425,22 +415,23 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
             for patch in patches
         ))
 
-    def test_rolling_launch_uses_native_flags_without_raw_mask_table(self):
+    def test_launch_control_uses_native_flags_without_raw_mask_table(self):
         flags = {
             flag.findtext("./title"): flag
             for flag in self.root.findall("./XDFFLAG")
         }
-        self.assertEqual(
-            [flags[f"Map {slot} - Rolling Launch Enable"].findtext("./mask")
-             for slot in range(1, 6)],
-            ["0x01", "0x02", "0x04", "0x08", "0x10"],
-        )
-        self.assertTrue(all(
-            flags[f"Map {slot} - Rolling Launch Enable"]
-            .find("./EMBEDDEDDATA")
-            .get("mmedaddress") == "0xD6324"
-            for slot in range(1, 6)
-        ))
+        for branch_label, addr in (("Stationary", "0xD6325"), ("Rolling", "0xD6326")):
+            self.assertEqual(
+                [flags[f"Map {slot} - {branch_label} Launch Enable"].findtext("./mask")
+                 for slot in range(1, 6)],
+                ["0x01", "0x02", "0x04", "0x08", "0x10"],
+            )
+            self.assertTrue(all(
+                flags[f"Map {slot} - {branch_label} Launch Enable"]
+                .find("./EMBEDDEDDATA")
+                .get("mmedaddress") == addr
+                for slot in range(1, 6)
+            ))
         self.assertNotIn(
             "Rolling Launch Enable Mask (Raw)",
             {
@@ -633,7 +624,7 @@ class TrackedTunerProDefinitionTest(unittest.TestCase):
                     self.assertEqual(int(entry.get("datasize"), 16), len(patchdata))
                     runtime_controls = {
                         "Rolling Launch Require Accelerator Pedal": (
-                            0xD632E,
+                            0xD6334,
                             b"\x00\x01",
                             b"\x00\x00",
                         ),

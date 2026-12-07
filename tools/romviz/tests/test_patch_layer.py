@@ -61,7 +61,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
     assert hook["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
     assert hook["profiles"] == ["composed"]
     assert (hook["start"], hook["end"]) == (0x00021970, 0x00021974)
-    assert hook["source"] == "patches/rolling-launch-layout.toml"
+    assert hook["source"] == "patches/launch-control-layout.toml"
     assert hook["addressObjectId"] == hook_id
     assert by_obj[hook_id]["patchNodeId"] == hook_id
 
@@ -79,11 +79,11 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
     assert engine["kind"] == "patch-code"
     assert engine["marker"] == "injected"
     assert engine["patch"] == "rolling-launch"
-    assert engine["label"] == "Rolling Launch: Engine"
+    assert engine["label"] == "Launch Control: Engine"
     assert engine["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
     assert engine["profiles"] == ["composed"]
-    assert (engine["start"], engine["end"]) == (0x000D38E4, 0x000D3EA0)
-    assert engine["source"] == "patches/rolling-launch-layout.toml"
+    assert (engine["start"], engine["end"]) == (0x000D9400, 0x000D9B00)
+    assert engine["source"] == "patches/launch-control-layout.toml"
     assert engine["addressObjectId"] == engine_id
     assert by_obj[engine_id]["patchNodeId"] == engine_id
 

@@ -4,6 +4,10 @@ schema_version = 1
 rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+base_composition_sha256 = "9ec07b2c237f4464233fd3402b9b1336dd0a0a88a87003895f49ce443e651865"
+expected_composition_sha256 = "68394815ad48542018bd4da6fabe2d4472aa7446d8f75579f4ed007fb406c2cd"
+free_rom_start = 0x000D3860
+free_rom_end = 0x000E1C2A
 configuration_address = 0x000D6320
 configuration_size = 110
 efficiency_address = 0x000D6390
@@ -353,3 +357,119 @@ width = 4
 stock = 0x000d6cc0
 replacement = 0x000d9de0
 purpose = "Chain after MSCF v2 tach_1f9_wrapper to display live Stationary RPM target."
+
+[[diagnostic]]
+did = 0x1211
+pointer_address = 0x000228E0
+stock = 0xFFFFFFFF
+target = 0xFFFF5D40
+width = 2
+name = "phase_abort_reason"
+
+[[diagnostic]]
+did = 0x1212
+pointer_address = 0x000228E4
+stock = 0xFFFFFFFF
+target = 0xFFFF5D42
+width = 2
+name = "flags"
+
+[[diagnostic]]
+did = 0x1213
+pointer_address = 0x000228E8
+stock = 0xFFFFFFFF
+target = 0xFFFF5D44
+width = 2
+name = "map_branch_snapshot"
+
+[[diagnostic]]
+did = 0x1216
+pointer_address = 0x000228F4
+stock = 0xFFFFFFFF
+target = 0xFFFF5D46
+width = 2
+name = "run_ticks"
+
+[[diagnostic]]
+did = 0x1217
+pointer_address = 0x000228F8
+stock = 0xFFFFFFFF
+target = 0xFFFF5D48
+width = 2
+name = "rearm_ticks"
+
+[[diagnostic]]
+did = 0x1224
+pointer_address = 0x0002292C
+stock = 0xFFFFFFFF
+target = 0xFFFF5D4A
+width = 2
+name = "captured_rpm_native"
+
+[[diagnostic]]
+did = 0x1227
+pointer_address = 0x00022938
+stock = 0xFFFFFFFF
+target = 0xFFFF5D4C
+width = 2
+name = "target_speed"
+
+[[diagnostic]]
+did = 0x1228
+pointer_address = 0x0002293C
+stock = 0xFFFFFFFF
+target = 0xFFFF5D4E
+width = 2
+name = "torque_fraction"
+
+[[diagnostic]]
+did = 0x1229
+pointer_address = 0x00022940
+stock = 0xFFFFFFFF
+target = 0xFFFF5D50
+width = 2
+name = "speed_error"
+
+[[diagnostic]]
+did = 0x121D
+pointer_address = 0x00022910
+stock = 0xFFFFFFFF
+target = 0xFFFF5D52
+width = 2
+name = "integrator"
+
+[[diagnostic]]
+did = 0x121F
+pointer_address = 0x00022918
+stock = 0xFFFFFFFF
+target = 0xFFFF5D56
+width = 2
+name = "torque_command"
+
+[[diagnostic]]
+did = 0x1232
+pointer_address = 0x00022964
+stock = 0xFFFFFFFF
+target = 0xFFFF5D5C
+width = 2
+name = "spark_cut_counters"
+
+[[restored_word]]
+key = "stock_fuel_coordinator"
+address = 0x000219DC
+value = 0x0004ED88
+
+[[restored_word]]
+key = "retired_request_did"
+address = 0x00022914
+value = 0xFFFFFFFF
+
+[[restored_word]]
+key = "retired_ceiling_did"
+address = 0x00022960
+value = 0xFFFFFFFF
+
+[[restored_word]]
+key = "stock_spark_handler"
+address = 0x000202E4
+value = 0x0002AB24

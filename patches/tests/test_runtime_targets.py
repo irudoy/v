@@ -7,8 +7,8 @@ import sys
 import pytest
 
 from patches import can_telemetry_assembly
+from patches import launch_control
 from patches import map_switching_assembly
-from patches import rolling_launch
 from patches import runtime_targets
 from patches import runtime_bindings
 from tools.mapkit import vq37_native_fuel_cut
@@ -55,7 +55,7 @@ def test_the_canonical_numbers_are_those_of_the_7mfk_symbols():
     assert runtime_targets.CANONICAL_ASCD_MAIN_MASK == (
         runtime_targets.ascd_main_mask("7mfk")
     )
-    assert rolling_launch.MAIN_PRESSED_MASK == (
+    assert launch_control.MAIN_PRESSED_MASK == (
         runtime_targets.ascd_main_mask("7mfk")
     )
     assert runtime_targets.bit_moves("7mfk") == ()

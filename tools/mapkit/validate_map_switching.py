@@ -12,12 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from patches import launch_control as launch_contract
+from patches import launch_control_layout
 from patches import map_switching_layout
-from patches import rolling_launch as launch_contract
-from patches import rolling_launch_layout
 from tools.mapkit import (
     definition_targets,
     emit_def,
+    launch_control as launch_projection,
     presentation as presentation_policy,
     tunerpro,
 )
@@ -160,66 +161,40 @@ def validate():
             "runtime does not expose 70 slot-specific editor views"
         )
     launch = projection.rolling_launch
-    # Field offsets follow the schema-6 record of patches/rolling_launch.py.
-    configuration = rolling_launch_layout.load_layout().configuration.start
-    if launch.enable_mask_address != f"{configuration + 0x04:08x}":
-        raise ValueError("Rolling Launch enable mask address differs")
-    if launch.pedal_requirement_address != f"{configuration + 0x0E:08x}":
-        raise ValueError("Rolling Launch pedal_requirement_address differs")
+    configuration = launch_control_layout.load_layout().configuration.start
+    if (
+        launch.stationary_enable_mask_address
+        != f"{configuration + launch_projection.STATIONARY_ENABLE_MASK_OFFSET:08x}"
+    ):
+        raise ValueError("Launch Control stationary enable mask address differs")
+    if (
+        launch.rolling_enable_mask_address
+        != f"{configuration + launch_projection.ROLLING_ENABLE_MASK_OFFSET:08x}"
+    ):
+        raise ValueError("Launch Control rolling enable mask address differs")
+    if (
+        launch.pedal_requirement_address
+        != f"{configuration + launch_projection.ROLLING_PEDAL_REQUIREMENT_OFFSET:08x}"
+    ):
+        raise ValueError("Launch Control pedal_requirement_address differs")
     expected_controls = {
-        key: (name, configuration + relative)
-        for key, name, relative in (
-            ("coolant_min", "Rolling Launch Minimum Coolant Temperature", 0x06),
-            ("min_speed", "Rolling Launch Minimum Vehicle Speed", 0x08),
-            ("max_speed", "Rolling Launch Maximum Vehicle Speed", 0x0A),
-            ("min_rpm_native", "Rolling Launch Minimum Engine Speed", 0x0C),
-            (
-                "speed_frame_age_limit",
-                "Rolling Launch Speed Frame Age Limit", 0x22,
-            ),
-            ("window_width", "Rolling Launch Speed Window Width", 0x12),
-            ("window_top", "Rolling Launch Speed Window Top", 0x13),
-            (
-                "u_rate_limit",
-                "Rolling Launch Torque Fraction Rate Limit", 0x14,
-            ),
-            ("integrator_limit", "Rolling Launch Integrator Limit", 0x18),
-            ("abort_above", "Rolling Launch Abort Above Target", 0x1A),
-            ("abort_below", "Rolling Launch Abort Below Target", 0x1B),
-        )
+        control.key: (control.name, configuration + control.offset)
+        for control in launch_projection.ALL_CONTROLS
     }
-    slot_stride = struct.calcsize(launch_contract.SLOT_FORMAT)
-    expected_controls.update({
-        f"map_{index + 1}_{key}": (
-            f"Rolling Launch Map {index + 1} {label}",
-            configuration + launch_contract.SLOT_OFFSET
-            + index * slot_stride + relative,
-        )
-        for index in range(launch_contract.SLOT_COUNT)
-        for key, label, relative in (
-            ("launch_speed_threshold", "Launch Speed Threshold", 8),
-            ("launch_rpm_native", "Launch RPM", 6),
-            ("launch_soft_width_native", "Launch Soft Width", 10),
-            ("max_trim_rpm", "RPM Trim", 2),
-            ("integral_gain", "Integral Gain", 0),
-            ("max_trim_speed", "Speed-Hold Trim", 3),
-            ("floor_command", "Timing Floor", 4),
-        )
-    })
     if dict(launch.control_addresses) != {
         key: f"{address:08x}" for key, (_name, address) in expected_controls.items()
     }:
-        raise ValueError("Rolling Launch control addresses differ")
+        raise ValueError("Launch Control control addresses differ")
     if launch.masked_view_count != 0:
-        raise ValueError("Rolling Launch still exposes masked table views")
+        raise ValueError("Launch Control still exposes masked table views")
     if launch.table_count != len(expected_controls) or launch.switch_count != 1:
         raise ValueError(
-            "runtime does not expose one table per Rolling Launch control and "
+            "runtime does not expose one table per Launch Control control and "
             "one pedal switch"
         )
-    if launch.bitwise_switch_count != 1 or launch.enable_bit_count != 5:
+    if launch.bitwise_switch_count != 2 or launch.enable_bit_count != 10:
         raise ValueError(
-            "runtime does not expose one five-bit map-enable switch"
+            "runtime does not expose two five-bit map-enable switches"
         )
     for name, address in expected_controls.values():
         if (
@@ -232,29 +207,30 @@ def validate():
     if "Rolling Launch Require Accelerator Pedal" not in romraider_model:
         raise ValueError("RomRaider projection lacks the pedal switch")
     if (
-        f'storageaddress="0x{configuration + 0x0E:X}"'
+        f'storageaddress="0x{configuration + launch_projection.ROLLING_PEDAL_REQUIREMENT_OFFSET:X}"'
         not in romraider_model
     ):
         raise ValueError("RomRaider pedal-switch address differs")
     if "Rolling Launch Require Accelerator Pedal" not in xdf:
         raise ValueError("TunerPro projection lacks the pedal switch")
-    if romraider_model.count('type="BitwiseSwitch"') != 2:
+    if romraider_model.count('type="BitwiseSwitch"') != 3:
         raise ValueError(
-            "RomRaider projection lacks the expected two bitwise switches"
+            "RomRaider projection lacks the expected three bitwise switches"
         )
-    if romraider_model.count("<bit ") != 10:
+    if romraider_model.count("<bit ") != 15:
         raise ValueError(
-            "RomRaider bitwise switches do not contain ten bits"
+            "RomRaider bitwise switches do not contain fifteen bits"
         )
     for slot in range(1, 6):
-        if f"Map {slot} - Rolling Launch Enable" not in romraider_model:
-            raise ValueError(
-                f"RomRaider bitwise switch lacks Map {slot} enable"
-            )
-        if f"Map {slot} - Rolling Launch Enable" not in xdf:
-            raise ValueError(
-                f"TunerPro projection lacks Map {slot} Rolling Launch enable"
-            )
+        for branch_label in ("Stationary", "Rolling"):
+            if f"Map {slot} - {branch_label} Launch Enable" not in romraider_model:
+                raise ValueError(
+                    f"RomRaider bitwise switch lacks Map {slot} {branch_label} enable"
+                )
+            if f"Map {slot} - {branch_label} Launch Enable" not in xdf:
+                raise ValueError(
+                    f"TunerPro projection lacks Map {slot} {branch_label} Launch enable"
+                )
         if f"Map {slot} - Rotational Idle Enable" not in romraider_model:
             raise ValueError(
                 f"RomRaider bitwise switch lacks Map {slot} Rotational Idle enable"

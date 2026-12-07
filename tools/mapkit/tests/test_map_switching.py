@@ -393,29 +393,28 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertIsNotNone(projection.map_switching)
         self.assertIsNotNone(projection.rolling_launch)
         self.assertEqual(projection.slot_editor_view_count, 70)
-        self.assertNotIn("000d6324", maps)
-        self.assertNotIn("000d632e", maps)
+        self.assertNotIn("000d6325", maps)
+        self.assertNotIn("000d6326", maps)
+        self.assertNotIn("000d6334", maps)
         self.assertTrue({
-            "000d6326",
-            "000d6328",
+            "000d6327",
             "000d632a",
             "000d632c",
-            "000d6332",
-            "000d6342",
-            "000d634e",
+            "000d6330",
+            "000d6340",
+            "000d6350",
         } <= set(maps))
-        self.assertNotIn("000d633c", maps)
         launch_switches = [
             entry
             for entry in overrides["bitwise_switch"]
-            if entry["storageaddress"] == "0xD6324"
+            if entry["storageaddress"] in ("0xD6325", "0xD6326")
         ]
-        self.assertEqual(len(launch_switches), 1)
-        self.assertEqual(len(launch_switches[0]["bit"]), 5)
+        self.assertEqual(len(launch_switches), 2)
+        self.assertEqual([len(entry["bit"]) for entry in launch_switches], [5, 5])
         pedal_switches = [
             entry
             for entry in overrides["switch"]
-            if entry["storageaddress"] == "0xD632E"
+            if entry["storageaddress"] == "0xD6334"
         ]
         self.assertEqual(len(pedal_switches), 1)
         self.assertEqual(maps, projection.maps)

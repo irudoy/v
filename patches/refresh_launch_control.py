@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Derive the Rolling Launch efficiency table after calibration-editor changes.
+"""Derive the Launch Control efficiency table after calibration-editor changes.
 
-The input must carry a current schema 6 Rolling Launch record. The command
-rewrites the whole efficiency table from the F table of the image and the
-checksum fields, and nothing else. The result must pass the preflash image
-rebuild check; commit and CI qualification remain the responsibility of make
-preflash. The input is never overwritten.
+The input must carry a valid LCCF v1 Launch Control record. Rewrites the
+82-byte efficiency table E[0..40] from stock spark-efficiency table F of the
+image and recalculates checksums, then verifies the result with preflash.
 """
 
 from __future__ import annotations
@@ -23,8 +21,8 @@ if str(ROOT) not in sys.path:
 from patches import apply_map_switching
 from patches import build_rom
 from patches import calibration_file
+from patches import launch_control
 from patches import preflash
-from patches import rolling_launch
 from patches import rom_checksums
 from patches import runtime_targets
 
@@ -39,25 +37,22 @@ def refresh(source):
         rom, _ = build_rom.select_rom(source)
         target = runtime_targets.load_runtime_target(rom)
         if target.rolling_layout is None:
-            raise RefreshError(f"{rom} has no Rolling Launch configuration")
+            raise RefreshError(f"{rom} has no Launch Control configuration")
         span = target.rolling_layout.configuration
-        record = source[span.start:span.end]
-        calibration = rolling_launch.Calibration.from_bytes(record)
+        record = source[span.start : span.end]
+        calibration = launch_control.Calibration.from_bytes(record)
         if (
-            calibration.schema_version != rolling_launch.CONFIG_SCHEMA_VERSION
+            calibration.schema_version != launch_control.CONFIG_SCHEMA_VERSION
             or not calibration.is_valid()
             or calibration.to_bytes() != record
         ):
             raise RefreshError(
-                "image carries no valid current schema "
-                f"{rolling_launch.CONFIG_SCHEMA_VERSION} Rolling Launch record; "
+                "image carries no valid LCCF v1 Launch Control record; "
                 "refresh normalizes current images only"
             )
         data = bytearray(source)
         build_rom.write_efficiency_table(data, target.rolling_layout)
         data = bytes(rom_checksums.recalculate(data, target.checksum_layout))
-        # Reject unknown payloads, partial runtimes, illegal calibration writes,
-        # and an image that a stock build plus calibration cannot reproduce.
         report = preflash.check_image(data, rom)
     except (build_rom.BuildError, preflash.PreflashError, ValueError) as error:
         raise RefreshError(str(error)) from error
@@ -77,9 +72,14 @@ def main(argv=None):
         data, report = refresh(source)
         digest = hashlib.sha256(data).hexdigest()
         manifest = dict(
-            schema_version=1, tool="patches/refresh_rolling_launch.py", rom=report.rom,
-            input=str(args.input), input_sha256=hashlib.sha256(source).hexdigest(),
-            output=str(output), output_sha256=digest, hardware_status="UNTESTED",
+            schema_version=1,
+            tool="patches/refresh_launch_control.py",
+            rom=report.rom,
+            input=str(args.input),
+            input_sha256=hashlib.sha256(source).hexdigest(),
+            output=str(output),
+            output_sha256=digest,
+            hardware_status="UNTESTED",
         )
         artifacts = {
             output: data,
@@ -88,8 +88,12 @@ def main(argv=None):
             Path(str(output) + ".manifest.json"): (json.dumps(manifest, indent=2) + "\n").encode(),
         }
         apply_map_switching._publish_artifacts(artifacts, output)
-    except (OSError, RefreshError, calibration_file.CalibrationFileError,
-            apply_map_switching.PatchError) as error:
+    except (
+        OSError,
+        RefreshError,
+        calibration_file.CalibrationFileError,
+        apply_map_switching.PatchError,
+    ) as error:
         parser.error(str(error))
     print(f"status=PASS rom={report.rom} output={output} sha256={digest} hardware_status=UNTESTED")
     return 0

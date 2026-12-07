@@ -23,9 +23,9 @@ from patches import can_telemetry_compose
 from patches import can_telemetry_layout
 from patches import jk08a_checksums as canonical_checksums
 from patches import rom_checksums
-from patches import rolling_launch
-from patches import rolling_launch_assembly
-from patches import rolling_launch_layout
+from patches import launch_control
+from patches import launch_control_assembly
+from patches import launch_control_layout
 
 
 
@@ -78,7 +78,7 @@ def _require_complete_rolling_endpoint(source, layout, payloads, context):
             raise PatchError(f"{context}: Rolling Launch DID {item.did:#06x} differs")
     configuration = source[layout.configuration.start : layout.configuration.end]
     try:
-        valid = rolling_launch.Calibration.from_bytes(configuration).is_valid()
+        valid = launch_control.Calibration.from_bytes(configuration).is_valid()
     except (TypeError, ValueError):
         valid = False
     if not valid:
@@ -139,10 +139,10 @@ def patch_image(
             telemetry_payloads or can_telemetry_assembly.load_payloads(telemetry_layout),
         )
         if require_rolling_endpoint:
-            launch_layout = launch_layout or rolling_launch_layout.load_layout()
+            launch_layout = launch_layout or launch_control_layout.load_layout()
             launch_payloads = (
                 launch_payloads
-                or rolling_launch_assembly.load_payloads(launch_layout)
+                or launch_control_assembly.load_payloads(launch_layout)
             )
         elif launch_layout is not None or launch_payloads not in (None, {}):
             raise ValueError(

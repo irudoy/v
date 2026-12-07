@@ -1380,6 +1380,12 @@ LIVE_ADJUST_FIELDS = (
     ("adjust_status", 0x0F, "B"),
 )
 
+STATE_FIELDS = {
+    "base": BASE_STATE_FIELDS + BASE_COUNTER_FIELDS + BASE_ACCUMULATOR_FIELDS + BASE_PRIVATE_FIELDS,
+    "extension": EXTENSION_FIELDS + EXTENSION_VIEW_FIELDS,
+    "live_adjust": LIVE_ADJUST_OFFSET_FIELDS + LIVE_ADJUST_FIELDS,
+}
+
 
 def _pack_fields(buffer: bytearray, fields: tuple[tuple[str, int, str], ...], values: dict[str, int]) -> None:
     for name, offset, fmt in fields:

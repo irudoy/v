@@ -27,12 +27,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import rolling_launch
+from patches import launch_control
 from tools.logs import can_telemetry_schema
 
 
 DEFAULT_OUTPUT = Path(__file__).with_name("can-telemetry-watch-catalog.json")
-ROLLING_LAUNCH_LAYOUT = Path(__file__).with_name("rolling-launch-layout.toml")
+LAUNCH_CONTROL_LAYOUT = Path(__file__).with_name("launch-control-layout.toml")
 ROTATIONAL_IDLE_LAYOUT = Path(__file__).with_name("rotational-idle-layout.toml")
 MAP_SWITCHING_LAYOUT = Path(__file__).with_name("map-switching-layout.toml")
 TELEMETRY_LAYOUT = Path(__file__).with_name("can-telemetry-layout.toml")
@@ -143,80 +143,115 @@ def _make_entry(
     return entry
 
 
-def _rolling_launch_entries():
-    with ROLLING_LAUNCH_LAYOUT.open("rb") as handle:
+def _launch_control_entries():
+    with LAUNCH_CONTROL_LAYOUT.open("rb") as handle:
         layout = tomllib.load(handle)
     ram = layout["ram"]
     state_base = ram["state_start"]
     ext_base = ram["extension_start"]
+    adj_base = ram["live_adjust_start"]
     fmt_map = {"B": (1, False), "H": (2, False), "h": (2, True), "I": (4, False)}
     state_offsets = {}
     for base, rows in (
-        (state_base, rolling_launch.STATE_FIELDS["base"]),
-        (ext_base, rolling_launch.STATE_FIELDS["extension"]),
+        (state_base, launch_control.STATE_FIELDS["base"]),
+        (ext_base, launch_control.STATE_FIELDS["extension"]),
+        (adj_base, launch_control.STATE_FIELDS["live_adjust"]),
     ):
         for field_name, offset, fmt in rows:
             state_offsets[field_name] = (base + offset, *fmt_map[fmt])
 
     specs = (
-        ("rl_control_error", "RL control error", "control_error",
+        ("lc_branch", "LC branch", "branch",
+         "enumeration: 0 NONE, 1 STATIONARY, 2 ROLLING", 0,
+         "Active Launch Control branch."),
+        ("lc_control_error", "LC control error", "control_error",
          "raw count; RPM error in 12.5 RPM counts or speed error in 0.1 km/h", 0,
-         "Active Rolling Launch regulator error."),
-        ("rl_speed_error", "RL speed error", "speed_error",
+         "Active Launch Control regulator error."),
+        ("lc_speed_error", "LC speed error", "speed_error",
          "raw / 10 km/h", 1,
          "Vehicle speed minus Rolling Launch target speed."),
-        ("rl_law_output", "RL law output", "law_output",
+        ("lc_law_output", "LC law output", "law_output",
          "raw / 10 percent", 1,
-         "Rolling Launch regulator output fraction (p or rate-limited u)."),
-        ("rl_torque_fraction", "RL torque fraction", "torque_fraction",
+         "Launch Control regulator output fraction (p or rate-limited u)."),
+        ("lc_torque_fraction", "LC torque fraction", "torque_fraction",
          "raw / 10 percent", 1,
-         "Rate-limited speed-hold torque fraction u."),
-        ("rl_cut_fraction", "RL cut fraction", "torque_command",
+         "Rate-limited Rolling Launch torque fraction u."),
+        ("lc_cut_fraction", "LC cut fraction", "cut_fraction",
          "raw / 10 percent", 1,
          "Spark cut fraction q applied to eligible ignition events."),
-        ("rl_integrator", "RL integrator", "integrator",
+        ("lc_integrator", "LC integrator", "integrator",
          "raw / 160 percent", 2,
-         "Integral term of the Rolling Launch speed-hold law."),
-        ("rl_cut_counter", "RL cut counter", "cut_counter",
+         "Non-positive integral term of the Rolling Launch speed-hold law (I <= 0)."),
+        ("lc_target_rpm", "LC target RPM", "target_rpm_native",
+         "raw * 12.5 rpm", 0,
+         "Latched Stationary Launch target RPM (map base plus live RAM offset)."),
+        ("lc_active_max_trim", "LC active max trim", "active_max_trim",
+         "raw deg", 0,
+         "Active ignition retard allowance (0 below Stationary approach band)."),
+        ("lc_cut_counter", "LC cut counter", "cut_counter",
          "raw count", 0,
-         "Wrapping count of Rolling Launch spark-cut requests."),
-        ("rl_consumed_q_sum", "RL consumed q sum", "consumed_q_sum",
+         "Wrapping count of Launch Control spark-cut requests."),
+        ("lc_consumed_q_sum", "LC consumed q sum", "consumed_q_sum",
          "raw count", 0,
          "Wrapping sum of consumed spark-cut fraction q in thousandths."),
-        ("rl_mode_trim", "RL mode and trim", "wire_mode_trim",
-         "field 0 through 5 raw deg; bits: 6 SPEED, 7 ACTUATION_READY", 0,
-         "Applied ignition trim in APC degrees with regulator and readiness flags."),
-        ("rl_efficiency", "RL trim efficiency", "wire_efficiency",
-         "field 0 through 9 raw / 10 percent; bits: 14 SPEED, 15 ACTUATION_READY", 1,
+        ("lc_mode_trim", "LC mode and trim", "wire_mode_trim",
+         "field 0 through 5 raw deg; bits: 6 ROLLING, 7 ACTUATION_READY", 0,
+         "Applied ignition trim in APC degrees with branch and readiness flags."),
+        ("lc_efficiency", "LC trim efficiency", "wire_efficiency",
+         "field 0 through 9 raw / 10 percent; bits: 14 ROLLING, 15 ACTUATION_READY", 1,
          "Torque efficiency e of the applied ignition trim."),
-        ("rl_status", "RL status", "wire_status",
-         "field 0 through 1 enumeration: 0 NONE, 1 RPM, 2 SPEED; "
+        ("lc_status", "LC status", "wire_status",
+         "field 0 through 1 enumeration: 0 NONE, 1 STATIONARY, 2 ROLLING; "
          "bits: 2 VALUE_VALID, 3 AGE_OK, 4 SOURCE_READY, 5 CANCEL, 6 RELEASED, 7 ACTUATION_READY", 0,
-         "Rolling Launch regulator kind, speed-gate checks, and accepted button flags."),
-        ("rl_speed_sample", "RL speed sample", "speed_sample",
+         "Launch Control branch, speed-gate checks, and accepted button flags."),
+        ("lc_speed_sample", "LC speed sample", "speed_sample",
          "raw / 10 km/h", 1,
-         "Vehicle speed read by Rolling Launch on its last pass."),
-        ("rl_rpm_sample", "RL RPM sample", "rpm_sample_native",
+         "Vehicle speed read by Launch Control on its last pass."),
+        ("lc_rpm_sample", "LC RPM sample", "rpm_sample_native",
          "raw * 12.5 rpm", 0,
-         "Engine speed read by Rolling Launch on its last pass."),
-        ("rl_selected_target", "RL target", "selected_target",
+         "Engine speed read by Launch Control on its last pass."),
+        ("lc_selected_target", "LC target", "selected_target",
          "raw count", 0,
-         "Latched Rolling Launch target (12.5 RPM counts or 0.1 km/h)."),
-        ("rl_stock_timing", "RL stock timing", "stock_command",
+         "Latched Launch Control target (12.5 RPM counts or 0.1 km/h)."),
+        ("lc_stock_timing", "LC stock timing", "stock_command",
          "110 - raw degBTDC", 0,
-         "Stock APC ignition command before Rolling Launch trim."),
-        ("rl_effective_timing", "RL effective timing", "effective_command",
+         "Stock APC ignition command before Launch Control trim."),
+        ("lc_effective_timing", "LC effective timing", "effective_command",
          "110 - raw degBTDC", 0,
-         "Effective APC ignition command after Rolling Launch trim and floor."),
-        ("rl_accepted_button", "RL accepted button", "accepted_button",
-         "enumeration: 2 CANCEL, 8 SET, 32 RELEASED", 0,
-         "Debounced ASCD button code seen by Rolling Launch."),
-        ("rl_speed_age", "RL speed age", "speed_age",
+         "Effective APC ignition command after Launch Control trim and floor."),
+        ("lc_accepted_button", "LC accepted button", "accepted_button",
+         "enumeration: 2 CANCEL, 8 SET, 16 RES, 32 RELEASED", 0,
+         "Debounced ASCD button code seen by Launch Control."),
+        ("lc_speed_age", "LC speed age", "speed_age",
          "raw * 10.24 ms", 0,
-         "Receive age of vehicle-speed frame 0x284 seen by Rolling Launch."),
-        ("rl_run_ticks", "RL run ticks", "run_ticks",
+         "Receive age of vehicle-speed frame 0x284 seen by Launch Control."),
+        ("lc_run_ticks", "LC run ticks", "run_ticks",
          "raw * 10.24 ms", 0,
-         "Duration of the current Rolling Launch ACTIVE hold."),
+         "Duration of the current Launch Control ACTIVE hold."),
+        ("lc_live_rpm_offset_1", "LC Map 1 RPM offset", "live_rpm_offset_1",
+         "raw * 12.5 rpm", 0,
+         "Live RAM Stationary Launch RPM offset for Map 1."),
+        ("lc_live_rpm_offset_2", "LC Map 2 RPM offset", "live_rpm_offset_2",
+         "raw * 12.5 rpm", 0,
+         "Live RAM Stationary Launch RPM offset for Map 2."),
+        ("lc_live_rpm_offset_3", "LC Map 3 RPM offset", "live_rpm_offset_3",
+         "raw * 12.5 rpm", 0,
+         "Live RAM Stationary Launch RPM offset for Map 3."),
+        ("lc_live_rpm_offset_4", "LC Map 4 RPM offset", "live_rpm_offset_4",
+         "raw * 12.5 rpm", 0,
+         "Live RAM Stationary Launch RPM offset for Map 4."),
+        ("lc_live_rpm_offset_5", "LC Map 5 RPM offset", "live_rpm_offset_5",
+         "raw * 12.5 rpm", 0,
+         "Live RAM Stationary Launch RPM offset for Map 5."),
+        ("lc_tach_display_timer", "LC tach display timer", "tach_display_timer",
+         "raw * 10.24 ms", 0,
+         "Remaining tachometer live-RPM display countdown (0..195 ticks)."),
+        ("lc_tach_display_rpm", "LC tach display RPM", "tach_display_rpm_native",
+         "raw * 12.5 rpm", 0,
+         "Stationary Launch target RPM currently shown on the tachometer."),
+        ("lc_adjust_status", "LC live adjust status", "adjust_status",
+         "bits: 0 PERMITTED, 1 TACH_ACTIVE, 2 BRAKE, 3 STATIONARY, 4 ACCEL, 5 CLAMP_MIN, 6 CLAMP_MAX", 0,
+         "Live Stationary RPM adjustment permission and clamp status flags."),
     )
     entries = []
     for name, label, state_key, scale, digits, desc in specs:
@@ -229,7 +264,7 @@ def _rolling_launch_entries():
                 width=width,
                 signed=signed,
                 scale=scale,
-                group="Rolling Launch",
+                group="Launch Control",
                 origin="runtime_state",
                 digits=digits,
                 description=desc,
@@ -387,33 +422,34 @@ def _kb_ram_entries(existing_names, existing_addresses):
 def _presets(available_names):
     candidates = (
         {
-            "id": "rl_regulator",
-            "label": "Rolling Launch Regulator",
+            "id": "lc_regulator",
+            "label": "Launch Control Regulator",
             "divider": 1,
             "slots": [
-                "rl_control_error",
-                "rl_law_output",
-                "rl_cut_fraction",
-                "rl_cut_counter",
-                "rl_mode_trim",
-                "rl_status",
-                "rl_efficiency",
-                "rl_consumed_q_sum",
+                "lc_control_error",
+                "lc_law_output",
+                "lc_cut_fraction",
+                "lc_cut_counter",
+                "lc_mode_trim",
+                "lc_status",
+                "lc_efficiency",
+                "lc_consumed_q_sum",
             ],
         },
         {
-            "id": "rl_inputs",
-            "label": "Rolling Launch Inputs & Timing",
+            "id": "lc_inputs",
+            "label": "Launch Control Inputs & Live RPM",
             "divider": 1,
             "slots": [
-                "rl_speed_sample",
-                "rl_rpm_sample",
-                "rl_selected_target",
-                "rl_stock_timing",
-                "rl_effective_timing",
-                "rl_accepted_button",
-                "rl_speed_age",
+                "lc_status",
+                "lc_target_rpm",
+                "lc_tach_display_rpm",
+                "lc_adjust_status",
+                "lc_stock_timing",
+                "lc_effective_timing",
                 "ignition_dwell_angle",
+                "lc_speed_sample",
+                "lc_speed_age",
             ],
         },
         {
@@ -487,7 +523,7 @@ def _presets(available_names):
 def build_catalog():
     """Build the complete JSON-serializable Dynamic Watch catalog for JK08A."""
     entries = []
-    entries.extend(_rolling_launch_entries())
+    entries.extend(_launch_control_entries())
     entries.extend(_rotational_idle_entries())
     entries.extend(_map_switching_and_telemetry_entries())
     existing_names = {entry["name"] for entry in entries}

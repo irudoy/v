@@ -2,7 +2,7 @@
 which own the patch design of `7mfk`.
 
 - The `[[hook]]` entries of `patches/map-switching-layout.toml`,
-  `patches/rolling-launch-layout.toml`, and `patches/can-telemetry-layout.toml`
+  `patches/launch-control-layout.toml`, and `patches/can-telemetry-layout.toml`
   give the `7mfk` hook words and, under the canonical keys of their features,
   their replacements in the `7mfk` targets. The features apply in that order:
   a later feature redirects the replacement of an earlier one, the stock of the
@@ -36,7 +36,7 @@ from kb.values import hexed
 
 LAYOUTS = {
     "map_switching": Path("patches/map-switching-layout.toml"),
-    "rolling_launch": Path("patches/rolling-launch-layout.toml"),
+    "rolling_launch": Path("patches/launch-control-layout.toml"),
     "can_telemetry": Path("patches/can-telemetry-layout.toml"),
 }
 RESERVATIONS = Path("patches/jk08a-runtime-reservations.toml")

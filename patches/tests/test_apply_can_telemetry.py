@@ -5,7 +5,7 @@ from patches import can_telemetry
 from patches import can_telemetry_assembly
 from patches import can_telemetry_layout
 from patches import jk08a_checksums as checksums
-from patches import rolling_launch_compose
+from patches import launch_control_compose
 
 
 class ApplyCanTelemetryTest(unittest.TestCase):
@@ -14,7 +14,7 @@ class ApplyCanTelemetryTest(unittest.TestCase):
         cls.layout = can_telemetry_layout.load_layout()
         cls.payloads = can_telemetry_assembly.load_payloads(cls.layout)
         cls.base = bytes(checksums.recalculate(
-            rolling_launch_compose.compose().data
+            launch_control_compose.compose().data
         ))
 
     def apply(self, configuration=None, source=None):
@@ -93,7 +93,7 @@ class ApplyCanTelemetryTest(unittest.TestCase):
 
     def test_partial_rolling_launch_base_is_rejected(self):
         source = bytearray(self.base)
-        source[0xD3900] ^= 1
+        source[0xD9000] ^= 1
         source = bytes(checksums.recalculate(source))
         with self.assertRaisesRegex(
             apply_can_telemetry.PatchError, "Rolling Launch unit"

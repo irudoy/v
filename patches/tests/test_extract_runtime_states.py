@@ -18,10 +18,10 @@ from patches import byte_diff
 from patches import calibration_ranges
 from patches import can_telemetry
 from patches import extract_calibration
+from patches import launch_control
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import preflash
-from patches import rolling_launch
 from patches import rom_checksums
 from patches import runtime_endpoints
 from patches import runtime_targets
@@ -316,13 +316,17 @@ def edited_runtime(rom, *, rolling=False, telemetry=False):
     edited = bytearray(built(rom))
     if rolling:
         span = target(rom).rolling_layout.configuration
-        record = rolling_launch.Calibration.from_bytes(edited[span.start : span.end])
+        record = launch_control.Calibration.from_bytes(edited[span.start : span.end])
         slots = list(record.slots)
-        slots[1] = replace(slots[1], integral_gain=3)  # Map 2 Ki.
-        # Editor fields of the current Rolling Launch record: Map 1 disabled,
-        # Map 2 enabled, no speed floor, and a 301-tick run timeout.
+        slots[1] = replace(slots[1], rolling_ki=3)  # Map 2 Ki.
+        # Editor fields of the current Launch Control record: Map 2 enabled,
+        # rolling min speed 40 km/h, and a 301-tick rolling run timeout.
         record = replace(
-            record, enable_mask=0x02, min_speed=0, run_timeout_ticks=301,
+            record,
+            stationary_enable_mask=0x02,
+            rolling_enable_mask=0x02,
+            rolling_min_speed=400,
+            rolling_timeout_ticks=301,
             slots=tuple(slots),
         )
         edited[span.start : span.end] = record.to_bytes()
@@ -405,7 +409,7 @@ def speed_hold_unlatched(rom, data, part):
     if part == "runtime":
         units.append(("wrappers", SPEED_HOLD_WRAPPERS))
         start = endpoint.record.start
-        source[start + 3] = rolling_launch.Mode.HOLD
+        source[start + 3] = 1  # Historical Mode.HOLD
         source[start + 0x23] = 0
     for key, blob in units:
         unit = endpoint_images.unit(endpoint, key)
@@ -553,7 +557,11 @@ def legacy_pre_cruise_free_image():
     """Return a coherent pre-cruise-free JK08A build with valid checksums."""
     current = target("JK08A")
     map_layout = current.map_layout
-    data = bytearray(built("JK08A"))
+    data = bytearray(
+        endpoint_images.without_rolling_layer(
+            current, without_telemetry("JK08A", built("JK08A"))
+        )
+    )
     for key, payload in (
         ("selector_host", LEGACY_PRE_CF_SELECTOR_HOST),
         ("startup_wrapper", LEGACY_PRE_CF_STARTUP_WRAPPER),
@@ -623,7 +631,11 @@ def test_legacy_pre_cruise_free_map_endpoint_upgrades_cleanly():
     family = target("JK08A").map_layout.families[0]
     source = bytearray(legacy_pre_cruise_free_image())
     source[family.canonical_address] ^= 0x05
-    upgraded = build_rom.upgrade_image(closed("JK08A", source), rom="JK08A")
+    upgraded = build_rom.upgrade_image(
+        closed("JK08A", source),
+        rom="JK08A",
+        profile=build_rom.builtin_profile("JK08A"),
+    )
     assert upgraded.data[family.canonical_address] == source[family.canonical_address]
     cf = target("JK08A").map_layout.cruise_free
     ee = target("JK08A").map_layout.eeprom_persistence
@@ -879,10 +891,11 @@ def test_editor_settings_need_their_profile_or_an_explicit_replacement(rom, comp
     extraction = extract_calibration.extract(source, rom=rom)
     profile = build_rom.builtin_profile(target(rom).family)
     if component == "rolling_launch":
-        assert extraction.rolling.enable_mask == 0x02
-        assert extraction.rolling.min_speed == 0
-        assert extraction.rolling.slots[1].integral_gain == 3
-        assert extraction.rolling.run_timeout_ticks == 301
+        assert extraction.rolling.stationary_enable_mask == 0x02
+        assert extraction.rolling.rolling_enable_mask == 0x02
+        assert extraction.rolling.rolling_min_speed == 400
+        assert extraction.rolling.slots[1].rolling_ki == 3
+        assert extraction.rolling.rolling_timeout_ticks == 301
         assert extraction.telemetry == profile.telemetry
     else:
         assert extraction.rolling == profile.calibration
@@ -902,12 +915,12 @@ def test_editor_enabling_only_map_1_travels_in_the_profile(rom):
     span = target(rom).rolling_layout.configuration
     builtin = build_rom.builtin_profile(target(rom).family).calibration
     edited = bytearray(built(rom))
-    # The built-in profile observes with every map disabled.
+    # The built-in profile has every map disabled for both branches.
     assert edited[span.start : span.end] == builtin.to_bytes()
-    assert builtin.mode == rolling_launch.Mode.OBSERVE and builtin.enable_mask == 0
-    edited[span.start + 4] |= 1  # The enable mask follows the mode byte.
+    assert builtin.stationary_enable_mask == 0 and builtin.rolling_enable_mask == 0
+    edited[span.start + 5] |= 1  # stationary_enable_mask at offset 0x05.
     extraction = extract(edited, rom)
-    assert extraction.rolling == replace(builtin, enable_mask=1)
+    assert extraction.rolling == replace(builtin, stationary_enable_mask=1)
     with pytest.raises(apply_calibration.ApplicationError, match="rolling_launch"):
         apply_calibration.apply(built(rom), extraction.calibration)
 
@@ -966,7 +979,7 @@ def test_ceiling_latch_runtime_without_the_spark_cut_is_refused():
     data[wrappers.start : wrappers.end] = CEILING_LATCH_WRAPPERS
     # The built-in profile of that runtime observes on Map 1.
     record = runtime_endpoints.historical_endpoint(SCHEMA_4).record
-    data[record.start + 3] = rolling_launch.Mode.OBSERVE
+    data[record.start + 3] = 0  # Historical Mode.OBSERVE
     data = closed("JK08A", data)
     with pytest.raises(
         runtime_endpoints.EndpointError,
@@ -998,8 +1011,8 @@ def _rolling_cases():
         diagnostic.stock.to_bytes(4, layout.byte_order)
     )
     invalid_configuration = bytearray(base)
-    # A zero speed-window width is outside the record contract.
-    invalid_configuration[layout.configuration.start + 18] = 0
+    # A zero speed-window width (offset +0x20 in LCCF v1) is outside the record contract.
+    invalid_configuration[layout.configuration.start + 0x20] = 0
     mixed_schema = bytearray(base)
     retired = runtime_endpoints.historical_endpoint("schema-1-bandless").record
     mixed_schema[retired.start : retired.end] = SCHEMA_1_RECORD

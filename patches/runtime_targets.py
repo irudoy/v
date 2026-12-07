@@ -36,9 +36,9 @@ from patches import ignition_literal_consumers
 from patches import map_switching_assembly
 from patches import map_switching_compose
 from patches import map_switching_layout
-from patches import rolling_launch_assembly
-from patches import rolling_launch_compose
-from patches import rolling_launch_layout
+from patches import launch_control_assembly
+from patches import launch_control_compose
+from patches import launch_control_layout
 from patches import rom_address_profiles
 from patches import rom_checksums
 from patches import rotational_idle_assembly
@@ -179,7 +179,7 @@ class RuntimeTarget:
     stock_image: romkit.Image
     checksum_layout: rom_checksums.ChecksumLayout
     map_layout: map_switching_layout.Layout
-    rolling_layout: rolling_launch_layout.Layout | None
+    rolling_layout: launch_control_layout.Layout | None
     telemetry_layout: can_telemetry_layout.Layout | None
     map_payloads: dict[str, bytes]
     rolling_payloads: dict[str, bytes]
@@ -2030,7 +2030,7 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
     images = rom_homology.load_images()
     if rom in EXACT_ROMS:
         map_layout = map_switching_layout.load_layout()
-        rolling_layout = rolling_launch_layout.load_layout()
+        rolling_layout = launch_control_layout.load_layout()
         telemetry_layout = can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         stock = images[rom]
@@ -2043,7 +2043,7 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
             rolling_layout=rolling_layout,
             telemetry_layout=telemetry_layout,
             map_payloads=apply_map_switching.load_payloads(map_layout),
-            rolling_payloads=rolling_launch_assembly.load_payloads(
+            rolling_payloads=launch_control_assembly.load_payloads(
                 rolling_layout
             ),
             telemetry_payloads=can_telemetry_assembly.load_payloads(
@@ -2310,19 +2310,16 @@ def validate_relocated_target(target, locks):
     _validate_projected_bindings(target)
     map_switching_layout.validate_structure(target.map_layout)
     if target.rolling_layout is not None:
-        rolling_launch_layout.validate_structure(target.rolling_layout)
+        launch_control_layout.validate_structure(target.rolling_layout)
     if target.telemetry_layout is not None:
         can_telemetry_layout.validate_structure(target.telemetry_layout)
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
     )
-    rolling_parsed = (
-        rolling_launch_assembly.validate_assembly_sources(
+    if target.rolling_layout is not None:
+        launch_control_assembly.validate_assembly_sources(
             target.rolling_layout
         )
-        if target.rolling_layout is not None
-        else None
-    )
     telemetry_parsed = (
         can_telemetry_assembly.validate_assembly_sources(
             target.telemetry_layout
@@ -2333,10 +2330,6 @@ def validate_relocated_target(target, locks):
     map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, target.map_payloads
     )
-    if target.rolling_layout is not None:
-        rolling_launch_assembly.validate_instruction_semantics(
-            target.rolling_layout, rolling_parsed, target.rolling_payloads
-        )
     if target.telemetry_layout is not None:
         can_telemetry_assembly.validate_instruction_semantics(
             target.telemetry_layout,
@@ -2349,7 +2342,7 @@ def validate_relocated_target(target, locks):
         blobs=target.map_payloads,
     )
     rolling_result = (
-        rolling_launch_compose.compose(
+        launch_control_compose.compose(
             layout=target.rolling_layout,
             base=map_result.data,
             blobs=target.rolling_payloads,

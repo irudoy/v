@@ -415,3 +415,66 @@ def test_launch_control_assembly_sources_and_entries():
         1 for pu in parsed.values() for st in pu.statements if st.kind == "instruction"
     )
     assert total_insns == layout.assembled_instruction_count
+
+
+def test_launch_control_composition_lock_and_closed_writes():
+    from patches import launch_control_compose as lc_compose
+    from patches import launch_control_layout as lc_layout
+
+    layout = lc_layout.load_layout()
+    result = lc_compose.compose(layout=layout)
+    assert result.sha256 == layout.expected_composition_sha256
+    assert result.instruction_count == layout.assembled_instruction_count
+    assert result.diagnostic_count == len(layout.diagnostics)
+    cfg = result.data[layout.configuration.start : layout.configuration.end]
+    eff = result.data[layout.efficiency.start : layout.efficiency.end]
+    assert len(cfg) == lc.CONFIG_SIZE
+    assert len(eff) == lc.EFFICIENCY_TABLE_SIZE
+
+
+def test_apply_launch_control_patches_and_verifies_checksums():
+    from patches import apply_launch_control
+    from patches import jk08a_checksums as checksums
+    from patches import launch_control_compose as lc_compose
+
+    base = bytes(checksums.recalculate(lc_compose.build_base_composition().data))
+    cal = replace(
+        lc.Calibration(),
+        stationary_enable_mask=0x06,
+        rolling_enable_mask=0x04,
+    )
+    efficiency = lc_compose.efficiency_table(base)
+    result = apply_launch_control.patch_image(
+        base,
+        calibration=cal,
+        efficiency=efficiency,
+        expected_source_sha256=None,
+    )
+    assert checksums.verify(result.data).valid
+    assert result.configuration == cal.to_bytes()
+    assert result.efficiency == efficiency.to_bytes()
+    assert result.instruction_count == 2163
+
+
+def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit():
+    from patches import build_rom
+    from patches import jk08a_checksums as checksums
+    from patches import launch_control_layout as lc_layout
+    from patches import preflash
+    from patches import refresh_launch_control
+    from patches import runtime_targets
+
+    target = runtime_targets.load_runtime_target("JK08A")
+    built = build_rom.build_image(target.stock_image.data, rom="JK08A").data
+    edited = bytearray(built)
+    edited[build_rom.TRIM_TABLE_ADDRESS + 7] ^= 0x01
+    edited = bytes(checksums.recalculate(edited))
+
+    with pytest.raises(preflash.PreflashError, match="refresh_launch_control.py"):
+        preflash.check_image(edited, "JK08A")
+
+    refreshed_data, _report = refresh_launch_control.refresh(edited)
+    assert checksums.verify(refreshed_data).valid
+    span = lc_layout.load_layout().efficiency
+    assert refreshed_data[span.start : span.end] == build_rom.efficiency_table(edited).to_bytes()
+    assert preflash.check_image(refreshed_data, "JK08A").runtime == "current"

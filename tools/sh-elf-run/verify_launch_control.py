@@ -41,6 +41,33 @@ HARNESS_SOURCE = TOOL_DIR / "launch_control_harness.c"
 STUB_LOG = 0x0100FE00
 STOCK_F_AXIS_ADDR = 0x0001199E
 STOCK_F_VALUES_ADDR = 0x00011D24
+RETURN_STUB = bytes.fromhex("000b0009")
+FEEDBACK_SERIALIZER_STUB = bytes.fromhex("d103e0b52100000b00090009000901003ada")
+
+
+def install_stock_return_stubs(fixture, base_layout, launch_layout):
+    """Stub external stock callees of the Launch Control layer for downstream verifiers."""
+    base_hooks = {hook.key: hook for hook in base_layout.hooks}
+    launch_hooks = launch_layout.hook_by_key
+    targets = {
+        base_hooks["selector_host_call"].stock,
+        base_hooks["startup_initializer"].stock,
+        launch_hooks["displaced_periodic_task"].stock,
+        launch_hooks["primary_ignition_command"].stock,
+    }
+    expected = {0x000D09D8, 0x0002C648, 0x000A9554, 0x0002A892}
+    if targets != expected:
+        raise VerificationError(f"Launch Control stock stub targets differ: {sorted(targets)}")
+    if base_layout.eeprom_persistence is not None:
+        targets.add(base_layout.eeprom_persistence.stock_sci2_acquire)
+        targets.add(base_layout.eeprom_persistence.stock_sci2_release)
+    for address in targets:
+        fixture[address : address + len(RETURN_STUB)] = RETURN_STUB
+    serializer = base_hooks["cruise_feedback_serializer"].stock
+    if serializer != 0x000C5372:
+        raise VerificationError(f"feedback serializer target differs: {serializer:#x}")
+    fixture[serializer : serializer + len(FEEDBACK_SERIALIZER_STUB)] = FEEDBACK_SERIALIZER_STUB
+    return len(targets) + 1
 
 
 class VerificationError(RuntimeError):

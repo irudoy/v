@@ -9,8 +9,8 @@ import pytest
 
 from kb import targets as kb_targets
 
+from patches import launch_control as rolling_launch
 from patches import map_switching_layout as layout_model
-from patches import rolling_launch
 
 
 ROOT = Path(__file__).resolve().parents[2]

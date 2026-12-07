@@ -1,0 +1,138 @@
+"""Tests for exact-family Launch Control (LCCF v1) editor definitions."""
+
+import struct
+import unittest
+import xml.etree.ElementTree as ET
+
+from patches import launch_control as contract
+from patches import launch_control_layout
+from tools.mapkit import emit_def
+from tools.mapkit import launch_control as projection_module
+from tools.mapkit import tunerpro
+
+
+class LaunchControlDefinitionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.layout = launch_control_layout.load_layout()
+        cls.base = cls.layout.configuration.start
+
+    def test_controls_match_lccf_v1_layout_and_do_not_overlap(self):
+        occupied = set()
+        for control in projection_module.ALL_CONTROLS:
+            width = 1 if control.storagetype == "uint8" else 2
+            span = set(range(control.offset, control.offset + width))
+            self.assertEqual(occupied & span, set(), f"overlap on {control.key}")
+            occupied |= span
+            self.assertLessEqual(control.offset + width, contract.CONFIG_SIZE)
+
+        # Bitwise enable masks and pedal switch must stay disjoint from scalar controls.
+        self.assertNotIn(projection_module.STATIONARY_ENABLE_MASK_OFFSET, occupied)
+        self.assertNotIn(projection_module.ROLLING_ENABLE_MASK_OFFSET, occupied)
+        self.assertEqual(
+            {
+                projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET,
+                projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET + 1,
+            } & occupied,
+            set(),
+        )
+        # Efficiency table stays outside the configuration record and hidden.
+        self.assertEqual(self.layout.configuration.size, contract.CONFIG_SIZE)
+        self.assertEqual(len(projection_module.ALL_CONTROLS), 50)
+
+    def test_slot_offsets_match_packed_slot_record(self):
+        stride = struct.calcsize(contract.SLOT_FORMAT)
+        self.assertEqual(stride, 12)
+        by_key = {control.key: control for control in projection_module.SLOT_CONTROLS}
+        for index in range(contract.SLOT_COUNT):
+            slot_base = contract.SLOT_OFFSET + index * stride
+            expected = {
+                "stationary_rpm_native": (0x00, "uint16"),
+                "stationary_soft_width_native": (0x02, "uint16"),
+                "rolling_ki": (0x04, "uint16"),
+                "stationary_trim": (0x06, "uint8"),
+                "rolling_trim": (0x07, "uint8"),
+                "floor_command": (0x08, "uint8"),
+            }
+            for field, (rel, storage) in expected.items():
+                ctrl = by_key[f"map_{index + 1}_{field}"]
+                self.assertEqual(ctrl.offset, slot_base + rel)
+                self.assertEqual(ctrl.storagetype, storage)
+
+    def test_projection_emits_50_tables_2_bitwise_switches_and_1_pedal_switch(self):
+        result = projection_module.project_definition_model(
+            {}, {"table": {}}, self.layout, target_rom="JK08A"
+        )
+        self.assertEqual(result.table_count, 50)
+        self.assertEqual(result.switch_count, 1)
+        self.assertEqual(result.bitwise_switch_count, 2)
+        self.assertEqual(result.enable_bit_count, 10)
+        self.assertEqual(result.masked_view_count, 0)
+        self.assertEqual(result.editor_view_count, 53)
+        self.assertEqual(
+            result.stationary_enable_mask_address,
+            f"{self.base + projection_module.STATIONARY_ENABLE_MASK_OFFSET:08x}",
+        )
+        self.assertEqual(
+            result.rolling_enable_mask_address,
+            f"{self.base + projection_module.ROLLING_ENABLE_MASK_OFFSET:08x}",
+        )
+        self.assertEqual(
+            result.pedal_requirement_address,
+            f"{self.base + projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET:08x}",
+        )
+        # Trim controls reference refresh_launch_control.py.
+        for index in range(1, contract.SLOT_COUNT + 1):
+            for field in ("stationary_trim", "rolling_trim"):
+                addr = result.address(f"map_{index}_{field}")
+                self.assertIn("refresh_launch_control.py", result.maps[addr]["note"])
+
+    def test_romraider_and_tunerpro_render_all_launch_control_views(self):
+        result = projection_module.project_definition_model(
+            {},
+            {
+                "table": {},
+                "rom": {
+                    "author": "test",
+                    "title": "JK08A",
+                    "description": "test",
+                    "year": "2007",
+                    "make": "Nissan",
+                    "model": "Skyline",
+                    "submodel": "250GT",
+                    "filesize": "1048576",
+                },
+            },
+            self.layout,
+            target_rom="JK08A",
+        )
+        calibrations = [result.maps[addr] for _, addr in result.control_addresses]
+        xml_lines = []
+        for cal in calibrations:
+            xml_lines.extend(emit_def.table_xml(cal, result.overrides, {}, "JK08A"))
+        bitwise = emit_def.bitwise_switches(result.overrides)
+        for idx, entry in enumerate(bitwise, 1):
+            xml_lines.extend(emit_def.bitwise_switch_xml(entry, idx))
+        switches = result.overrides["switch"]
+        for idx, entry in enumerate(switches, 1):
+            xml_lines.extend(emit_def.switch_xml(entry, idx))
+        xml_text = "<rom>" + "\n".join(xml_lines) + "</rom>"
+        root = ET.fromstring(xml_text)
+        self.assertEqual(len(root.findall("./table")), 53)
+
+        image = b"\xff" * 0x100000
+        xdf_text, stats = tunerpro.render(
+            "JK08A", image, calibrations, {}, result.overrides, {}, [], switches, bitwise
+        )
+        ET.fromstring(xdf_text)
+        self.assertEqual(stats["calibration_tables"], 50)
+        self.assertEqual(stats["bitwise_flags"], 10)
+        for slot in range(1, 6):
+            self.assertIn(f"Map {slot} - Stationary Launch Enable", xml_text)
+            self.assertIn(f"Map {slot} - Rolling Launch Enable", xml_text)
+            self.assertIn(f"Map {slot} - Stationary Launch Enable", xdf_text)
+            self.assertIn(f"Map {slot} - Rolling Launch Enable", xdf_text)
+
+
+if __name__ == "__main__":
+    unittest.main()

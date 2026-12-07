@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 from patches import build_rom
-from patches import rolling_launch as model
+from patches import launch_control as model
 from patches import rom_checksums
 from patches import runtime_endpoints
 from patches import runtime_targets
@@ -24,11 +24,13 @@ from tools.logs import can_telemetry_schema
 from tools.logs import rolling_launch_audit as audit
 
 
-SLOT = model.Slot(integral_gain=3)
+SLOT = model.Slot(rolling_ki=3)
 MODEL_CALIBRATION = replace(
     model.Calibration(),
-    mode=model.Mode.HOLD,
-    enable_mask=0x01,
+    stationary_enable_mask=0x01,
+    rolling_enable_mask=0x01,
+    stationary_trim_band_native=0,
+    u_rate_limit=50,
     slots=(SLOT,) * model.SLOT_COUNT,
 )
 TABLE = model.EfficiencyTable()
@@ -58,7 +60,7 @@ def historical_calibration(calibration=MODEL_CALIBRATION, slots=None, hold=True)
         abort_above=calibration.abort_above,
         abort_below=calibration.abort_below,
         slots=slots or tuple(
-            audit.HoldSlot(slot.integral_gain) for slot in calibration.slots
+            audit.HoldSlot(slot.rolling_ki) for slot in calibration.slots
         ),
         schema=5,
     )
@@ -71,8 +73,8 @@ RPM = 320
 SPEEDS = (500, 505, 512, 520, 526, 530, 528, 522, 515, 510, 506, 503, 500, 498)
 # The RPM regulator: a standing launch at the target of the slot.
 RPM_SLOT = model.Slot(
-    integral_gain=3, max_trim_rpm=10, floor_command=120, launch_rpm_native=300,
-    launch_soft_width_native=40,
+    rolling_ki=3, stationary_trim=10, floor_command=120, stationary_rpm_native=300,
+    stationary_soft_width_native=40,
 )
 RPM_CALIBRATION = replace(MODEL_CALIBRATION, slots=(RPM_SLOT,) * model.SLOT_COUNT)
 RPMS = (320, 310, 302, 299, 290, 281, 268, 275, 288, 297, 301, 305)
@@ -85,14 +87,18 @@ VIEWS = audit.CURRENT_VIEWS + (
 DWELL = 88
 
 
-def inputs(speed, button=model.BUTTON_CANCEL, active_index=0, rpm=RPM):
+def inputs(
+    speed, button=model.BUTTON_CANCEL, active_index=0, rpm=RPM, *,
+    brake_pressed=False, pedal=100,
+):
     return model.Inputs(
         button=button,
         active_index=active_index,
         speed=speed,
         rpm_native=rpm,
-        pedal=100,
+        pedal=pedal,
         coolant=120,
+        brake_pressed=brake_pressed,
         hcan1_state=model.HCAN1_INITIALIZED_MASK,
         port_input_state=model.PL4_READY_MASK,
         speed_wire_word=speed * 10,
@@ -102,7 +108,7 @@ def inputs(speed, button=model.BUTTON_CANCEL, active_index=0, rpm=RPM):
 def simulate(
     speeds, *, rpms=None, idle_before=2, released_after=6,
     calibration=MODEL_CALIBRATION, table=TABLE, active_index=0,
-    stock_command=90, dwell=DWELL,
+    stock_command=90, dwell=DWELL, brake=False,
 ):
     """Snapshots of the model with the spark actuator and the ignition
     adapter between ticks.
@@ -113,11 +119,16 @@ def simulate(
     rpms = rpms or (RPM,) * len(speeds)
     state = model.RuntimeState()
     cut = model.SparkCutState(accumulators=model.SPARK_CYLINDER_OFFSETS)
+    active_button = model.BUTTON_RELEASED if brake else model.BUTTON_CANCEL
+    active_pedal = 200 if brake else 100
     schedule = (
         [inputs(speeds[0], model.BUTTON_RELEASED, active_index, rpms[0])]
         * idle_before
         + [
-            inputs(speed, active_index=active_index, rpm=rpm)
+            inputs(
+                speed, button=active_button, active_index=active_index,
+                rpm=rpm, brake_pressed=brake, pedal=active_pedal,
+            )
             for speed, rpm in zip(speeds, rpms)
         ]
         + [inputs(speeds[-1], model.BUTTON_RELEASED, active_index, rpms[-1])]
@@ -469,10 +480,11 @@ class HoldAuditTest(unittest.TestCase):
                     )
 
     def test_the_run_uses_the_slot_of_the_selected_map(self):
-        trimmed = model.Slot(integral_gain=2, max_trim_speed=20, floor_command=120)
+        trimmed = model.Slot(rolling_ki=2, rolling_trim=20, floor_command=120)
         model_calibration = replace(
             MODEL_CALIBRATION,
-            enable_mask=0x08,
+            stationary_enable_mask=0x08,
+            rolling_enable_mask=0x08,
             slots=(SLOT,) * 3 + (trimmed, SLOT),
         )
         calibration = historical_calibration(model_calibration, slots=(
@@ -539,7 +551,7 @@ class HoldAuditTest(unittest.TestCase):
         self.assertAlmostEqual(audit.EVENTS_PER_COUNT_TICK, 0.0064)
 
 
-TRIM_SLOT = model.Slot(integral_gain=3, max_trim_speed=20, floor_command=120)
+TRIM_SLOT = model.Slot(rolling_ki=3, rolling_trim=20, floor_command=120)
 TRIM_CALIBRATION = replace(MODEL_CALIBRATION, slots=(TRIM_SLOT,) * model.SLOT_COUNT)
 
 
@@ -551,15 +563,15 @@ def speed_run(**options):
 def rpm_run(**options):
     """Snapshots of a standing RPM-regulator run."""
     return simulate(
-        (0,) * len(RPMS), rpms=RPMS, calibration=RPM_CALIBRATION, **options
+        (0,) * len(RPMS), rpms=RPMS, calibration=RPM_CALIBRATION, brake=True, **options
     )
 
 
 SPEED_SETTINGS = current_calibration(TRIM_CALIBRATION, TRIM_TABLE)
 RPM_SETTINGS = current_calibration(RPM_CALIBRATION)
 KINDS = {
-    "SPEED": (speed_run, SPEED_SETTINGS, model.RegulatorKind.SPEED),
-    "RPM": (rpm_run, RPM_SETTINGS, model.RegulatorKind.RPM),
+    "SPEED": (speed_run, SPEED_SETTINGS, model.Branch.ROLLING),
+    "RPM": (rpm_run, RPM_SETTINGS, model.Branch.STATIONARY),
 }
 
 
@@ -577,8 +589,7 @@ class CurrentRunTest(unittest.TestCase):
             model.decode_state(*model.encode_state(
                 replace(model.RuntimeState(), **{
                     "phase": model.Phase.ACTIVE,
-                    "active_mode_snapshot": model.Mode.HOLD,
-                    "regulator_kind": model.RegulatorKind.SPEED,
+                    "branch": model.Branch.ROLLING,
                     "run_ticks": 3, "target_speed": 500, "selected_target": 500,
                     "law_output": 700, "torque_fraction": 700,
                     "applied_trim": 20, "active_max_trim": 20,
@@ -597,7 +608,7 @@ class CurrentRunTest(unittest.TestCase):
         self.assertEqual(state.wire_efficiency & audit.EFFICIENCY_VALUE_MASK, 824)
         self.assertTrue(state.wire_efficiency >> audit.EFFICIENCY_SPEED_BIT & 1)
         self.assertTrue(state.wire_efficiency >> audit.EFFICIENCY_READY_BIT & 1)
-        self.assertEqual(state.wire_status & audit.STATUS_KIND_MASK, model.RegulatorKind.SPEED)
+        self.assertEqual(state.wire_status & audit.STATUS_KIND_MASK, model.Branch.ROLLING)
         self.assertEqual(state.wire_status & audit.STATUS_INPUTS_MASK, audit.STATUS_INPUTS_MASK)
         self.assertEqual(
             state.wire_status & audit.STATUS_BUTTON_MASK, 1 << audit.STATUS_CANCEL_BIT
@@ -616,9 +627,14 @@ class CurrentRunTest(unittest.TestCase):
                 self.assertEqual(run.kind, kind)
                 self.assertEqual(run.failures, ())
                 self.assertEqual(run.law_ticks, run.end_tick - run.start_tick + 1)
-                self.assertEqual(run.abort_reason, model.AbortReason.BUTTON_RELEASED)
+                expected_abort = (
+                    model.AbortReason.BUTTON_RELEASED
+                    if kind == model.Branch.ROLLING
+                    else model.AbortReason.BRAKE_RELEASED
+                )
+                self.assertEqual(run.abort_reason, expected_abort)
                 self.assertEqual(run.floor_ticks, 0)
-                if kind == model.RegulatorKind.SPEED:
+                if kind == model.Branch.ROLLING:
                     self.assertEqual(run.target_speed, (500.0, 500.0))
                 else:
                     self.assertIsNone(run.target_speed)
@@ -920,15 +936,17 @@ class CurrentRunTest(unittest.TestCase):
         self.assertEqual([run.target_check for run in runs], [None, "unchecked"])
         self.assertTrue(all(run.failures == () for run in runs))
 
-    def test_an_rpm_target_off_the_map_slot_fails(self):
+    def test_an_rpm_target_changing_in_run_fails(self):
         samples = configure(rpm_run(), *RL6_INPUTS)
         (run,) = audit.audit_hold(samples, RPM_SETTINGS)
         self.assertEqual(run.target_check, "checked")
-        tampered = [
-            replace(s, selected_target=RPM_SLOT.launch_rpm_native + 5)
-            if s.selected_target is not None and s.phase == model.Phase.ACTIVE else s
-            for s in samples
-        ]
+        first_active = next(
+            i for i, s in enumerate(samples)
+            if s.selected_target is not None and s.phase == model.Phase.ACTIVE
+        )
+        tampered = changed(
+            samples, first_active, selected_target=RPM_SLOT.stationary_rpm_native + 5
+        )
         (run,) = audit.audit_hold(tampered, RPM_SETTINGS)
         self.assertNotEqual(run.failures, ())
 
@@ -1181,14 +1199,8 @@ class VetoTest(unittest.TestCase):
         self.assertIsNone(run.veto.classified_share)
 
     def test_observe_mode_has_no_veto(self):
-        observe = current_calibration(
-            replace(TRIM_CALIBRATION, mode=model.Mode.OBSERVE), TRIM_TABLE
-        )
-        samples = configure(
-            simulate(SPEEDS, calibration=replace(TRIM_CALIBRATION, mode=model.Mode.OBSERVE),
-                     table=TRIM_TABLE),
-            *RL6_INPUTS,
-        )
+        observe = replace(SPEED_SETTINGS, hold=False)
+        samples = configure(speed_run(), *RL6_INPUTS)
         (run,) = audit.audit_hold(samples, observe)
         self.assertIsNone(run.veto)
 
@@ -1255,9 +1267,9 @@ class VetoTest(unittest.TestCase):
                 self.assertEqual(run.failures, ())
                 classified = run.veto.classified_ticks
                 self.assertTrue(classified)
-                rpm = kind == model.RegulatorKind.RPM
+                rpm = kind == model.Branch.STATIONARY
                 target = (
-                    settings.slot(0).launch_rpm_native if rpm else next(
+                    settings.slot(0).stationary_rpm_native if rpm else next(
                         samples[index].selected_target for index in active
                         if samples[index].selected_target is not None
                     )
@@ -1326,14 +1338,8 @@ class VetoTest(unittest.TestCase):
             run.regulation["other"].error,
             (min(expected), statistics.fmean(expected), max(expected)),
         )
-        observe = current_calibration(
-            replace(TRIM_CALIBRATION, mode=model.Mode.OBSERVE), TRIM_TABLE
-        )
-        samples = configure(
-            simulate(SPEEDS, calibration=replace(TRIM_CALIBRATION, mode=model.Mode.OBSERVE),
-                     table=TRIM_TABLE),
-            *RL6_INPUTS,
-        )
+        observe = replace(SPEED_SETTINGS, hold=False)
+        samples = configure(speed_run(), *RL6_INPUTS)
         (run,) = audit.audit_hold(samples, observe)
         self.assertIsNone(run.regulation)
 
@@ -1532,7 +1538,7 @@ class DemoRecordingTest(unittest.TestCase):
     def test_a_selected_hold_configuration_leaves_no_coverage_gap(self):
         settings = current_calibration()
         with tempfile.TemporaryDirectory() as directory:
-            for preset_id in (None, "rl_regulator", "rl_inputs"):
+            for preset_id in (None, "lc_regulator", "lc_inputs"):
                 with self.subTest(preset=preset_id):
                     capture = audit.read_trc(demo_trc(directory, preset_id))
                     (run,) = audit.audit_hold(

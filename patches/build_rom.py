@@ -36,7 +36,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import apply_map_switching
-from patches import apply_rolling_launch
+from patches import apply_launch_control
 from patches import apply_can_telemetry
 from patches import apply_rotational_idle
 from patches import byte_diff
@@ -50,8 +50,8 @@ from patches import map_switching_compose
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import map_switching_layout
-from patches import rolling_launch
-from patches import rolling_launch_compose
+from patches import launch_control
+from patches import launch_control_compose
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import rotational_idle_compose
@@ -64,13 +64,13 @@ AUTO_ROM = "auto"
 ROM_SERIES = "sh7058_7mfkavn86"
 CANONICAL_ROM = "JK08A"
 SUPPORTED_ROMS = runtime_targets.SUPPORTED_ROMS
-PROFILE_SCHEMA_VERSION = 4
-MANIFEST_SCHEMA_VERSION = 5
+PROFILE_SCHEMA_VERSION = 5
+MANIFEST_SCHEMA_VERSION = 6
 TOOL_NAME = "patches/build_rom.py"
-OBSERVE_PROFILE_NAME = "observe"
+DISABLED_PROFILE_NAME = "disabled"
 
 PROFILE_REQUIRED_ROOT_KEYS = frozenset(
-    ("schema_version", "rom", "name", "rolling_launch")
+    ("schema_version", "rom", "name", "launch_control")
 )
 PROFILE_OPTIONAL_ROOT_KEYS = frozenset(
     ("can_telemetry", "map_switching", "rotational_idle")
@@ -101,13 +101,20 @@ MAP_SWITCHING_PROFILE_KEYS = frozenset((
     *MAP_SWITCHING_INTEGER_KEYS,
     *MAP_SWITCHING_EEPROM_KEYS,
 ))
-ROLLING_INTEGER_KEYS = (
+LAUNCH_CONTROL_INTEGER_KEYS = (
     "coolant_min",
     "coolant_max",
-    "min_speed",
-    "max_speed",
+    "speed_frame_age_limit",
+    "stationary_max_speed",
+    "rolling_min_speed",
+    "rolling_max_speed",
     "min_rpm_native",
-    "min_pedal",
+    "stationary_min_pedal",
+    "rolling_min_pedal",
+    "stationary_trim_band_native",
+    "rpm_step_native",
+    "live_rpm_min_native",
+    "live_rpm_max_native",
     "target_speed_offset",
     "window_width",
     "window_top",
@@ -115,38 +122,27 @@ ROLLING_INTEGER_KEYS = (
     "integrator_limit",
     "abort_above",
     "abort_below",
-    "run_timeout_ticks",
+    "stationary_timeout_ticks",
+    "rolling_timeout_ticks",
     "rearm_ticks",
-    "speed_frame_age_limit",
 )
-# Per-map settings: one integer for every map, or an array of one integer per
-# map. The launch fields and the integral gain are required; a missing trim of
-# either mode or a missing timing floor is 0.
-ROLLING_SLOT_KEYS = (
-    "launch_rpm_native",
-    "launch_speed_threshold",
-    "launch_soft_width_native",
-    "integral_gain",
-    "max_trim_rpm",
-    "max_trim_speed",
+LAUNCH_CONTROL_SLOT_KEYS = (
+    "stationary_rpm_native",
+    "stationary_soft_width_native",
+    "rolling_ki",
+    "stationary_trim",
+    "rolling_trim",
     "floor_command",
 )
-ROLLING_OPTIONAL_KEYS = frozenset(
-    ("max_trim_rpm", "max_trim_speed", "floor_command")
-)
-ROLLING_PROFILE_KEYS = frozenset(
-    ("mode", "enabled_maps", *ROLLING_INTEGER_KEYS, *ROLLING_SLOT_KEYS)
-)
-# A single trim no longer names the mode it applies to.
-AMBIGUOUS_ROLLING_KEYS = frozenset(("max_trim",))
-# The F table and its axis, which the composition derives E from.
-TRIM_TABLE_ADDRESS = rolling_launch_compose.TRIM_TABLE_ADDRESS
-TRIM_AXIS_ADDRESS = rolling_launch_compose.TRIM_AXIS_ADDRESS
-TRIM_POINTS = rolling_launch_compose.TRIM_POINTS
-MODE_NAMES = {
-    "observe": rolling_launch.Mode.OBSERVE,
-    "hold": rolling_launch.Mode.HOLD,
-}
+LAUNCH_CONTROL_PROFILE_KEYS = frozenset((
+    "stationary_enabled_maps",
+    "rolling_enabled_maps",
+    *LAUNCH_CONTROL_INTEGER_KEYS,
+    *LAUNCH_CONTROL_SLOT_KEYS,
+))
+TRIM_TABLE_ADDRESS = launch_control_compose.TRIM_TABLE_ADDRESS
+TRIM_AXIS_ADDRESS = launch_control_compose.TRIM_AXIS_ADDRESS
+TRIM_POINTS = launch_control_compose.TRIM_POINTS
 TELEMETRY_PROFILE_KEYS = frozenset(
     ("enabled", "can_id", "tick_divisor")
 )
@@ -183,7 +179,7 @@ class SeriesContext:
 class Profile:
     name: str
     rom: str
-    calibration: rolling_launch.Calibration
+    calibration: launch_control.Calibration
     telemetry: can_telemetry.Configuration
     source: str
     sha256: str | None
@@ -354,7 +350,7 @@ def efficiency_table(image):
     """Return the derived efficiency table E of ``image``: E[0] = 1000 and
     E[z] = (256 - F(z)) * 1000 // 256 for every applied trim z = 1..40."""
     try:
-        return rolling_launch_compose.efficiency_table(image)
+        return launch_control_compose.efficiency_table(image)
     except ValueError as error:
         raise BuildError(f"derived trim efficiency table is invalid: {error}") from error
 
@@ -369,15 +365,25 @@ def write_efficiency_table(data, layout, image=None):
     return frozenset(range(span.start, span.end))
 
 
-def _slot_values(values, key, path):
-    value = values.get(key, 0)
+def _slot_values(values, key, path, default=0):
+    value = values.get(key, default)
     if isinstance(value, list):
-        if len(value) != rolling_launch.SLOT_COUNT:
+        if len(value) != launch_control.SLOT_COUNT:
             raise BuildError(
-                f"{path}: {key} must hold {rolling_launch.SLOT_COUNT} values"
+                f"{path}: {key} must hold {launch_control.SLOT_COUNT} values"
             )
         return tuple(_require_integer(item, key) for item in value)
-    return (_require_integer(value, key),) * rolling_launch.SLOT_COUNT
+    return (_require_integer(value, key),) * launch_control.SLOT_COUNT
+
+
+def _parse_enabled_maps(raw_list, field_name, path):
+    if not isinstance(raw_list, list) or any(type(item) is not int for item in raw_list):
+        raise BuildError(f"{path}: {field_name} must be an integer array")
+    if len(raw_list) != len(set(raw_list)):
+        raise BuildError(f"{path}: {field_name} contains duplicates")
+    if any(item < 1 or item > launch_control.SLOT_COUNT for item in raw_list):
+        raise BuildError(f"{path}: {field_name} values must be in 1..5")
+    return sum(1 << (item - 1) for item in raw_list)
 
 
 def _require_integer(value, context):
@@ -387,13 +393,11 @@ def _require_integer(value, context):
 
 
 def builtin_profile(rom=ROM_SERIES):
-    """Return the built-in profile: observe mode with every map disabled.
-    It is a valid disabled record of every family, not a hardware test
-    profile."""
+    """Return the built-in profile with Launch Control disabled on all maps."""
     return Profile(
-        name=OBSERVE_PROFILE_NAME,
+        name=DISABLED_PROFILE_NAME,
         rom=rom,
-        calibration=rolling_launch.Calibration(),
+        calibration=launch_control.Calibration(),
         telemetry=can_telemetry.default_configuration(),
         source="builtin",
         sha256=None,
@@ -446,71 +450,54 @@ def parse_profile(raw_bytes, path):
     if not isinstance(name, str) or not name.strip():
         raise BuildError(f"{path}: name must be a non-empty string")
 
-    values = raw["rolling_launch"]
-    if isinstance(values, dict):
-        ambiguous = sorted(AMBIGUOUS_ROLLING_KEYS & set(values))
-        if ambiguous:
-            raise BuildError(
-                f"{path}: {', '.join(ambiguous)} is ambiguous; set "
-                "max_trim_rpm and max_trim_speed"
-            )
-        values = {
-            key: values.get(key, 0) for key in ROLLING_OPTIONAL_KEYS
-        } | values
-    _require_exact_keys(
-        values, ROLLING_PROFILE_KEYS, f"{path} [rolling_launch]"
+    values = raw["launch_control"]
+    if not isinstance(values, dict):
+        raise BuildError(f"{path}: [launch_control] must be a TOML table")
+    defaults = launch_control.Calibration()
+    default_slot = launch_control.Slot()
+    extra = sorted(set(values) - LAUNCH_CONTROL_PROFILE_KEYS)
+    if extra:
+        raise BuildError(f"{path} [launch_control]: unexpected keys {extra}")
+    stat_mask = _parse_enabled_maps(
+        values.get("stationary_enabled_maps", []), "stationary_enabled_maps", path
     )
-    mode_name = values["mode"]
-    if not isinstance(mode_name, str) or mode_name not in MODE_NAMES:
-        raise BuildError(
-            f"{path}: unsupported Rolling Launch mode {mode_name!r}; "
-            f"expected one of {tuple(MODE_NAMES)}"
-        )
-
-    enabled_maps = values["enabled_maps"]
-    if not isinstance(enabled_maps, list) or any(
-        type(item) is not int for item in enabled_maps
-    ):
-        raise BuildError(f"{path}: enabled_maps must be an integer array")
-    if len(enabled_maps) != len(set(enabled_maps)):
-        raise BuildError(f"{path}: enabled_maps contains duplicates")
-    if any(item < 1 or item > rolling_launch.SLOT_COUNT for item in enabled_maps):
-        raise BuildError(f"{path}: enabled_maps values must be in 1..5")
-    enable_mask = sum(1 << (item - 1) for item in enabled_maps)
-
+    roll_mask = _parse_enabled_maps(
+        values.get("rolling_enabled_maps", []), "rolling_enabled_maps", path
+    )
     slot_values = {
-        key: _slot_values(values, key, path) for key in ROLLING_SLOT_KEYS
+        key: _slot_values(values, key, path, getattr(default_slot, key))
+        for key in LAUNCH_CONTROL_SLOT_KEYS
     }
     slots = tuple(
-        rolling_launch.Slot(
-            **{key: slot_values[key][index] for key in ROLLING_SLOT_KEYS}
+        launch_control.Slot(
+            **{key: slot_values[key][index] for key in LAUNCH_CONTROL_SLOT_KEYS}
         )
-        for index in range(rolling_launch.SLOT_COUNT)
+        for index in range(launch_control.SLOT_COUNT)
     )
-    calibration = rolling_launch.Calibration(
-        mode=MODE_NAMES[mode_name],
-        enable_mask=enable_mask,
+    calibration = launch_control.Calibration(
+        stationary_enable_mask=stat_mask,
+        rolling_enable_mask=roll_mask,
         slots=slots,
         **{
-            key: _require_integer(values[key], key)
-            for key in ROLLING_INTEGER_KEYS
+            key: _require_integer(values.get(key, getattr(defaults, key)), key)
+            for key in LAUNCH_CONTROL_INTEGER_KEYS
         },
     )
     if not calibration.is_valid():
         invalid = [
             str(index + 1)
             for index, slot in enumerate(slots)
-            if not slot.is_valid(calibration.min_rpm_native)
+            if not slot.is_valid(
+                calibration.min_rpm_native,
+                calibration.live_rpm_min_native,
+                calibration.live_rpm_max_native,
+            )
         ]
         detail = f" in map {', '.join(invalid)}" if invalid else ""
-        raise BuildError(
-            f"{path}: Rolling Launch calibration is invalid{detail}"
-        )
+        raise BuildError(f"{path}: Launch Control LCCF v1 calibration is invalid{detail}")
     configuration = calibration.to_bytes()
-    if rolling_launch.Calibration.from_bytes(configuration) != calibration:
-        raise BuildError(
-            f"{path}: Rolling Launch calibration round trip differs"
-        )
+    if launch_control.Calibration.from_bytes(configuration) != calibration:
+        raise BuildError(f"{path}: Launch Control calibration round trip differs")
     telemetry_values = raw.get("can_telemetry")
     if telemetry_values is None:
         telemetry = can_telemetry.default_configuration()
@@ -781,28 +768,29 @@ def profile_text(
 ):
     """Return a strict local TOML profile; ``telemetry=None`` omits the
     optional CAN telemetry table."""
-    mode_names = {mode: key for key, mode in MODE_NAMES.items()}
-    enabled_maps = [
-        slot for slot in range(1, rolling_launch.SLOT_COUNT + 1)
-        if calibration.enable_mask & (1 << (slot - 1))
+    stat_maps = [
+        slot for slot in range(1, launch_control.SLOT_COUNT + 1)
+        if calibration.stationary_enable_mask & (1 << (slot - 1))
+    ]
+    roll_maps = [
+        slot for slot in range(1, launch_control.SLOT_COUNT + 1)
+        if calibration.rolling_enable_mask & (1 << (slot - 1))
     ]
     lines = [
         f"schema_version = {PROFILE_SCHEMA_VERSION}",
         f"rom = {json.dumps(rom)}",
         f"name = {json.dumps(name)}",
         "",
-        "[rolling_launch]",
-        f"mode = {json.dumps(mode_names[calibration.mode])}",
-        f"enabled_maps = {json.dumps(enabled_maps)}",
+        "[launch_control]",
+        f"stationary_enabled_maps = {json.dumps(stat_maps)}",
+        f"rolling_enabled_maps = {json.dumps(roll_maps)}",
     ]
     lines += [
         f"{key} = {getattr(calibration, key)}"
-        for key in ROLLING_INTEGER_KEYS
+        for key in LAUNCH_CONTROL_INTEGER_KEYS
     ]
-    for key in ROLLING_SLOT_KEYS:
+    for key in LAUNCH_CONTROL_SLOT_KEYS:
         items = [getattr(slot, key) for slot in calibration.slots]
-        if key in ROLLING_OPTIONAL_KEYS and not any(items):
-            continue
         value = items[0] if len(set(items)) == 1 else json.dumps(items)
         lines.append(f"{key} = {value}")
     if telemetry is not None:
@@ -894,7 +882,7 @@ def _component_ranges(
         + (
             ()
             if launch_layout is None
-            else rolling_launch_compose.composition_write_ranges(launch_layout)
+            else launch_control_compose.composition_write_ranges(launch_layout)
         )
         + (
             ()
@@ -1057,12 +1045,12 @@ def build_image(
     ):
         raise BuildError("Rolling Launch calibration is invalid")
     if target.rolling_layout is None and (
-        profile.calibration.mode != rolling_launch.Mode.OBSERVE
-        or profile.calibration.enable_mask != 0
+        profile.calibration.stationary_enable_mask != 0
+        or profile.calibration.rolling_enable_mask != 0
     ):
         raise BuildError(
-            f"{selected_rom}: Rolling Launch is unsupported; profile "
-            "must use observe mode with no enabled maps"
+            f"{selected_rom}: Launch Control is unsupported; profile "
+            "must leave stationary_enabled_maps and rolling_enabled_maps empty"
         )
     if (
         not isinstance(
@@ -1156,7 +1144,7 @@ def build_image(
             # A build starts from the stock image, whose F derives E; a
             # calibration transfer derives E again from the transferred F.
             efficiency = efficiency_table(source)
-            launch_result = apply_rolling_launch.patch_image(
+            launch_result = apply_launch_control.patch_image(
                 map_stage,
                 calibration=profile.calibration,
                 efficiency=efficiency,
@@ -1215,7 +1203,7 @@ def build_image(
         rom_checksums.ChecksumError,
         runtime_targets.RuntimeTargetError,
         apply_map_switching.PatchError,
-        apply_rolling_launch.PatchError,
+        apply_launch_control.PatchError,
         apply_can_telemetry.PatchError,
         apply_rotational_idle.PatchError,
     ) as error:
@@ -1321,11 +1309,7 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
                     f"profile schema {PROFILE_SCHEMA_VERSION} form; upgrade "
                     "with an explicit profile or with Rolling Launch disabled"
                 )
-            calibration = replace(
-                extraction.rolling,
-                mode=rolling_launch.Mode(extraction.rolling.mode),
-                options=rolling_launch.Option(extraction.rolling.options),
-            )
+            calibration = extraction.rolling
             name, scope, origin, digest = (
                 "Preserved input settings", selected, source_name, None
             )
@@ -1430,10 +1414,10 @@ def _runtime_configuration_data(
 ):
     launch = None
     if launch_data:
-        calibration = rolling_launch.Calibration.from_bytes(launch_data)
+        calibration = launch_control.Calibration.from_bytes(launch_data)
         settings = asdict(calibration) if calibration.is_valid() else None
-        if settings is not None:
-            settings["mode"] = rolling_launch.Mode(calibration.mode).name
+        if settings is not None and isinstance(settings.get("magic"), (bytes, bytearray)):
+            settings["magic"] = settings["magic"].decode("ascii")
         launch = {
             "configuration_hex": launch_data.hex(),
             "efficiency_hex": efficiency.hex(),
@@ -1476,12 +1460,16 @@ def manifest_data(result, input_path, output_path):
             "rom": result.profile.rom,
             "source": result.profile.source,
             "sha256": result.profile.sha256,
-            "mode": calibration.mode.name,
-            "rolling_launch_supported": result.rolling_instruction_count > 0,
-            "enabled_maps": [
+            "launch_control_supported": result.rolling_instruction_count > 0,
+            "stationary_enabled_maps": [
                 index + 1
-                for index in range(rolling_launch.SLOT_COUNT)
-                if calibration.enabled_for(index)
+                for index in range(launch_control.SLOT_COUNT)
+                if calibration.stationary_enabled_for(index)
+            ],
+            "rolling_enabled_maps": [
+                index + 1
+                for index in range(launch_control.SLOT_COUNT)
+                if calibration.rolling_enabled_for(index)
             ],
             "configuration_hex": result.configuration.hex(),
             "can_telemetry": {
@@ -1631,16 +1619,16 @@ def main(argv=None):
     parser.add_argument("--upgrade", action="store_true",
                         help="preserve calibration and runtime settings from a registered existing image; "
                              "--profile replaces its Rolling Launch settings")
-    parser.add_argument("--disable-rolling-launch", action="store_true",
-                        help="with --upgrade, build the built-in observe profile with every map disabled")
+    parser.add_argument("--disable-launch-control", action="store_true",
+                        help="with --upgrade, build with Launch Control disabled on every map")
     args = parser.parse_args(argv)
-    if args.disable_rolling_launch and (not args.upgrade or args.profile):
-        parser.error("--disable-rolling-launch takes --upgrade and no --profile")
+    if args.disable_launch_control and (not args.upgrade or args.profile):
+        parser.error("--disable-launch-control takes --upgrade and no --profile")
 
     try:
         source = args.input.read_bytes()
         profile = load_profile(args.profile) if args.profile else None
-        if args.disable_rolling_launch:
+        if args.disable_launch_control:
             selected, _detection = select_rom(source, args.rom)
             profile = builtin_profile(_series_context(selected).key)
         if args.upgrade:
@@ -1660,8 +1648,9 @@ def main(argv=None):
         f"source_checksums={_format_checksums(result.source_checksums)}"
     )
     print(
-        f"profile={result.profile.name} mode={calibration.mode.name} "
-        f"enable_mask={calibration.enable_mask:#04x} "
+        f"profile={result.profile.name} "
+        f"stationary_enable_mask={calibration.stationary_enable_mask:#04x} "
+        f"rolling_enable_mask={calibration.rolling_enable_mask:#04x} "
         f"configuration={result.configuration.hex()}"
     )
     telemetry = result.profile.telemetry

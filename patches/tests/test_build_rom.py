@@ -13,11 +13,11 @@ import pytest
 
 from patches import build_rom
 from patches import jk08a_checksums as checksums
+from patches import launch_control
+from patches import launch_control_layout
 from patches import map_switching_layout
 from patches import can_telemetry
 from patches import rom_checksums
-from patches import rolling_launch
-from patches import rolling_launch_layout
 from patches import rotational_idle_layout
 from patches import runtime_targets
 from tools import rom_homology
@@ -34,38 +34,44 @@ STOCK = (
 
 def profile_text(*, telemetry=None, **overrides):
     values = {
-        "mode": '"hold"',
-        "enabled_maps": "[1, 3]",
+        "stationary_enabled_maps": "[1, 3]",
+        "rolling_enabled_maps": "[1, 3]",
         "coolant_min": "10",
         "coolant_max": "220",
-        "min_speed": "200",
-        "max_speed": "1200",
+        "speed_frame_age_limit": "10",
+        "stationary_max_speed": "30",
+        "rolling_min_speed": "200",
+        "rolling_max_speed": "1200",
         "min_rpm_native": "160",
-        "min_pedal": "3",
+        "stationary_min_pedal": "150",
+        "rolling_min_pedal": "3",
+        "stationary_trim_band_native": "32",
+        "rpm_step_native": "8",
+        "live_rpm_min_native": "200",
+        "live_rpm_max_native": "560",
         "target_speed_offset": "-20",
         "window_width": "40",
         "window_top": "20",
         "u_rate_limit": "50",
-        "integral_gain": "3",
-        "launch_rpm_native": "400",
-        "launch_speed_threshold": "50",
-        "launch_soft_width_native": "16",
         "integrator_limit": "500",
         "abort_above": "150",
         "abort_below": "100",
-        "run_timeout_ticks": "781",
+        "stationary_timeout_ticks": "488",
+        "rolling_timeout_ticks": "781",
         "rearm_ticks": "98",
-        "speed_frame_age_limit": "10",
+        "stationary_rpm_native": "360",
+        "stationary_soft_width_native": "16",
+        "rolling_ki": "3",
     }
     values.update(overrides)
     body = "\n".join(
         f"{key} = {value}" for key, value in values.items() if value is not None
     )
     result = (
-        "schema_version = 4\n"
+        "schema_version = 5\n"
         'rom = "JK08A"\n'
         'name = "hold-test"\n\n'
-        "[rolling_launch]\n"
+        "[launch_control]\n"
         f"{body}\n"
     )
     if telemetry is not None:
@@ -81,17 +87,16 @@ def parse(text):
 
 def hold_slot(**fields):
     values = dict(
-        integral_gain=3,
-        launch_rpm_native=400,
-        launch_speed_threshold=50,
-        launch_soft_width_native=16,
+        stationary_rpm_native=360,
+        stationary_soft_width_native=16,
+        rolling_ki=3,
     )
     values.update(fields)
-    return rolling_launch.Slot(**values)
+    return launch_control.Slot(**values)
 
 
 class ProfileSchemaTest(unittest.TestCase):
-    """Profile schema 4 and the derived efficiency table, without a build."""
+    """Profile schema 5 and the derived efficiency table, without a build."""
 
     @classmethod
     def setUpClass(cls):
@@ -99,77 +104,64 @@ class ProfileSchemaTest(unittest.TestCase):
 
     def test_slot_keys_take_scalars_or_per_map_values(self):
         profile = parse(profile_text(
-            launch_rpm_native="[400, 480, 560, 640, 720]",
-            launch_speed_threshold="[50, 0x7FFF, 1, 65535, 50]",
-            launch_soft_width_native="[0, 16, 32, 0, 559]",
-            integral_gain="[0, 2, 4, 2, 0]",
-            max_trim_rpm="[0, 10, 20, 30, 40]",
-            max_trim_speed="[40, 0, 7, 20, 0]",
+            stationary_rpm_native="[240, 320, 400, 480, 560]",
+            stationary_soft_width_native="[0, 16, 32, 0, 39]",
+            rolling_ki="[0, 2, 4, 2, 0]",
+            stationary_trim="[0, 10, 20, 30, 40]",
+            rolling_trim="[40, 0, 7, 20, 0]",
             floor_command="[120, 110, 0, 120, 60]",
         ))
         slots = profile.calibration.slots
         self.assertEqual(
-            [slot.launch_rpm_native for slot in slots], [400, 480, 560, 640, 720]
+            [slot.stationary_rpm_native for slot in slots],
+            [240, 320, 400, 480, 560],
         )
         self.assertEqual(
-            [slot.launch_speed_threshold for slot in slots],
-            [50, 0x7FFF, 1, 65535, 50],
+            [slot.stationary_soft_width_native for slot in slots],
+            [0, 16, 32, 0, 39],
+        )
+        self.assertEqual([slot.rolling_ki for slot in slots], [0, 2, 4, 2, 0])
+        self.assertEqual(
+            [slot.stationary_trim for slot in slots], [0, 10, 20, 30, 40]
         )
         self.assertEqual(
-            [slot.launch_soft_width_native for slot in slots], [0, 16, 32, 0, 559]
-        )
-        self.assertEqual(
-            [slot.max_trim_rpm for slot in slots], [0, 10, 20, 30, 40]
-        )
-        self.assertEqual(
-            [slot.max_trim_speed for slot in slots], [40, 0, 7, 20, 0]
+            [slot.rolling_trim for slot in slots], [40, 0, 7, 20, 0]
         )
         self.assertEqual(
             [slot.floor_command for slot in slots], [120, 110, 0, 120, 60]
         )
-        self.assertEqual({slot.reserved_05 for slot in slots}, {0})
         text = build_rom.profile_text("slots", "JK08A", profile.calibration)
-        self.assertIn("launch_soft_width_native = [0, 16, 32, 0, 559]", text)
-        self.assertIn("max_trim_rpm = [0, 10, 20, 30, 40]", text)
-        self.assertIn("max_trim_speed = [40, 0, 7, 20, 0]", text)
-        self.assertNotIn("max_trim =", text)
+        self.assertIn("stationary_soft_width_native = [0, 16, 32, 0, 39]", text)
+        self.assertIn("stationary_trim = [0, 10, 20, 30, 40]", text)
+        self.assertIn("rolling_trim = [40, 0, 7, 20, 0]", text)
         self.assertEqual(parse(text).calibration, profile.calibration)
 
     def test_optional_trims_and_floor_default_to_zero(self):
         profile = parse(profile_text())
         self.assertEqual(
-            profile.calibration.slots, (hold_slot(),) * rolling_launch.SLOT_COUNT
+            profile.calibration.slots, (hold_slot(),) * launch_control.SLOT_COUNT
         )
-        for key in ("launch_rpm_native", "launch_speed_threshold",
-                    "launch_soft_width_native", "integral_gain"):
-            with self.subTest(missing=key):
-                with self.assertRaisesRegex(build_rom.BuildError, "fields differ"):
-                    parse(profile_text(**{key: None}))
 
-    def test_ambiguous_retired_and_old_schema_keys_are_refused(self):
-        with self.assertRaisesRegex(build_rom.BuildError, "max_trim is ambiguous"):
-            parse(profile_text(max_trim="20"))
-        for key in ("rpm_ceiling_offset_native", "rpm_ceiling_hysteresis_native",
-                    "trim_efficiency", "reserved_05"):
+    def test_retired_and_old_schema_keys_are_refused(self):
+        for key in ("mode", "max_trim", "launch_speed_threshold", "integral_gain"):
             with self.subTest(key=key):
-                with self.assertRaisesRegex(build_rom.BuildError, "fields differ"):
+                with self.assertRaisesRegex(build_rom.BuildError, "unexpected keys"):
                     parse(profile_text(**{key: "8"}))
-        old = profile_text().replace("schema_version = 4", "schema_version = 3")
+        old = profile_text().replace("schema_version = 5", "schema_version = 4")
         with self.assertRaisesRegex(
-            build_rom.BuildError, "unsupported profile schema 3"
+            build_rom.BuildError, "unsupported profile schema 4"
         ):
             parse(old)
 
     def test_invalid_slot_values_name_the_map(self):
         cases = {
-            # The launch RPM must lie above the minimum engine speed.
-            "launch_rpm_native": ("[400, 160, 400, 400, 400]", "map 2"),
-            # The soft-width zone must stay above the minimum engine speed.
-            "launch_soft_width_native": ("[0, 0, 240, 0, 0]", "map 3"),
-            "launch_speed_threshold": ("[50, 50, 50, 0, 50]", "map 4"),
+            # Stationary target must lie in [live_rpm_min_native, live_rpm_max_native].
+            "stationary_rpm_native": ("[360, 160, 360, 360, 360]", "map 2"),
+            # The soft-width zone must stay above min_rpm_native.
+            "stationary_soft_width_native": ("[0, 0, 240, 0, 0]", "map 3"),
             "floor_command": ("[120, 120, 120, 120, 121]", "map 5"),
-            "max_trim_rpm": ("[41, 0, 0, 0, 0]", "map 1"),
-            "max_trim_speed": ("[0, 41, 0, 0, 0]", "map 2"),
+            "stationary_trim": ("[41, 0, 0, 0, 0]", "map 1"),
+            "rolling_trim": ("[0, 41, 0, 0, 0]", "map 2"),
         }
         for key, (value, maps) in cases.items():
             with self.subTest(key=key):
@@ -177,25 +169,23 @@ class ProfileSchemaTest(unittest.TestCase):
                     build_rom.BuildError, f"calibration is invalid in {maps}"
                 ):
                     parse(profile_text(**{key: value}))
-        for value in ("[1, 2]", "true", "[400, 400, 400, 400, 400.0]"):
+        for value in ("[1, 2]", "true", "[360, 360, 360, 360, 360.0]"):
             with self.subTest(value=value):
                 with self.assertRaises(build_rom.BuildError):
-                    parse(profile_text(launch_rpm_native=value))
+                    parse(profile_text(stationary_rpm_native=value))
 
-    def test_builtin_profile_is_the_disabled_observe_record_of_every_family(self):
+    def test_builtin_profile_is_the_disabled_record_of_every_family(self):
         for rom in (build_rom.ROM_SERIES, *(
             runtime_targets.load_runtime_target(item).family
             for item in runtime_targets.RELOCATED_ROMS
         )):
             with self.subTest(rom=rom):
                 profile = build_rom.builtin_profile(rom)
-                self.assertEqual(profile.name, build_rom.OBSERVE_PROFILE_NAME)
-                self.assertEqual(profile.calibration, rolling_launch.Calibration())
+                self.assertEqual(profile.name, build_rom.DISABLED_PROFILE_NAME)
+                self.assertEqual(profile.calibration, launch_control.Calibration())
                 self.assertTrue(profile.calibration.is_valid())
-                self.assertEqual(profile.calibration.enable_mask, 0)
-                self.assertEqual(
-                    profile.calibration.mode, rolling_launch.Mode.OBSERVE
-                )
+                self.assertEqual(profile.calibration.stationary_enable_mask, 0)
+                self.assertEqual(profile.calibration.rolling_enable_mask, 0)
 
     def test_efficiency_table_derives_from_the_f_curve_of_the_image(self):
         axis = self.stock[
@@ -208,7 +198,7 @@ class ProfileSchemaTest(unittest.TestCase):
         ]
         table = build_rom.efficiency_table(self.stock)
         self.assertEqual(
-            table, rolling_launch.EfficiencyTable.from_curve(tuple(axis), tuple(values))
+            table, launch_control.EfficiencyTable.from_curve(tuple(axis), tuple(values))
         )
         # F(20) = 45 on the axis; F(7) lies between F(6) = 4 and F(9) = 9.
         self.assertEqual(table.at(0), 1000)
@@ -220,7 +210,7 @@ class ProfileSchemaTest(unittest.TestCase):
         tuned[build_rom.TRIM_TABLE_ADDRESS + index] += 1
         self.assertEqual(build_rom.efficiency_table(tuned).at(20), 820)
 
-        layout = rolling_launch_layout.load_layout()
+        layout = launch_control_layout.load_layout()
         data = bytearray(self.stock)
         written = build_rom.write_efficiency_table(data, layout, tuned)
         span = layout.efficiency
@@ -285,7 +275,7 @@ class BuildRomTest(unittest.TestCase):
         self.assertEqual((selected, detection), ("JK08A", "auto"))
 
     def test_exact_family_builds_preserve_each_target_identity_and_calibration(self):
-        launch_layout = rolling_launch_layout.load_layout()
+        launch_layout = launch_control_layout.load_layout()
         telemetry_layout = build_rom.can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         component_offsets = build_rom._component_offsets(
@@ -361,7 +351,7 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.detection, build_rom.AUTO_ROM)
                 self.assertEqual(result.profile.rom, target.family)
                 self.assertEqual(
-                    result.profile.name, build_rom.OBSERVE_PROFILE_NAME
+                    result.profile.name, build_rom.DISABLED_PROFILE_NAME
                 )
                 self.assertEqual(build_rom.select_rom(source), (rom, "auto"))
                 explicit = build_rom.build_image(
@@ -453,7 +443,7 @@ class BuildRomTest(unittest.TestCase):
                 )
                 source = self.family_images[rom].data
                 with self.assertRaisesRegex(
-                    build_rom.BuildError, "Rolling Launch is unsupported"
+                    build_rom.BuildError, "Launch Control is unsupported"
                 ):
                     build_rom.build_image(source, profile=profile)
 
@@ -486,7 +476,7 @@ class BuildRomTest(unittest.TestCase):
         result = self.base_result
         self.assertTrue(checksums.verify(result.data).valid)
         map_layout = map_switching_layout.load_layout()
-        launch_layout = rolling_launch_layout.load_layout()
+        launch_layout = launch_control_layout.load_layout()
         telemetry_layout = build_rom.can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         permitted = build_rom._component_offsets(
@@ -557,11 +547,11 @@ class BuildRomTest(unittest.TestCase):
             path = Path(directory) / "profile.toml"
             path.write_text(profile_text(), encoding="utf-8")
             profile = build_rom.load_profile(path)
-        self.assertEqual(profile.calibration.mode, rolling_launch.Mode.HOLD)
-        self.assertEqual(profile.calibration.enable_mask, 0x05)
+        self.assertEqual(profile.calibration.stationary_enable_mask, 0x05)
+        self.assertEqual(profile.calibration.rolling_enable_mask, 0x05)
         self.assertEqual(profile.calibration.target_speed_offset, -20)
         self.assertEqual(
-            profile.calibration.slots, (hold_slot(),) * rolling_launch.SLOT_COUNT
+            profile.calibration.slots, (hold_slot(),) * launch_control.SLOT_COUNT
         )
         result = build_rom.build_image(self.stock, profile=profile)
         self.assertEqual(
@@ -570,17 +560,17 @@ class BuildRomTest(unittest.TestCase):
 
     def test_build_writes_the_record_and_the_efficiency_table_of_the_source(self):
         profile = parse(profile_text(
-            max_trim_rpm="[0, 0, 0, 20, 7]",
-            max_trim_speed="[7, 20, 0, 0, 0]",
+            stationary_trim="[0, 0, 0, 20, 7]",
+            rolling_trim="[7, 20, 0, 0, 0]",
             floor_command="120",
         ))
         result = build_rom.build_image(self.stock, profile=profile)
         self.assertEqual(result.configuration, profile.calibration.to_bytes())
-        span = rolling_launch_layout.load_layout().efficiency
+        span = launch_control_layout.load_layout().efficiency
         expected = build_rom.efficiency_table(self.stock).to_bytes()
         self.assertEqual(result.data[span.start : span.end], expected)
         self.assertEqual(result.rolling_efficiency, expected)
-        # The observe build derives the same table: E depends on F only.
+        # The disabled build derives the same table: E depends on F only.
         self.assertEqual(self.base_result.rolling_efficiency, expected)
 
     def test_profile_can_enable_configurable_can_telemetry(self):
@@ -625,14 +615,14 @@ class BuildRomTest(unittest.TestCase):
             if unit.key != "tables"
         ))
 
-    def test_profile_accepts_zero_minimum_speed(self):
+    def test_profile_accepts_rolling_min_speed_equal_to_stationary_max(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profile.toml"
             path.write_text(
-                profile_text(min_speed="0"), encoding="utf-8"
+                profile_text(rolling_min_speed="30"), encoding="utf-8"
             )
             profile = build_rom.load_profile(path)
-        self.assertEqual(profile.calibration.min_speed, 0)
+        self.assertEqual(profile.calibration.rolling_min_speed, 30)
         result = build_rom.build_image(self.stock, profile=profile)
         self.assertEqual(
             result.configuration, profile.calibration.to_bytes()
@@ -649,7 +639,7 @@ class BuildRomTest(unittest.TestCase):
             extra.write_text(
                 profile_text() + "unexpected = 1\n", encoding="utf-8"
             )
-            with self.assertRaisesRegex(build_rom.BuildError, "fields differ"):
+            with self.assertRaisesRegex(build_rom.BuildError, "unexpected keys"):
                 build_rom.load_profile(extra)
 
             invalid = Path(directory) / "invalid.toml"
@@ -701,7 +691,7 @@ class BuildArtifactsTest(unittest.TestCase):
             self.assertEqual(output_path.read_bytes(), self.base_result.data)
             manifest_path = Path(f"{output_path}.manifest.json")
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            self.assertEqual(manifest["schema_version"], 5)
+            self.assertEqual(manifest["schema_version"], build_rom.MANIFEST_SCHEMA_VERSION)
             self.assertEqual(manifest["series"], build_rom.ROM_SERIES)
             self.assertEqual(manifest["rom"], "JK08A")
             self.assertEqual(

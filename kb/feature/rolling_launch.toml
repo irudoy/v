@@ -1,13 +1,12 @@
 title = "Rolling Launch"
 summary = """
-An optional runtime on Map Switching of the 7mfk layout (configuration \
-schema 6) that holds either a standstill launch RPM below the per-map speed \
-threshold or the captured vehicle speed at or above it while CANCEL is held, \
-using ignition alone: a dwell-arming divider wrapper withholds spark dwell \
-for fraction q and applies a per-map fixed ignition trim, with no fuel-cut \
-request. The other layouts receive the runtime after its vehicle acceptance \
-on 7mfk."""
-specs = ["patches/rolling-launch.md"]
+Dual-branch Launch Control runtime (LCCF v1) on Map Switching of the 7mfk \
+layout: Stationary Launch (brake + pedal at standstill with approach-band \
+retard and live RAM RPM adjustment with tachometer display) and Rolling \
+Launch (CANCEL speed-capture PI hold with non-positive integrator I <= 0), \
+using ignition retard and dwell-arming spark cut with no fuel-cut request."""
+specs = ["patches/launch-control.md"]
+name = "Launch Control"
 
 [[target]]
 layout = "1ek7a"

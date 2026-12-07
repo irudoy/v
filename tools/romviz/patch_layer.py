@@ -43,7 +43,8 @@ PROFILE_LABELS = {
 }
 PATCH_LABELS = {
     "map-switching": "Map switching",
-    "rolling-launch": "Rolling Launch",
+    "rolling-launch": "Launch Control",
+    "launch-control": "Launch Control",
     "can-telemetry": "CAN telemetry",
     "rotational-idle": "Rotational Idle",
 }
@@ -65,6 +66,7 @@ LAYOUT_RAM_FIELDS = (
     ("throttle_shadow", "throttle_shadow_start", "throttle_shadow_size", "Throttle-limit shadow"),
     ("state", "state_start", "state_size", "Runtime state"),
     ("extension", "extension_start", "extension_size", "Runtime extension"),
+    ("live_adjust", "live_adjust_start", "live_adjust_size", "Live RPM adjustment"),
     ("bank_a", "bank_a_start", "bank_size", "Telemetry bank A"),
     ("bank_b", "bank_b_start", "bank_size", "Telemetry bank B"),
     ("event", "event_start", "event_size", "Telemetry event buffer"),
@@ -1848,7 +1850,7 @@ def build_patch_layer(
                     end=binding.pointer_address + 4,
                     space="flash",
                     source=source_name,
-                    description="Service 0x22 diagnostic pointer for Rolling Launch.",
+                    description="Service 0x22 diagnostic pointer for Launch Control.",
                     address_object_ids=(did_id,),
                     meta={
                         "did": f"0x{binding.did:04X}",

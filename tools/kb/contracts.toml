@@ -108,7 +108,7 @@ rows = [
   ["`defs/registries/1ND0A-1ME3B.census-correspondence.csv`", "Census output", "Input of `kb family new` and `kb suggest`"],
   ["`defs/<ROM>.xml`, `defs/<ROM>.xdf`, RomRaider plugin files, the host decoder", "Editor and logger definitions", "Their generators, which read `kb`"],
   ["`patches/hardware-results.toml`", "Hardware records", "itself; `hardware` evidence cites it"],
-  ["`patches/map-switching-layout.toml`, `patches/rolling-launch-layout.toml`, `patches/can-telemetry-layout.toml`, `patches/jk08a-runtime-reservations.toml`, `patches/checksum-layouts.toml`, `patches/runtime-target-payloads.toml`", "Patch design; the `7mfk` hook words, map families, DID slots, and the RAM that each feature allocates, which the adapters read", "themselves"],
+  ["`patches/map-switching-layout.toml`, `patches/launch-control-layout.toml`, `patches/can-telemetry-layout.toml`, `patches/jk08a-runtime-reservations.toml`, `patches/checksum-layouts.toml`, `patches/runtime-target-payloads.toml`", "Patch design; the `7mfk` hook words, map families, DID slots, and the RAM that each feature allocates, which the adapters read", "themselves"],
   ["Source packs under `refs/`", "External corpora", "themselves; `manual` and `diagnostic` evidence cites them"],
   ["Narrow specifications under `defs/`", "Mechanisms in prose", "themselves; `specs` keys and `spec` evidence cite them"],
 ]

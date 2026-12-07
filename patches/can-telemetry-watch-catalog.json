@@ -9159,13 +9159,13 @@
     },
     {
       "address": "0xFFFF6114",
-      "description": "Debounced ASCD button code seen by Rolling Launch.",
+      "description": "Debounced ASCD button code seen by Launch Control.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL accepted button",
-      "name": "rl_accepted_button",
+      "group": "Launch Control",
+      "label": "LC accepted button",
+      "name": "lc_accepted_button",
       "origin": "runtime_state",
-      "scale": "enumeration: 2 CANCEL, 8 SET, 32 RELEASED",
+      "scale": "enumeration: 2 CANCEL, 8 SET, 16 RES, 32 RELEASED",
       "signed": false,
       "values": [
         {
@@ -9177,8 +9177,56 @@
           "value": 8
         },
         {
+          "name": "RES",
+          "value": 16
+        },
+        {
           "name": "RELEASED",
           "value": 32
+        }
+      ],
+      "width": 1
+    },
+    {
+      "address": "0xFFFF5D5E",
+      "candidate": false,
+      "conversion": {
+        "factor": 1.0,
+        "offset": 0.0
+      },
+      "description": "Active ignition retard allowance (0 below Stationary approach band).",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC active max trim",
+      "name": "lc_active_max_trim",
+      "origin": "runtime_state",
+      "scale": "raw deg",
+      "signed": false,
+      "unit": "deg",
+      "width": 1
+    },
+    {
+      "address": "0xFFFF6100",
+      "description": "Active Launch Control branch.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC branch",
+      "name": "lc_branch",
+      "origin": "runtime_state",
+      "scale": "enumeration: 0 NONE, 1 STATIONARY, 2 ROLLING",
+      "signed": false,
+      "values": [
+        {
+          "name": "NONE",
+          "value": 0
+        },
+        {
+          "name": "STATIONARY",
+          "value": 1
+        },
+        {
+          "name": "ROLLING",
+          "value": 2
         }
       ],
       "width": 1
@@ -9192,9 +9240,9 @@
       },
       "description": "Wrapping sum of consumed spark-cut fraction q in thousandths.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL consumed q sum",
-      "name": "rl_consumed_q_sum",
+      "group": "Launch Control",
+      "label": "LC consumed q sum",
+      "name": "lc_consumed_q_sum",
       "origin": "runtime_state",
       "scale": "raw count",
       "signed": false,
@@ -9208,11 +9256,11 @@
         "factor": 1.0,
         "offset": 0.0
       },
-      "description": "Active Rolling Launch regulator error.",
+      "description": "Active Launch Control regulator error.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL control error",
-      "name": "rl_control_error",
+      "group": "Launch Control",
+      "label": "LC control error",
+      "name": "lc_control_error",
       "origin": "runtime_state",
       "scale": "raw count; RPM error in 12.5 RPM counts or speed error in 0.1 km/h",
       "signed": true,
@@ -9226,11 +9274,11 @@
         "factor": 1.0,
         "offset": 0.0
       },
-      "description": "Wrapping count of Rolling Launch spark-cut requests.",
+      "description": "Wrapping count of Launch Control spark-cut requests.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL cut counter",
-      "name": "rl_cut_counter",
+      "group": "Launch Control",
+      "label": "LC cut counter",
+      "name": "lc_cut_counter",
       "origin": "runtime_state",
       "scale": "raw count",
       "signed": false,
@@ -9238,7 +9286,7 @@
       "width": 1
     },
     {
-      "address": "0xFFFF5D56",
+      "address": "0xFFFF5D5A",
       "candidate": false,
       "conversion": {
         "factor": 0.1,
@@ -9246,9 +9294,9 @@
       },
       "description": "Spark cut fraction q applied to eligible ignition events.",
       "digits": 1,
-      "group": "Rolling Launch",
-      "label": "RL cut fraction",
-      "name": "rl_cut_fraction",
+      "group": "Launch Control",
+      "label": "LC cut fraction",
+      "name": "lc_cut_fraction",
       "origin": "runtime_state",
       "scale": "raw / 10 percent",
       "signed": false,
@@ -9262,11 +9310,11 @@
         "factor": -1.0,
         "offset": 110.0
       },
-      "description": "Effective APC ignition command after Rolling Launch trim and floor.",
+      "description": "Effective APC ignition command after Launch Control trim and floor.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL effective timing",
-      "name": "rl_effective_timing",
+      "group": "Launch Control",
+      "label": "LC effective timing",
+      "name": "lc_effective_timing",
       "origin": "runtime_state",
       "scale": "110 - raw degBTDC",
       "signed": false,
@@ -9280,11 +9328,11 @@
         "factor": 0.00625,
         "offset": 0.0
       },
-      "description": "Integral term of the Rolling Launch speed-hold law.",
+      "description": "Non-positive integral term of the Rolling Launch speed-hold law (I <= 0).",
       "digits": 2,
-      "group": "Rolling Launch",
-      "label": "RL integrator",
-      "name": "rl_integrator",
+      "group": "Launch Control",
+      "label": "LC integrator",
+      "name": "lc_integrator",
       "origin": "runtime_state",
       "scale": "raw / 160 percent",
       "signed": true,
@@ -9298,11 +9346,11 @@
         "factor": 0.1,
         "offset": 0.0
       },
-      "description": "Rolling Launch regulator output fraction (p or rate-limited u).",
+      "description": "Launch Control regulator output fraction (p or rate-limited u).",
       "digits": 1,
-      "group": "Rolling Launch",
-      "label": "RL law output",
-      "name": "rl_law_output",
+      "group": "Launch Control",
+      "label": "LC law output",
+      "name": "lc_law_output",
       "origin": "runtime_state",
       "scale": "raw / 10 percent",
       "signed": false,
@@ -9310,18 +9358,150 @@
       "width": 2
     },
     {
+      "address": "0xFFFF612F",
+      "bits": [
+        {
+          "bit": 0,
+          "name": "PERMITTED"
+        },
+        {
+          "bit": 1,
+          "name": "TACH_ACTIVE"
+        },
+        {
+          "bit": 2,
+          "name": "BRAKE"
+        },
+        {
+          "bit": 3,
+          "name": "STATIONARY"
+        },
+        {
+          "bit": 4,
+          "name": "ACCEL"
+        },
+        {
+          "bit": 5,
+          "name": "CLAMP_MIN"
+        },
+        {
+          "bit": 6,
+          "name": "CLAMP_MAX"
+        }
+      ],
+      "description": "Live Stationary RPM adjustment permission and clamp status flags.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC live adjust status",
+      "name": "lc_adjust_status",
+      "origin": "runtime_state",
+      "scale": "bits: 0 PERMITTED, 1 TACH_ACTIVE, 2 BRAKE, 3 STATIONARY, 4 ACCEL, 5 CLAMP_MIN, 6 CLAMP_MAX",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "address": "0xFFFF6120",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Live RAM Stationary Launch RPM offset for Map 1.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC Map 1 RPM offset",
+      "name": "lc_live_rpm_offset_1",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": true,
+      "unit": "rpm",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF6122",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Live RAM Stationary Launch RPM offset for Map 2.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC Map 2 RPM offset",
+      "name": "lc_live_rpm_offset_2",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": true,
+      "unit": "rpm",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF6124",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Live RAM Stationary Launch RPM offset for Map 3.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC Map 3 RPM offset",
+      "name": "lc_live_rpm_offset_3",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": true,
+      "unit": "rpm",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF6126",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Live RAM Stationary Launch RPM offset for Map 4.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC Map 4 RPM offset",
+      "name": "lc_live_rpm_offset_4",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": true,
+      "unit": "rpm",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF6128",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Live RAM Stationary Launch RPM offset for Map 5.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC Map 5 RPM offset",
+      "name": "lc_live_rpm_offset_5",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": true,
+      "unit": "rpm",
+      "width": 2
+    },
+    {
       "address": "0xFFFF611E",
       "bits": [
         {
           "bit": 6,
-          "name": "SPEED"
+          "name": "ROLLING"
         },
         {
           "bit": 7,
           "name": "ACTUATION_READY"
         }
       ],
-      "description": "Applied ignition trim in APC degrees with regulator and readiness flags.",
+      "description": "Applied ignition trim in APC degrees with branch and readiness flags.",
       "digits": 0,
       "field": {
         "candidate": false,
@@ -9333,11 +9513,11 @@
         "low": 0,
         "unit": "deg"
       },
-      "group": "Rolling Launch",
-      "label": "RL mode and trim",
-      "name": "rl_mode_trim",
+      "group": "Launch Control",
+      "label": "LC mode and trim",
+      "name": "lc_mode_trim",
       "origin": "runtime_state",
-      "scale": "field 0 through 5 raw deg; bits: 6 SPEED, 7 ACTUATION_READY",
+      "scale": "field 0 through 5 raw deg; bits: 6 ROLLING, 7 ACTUATION_READY",
       "signed": false,
       "width": 1
     },
@@ -9348,11 +9528,11 @@
         "factor": 12.5,
         "offset": 0.0
       },
-      "description": "Engine speed read by Rolling Launch on its last pass.",
+      "description": "Engine speed read by Launch Control on its last pass.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL RPM sample",
-      "name": "rl_rpm_sample",
+      "group": "Launch Control",
+      "label": "LC RPM sample",
+      "name": "lc_rpm_sample",
       "origin": "runtime_state",
       "scale": "raw * 12.5 rpm",
       "signed": false,
@@ -9366,11 +9546,11 @@
         "factor": 10.24,
         "offset": 0.0
       },
-      "description": "Duration of the current Rolling Launch ACTIVE hold.",
+      "description": "Duration of the current Launch Control ACTIVE hold.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL run ticks",
-      "name": "rl_run_ticks",
+      "group": "Launch Control",
+      "label": "LC run ticks",
+      "name": "lc_run_ticks",
       "origin": "runtime_state",
       "scale": "raw * 10.24 ms",
       "signed": false,
@@ -9384,11 +9564,11 @@
         "factor": 10.24,
         "offset": 0.0
       },
-      "description": "Receive age of vehicle-speed frame 0x284 seen by Rolling Launch.",
+      "description": "Receive age of vehicle-speed frame 0x284 seen by Launch Control.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL speed age",
-      "name": "rl_speed_age",
+      "group": "Launch Control",
+      "label": "LC speed age",
+      "name": "lc_speed_age",
       "origin": "runtime_state",
       "scale": "raw * 10.24 ms",
       "signed": false,
@@ -9404,9 +9584,9 @@
       },
       "description": "Vehicle speed minus Rolling Launch target speed.",
       "digits": 1,
-      "group": "Rolling Launch",
-      "label": "RL speed error",
-      "name": "rl_speed_error",
+      "group": "Launch Control",
+      "label": "LC speed error",
+      "name": "lc_speed_error",
       "origin": "runtime_state",
       "scale": "raw / 10 km/h",
       "signed": true,
@@ -9420,11 +9600,11 @@
         "factor": 0.1,
         "offset": 0.0
       },
-      "description": "Vehicle speed read by Rolling Launch on its last pass.",
+      "description": "Vehicle speed read by Launch Control on its last pass.",
       "digits": 1,
-      "group": "Rolling Launch",
-      "label": "RL speed sample",
-      "name": "rl_speed_sample",
+      "group": "Launch Control",
+      "label": "LC speed sample",
+      "name": "lc_speed_sample",
       "origin": "runtime_state",
       "scale": "raw / 10 km/h",
       "signed": false,
@@ -9459,7 +9639,7 @@
           "name": "ACTUATION_READY"
         }
       ],
-      "description": "Rolling Launch regulator kind, speed-gate checks, and accepted button flags.",
+      "description": "Launch Control branch, speed-gate checks, and accepted button flags.",
       "digits": 0,
       "field": {
         "high": 1,
@@ -9470,20 +9650,20 @@
             "value": 0
           },
           {
-            "name": "RPM",
+            "name": "STATIONARY",
             "value": 1
           },
           {
-            "name": "SPEED",
+            "name": "ROLLING",
             "value": 2
           }
         ]
       },
-      "group": "Rolling Launch",
-      "label": "RL status",
-      "name": "rl_status",
+      "group": "Launch Control",
+      "label": "LC status",
+      "name": "lc_status",
       "origin": "runtime_state",
-      "scale": "field 0 through 1 enumeration: 0 NONE, 1 RPM, 2 SPEED; bits: 2 VALUE_VALID, 3 AGE_OK, 4 SOURCE_READY, 5 CANCEL, 6 RELEASED, 7 ACTUATION_READY",
+      "scale": "field 0 through 1 enumeration: 0 NONE, 1 STATIONARY, 2 ROLLING; bits: 2 VALUE_VALID, 3 AGE_OK, 4 SOURCE_READY, 5 CANCEL, 6 RELEASED, 7 ACTUATION_READY",
       "signed": false,
       "width": 1
     },
@@ -9494,16 +9674,52 @@
         "factor": -1.0,
         "offset": 110.0
       },
-      "description": "Stock APC ignition command before Rolling Launch trim.",
+      "description": "Stock APC ignition command before Launch Control trim.",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL stock timing",
-      "name": "rl_stock_timing",
+      "group": "Launch Control",
+      "label": "LC stock timing",
+      "name": "lc_stock_timing",
       "origin": "runtime_state",
       "scale": "110 - raw degBTDC",
       "signed": false,
       "unit": "degBTDC",
       "width": 1
+    },
+    {
+      "address": "0xFFFF612C",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Stationary Launch target RPM currently shown on the tachometer.",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC tach display RPM",
+      "name": "lc_tach_display_rpm",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": false,
+      "unit": "rpm",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF612A",
+      "candidate": false,
+      "conversion": {
+        "factor": 10.24,
+        "offset": 0.0
+      },
+      "description": "Remaining tachometer live-RPM display countdown (0..195 ticks).",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC tach display timer",
+      "name": "lc_tach_display_timer",
+      "origin": "runtime_state",
+      "scale": "raw * 10.24 ms",
+      "signed": false,
+      "unit": "ms",
+      "width": 2
     },
     {
       "address": "0xFFFF611C",
@@ -9512,15 +9728,33 @@
         "factor": 1.0,
         "offset": 0.0
       },
-      "description": "Latched Rolling Launch target (12.5 RPM counts or 0.1 km/h).",
+      "description": "Latched Launch Control target (12.5 RPM counts or 0.1 km/h).",
       "digits": 0,
-      "group": "Rolling Launch",
-      "label": "RL target",
-      "name": "rl_selected_target",
+      "group": "Launch Control",
+      "label": "LC target",
+      "name": "lc_selected_target",
       "origin": "runtime_state",
       "scale": "raw count",
       "signed": false,
       "unit": "count",
+      "width": 2
+    },
+    {
+      "address": "0xFFFF5D54",
+      "candidate": false,
+      "conversion": {
+        "factor": 12.5,
+        "offset": 0.0
+      },
+      "description": "Latched Stationary Launch target RPM (map base plus live RAM offset).",
+      "digits": 0,
+      "group": "Launch Control",
+      "label": "LC target RPM",
+      "name": "lc_target_rpm",
+      "origin": "runtime_state",
+      "scale": "raw * 12.5 rpm",
+      "signed": false,
+      "unit": "rpm",
       "width": 2
     },
     {
@@ -9530,11 +9764,11 @@
         "factor": 0.1,
         "offset": 0.0
       },
-      "description": "Rate-limited speed-hold torque fraction u.",
+      "description": "Rate-limited Rolling Launch torque fraction u.",
       "digits": 1,
-      "group": "Rolling Launch",
-      "label": "RL torque fraction",
-      "name": "rl_torque_fraction",
+      "group": "Launch Control",
+      "label": "LC torque fraction",
+      "name": "lc_torque_fraction",
       "origin": "runtime_state",
       "scale": "raw / 10 percent",
       "signed": false,
@@ -9546,7 +9780,7 @@
       "bits": [
         {
           "bit": 14,
-          "name": "SPEED"
+          "name": "ROLLING"
         },
         {
           "bit": 15,
@@ -9565,11 +9799,11 @@
         "low": 0,
         "unit": "percent"
       },
-      "group": "Rolling Launch",
-      "label": "RL trim efficiency",
-      "name": "rl_efficiency",
+      "group": "Launch Control",
+      "label": "LC trim efficiency",
+      "name": "lc_efficiency",
       "origin": "runtime_state",
-      "scale": "field 0 through 9 raw / 10 percent; bits: 14 SPEED, 15 ACTUATION_READY",
+      "scale": "field 0 through 9 raw / 10 percent; bits: 14 ROLLING, 15 ACTUATION_READY",
       "signed": false,
       "width": 2
     },
@@ -11014,31 +11248,32 @@
   "presets": [
     {
       "divider": 1,
-      "id": "rl_regulator",
-      "label": "Rolling Launch Regulator",
+      "id": "lc_regulator",
+      "label": "Launch Control Regulator",
       "slots": [
-        "rl_control_error",
-        "rl_law_output",
-        "rl_cut_fraction",
-        "rl_cut_counter",
-        "rl_mode_trim",
-        "rl_status",
-        "rl_efficiency",
-        "rl_consumed_q_sum"
+        "lc_control_error",
+        "lc_law_output",
+        "lc_cut_fraction",
+        "lc_cut_counter",
+        "lc_mode_trim",
+        "lc_status",
+        "lc_efficiency",
+        "lc_consumed_q_sum"
       ]
     },
     {
       "divider": 1,
-      "id": "rl_inputs",
-      "label": "Rolling Launch Inputs & Timing",
+      "id": "lc_inputs",
+      "label": "Launch Control Inputs & Live RPM",
       "slots": [
-        "rl_speed_sample",
-        "rl_rpm_sample",
-        "rl_selected_target",
-        "rl_stock_timing",
-        "rl_effective_timing",
-        "rl_accepted_button",
-        "rl_speed_age"
+        "lc_status",
+        "lc_target_rpm",
+        "lc_tach_display_rpm",
+        "lc_adjust_status",
+        "lc_stock_timing",
+        "lc_effective_timing",
+        "lc_speed_sample",
+        "lc_speed_age"
       ]
     },
     {

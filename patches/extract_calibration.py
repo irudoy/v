@@ -41,7 +41,7 @@ from patches import calibration_ranges
 from patches import can_telemetry
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
-from patches import rolling_launch
+from patches import launch_control
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_endpoints
@@ -59,7 +59,7 @@ class ExtractionError(ValueError):
 @dataclass(frozen=True)
 class Extraction:
     calibration: calibration_file.CalibrationFile
-    rolling: rolling_launch.Calibration | None
+    rolling: launch_control.Calibration | None
     telemetry: can_telemetry.Configuration | None
     unexpressed: tuple[tuple[str, str, int, dict], ...]
     map_switching: map_switching_cruise_free.CruiseFreeConfig | None = None
@@ -109,21 +109,20 @@ def _elements(source, reference, ranges):
 
 def _rolling_settings(source, layout, state):
     record = runtime_endpoints.configuration_record(source, layout, state)
-    if state == "current":
-        schema_version = rolling_launch.CONFIG_SCHEMA_VERSION
-    else:
-        schema_version = runtime_endpoints.historical_endpoint(
-            state
-        ).configuration_schema_version
-    if schema_version != rolling_launch.CONFIG_SCHEMA_VERSION:
-        fields = runtime_endpoints.historical_configuration_fields(
-            record, schema_version
-        )
-        return record, None, (("rolling_launch", state, schema_version, fields),)
-    calibration = rolling_launch.Calibration.from_bytes(record)
+    if state != "current":
+        endpoint = runtime_endpoints.historical_endpoint(state)
+        schema = endpoint.configuration_schema_version
+        try:
+            fields = runtime_endpoints.historical_configuration_fields(
+                record, schema
+            )
+        except runtime_endpoints.EndpointError as error:
+            raise ExtractionError(str(error)) from error
+        return record, None, (("rolling_launch", state, schema, fields),)
+    calibration = launch_control.Calibration.from_bytes(record)
     if not calibration.is_valid() or calibration.to_bytes() != record:
         raise ExtractionError(
-            f"Rolling Launch record of endpoint {state!r} does not round trip"
+            f"Launch Control record of endpoint {state!r} does not round trip"
         )
     return record, calibration, ()
 
@@ -190,9 +189,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
     rolling = None
     unexpressed = ()
     if map_state != ABSENT and target.rolling_layout is None:
-        # A target without a Rolling Launch layer builds the observe
-        # calibration of its built-in profile.
-        rolling = rolling_launch.Calibration()
+        rolling = launch_control.Calibration()
     if rolling_state != ABSENT:
         record, rolling, unexpressed = _rolling_settings(
             source, target.rolling_layout, rolling_state

@@ -20,8 +20,8 @@ from patches import can_telemetry_layout
 from patches import jk08a_checksums as checksums
 from patches import map_switching_compose
 from patches import map_switching_layout
-from patches import rolling_launch_compose
-from patches import rolling_launch_layout
+from patches import launch_control_compose
+from patches import launch_control_layout
 from patches import rotational_idle_compose
 from patches import rotational_idle_layout
 
@@ -88,7 +88,7 @@ def load_ledger(path=DEFAULT_MANIFEST):
     deps = (
         path,
         map_switching_layout.DEFAULT_MANIFEST,
-        rolling_launch_layout.DEFAULT_MANIFEST,
+        launch_control_layout.DEFAULT_MANIFEST,
         can_telemetry_layout.DEFAULT_MANIFEST,
         rotational_idle_layout.DEFAULT_MANIFEST,
         can_telemetry_layout.can_telemetry_profile.DEFAULT_SOURCE,
@@ -150,7 +150,7 @@ def _require_disjoint(items, context):
 def _rom_write_ranges(map_layout, launch_layout, telemetry_layout, ri_layout):
     return tuple(chain(
         map_switching_compose.composition_write_ranges(map_layout),
-        rolling_launch_compose.composition_write_ranges(launch_layout),
+        launch_control_compose.composition_write_ranges(launch_layout),
         can_telemetry_compose.composition_write_ranges(telemetry_layout),
         rotational_idle_compose.composition_write_ranges(ri_layout),
     ))
@@ -168,7 +168,7 @@ def validate_ledger(ledger):
     _require_disjoint(ledger.active_ram + ledger.future_ram, "all RAM")
 
     map_layout = map_switching_layout.load_layout()
-    launch_layout = rolling_launch_layout.load_layout()
+    launch_layout = launch_control_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
     ri_layout = rotational_idle_layout.load_layout()
     expected_active = {
@@ -220,8 +220,6 @@ def validate_ledger(ledger):
         if checksum_offsets & set(range(item.span.start, item.span.end)):
             raise ValueError(f"{item.owner}: ROM reserve overlaps a checksum")
 
-    # An ABI-only layout has no qualified complete composition to inspect.
-    # Its ownership, bounds, write sets, and checksum exclusions remain checked.
     if not launch_layout.payloads_ready:
         return
     composition = rotational_idle_compose.compose(

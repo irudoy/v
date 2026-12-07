@@ -7,14 +7,14 @@ frame = 2
 offset = 0x7
 
 [dashboard]
-label = "Rolling Launch phase"
+label = "Launch Control phase"
 digits = 0
 group = "Context"
 panel = "Temperatures and context"
-panel_label = "Rolling Launch"
+panel_label = "Launch Control"
 order = 80
 description = """
-Phase of the Rolling Launch runtime: IDLE while it evaluates the activation \
-gates, ACTIVE while it runs the speed-hold controller and owns the \
-RPM-ceiling fuel cut, and COOLDOWN after a run ends, until the buttons stay \
-released for the rearm period."""
+Phase of the Launch Control runtime (Stationary brake+gas or Rolling \
+CANCEL): IDLE while evaluating activation gates, ACTIVE while holding target \
+RPM or speed, and COOLDOWN until the trigger stays released for the rearm \
+period."""

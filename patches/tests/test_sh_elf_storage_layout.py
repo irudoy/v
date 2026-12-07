@@ -78,7 +78,6 @@ def test_invalid_declared_ram_fails(tmp_path,ranges):
 @pytest.mark.parametrize('route,layout', [
     ('map', 'data'), ('map', 'bss'), ('map', 'virtual'), ('map', 'physical'),
     ('map', 'before'), ('map', 'after'), ('map', 'malformed'), ('map', 'missing'),
-    ('rolling', 'data'), ('rolling', 'before'),
     ('telemetry', 'bss'), ('telemetry', 'after'),
     ('relocated-sh7058', 'virtual'), ('relocated-sh7058', 'before'),
     ('relocated-sh7059', 'physical'), ('relocated-sh7059', 'after'),
@@ -91,7 +90,7 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(tmp_path, monke
     from types import SimpleNamespace
 
     modules = {
-        'map': 'verify_map_switching', 'rolling': 'verify_rolling_launch',
+        'map': 'verify_map_switching',
         'telemetry': 'verify_can_telemetry',
         'relocated-sh7058': 'verify_runtime_targets',
         'relocated-sh7059': 'verify_runtime_targets',
@@ -211,47 +210,6 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(tmp_path, monke
             assert options == {'timeout': 120}
     assert len(linked) == 1
     assert next(options for args, options in calls if args[0] == base.GCC) == {'timeout': 120}
-
-
-@pytest.mark.parametrize('layout', ['data', 'virtual', 'before', 'malformed'])
-def test_rolling_interrupt_rows_inspect_their_elf_before_simulator(tmp_path, monkeypatch, layout):
-    import importlib
-    from types import SimpleNamespace
-
-    module = importlib.import_module('rolling_launch_interrupts')
-    base = module.base_verifier
-    overlap = layout in ('data', 'bss', 'virtual', 'physical')
-    begin = RAM if overlap else RAM - 4 if layout == 'before' else RAM + 65536
-    data = image(section=(begin, 4, 8 if layout == 'bss' else 1, 2))
-    if layout in ('virtual', 'physical'):
-        data = image(load=(RAM if layout == 'virtual' else 0x110000,
-                           RAM if layout == 'physical' else 0x110000, 0, 4))
-    if layout == 'malformed':
-        data = b'not an ELF'
-    calls = []
-
-    def command(args, **options):
-        calls.append(args)
-        if args[0] == base.GCC and layout != 'missing':
-            Path(args[args.index('-o') + 1]).write_bytes(data)
-        return SimpleNamespace(stdout='')
-
-    class StorageAccepted(Exception):
-        pass
-
-    def after_storage(*args, **kwargs):
-        raise StorageAccepted
-
-    monkeypatch.setattr(base, 'run_command', command)
-    monkeypatch.setattr(base, '_invoke_trace_bindings', after_storage)
-    expected = (module.InterruptError if overlap or layout in ('malformed', 'missing')
-                else StorageAccepted)
-    with pytest.raises(expected, match='ELF storage separation' if expected is not StorageAccepted else None):
-        module.run_interrupt_rows(b'controlled fixture', tmp_path, engine=0, regulator=(0, 0),
-                                  definitions=[], invoke_object=tmp_path / 'invoke.o',
-                                  rom_object=tmp_path / 'rom.o')
-    assert base.RUN not in [args[0] for args in calls]
-    assert [args[0] for args in calls].count(base.GCC) == 1
 
 
 def test_simulator_env_scrubs_and_pins_m95320_and_high_ram_vars():
