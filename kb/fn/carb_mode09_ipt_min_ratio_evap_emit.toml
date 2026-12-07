@@ -1,0 +1,18 @@
+title = "Emit minimum EVAP IUMPR pair for CARB Mode 0x09 IPT"
+summary = """
+Selects the lowest-ratio EVAP monitor IUMPR pair via \
+obd_iumpr_ratio_u16_divider (000376e0) and pushes 4 bytes via \
+carb_tx_buffer_push_byte (00037acc)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037878"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037878"

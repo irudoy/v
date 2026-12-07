@@ -1,0 +1,17 @@
+title = "Handle CARB/OBD-II Mode 0x08 on-board EVAP test control"
+summary = """
+Dispatched by 00035634 for Mode 0x08. Serves TID 0x00 support bitmap and TID \
+0x01 EVAP leak test activation trigger."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00036f2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00036f2c"

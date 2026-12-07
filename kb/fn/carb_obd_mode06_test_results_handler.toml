@@ -1,0 +1,18 @@
+title = "Handle CARB/OBD-II Mode 0x06 on-board monitoring test results"
+summary = """
+Dispatched by 00035634 for Mode 0x06. Serves TID support bitmaps \
+(0x00/0x20/0x40/0x60) and test result/limit pairs across TIDs 0x01..0x5A \
+(O2/A-F, catalyst, EVAP, misfire) via 00036264."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000362d2"
+former = ["whispering-uakari/fn/7mfk-000362d2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000362d2"

@@ -1,0 +1,19 @@
+title = "Handle CARB/OBD-II Mode 0x02 Freeze Frame PID requests"
+summary = """
+Dispatched by 00035634 for Mode 0x02. Serves PID 0x00 supported bitmap and \
+Freeze Frame PIDs 0x02 (DTC), 0x03 (fuel status), 0x04 (calc load), 0x05 \
+(ECT), 0x06..0x09 (STFT/LTFT B1/B2), 0x0B (MAP), 0x0C (RPM), 0x0D (VSS), and \
+0x11 (TPS)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00035f7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00035f7c"

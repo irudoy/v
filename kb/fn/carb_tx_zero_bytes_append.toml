@@ -1,0 +1,17 @@
+title = "Append N zero bytes to CARB ISO 9141-2 TX buffer"
+summary = """
+Pushes param_1 zero bytes into the CARB TX buffer via \
+carb_tx_buffer_push_byte (00037acc)."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000379b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000379b8"

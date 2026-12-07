@@ -225,7 +225,7 @@ enable ffff248b bit 0 in \
 
 [[step]]
 from = "dtc_runtime_record_array/ram"
-to = "khaki-narwhal/fn"
+to = "carb_obd_mode03_stored_dtc_handler/fn"
 effect = "transmits"
 sign = "none"
 specs = ["defs/README.md"]

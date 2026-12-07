@@ -1,0 +1,18 @@
+title = "Handle CARB/OBD-II Mode 0x03 confirmed DTC readout"
+summary = """
+Dispatched by carb_obd_mode_01_to_09_dispatcher (00035634) for Mode 0x03. \
+Scans confirmed DTC records (byte2.bit2 and attribute.bit7) and emits up to \
+3 two-byte DTC codes per ISO 9141-2 frame."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003614c"
+former = ["khaki-narwhal/fn/7mfk-0003614c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003614c"

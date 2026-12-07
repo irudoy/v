@@ -1,0 +1,17 @@
+title = "Clear CARB ISO 9141-2 working counters and state flags"
+summary = """
+Zeroes CARB byte counters, indices, and handshake/RX/TX state bits without \
+reinitializing SCI."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037b8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037b8e"

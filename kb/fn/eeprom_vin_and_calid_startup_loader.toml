@@ -1,0 +1,17 @@
+title = "Load 17-byte VIN and ID word from Serial EEPROM at startup"
+summary = """
+Reads nine 16-bit EEPROM records (0xe0..0xe8) for the 17-byte VIN plus \
+record 0xf3 via stable-read wrapper 0006727c when fault flag 0x7a is clear."""
+level = "code"
+role = "init"
+block = "nonvolatile/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003527a"
+former = ["thoughtful-saluki/fn/7mfk-0003527a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003527a"

@@ -1,0 +1,19 @@
+title = "Handle CARB/OBD-II Mode 0x09 VIN, CALID, CVN, and IPT"
+summary = """
+Dispatched by 00035634 for Mode 0x09 over ISO 9141-2. Serves InfoTypes 0x00 \
+(supported bitmap), 0x01/0x02 (17-byte VIN), 0x03/0x04 (CALID), 0x05/0x06 \
+(CVN), and 0x07/0x08 (8-message IPT/IUMPR counters via \
+0003770e/000377ba/00037878)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037020"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037020"

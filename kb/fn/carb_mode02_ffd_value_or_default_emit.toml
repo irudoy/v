@@ -1,0 +1,17 @@
+title = "Emit Freeze Frame Data bytes or default zero when FFD inactive"
+summary = """
+Emits 1 or 2 Freeze Frame bytes via 00037988 when a valid Freeze Frame is \
+latched, or pushes fallback default bytes when inactive."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00035f3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00035f3c"

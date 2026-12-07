@@ -1,0 +1,18 @@
+title = "Handle incoming SCI byte for CARB ISO 9141-2 protocol"
+summary = """
+Called by kline_sci_rx_interrupt_handler (0002ed8c) in protocol 2. \
+Recognizes handshake complement 0xF7, buffers incoming OBD request bytes \
+with running checksum, or invokes 00037af0 on framing error."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000379e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000379e4"

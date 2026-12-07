@@ -1,0 +1,17 @@
+title = "Compute saturated 16-bit IUMPR numerator/denominator ratio"
+summary = """
+Divides two 16-bit IUMPR counters via unsigned division, returning 0xFFFF on \
+zero denominator or overflow."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000376e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000376e0"

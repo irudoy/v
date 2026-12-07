@@ -1,0 +1,18 @@
+title = "Validate CARB ISO 9141-2 request header, mode, length, and CS"
+summary = """
+Checks functional OBD header 0x68 0x6A 0xF1, validates Mode 0x01..0x09 \
+(excluding 0x05; gating 0x06/0x07/0x08 by config flags), verifies byte count \
+and additive checksum, and transitions to state 3."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00035498"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00035498"

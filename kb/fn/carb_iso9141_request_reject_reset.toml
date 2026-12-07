@@ -1,0 +1,17 @@
+title = "Reject unsupported CARB OBD-II request and return to RX"
+summary = """
+Resets CARB RX index and flags, reloads session timeout, returns FSM to \
+state 2 (RX), and marks silent discard."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037bc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037bc8"

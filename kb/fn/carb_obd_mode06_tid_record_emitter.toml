@@ -1,0 +1,17 @@
+title = "Emit 5-byte OBD-II Mode 0x06 TID test result and limit record"
+summary = """
+Pushes CID/limit-type byte, 16-bit measured test value, and 16-bit min/max \
+limit word into the Mode 0x06 CARB TX buffer."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00036264"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00036264"

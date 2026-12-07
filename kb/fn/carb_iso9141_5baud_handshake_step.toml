@@ -1,0 +1,18 @@
+title = "Execute ISO 9141-2 5-baud init handshake (0x55/0x08/0x08/0xCC)"
+summary = """
+Transmits sync byte 0x55, key bytes 0x08/0x08, waits for tester complement \
+0xF7, sends inverted address 0xCC, and transitions the CARB FSM to state 2 \
+(RX)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000353bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000353bc"

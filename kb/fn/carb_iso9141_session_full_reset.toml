@@ -1,0 +1,17 @@
+title = "Full reset of CARB ISO 9141-2 session and SCI RX re-enable"
+summary = """
+Clears all CARB ISO 9141-2 state variables and protocol fields, then calls \
+diagnostic_sci_enable_rx_and_reset (0002f7c6)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037b44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037b44"

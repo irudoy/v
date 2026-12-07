@@ -1,0 +1,17 @@
+title = "Append byte slice to CARB ISO 9141-2 TX buffer"
+summary = """
+Copies param_2 bytes from memory address param_1 into the CARB TX buffer via \
+carb_tx_buffer_push_byte (00037acc)."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037988"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037988"

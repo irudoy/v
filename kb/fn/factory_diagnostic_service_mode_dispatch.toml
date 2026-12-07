@@ -1,6 +1,8 @@
 summary = """
-Factory diagnostic service-mode dispatcher. When service selector ffff8491 \
-equals 1, it calls FUN_00035856, the Mode 01 PID handler."""
+Prepares CARB ISO 9141-2 response header 0x48 0x6B 0x10 <mode+0x40> and \
+dispatches SAE J1979 OBD-II Mode 0x01 (00035856), 0x02 (00035f7c), 0x03 \
+(0003614c), 0x04 (inline DTC clear), 0x06 (000362d2), 0x07 (00036e2c), 0x08 \
+(00036f2c), and 0x09 (00037020)."""
 note = ["Other selector values dispatch separate diagnostic services."]
 level = "code"
 role = "dispatch"

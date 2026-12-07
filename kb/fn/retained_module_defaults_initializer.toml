@@ -55,7 +55,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "consumer"
-to = "whispering-uakari/fn"
+to = "carb_obd_mode06_test_results_handler/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -238,7 +238,7 @@ relies = "structure"
 [[symbol.evidence]]
 kind = "trace"
 supports = "identity"
-to = "thoughtful-saluki/fn/7mfk"
+to = "eeprom_vin_and_calid_startup_loader/fn/7mfk"
 relies = "structure"
 
 [[symbol.evidence]]
@@ -343,7 +343,7 @@ value = 18
 
 [[link]]
 type = "depends"
-to = "whispering-uakari/fn"
+to = "carb_obd_mode06_test_results_handler/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -30,7 +30,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "catalyst_bank_metric_limit_evaluator/fn"
+to = "carb_obd_mode06_test_results_handler/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "whispering-uakari/fn"
+to = "catalyst_bank_metric_limit_evaluator/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -264,7 +264,7 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
-to = "catalyst_bank_metric_limit_evaluator/fn"
+to = "carb_obd_mode06_test_results_handler/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -272,7 +272,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "whispering-uakari/fn"
+to = "catalyst_bank_metric_limit_evaluator/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

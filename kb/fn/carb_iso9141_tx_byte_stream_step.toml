@@ -1,0 +1,18 @@
+title = "Transmit CARB ISO 9141-2 response bytes and checksum"
+summary = """
+Streams bytes of the assembled OBD-II response frame and its additive \
+checksum through diagnostic_sci_single_byte_tx_kick (0002e9e0), then returns \
+to RX or next multi-frame slice."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003572c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003572c"

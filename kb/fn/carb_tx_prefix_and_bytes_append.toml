@@ -1,0 +1,17 @@
+title = "Append 1 prefix byte and byte slice to CARB TX buffer"
+summary = """
+Pushes one prefix byte via 00037acc followed by param_3 bytes from param_2 \
+via carb_tx_bytes_append (00037988)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "0003796c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003796c"

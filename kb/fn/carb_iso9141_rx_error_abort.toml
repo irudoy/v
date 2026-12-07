@@ -1,0 +1,17 @@
+title = "Abort CARB ISO 9141-2 frame on SCI receive error"
+summary = """
+Clears CARB state via 00037b8e if active in states 3/4, resets RX counters, \
+reloads session timeout, and marks frame abort."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037af0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037af0"

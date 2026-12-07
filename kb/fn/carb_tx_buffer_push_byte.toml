@@ -1,0 +1,17 @@
+title = "Push one byte onto CARB ISO 9141-2 TX buffer"
+summary = """
+Appends param_1 at offset 0xe3 + tx_len in the diagnostic buffer and \
+increments tx_len."""
+level = "code"
+role = "kernel"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037acc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037acc"

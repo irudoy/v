@@ -1,0 +1,17 @@
+title = "Zero-pad CARB Mode 0x03/0x07 DTC frame to 3 code slots"
+summary = """
+Pads trailing unused DTC slots in a CARB Mode 0x03 or Mode 0x07 response \
+with 0x0000 pairs and switches the CARB FSM to TX state 4."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "00037924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00037924"
