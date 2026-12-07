@@ -1,0 +1,17 @@
+title = "Decode CAN 0x354 VDC/ABS vehicle speed word"
+summary = """
+Decodes CAN ID 0x354 (VDC/ABS) big-endian vehicle speed word (bytes 0..1, \
+0xFFFF->0 else /10 into 0xFFFF113C) when ROM 0x89C0 selects 0x354."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4d6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4d6a"

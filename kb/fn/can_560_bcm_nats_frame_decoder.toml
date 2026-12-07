@@ -1,0 +1,17 @@
+title = "Decode CAN 0x560 BCM/NATS 3-byte frame"
+summary = """
+Extracts the 3-byte payload of CAN ID 0x560 (BCM/NATS), delegates tag \
+decoding to 000c4150, and sets reception flag bit 6."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4df0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4df0"

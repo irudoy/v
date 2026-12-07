@@ -1,0 +1,17 @@
+title = "Empty HCAN1 initialization post-hook stub"
+summary = """
+Empty two-instruction no-op stub (rts; nop) adjacent to HCAN1 initialization \
+routines."""
+level = "code"
+role = "kernel"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c3468"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c3468"

@@ -1,0 +1,17 @@
+title = "Decode CAN 0x625 IPDM E/R electrical load and status bits"
+summary = """
+Decodes CAN ID 0x625 (IPDM E/R) electrical load, fan, defogger, and lamp \
+status bits into ECM discrete status bytes."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4328"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4328"

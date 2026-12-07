@@ -1,0 +1,17 @@
+title = "Serialize CAN 0x580 engine status word and ROM flags"
+summary = """
+Serializes CAN ID 0x580 (DLC 3, 10*Tcan): packs 16-bit engine status word \
+when counter > 9 into bytes 0..1 and 2-bit ROM field into byte 2."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5508"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5508"

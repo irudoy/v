@@ -1,0 +1,17 @@
+title = "Decode CAN 0x2B0 steering/ASCD/ICC words and status flags"
+summary = """
+Decodes CAN ID 0x2B0 (steering/ASCD/ICC) control flags, signed 12-bit \
+request and complement words, counter nibble, and status byte."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4f0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4f0c"

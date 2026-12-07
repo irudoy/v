@@ -1,0 +1,17 @@
+title = "Reset software CAN RX record age byte"
+summary = """
+Clears the software CAN record age byte at 0xFFFF3AB6+10*i when CAN is \
+inactive or record bit 3 is clear."""
+level = "code"
+role = "driver"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c34a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c34a8"

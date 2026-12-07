@@ -1,0 +1,17 @@
+title = "Test HCAN1 RXPR1/RXPR0 pending bit for mailbox mask"
+summary = """
+Tests whether a 32-bit mailbox bitmask has a pending frame in HCAN1 \
+RXPR1/RXPR0 (0xFFFFD840)."""
+level = "code"
+role = "driver"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c3470"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c3470"

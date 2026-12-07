@@ -1,0 +1,17 @@
+title = "Clear top status bits of all 11 CAN node monitors"
+summary = """
+Iterates the 11-entry CAN node diagnostic descriptor table at 0x24530 and \
+clears bits 6..7 (& 0x3F) of each monitor status pair."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5e20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5e20"

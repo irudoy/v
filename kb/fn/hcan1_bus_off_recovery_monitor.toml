@@ -1,0 +1,18 @@
+title = "Detect HCAN1 GSR1 bus-off and reinitialize controller"
+summary = """
+Checks HCAN1 GSR1 bus-off bit 0 (0xFFFFD802); on bus-off clears IRR1/pending \
+mask/all 30 software state bytes, sets recovery flag, resets MCR1, and \
+re-runs hcan1_init."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c3a24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c3a24"

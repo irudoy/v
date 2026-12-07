@@ -1,0 +1,17 @@
+title = "Serialize CAN 0x239 ASCD status, pedal bytes, and switches"
+summary = """
+Serializes CAN ID 0x239 (DLC 5, 2*Tcan): packs ASCD/brake/MAIN status flags, \
+pedal byte and complement, one-hot steering switch code, and fault flags."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5abe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5abe"

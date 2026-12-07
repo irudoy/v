@@ -1,0 +1,17 @@
+title = "Snapshot 8 CAN TX record age bytes for timeout monitors"
+summary = """
+Copies 8 CAN TX software record age bytes into working TX timeout-monitor \
+RAM counters before TX payload serialization."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c410a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c410a"

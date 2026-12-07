@@ -1,0 +1,17 @@
+title = "Serialize CAN 0x6E2 minimum active DTC and MIL flags"
+summary = """
+Serializes CAN ID 0x6E2 (DLC 3, 10*Tcan): scans active DTC table for minimum \
+active code into bytes 0..1 and packs MIL/mode flags into byte 2."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5100"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5100"

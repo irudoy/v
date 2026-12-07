@@ -1,0 +1,17 @@
+title = "Decode CAN 0x358 BCM switch request status bit"
+summary = """
+Decodes CAN ID 0x358 (BCM) switch status bit (payload byte bit 6) into ECM \
+accessory request flags."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4412"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4412"

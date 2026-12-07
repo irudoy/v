@@ -1,0 +1,17 @@
+title = "Scan all 30 HCAN1 mailbox records and poll type-1 RX"
+summary = """
+Iterates all 30 mailbox table records at 0x975A and polls every type-1 \
+receive mailbox via 000c34e0 when CAN is active."""
+level = "code"
+role = "dispatch"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c3620"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c3620"

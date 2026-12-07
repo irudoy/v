@@ -1,0 +1,17 @@
+title = "Decode CAN 0x342 four-byte payload into working RAM"
+summary = """
+Decodes CAN ID 0x342 four payload bytes into working RAM when enabled by \
+flag bit 3 and sets reception status bit 6."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4788"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4788"

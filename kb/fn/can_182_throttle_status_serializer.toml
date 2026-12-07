@@ -1,0 +1,17 @@
+title = "Serialize CAN 0x182 throttle opening coordinate and flags"
+summary = """
+Serializes CAN ID 0x182 (DLC 7, Tcan): packs throttle/pedal status flags, \
+RPM hysteresis bit, scaled opening coordinate byte 4, and rolling counter."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5558"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5558"

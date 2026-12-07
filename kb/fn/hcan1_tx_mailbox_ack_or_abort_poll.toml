@@ -1,0 +1,18 @@
+title = "Poll HCAN1 TXACK/ABACK status for pending TX mailbox"
+summary = """
+Polls HCAN1 TXACK (0xFFFFD830) and ABACK (0xFFFFD838) for a pending TX \
+mailbox bitmask, clearing pending mask and age on ACK or flagging abort on \
+ABACK."""
+level = "code"
+role = "driver"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c3660"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c3660"

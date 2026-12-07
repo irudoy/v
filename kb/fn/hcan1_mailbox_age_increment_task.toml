@@ -1,0 +1,17 @@
+title = "Increment age counters for all type-1/type-3 CAN records"
+summary = """
+10.24 ms pending-task entry 3 that saturates-increments the age byte of \
+every type-1 RX and type-3 TX CAN software record while CAN is active."""
+level = "code"
+role = "dispatch"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c3994"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c3994"

@@ -1,0 +1,17 @@
+title = "Clear HCAN1/HCAN0 IRR wakeup flag bit 0"
+summary = """
+Clears bit 0 of HCAN1 IRR1 (0xFFFFD808) or HCAN0 IRR0 (0xFFFFD008) when \
+set."""
+level = "code"
+role = "driver"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c340c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c340c"

@@ -1,0 +1,17 @@
+title = "Snapshot 17 CAN RX record age bytes for timeout monitors"
+summary = """
+Copies 17 CAN RX software record age bytes from 0xFFFF3AB6+10*i into working \
+timeout-monitor RAM counters before RX payload dispatch."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c401a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c401a"

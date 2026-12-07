@@ -1,0 +1,17 @@
+title = "Decode CAN 0x245 VDC/ABS/TCS torque intervention payload"
+summary = """
+Decodes CAN ID 0x245 (VDC/ABS/TCS) three 12-bit torque intervention words, \
+3-bit mode, status byte, and TCS/VDC active flags."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4606"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4606"

@@ -1,0 +1,17 @@
+title = "Decode CAN 0x176 TCM shaft speeds and rolling counter"
+summary = """
+Decodes CAN ID 0x176 (TCM) three 16-bit shaft/speed words and 4-bit rolling \
+counter with delta check."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4a50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4a50"

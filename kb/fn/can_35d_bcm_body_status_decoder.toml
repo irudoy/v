@@ -1,0 +1,17 @@
+title = "Decode CAN 0x35D BCM body status bit and status byte"
+summary = """
+Decodes CAN ID 0x35D (BCM) body/accessory status bit and status byte into \
+ECM working flags."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c44b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c44b8"
