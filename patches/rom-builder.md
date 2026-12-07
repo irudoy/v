@@ -121,8 +121,8 @@ The common handler performs these operations in one invocation:
 
 Calibration edits, including Map 1 through Map 5 tables, the Developer
 Immobilizer bit, and the cruise control configuration byte of the Cruise
-Control Switch, are made on a built image through the matching
-`defs/<ROM>.xml` or `defs/<ROM>.xdf`. Map 1 and the initial Map 2 through Map 5
+Control Switch, are made on a built image through `defs/vq-rom-defs.json`
+or the compatibility-only `defs/<ROM>.xml`. Map 1 and the initial Map 2 through Map 5
 copies come from the selected stock image, never from JK08A. The builder does
 not call an Immobilizer patcher. Historical image identities and hardware
 outcomes are retained in `hardware-results.toml`; the production path imports

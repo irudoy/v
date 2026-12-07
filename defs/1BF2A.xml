@@ -1010,7 +1010,7 @@
     <table type="3D" name="Intake CVTC Target Correction - High-Detonation State"
            category="Variable Valve Timing//Intake Cam" storagetype="uint8"
            storageaddress="0x0AF66" sizex="4" sizey="4" endian="big">
-      <description>Intake camshaft advance correction applied during High-Detonation (knock) conditions. Retarding intake advance under knock lowers effective compression and helps suppress detonation.</description>
+      <description>Subtractive intake camshaft advance correction (deg CA) applied during High-Detonation (knock) conditions. Increasing positive values subtracts more advance (retards intake timing further) under knock, lowering effective compression to help suppress detonation.</description>
       <scaling units="degCA [cand]" expression="(x-128)*0.5" to_byte="x*2+128" format="0.0"
                fineincrement="0.5" coarseincrement="2.0"/>
       <table type="X Axis" name="Engine Load" storagetype="uint8" storageaddress="0x158C7"

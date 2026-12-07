@@ -194,8 +194,7 @@ P0 `read -> patch -> write` cycle is complete.
 
 ## Definition control
 
-`defs/JK08A.xml` exposes Developer Immobilizer as a reversible RomRaider
-switch. `defs/JK08A.xdf` exposes the same byte as a one-entry TunerPro patch
-with exact stock `basedata`. Both controls use `01` for the stock state and
-`00` for immo-off. Checksum correction remains part of the editor and flashing
-workflow.
+`defs/vq-rom-defs.json` and compatibility-only `defs/JK08A.xml` expose
+Developer Immobilizer as a reversible switch. Both controls use `01` for the
+stock state and `00` for immo-off. Checksum correction remains part of the editor
+and flashing workflow.

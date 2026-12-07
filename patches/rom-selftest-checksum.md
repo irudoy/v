@@ -351,13 +351,6 @@ their regions and leave a field stale. `tools/mapkit/emit_def.py` enforces the
 precondition: it fails when any published entity falls outside the declared
 checksum regions.
 
-## TunerPro
-
-`defs/JK08A.xdf` intentionally contains no `XDFCHECKSUM`. The TunerPro artifact
-defines calibration tables and reversible patches only. Checksum correction is
-performed by the flashing workflow, so editor-side recalculation is not part of
-the XDF contract.
-
 ## Verified stock values
 
 | ROM | SUM16 A | SUM16 B | A XOR | A SUM | B SUM | B XOR |

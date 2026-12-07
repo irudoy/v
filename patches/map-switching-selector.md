@@ -490,10 +490,10 @@ persistence. Active extension RAM covers `[0xFFFF6000, 0xFFFF6060)`.
 | `../tools/ghidra/EmulateMapSwitching*.java` | canonical `7MFK` SH-2E p-code execution |
 | `../tools/sh-elf-run/verify_map_switching.py` | canonical `7MFK` GNU SH-2E executable gate |
 | `../tools/sh-elf-run/verify_runtime_targets.py` | relocated targets GNU SH-2E executable gate |
-| `../tools/mapkit/` | RomRaider, XDF, and ledger projections |
+| `../tools/mapkit/` | primary JSON definitions, compatibility XML, and ledger projections |
 | `hardware-results.toml` | immutable hardware-result registry |
 
-Generated XML, XDF, and ledger files are projections of the live annotation set
+Generated JSON, compatibility XML, and ledger files are projections of the live annotation set
 and layout. They are not independent sources of semantics.
 
 ## Verification gates
