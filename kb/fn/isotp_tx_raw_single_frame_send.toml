@@ -1,0 +1,17 @@
+title = "Send prebuilt single-frame ISO-TP payload (e.g. NRC 0x78)"
+summary = """
+Sets first byte length param_1 on the ISO-TP TX buffer, arms N_As timeout \
+(100 ticks), and submits via 000c6496."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c65ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c65ea"

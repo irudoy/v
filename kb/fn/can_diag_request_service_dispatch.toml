@@ -1,0 +1,18 @@
+title = "Dispatch physical/functional CAN diagnostic request by SID"
+summary = """
+Maps incoming SID (0x00..0x3F or 0x80..0xBF) via lookup tables, copies \
+functional channel-1 request to physical buffer, checks session mask, and \
+invokes precondition/service handlers."""
+level = "code"
+role = "dispatch"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6c84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6c84"

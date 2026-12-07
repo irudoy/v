@@ -1,7 +1,7 @@
 title = "Decode CAN 0x300 single status byte payload"
 summary = """
-Decodes CAN ID 0x300 (key 0x6000) single status byte into working RAM and \
-sets reception status bit 7."""
+Decodes CAN ID 0x300 (EPS/steering node 0xffff2ba0, key 0x6000) single \
+status byte into working RAM and sets reception status bit 7."""
 level = "code"
 role = "service"
 block = "can_network/block"

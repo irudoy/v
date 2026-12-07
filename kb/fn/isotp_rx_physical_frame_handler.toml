@@ -1,0 +1,18 @@
+title = "Process incoming ISO 15765-2 physical frame (SF/FF/CF/FC)"
+summary = """
+Handles ISO-TP PCI types 0x00 (SF), 0x10 (FF <= 512B + FC CTS or 0x32 \
+OVFLW), 0x20 (CF sequence/reassembly), and 0x30 (FC CTS/WAIT/OVFLW + \
+STmin/BS)."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c661e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c661e"

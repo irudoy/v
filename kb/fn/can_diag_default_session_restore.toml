@@ -1,0 +1,17 @@
+title = "Restore default CAN diagnostic session on S3 timeout"
+summary = """
+Clears active session timer and resets session bitmask to default session \
+(0x80)."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c76a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c76a6"

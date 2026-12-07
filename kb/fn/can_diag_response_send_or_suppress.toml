@@ -1,0 +1,18 @@
+title = "Build positive or NRC 0x7F CAN diagnostic response frame"
+summary = """
+Suppresses NRC 0x11/0x12/0x80 on functional addressing, otherwise formats \
+positive response (+0x40/streaming callback) or 3-byte NRC 0x7F and arms \
+ISO-TP TX."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c73d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c73d8"

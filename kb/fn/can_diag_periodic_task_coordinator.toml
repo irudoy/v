@@ -1,0 +1,18 @@
+title = "Periodic coordinator for CAN diagnostic services and ISO-TP"
+summary = """
+Runs post-TX callbacks, ticks S3 session timeout (resetting via 000c76a6) \
+and P2* response-pending timer (NRC 0x7F/0x23), dispatches pending RX \
+channels, and calls 000c6998."""
+level = "code"
+role = "dispatch"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6eec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6eec"

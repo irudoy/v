@@ -1,0 +1,17 @@
+title = "Complete CAN diagnostic transaction and release channel"
+summary = """
+Marks post-TX callback flag on success, reloads S3 timer via 000c73ae, and \
+clears physical or functional channel busy bits."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7570"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7570"

@@ -1,0 +1,18 @@
+title = "HCAN1 RM1 receive ISR for diagnostic mailboxes 29 and 30"
+summary = """
+Services HCAN1 RXPR1 bit 14 (mailbox 30 functional -> 000c7630) and bit 13 \
+(mailbox 29 physical -> 000c661e), copying 8 bytes plus DLC and clearing \
+RXPR1."""
+level = "code"
+role = "driver"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7990"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7990"

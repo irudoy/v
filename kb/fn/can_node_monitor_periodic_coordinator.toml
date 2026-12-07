@@ -1,0 +1,17 @@
+title = "Periodic coordinator for all 11 CAN node presence monitors"
+summary = """
+Handles DTC clear, ignition-cycle decay stepping, scans all 30 TX/RX \
+mailboxes via 000c5f8c/000c609c, and latches persistent/history bytes."""
+level = "code"
+role = "dispatch"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6136"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6136"

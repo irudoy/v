@@ -1,0 +1,17 @@
+title = "Look up RX CAN ID in 37-entry node monitor mapping table"
+summary = """
+Searches the 37-entry 8-byte CAN ID descriptor table for matching STDID<<5 \
+bytes, returning target node status pointer and expected period ticks."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5f12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5f12"

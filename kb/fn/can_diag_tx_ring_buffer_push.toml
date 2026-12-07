@@ -1,0 +1,18 @@
+title = "Push streamed response chunk into CAN diagnostic TX ring"
+summary = """
+Appends a response chunk into the circular TX ring buffer with wraparound, \
+sets busy flag on overflow, and triggers ISO-TP TX once >= 7 bytes or \
+complete."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c71f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c71f2"

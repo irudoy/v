@@ -1,0 +1,17 @@
+title = "Resume stalled CAN diagnostic TX ring push on buffer space"
+summary = """
+Calls can_diag_tx_ring_buffer_push (000c71f2) when the ring-full stall flag \
+(bit 5) is set."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c739a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c739a"

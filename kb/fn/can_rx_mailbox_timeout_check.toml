@@ -1,0 +1,17 @@
+title = "Evaluate RX mailbox age against node monitor descriptor"
+summary = """
+Looks up a type-1 RX mailbox ID via 000c5f12 and evaluates its snapshot age \
+via can_mailbox_age_timeout_evaluate (000c5ec8)."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c609c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c609c"

@@ -1,0 +1,17 @@
+title = "Handle CAN SID 0x10 StartDiagnosticSession subfunctions"
+summary = """
+Validates 1-byte subfunction (0x81, 0xC0, 0x85, 0xFA, 0xFB), latches \
+requested session or sets NRC 0x12, and triggers response via 000c73d8."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c76be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c76be"

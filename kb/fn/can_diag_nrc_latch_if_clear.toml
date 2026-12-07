@@ -1,0 +1,17 @@
+title = "Record first non-zero NRC for CAN diagnostic channel"
+summary = """
+Stores negative response code param_2 into channel param_1 slot if no \
+earlier NRC is latched."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6c72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6c72"

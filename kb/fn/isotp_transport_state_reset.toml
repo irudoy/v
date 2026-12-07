@@ -1,0 +1,17 @@
+title = "Reset ISO 15765-2 RX/TX state machine, timers, and counters"
+summary = """
+Resets ISO-TP RX/TX state flags, block size defaults (8/1), sequence number \
+(1), timers, and busy/pending status bytes."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c64be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c64be"

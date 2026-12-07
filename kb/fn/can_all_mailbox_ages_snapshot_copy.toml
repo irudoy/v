@@ -1,0 +1,17 @@
+title = "Copy all 30 CAN mailbox age bytes into diagnostic snapshot"
+summary = """
+Copies all 30 software record age bytes from 0xFFFF3AB6+10*i into the \
+30-byte diagnostic snapshot array."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c620c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c620c"

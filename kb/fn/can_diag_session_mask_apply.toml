@@ -1,0 +1,17 @@
+title = "Update CAN diagnostic session bitmask word"
+summary = """
+Applies allowed session bits shifted by 7 into the CAN diagnostic session \
+status word when switching sessions."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7726"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7726"

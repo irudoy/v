@@ -1,0 +1,17 @@
+title = "Evaluate single CAN mailbox age against loss thresholds"
+summary = """
+Sets presence bit 0, sets warning bit 7 when snapshot age >= 2*period_ticks, \
+and sets lost-frame bit 6 when age > 199 (2.04 s)."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5ec8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5ec8"

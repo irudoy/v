@@ -1,0 +1,17 @@
+title = "Indicated completed ISO-TP physical RX to CAN diag layer"
+summary = """
+Stores received message length, arms P2 response timer (4 ticks), clears S3 \
+timer, and flags channel 0 ready for dispatch."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c75f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c75f8"

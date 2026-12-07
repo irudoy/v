@@ -1,0 +1,17 @@
+title = "Latch transient CAN node loss flags into persistent byte"
+summary = """
+Maps transient bitmask (bit0 present, bit7 warning, bit6 lost) into \
+persistent status byte (0xFF if unmonitored, 0x68 latch on active loss)."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c60ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c60ee"

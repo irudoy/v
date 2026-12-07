@@ -1,0 +1,17 @@
+title = "Handle ISO-TP TX completion callback for CAN diagnostics"
+summary = """
+Clears pending-NRC flag bit 2 if set; otherwise forwards completion status \
+to can_diag_channel_finish (000c7570)."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c70e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c70e0"

@@ -1,0 +1,17 @@
+title = "Tick ISO-TP N_Cr/N_As/N_Bs/STmin timers and send CF frames"
+summary = """
+Decrements N_Cr/N_As/STmin timers, aborts mailbox 28 on N_As expiry, retries \
+deferred TX, and builds/sends Consecutive Frames (0x2x) with zero padding."""
+level = "code"
+role = "dispatch"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6998"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6998"

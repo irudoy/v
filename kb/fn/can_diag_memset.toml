@@ -1,0 +1,17 @@
+title = "Fill byte buffer with constant value for ISO-TP padding"
+summary = """
+Local byte-fill helper (param_1=dst, param_2=val, param_3=len) used by \
+ISO-TP Single Frame and Consecutive Frame padding."""
+level = "code"
+role = "kernel"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7a2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7a2e"

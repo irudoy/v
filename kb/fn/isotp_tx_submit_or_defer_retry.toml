@@ -1,0 +1,17 @@
+title = "Submit ISO-TP TX frame via HCAN1 or mark retry pending"
+summary = """
+Calls mailbox-28 TX submitter; if busy, sets state bits 4..5 to 0x30 so \
+periodic tick 000c6998 retries submission."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6496"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6496"

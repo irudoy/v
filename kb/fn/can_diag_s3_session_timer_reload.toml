@@ -1,0 +1,17 @@
+title = "Reload CAN diagnostic S3 session timeout (0x1E8 ticks)"
+summary = """
+Reloads the S3 non-default session timeout counter with 0x1E8 (~5 s) \
+whenever a non-default diagnostic session is active."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c73ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c73ae"

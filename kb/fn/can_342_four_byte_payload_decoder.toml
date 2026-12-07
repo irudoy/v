@@ -1,7 +1,7 @@
 title = "Decode CAN 0x342 four-byte payload into working RAM"
 summary = """
-Decodes CAN ID 0x342 four payload bytes into working RAM when enabled by \
-flag bit 3 and sets reception status bit 6."""
+Decodes event-driven CAN ID 0x342 (BCM node 0xffff2b9f, ticks=255) four \
+payload bytes into working RAM when enabled by flag bit 3."""
 level = "code"
 role = "service"
 block = "can_network/block"

@@ -1,0 +1,20 @@
+title = "Decode multiplexed TCM diagnostic tag-value bytes (CAN 0x560)"
+summary = """
+Decodes multiplexed tag-value payload bytes from CAN ID 0x560 (TCM node \
+0xffff2b9e; tags 0x10..0x17, 0x20..0x21, 0x30..0x32, 0x40..0x43, \
+0x50..0x53)."""
+level = "code"
+role = "service"
+block = "can_network/block"
+former = ["can_560_bcm_nats_mux_decoder"]
+
+[[symbol]]
+layout = "7mfk"
+address = "000c4150"
+level = "code"
+former = ["can_560_bcm_nats_mux_decoder/fn/7mfk-000c4150"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4150"

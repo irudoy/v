@@ -1,0 +1,17 @@
+title = "Debounce CAN communication disagreement and inhibit gate"
+summary = """
+Debounces agreement/disagreement between CAN status flags and computes \
+composite CAN-diagnostic inhibit bit 7 from vehicle/ignition conditions."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6244"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6244"

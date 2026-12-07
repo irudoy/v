@@ -1,0 +1,17 @@
+title = "Acquire mailbox 28 lock and trigger ISO-TP frame transmit"
+summary = """
+Checks TX ready and idle owner (0xFF), claims mailbox 28 for param_1, and \
+transmits via hcan1_mb28_diag_tx_load_and_trigger (000c7820)."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c78ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c78ae"

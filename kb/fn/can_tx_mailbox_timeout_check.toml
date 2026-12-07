@@ -1,0 +1,17 @@
+title = "Evaluate TX mailbox age for CAN node self-transmit monitor"
+summary = """
+Checks non-conditional type-3 TX records (excluding 0x512) with cadence \
+10/2/1 ticks via can_mailbox_age_timeout_evaluate (000c5ec8)."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5f8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5f8c"

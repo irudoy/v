@@ -1,0 +1,17 @@
+title = "Copy byte slice for HCAN1 diagnostic mailboxes 28/29/30"
+summary = """
+Local byte-copy helper (param_1=dst, param_2=src, param_3=len) used by \
+mailbox 28 TX load and RM1 ISR mailbox 29/30 reads."""
+level = "code"
+role = "kernel"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7a42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7a42"

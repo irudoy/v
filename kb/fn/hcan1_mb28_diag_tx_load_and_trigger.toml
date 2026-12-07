@@ -1,0 +1,17 @@
+title = "Load HCAN1 physical mailbox 28 and set TXPR1 bit 12"
+summary = """
+Writes diagnostic TX STDID, DLC=8, and 8 payload bytes to physical mailbox \
+28 (0xFFFFDC80) and sets TXPR1 bit 12 (0x1000) to transmit."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7820"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7820"

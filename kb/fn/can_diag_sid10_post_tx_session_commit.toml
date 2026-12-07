@@ -1,0 +1,18 @@
+title = "Commit new CAN diagnostic session after SID 0x10 response"
+summary = """
+Post-TX callback for SID 0x10: maps 0x81/0xC0/0x85/0xFA/0xFB to session \
+bitmask (1/2/4/0x40/0x80), loads S3 timer 0x01E8 for non-default sessions, \
+and calls 000c7726."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7756"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7756"

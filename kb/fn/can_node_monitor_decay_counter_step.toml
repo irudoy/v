@@ -1,0 +1,17 @@
+title = "Decrement CAN node fault recovery counter when not active"
+summary = """
+Decrements the low 6-bit fault-aging counter of a CAN node status byte \
+toward 1 whenever bit 6 (active loss) is clear."""
+level = "code"
+role = "monitor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c5eac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c5eac"

@@ -1,0 +1,17 @@
+title = "Accept single-frame functional CAN diagnostic request"
+summary = """
+Validates DLC=8 and Single Frame PCI (1..7 bytes) from functional RX mailbox \
+30, copies 7 payload bytes to channel 1 buffer, and flags dispatch."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c7630"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c7630"

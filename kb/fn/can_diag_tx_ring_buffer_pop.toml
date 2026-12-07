@@ -1,0 +1,17 @@
+title = "Pop response bytes from CAN diagnostic TX ring buffer"
+summary = """
+Copies param_2 bytes (handling ring wraparound) from the CAN diagnostic TX \
+ring buffer into the ISO-TP frame payload buffer."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c70fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c70fe"

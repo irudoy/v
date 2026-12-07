@@ -1,0 +1,17 @@
+title = "Initialize HCAN1 mailbox-28 diagnostic TX owner state"
+summary = """
+Resets mailbox-28 TX owner to 0xFF, enables TX ready flag, and flushes any \
+pending ISO-TP buffer via 000c6bc2."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c78a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c78a0"

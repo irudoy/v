@@ -1,0 +1,17 @@
+title = "Build ISO 15765-2 Flow Control CTS frame (0x30 BS STmin=5)"
+summary = """
+Populates the 8-byte ISO-TP TX buffer with PCI 0x30 (ContinueToSend), \
+configured BlockSize, STmin=5 ms, zero padding, and reloads BS counter."""
+level = "code"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000c6474"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c6474"
