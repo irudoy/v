@@ -1,0 +1,17 @@
+title = "Periodic coordinator for dual-bank CTPL stop learning"
+summary = """
+Executes all 8 CTPL learning stages sequentially for Bank 1 (0) and Bank 2 \
+(1) (000cccba..000cd51c) plus composite status updates 000cd650/000cd682."""
+level = "code"
+role = "dispatch"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd6f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd6f4"

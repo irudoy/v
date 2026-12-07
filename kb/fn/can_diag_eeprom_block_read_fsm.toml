@@ -1,0 +1,17 @@
+title = "Async byte-by-byte EEPROM block read FSM for CAN diag"
+summary = """
+Steps a sequential byte read of a contiguous EEPROM/NVRAM range into the CAN \
+diagnostic response buffer (states 1=request, 2=wait, 3=done)."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca47c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca47c"

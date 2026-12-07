@@ -1,0 +1,17 @@
+title = "Clamp and commit learned TPS1 closed stop and complement"
+summary = """
+Clamps Bank 1/2 learned TPS1 closed-throttle stop against ROM ceiling and \
+writes both the value and its bitwise complement (~val) to NVRAM mirror."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd432"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd432"

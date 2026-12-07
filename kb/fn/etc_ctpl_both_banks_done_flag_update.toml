@@ -1,0 +1,17 @@
+title = "Set composite CTPL completion bit when both banks finish"
+summary = """
+Sets bit 6 of +0x16 when both Bank 1 (bit 0) and Bank 2 (bit 1) completion \
+bits in +0x8E are set."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd650"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd650"

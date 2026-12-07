@@ -1,0 +1,18 @@
+title = "Periodic coordinator for CAN diag EEPROM FSMs and stack"
+summary = """
+Ticks EEPROM block/table read FSMs (000ca47c/000ca520), monitors session \
+changes (000ca61c/000ca69c/000ca6f4), calls 000c6eec, and \
+saturates-increments timer."""
+level = "code"
+role = "dispatch"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca79e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca79e"

@@ -1,0 +1,17 @@
+title = "Async address-table EEPROM read FSM for CAN diagnostics"
+summary = """
+Steps asynchronous reads across a pointer list of bounded addresses into the \
+CAN diagnostic buffer until all entries complete."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca520"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca520"

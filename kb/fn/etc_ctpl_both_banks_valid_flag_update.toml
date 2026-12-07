@@ -1,0 +1,17 @@
+title = "Set composite CTPL validity bit when both banks confirm"
+summary = """
+Sets bit 7 of +0x02 when both Bank 1 (bit 0) and Bank 2 (bit 1) CTPL \
+confirmation bits are set."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd682"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd682"

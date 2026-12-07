@@ -1,0 +1,17 @@
+title = "Latch per-bank CTPL completion bit into +0x8E flag byte"
+summary = """
+Sets Bank 1/2 CTPL completion bit in +0x8E once the bank's learning or \
+commit flag is asserted."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd51c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd51c"

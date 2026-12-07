@@ -1,0 +1,17 @@
+title = "Set per-bank CTPL stop commit flags once confirmed"
+summary = """
+Propagates confirmed per-bank CTPL bit into commit-ready flags or clears the \
+write-pending bit when not confirmed."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd3ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd3ca"

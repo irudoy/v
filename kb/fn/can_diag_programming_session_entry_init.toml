@@ -1,0 +1,17 @@
+title = "Initialize CAN reprogramming flags on session 0x85/0xFA"
+summary = """
+Detects entry into CAN diagnostic session bit 0x04 or 0x40 and performs \
+one-shot reset of reprogramming status flags and counters."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca6f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca6f4"

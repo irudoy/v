@@ -1,0 +1,17 @@
+title = "Run ETC DTC fail-safe check and servo voltage enable gate"
+summary = """
+Two-call coordinator invoking etc_servo_dtc_failsafe_inhibit_update \
+(000cc804) followed by throttle_servo_enable_and_voltage_gate (000cc94e)."""
+level = "code"
+role = "dispatch"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ccb60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ccb60"

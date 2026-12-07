@@ -1,0 +1,18 @@
+title = "Look up CAN SID 0x1A ECU ID and reprog history records"
+summary = """
+Resolves SID 0x1A local identifier: 0x80 returns JK08A string, 0xF1 returns \
+base header, and 0xF2..0xFF scan 0x100-byte reprogramming history records in \
+0x7000..0x7F00."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca80c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca80c"

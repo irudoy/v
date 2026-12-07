@@ -1,0 +1,18 @@
+title = "Disable interrupts, safestate peripherals, and enter boot"
+summary = """
+When reprogramming handoff bit 5 is set, masks interrupts (SR|=0xE0), safes \
+timers/ports (0xFFFFED16), selects active config word, and invokes \
+bootloader vector at 0xF8."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca8a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca8a0"

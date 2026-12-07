@@ -1,0 +1,17 @@
+title = "Reset CAN diagnostic session and EEPROM read FSMs on flag"
+summary = """
+When bit 7 is set, calls can_diag_session_and_transport_init (000c6e48) and \
+resets CAN diagnostic EEPROM read state machines and buffers."""
+level = "code"
+role = "service"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca69c"
+former = ["peach-guan/fn/7mfk-000ca69c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca69c"

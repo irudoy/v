@@ -1,0 +1,17 @@
+title = "Clamp and commit learned auxiliary throttle stop pair"
+summary = """
+Clamps Bank 1/2 learned auxiliary throttle stop reference against ROM \
+ceiling and writes both the value and its bitwise complement (~val)."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd4d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd4d0"

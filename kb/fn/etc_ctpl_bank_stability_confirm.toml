@@ -1,0 +1,17 @@
+title = "Confirm per-bank CTPL stop stability over 200-tick window"
+summary = """
+Verifies candidate closed-throttle stops remain within <=2/<=2/<=8 counts \
+and above clearance (+10) for 200 ticks before setting CTPL confirmed flag."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cd284"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cd284"

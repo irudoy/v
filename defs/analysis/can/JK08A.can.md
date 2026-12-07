@@ -708,3 +708,71 @@ the interrupted state, and returns through one `RTE`.
 
 The custom telemetry implementation that uses this boundary is specified in
 `../../../patches/can-telemetry.md`.
+
+## Stock receive dispatch and node timeout topology
+
+`hcan1_type1_rx_poll_scan` (`0x000C3620`) polls every type-1 receive mailbox
+through `hcan1_rx_mailbox_poll_and_copy` (`0x000C34E0`), copying DLC bytes into
+the software record buffer at `0xFFFF3AB5 + 10*i` (state byte `+0`, age byte
+`+1`, payload `+2..+9`). Before dispatching, `hcan1_receive_payload_dispatch`
+(`0x000C3B14`) snapshots 17 RX age bytes via `can_rx_record_age_snapshot_copy`
+(`0x000C401A`) and routes each active frame by its `STDID << 5` key:
+
+| Standard ID | Key | Record | Decoder | Fallback | Target RAM bases / roles |
+| ---: | ---: | ---: | --- | --- | --- |
+| `0x174` | `0x2E80` | 11 | `0x000C47EA` | `0x000C5CB2` | TCM torque requests (`0xFFFF3F8C`/`0xFFFF3F8E`), target/current gear, status `0xFFFF3A2E` |
+| `0x176` | `0x2EC0` | 12 | `0x000C4A50` | `0x000C5D0E` | TCM three 16-bit shaft/speed words (`0xFFFF1114+0x42/+0x52`, `0xFFFF1088`), 4-bit counter (`0xFFFF39A4`/`0xFFFF39C4+0x69`) |
+| `0x177` | `0x2EE0` | 10 | `0x000C4ACE` | `0x000C5D2E` | TCM gear phase, reduction byte `0xFFFF283E`, shift-code index `0xFFFF282C` |
+| `0x1A5` | `0x34A0` | 16 | `0x000C4D08` | none | Chassis/AWD 12-bit request word (`0xFFFF39C4`), 4-bit mode (`0xFFFF39A7`), status bit (`0xFFFF4197`) |
+| `0x215` | `0x42A0` | 23 | `0x000C4DCA` | none | IPDM E/R 2-bit status/mode field (`0xFFFF39C4`), RX flag (`0xFFFF421D+0x1C`) |
+| `0x245` | `0x48A0` | 15 | `0x000C4606` | none | VDC/ABS/TCS three 12-bit torque intervention words (`0xFFFF39C4`), 3-bit mode (`0xFFFF27F1`), TCS/VDC flags (`0xFFFF421D`, `0xFFFF4194`, `0xFFFF2460`) |
+| `0x280` | `0x5000` | 26 | `0x000C456C` | none | Combination meter fuel-level fields and optional speed word (`ROM[0x834F] == 1`) |
+| `0x284` | `0x5080` | 13 | `0x000C4506` | none | ABS/VDC vehicle speed (`bytes 4..5 / 10 -> 0xFFFF113C` when `ROM[0x834F]==2 && ROM[0x89C0]==0`) |
+| `0x2B0` | `0x5600` | 1 | `0x000C4F0C` | none | Steering/ASCD/ICC flags (`0xFFFF421D`, `0xFFFF4194`, `0xFFFF24B4`), signed 12-bit word + complement (`0xFFFF117C`/`0xFFFF1190`), counter nibble (`0xFFFF3D1C+i`) |
+| `0x300` | `0x6000` | - | `0x000C47CE` | none | EPS/steering single status byte (`0xFFFF1E60+0xB3`), RX flag (`0xFFFF421D+0x0D`) |
+| `0x342` | `0x6840` | 19 | `0x000C4788` | none | Event-driven BCM 4-byte payload (`0xFFFF3E61..0xFFFF3E64`), RX status bit (`0xFFFF9DFC`) |
+| `0x354` | `0x6A80` | 14 | `0x000C4D6A` | none | VDC/ABS vehicle speed fallback (`bytes 0..1 / 10 -> 0xFFFF113C` when `ROM[0x89C0] == 1`) |
+| `0x358` | `0x6B00` | 22 | `0x000C4412` | none | BCM switch status bit (`0xFFFF2459`, `0xFFFF24B5`) |
+| `0x35D` | `0x6BA0` | 21 | `0x000C44B8` | none | BCM body status bit (`0xFFFF24B4`) and status byte (`0xFFFF39C4`) |
+| `0x54C` | `0xA980` | 20 | `0x000C4E28` | none | A/C Auto Amp target/evaporator temperatures (`0xFFFF1E60+0xBB`, `0xFFFF1130`) and compressor flags (`0xFFFF2459`, `0xFFFF24B4`) |
+| `0x560` | `0xAC00` | 9 | `0x000C4DF0` / `0x000C4150` | none | TCM multiplexed diagnostic tag-value frames (tags `0x10..0x17`, `0x20..0x53`) |
+| `0x5C5` | `0xB8A0` | 17 | `0x000C4460` | none | Combination meter status flag bridge update |
+| `0x625` | `0xC4A0` | 24 | `0x000C4328` | none | IPDM E/R electrical load, fan, defogger, and lamp status bits (`0xFFFF2459`, `0xFFFF2460..0xFFFF2462`, `0xFFFF24BA`, `0xFFFF114C`) |
+
+`can_node_monitor_periodic_coordinator` (`0x000C6136`) monitors all 11 CAN node
+descriptors in ROM table `0x00024530` (37 RX ID mappings in `0x000245B4`, looked
+up by `can_rx_monitor_descriptor_lookup` `0x000C5F12`), comparing snapshot ages
+copied by `can_all_mailbox_ages_snapshot_copy` (`0x000C620C`) against expected
+periods (`2 * period` warning bit 7, `> 199` ticks = `2.04 s` lost bit 6 via
+`can_mailbox_age_timeout_evaluate` `0x000C5EC8`). The 11 monitored node groups
+are: ECM self-TX (`0xFFFF2BA3`), ICC/ASCD (`0xFFFF2B9D`: `0x2B0`), TCM
+(`0xFFFF2B9E`: `0x174`, `0x176`, `0x177`, `0x560`), Combination Meter
+(`0xFFFF2BA2`: `0x280`, `0x5C5`), ABS/VDC (`0xFFFF2BA6`: `0x284`, `0x354`,
+`0x245`), IPDM E/R (`0xFFFF2BA4`: `0x625`, `0x215`), BCM (`0xFFFF2B9F`: `0x358`,
+`0x35D`, `0x342` with `ticks = 255`), 4WAS (`0xFFFF2B9C`), AWD/ETS
+(`0xFFFF2BA1`: `0x1A5`), EPS (`0xFFFF2BA0`: `0x300`), and A/C Auto Amp
+(`0xFFFF2BA5`: `0x54C`). Bus-off recovery is handled by
+`hcan1_bus_off_recovery_monitor` (`0x000C3A24`).
+
+## ISO 15765-2 (ISO-TP) and CAN diagnostic transport
+
+Physical mailboxes 28, 29, and 30 implement ISO 15765-2 (ISO-TP) and KWP2000/UDS
+diagnostics over HCAN1:
+
+- Mailbox 28 (`0xFFFFDC80`, type 4 TX, STDID `0x7E8`, wire word `0x7E80`) is
+  loaded by `hcan1_mb28_diag_tx_load_and_trigger` (`0x000C7820`) from buffer
+  `0xFFFFA55C` and serviced on completion/abort by `stock_sle1_isr`
+  (`0x000C7914`) -> `stock_isr_helper` (`0x000C6B68`).
+- Mailboxes 29 (`0xFFFFDCA8`, physical RX) and 30 (`0xFFFFDCC8`, functional RX)
+  are serviced by `hcan1_rm1_diag_rx_isr` (`0x000C7990`), dispatching physical
+  SF/FF/CF/FC frames (up to 512 bytes) to `isotp_rx_physical_frame_handler`
+  (`0x000C661E`) and functional SF frames to `can_diag_functional_rx_sf_handler`
+  (`0x000C7630`).
+- `can_diag_background_service_coordinator` (`0x000CA79E`) ticks the background
+  EEPROM read FSMs (`0x000CA47C`, `0x000CA520`), session monitors (`0x000CA61C`,
+  `0x000CA69C`, `0x000CA6F4`), and `can_diag_periodic_task_coordinator`
+  (`0x000C6EEC`), which runs service dispatch (`0x000C6C84`), SID `0x10`
+  session control (`0x000C76BE`/`0x000C7756`, S3 timeout `0x01E8`), SID `0x1A`
+  identification lookup (`0x000CA80C`), and ISO-TP timers/CF pacing
+  (`0x000C6998`). Reprogramming hands off to bootloader vector `0xF8` via
+  `can_diag_bootloader_reprog_handoff` (`0x000CA8A0`).

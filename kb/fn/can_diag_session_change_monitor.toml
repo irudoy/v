@@ -1,0 +1,17 @@
+title = "Monitor CAN diagnostic session bitmask and ignition changes"
+summary = """
+Compares current active CAN diagnostic session bits (via 000c6c2a) and \
+ignition bits against previous pass to flag session/state transitions."""
+level = "code"
+role = "monitor"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ca61c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ca61c"

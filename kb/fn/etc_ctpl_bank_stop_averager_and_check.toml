@@ -1,0 +1,18 @@
+title = "Average 5 TPS samples and check stop convergence per bank"
+summary = """
+Accumulates 5 samples of TPS1/TPS2/aux channels per bank, checks delta \
+convergence (<=2, <=2, <=8 counts), and latches candidate mechanical stop \
+values."""
+level = "code"
+role = "service"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000ccef2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ccef2"

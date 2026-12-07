@@ -1,0 +1,17 @@
+title = "Evaluate ETC/APP DTC group and update servo inhibit flag"
+summary = """
+Tests throttle/APP DTC records (0xDF..0xE3, 0xE6..0xEA, 0x114 and siblings) \
+via diagnostic_record_byte1_bit7_predicate and updates servo inhibit bit 3."""
+level = "code"
+role = "monitor"
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000cc804"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cc804"
