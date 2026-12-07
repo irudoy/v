@@ -1,0 +1,27 @@
+title = "FUEL SYS-LEAN-B2 (P0174)"
+block = "fuel_closed_loop/block"
+code = "P0174"
+group = "fuel_trim"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019d14"
+level = "code"
+index = 207
+attribute = "0001612a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019d14"
+value = "37040f000000017480000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a488"
+value = "0001612a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001612a"
+value = "00b0"

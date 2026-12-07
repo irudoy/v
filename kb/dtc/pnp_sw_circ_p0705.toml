@@ -1,0 +1,31 @@
+title = "PNP SW/CIRC (P0705)"
+block = "transmission/block"
+code = "P0705"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019480"
+level = "code"
+index = 24
+attribute = "000160da"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019480"
+value = "0a0700000000070500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1ac"
+value = "000160da"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160da"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

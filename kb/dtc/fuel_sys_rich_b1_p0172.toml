@@ -1,0 +1,27 @@
+title = "FUEL SYS-RICH-B1 (P0172)"
+block = "fuel_closed_loop/block"
+code = "P0172"
+group = "fuel_trim"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019cf0"
+level = "code"
+index = 204
+attribute = "0001612c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019cf0"
+value = "37070e000000017280000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a47c"
+value = "0001612c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001612c"
+value = "00b0"

@@ -1,0 +1,27 @@
+title = "APP SEN 2/CIRC (P2127)"
+block = "pedal/block"
+code = "P2127"
+group = "pedal"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019df8"
+level = "code"
+index = 226
+attribute = "00016000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019df8"
+value = "3a0400000000212700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4d4"
+value = "00016000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016000"
+value = "2263"

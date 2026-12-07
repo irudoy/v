@@ -1,0 +1,27 @@
+title = "PROPOR RICH SEN CIRC [idx 296] (P0130)"
+block = "o2_catalyst/block"
+code = "P0130"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a140"
+level = "code"
+index = 296
+attribute = "00015ff0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a140"
+value = "4b0200000000013000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5ec"
+value = "00015ff0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015ff0"
+value = "00a0"

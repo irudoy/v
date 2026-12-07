@@ -1,0 +1,31 @@
+title = "ATF TEMP SEN/CIRC (P0710)"
+block = "transmission/block"
+code = "P0710"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019528"
+level = "code"
+index = 38
+attribute = "000161b0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019528"
+value = "0b0000000000071000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1e4"
+value = "000161b0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161b0"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

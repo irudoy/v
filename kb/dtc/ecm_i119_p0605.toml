@@ -1,0 +1,27 @@
+title = "ECM [idx 119] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000198f4"
+level = "code"
+index = 119
+attribute = "000162d2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000198f4"
+value = "250300000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a328"
+value = "000162d2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000162d2"
+value = "2261"

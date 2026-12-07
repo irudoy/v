@@ -1,0 +1,31 @@
+title = "A/F SENSOR1 (B2) [idx 150] (P0150)"
+block = "o2_catalyst/block"
+code = "P0150"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a68"
+level = "code"
+index = 150
+attribute = "00015fdc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a68"
+value = "2c0200000000015010000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3a4"
+value = "00015fdc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fdc"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "af_sensor_circuit_p0130_p0150_evaluator/fn"

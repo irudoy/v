@@ -1,0 +1,31 @@
+title = "CTP LEARNING-B2 (P1234)"
+block = "throttle_servo/block"
+code = "P1234"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019f60"
+level = "code"
+index = 256
+attribute = "00016210"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019f60"
+value = "3e0300000000123400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a54c"
+value = "00016210"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016210"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "etc_closed_pos_p1225_p1234_monitor/fn"

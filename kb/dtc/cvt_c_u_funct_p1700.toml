@@ -1,0 +1,31 @@
+title = "CVT C/U FUNCT (P1700)"
+block = "transmission/block"
+code = "P1700"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019804"
+level = "code"
+index = 99
+attribute = "0001605e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019804"
+value = "210400000000170000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2d8"
+value = "0001605e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001605e"
+value = "0060"
+
+[[link]]
+type = "monitor"
+to = "tcm_mil_request_p1700_monitor/fn"

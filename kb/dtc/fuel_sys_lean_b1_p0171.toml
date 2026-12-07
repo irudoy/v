@@ -1,0 +1,27 @@
+title = "FUEL SYS-LEAN-B1 (P0171)"
+block = "fuel_closed_loop/block"
+code = "P0171"
+group = "fuel_trim"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019cfc"
+level = "code"
+index = 205
+attribute = "00016128"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019cfc"
+value = "37060e000000017180000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a480"
+value = "00016128"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016128"
+value = "00b0"

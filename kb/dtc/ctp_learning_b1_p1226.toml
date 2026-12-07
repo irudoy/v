@@ -1,0 +1,31 @@
+title = "CTP LEARNING-B1 (P1226)"
+block = "throttle_servo/block"
+code = "P1226"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e70"
+level = "code"
+index = 236
+attribute = "00016232"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e70"
+value = "3b0000000000122600000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4fc"
+value = "00016232"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016232"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "etc_closed_pos_p1226_p0120_monitor/fn"

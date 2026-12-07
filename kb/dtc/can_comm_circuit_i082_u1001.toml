@@ -1,0 +1,31 @@
+title = "CAN COMM CIRCUIT [idx 82] (U1001)"
+block = "can_network/block"
+code = "U1001"
+group = "can_network"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019738"
+level = "code"
+index = 82
+attribute = "00016034"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019738"
+value = "1b0300000000d00100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a294"
+value = "00016034"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016034"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "can_comm_bus_off_u1000_u1001_monitor/fn"

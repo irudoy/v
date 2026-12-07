@@ -1,0 +1,27 @@
+title = "ETC MOT (P1127)"
+block = "throttle_servo/block"
+code = "P1127"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e94"
+level = "code"
+index = 239
+attribute = "00016118"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e94"
+value = "3c0500000000112700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a508"
+value = "00016118"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016118"
+value = "6363"

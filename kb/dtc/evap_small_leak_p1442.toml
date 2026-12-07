@@ -1,0 +1,27 @@
+title = "EVAP SMALL LEAK (P1442)"
+block = "sensor_monitors/block"
+code = "P1442"
+group = "obd_diagnostic"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019da4"
+level = "code"
+index = 219
+attribute = "000160aa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019da4"
+value = "39040a000000144210000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4b8"
+value = "000160aa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160aa"
+value = "00a0"

@@ -1,0 +1,27 @@
+title = "COLD START CONTROL (P1421)"
+block = "sensor_monitors/block"
+code = "P1421"
+group = "obd_diagnostic"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a128"
+level = "code"
+index = 294
+attribute = "00016056"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a128"
+value = "460000000000142110000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5e4"
+value = "00016056"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016056"
+value = "00a0"

@@ -1,0 +1,27 @@
+title = "ETC ACTR-B2 [idx 291] (P1238)"
+block = "throttle_servo/block"
+code = "P1238"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a104"
+level = "code"
+index = 291
+attribute = "0001621a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a104"
+value = "460500000000123800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5d8"
+value = "0001621a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001621a"
+value = "6362"

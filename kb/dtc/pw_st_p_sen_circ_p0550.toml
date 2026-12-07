@@ -1,0 +1,31 @@
+title = "PW ST P SEN/CIRC (P0550)"
+block = "sensor_monitors/block"
+code = "P0550"
+group = "power_steering"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000196fc"
+level = "code"
+index = 77
+attribute = "00016168"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000196fc"
+value = "1a0000000000055000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a280"
+value = "00016168"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016168"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "power_steering_pressure_p0550_monitor/fn"

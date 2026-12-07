@@ -1,0 +1,31 @@
+title = "ETC MOT-B1 (P2118)"
+block = "throttle_servo/block"
+code = "P2118"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019ea0"
+level = "code"
+index = 240
+attribute = "0001611a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019ea0"
+value = "3c0400000000211800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a50c"
+value = "0001611a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001611a"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "etc_motor_short_p2118_p1236_monitor/fn"

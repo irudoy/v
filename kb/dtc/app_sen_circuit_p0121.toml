@@ -1,0 +1,31 @@
+title = "APP SEN/CIRCUIT (P0121)"
+block = "pedal/block"
+code = "P0121"
+group = "pedal"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019bf4"
+level = "code"
+index = 183
+attribute = "0001620c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019bf4"
+value = "340700000000012100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a428"
+value = "0001620c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001620c"
+value = "02e0"
+
+[[link]]
+type = "monitor"
+to = "tps_p0121_p0123_range_circuit_monitor/fn"

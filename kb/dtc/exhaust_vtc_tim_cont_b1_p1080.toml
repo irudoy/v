@@ -1,0 +1,27 @@
+title = "EXH/V TIM CONT-B1 (P1080)"
+block = "vtc_monitors/block"
+code = "P1080"
+group = "vtc"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000199c0"
+level = "code"
+index = 136
+attribute = "000162c2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000199c0"
+value = "2a0500000000108000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a36c"
+value = "000162c2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000162c2"
+value = "0020"

@@ -1,0 +1,31 @@
+title = "TRK1 PDL SEN CIRC [idx 88] (P0225)"
+block = "throttle_servo/block"
+code = "P0225"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019780"
+level = "code"
+index = 88
+attribute = "0001622a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019780"
+value = "1f0300000000022500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2ac"
+value = "0001622a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001622a"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "etc_closed_pos_p1225_p1234_monitor/fn"

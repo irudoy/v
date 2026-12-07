@@ -1,0 +1,31 @@
+title = "VEH SPD SEN/CIR AT (P0720)"
+block = "transmission/block"
+code = "P0720"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001948c"
+level = "code"
+index = 25
+attribute = "0001615c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001948c"
+value = "0a0600000000072000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1b0"
+value = "0001615c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001615c"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

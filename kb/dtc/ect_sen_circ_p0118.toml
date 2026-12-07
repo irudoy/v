@@ -1,0 +1,31 @@
+title = "ECT SEN/CIRC (P0118)"
+block = "temperatures/block"
+code = "P0118"
+group = "coolant_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019c54"
+level = "code"
+index = 191
+attribute = "00016248"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019c54"
+value = "350600000000011800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a448"
+value = "00016248"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016248"
+value = "00b0"
+
+[[link]]
+type = "monitor"
+to = "ect_p0117_p0118_circuit_range_monitor/fn"

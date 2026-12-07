@@ -1,0 +1,27 @@
+title = "TP SEN/CIRCUIT [idx 232] (P0123)"
+block = "throttle_servo/block"
+code = "P0123"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e40"
+level = "code"
+index = 232
+attribute = "00016224"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e40"
+value = "3b0500000000012300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4ec"
+value = "00016224"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016224"
+value = "2263"

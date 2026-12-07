@@ -1,0 +1,27 @@
+title = "TP SEN 1/CIRC-B2 (P2132)"
+block = "sensor_monitors/block"
+code = "P2132"
+group = "obd_diagnostic"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a038"
+level = "code"
+index = 274
+attribute = "000161d6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a038"
+value = "410600000000213200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a594"
+value = "000161d6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161d6"
+value = "2263"

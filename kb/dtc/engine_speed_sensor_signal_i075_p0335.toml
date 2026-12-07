@@ -1,0 +1,31 @@
+title = "ENGINE SPEED SENSOR SIGNAL [idx 75] (P0335)"
+block = "crank_cam/block"
+code = "P0335"
+group = "crank_cam"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000196e4"
+level = "code"
+index = 75
+attribute = "00016076"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000196e4"
+value = "180100000000033500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a278"
+value = "00016076"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016076"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "crank_cam_pattern_p0335_p0340_monitor/fn"

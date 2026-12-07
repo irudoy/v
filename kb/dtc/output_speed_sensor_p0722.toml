@@ -1,0 +1,27 @@
+title = "OUTPUT SPEED SENSOR (P0722)"
+block = "transmission/block"
+code = "P0722"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019fb4"
+level = "code"
+index = 263
+attribute = "0001601a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019fb4"
+value = "3f0200000000072200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a568"
+value = "0001601a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001601a"
+value = "0020"

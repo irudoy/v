@@ -1,0 +1,27 @@
+title = "FLUID PRESS SEN/SW B (P0845)"
+block = "transmission/block"
+code = "P0845"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a074"
+level = "code"
+index = 279
+attribute = "0001616e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a074"
+value = "410100000000084500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5a8"
+value = "0001616e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001616e"
+value = "0020"

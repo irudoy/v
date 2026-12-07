@@ -1,0 +1,31 @@
+title = "HLR/C SOL FNCTN (P1769)"
+block = "transmission/block"
+code = "P1769"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a8c"
+level = "code"
+index = 153
+attribute = "000160ca"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a8c"
+value = "2e0500000000176900000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3b0"
+value = "000160ca"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160ca"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

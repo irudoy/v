@@ -1,0 +1,31 @@
+title = "INPUT SPEED SENSOR A (P0715)"
+block = "transmission/block"
+code = "P0715"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000195e8"
+level = "code"
+index = 54
+attribute = "0001616c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000195e8"
+value = "140400000000071500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a224"
+value = "0001616c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001616c"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

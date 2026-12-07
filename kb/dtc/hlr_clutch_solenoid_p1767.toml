@@ -1,0 +1,31 @@
+title = "HLR CLUTCH SOLENOID (P1767)"
+block = "transmission/block"
+code = "P1767"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a98"
+level = "code"
+index = 154
+attribute = "000160cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a98"
+value = "2e0400000000176700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3b4"
+value = "000160cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160cc"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

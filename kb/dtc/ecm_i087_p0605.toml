@@ -1,0 +1,31 @@
+title = "ECM [idx 87] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019774"
+level = "code"
+index = 87
+attribute = "00016238"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019774"
+value = "1f0400000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2a8"
+value = "00016238"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016238"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "etc_safety_p0605_57_120_dtc_reporter/fn"

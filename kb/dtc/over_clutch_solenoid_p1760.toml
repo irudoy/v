@@ -1,0 +1,31 @@
+title = "OVER CLUTCH SOLENOID (P1760)"
+block = "transmission/block"
+code = "P1760"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000194ec"
+level = "code"
+index = 33
+attribute = "00016160"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000194ec"
+value = "0b0500000000176000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1d0"
+value = "00016160"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016160"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

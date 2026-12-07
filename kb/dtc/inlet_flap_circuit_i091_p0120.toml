@@ -1,0 +1,31 @@
+title = "INLET FLAP CIRCUIT [idx 91] (P0120)"
+block = "throttle_servo/block"
+code = "P0120"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000197a4"
+level = "code"
+index = 91
+attribute = "00016230"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000197a4"
+value = "1f0000000000012000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2b8"
+value = "00016230"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016230"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "etc_closed_pos_p1226_p0120_monitor/fn"

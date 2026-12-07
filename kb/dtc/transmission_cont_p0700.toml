@@ -1,0 +1,31 @@
+title = "TRANSMISSION CONT (P0700)"
+block = "transmission/block"
+code = "P0700"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019b04"
+level = "code"
+index = 163
+attribute = "000161ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019b04"
+value = "2f0300000000070000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3d8"
+value = "000161ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161ec"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

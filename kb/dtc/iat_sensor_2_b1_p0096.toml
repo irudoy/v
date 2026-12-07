@@ -1,0 +1,27 @@
+title = "IAT SENSOR 2 B1 (P0096)"
+block = "temperatures/block"
+code = "P0096"
+group = "intake_air_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019660"
+level = "code"
+index = 64
+attribute = "000161e8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019660"
+value = "160600000000009600000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a24c"
+value = "000161e8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161e8"
+value = "00a0"

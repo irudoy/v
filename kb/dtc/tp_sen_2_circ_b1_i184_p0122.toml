@@ -1,0 +1,31 @@
+title = "TP SEN 2/CIRC-B1 [idx 184] (P0122)"
+block = "throttle_servo/block"
+code = "P0122"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019c00"
+level = "code"
+index = 184
+attribute = "0001620a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019c00"
+value = "340600000000012200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a42c"
+value = "0001620a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001620a"
+value = "02e0"
+
+[[link]]
+type = "monitor"
+to = "tps_p0121_p0123_range_circuit_monitor/fn"

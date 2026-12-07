@@ -1,0 +1,31 @@
+title = "A/F SENSOR1 (B2) [idx 254] (P0153)"
+block = "o2_catalyst/block"
+code = "P0153"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019f48"
+level = "code"
+index = 254
+attribute = "00015fe6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019f48"
+value = "3e0500000000015310000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a544"
+value = "00015fe6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fe6"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "af_slow_response_p0133_p0153_reporter/fn"

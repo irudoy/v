@@ -1,0 +1,31 @@
+title = "4GR INCORRECT RATIO (P0734)"
+block = "transmission/block"
+code = "P0734"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000194bc"
+level = "code"
+index = 29
+attribute = "000161ba"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000194bc"
+value = "0a0200000000073400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1c0"
+value = "000161ba"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161ba"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

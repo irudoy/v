@@ -1,0 +1,31 @@
+title = "ECM [idx 292] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a110"
+level = "code"
+index = 292
+attribute = "000161fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a110"
+value = "460400000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5dc"
+value = "000161fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161fc"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "ecu_adc_ch2_p0605_0x124_fault_check/fn"

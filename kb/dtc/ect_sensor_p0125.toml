@@ -1,0 +1,31 @@
+title = "ECT SENSOR (P0125)"
+block = "thermostat_coldstart/block"
+code = "P0125"
+group = "thermostat"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019468"
+level = "code"
+index = 22
+attribute = "00016244"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019468"
+value = "080005000000012500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1a4"
+value = "00016244"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016244"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "p0125_coolant_threshold_dtc_evaluator/fn"

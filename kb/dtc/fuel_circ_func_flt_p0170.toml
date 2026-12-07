@@ -1,0 +1,27 @@
+title = "FUEL CIRC FUNC FLT (P0170)"
+block = "fuel_closed_loop/block"
+code = "P0170"
+group = "fuel_trim"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019444"
+level = "code"
+index = 19
+attribute = "0001611c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019444"
+value = "060200000000017080000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a198"
+value = "0001611c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001611c"
+value = "00b0"

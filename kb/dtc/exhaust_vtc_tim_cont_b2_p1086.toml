@@ -1,0 +1,27 @@
+title = "EXH/V TIM CONT-B2 (P1086)"
+block = "vtc_monitors/block"
+code = "P1086"
+group = "vtc"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000199cc"
+level = "code"
+index = 137
+attribute = "000162c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000199cc"
+value = "2a0400000000108600000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a370"
+value = "000162c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000162c4"
+value = "0020"

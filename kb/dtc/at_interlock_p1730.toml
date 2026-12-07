@@ -1,0 +1,31 @@
+title = "A/T INTERLOCK (P1730)"
+block = "transmission/block"
+code = "P1730"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a80"
+level = "code"
+index = 152
+attribute = "000160dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a80"
+value = "2e0600000000173000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3ac"
+value = "000160dc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160dc"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

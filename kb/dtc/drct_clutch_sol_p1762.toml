@@ -1,0 +1,31 @@
+title = "DRCT CLUTCH SOL (P1762)"
+block = "transmission/block"
+code = "P1762"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019ab0"
+level = "code"
+index = 156
+attribute = "0001606e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019ab0"
+value = "2e0200000000176200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3bc"
+value = "0001606e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001606e"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

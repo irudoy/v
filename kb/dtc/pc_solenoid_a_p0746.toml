@@ -1,0 +1,31 @@
+title = "PC SOLENOID A (P0746)"
+block = "transmission/block"
+code = "P0746"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019630"
+level = "code"
+index = 60
+attribute = "00016052"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019630"
+value = "150400000000074600000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a23c"
+value = "00016052"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016052"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

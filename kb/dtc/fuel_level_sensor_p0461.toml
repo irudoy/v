@@ -1,0 +1,31 @@
+title = "FUEL LEVEL SENSOR (P0461)"
+block = "evap/block"
+code = "P0461"
+group = "fuel_level"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001969c"
+level = "code"
+index = 69
+attribute = "000160b8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001969c"
+value = "170500000000046110000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a260"
+value = "000160b8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160b8"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "fuel_level_p0461_range_perf_monitor/fn"

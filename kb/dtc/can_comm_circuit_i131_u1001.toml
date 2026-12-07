@@ -1,0 +1,31 @@
+title = "CAN COMM CIRCUIT [idx 131] (U1001)"
+block = "can_network/block"
+code = "U1001"
+group = "can_network"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019984"
+level = "code"
+index = 131
+attribute = "00015fa6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019984"
+value = "280000000000d00100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a358"
+value = "00015fa6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fa6"
+value = "0061"
+
+[[link]]
+type = "monitor"
+to = "icc_ascd_can_p1568_u1001_p0605_monitor/fn"

@@ -1,0 +1,27 @@
+title = "FUEL INJ SYSTEM-B2 (P0173)"
+block = "fuel_closed_loop/block"
+code = "P0173"
+group = "fuel_trim"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001945c"
+level = "code"
+index = 21
+attribute = "0001611e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001945c"
+value = "070200000000017380000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1a0"
+value = "0001611e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001611e"
+value = "00b0"

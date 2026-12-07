@@ -1,0 +1,31 @@
+title = "L C BRAKE SOLENOID (P1774)"
+block = "transmission/block"
+code = "P1774"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019aec"
+level = "code"
+index = 161
+attribute = "000160fa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019aec"
+value = "2f0500000000177400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3d0"
+value = "000160fa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160fa"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

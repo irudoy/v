@@ -1,0 +1,31 @@
+title = "1GR INCORRECT RATIO (P0731)"
+block = "transmission/block"
+code = "P0731"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019498"
+level = "code"
+index = 26
+attribute = "000161b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019498"
+value = "0a0500000000073100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1b4"
+value = "000161b4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161b4"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

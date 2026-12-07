@@ -1,0 +1,35 @@
+title = "P-N POS SW/CIRCUIT (P0850)"
+block = "discrete_inputs/block"
+code = "P0850"
+group = "pnp_switch"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019474"
+level = "code"
+index = 23
+attribute = "00016130"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019474"
+value = "090500000000085000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1a8"
+value = "00016130"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016130"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "pnp_switch_p0850_dtc_reporter/fn"
+
+[[link]]
+type = "monitor"
+to = "pnp_switch_p0850_monitor_coordinator/fn"

@@ -1,0 +1,31 @@
+title = "SLCT SOLENOID (P1740)"
+block = "transmission/block"
+code = "P1740"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019654"
+level = "code"
+index = 63
+attribute = "00016100"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019654"
+value = "150100000000174000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a248"
+value = "00016100"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016100"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

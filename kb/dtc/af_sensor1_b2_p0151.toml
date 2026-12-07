@@ -1,0 +1,27 @@
+title = "A/F SENSOR1 (B2) (P0151)"
+block = "o2_catalyst/block"
+code = "P0151"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a38"
+level = "code"
+index = 146
+attribute = "00015fea"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a38"
+value = "2c0700000000015100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a394"
+value = "00015fea"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fea"
+value = "00a0"

@@ -1,0 +1,35 @@
+title = "DIFFERENCE OF KEY (P1615)"
+block = "immobilizer/block"
+code = "P1615"
+group = "nats"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001957c"
+level = "code"
+index = 45
+attribute = "000160ea"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001957c"
+value = "0d0000000000161500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a200"
+value = "000160ea"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160ea"
+value = "0000"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter/fn"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter_thunk/fn"

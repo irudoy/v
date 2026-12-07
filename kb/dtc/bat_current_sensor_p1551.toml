@@ -1,0 +1,27 @@
+title = "BAT CURRENT SENSOR (P1551)"
+block = "alternator_charging/block"
+code = "P1551"
+group = "charging"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a0b0"
+level = "code"
+index = 284
+attribute = "00016028"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a0b0"
+value = "420100000000155100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5bc"
+value = "00016028"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016028"
+value = "0020"

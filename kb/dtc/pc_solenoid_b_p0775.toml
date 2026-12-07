@@ -1,0 +1,27 @@
+title = "PC SOLENOID B (P0775)"
+block = "transmission/block"
+code = "P0775"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019f9c"
+level = "code"
+index = 261
+attribute = "00016190"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019f9c"
+value = "3f0400000000077500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a560"
+value = "00016190"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016190"
+value = "0020"

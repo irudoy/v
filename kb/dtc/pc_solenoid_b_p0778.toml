@@ -1,0 +1,31 @@
+title = "PC SOLENOID B (P0778)"
+block = "transmission/block"
+code = "P0778"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019648"
+level = "code"
+index = 62
+attribute = "000161c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019648"
+value = "150200000000077800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a244"
+value = "000161c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161c4"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

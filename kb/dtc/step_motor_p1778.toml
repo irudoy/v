@@ -1,0 +1,31 @@
+title = "STEP MOTOR (P1778)"
+block = "transmission/block"
+code = "P1778"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000195dc"
+level = "code"
+index = 53
+attribute = "000161cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000195dc"
+value = "140500000000177800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a220"
+value = "000161cc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161cc"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

@@ -1,0 +1,27 @@
+title = "CTP LEARNING-B2 (P1235)"
+block = "sensor_monitors/block"
+code = "P1235"
+group = "obd_diagnostic"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019f6c"
+level = "code"
+index = 257
+attribute = "00016214"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019f6c"
+value = "3e0200000000123500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a550"
+value = "00016214"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016214"
+value = "0021"

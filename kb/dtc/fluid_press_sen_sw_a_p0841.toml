@@ -1,0 +1,31 @@
+title = "FLUID PRESS SEN/SW A (P0841)"
+block = "transmission/block"
+code = "P0841"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a080"
+level = "code"
+index = 280
+attribute = "00016176"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a080"
+value = "410000000000084100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5ac"
+value = "00016176"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016176"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

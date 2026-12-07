@@ -1,0 +1,27 @@
+title = "A/F SENSOR1 [idx 244] (P0133)"
+block = "o2_catalyst/block"
+code = "P0133"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019ed0"
+level = "code"
+index = 244
+attribute = "00015fbe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019ed0"
+value = "3d0700000000013310000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a51c"
+value = "00015fbe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fbe"
+value = "00a0"

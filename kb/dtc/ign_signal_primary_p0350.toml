@@ -1,0 +1,31 @@
+title = "IGN SIGNAL-PRIMARY (P0350)"
+block = "ignition_output/block"
+code = "P0350"
+group = "ignition"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019c3c"
+level = "code"
+index = 189
+attribute = "000160d6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019c3c"
+value = "340000000000035000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a440"
+value = "000160d6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160d6"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "ign_coil_p0350_primary_fault_monitor/fn"

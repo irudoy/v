@@ -1,0 +1,27 @@
+title = "A/F SENSOR1 (B2) [idx 148] (P2A03)"
+block = "o2_catalyst/block"
+code = "P2A03"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a50"
+level = "code"
+index = 148
+attribute = "00015fe8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a50"
+value = "2c05000000002a0300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a39c"
+value = "00015fe8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fe8"
+value = "0020"

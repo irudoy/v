@@ -1,0 +1,31 @@
+title = "SHIFT SIG FNCTN (P1780)"
+block = "transmission/block"
+code = "P1780"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019864"
+level = "code"
+index = 107
+attribute = "000161a2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019864"
+value = "220400000000178000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2f8"
+value = "000161a2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161a2"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "tcm_shift_signal_p1780_monitor/fn"

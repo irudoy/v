@@ -1,21 +1,24 @@
 summary = """
-Conditional uint16 parameter: y=interp(00015c80,00013ca8,param_2); ffff35b6 \
-receives y if trunc0(param_1/1000000) >= uint8(ROM[00008c8c])-50, otherwise \
-1. The caller passes the value as the first argument to 000b7a3c."""
+P0128 thermostat thermal model uint16 balance divisor curve (stored in \
+ffff35b6, gated to 1 below threshold) dividing state heat-loss term in \
+000b7a3c."""
 note = [
     """
 The condition and signed division are supported by code and the 00021bbc \
 contract. All map and axis points equal zero; this does not prove a dead \
 role. The physical contract of 000b7a3c is absent from the artifact.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
+unit = "counts"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"
 order = 315
-fields = ["confidence", "role", "semantics"]
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
@@ -39,6 +42,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00015c80"
+level = "code"
 former = ["blond-panther/tbl/7mfk-00015c80"]
 
 [[symbol.evidence]]

@@ -1,0 +1,27 @@
+title = "A/T REV GR FNCTN (P0736)"
+block = "transmission/block"
+code = "P0736"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019ffc"
+level = "code"
+index = 269
+attribute = "000161c0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019ffc"
+value = "400400000000073600000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a580"
+value = "000161c0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161c0"
+value = "02e0"

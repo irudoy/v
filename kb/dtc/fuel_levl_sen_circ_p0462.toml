@@ -1,0 +1,31 @@
+title = "FUEL LEVL SEN/CIRC (P0462)"
+block = "evap/block"
+code = "P0462"
+group = "fuel_level"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019cb4"
+level = "code"
+index = 199
+attribute = "000160be"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019cb4"
+value = "360400000000046200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a468"
+value = "000160be"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160be"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "fuel_level_p0462_p0463_circuit_monitor/fn"

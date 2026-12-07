@@ -1,0 +1,31 @@
+title = "KNOCK SEN/CIRC-B2 (P0333)"
+block = "knock/block"
+code = "P0333"
+group = "knock"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019be8"
+level = "code"
+index = 182
+attribute = "000160f4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019be8"
+value = "330000000000033300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a424"
+value = "000160f4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160f4"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "knock_sensor_p0327_p0333_circuit_mon/fn"

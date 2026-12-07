@@ -1,0 +1,31 @@
+title = "TURBINE REV S/CIRC [idx 151] (P0717)"
+block = "transmission/block"
+code = "P0717"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a74"
+level = "code"
+index = 151
+attribute = "00016240"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a74"
+value = "2e0700000000071700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3a8"
+value = "00016240"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016240"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

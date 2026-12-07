@@ -1,0 +1,35 @@
+title = "ID DISCORD,IMMU-ECM (P1611)"
+block = "immobilizer/block"
+code = "P1611"
+group = "nats"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001954c"
+level = "code"
+index = 41
+attribute = "00016270"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001954c"
+value = "0d0400000000161100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1f0"
+value = "00016270"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016270"
+value = "0000"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter/fn"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter_thunk/fn"

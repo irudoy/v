@@ -1,0 +1,31 @@
+title = "FUEL LEV SEN SLOSH (P0460)"
+block = "evap/block"
+code = "P0460"
+group = "fuel_level"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000196a8"
+level = "code"
+index = 70
+attribute = "000160ba"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000196a8"
+value = "170400000000046000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a264"
+value = "000160ba"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160ba"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "fuel_level_p0460_slosh_circuit_monitor/fn"

@@ -1,0 +1,35 @@
+title = "CHAIN OF IMMU-KEY (P1614)"
+block = "immobilizer/block"
+code = "P1614"
+group = "nats"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019570"
+level = "code"
+index = 44
+attribute = "000160ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019570"
+value = "0d0100000000161400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1fc"
+value = "000160ec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160ec"
+value = "0000"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter/fn"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter_thunk/fn"

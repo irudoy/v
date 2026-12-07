@@ -1,0 +1,27 @@
+title = "IAT SENSOR-B1 (P0127)"
+block = "temperatures/block"
+code = "P0127"
+group = "intake_air_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019c78"
+level = "code"
+index = 194
+attribute = "000161e6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019c78"
+value = "350100000000012700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a454"
+value = "000161e6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161e6"
+value = "00a0"

@@ -1,0 +1,27 @@
+title = "EOT SEN/CIRK (P0198)"
+block = "temperatures/block"
+code = "P0198"
+group = "oil_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019dc8"
+level = "code"
+index = 222
+attribute = "00016216"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019dc8"
+value = "390000000000019800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4c4"
+value = "00016216"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016216"
+value = "00a0"

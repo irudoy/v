@@ -1,0 +1,31 @@
+title = "ETC MOT RLY/CIRC [idx 104] (P1123)"
+block = "throttle_servo/block"
+code = "P1123"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019840"
+level = "code"
+index = 104
+attribute = "00016184"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019840"
+value = "220700000000112300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2ec"
+value = "00016184"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016184"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "etc_motor_relay_p1123_p2103_monitor/fn"

@@ -1,0 +1,27 @@
+title = "A/F SENSOR1 [idx 245] (P0133)"
+block = "o2_catalyst/block"
+code = "P0133"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019edc"
+level = "code"
+index = 245
+attribute = "00015fbc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019edc"
+value = "3d0600000000013310000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a520"
+value = "00015fbc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fbc"
+value = "00a0"

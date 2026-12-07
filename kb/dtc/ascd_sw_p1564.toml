@@ -1,0 +1,27 @@
+title = "ASCD SW (P1564)"
+block = "cruise/block"
+code = "P1564"
+group = "cruise"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019948"
+level = "code"
+index = 126
+attribute = "00016010"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019948"
+value = "280500000000156400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a344"
+value = "00016010"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016010"
+value = "0061"

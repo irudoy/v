@@ -1,0 +1,27 @@
+title = "IAT SEN/CIRCUIT-B1 (P0112)"
+block = "temperatures/block"
+code = "P0112"
+group = "intake_air_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019c60"
+level = "code"
+index = 192
+attribute = "000161e2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019c60"
+value = "350300000000011200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a44c"
+value = "000161e2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161e2"
+value = "00a0"

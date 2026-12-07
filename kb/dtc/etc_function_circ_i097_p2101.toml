@@ -1,0 +1,31 @@
+title = "ETC FUNCTION/CIRC [idx 97] (P2101)"
+block = "throttle_servo/block"
+code = "P2101"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000197ec"
+level = "code"
+index = 97
+attribute = "000161a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000197ec"
+value = "200100000000210100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2d0"
+value = "000161a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161a0"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "etc_actuator_range_p2101_evaluator/fn"

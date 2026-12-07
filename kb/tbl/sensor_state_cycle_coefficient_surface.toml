@@ -19,6 +19,9 @@ The coefficient's physical quantity and fixed-point scale are unresolved.""",
 level = "code"
 role = "table"
 access = "explicit"
+unit = "counts"
+scale = "x"
+to_raw = "x"
 
 [editor]
 name = "Current/Prior-Cycle State Coefficient - raw u16 (0x0C78E)"
@@ -32,7 +35,7 @@ coarse = 256
 [[ledger]]
 registry = "findings"
 order = 240
-fields = ["confidence", "role", "semantics"]
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
 notes = [0]
 identity = [
     0,

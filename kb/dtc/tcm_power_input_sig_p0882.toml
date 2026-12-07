@@ -1,0 +1,27 @@
+title = "TCM POWER INPUT SIG (P0882)"
+block = "transmission/block"
+code = "P0882"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019fd8"
+level = "code"
+index = 266
+attribute = "00016016"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019fd8"
+value = "400700000000088200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a574"
+value = "00016016"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016016"
+value = "0020"

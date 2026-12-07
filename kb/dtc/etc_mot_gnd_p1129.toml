@@ -1,0 +1,27 @@
+title = "ETC MOT GND (P1129)"
+block = "throttle_servo/block"
+code = "P1129"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019eac"
+level = "code"
+index = 241
+attribute = "000160c8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019eac"
+value = "3c0300000000112900000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a510"
+value = "000160c8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160c8"
+value = "6363"

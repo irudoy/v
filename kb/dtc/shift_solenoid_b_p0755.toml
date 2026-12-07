@@ -1,0 +1,31 @@
+title = "SHIFT SOLENOID B (P0755)"
+block = "transmission/block"
+code = "P0755"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000194e0"
+level = "code"
+index = 32
+attribute = "000161ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000194e0"
+value = "0b0700000000075520000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1cc"
+value = "000161ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161ac"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

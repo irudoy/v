@@ -1,7 +1,6 @@
 summary = """
-Interpolated uint16 parameter written both to ffff35b4 and to output \
-parameter 000b784e; the caller passes it as the first argument to 000b7768. \
-The physical purpose of the parameter is unknown."""
+P0128 thermostat thermal model uint16 lookup coordinate curve (stored in \
+ffff35b4) indexing temperature-difference gain table in 000b7768."""
 note = [
     """
 The output-parameter write occurs at site 000b788a in the delay slot of the \
@@ -9,14 +8,17 @@ The output-parameter write occurs at site 000b788a in the delay slot of the \
 consist of zeros. The catalog accel-throttle family does not establish \
 identity.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
+unit = "counts"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"
 order = 314
-fields = ["confidence", "role", "semantics"]
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5]
 
@@ -32,6 +34,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00015c40"
+level = "code"
 former = ["magic-kingfisher/tbl/7mfk-00015c40"]
 
 [[symbol.evidence]]

@@ -1,0 +1,27 @@
+title = "SHIFT (P0780)"
+block = "transmission/block"
+code = "P0780"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a014"
+level = "code"
+index = 271
+attribute = "000161be"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a014"
+value = "400200000000078000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a588"
+value = "000161be"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161be"
+value = "0020"

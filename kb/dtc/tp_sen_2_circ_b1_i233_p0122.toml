@@ -1,0 +1,27 @@
+title = "TP SEN 2/CIRC-B1 [idx 233] (P0122)"
+block = "throttle_servo/block"
+code = "P0122"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e4c"
+level = "code"
+index = 233
+attribute = "00016226"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e4c"
+value = "3b0400000000012200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4f0"
+value = "00016226"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016226"
+value = "2263"

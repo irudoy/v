@@ -1,0 +1,31 @@
+title = "IN PULY SPEED (P1715)"
+block = "transmission/block"
+code = "P1715"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001987c"
+level = "code"
+index = 109
+attribute = "000160de"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001987c"
+value = "220100000000171500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a300"
+value = "000160de"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160de"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "at_turbine_and_vss_p1715_p1720_monitor/fn"

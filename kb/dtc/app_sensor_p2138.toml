@@ -1,0 +1,27 @@
+title = "APP SENSOR (P2138)"
+block = "pedal/block"
+code = "P2138"
+group = "pedal"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e04"
+level = "code"
+index = 227
+attribute = "00015ff8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e04"
+value = "3a0300000000213800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4d8"
+value = "00015ff8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015ff8"
+value = "2263"

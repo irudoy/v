@@ -1,0 +1,27 @@
+title = "VIAS S/V CIRC-B1 (P1800)"
+block = "sensor_monitors/block"
+code = "P1800"
+group = "obd_diagnostic"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000195d0"
+level = "code"
+index = 52
+attribute = "0001626e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000195d0"
+value = "140700000000180000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a21c"
+value = "0001626e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001626e"
+value = "0020"

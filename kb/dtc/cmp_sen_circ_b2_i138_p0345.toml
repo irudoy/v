@@ -1,0 +1,31 @@
+title = "CMP SEN/CIRC-B2 [idx 138] (P0345)"
+block = "crank_cam/block"
+code = "P0345"
+group = "crank_cam"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000199d8"
+level = "code"
+index = 138
+attribute = "00016060"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000199d8"
+value = "2a0200000000034500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a374"
+value = "00016060"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016060"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "crank_cam_no_signal_p0335_p0340_monitor/fn"

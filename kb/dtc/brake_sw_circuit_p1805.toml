@@ -1,0 +1,31 @@
+title = "BRAKE SW/CIRCUIT (P1805)"
+block = "discrete_inputs/block"
+code = "P1805"
+group = "brake_switch"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019888"
+level = "code"
+index = 110
+attribute = "0001602c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019888"
+value = "230500000000180500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a304"
+value = "0001602c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001602c"
+value = "2061"
+
+[[link]]
+type = "monitor"
+to = "brake_switch_p1805_rationality_monitor/fn"

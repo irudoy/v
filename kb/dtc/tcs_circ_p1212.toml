@@ -1,0 +1,31 @@
+title = "TCS/CIRC (P1212)"
+block = "vehicle_speed/block"
+code = "P1212"
+group = "vehicle_speed"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000193a8"
+level = "code"
+index = 6
+attribute = "00016250"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000193a8"
+value = "030400000000121200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a164"
+value = "00016250"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016250"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "vdc_tcs_request_active_gate_eval/fn"

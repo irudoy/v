@@ -1,0 +1,27 @@
+title = "FLUID TEMP SENSOR A (P0711)"
+block = "transmission/block"
+code = "P0711"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019fcc"
+level = "code"
+index = 265
+attribute = "000161b2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019fcc"
+value = "3f0000000000071100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a570"
+value = "000161b2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161b2"
+value = "0020"

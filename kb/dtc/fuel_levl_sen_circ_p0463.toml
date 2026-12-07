@@ -1,0 +1,27 @@
+title = "FUEL LEVL SEN/CIRC (P0463)"
+block = "evap/block"
+code = "P0463"
+group = "fuel_level"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019cc0"
+level = "code"
+index = 200
+attribute = "000160bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019cc0"
+value = "360300000000046300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a46c"
+value = "000160bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160bc"
+value = "00a0"

@@ -1,0 +1,27 @@
+title = "TCS C/U FUNCTN (P1211)"
+block = "vehicle_speed/block"
+code = "P1211"
+group = "vehicle_speed"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001936c"
+level = "code"
+index = 1
+attribute = "0001624e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001936c"
+value = "000100000000121100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a150"
+value = "0001624e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001624e"
+value = "0020"

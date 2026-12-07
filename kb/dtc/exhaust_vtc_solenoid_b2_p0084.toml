@@ -1,0 +1,122 @@
+title = "Exhaust valve timing control magnet retarder bank 2 circuit (P0084)"
+level = "code"
+code = "P0084"
+group = "exhaust_vtc"
+disabled = "0000"
+
+[[ledger]]
+registry = "dtc"
+order = 17
+fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
+identity = [0, 1, 2]
+
+[[symbol]]
+layout = "7mfk"
+address = "00019690"
+former = ["khaki-woodpecker/dtc/7mfk-00019690"]
+index = 68
+attribute = "000162d0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000162d0"
+value = "00a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:00019690"
+value = "160000000000008400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0001a25c"
+value = "000162d0"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001c7ec"
+level = "code"
+former = ["persimmon-alpaca/dtc/jk00c-0001c7ec"]
+index = 65
+attribute = "0001877e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0001c7ec"
+value = "160000000000008400000000"
+note = "Descriptor including the exact packed code."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0001d3b8"
+value = "0001877e"
+note = "Descriptor attribute pointer."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0001877e"
+value = "00a0"
+note = "Exact pointed attribute."
+
+[[symbol]]
+layout = "jk00d"
+address = "0001c80c"
+level = "code"
+former = ["industrious-copperhead/dtc/jk00d-0001c80c"]
+index = 65
+attribute = "0001879e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0001c80c"
+value = "160000000000008400000000"
+note = "Descriptor including the exact packed code."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0001d3d8"
+value = "0001879e"
+note = "Descriptor attribute pointer."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0001879e"
+value = "00a0"
+note = "Exact pointed attribute."
+
+[[link]]
+type = "monitor"
+to = "exhaust_vtc_diagnostic_coordinator/fn"
+layouts = ["jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00094904"
+value = "8902d257420be441"
+note = "Full record call and adjacent index instructions."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000948f6"
+value = "8902d258420be441"
+note = "Full record call and adjacent index instructions."
+
+[[link]]
+type = "monitor"
+to = "exhaust_vtc_magnet_retarder_circuit_monitor/fn"
+layouts = ["jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00094904"
+value = "8902d257420be441"
+note = "Full record call and adjacent index instructions."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000948f6"
+value = "8902d258420be441"
+note = "Full record call and adjacent index instructions."

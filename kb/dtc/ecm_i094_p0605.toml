@@ -1,0 +1,31 @@
+title = "ECM [idx 94] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000197c8"
+level = "code"
+index = 94
+attribute = "00016002"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000197c8"
+value = "200400000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2c4"
+value = "00016002"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016002"
+value = "6362"
+
+[[link]]
+type = "monitor"
+to = "ecu_cross_check_p0605_0x5e_monitor/fn"

@@ -1,0 +1,31 @@
+title = "THERMSTAT FNCTN (P0128)"
+block = "thermostat_coldstart/block"
+code = "P0128"
+group = "thermostat"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019ce4"
+level = "code"
+index = 203
+attribute = "00016202"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019ce4"
+value = "360005000000012810000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a478"
+value = "00016202"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016202"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "thermostat_p0128_fault_evaluator/fn"

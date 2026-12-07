@@ -1,0 +1,31 @@
+title = "2GR INCORRECT RATIO (P0732)"
+block = "transmission/block"
+code = "P0732"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000194a4"
+level = "code"
+index = 27
+attribute = "000161b6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000194a4"
+value = "0a0400000000073200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1b8"
+value = "000161b6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161b6"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

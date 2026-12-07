@@ -1,0 +1,27 @@
+title = "CNG FUEL LINE SYS [idx 287] (P1233)"
+block = "throttle_servo/block"
+code = "P1233"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a0d4"
+level = "code"
+index = 287
+attribute = "000161c2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a0d4"
+value = "450600000000123300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5c8"
+value = "000161c2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161c2"
+value = "6363"

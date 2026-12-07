@@ -1,0 +1,31 @@
+title = "ECM [idx 122] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019918"
+level = "code"
+index = 122
+attribute = "0001608c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019918"
+value = "250000000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a334"
+value = "0001608c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001608c"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "eeprom_complement_pair_p0605_0x7a_test/fn"

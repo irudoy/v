@@ -1,0 +1,31 @@
+title = "A/F SEN1 HTR (B2) (P0051)"
+block = "o2_catalyst/block"
+code = "P0051"
+group = "af_heater"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019f18"
+level = "code"
+index = 250
+attribute = "00015fb6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019f18"
+value = "3d0100000000005100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a534"
+value = "00015fb6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fb6"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "af_heater_circuit_p0031_p0051_monitor/fn"

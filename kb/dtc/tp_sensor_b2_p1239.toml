@@ -1,0 +1,27 @@
+title = "TP SENSOR-B2 (P1239)"
+block = "sensor_monitors/block"
+code = "P1239"
+group = "obd_diagnostic"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a05c"
+level = "code"
+index = 277
+attribute = "000161d2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a05c"
+value = "410300000000123900000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5a0"
+value = "000161d2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161d2"
+value = "2263"

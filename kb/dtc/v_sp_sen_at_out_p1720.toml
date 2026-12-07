@@ -1,0 +1,31 @@
+title = "V/SP SEN(A/T OUT) (P1720)"
+block = "transmission/block"
+code = "P1720"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019870"
+level = "code"
+index = 108
+attribute = "000162a4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019870"
+value = "220200000000172000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2fc"
+value = "000162a4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000162a4"
+value = "0021"
+
+[[link]]
+type = "monitor"
+to = "wheel_speed_delta_p1720_dtc_reporter/fn"

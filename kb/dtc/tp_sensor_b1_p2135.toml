@@ -1,0 +1,27 @@
+title = "TP SENSOR-B1 (P2135)"
+block = "throttle_servo/block"
+code = "P2135"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e58"
+level = "code"
+index = 234
+attribute = "0001621e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e58"
+value = "3b0300000000213500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4f4"
+value = "0001621e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001621e"
+value = "2263"

@@ -1,0 +1,31 @@
+title = "ECM [idx 101] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001981c"
+level = "code"
+index = 101
+attribute = "000161ee"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001981c"
+value = "210200000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2e0"
+value = "000161ee"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161ee"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "ecm_crosscheck_p0605_65_monitor/fn"

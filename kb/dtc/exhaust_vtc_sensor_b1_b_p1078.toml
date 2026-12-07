@@ -1,0 +1,122 @@
+title = "Exhaust valve timing control position sensor bank 1 path B (P1078)"
+level = "code"
+code = "P1078"
+group = "exhaust_vtc"
+disabled = "0000"
+
+[[ledger]]
+registry = "dtc"
+order = 20
+fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
+identity = [0, 1, 2]
+
+[[symbol]]
+layout = "7mfk"
+address = "000199a8"
+former = ["gifted-beetle/dtc/7mfk-000199a8"]
+index = 134
+attribute = "000162ca"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000162ca"
+value = "02a0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000199a8"
+value = "290500000000107800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:0001a364"
+value = "000162ca"
+
+[[symbol]]
+layout = "jk00c"
+address = "0001cb04"
+level = "code"
+former = ["sweet-tamarin/dtc/jk00c-0001cb04"]
+index = 131
+attribute = "00018778"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0001cb04"
+value = "290500000000107800000000"
+note = "Descriptor including the exact packed code."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:0001d4c0"
+value = "00018778"
+note = "Descriptor attribute pointer."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00c:00018778"
+value = "02a0"
+note = "Exact pointed attribute."
+
+[[symbol]]
+layout = "jk00d"
+address = "0001cb24"
+level = "code"
+former = ["resolute-gaur/dtc/jk00d-0001cb24"]
+index = 131
+attribute = "00018798"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0001cb24"
+value = "290500000000107800000000"
+note = "Descriptor including the exact packed code."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:0001d4e0"
+value = "00018798"
+note = "Descriptor attribute pointer."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk00d:00018798"
+value = "02a0"
+note = "Exact pointed attribute."
+
+[[link]]
+type = "monitor"
+to = "exhaust_cam_position_extra_edge_monitor/fn"
+layouts = ["jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000946b0"
+value = "d225e483420b644c"
+note = "Full record call and adjacent index instructions."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000946aa"
+value = "d226e483420b644c"
+note = "Full record call and adjacent index instructions."
+
+[[link]]
+type = "monitor"
+to = "exhaust_vtc_diagnostic_coordinator/fn"
+layouts = ["jk00c", "jk00d"]
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00c:000946b0"
+value = "d225e483420b644c"
+note = "Full record call and adjacent index instructions."
+
+[[link.evidence]]
+kind = "rom-bytes"
+at = "jk00d:000946aa"
+value = "d226e483420b644c"
+note = "Full record call and adjacent index instructions."

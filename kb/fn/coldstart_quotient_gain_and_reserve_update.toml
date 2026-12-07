@@ -25,7 +25,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "charming-mammoth/tbl"
+to = "coldstart_cranking_bfs_reference_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

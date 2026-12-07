@@ -1,0 +1,27 @@
+title = "PROPOR RICH SEN FNC [idx 144] (P2A00)"
+block = "o2_catalyst/block"
+code = "P2A00"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019a20"
+level = "code"
+index = 144
+attribute = "00015fca"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019a20"
+value = "2b04000000002a0000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a38c"
+value = "00015fca"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fca"
+value = "0020"

@@ -1,0 +1,27 @@
+title = "ISC SYSTEM/CIRC (P0505)"
+block = "idle_air/block"
+code = "P0505"
+group = "idle_air"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019db0"
+level = "code"
+index = 220
+attribute = "000160e2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019db0"
+value = "390300000000050500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4bc"
+value = "000160e2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160e2"
+value = "00a0"

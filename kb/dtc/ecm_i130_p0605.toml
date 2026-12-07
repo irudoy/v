@@ -1,0 +1,31 @@
+title = "ECM [idx 130] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019978"
+level = "code"
+index = 130
+attribute = "0001602a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019978"
+value = "280100000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a354"
+value = "0001602a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001602a"
+value = "0061"
+
+[[link]]
+type = "monitor"
+to = "ascd_brake_switch_dtc_82_monitor/fn"

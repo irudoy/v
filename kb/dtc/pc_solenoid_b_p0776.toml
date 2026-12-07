@@ -1,0 +1,31 @@
+title = "PC SOLENOID B (P0776)"
+block = "transmission/block"
+code = "P0776"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001963c"
+level = "code"
+index = 61
+attribute = "000161c6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001963c"
+value = "150300000000077600000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a240"
+value = "000161c6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161c6"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

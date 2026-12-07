@@ -1,0 +1,31 @@
+title = "FTT SEN/CIRCUIT (P0182)"
+block = "temperatures/block"
+code = "P0182"
+group = "fuel_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019c9c"
+level = "code"
+index = 197
+attribute = "000161f6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019c9c"
+value = "360600000000018200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a460"
+value = "000161f6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161f6"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "fuel_temp_p0181_p0183_dtc_reporter/fn"

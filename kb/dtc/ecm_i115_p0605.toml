@@ -1,0 +1,31 @@
+title = "ECM [idx 115] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000198c4"
+level = "code"
+index = 115
+attribute = "000161c8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000198c4"
+value = "240200000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a318"
+value = "000161c8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161c8"
+value = "2260"
+
+[[link]]
+type = "monitor"
+to = "nats_lock_state_update/fn"

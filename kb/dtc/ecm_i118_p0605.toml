@@ -1,0 +1,35 @@
+title = "ECM [idx 118] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000198e8"
+level = "code"
+index = 118
+attribute = "0001617c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000198e8"
+value = "250600000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a324"
+value = "0001617c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001617c"
+value = "6361"
+
+[[link]]
+type = "monitor"
+to = "ram_march_test_background_p0605_monitor/fn"
+
+[[link]]
+type = "monitor"
+to = "ram_march_test_primary_p0605_monitor/fn"

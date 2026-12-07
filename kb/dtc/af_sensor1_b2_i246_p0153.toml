@@ -1,0 +1,27 @@
+title = "A/F SENSOR1 (B2) [idx 246] (P0153)"
+block = "o2_catalyst/block"
+code = "P0153"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019ee8"
+level = "code"
+index = 246
+attribute = "00015fe2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019ee8"
+value = "3d0500000000015310000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a524"
+value = "00015fe2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fe2"
+value = "00a0"

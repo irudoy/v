@@ -1,0 +1,31 @@
+title = "L/PRESS SOL/CIRC [idx 58] (P0745)"
+block = "transmission/block"
+code = "P0745"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019618"
+level = "code"
+index = 58
+attribute = "00016050"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019618"
+value = "140000000000074500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a234"
+value = "00016050"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016050"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

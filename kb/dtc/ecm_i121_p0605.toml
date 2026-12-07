@@ -1,0 +1,31 @@
+title = "ECM [idx 121] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001990c"
+level = "code"
+index = 121
+attribute = "00016094"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001990c"
+value = "250100000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a330"
+value = "00016094"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016094"
+value = "0081"
+
+[[link]]
+type = "monitor"
+to = "eeprom_shadow_sync_p0605_0x79_fsm/fn"

@@ -1,0 +1,31 @@
+title = "ECM BACK UP/CIRCUIT (P0603)"
+block = "memory_integrity/block"
+code = "P0603"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000198b8"
+level = "code"
+index = 114
+attribute = "0001602e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000198b8"
+value = "240400000000060300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a314"
+value = "0001602e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001602e"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "eeprom_kam_p0603_integrity_monitor/fn"

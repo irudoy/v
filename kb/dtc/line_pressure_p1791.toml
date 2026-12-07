@@ -1,0 +1,31 @@
+title = "LINE PRESSURE (P1791)"
+block = "transmission/block"
+code = "P1791"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019600"
+level = "code"
+index = 56
+attribute = "0001615a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019600"
+value = "140200000000179100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a22c"
+value = "0001615a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001615a"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

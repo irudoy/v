@@ -1,0 +1,31 @@
+title = "SHIFT SOLENOID A (P0750)"
+block = "transmission/block"
+code = "P0750"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000194d4"
+level = "code"
+index = 31
+attribute = "000161aa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000194d4"
+value = "0a0000000000075020000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1c8"
+value = "000161aa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161aa"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

@@ -1,0 +1,27 @@
+title = "APP SEN 1/CIRC (P0228)"
+block = "pedal/block"
+code = "P0228"
+group = "pedal"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a044"
+level = "code"
+index = 275
+attribute = "000161d8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a044"
+value = "410500000000022800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a598"
+value = "000161d8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161d8"
+value = "2263"

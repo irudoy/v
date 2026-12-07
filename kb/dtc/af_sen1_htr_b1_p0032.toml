@@ -1,0 +1,27 @@
+title = "A/F SEN1 HTR (B1) (P0032)"
+block = "o2_catalyst/block"
+code = "P0032"
+group = "af_heater"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019f0c"
+level = "code"
+index = 249
+attribute = "00015fae"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019f0c"
+value = "3d0200000000003200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a530"
+value = "00015fae"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00015fae"
+value = "00a0"

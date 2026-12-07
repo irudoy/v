@@ -1,0 +1,31 @@
+title = "A/T TCC S/V FNCTN [idx 59] (P0744)"
+block = "transmission/block"
+code = "P0744"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019624"
+level = "code"
+index = 59
+attribute = "00016048"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019624"
+value = "150500000000074400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a238"
+value = "00016048"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016048"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

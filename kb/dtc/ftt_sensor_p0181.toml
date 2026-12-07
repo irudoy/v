@@ -1,0 +1,31 @@
+title = "FTT SENSOR (P0181)"
+block = "temperatures/block"
+code = "P0181"
+group = "fuel_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019c90"
+level = "code"
+index = 196
+attribute = "000161f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019c90"
+value = "360700000000018100000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a45c"
+value = "000161f8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161f8"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "fuel_temp_p0181_p0183_dtc_reporter/fn"

@@ -1,0 +1,27 @@
+title = "CONTROL UNIT(CAN) (U1010)"
+block = "can_network/block"
+code = "U1010"
+group = "can_network"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a0c8"
+level = "code"
+index = 286
+attribute = "00016032"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a0c8"
+value = "430000000000d01000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a5c4"
+value = "00016032"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016032"
+value = "0022"

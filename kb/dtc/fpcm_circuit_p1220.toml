@@ -1,0 +1,31 @@
+title = "FPCM/CIRCUIT (P1220)"
+block = "sensor_monitors/block"
+code = "P1220"
+group = "fuel_pump"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019534"
+level = "code"
+index = 39
+attribute = "000160c2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019534"
+value = "0c0300000000122000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1e8"
+value = "000160c2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160c2"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "fuel_pump_p1220_step_response_monitor/fn"

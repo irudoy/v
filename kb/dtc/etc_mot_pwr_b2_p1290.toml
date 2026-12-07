@@ -1,0 +1,31 @@
+title = "ETC MOT PWR-B2 (P1290)"
+block = "throttle_servo/block"
+code = "P1290"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019eb8"
+level = "code"
+index = 242
+attribute = "0001628a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019eb8"
+value = "3c0200000000129000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a514"
+value = "0001628a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001628a"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "etc_motor_open_p2100_p1290_monitor/fn"

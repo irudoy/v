@@ -1,0 +1,31 @@
+title = "VEHL/SPD INF CIRC (P0500)"
+block = "vehicle_speed/block"
+code = "P0500"
+group = "vehicle_speed"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019360"
+level = "code"
+index = 0
+attribute = "000162a2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019360"
+value = "000400000000050000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a14c"
+value = "000162a2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000162a2"
+value = "02b0"
+
+[[link]]
+type = "monitor"
+to = "vss_p0500_drive_signal_loss_monitor/fn"

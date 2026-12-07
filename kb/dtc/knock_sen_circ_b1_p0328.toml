@@ -1,0 +1,31 @@
+title = "KNOCK SEN/CIRC-B1 (P0328)"
+block = "knock/block"
+code = "P0328"
+group = "knock"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019bd0"
+level = "code"
+index = 180
+attribute = "000160f0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019bd0"
+value = "330200000000032800000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a41c"
+value = "000160f0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160f0"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "knock_sensor_p0327_p0333_circuit_mon/fn"

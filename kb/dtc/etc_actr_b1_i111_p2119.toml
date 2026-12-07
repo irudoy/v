@@ -1,0 +1,27 @@
+title = "ETC ACTR-B1 [idx 111] (P2119)"
+block = "throttle_servo/block"
+code = "P2119"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019894"
+level = "code"
+index = 111
+attribute = "00016196"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019894"
+value = "240700000000211900000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a308"
+value = "00016196"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016196"
+value = "2242"

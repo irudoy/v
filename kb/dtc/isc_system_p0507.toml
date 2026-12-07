@@ -1,0 +1,31 @@
+title = "ISC SYSTEM (P0507)"
+block = "idle_air/block"
+code = "P0507"
+group = "idle_air"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019b28"
+level = "code"
+index = 166
+attribute = "000160e6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019b28"
+value = "310000000000050700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3e4"
+value = "000160e6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160e6"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "idle_speed_p0506_p0507_fault_monitor/fn"

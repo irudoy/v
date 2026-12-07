@@ -1,0 +1,31 @@
+title = "CAMSHAFT SENSOR SIGNAL [idx 73] (P0340)"
+block = "crank_cam/block"
+code = "P0340"
+group = "crank_cam"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "000196cc"
+level = "code"
+index = 73
+attribute = "0001606c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000196cc"
+value = "180300000000034000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a270"
+value = "0001606c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001606c"
+value = "00a0"
+
+[[link]]
+type = "monitor"
+to = "crank_cam_sync_p0335_p0340_monitor/fn"

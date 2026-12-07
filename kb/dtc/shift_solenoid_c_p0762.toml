@@ -1,0 +1,27 @@
+title = "SHIFT SOLENOID C (P0762)"
+block = "transmission/block"
+code = "P0762"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a008"
+level = "code"
+index = 270
+attribute = "000161ae"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a008"
+value = "400300000000076200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a584"
+value = "000161ae"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161ae"
+value = "0020"

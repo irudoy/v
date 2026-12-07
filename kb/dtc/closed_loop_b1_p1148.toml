@@ -1,0 +1,27 @@
+title = "CLOSED LOOP-B1 (P1148)"
+block = "o2_catalyst/block"
+code = "P1148"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019390"
+level = "code"
+index = 4
+attribute = "00016132"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019390"
+value = "020100000000114820000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a15c"
+value = "00016132"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016132"
+value = "00e0"

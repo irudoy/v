@@ -1,0 +1,31 @@
+title = "AIR INLET FLAP (P2100)"
+block = "throttle_servo/block"
+code = "P2100"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e7c"
+level = "code"
+index = 237
+attribute = "00016288"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e7c"
+value = "3c0700000000210000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a500"
+value = "00016288"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016288"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "etc_motor_open_p2100_p1290_monitor/fn"

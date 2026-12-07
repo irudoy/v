@@ -1,0 +1,31 @@
+title = "D/C SOLENOID FNCTN (P1764)"
+block = "transmission/block"
+code = "P1764"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019aa4"
+level = "code"
+index = 155
+attribute = "00016066"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019aa4"
+value = "2e0300000000176400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3b8"
+value = "00016066"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016066"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

@@ -1,0 +1,31 @@
+title = "SENSOR POWER/CIRC (P0643)"
+block = "sensor_monitors/block"
+code = "P0643"
+group = "sensor_supply"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e1c"
+level = "code"
+index = 229
+attribute = "0001601e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e1c"
+value = "3a0000000000064300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4e0"
+value = "0001601e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001601e"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "sensor_5v_supply_p0643_p0120_reporter/fn"

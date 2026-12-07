@@ -1,0 +1,27 @@
+title = "EOT SENSOR (P0196)"
+block = "temperatures/block"
+code = "P0196"
+group = "oil_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e10"
+level = "code"
+index = 228
+attribute = "0001621c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e10"
+value = "3a0200000000019600000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a4dc"
+value = "0001621c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001621c"
+value = "0060"

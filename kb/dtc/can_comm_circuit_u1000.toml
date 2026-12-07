@@ -1,0 +1,31 @@
+title = "CAN COMM CIRCUIT (U1000)"
+block = "can_network/block"
+code = "U1000"
+group = "can_network"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001975c"
+level = "code"
+index = 85
+attribute = "00016036"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001975c"
+value = "1b0000000000d00000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a2a0"
+value = "00016036"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016036"
+value = "0022"
+
+[[link]]
+type = "monitor"
+to = "can_comm_bus_off_u1000_u1001_monitor/fn"

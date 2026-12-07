@@ -1,0 +1,27 @@
+title = "CLOSED LOOP-B2 (P1168)"
+block = "o2_catalyst/block"
+code = "P1168"
+group = "af_sensor"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001939c"
+level = "code"
+index = 5
+attribute = "00016134"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001939c"
+value = "020000000000116820000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a160"
+value = "00016134"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016134"
+value = "00e0"

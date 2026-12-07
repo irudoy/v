@@ -1,0 +1,31 @@
+title = "ASCD VHL SPD SEN (P1574)"
+block = "cruise/block"
+code = "P1574"
+group = "cruise"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019960"
+level = "code"
+index = 128
+attribute = "00016014"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019960"
+value = "280300000000157400000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a34c"
+value = "00016014"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016014"
+value = "0061"
+
+[[link]]
+type = "monitor"
+to = "ascd_vehicle_speed_plausibility_monitor/fn"

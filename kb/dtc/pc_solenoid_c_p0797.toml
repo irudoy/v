@@ -1,0 +1,27 @@
+title = "PC SOLENOID C (P0797)"
+block = "transmission/block"
+code = "P0797"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019fe4"
+level = "code"
+index = 267
+attribute = "00016164"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019fe4"
+value = "400600000000079700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a578"
+value = "00016164"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016164"
+value = "0020"

@@ -1,0 +1,35 @@
+title = "CHAIN OF ECM-IMMU (P1612)"
+block = "immobilizer/block"
+code = "P1612"
+group = "nats"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019558"
+level = "code"
+index = 42
+attribute = "0001604e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019558"
+value = "0d0300000000161200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1f4"
+value = "0001604e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001604e"
+value = "0000"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter/fn"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter_thunk/fn"

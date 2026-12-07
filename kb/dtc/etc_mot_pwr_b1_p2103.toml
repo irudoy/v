@@ -1,0 +1,31 @@
+title = "ETC MOT PWR-B1 (P2103)"
+block = "throttle_servo/block"
+code = "P2103"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019e88"
+level = "code"
+index = 238
+attribute = "0001628c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019e88"
+value = "3c0600000000210300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a504"
+value = "0001628c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001628c"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "etc_motor_relay_p1123_p2103_monitor/fn"

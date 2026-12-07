@@ -1,0 +1,31 @@
+title = "TORQUE CONVERTER [idx 57] (P0740)"
+block = "transmission/block"
+code = "P0740"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001960c"
+level = "code"
+index = 57
+attribute = "00016046"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001960c"
+value = "140100000000074000000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a230"
+value = "00016046"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00016046"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

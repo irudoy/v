@@ -1,0 +1,31 @@
+title = "ECM [idx 123] (P0605)"
+block = "memory_integrity/block"
+code = "P0605"
+group = "ecm_integrity"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019924"
+level = "code"
+index = 123
+attribute = "0001617e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019924"
+value = "260400000000060500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a338"
+value = "0001617e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001617e"
+value = "6360"
+
+[[link]]
+type = "monitor"
+to = "ecm_parity_p0605_7b_monitor/fn"

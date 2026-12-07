@@ -1,0 +1,27 @@
+title = "ASCD BRAKE SW (P1572)"
+block = "cruise/block"
+code = "P1572"
+group = "cruise"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019954"
+level = "code"
+index = 127
+attribute = "0001600a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019954"
+value = "280400000000157200000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a348"
+value = "0001600a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001600a"
+value = "0061"

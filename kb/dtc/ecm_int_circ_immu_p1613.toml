@@ -1,0 +1,35 @@
+title = "ECM INT CIRC-IMMU (P1613)"
+block = "immobilizer/block"
+code = "P1613"
+group = "nats"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019564"
+level = "code"
+index = 43
+attribute = "000160d8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019564"
+value = "0d0200000000161300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a1f8"
+value = "000160d8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000160d8"
+value = "0000"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter/fn"
+
+[[link]]
+type = "monitor"
+to = "nats_dtc_fault_code_reporter_thunk/fn"

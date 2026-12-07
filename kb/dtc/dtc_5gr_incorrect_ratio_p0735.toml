@@ -1,0 +1,31 @@
+title = "5GR INCORRECT RATIO (P0735)"
+block = "transmission/block"
+code = "P0735"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019ff0"
+level = "code"
+index = 268
+attribute = "000161bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019ff0"
+value = "400500000000073500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a57c"
+value = "000161bc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161bc"
+value = "0020"
+
+[[link]]
+type = "monitor"
+to = "tcm_can_dtc_mirror_reporter/fn"

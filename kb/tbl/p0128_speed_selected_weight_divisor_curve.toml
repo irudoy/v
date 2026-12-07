@@ -1,21 +1,23 @@
 summary = """
-Interpolated uint16 parameter: a zero result from 00015bf0 is replaced with \
-1, while a nonzero result is stored in ffff35a0 and passed as the fourth \
-argument to 000b78da. The physical purpose of the parameter is unknown."""
+P0128 thermostat thermal model uint16 divisor curve (zero clamped to 1, \
+stored in ffff35a0) dividing vehicle-speed cooling term in 000b78da."""
 note = [
     """
 Code implements replacement of zero only, not a general max(x,1). The map \
 and axis consist of zeros, so JK08A passes 1. The catalog accel-throttle \
 family does not distinguish the purposes of the three adjacent maps.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
+unit = "counts"
+scale = "x"
+to_raw = "x"
 
 [[ledger]]
 registry = "findings"
 order = 313
-fields = ["confidence", "role", "semantics"]
+fields = ["confidence", "role", "semantics", "units", "scale_expr", "to_byte"]
 notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
@@ -31,6 +33,7 @@ supports = "identity"
 [[symbol]]
 layout = "7mfk"
 address = "00015bf0"
+level = "code"
 former = ["prehistoric-boa/tbl/7mfk-00015bf0"]
 
 [[symbol.evidence]]

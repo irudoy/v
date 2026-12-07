@@ -1,0 +1,27 @@
+title = "SHIFT SOLENOID D (P0765)"
+block = "transmission/block"
+code = "P0765"
+group = "transmission"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019f84"
+level = "code"
+index = 259
+attribute = "000161a6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019f84"
+value = "3f0600000000076500000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a558"
+value = "000161a6"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161a6"
+value = "0020"

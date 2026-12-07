@@ -1,0 +1,27 @@
+title = "OVER HEAT (P1217)"
+block = "temperatures/block"
+code = "P1217"
+group = "coolant_temp"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019378"
+level = "code"
+index = 2
+attribute = "0001615e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019378"
+value = "010000000000121700000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a154"
+value = "0001615e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001615e"
+value = "22e0"

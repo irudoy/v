@@ -1,0 +1,35 @@
+title = "CNG FUEL LINE SYS [idx 164] (P1233)"
+block = "throttle_servo/block"
+code = "P1233"
+group = "etc_throttle"
+disabled = "0000"
+
+[[symbol]]
+layout = "7mfk"
+address = "00019b10"
+level = "code"
+index = 164
+attribute = "000161f0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:00019b10"
+value = "2f0000000000123300000000"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:0001a3dc"
+value = "000161f0"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "7mfk:000161f0"
+value = "6363"
+
+[[link]]
+type = "monitor"
+to = "etc_b2_integral_fault_dtc_check/fn"
+
+[[link]]
+type = "monitor"
+to = "etc_b2_sustained_under_open_dtc_check/fn"
