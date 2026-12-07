@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit Bank 1 P1080/P1086 status-bit countdown base (pair \
+ffff25f0/ffff25f1) reloaded from ROM8[00008e34] by 00090e02 and gating \
+ffff2f64.bit0/1 in exhaust_cam_phase_p1080_p1086_monitor."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff25f0"
+former = ["romantic-bull/ram/7mfk-ffff25f0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007f502"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_phase_p1080_p1086_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_reference_monitor_reset/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -153,7 +153,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "organic-jaybird/ram"
+to = "speed_hyst_and_evap_cond_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

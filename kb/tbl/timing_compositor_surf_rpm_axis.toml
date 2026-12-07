@@ -78,7 +78,7 @@ to = "7mfk:0001461a"
 
 [[link]]
 type = "depends"
-to = "rare-sawfly/ram"
+to = "crank_tooth_rpm_div_12p5_snapshot_word/ram"
 relies = "structure"
 supports = "scale"
 role = "index"

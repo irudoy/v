@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fragrant-bloodhound/ram"
+to = "coldstart_p1421_capture_block_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit running maximum of oil snapshot ffff2772 tracked alongside \
+minimum ffff344c by oil_temperature_stuck_low_monitor (00099efe) for P0196."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff344b"
+former = ["neat-hummingbird/ram/7mfk-ffff344b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00099ff4"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_stuck_low_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit saturated Q7 product min(0xffff, ffff304a*lookup(000150f2, \
+ffff2aaa)>>7) computed in af_sensor_slow_response_model_step (0009de58)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2f7c"
+former = ["hypersonic-skink/ram/7mfk-ffff2f7c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009ebd2"
+
+[[link]]
+type = "writer"
+to = "af_sensor_slow_response_model_step/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "classic-goshawk/ram"
+to = "misfire_op_range_bucket_0_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "determined-mole/ram"
+to = "misfire_op_range_bucket_1_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eggplant-malamute/ram"
+to = "misfire_op_range_bucket_2_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "idealistic-wallaby/ram"
+to = "misfire_op_range_bucket_3_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "purring-binturong/ram"
+to = "misfire_op_range_bucket_4_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -99,7 +99,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "solemn-guan/ram"
+to = "misfire_op_range_bucket_5_count/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -107,7 +107,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tacky-shellfish/ram"
+to = "misfire_op_range_bucket_status_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

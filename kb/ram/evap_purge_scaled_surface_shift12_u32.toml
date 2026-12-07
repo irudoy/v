@@ -1,0 +1,21 @@
+summary = """
+Unsigned 32-bit left-shifted surface value (uint32(ffff8f56)<<12) computed \
+from scaled_word_before_shift12_surface in \
+evap_purge_control_periodic_update (00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8eac"
+former = ["raspberry-sparrow/ram/7mfk-ffff8eac"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006bfe4"
+
+[[link]]
+type = "lookup"
+to = "scaled_word_before_shift12_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

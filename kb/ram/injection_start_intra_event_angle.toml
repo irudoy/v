@@ -167,7 +167,7 @@ key = "Bounded injection start-delay publication"
 
 [[link]]
 type = "base"
-to = "amorphous-ape/ram"
+to = "evap_and_control_workspace_base_byte/ram"
 offset = 0x3
 via = ["transformed_pulse_maximum/fn"]
 layouts = ["7mfk"]
@@ -181,6 +181,39 @@ base-value input, producer, full structure extent or physical claim."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:00052276"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_chain_owner_contract"
+
+[[link.evidence]]
+kind = "test"
+path = """
+git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
+key = "test_injection_start_delay_registered_stock_contract"
+
+[[link.evidence]]
+kind = "spec"
+path = "defs/analysis/fuel/JK08A.injection.md"
+key = "Bounded injection start-delay publication"
+
+[[link]]
+type = "input"
+to = "crank_tooth_rpm_div_12p5_snapshot_word/ram"
+via = ["transformed_pulse_maximum/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+note = """
+When speed-selector bit6 is set, unsigned16 ffff10ca supplies R, \
+independently of the unused primary word. K=floor(uint32(16*R*50331)/65536) \
+retains the low32 product wrap."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:000521c4"
 
 [[link.evidence]]
 kind = "test"
@@ -283,39 +316,6 @@ facts."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:000521f2"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
-key = "test_injection_start_delay_chain_owner_contract"
-
-[[link.evidence]]
-kind = "test"
-path = """
-git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_injection_start_delay_chain.py"""
-key = "test_injection_start_delay_registered_stock_contract"
-
-[[link.evidence]]
-kind = "spec"
-path = "defs/analysis/fuel/JK08A.injection.md"
-key = "Bounded injection start-delay publication"
-
-[[link]]
-type = "input"
-to = "rare-sawfly/ram"
-via = ["transformed_pulse_maximum/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-note = """
-When speed-selector bit6 is set, unsigned16 ffff10ca supplies R, \
-independently of the unused primary word. K=floor(uint32(16*R*50331)/65536) \
-retains the low32 product wrap."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:000521c4"
 
 [[link.evidence]]
 kind = "test"

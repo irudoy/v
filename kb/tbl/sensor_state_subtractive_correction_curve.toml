@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "turquoise-jaybird/ram"
+to = "sensor_state_subtractive_corr_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

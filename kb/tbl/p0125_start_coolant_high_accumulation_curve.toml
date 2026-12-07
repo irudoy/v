@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dynamic-collie/ram"
+to = "p0125_start_coolant_accum_limit_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

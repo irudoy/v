@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flying-quoll/ram"
+to = "evap_leak_fuel_level_curve_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

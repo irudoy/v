@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit multiplicand feeding Q7 product ffff2f7c with \
+lookup(000150f2, ffff2aaa) in af_sensor_slow_response_model_step \
+(0009de58)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff304a"
+former = ["enormous-cat/ram/7mfk-ffff304a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009eb44"
+
+[[link]]
+type = "reader"
+to = "af_sensor_slow_response_model_step/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

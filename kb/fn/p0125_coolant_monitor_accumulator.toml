@@ -108,7 +108,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "origami-kagu/ram"
+to = "p0125_thermal_load_input_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -118,6 +118,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "fuel_inhibit_mask/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "p0125_and_vss_monitor_enable_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -148,16 +156,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "selector"
-to = "voracious-boobook/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "airborne-echidna/ram"
+to = "p0125_accum_increment_threshold_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -165,7 +165,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "magenta-earwig/ram"
+to = "p0125_thermal_energy_accumulator_u32/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -529,6 +529,13 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "p0125_and_vss_monitor_enable_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -544,13 +551,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "voracious-boobook/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

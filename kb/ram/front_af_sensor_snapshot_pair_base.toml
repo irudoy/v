@@ -1,0 +1,14 @@
+summary = """
+Base of the two-word synchronized front A/F sensor snapshot buffer written \
+by front_af_sensor_word_snapshot_copy (0005ac2c) and differenced against \
+ffff4020 in closed_loop_sign_selected_delta_scaler (0005ac54)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff288c"
+former = ["neon-groundhog/ram/7mfk-ffff288c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005ac7c"

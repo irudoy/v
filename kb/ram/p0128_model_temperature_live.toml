@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "great-loon/ram"
+to = "p0128_model_temperature_retained_s32/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "striped-horse/ram"
+to = "p0128_scaled_thermal_delta_s32/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -223,14 +223,14 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "great-loon/ram"
+to = "p0128_model_temperature_retained_s32/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "input"
-to = "striped-horse/ram"
+to = "p0128_scaled_thermal_delta_s32/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

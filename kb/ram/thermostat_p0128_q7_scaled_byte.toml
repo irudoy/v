@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit derived byte scaled by Q7 gain ffff3406 from byte ffff1717 \
+inside thermostat_p0128_fault_evaluator (000b5c36)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3218"
+former = ["calm-asp/ram/7mfk-ffff3218"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b5daa"
+
+[[link]]
+type = "lookup"
+to = "signed_difference_product_q7_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

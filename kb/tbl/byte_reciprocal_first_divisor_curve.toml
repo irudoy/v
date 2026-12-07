@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "bipedal-lyrebird/ram"
+to = "evap_purge_recip_first_weight_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

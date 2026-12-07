@@ -1,0 +1,17 @@
+summary = """
+Bitfield byte whose bits 1 and 2 enable closed-loop function monitor delay \
+countdown in 00088bba and gate A/F sensor 1 monitors 0009426e and 00097018."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff267a"
+former = ["steady-groundhog/ram/7mfk-ffff267a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000be71c"
+note = """
+MOV.L 000be71c loads ffff267a into r6, the base of the byte read at \
+000be724. The delay slot of the call at 000be72a replaces r6 before the \
+call."""

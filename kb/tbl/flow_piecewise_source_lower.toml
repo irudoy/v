@@ -106,7 +106,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "benevolent-aardwark/ram"
+to = "maf_range_piecewise_flow_den_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rousing-agama/ram"
+to = "maf_range_piecewise_flow_num_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit Q6-scaled product \
+floor(lookup(00014a7a)*lookup(00012bda)/64) written by \
+evap_q6_base_scaling_lookup (000b1e48) and managed by EVAP leak coordinators \
+000b29b8/000b3284."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2c0a"
+former = ["orthodox-beagle/ram/7mfk-ffff2c0a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b1e88"
+
+[[link]]
+type = "lookup"
+to = "evap_base_product_q6_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,35 @@
+summary = """
+Unsigned 8-bit curve lookup indexed by high byte of uint16[ffff272a] from \
+000125a2 or 000125a2+8 in EVAP leak pressure transform (000b2096) and \
+coordinators 000b29b8/000b3284."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2f94"
+former = ["flying-quoll/ram/7mfk-ffff2f94"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b2120"
+
+[[link]]
+type = "lookup"
+to = "evap_alternate_fuel_level_indexed_byte_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "high_selector_high_byte_input_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "low_selector_high_byte_input_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

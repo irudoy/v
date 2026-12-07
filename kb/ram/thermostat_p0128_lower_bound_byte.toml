@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit lower-bound threshold looked up from \
+coldstart_byte_lower_bound_curve (000128e0) and compared with ffff2a9d in \
+thermostat_p0128_fault_evaluator (000b5c36)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3405"
+former = ["accelerated-bumblebee/ram/7mfk-ffff3405"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b5dae"
+
+[[link]]
+type = "lookup"
+to = "coldstart_byte_lower_bound_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "thermostat_p0128_fault_evaluator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

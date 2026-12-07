@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "majestic-perch/ram"
+to = "coldstart_quotient_gain_lookup_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tiny-dingo/ram"
+to = "coldstart_quotient_q6_scaled_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

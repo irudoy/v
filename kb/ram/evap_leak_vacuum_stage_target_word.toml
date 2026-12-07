@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit EVAP leak-test vacuum/pressure target word written across \
+pulldown, bleed, hold-decay, and vent-seal handlers (000afb7c..000b12dc) and \
+read by 0.040-inch leak evaluator 000b1f54."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff44b2"
+former = ["independent-shellfish/ram/7mfk-ffff44b2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000afd52"
+
+[[link]]
+type = "lookup"
+to = "evap_base_product_q6_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

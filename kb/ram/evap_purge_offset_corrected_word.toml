@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit saturated result sat_u16(ffff8e08 + \
+floor(interp_u8(00011f3a)*64/125) + 0x7fbe) computed in \
+evap_purge_control_periodic_update (00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8fde"
+former = ["quaint-beluga/ram/7mfk-ffff8fde"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006aeba"
+
+[[link]]
+type = "lookup"
+to = "offset_word_correction_64_over_125_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

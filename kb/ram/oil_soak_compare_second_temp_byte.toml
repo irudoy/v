@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit second temperature byte compared with start-latched coolant \
+ffff106e in oil_temperature_soak_comparison_monitor (0009a0d4) and read by \
+readiness/IUMPR handlers 000804ce and 0009a348."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff452c"
+former = ["agile-chupacabra/ram/7mfk-ffff452c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080804"
+
+[[link]]
+type = "reader"
+to = "oil_temperature_soak_comparison_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fine-pheasant/ram"
+to = "etc_limp_and_af_monitor_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "judicious-shrimp/ram"
+to = "evap_dfco_and_idle_shared_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

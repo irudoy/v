@@ -94,7 +94,34 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "analytic-alligator/ram"
+to = "app_sensor_ch1_clamped_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "app_sensor_ch1_signed_offset_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "app_sensor_ch2_clamped_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "app_sensor_ch2_signed_offset_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -112,34 +139,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "horned-turtle/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "ignition_shuffle_and_app_corr_byte/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "overjoyed-sidewinder/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "strong-dove/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -188,7 +188,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "illustrious-python/ram"
+to = "app_correlation_p2138_debounce_timer/ram"
 type = "writer"
 end = "to"
 relies = "structure"

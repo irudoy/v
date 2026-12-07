@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit warm-coolant tick counter incremented by \
+oil_temperature_stuck_low_monitor (00099efe) toward ROM16[0x936a]=300 before \
+arming ffff41f1.bit7 for P0196."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3190"
+former = ["gorgeous-nuthatch/ram/7mfk-ffff3190"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00099f48"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_stuck_low_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,36 @@
+summary = """
+Signed 32-bit scaled thermal balance step clamp(trunc0(20000*d/K), -200000, \
+200000) written by p0128_signed_balance_scaler (000b7c84) and integrated \
+into p0128_model_temperature_live by 000b6b5a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3400"
+former = ["striped-horse/ram/7mfk-ffff3400"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b6d2e"
+
+[[link]]
+type = "lookup"
+to = "p0128_balance_minuend_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "thermostat_p0128_temperature_model_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "p0128_signed_balance_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

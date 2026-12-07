@@ -65,7 +65,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "diligent-flamingo/ram"
+to = "evap_vapor_fuel_comp_factor_b1/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "evap_vapor_fuel_comp_factor_b2/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -75,15 +84,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "fuel_multiplier_after_inhibit/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "giga-eel/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

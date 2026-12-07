@@ -1,0 +1,21 @@
+summary = """
+Unsigned 32-bit internal accumulator seeded with \
+255*lookup(zero_state_reserve_seed_curve) when zero by \
+cold_start_control_monitor_evaluator (0009b1b4) for P1421/P1422."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4058"
+former = ["cinnamon-mole/ram/7mfk-ffff4058"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009b50c"
+
+[[link]]
+type = "lookup"
+to = "zero_state_reserve_seed_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = ["identity", "scale"]

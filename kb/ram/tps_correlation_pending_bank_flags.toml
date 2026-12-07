@@ -1,0 +1,21 @@
+summary = """
+Bitfield byte whose bits 1 and 2 track pending Bank 1/2 TPS correlation \
+fault states (P2135/P1239) in throttle_position_sensor_correlation_monitor \
+(000a773a) and gate channel substitution in 000710fc/00071166."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2867"
+former = ["fluffy-honeybee/ram/7mfk-ffff2867"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007114a"
+
+[[link]]
+type = "writer"
+to = "throttle_position_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

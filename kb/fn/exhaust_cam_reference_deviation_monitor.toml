@@ -67,18 +67,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cvtc_neutral_phase_gap_flags/ram"
+to = "exhaust_cam_ref_dev_timer_b1/ram"
 type = "writer"
 end = "to"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ultra-capybara/ram"
+to = "exhaust_cvtc_neutral_phase_gap_flags/ram"
 type = "writer"
 end = "to"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[symbol]]

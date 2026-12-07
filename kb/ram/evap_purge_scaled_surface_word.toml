@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit scaled surface lookup min(0xffff, floor(M*1200/5120)) from \
+scaled_word_before_shift12_surface before <<12 into ffff8eac in \
+evap_purge_control_periodic_update (00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8f56"
+former = ["zealous-horse/ram/7mfk-ffff8f56"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006bfd8"
+
+[[link]]
+type = "lookup"
+to = "scaled_word_before_shift12_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit Bank 1 slow-response model output word published by \
+af_sensor_slow_response_model_step (0009de58) and read by P0133/P0153 \
+reporter 0009609c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2fd8"
+former = ["therapeutic-hummingbird/ram/7mfk-ffff2fd8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000960ae"
+
+[[link]]
+type = "writer"
+to = "af_sensor_slow_response_model_step/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -48,7 +48,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tacky-barnacle/ram"
+to = "p0128_signed_thermal_balance_s32/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "striped-horse/ram"
+to = "p0128_scaled_thermal_delta_s32/ram"
 type = "writer"
 end = "to"
 relies = "structure"

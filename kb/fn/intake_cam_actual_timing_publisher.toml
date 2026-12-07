@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "attentive-crow/ram"
+to = "intake_vtc_diag_and_neutral_mask/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -168,7 +168,7 @@ value = "mnemonic"
 
 [[link]]
 type = "selector"
-to = "attentive-crow/ram"
+to = "intake_vtc_diag_and_neutral_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

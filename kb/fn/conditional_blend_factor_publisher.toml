@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "evasive-hummingbird/ram"
+to = "knock_iir_conditional_blend_factor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,30 @@
+summary = """
+Unsigned 8-bit runtime snapshot byte indexing \
+maf_range_runtime_byte_factor_curve (00012ac2) in P0101/P010B monitors \
+0008152a and 00081d74."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10f5"
+former = ["feathered-boobook/ram/7mfk-ffff10f5"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008173a"
+
+[[link]]
+type = "reader"
+to = "maf_range_performance_bank_1_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "maf_range_performance_bank_2_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

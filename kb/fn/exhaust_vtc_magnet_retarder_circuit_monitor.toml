@@ -49,14 +49,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "daring-cow/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "exhaust_cvtc_magnet_circuit_fault_flags/ram"
 type = "writer"
 end = "to"
@@ -74,6 +66,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exhaust_cvtc_magnet_status_1_streaks/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_vtc_retarder_monitor_run_bits/ram"
 type = "writer"
 end = "to"
 relies = "structure"

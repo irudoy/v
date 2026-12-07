@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit interpolated factor from maf_range_runtime_byte_factor_curve \
+(00012ac2) multiplied into the P0101/P010B composite threshold in 0008152a \
+and 00081d74."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff183a"
+former = ["banana-narwhal/ram/7mfk-ffff183a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00081746"
+
+[[link]]
+type = "lookup"
+to = "maf_range_runtime_byte_factor_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

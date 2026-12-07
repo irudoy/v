@@ -1,0 +1,49 @@
+summary = """
+Unsigned 16-bit cell inside the ffff37d8..ffff3826 misfire_detection_core \
+(00085a70) and misfire_monitor_coordinator (00082c8a) state block."""
+level = "candidate"
+
+[[ledger]]
+registry = "vars"
+order = 282
+fields = ["semantics", "confidence"]
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_detection_core/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "misfire_monitor_coordinator/fn"
+type = "writer"
+end = "owner"
+relies = "level"
+supports = "identity"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff37f8"
+former = ["marigold-goldfish/ram/7mfk-ffff37f8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00082dde"
+
+[[link]]
+type = "writer"
+to = "misfire_detection_core/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"
+
+[[link]]
+type = "writer"
+to = "misfire_monitor_coordinator/fn"
+layouts = ["7mfk"]
+relies = "level"
+supports = "identity"

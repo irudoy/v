@@ -1,0 +1,22 @@
+summary = """
+Multipurpose status flag byte: bit 0 is the APP/TPS DTC limp aggregate \
+written by throttle_and_pedal_dtc_limp_aggregator (000700e8); companion bits \
+serve A/F monitors 00093f34/00097018."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41bd"
+former = ["fine-pheasant/ram/7mfk-ffff41bd"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006ed1c"
+
+[[link]]
+type = "reader"
+to = "dfco_upstream_aux_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

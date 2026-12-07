@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit countdown timer for battery-current sensor record 0x119 (high \
+battery voltage with low sample) in battery_current_sensor_monitor \
+(000bb844)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff42a4"
+former = ["psychedelic-buzzard/ram/7mfk-ffff42a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002dafc"
+
+[[link]]
+type = "writer"
+to = "battery_current_sensor_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

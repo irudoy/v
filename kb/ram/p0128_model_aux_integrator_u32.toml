@@ -1,0 +1,20 @@
+summary = """
+Unsigned 32-bit auxiliary accumulator/state word updated and read inside \
+thermostat_p0128_temperature_model_update (000b6b5a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2d28"
+former = ["amaranth-mastiff/ram/7mfk-ffff2d28"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b6d36"
+
+[[link]]
+type = "writer"
+to = "thermostat_p0128_temperature_model_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

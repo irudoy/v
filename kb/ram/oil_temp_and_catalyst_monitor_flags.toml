@@ -1,0 +1,28 @@
+summary = """
+Multipurpose diagnostic flag byte: bits 6..7 latch P0196 oil-temperature \
+soak/warm timers in 00099efe/0009a0d4; companion bits track catalyst \
+P0420/P0430 monitor state in 000a2094/000a2f56."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41f1"
+former = ["beryl-aardwolf/ram/7mfk-ffff41f1"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00099f6e"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_soak_comparison_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_stuck_low_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

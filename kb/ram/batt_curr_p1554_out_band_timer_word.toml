@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit countdown timer for battery-current sensor record 0x11d when \
+reference ffff2ac0 lies outside ROM16[00009016..00009014] in \
+battery_current_sensor_monitor (000bb844)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff44a0"
+former = ["dazzling-caterpillar/ram/7mfk-ffff44a0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002dae6"
+
+[[link]]
+type = "writer"
+to = "battery_current_sensor_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

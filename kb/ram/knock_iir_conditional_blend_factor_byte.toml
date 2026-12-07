@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit blend factor looked up from 000123e2 or forced to 128 by \
+conditional_blend_factor_publisher (000a5560) and consumed by \
+knock_sensor_q16_iir_filter_kernel (000a5284)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2ff2"
+former = ["evasive-hummingbird/ram/7mfk-ffff2ff2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5294"
+
+[[link]]
+type = "writer"
+to = "conditional_blend_factor_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

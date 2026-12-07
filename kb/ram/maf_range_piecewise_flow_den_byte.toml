@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit denominator byte populated from \
+flow_piecewise_source_lower/upper (00015042/00015022) in P0101/P010B \
+monitors 0008152a and 00081d74 as divisor in (ffff1737<<8)/value."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1738"
+former = ["benevolent-aardwark/ram/7mfk-ffff1738"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008168e"
+
+[[link]]
+type = "lookup"
+to = "flow_piecewise_source_lower/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "flow_piecewise_source_upper/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

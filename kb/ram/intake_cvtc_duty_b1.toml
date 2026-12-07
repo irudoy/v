@@ -28,7 +28,7 @@ identity = [0, 1]
 
 [[ledger.dependency]]
 role = "base"
-to = "amorphous-ape/ram"
+to = "evap_and_control_workspace_base_byte/ram"
 type = "base"
 end = "owner"
 relies = "structure"
@@ -230,7 +230,7 @@ the output stage of every VQ37 image"""
 
 [[link]]
 type = "base"
-to = "amorphous-ape/ram"
+to = "evap_and_control_workspace_base_byte/ram"
 offset = 0x84
 layouts = ["7mfk"]
 relies = "structure"

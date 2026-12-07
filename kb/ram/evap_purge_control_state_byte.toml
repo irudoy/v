@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit EVAP purge/vent control state byte written by \
+evap_purge_control_periodic_update (00069374); state 0x80 enables baseline \
+settle capture (000aaa40) and P0447 path-A status producer (000aab54)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15d3"
+former = ["horned-guppy/ram/7mfk-ffff15d3"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006cf66"
+
+[[link]]
+type = "reader"
+to = "evap_vent_p0447_status_producer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

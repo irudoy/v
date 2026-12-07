@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amiable-swift/ram"
+to = "evap_q7_diff_gain_u16_index_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -78,7 +78,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meek-frog/ram"
+to = "evap_purge_q7_diff_work_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -339,7 +339,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "amiable-swift/ram"
+to = "evap_q7_diff_gain_u16_index_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

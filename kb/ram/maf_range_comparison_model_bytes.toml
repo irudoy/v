@@ -36,7 +36,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "asparagus-koel/ram"
+to = "maf_b1_p0101_event_model_byte/ram"
+type = "depends"
+end = "owner"
+link_role = "writes"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_b2_p010b_event_model_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "writes"
@@ -48,15 +57,6 @@ role = "writes"
 to = "maf_range_model_byte_builder/fn"
 type = "writer"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "sparkling-woodlouse/ram"
-type = "depends"
-end = "owner"
-link_role = "writes"
 relies = "structure"
 supports = "identity"
 
@@ -102,7 +102,7 @@ key = "reference"
 
 [[link]]
 type = "depends"
-to = "asparagus-koel/ram"
+to = "maf_b1_p0101_event_model_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -110,7 +110,7 @@ role = "writes"
 
 [[link]]
 type = "depends"
-to = "sparkling-woodlouse/ram"
+to = "maf_b2_p010b_event_model_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

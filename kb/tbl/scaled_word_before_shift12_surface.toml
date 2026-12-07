@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "raspberry-sparrow/ram"
+to = "evap_purge_scaled_surface_shift12_u32/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "zealous-horse/ram"
+to = "evap_purge_scaled_surface_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

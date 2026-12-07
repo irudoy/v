@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Bank 1 primary slow-response decision output written by \
+af_sensor_slow_response_model_step (0009de58) and read by \
+af_slow_response_p0133_p0153_reporter (0009609c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2f2d"
+former = ["onyx-tench/ram/7mfk-ffff2f2d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000960b4"
+
+[[link]]
+type = "writer"
+to = "af_sensor_slow_response_model_step/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

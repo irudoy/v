@@ -1,0 +1,21 @@
+summary = """
+Multipurpose flag byte: bits 0..3 hold hysteretic speed/torque comparisons \
+from torque_request_speed_gated_pass (000793d2); companion bits track \
+throttle bank-balance and EVAP leak conditions."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff420a"
+former = ["organic-jaybird/ram/7mfk-ffff420a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00054168"
+
+[[link]]
+type = "writer"
+to = "torque_request_speed_gated_pass/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

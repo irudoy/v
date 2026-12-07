@@ -23,7 +23,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[ledger.dependency]]
 role = "base"
-to = "maize-cockatoo/ram"
+to = "evap_purge_shift20_product_base/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "humongous-warthog/ram"
+to = "evap_purge_shift20_surface_mult_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "radical-duck/ram"
+to = "evap_shift20_scaled_product_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -202,6 +202,14 @@ the investigated call path and surface signature."""
 
 [[link]]
 type = "depends"
+to = "evap_purge_shift20_product_base/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
+
+[[link]]
+type = "depends"
 to = "evap_shift20_mult_surface_x_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
@@ -215,14 +223,6 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
-
-[[link]]
-type = "depends"
-to = "maize-cockatoo/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "base"
 
 [[link]]
 type = "depends"

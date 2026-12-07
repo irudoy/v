@@ -132,23 +132,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beryl-aardwolf/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "feathered-flounder/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "gorgeous-nuthatch/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -164,7 +148,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "neat-hummingbird/ram"
+to = "oil_temp_and_catalyst_monitor_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "oil_temp_stuck_low_max_sample_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "oil_temp_stuck_low_warm_tick_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"

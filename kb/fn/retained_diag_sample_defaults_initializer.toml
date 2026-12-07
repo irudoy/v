@@ -22,7 +22,7 @@ identity = [0, 1, 2, 3]
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cvtc_learned_reference_words/ram"
+to = "coldstart_p1421_capture_block_base/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fragrant-bloodhound/ram"
+to = "exhaust_cvtc_learned_reference_words/ram"
 type = "writer"
 end = "to"
 relies = "structure"

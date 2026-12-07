@@ -131,15 +131,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "feathered-boobook/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "injection_gain_model_base_word/ram"
 type = "reader"
 end = "to"
@@ -148,18 +139,11 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "writes"
-to = "asparagus-koel/ram"
-type = "writer"
+role = "indexed_by"
+to = "maf_range_runtime_factor_index_byte/ram"
+type = "reader"
 end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "gabby-pug/ram"
-type = "writer"
-end = "to"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -173,7 +157,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "maf_b2_p010b_event_model_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "maf_range_combined_factor_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_range_comparison_model_byte_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

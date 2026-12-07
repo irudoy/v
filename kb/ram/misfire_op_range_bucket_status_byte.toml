@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit operating-range bucket tracking status cleared with buckets \
+ffff395c..ffff3961 in misfire_operating_range_bucket_update (00086d2a) and \
+read by 00082c8a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff36f0"
+former = ["idealistic-wallaby/ram/7mfk-ffff36f0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00082d7a"
+
+[[link]]
+type = "writer"
+to = "misfire_operating_range_bucket_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

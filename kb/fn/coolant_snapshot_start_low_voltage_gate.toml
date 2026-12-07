@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "industrious-toucanet/ram"
+to = "coolant_low_volt_and_relay_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "industrious-toucanet/ram"
+to = "coolant_low_volt_and_relay_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

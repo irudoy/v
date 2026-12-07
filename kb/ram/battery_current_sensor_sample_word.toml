@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit battery-current sensor sample snapshot compared against \
+reference ffff2ac0 and fault bounds in battery_current_sensor_monitor \
+(000bb844) for P1550..P1554."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10a8"
+former = ["sassy-parrot/ram/7mfk-ffff10a8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bb86e"
+
+[[link]]
+type = "reader"
+to = "battery_current_sensor_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

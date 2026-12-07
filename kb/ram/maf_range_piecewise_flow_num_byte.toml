@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit numerator byte populated from high byte of \
+flow_piecewise_source_lower (00015042) in P0101/P010B monitors 0008152a and \
+00081d74 for (ffff1737<<8)/ffff1738."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1737"
+former = ["rousing-agama/ram/7mfk-ffff1737"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00081630"
+
+[[link]]
+type = "lookup"
+to = "flow_piecewise_source_lower/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

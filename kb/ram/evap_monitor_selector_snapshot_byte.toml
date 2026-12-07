@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit snapshot byte compared against ROM8[000085c1] to select EVAP \
+curve 000125a2 and gating P0443/P0447/P0448/P0452/P0453 monitors."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10f9"
+former = ["hulking-curassow/ram/7mfk-ffff10f9"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aafec"
+
+[[link]]
+type = "reader"
+to = "evap_pressure_p0452_p0453_status_producer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

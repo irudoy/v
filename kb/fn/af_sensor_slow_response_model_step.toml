@@ -119,6 +119,78 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "af_slow_resp_lane1_index_a_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "af_slow_resp_lane1_index_b_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "af_slow_resp_lane1_mult_a_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "af_slow_resp_lane1_mult_b_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "af_slow_resp_lane2_index_a_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "af_slow_resp_lane2_index_b_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "af_slow_resp_lane2_mult_a_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "af_slow_resp_lane2_mult_b_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "af_slow_response_model_curves_axis/tbl"
 type = "depends"
 end = "owner"
@@ -127,80 +199,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "apricot-ladybug/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "courageous-macaw/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "deft-urchin/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "eccentric-dalmatian/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "enormous-cat/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "resolute-tuna/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "tacky-perch/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "unique-coati/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "axiomatic-dragon/ram"
+to = "af_slow_resp_decision_b1_alt_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -208,7 +208,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "curious-termite/ram"
+to = "af_slow_resp_decision_b1_main_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -216,7 +216,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eager-weasel/ram"
+to = "af_slow_resp_decision_b2_alt_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -224,7 +224,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "futuristic-foxhound/ram"
+to = "af_slow_resp_decision_b2_main_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -232,7 +232,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hypersonic-skink/ram"
+to = "af_slow_resp_lane1_q7_prod_a_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -240,7 +240,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "onyx-tench/ram"
+to = "af_slow_resp_lane1_q7_prod_b_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -248,7 +248,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "prophetic-heron/ram"
+to = "af_slow_resp_lane2_q7_prod_a_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -256,7 +256,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shrewd-yak/ram"
+to = "af_slow_resp_lane2_q7_prod_b_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -264,7 +264,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spiffy-orangutan/ram"
+to = "af_slow_resp_metric_b1_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -272,7 +272,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "therapeutic-hummingbird/ram"
+to = "af_slow_resp_metric_b2_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

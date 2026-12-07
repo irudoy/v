@@ -55,7 +55,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "base"
-to = "bouncy-dolphin/ram"
+to = "evap_purge_offset_corr_base_word/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -89,7 +89,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "quaint-beluga/ram"
+to = "evap_purge_offset_corrected_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -337,19 +337,19 @@ at = "jk78c:000896c6"
 
 [[link]]
 type = "depends"
-to = "bouncy-dolphin/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "base"
-
-[[link]]
-type = "depends"
 to = "evap_offset_word_corr_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "evap_purge_offset_corr_base_word/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "base"
 
 [[link]]
 type = "reader"

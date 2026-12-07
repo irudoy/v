@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "origami-kagu/ram"
+to = "p0125_thermal_load_input_word/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "airborne-echidna/ram"
+to = "p0125_accum_increment_threshold_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -253,7 +253,7 @@ at = "jk78c:000ca5b4"
 
 [[link]]
 type = "threshold"
-to = "origami-kagu/ram"
+to = "p0125_thermal_load_input_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

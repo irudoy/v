@@ -48,26 +48,26 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cam_p1080_dtc_timer_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cam_p1080_flag_timer_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cam_p1080_p1086_judged_mask/ram"
 type = "writer"
 end = "to"
 relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nimble-cat/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "romantic-bull/ram"
-type = "writer"
-end = "to"
-relies = "structure"
 supports = "identity"
 
 [[symbol]]

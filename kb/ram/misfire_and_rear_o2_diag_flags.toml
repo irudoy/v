@@ -1,0 +1,22 @@
+summary = """
+Multipurpose diagnostic flag byte: bit 6 is managed by \
+misfire_five_channel_sample_accumulator (000867c4), with companion bits \
+updated by misfire and rear-O2 coordinators and read by MIL flash evaluator \
+0007fb6c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41d9"
+former = ["resilient-vole/ram/7mfk-ffff41d9"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007c784"
+
+[[link]]
+type = "writer"
+to = "misfire_five_channel_sample_accumulator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

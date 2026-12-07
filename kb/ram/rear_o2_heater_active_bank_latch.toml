@@ -1,0 +1,21 @@
+summary = """
+Bitfield byte latched by rear_o2_heater_command_state_observer (000a25fa) \
+from ffff2377 bits 0..1 and checked by catalyst zone and IUMPR gates \
+000a27ce and 000a3290."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3298"
+former = ["porcelain-shrimp/ram/7mfk-ffff3298"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a261c"
+
+[[link]]
+type = "writer"
+to = "rear_o2_heater_command_state_observer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

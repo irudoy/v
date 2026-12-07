@@ -16,6 +16,14 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cam_p1080_flag_timer_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cam_p1080_p1086_judged_mask/ram"
 type = "writer"
 end = "to"
@@ -24,26 +32,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cam_ref_dev_timer_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cvtc_neutral_phase_gap_flags/ram"
 type = "writer"
 end = "to"
 relies = "level"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "romantic-bull/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ultra-capybara/ram"
-type = "writer"
-end = "to"
-relies = "structure"
 supports = "identity"
 
 [[symbol]]

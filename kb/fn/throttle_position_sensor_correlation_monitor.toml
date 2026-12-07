@@ -168,7 +168,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "fluffy-honeybee/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -176,7 +176,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "start_and_pldr_input_snapshot_flags/ram"
+to = "tps_correlation_pending_bank_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -200,7 +200,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-honeybee/ram"
+to = "porcelain-python/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -208,7 +208,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "porcelain-python/ram"
+to = "tps_correlation_pending_bank_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -593,14 +593,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "fluffy-honeybee/ram"
+to = "start_and_pldr_input_snapshot_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "start_and_pldr_input_snapshot_flags/ram"
+to = "tps_correlation_pending_bank_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

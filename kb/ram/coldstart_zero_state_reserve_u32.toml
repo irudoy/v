@@ -1,0 +1,21 @@
+summary = """
+Unsigned 32-bit internal accumulator seeded with \
+255*lookup(zero_state_reserve_seed_curve 00014ff2) when zero in \
+coldstart_quotient_gain_and_reserve_update (0009b8aa)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9358"
+former = ["outgoing-whippet/ram/7mfk-ffff9358"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009ba24"
+
+[[link]]
+type = "lookup"
+to = "zero_state_reserve_seed_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = ["identity", "scale"]

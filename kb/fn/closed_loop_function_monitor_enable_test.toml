@@ -115,6 +115,22 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "af_sensor_closed_loop_ready_bank_bits/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "closed_loop_bank_monitor_gate_bits/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "closed_loop_bank_monitor_status_bits/ram"
 type = "selector"
 end = "owner"
@@ -139,14 +155,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "lush-mastodon/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "misfire_readiness_prerequisite_shared_flags/ram"
 type = "selector"
 end = "owner"
@@ -156,14 +164,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "steady-groundhog/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -195,7 +195,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "myrtle-gharial/ram"
+to = "closed_loop_monitor_seen_bank_bits/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -461,6 +461,20 @@ role = "consumer"
 
 [[link]]
 type = "selector"
+to = "af_sensor_closed_loop_ready_bank_bits/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "closed_loop_bank_monitor_gate_bits/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "closed_loop_bank_monitor_status_bits/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -482,13 +496,6 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "lush-mastodon/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "misfire_readiness_prerequisite_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -497,13 +504,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "steady-groundhog/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

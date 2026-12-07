@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16/32-bit base quantity multiplied by 8x8 surface lookup ffff9010 \
+before >>20 saturation into ffff359d in evap_purge_control_periodic_update \
+(00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8e34"
+former = ["maize-cockatoo/ram/7mfk-ffff8e34"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00069388"

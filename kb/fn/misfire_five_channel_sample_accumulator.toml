@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "practical-seahorse/ram"
+to = "iavl_and_misfire_retention_flags/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "towering-moth/ram"
+to = "misfire_five_ch_accum_sample_state/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "resilient-vole/ram"
+to = "misfire_and_rear_o2_diag_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

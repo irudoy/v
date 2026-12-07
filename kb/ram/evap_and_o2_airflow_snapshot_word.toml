@@ -1,0 +1,16 @@
+summary = """
+Unsigned 16-bit airflow snapshot word read by \
+rear_o2_sub_feedback_area_integrator (0005b14e), \
+rear_o2_dither_enable_bank_gate_update (0005b896), and \
+evap_purge_control_periodic_update (00069374) for \
+d=(u16[ffff1040]-u16[ffff8dc8]) mod 65536."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1040"
+former = ["funky-boar/ram/7mfk-ffff1040"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0005b3ce"

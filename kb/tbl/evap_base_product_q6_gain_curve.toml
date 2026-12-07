@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "independent-shellfish/ram"
+to = "evap_leak_vacuum_stage_target_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "indigo-armadillo/ram"
+to = "evap_q6_gain_lookup_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -99,7 +99,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "orthodox-beagle/ram"
+to = "evap_q6_scaled_base_result_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -116,7 +116,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "indigo-armadillo/ram"
+to = "evap_q6_gain_lookup_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

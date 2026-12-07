@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rare-sawfly/ram"
+to = "crank_tooth_rpm_div_12p5_snapshot_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -235,7 +235,7 @@ JL20A reader 0004c01a loads base 00014bea (+0x10 = 00014bfa) from pool \
 
 [[link]]
 type = "index"
-to = "rare-sawfly/ram"
+to = "crank_tooth_rpm_div_12p5_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

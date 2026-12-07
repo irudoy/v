@@ -41,7 +41,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "horned-guppy/ram"
+to = "evap_purge_control_state_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

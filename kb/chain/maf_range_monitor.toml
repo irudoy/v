@@ -94,7 +94,7 @@ lookup_u8_1d8(0x12AC2, ffff10f5), raw \
 108..154.\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "feathered-boobook/ram"
+from = "maf_range_runtime_factor_index_byte/ram"
 to = "maf_range_combined_factor_byte/ram"
 effect = "indexes"
 sign = "none"
@@ -172,7 +172,7 @@ floor(ROM8[0x82BA]*R0/256) with stock \
 128.\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "provocative-axolotl/ram"
+from = "maf_range_monitor_work_byte/ram"
 to = "maf_range_weighted_threshold_b1/ram"
 effect = "multiplies"
 sign = "positive"
@@ -191,7 +191,7 @@ ffff1733 scales C into G = \
 floor(ffff1733*C/256).\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "glittering-ostrich/ram"
+from = "maf_range_monitor_work_word_a/ram"
 to = "maf_range_weighted_threshold_b1/ram"
 effect = "scales"
 sign = "positive"
@@ -211,7 +211,7 @@ both \
 zero.\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
 
 [[step]]
-from = "teal-gibbon/ram"
+from = "maf_range_monitor_work_word_b/ram"
 to = "maf_range_weighted_threshold_b1/ram"
 effect = "scales"
 sign = "negative"

@@ -1,0 +1,28 @@
+summary = """
+Unsigned 32-bit inverse-weight-scaled model term computed via \
+000b78da/000b7a3c inside thermostat_p0128_temperature_model_update \
+(000b6b5a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3224"
+former = ["fuzzy-honeybee/ram/7mfk-ffff3224"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b6cf2"
+
+[[link]]
+type = "lookup"
+to = "p0128_speed_selected_term_inverse_weight/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "p0128_state_selected_term_inverse_weight/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

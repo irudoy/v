@@ -89,15 +89,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "agile-chupacabra/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "battery_voltage_snapshot/ram"
 type = "reader"
 end = "to"
@@ -116,7 +107,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jumping-viper/ram"
+to = "oil_soak_compare_second_temp_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "oil_temp_monitor_coolant_latch_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -160,7 +160,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beryl-aardwolf/ram"
+to = "oil_temp_and_catalyst_monitor_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -168,7 +168,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fancy-dog/ram"
+to = "oil_temp_p0196_soak_report_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -176,7 +176,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "honest-jaybird/ram"
+to = "oil_temp_soak_fault_tick_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -184,7 +184,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hopeful-terrier/ram"
+to = "oil_temp_soak_run_tick_counter/ram"
 type = "writer"
 end = "to"
 relies = "structure"

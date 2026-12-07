@@ -1,0 +1,36 @@
+summary = """
+Signed 32-bit thermal balance (u32[ffff2d04]>>1)-(T>>1) written by \
+thermostat_p0128_temperature_model_update (000b6b5a) and scaled by \
+p0128_signed_balance_scaler (000b7c84)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff33fc"
+former = ["tacky-barnacle/ram/7mfk-ffff33fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b6d22"
+
+[[link]]
+type = "lookup"
+to = "p0128_balance_minuend_surface/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "p0128_signed_balance_scaler/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "thermostat_p0128_temperature_model_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

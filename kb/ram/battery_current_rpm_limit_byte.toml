@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit engine-speed-dependent limit looked up from 00011f4a in \
+battery_current_sensor_monitor (000bb844) and compared as 256*t against \
+current estimate A for record 0x11a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2b47"
+former = ["burrowing-tuatara/ram/7mfk-ffff2b47"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bba68"
+
+[[link]]
+type = "writer"
+to = "battery_current_sensor_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

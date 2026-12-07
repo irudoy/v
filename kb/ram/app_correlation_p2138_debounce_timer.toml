@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit P2138 debounce countdown reloaded to 0x32 and decremented to \
+zero before reporting record 0xe3 in \
+accelerator_pedal_sensor_correlation_monitor (000a71a0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff256e"
+former = ["illustrious-python/ram/7mfk-ffff256e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c89c"
+
+[[link]]
+type = "writer"
+to = "accelerator_pedal_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

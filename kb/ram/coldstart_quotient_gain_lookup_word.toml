@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit Q6 gain lookup from coldstart_quotient_gain_q6_curve \
+(0001452a) used to form ffff9372 in \
+coldstart_quotient_gain_and_reserve_update (0009b8aa)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff936e"
+former = ["majestic-perch/ram/7mfk-ffff936e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009b92a"
+
+[[link]]
+type = "lookup"
+to = "coldstart_quotient_gain_q6_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

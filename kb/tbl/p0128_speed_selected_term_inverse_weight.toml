@@ -224,7 +224,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fuzzy-honeybee/ram"
+to = "p0128_inverse_weight_term_u32/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

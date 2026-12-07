@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit copy of Q7 gain looked up from \
+signed_difference_product_q7_gain_curve inside \
+thermostat_p0128_fault_evaluator (000b5c36)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3406"
+former = ["red-barracuda/ram/7mfk-ffff3406"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b5da2"
+
+[[link]]
+type = "lookup"
+to = "signed_difference_product_q7_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

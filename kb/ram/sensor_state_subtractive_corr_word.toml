@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit subtractive correction lookup from \
+sensor_state_subtractive_correction_curve (00013ce8) applied as M-32768 in \
+sensor_state_coefficient_and_correction_update (000a5a06)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff307e"
+former = ["turquoise-jaybird/ram/7mfk-ffff307e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a5a3c"
+
+[[link]]
+type = "lookup"
+to = "sensor_state_subtractive_correction_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

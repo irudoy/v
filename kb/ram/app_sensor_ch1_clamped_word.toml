@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit clamped APP channel 1 value compared against ffff2694 \
+(d1=|u16[ffff2692]-u16[ffff2694]|) in \
+accelerator_pedal_sensor_correlation_monitor (000a71a0) for P2138."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2692"
+former = ["analytic-alligator/ram/7mfk-ffff2692"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a71b0"
+
+[[link]]
+type = "reader"
+to = "accelerator_pedal_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

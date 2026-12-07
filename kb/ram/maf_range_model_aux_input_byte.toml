@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit operating input byte read by maf_range_model_byte_builder \
+(00082604) during P0101/P010B MAF range-performance model-byte computation."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10e0"
+former = ["zircon-swan/ram/7mfk-ffff10e0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008263a"
+
+[[link]]
+type = "reader"
+to = "maf_range_model_byte_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

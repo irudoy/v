@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit reciprocal quotient low byte floor(256/M) from \
+byte_reciprocal_first_divisor_curve computed in \
+evap_purge_control_periodic_update (00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff90cd"
+former = ["bipedal-lyrebird/ram/7mfk-ffff90cd"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006962c"
+
+[[link]]
+type = "lookup"
+to = "byte_reciprocal_first_divisor_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

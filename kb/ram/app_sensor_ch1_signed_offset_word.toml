@@ -1,0 +1,22 @@
+summary = """
+Signed 16-bit offset-corrected APP channel 1 value compared against ffff26a0 \
+(d2=|s16[ffff269c]-s16[ffff26a0]|) in \
+accelerator_pedal_sensor_correlation_monitor (000a71a0) for P2138."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff269c"
+former = ["horned-turtle/ram/7mfk-ffff269c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a71c0"
+
+[[link]]
+type = "reader"
+to = "accelerator_pedal_sensor_correlation_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

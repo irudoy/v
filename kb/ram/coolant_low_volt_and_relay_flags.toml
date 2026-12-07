@@ -1,0 +1,30 @@
+summary = """
+Multipurpose status flag byte: bit 1 is the low-voltage cranking \
+coolant-snapshot gate in 0003972a, bit 2 latches sub-CPU heartbeat period \
+fault in 000926f2, and companion bits serve AN1 dwell and ETC relay monitor \
+000b920e."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4238"
+former = ["industrious-toucanet/ram/7mfk-ffff4238"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039730"
+
+[[link]]
+type = "reader"
+to = "coolant_snapshot_start_low_voltage_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "coolant_snapshot_start_low_voltage_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

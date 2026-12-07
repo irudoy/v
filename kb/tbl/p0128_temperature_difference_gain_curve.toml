@@ -134,18 +134,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "p0128_temperature_difference_term/ram"
+to = "p0128_temp_diff_gain_term_u32/ram"
 type = "lookup"
 end = "to"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pygmy-husky/ram"
+to = "p0128_temperature_difference_term/ram"
 type = "lookup"
 end = "to"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[symbol]]

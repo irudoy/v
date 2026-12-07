@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "porcelain-shrimp/ram"
+to = "rear_o2_heater_active_bank_latch/ram"
 type = "writer"
 end = "to"
 relies = "structure"

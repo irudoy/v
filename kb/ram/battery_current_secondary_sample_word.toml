@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit battery-current auxiliary sample word scaled into signed \
+current estimate A in battery_current_sensor_monitor (000bb844) for \
+P1550..P1554."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10aa"
+former = ["spry-inchworm/ram/7mfk-ffff10aa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bba6c"
+
+[[link]]
+type = "reader"
+to = "battery_current_sensor_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

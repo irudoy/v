@@ -132,7 +132,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "striped-horse/ram"
+to = "p0128_scaled_thermal_delta_s32/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -140,7 +140,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tacky-barnacle/ram"
+to = "p0128_signed_thermal_balance_s32/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

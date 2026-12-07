@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit soak-comparison fault tick counter incremented by \
+oil_temperature_soak_comparison_monitor (0009a0d4) toward ROM16[0x9372]=300 \
+before reporting P0196 descriptor 0xe4."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3194"
+former = ["fancy-dog/ram/7mfk-ffff3194"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009a0f2"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_soak_comparison_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

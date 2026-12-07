@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "heavenly-seriema/ram"
+to = "evap_purge_recip_blend_weight_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,18 @@
+summary = """
+Base byte of the ffff23bc control workspace (supplying base offsets for \
+injection timing, pulse arrays, and intake CVTC duty) and EVAP/LTFT gate \
+byte written by 00069374 and read by 00058740."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff23bc"
+former = ["amorphous-ape/ram/7mfk-ffff23bc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b38a"
+note = """
+MOV.L 0004b38a loads ffff23bc into r7, the base of the byte read at \
+0004b392. The delay slot of the call at 0004b3a2 replaces r7 before the \
+call."""

@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "fat-chameleon/ram"
+to = "thermostat_p0128_eval_metric_byte/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -52,7 +52,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "accelerated-bumblebee/ram"
+to = "thermostat_p0128_lower_bound_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -138,7 +138,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "threshold"
-to = "fat-chameleon/ram"
+to = "thermostat_p0128_eval_metric_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "diligent-flamingo/ram"
+to = "evap_vapor_fuel_comp_factor_b1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -182,7 +182,7 @@ key = "Upstream fuel pulse calculations"
 
 [[link]]
 type = "input"
-to = "diligent-flamingo/ram"
+to = "evap_vapor_fuel_comp_factor_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit RPM-indexed lower load bound interpolated from 00012e62 by \
+p0500_engine_load_lower_bound_by_rpm_lookup (000a681c) for P0500 monitors \
+000a6854 and 000a6aa0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff357d"
+former = ["subtle-skink/ram/7mfk-ffff357d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6836"
+
+[[link]]
+type = "writer"
+to = "p0500_engine_load_lower_bound_by_rpm_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,29 @@
+summary = """
+Unsigned 32-bit temperature-difference-weighted heat-loss term summed into \
+T=sat_u32(ffff3220+sat_u32(ffff3228+ffff2f98)) in \
+thermostat_p0128_temperature_model_update (000b6b5a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3220"
+former = ["pygmy-husky/ram/7mfk-ffff3220"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b6ca4"
+
+[[link]]
+type = "lookup"
+to = "p0128_temperature_difference_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "thermostat_p0128_temperature_model_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

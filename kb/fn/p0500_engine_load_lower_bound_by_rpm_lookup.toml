@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "subtle-skink/ram"
+to = "p0500_vss_rpm_load_lower_bound_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

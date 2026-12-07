@@ -104,7 +104,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mauve-myna/ram"
+to = "p0128_rpm_curve_output_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

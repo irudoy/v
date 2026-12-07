@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16-bit baseline word subtracted from ffff1040 \
+(d=(u16[ffff1040]-u16[ffff8dc8]) mod 65536) in \
+evap_purge_control_periodic_update (00069374) and initialized by 0006e1c0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8dc8"
+former = ["cream-ladybug/ram/7mfk-ffff8dc8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006b698"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit linear-blending weight floor(256/M) from \
+byte_reciprocal_blend_weight_divisor_curve computed in \
+evap_purge_control_periodic_update (00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9129"
+former = ["heavenly-seriema/ram/7mfk-ffff9129"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000696cc"
+
+[[link]]
+type = "lookup"
+to = "byte_reciprocal_blend_weight_divisor_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

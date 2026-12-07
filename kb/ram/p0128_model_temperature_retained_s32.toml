@@ -1,0 +1,14 @@
+summary = """
+Signed 32-bit retained integrated P0128 model temperature (1e-6 deg C) \
+loaded and updated by thermostat_p0128_temperature_model_update (000b6b5a) \
+and cleared by p0128_model_runtime_state_init (000b7cf8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff9df0"
+former = ["great-loon/ram/7mfk-ffff9df0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b6c22"

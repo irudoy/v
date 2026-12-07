@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Bank 1 P0101 event-context copy of model byte ffff15bc \
+captured by maf_range_performance_bank_1_monitor (0008152a) and initialized \
+by 00080e20."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4564"
+former = ["sparkling-woodlouse/ram/7mfk-ffff4564"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00080e7a"
+
+[[link]]
+type = "writer"
+to = "maf_range_performance_bank_1_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

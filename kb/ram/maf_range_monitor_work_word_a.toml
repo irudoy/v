@@ -1,0 +1,13 @@
+summary = """
+Unsigned 16-bit working word written and read by P0101/P010B MAF \
+range-performance monitors 0008152a and 00081d74."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2a8c"
+former = ["glittering-ostrich/ram/7mfk-ffff2a8c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00081590"

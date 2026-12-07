@@ -1,0 +1,22 @@
+summary = """
+Multipurpose status flag byte: bits 2..3 track \
+battery_current_sensor_monitor reference lock, bit 4 latches alternator \
+low-voltage sag in 0007b606, and bit 5 reflects torque threshold 0x09c5a in \
+0007a43e."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41af"
+former = ["silky-basilisk/ram/7mfk-ffff41af"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071e08"
+
+[[link]]
+type = "writer"
+to = "battery_current_sensor_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

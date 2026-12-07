@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "rare-sawfly/ram"
+to = "crank_tooth_rpm_div_12p5_snapshot_word/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -255,7 +255,7 @@ role = "indexed_by"
 
 [[link]]
 type = "index"
-to = "rare-sawfly/ram"
+to = "crank_tooth_rpm_div_12p5_snapshot_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

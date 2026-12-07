@@ -131,7 +131,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "feathered-boobook/ram"
+to = "injection_gain_model_base_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -140,7 +140,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "injection_gain_model_base_word/ram"
+to = "maf_range_runtime_factor_index_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -150,6 +150,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "maf_b1_p0101_event_context_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "maf_b1_p0101_event_model_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -182,14 +190,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "maf_range_weighted_threshold_b1/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "sparkling-woodlouse/ram"
 type = "writer"
 end = "to"
 relies = "structure"

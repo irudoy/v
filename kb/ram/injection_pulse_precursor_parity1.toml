@@ -27,7 +27,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "giga-eel/ram"
+to = "evap_vapor_fuel_comp_factor_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -206,7 +206,7 @@ key = "Bounded bank base-pulse builder"
 
 [[link]]
 type = "input"
-to = "giga-eel/ram"
+to = "evap_vapor_fuel_comp_factor_b2/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

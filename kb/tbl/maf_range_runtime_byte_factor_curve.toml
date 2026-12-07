@@ -213,7 +213,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "feathered-boobook/ram"
+to = "maf_range_runtime_factor_index_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -221,7 +221,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "banana-narwhal/ram"
+to = "maf_range_runtime_factor_lookup_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -448,7 +448,7 @@ role = "homolog"
 
 [[link]]
 type = "index"
-to = "feathered-boobook/ram"
+to = "maf_range_runtime_factor_index_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,22 @@
+summary = """
+Multipurpose status flag byte updated by computed_start_signal_state_update \
+(00038d44) and AN1 readiness handlers (0003d5fc/0003d7b4/0003d7da) and read \
+by engine_speed_byte_and_rise_flag_update (0003846e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4237"
+former = ["caped-bullfinch/ram/7mfk-ffff4237"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00038486"
+
+[[link]]
+type = "reader"
+to = "engine_speed_byte_and_rise_flag_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

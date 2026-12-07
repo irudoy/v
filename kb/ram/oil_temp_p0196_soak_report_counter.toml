@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit saturating counter incremented each time \
+oil_temperature_soak_comparison_monitor (0009a0d4) reports P0196 descriptor \
+0xe4."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff54f0"
+former = ["hopeful-terrier/ram/7mfk-ffff54f0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009a102"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_soak_comparison_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

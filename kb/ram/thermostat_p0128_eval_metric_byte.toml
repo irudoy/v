@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit evaluation metric byte compared against lower-bound curve \
+coldstart_byte_lower_bound_curve (000128e0) in \
+thermostat_p0128_fault_evaluator (000b5c36) and reset by 000b5b50."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2a9d"
+former = ["fat-chameleon/ram/7mfk-ffff2a9d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b5b88"

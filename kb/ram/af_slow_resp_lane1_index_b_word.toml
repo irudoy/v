@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit lookup coordinate indexing table 000150f2 over axis 00013c68 \
+to compute Q7 product ffff2f90 in af_sensor_slow_response_model_step \
+(0009de58) for P0133/P0153."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2aae"
+former = ["apricot-ladybug/ram/7mfk-ffff2aae"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009e204"
+
+[[link]]
+type = "reader"
+to = "af_sensor_slow_response_model_step/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

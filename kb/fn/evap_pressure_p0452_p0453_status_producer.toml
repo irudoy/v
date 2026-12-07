@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evap_pressure_circuit_limit_input/ram"
+to = "evap_monitor_selector_snapshot_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "hulking-curassow/ram"
+to = "evap_pressure_circuit_limit_input/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

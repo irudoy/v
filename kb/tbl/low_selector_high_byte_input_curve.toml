@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "hulking-curassow/ram"
+to = "evap_monitor_selector_snapshot_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flying-quoll/ram"
+to = "evap_leak_fuel_level_curve_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -260,7 +260,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "hulking-curassow/ram"
+to = "evap_monitor_selector_snapshot_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

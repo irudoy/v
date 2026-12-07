@@ -1,0 +1,22 @@
+summary = """
+Unsigned 32-bit saturating thermal-energy accumulator (0..0xffffff) updated \
+by p0125_coolant_monitor_accumulator (000a6516), cleared by \
+000a64d0/000a66b4, and evaluated in p0125_coolant_threshold_dtc_evaluator \
+(000a65ca)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2b80"
+former = ["magenta-earwig/ram/7mfk-ffff2b80"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a6508"
+
+[[link]]
+type = "writer"
+to = "p0125_coolant_monitor_accumulator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

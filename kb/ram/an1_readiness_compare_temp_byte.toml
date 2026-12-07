@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit reference temperature byte written by \
+an1_readiness_source_update (0003d832) and 000b3284 and compared against \
+ffff1076 in an1_readiness_source_offset_adjustment (0003d702)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff454c"
+former = ["refreshing-copperhead/ram/7mfk-ffff454c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d70c"
+
+[[link]]
+type = "reader"
+to = "an1_readiness_source_offset_adjustment/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

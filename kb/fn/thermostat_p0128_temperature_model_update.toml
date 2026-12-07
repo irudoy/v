@@ -63,7 +63,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "p0128_scaled_thermal_delta_s32/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "p0128_state_selected_inverse_weight_longword/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_temp_diff_gain_term_u32/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -80,26 +98,8 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "pygmy-husky/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "striped-horse/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
 role = "writes"
-to = "amaranth-mastiff/ram"
+to = "p0128_model_aux_integrator_u32/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -107,7 +107,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tacky-barnacle/ram"
+to = "p0128_signed_thermal_balance_s32/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,35 @@
+summary = """
+Base of the retained cold-start control monitor (P1421/P1422) capture block \
+initialized by 0007f5b0, populated by cold_start_control_monitor_evaluator \
+(0009b1b4), and reset by 0009bdd0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff5628"
+former = ["fragrant-bloodhound/ram/7mfk-ffff5628"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c276"
+
+[[link]]
+type = "writer"
+to = "cold_start_control_monitor_evaluator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "cold_start_control_monitor_result_router/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "retained_diag_sample_defaults_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

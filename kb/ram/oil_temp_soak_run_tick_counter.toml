@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit running-engine tick counter incremented by \
+oil_temperature_soak_comparison_monitor (0009a0d4) toward ROM16[0x9370]=300 \
+before setting ffff41f1.bit6 for P0196."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3192"
+former = ["honest-jaybird/ram/7mfk-ffff3192"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009a0ee"
+
+[[link]]
+type = "writer"
+to = "oil_temperature_soak_comparison_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

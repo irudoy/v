@@ -82,15 +82,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "amiable-swift/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "evap_byte_reciprocal_blend_div_axis/const"
 type = "depends"
 end = "owner"
@@ -112,6 +103,15 @@ role = "indexed_by"
 to = "evap_byte_reciprocal_second_div_axis/const"
 type = "depends"
 end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "evap_q7_diff_gain_u16_index_word/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -144,7 +144,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "meek-frog/ram"
+to = "evap_purge_q7_diff_work_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,14 @@
+summary = """
+Unsigned 16-bit base quantity receiving \
+floor(interp_u8(00011f3a)*64/125)+0x7fbe into ffff8fde inside \
+evap_purge_control_periodic_update (00069374) and initialized by 0006e1c0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8e08"
+former = ["bouncy-dolphin/ram/7mfk-ffff8e08"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006a60c"

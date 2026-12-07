@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit threshold lookup from 00012fb6 written by \
+p0125_start_coolant_threshold_lookup (000a643c) and compared as \
+ffff351a*2560 against ffff2b80 in 000a65ca."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff351a"
+former = ["dynamic-collie/ram/7mfk-ffff351a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a648a"
+
+[[link]]
+type = "lookup"
+to = "p0125_start_coolant_high_accumulation_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

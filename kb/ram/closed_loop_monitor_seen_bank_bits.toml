@@ -1,0 +1,21 @@
+summary = """
+Bitfield byte whose bits 1 and 2 latch per-bank closed-loop activation from \
+ffff10c8 in closed_loop_function_monitor_enable_test (00088bba) for \
+P1148/P1168 monitor 00088d3c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff29e0"
+former = ["myrtle-gharial/ram/7mfk-ffff29e0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088b4c"
+
+[[link]]
+type = "writer"
+to = "closed_loop_function_monitor_enable_test/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

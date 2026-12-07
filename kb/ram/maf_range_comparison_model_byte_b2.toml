@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit Bank 2 P010B MAF range-performance model byte (second element \
+of maf_range_comparison_model_bytes ffff15bc) written by 00082604 and \
+evaluated in 00081d74."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15bd"
+former = ["gabby-pug/ram/7mfk-ffff15bd"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00082168"
+
+[[link]]
+type = "writer"
+to = "maf_range_performance_bank_2_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

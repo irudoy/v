@@ -155,7 +155,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "battery_voltage_snapshot/ram"
+to = "battery_current_secondary_sample_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -164,7 +164,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "grinning-rooster/ram"
+to = "battery_current_sensor_ref_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "battery_current_sensor_sample_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "battery_voltage_snapshot/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -181,20 +199,10 @@ relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
-role = "indexed_by"
-to = "sassy-parrot/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "spry-inchworm/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
+role = "selector"
+to = "battery_and_torque_monitor_flags/ram"
+type = "selector"
+end = "owner"
 relies = "structure"
 supports = "identity"
 
@@ -216,14 +224,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "silky-basilisk/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "start_and_pldr_input_snapshot_flags/ram"
 type = "selector"
 end = "owner"
@@ -232,7 +232,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "burrowing-tuatara/ram"
+to = "batt_curr_p1550_high_vbatt_timer_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -240,7 +240,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "dazzling-caterpillar/ram"
+to = "batt_curr_p1551_over_limit_timer_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -248,7 +248,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gabby-degu/ram"
+to = "batt_curr_p1552_high_timer_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -256,7 +256,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "grinning-rooster/ram"
+to = "batt_curr_p1553_low_timer_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -264,7 +264,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lemon-kestrel/ram"
+to = "batt_curr_p1554_in_band_timer_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -272,7 +272,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "psychedelic-buzzard/ram"
+to = "batt_curr_p1554_out_band_timer_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -280,7 +280,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "silky-basilisk/ram"
+to = "battery_and_torque_monitor_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -288,7 +288,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "speedy-frog/ram"
+to = "battery_current_rpm_limit_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -296,7 +296,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "steadfast-mouflon/ram"
+to = "battery_current_sensor_ref_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -970,6 +970,13 @@ value = 28
 
 [[link]]
 type = "selector"
+to = "battery_and_torque_monitor_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "misfire_readiness_prerequisite_shared_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -978,13 +985,6 @@ supports = "identity"
 [[link]]
 type = "selector"
 to = "pn_switch_and_mode_snapshot_flags/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "silky-basilisk/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

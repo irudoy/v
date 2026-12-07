@@ -163,7 +163,7 @@ key = "Bounded channel pulse calculation and word snapshot"
 
 [[link]]
 type = "base"
-to = "amorphous-ape/ram"
+to = "evap_and_control_workspace_base_byte/ram"
 offset = 0x18
 via = ["transformed_pulse_maximum/fn"]
 layouts = ["7mfk"]

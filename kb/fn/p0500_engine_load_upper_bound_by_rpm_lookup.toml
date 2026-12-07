@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "shiny-agama/ram"
+to = "p0500_vss_rpm_load_upper_bound_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

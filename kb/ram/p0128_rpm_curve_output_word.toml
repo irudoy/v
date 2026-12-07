@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit RPM-curve output written by p0128_rpm_curve_coordinator \
+(000b784e) from curves 00015bf0/00015c40/00015c80 over axis 00013ca8."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff35b4"
+former = ["mauve-myna/ram/7mfk-ffff35b4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b7886"
+
+[[link]]
+type = "writer"
+to = "p0128_rpm_curve_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

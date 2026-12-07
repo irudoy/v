@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit countdown timer for battery-current sensor high-voltage \
+record 0x11b in battery_current_sensor_monitor (000bb844)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff42a1"
+former = ["speedy-frog/ram/7mfk-ffff42a1"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002daf2"
+
+[[link]]
+type = "writer"
+to = "battery_current_sensor_monitor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

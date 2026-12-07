@@ -1,0 +1,14 @@
+summary = """
+Bitfield byte updated by intake_vtc_diag_bank_state_reset (0008e6f8) and \
+read by intake_vtc_dual_bank_monitor_core (0008e148) and \
+intake_cam_actual_timing_publisher (000bd9f0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff84fd"
+former = ["attentive-crow/ram/7mfk-ffff84fd"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008e66e"
