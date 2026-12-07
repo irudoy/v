@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "strict-pronghorn/tbl"
+to = "idle_signed_delta_pct_gain_curve_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -441,7 +441,7 @@ at = "jk78c:0005daac"
 
 [[link]]
 type = "depends"
-to = "strict-pronghorn/tbl"
+to = "idle_signed_delta_pct_gain_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

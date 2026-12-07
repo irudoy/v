@@ -1,3 +1,7 @@
+summary = """
+8-point uint16 index axis [1..8] pairing with power-of-two divisor table \
+byte_reciprocal_second_divisor_curve (000237e4) in \
+evap_purge_control_periodic_update (00069374)."""
 note = [
     """
 The interpolation census gives this datum as the X axis of \
@@ -9,7 +13,7 @@ axis through its indexed_by dependency.""",
 [[symbol]]
 layout = "7mfk"
 address = "000237d4"
-name = "grinning-macaw"
+former = ["grinning-macaw/const/7mfk-000237d4"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -19,7 +23,7 @@ at = "7mfk:0006964a"
 [[symbol]]
 layout = "jk78c"
 address = "000246b4"
-name = "agile-silkworm"
+former = ["agile-silkworm/const/jk78c-000246b4"]
 note = """
 Read by FUN_00087BD0 (JK08A FUN_00069374) through the literal-pool word \
 loaded at 0x87EA0."""

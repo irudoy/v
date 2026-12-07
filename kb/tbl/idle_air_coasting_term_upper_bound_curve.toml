@@ -66,7 +66,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "00013872"
-name = "fine-panda"
+former = ["fine-panda/tbl/1me3b-00013872"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -83,7 +83,7 @@ MOV.L jk78c:000605ea loads 00013684 for call 2 of 3 at 000605f0 \
 [[symbol]]
 layout = "1nd"
 address = "00013a96"
-name = "military-tapir"
+former = ["military-tapir/tbl/1nd-00013a96"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -100,8 +100,8 @@ MOV.L jk78c:000605ea loads 00013684 for call 2 of 3 at 000605f0 \
 [[symbol]]
 layout = "7mfk"
 address = "00011ff6"
-name = "astute-toad"
 level = "code"
+former = ["astute-toad/tbl/7mfk-00011ff6"]
 
 [[symbol.evidence]]
 kind = "l0-context"
@@ -218,7 +218,7 @@ key = "linked"
 [[symbol]]
 layout = "jk00c"
 address = "000142d3"
-name = "able-porcupine"
+former = ["able-porcupine/tbl/jk00c-000142d3"]
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -231,7 +231,7 @@ value = 40
 [[symbol]]
 layout = "jk00d"
 address = "000142e3"
-name = "sensible-muskox"
+former = ["sensible-muskox/tbl/jk00d-000142e3"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -247,7 +247,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "00013684"
-name = "tall-gerbil"
+former = ["tall-gerbil/tbl/jk78c-00013684"]
 note = """
 Read by FUN_00060474 (JK08A FUN_00047120) through the literal-pool words \
 loaded at 0x605EA, 0x605FE. Stock values differ from JK08A 0x11FF6."""

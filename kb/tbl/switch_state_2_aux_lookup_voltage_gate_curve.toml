@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "pink-gharial/tbl"
+to = "pn_to_gear_state2_delay_curve_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -203,7 +203,7 @@ at = "jk78c:0003c0ec"
 
 [[link]]
 type = "depends"
-to = "pink-gharial/tbl"
+to = "pn_to_gear_state2_delay_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

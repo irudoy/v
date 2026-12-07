@@ -57,7 +57,7 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "loud-crab/tbl"
+to = "evap_shift12_scaled_surface_x_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vanilla-hornet/tbl"
+to = "evap_shift12_scaled_surface_y_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -360,7 +360,7 @@ the investigated call path and surface signature."""
 
 [[link]]
 type = "depends"
-to = "loud-crab/tbl"
+to = "evap_shift12_scaled_surface_x_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -368,7 +368,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "vanilla-hornet/tbl"
+to = "evap_shift12_scaled_surface_y_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

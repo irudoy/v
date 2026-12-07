@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "subtle-pelican/tbl"
+to = "idle_centered_corr_curves_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -196,7 +196,7 @@ at = "jk78c:00060376"
 
 [[link]]
 type = "depends"
-to = "subtle-pelican/tbl"
+to = "idle_centered_corr_curves_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

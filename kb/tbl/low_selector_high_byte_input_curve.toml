@@ -46,18 +46,18 @@ identity = [
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cream-seahorse/tbl"
-type = "depends"
+to = "evap_fuel_level_coordinate_snapshot_word/ram"
+type = "index"
 end = "owner"
-link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evap_fuel_level_coordinate_snapshot_word/ram"
-type = "index"
+to = "evap_leak_low_sel_hi_byte_curve_axis/tbl"
+type = "depends"
 end = "owner"
+link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
@@ -245,7 +245,7 @@ by a calibration bit. MOV.L 000d6db6 loads this datum for brilliant-ibis, as \
 
 [[link]]
 type = "depends"
-to = "cream-seahorse/tbl"
+to = "evap_leak_low_sel_hi_byte_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

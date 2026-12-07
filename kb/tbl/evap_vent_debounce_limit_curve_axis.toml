@@ -1,7 +1,12 @@
+summary = """
+8-point uint8 breakpoint axis (all-zero in stock) indexing \
+diag_debounce_lower_limit_curve (00012870) in evap_vent_control_monitor \
+(000aacc0)."""
+
 [[symbol]]
 layout = "7mfk"
 address = "00012880"
-name = "wine-pelican"
+former = ["wine-pelican/tbl/7mfk-00012880"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,8 +16,8 @@ at = "7mfk:000ab6b8"
 [[symbol]]
 layout = "jk78c"
 address = "00013d8e"
-name = "papaya-cougar"
 level = "code"
+former = ["papaya-cougar/tbl/jk78c-00013d8e"]
 
 [[symbol.evidence]]
 kind = "l0"

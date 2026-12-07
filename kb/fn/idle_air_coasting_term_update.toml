@@ -114,7 +114,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "from_map"
-to = "astute-toad/tbl"
+to = "idle_air_coasting_term_upper_bound_curve/tbl"
 type = "reader"
 end = "to"
 relies = "structure"

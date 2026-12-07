@@ -66,18 +66,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "literate-sawfly/ram"
-type = "reader"
-end = "to"
+to = "diag_path1_bank_gain_q7_curve_axis/tbl"
+type = "depends"
+end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "qualified-starfish/tbl"
-type = "depends"
-end = "owner"
+to = "literate-sawfly/ram"
+type = "reader"
+end = "to"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -234,7 +234,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "qualified-starfish/tbl"
+to = "diag_path1_bank_gain_q7_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

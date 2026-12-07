@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eggplant-toucanet/tbl"
+to = "evap_shift20_mult_surface_x_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "micro-gorilla/tbl"
+to = "evap_shift20_mult_surface_y_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -202,7 +202,15 @@ the investigated call path and surface signature."""
 
 [[link]]
 type = "depends"
-to = "eggplant-toucanet/tbl"
+to = "evap_shift20_mult_surface_x_axis/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
+to = "evap_shift20_mult_surface_y_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -215,14 +223,6 @@ layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "base"
-
-[[link]]
-type = "depends"
-to = "micro-gorilla/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "depends"

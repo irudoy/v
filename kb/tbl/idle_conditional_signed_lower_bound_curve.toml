@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "evasive-boa/tbl"
+to = "idle_cond_signed_lower_bound_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -185,7 +185,7 @@ correspondence of the output words; no target absence is asserted."""
 
 [[link]]
 type = "depends"
-to = "evasive-boa/tbl"
+to = "idle_cond_signed_lower_bound_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

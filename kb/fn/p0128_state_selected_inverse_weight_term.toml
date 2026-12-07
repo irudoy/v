@@ -119,15 +119,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "competent-zebu/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "iat_runtime_snapshot_byte/ram"
 type = "reader"
 end = "to"
@@ -160,6 +151,15 @@ type = "reader"
 end = "to"
 link_role = "indexed_by"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_state_wt_speed_num_curve_axis/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -540,7 +540,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "competent-zebu/tbl"
+to = "p0128_state_selected_inverse_weight_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -548,7 +548,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "p0128_state_selected_inverse_weight_axis/axis"
+to = "p0128_state_wt_speed_num_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

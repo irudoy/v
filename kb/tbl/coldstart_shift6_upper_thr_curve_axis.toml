@@ -1,0 +1,14 @@
+summary = """
+8-point uint16 breakpoint axis [50, 55, 60, 65, 70, 75, 80, 90] indexing \
+coldstart_shift6_upper_threshold_curve (000157d0) in \
+coldstart_scaled_threshold_flag_select (0009b816)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00013c98"
+former = ["copper-elk/tbl/7mfk-00013c98"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0009b850"

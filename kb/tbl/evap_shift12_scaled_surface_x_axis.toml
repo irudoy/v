@@ -1,7 +1,12 @@
+summary = """
+8-point uint16 primary (X) breakpoint axis [0, 328, 655, 1966, 4588, 9831, \
+26216, 65535] indexing scaled_word_before_shift12_surface (0000fc0e) in \
+evap_purge_control_periodic_update (00069374)."""
+
 [[symbol]]
 layout = "7mfk"
-address = "000137c8"
-name = "vanilla-hornet"
+address = "000137e8"
+former = ["loud-crab/tbl/7mfk-000137e8"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -10,27 +15,27 @@ at = "7mfk:0006bfb6"
 
 [[symbol]]
 layout = "jk78c"
-address = "00014acc"
-name = "aquamarine-seagull"
+address = "00014aec"
+former = ["spotted-jackal/tbl/jk78c-00014aec"]
 note = """
-Passed by FUN_00087BD0 (JK08A FUN_00069374) in r6 to the explicit 8x8 word \
-lookup of 0x10D4E through the literal-pool word loaded at 0x8A7EA, as JK08A \
-passes 0x137C8 for 0xFC0E. Stock values differ from JK08A 0x137C8."""
+Passed by FUN_00087BD0 (JK08A FUN_00069374) in r5 to the explicit 8x8 word \
+lookup of 0x10D4E through the literal-pool word loaded at 0x8A7E6, as JK08A \
+passes 0x137E8 for 0xFC0E. Stock bytes are identical to JK08A 0x137E8."""
 
 [[symbol.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk78c:0008a7ea"
+at = "jk78c:0008a7e6"
 
 [[status]]
 layout = "1me3b"
 state = "unresolved"
 method = "l0"
-target = "jk78c:00014acc"
+target = "jk78c:00014aec"
 count = 0
 l0 = "123d024b0dcbf77b"
 note = """
-JK78C 00087bd0 reads this table as the second axis of the 8x8 lookup of \
+JK78C 00087bd0 reads this table as the first axis of the 8x8 lookup of \
 00010d4e at 0008a7ee. No function that the 1me3b dispatcher 0009c754 calls \
 calls the 8x8 wrapper 00029ec0, and no target map has the row-constant form \
 of JK78C 00010d4e and 00010dce with a zero first row. The correspondence of \
@@ -40,7 +45,7 @@ this section needs separate reasoning. No target absence is asserted."""
 layout = "1nd"
 state = "unresolved"
 method = "l0"
-target = "jk78c:00014acc"
+target = "jk78c:00014aec"
 count = 0
 l0 = "7884015035afe265"
 note = """

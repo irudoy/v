@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "marigold-buffalo/axis"
+to = "throttle_threshold_latch_map_x_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "righteous-tuna/axis"
+to = "throttle_threshold_latch_map_y_axis/axis"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -215,7 +215,7 @@ value = 140
 
 [[link]]
 type = "depends"
-to = "marigold-buffalo/axis"
+to = "throttle_threshold_latch_map_x_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -223,7 +223,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "righteous-tuna/axis"
+to = "throttle_threshold_latch_map_y_axis/axis"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

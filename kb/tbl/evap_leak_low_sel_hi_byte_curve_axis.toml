@@ -1,7 +1,12 @@
+summary = """
+8-point uint8 breakpoint axis [35, 48, 61, 74, 87, 120, 139, 165] indexing \
+low_selector_high_byte_input_curve (0001259a) in \
+evap_leak_baseline_pressure_transform (000b2096)."""
+
 [[symbol]]
 layout = "7mfk"
 address = "00012a5a"
-name = "cream-seahorse"
+former = ["cream-seahorse/tbl/7mfk-00012a5a"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,8 +16,8 @@ at = "7mfk:000b2116"
 [[symbol]]
 layout = "jk78c"
 address = "00013f38"
-name = "outrageous-bumblebee"
 level = "code"
+former = ["outrageous-bumblebee/tbl/jk78c-00013f38"]
 
 [[symbol.evidence]]
 kind = "l0"

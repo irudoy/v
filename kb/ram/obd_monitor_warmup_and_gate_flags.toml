@@ -1,3 +1,8 @@
+summary = """
+Bitfield of OBD warm-up cycle completion and diagnostic monitor gate flags \
+(bit 1/bit 2 warm-up cycle latches written by 00080ae4, bit 2 \
+admission/reset gate read by 000a0ee8 and 0009bdd0, bit 4 cleared by \
+00057900, bit 6 monitor inhibit written by 0009bdd0)."""
 note = [
     """
 The complete bounded adjustment entry executes both channels and four real \
@@ -12,7 +17,7 @@ block = "fuel_closed_loop/block"
 [[symbol]]
 layout = "7mfk"
 address = "ffff424f"
-name = "umber-trogon"
+former = ["umber-trogon/ram/7mfk-ffff424f"]
 
 [[symbol.evidence]]
 kind = "l0"

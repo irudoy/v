@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "busy-barracuda/const"
+to = "evap_byte_reciprocal_blend_div_axis/const"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "grinning-macaw/const"
+to = "evap_byte_reciprocal_first_div_axis/const"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -109,7 +109,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "psychedelic-ostrich/const"
+to = "evap_byte_reciprocal_second_div_axis/const"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -326,7 +326,7 @@ at = "jk78c:00087bd0"
 
 [[link]]
 type = "depends"
-to = "busy-barracuda/const"
+to = "evap_byte_reciprocal_blend_div_axis/const"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -334,7 +334,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "grinning-macaw/const"
+to = "evap_byte_reciprocal_first_div_axis/const"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -342,7 +342,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "psychedelic-ostrich/const"
+to = "evap_byte_reciprocal_second_div_axis/const"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,7 +1,12 @@
+summary = """
+8-point uint8 breakpoint axis [0, 64, 80, 112, 160, 192, 208, 240] indexing \
+shared_compensation_first_gain_curve (0001233a) in \
+fault_gated_paired_compensation_update (000473ac)."""
+
 [[symbol]]
 layout = "1me3b"
 address = "00013ab6"
-name = "jovial-bulldog"
+former = ["jovial-bulldog/tbl/1me3b-00013ab6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -19,7 +24,7 @@ The JK78C extent is not recorded, so stock bytes are not compared."""
 [[symbol]]
 layout = "1nd"
 address = "00013caa"
-name = "micro-earthworm"
+former = ["micro-earthworm/tbl/1nd-00013caa"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -38,7 +43,7 @@ compared."""
 [[symbol]]
 layout = "7mfk"
 address = "0001223a"
-name = "neat-aardwark"
+former = ["neat-aardwark/tbl/7mfk-0001223a"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -48,7 +53,7 @@ at = "7mfk:00047428"
 [[symbol]]
 layout = "jk78c"
 address = "00013878"
-name = "helpful-fox"
+former = ["helpful-fox/tbl/jk78c-00013878"]
 note = """
 Read by FUN_000606F8 (JK08A FUN_000473AC) through the literal-pool word \
 loaded at 0x607C6."""

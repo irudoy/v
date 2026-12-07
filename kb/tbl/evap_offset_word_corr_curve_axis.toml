@@ -1,7 +1,12 @@
+summary = """
+8-point uint8 breakpoint axis [0, 4, 7, 17, 18, 19, 20, 22] indexing \
+offset_word_correction_64_over_125_curve (00011f3a) in \
+evap_purge_control_periodic_update (00069374)."""
+
 [[symbol]]
 layout = "1me3b"
 address = "0001338c"
-name = "rampant-galago"
+former = ["rampant-galago/tbl/1me3b-0001338c"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -18,7 +23,7 @@ jk78c:000896ca loads 000132be for the call at 000896ce (brilliant-ibis)."""
 [[symbol]]
 layout = "1nd"
 address = "00013648"
-name = "stoic-puffin"
+former = ["stoic-puffin/tbl/1nd-00013648"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -35,7 +40,7 @@ jk78c:000896ca loads 000132be for the call at 000896ce (brilliant-ibis)."""
 [[symbol]]
 layout = "7mfk"
 address = "00011aef"
-name = "tasteful-kestrel"
+former = ["tasteful-kestrel/tbl/7mfk-00011aef"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -45,7 +50,7 @@ at = "7mfk:0006ae82"
 [[symbol]]
 layout = "jk78c"
 address = "000132be"
-name = "flashy-ibis"
+former = ["flashy-ibis/tbl/jk78c-000132be"]
 note = """
 Read by FUN_00087BD0 (JK08A FUN_00069374) through the literal-pool word \
 loaded at 0x896CA."""

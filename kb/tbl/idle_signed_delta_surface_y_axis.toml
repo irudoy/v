@@ -1,7 +1,12 @@
+summary = """
+8-point uint16 secondary (Y) breakpoint axis [32, 48, 64, 80, 96, 128, 144, \
+160] indexing signed_delta_before_percentage_gain_surface (0000d80e) in \
+idle_scaled_map_correction_update (00044500)."""
+
 [[symbol]]
 layout = "1me3b"
 address = "000176b6"
-name = "merry-bird"
+former = ["merry-bird/tbl/1me3b-000176b6"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -19,7 +24,7 @@ stock bytes are not compared."""
 [[symbol]]
 layout = "1nd"
 address = "000175f2"
-name = "amorphous-bear"
+former = ["amorphous-bear/tbl/1nd-000175f2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -37,7 +42,7 @@ recorded, so stock bytes are not compared."""
 [[symbol]]
 layout = "7mfk"
 address = "00015d80"
-name = "tan-mantis"
+former = ["tan-mantis/tbl/7mfk-00015d80"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -47,7 +52,7 @@ at = "7mfk:00044526"
 [[symbol]]
 layout = "jk78c"
 address = "00016fe4"
-name = "savvy-octopus"
+former = ["savvy-octopus/tbl/jk78c-00016fe4"]
 note = """
 Read by FUN_0005DA78 (JK08A FUN_00044500) through the literal-pool word \
 loaded at 0x5DA98."""

@@ -1,7 +1,12 @@
+summary = """
+8-point uint16 secondary (Y) breakpoint axis (all-zero in stock) indexing \
+throttle_threshold_latch_set_map (0000bb5a) in \
+throttle_threshold_latch_update (00073bdc)."""
+
 [[symbol]]
 layout = "7mfk"
 address = "000133c2"
-name = "marigold-buffalo"
+former = ["marigold-buffalo/axis/7mfk-000133c2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +16,7 @@ at = "7mfk:00073c7c"
 [[symbol]]
 layout = "jk00c"
 address = "00015774"
-name = "curly-mackerel"
+former = ["curly-mackerel/axis/jk00c-00015774"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -27,7 +32,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00015794"
-name = "hallowed-mamba"
+former = ["hallowed-mamba/axis/jk00d-00015794"]
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -43,7 +48,7 @@ correspondence"""
 [[symbol]]
 layout = "jl20a"
 address = "000133c2"
-name = "jovial-honeybee"
+former = ["jovial-honeybee/axis/jl20a-000133c2"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

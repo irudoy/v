@@ -64,7 +64,7 @@ scale = [30, 31, 32, 33, 34, 35, 36, 37, 38]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "romantic-squid/tbl"
+to = "idle_signed_delta_surface_x_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tan-mantis/tbl"
+to = "idle_signed_delta_surface_y_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -402,7 +402,7 @@ at = "jk78c:0005da94"
 
 [[link]]
 type = "depends"
-to = "romantic-squid/tbl"
+to = "idle_signed_delta_surface_x_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -410,7 +410,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "tan-mantis/tbl"
+to = "idle_signed_delta_surface_y_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

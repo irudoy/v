@@ -1,3 +1,7 @@
+summary = """
+8-point uint16 index axis [1..8] pairing with power-of-two divisor table \
+byte_reciprocal_blend_weight_divisor_curve (00023804) in \
+evap_purge_control_periodic_update (00069374)."""
 note = [
     """
 The interpolation census gives this datum as the X axis of \
@@ -9,7 +13,7 @@ this axis through its indexed_by dependency.""",
 [[symbol]]
 layout = "7mfk"
 address = "000237f4"
-name = "psychedelic-ostrich"
+former = ["psychedelic-ostrich/const/7mfk-000237f4"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -19,7 +23,7 @@ at = "7mfk:000696c2"
 [[symbol]]
 layout = "jk78c"
 address = "000246d4"
-name = "ochre-firefly"
+former = ["ochre-firefly/const/jk78c-000246d4"]
 note = """
 Read by FUN_00087BD0 (JK08A FUN_00069374) through the literal-pool word \
 loaded at 0x87F18."""

@@ -1,7 +1,12 @@
+summary = """
+8-point uint16 primary (X) breakpoint axis [0, 2991, 5981, 11961, 17941, \
+29901, 39868, 43855] indexing shift20_byte_product_multiplier_surface \
+(0000fc8e) in evap_purge_control_periodic_update (00069374)."""
+
 [[symbol]]
 layout = "7mfk"
 address = "000137f8"
-name = "eggplant-toucanet"
+former = ["eggplant-toucanet/tbl/7mfk-000137f8"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -11,7 +16,7 @@ at = "7mfk:0006c1d6"
 [[symbol]]
 layout = "jk78c"
 address = "00014afc"
-name = "muscular-ibis"
+former = ["muscular-ibis/tbl/jk78c-00014afc"]
 note = """
 Read by FUN_00087BD0 (JK08A FUN_00069374) through the literal-pool word \
 loaded at 0x8AA08."""

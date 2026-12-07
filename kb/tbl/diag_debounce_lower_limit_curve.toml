@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "wine-pelican/tbl"
+to = "evap_vent_debounce_limit_curve_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -208,7 +208,7 @@ role = "from_map"
 
 [[link]]
 type = "depends"
-to = "wine-pelican/tbl"
+to = "evap_vent_debounce_limit_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

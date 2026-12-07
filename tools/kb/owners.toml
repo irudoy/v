@@ -1315,10 +1315,10 @@ reason = "reader 7mfk-00011fe6/tbl -> 7mfk-00064cb2/fn: no matching normalized L
 kind = "access"
 subject = "7mfk-00011ff6/tbl"
 layout = "7mfk"
-claim_sha256 = "f4354e43d3bf920be97f58da82205a843021d562aa1441ab1eab67fbd0090797"
+claim_sha256 = "86f22d8cd63df0632107f0294c89ce2cf3946b90d0a748c4bb878331b49a27ed"
 l0 = "3654af9a03beca9a"
 detail = "reader 7mfk-00011ff6/tbl -> 7mfk-000474a4/fn: no matching normalized L0 access; the original claim remains unresolved"
-sources = ["kb/tbl/astute-toad.toml"]
+sources = ["kb/tbl/idle_air_coasting_term_upper_bound_curve.toml"]
 state = "unresolved"
 reason = "reader 7mfk-00011ff6/tbl -> 7mfk-000474a4/fn: no matching normalized L0 access; the original claim remains unresolved"
 

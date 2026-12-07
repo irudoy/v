@@ -1,7 +1,13 @@
+summary = """
+8-point uint8 breakpoint axis [62, 70, 78, 86, 94, 102, 110, 118] shared by \
+idle_centered_correction_subtract_curve (00012d0a) and \
+idle_correction_reset_gate_curve (00012c1a) in \
+idle_centered_curve_weighted_correction (00046c70)."""
+
 [[symbol]]
 layout = "1me3b"
 address = "00013559"
-name = "slim-jaybird"
+former = ["slim-jaybird/tbl/1me3b-00013559"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -19,7 +25,7 @@ The JK78C extent is not recorded, so stock bytes are not compared."""
 [[symbol]]
 layout = "1nd"
 address = "00013805"
-name = "berserk-auk"
+former = ["berserk-auk/tbl/1nd-00013805"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -37,7 +43,7 @@ The JK78C extent is not recorded, so stock bytes are not compared."""
 [[symbol]]
 layout = "7mfk"
 address = "00011d04"
-name = "subtle-pelican"
+former = ["subtle-pelican/tbl/7mfk-00011d04"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -47,7 +53,7 @@ at = "7mfk:00047008"
 [[symbol]]
 layout = "jk78c"
 address = "0001345b"
-name = "vivacious-lyrebird"
+former = ["vivacious-lyrebird/tbl/jk78c-0001345b"]
 note = """
 Read by FUN_0005FFC4 (JK08A FUN_00046C70) through the literal-pool words \
 loaded at 0x6035A, 0x6037A."""

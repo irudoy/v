@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "umber-trogon/ram"
+to = "obd_monitor_warmup_and_gate_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

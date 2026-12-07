@@ -10,7 +10,7 @@ at = "7mfk:00047132"
 
 [[link]]
 type = "lookup"
-to = "astute-toad/tbl"
+to = "idle_air_coasting_term_upper_bound_curve/tbl"
 layouts = ["7mfk"]
 reverse_relies = "structure"
 reverse_supports = "identity"

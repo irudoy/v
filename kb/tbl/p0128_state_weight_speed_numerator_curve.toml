@@ -86,7 +86,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "competent-zebu/tbl"
+to = "p0128_state_wt_speed_num_curve_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -256,7 +256,7 @@ value = "Cranking Base Fuel Schedule Table|BFS|x*0.000488|uint16|1D-8"
 
 [[link]]
 type = "depends"
-to = "competent-zebu/tbl"
+to = "p0128_state_wt_speed_num_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

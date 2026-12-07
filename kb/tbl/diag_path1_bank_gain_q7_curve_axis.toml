@@ -1,0 +1,14 @@
+summary = """
+16-point uint16 breakpoint axis [10752..24576] indexing \
+diagnostic_path_1_bank_gain_q7 (00012262) in \
+dual_bank_q7_scaled_threshold_monitor (00094f26)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00013ae8"
+former = ["qualified-starfish/tbl/7mfk-00013ae8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000950b2"

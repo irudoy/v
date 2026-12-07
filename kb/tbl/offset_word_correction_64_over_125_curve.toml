@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "tasteful-kestrel/tbl"
+to = "evap_offset_word_corr_curve_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -345,7 +345,7 @@ role = "base"
 
 [[link]]
 type = "depends"
-to = "tasteful-kestrel/tbl"
+to = "evap_offset_word_corr_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

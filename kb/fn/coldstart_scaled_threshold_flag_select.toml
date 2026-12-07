@@ -28,7 +28,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "copper-elk/tbl"
+to = "coldstart_shift6_upper_thr_curve_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -110,7 +110,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "copper-elk/tbl"
+to = "coldstart_shift6_upper_thr_curve_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

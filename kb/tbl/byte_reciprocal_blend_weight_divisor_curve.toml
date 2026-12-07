@@ -8,9 +8,9 @@ The code claim is limited to the computational role. Value ffff9129 is used \
 as a linear-blend weight; the physical purpose of the blended quantities is \
 unknown. Result disposition: consumer.""",
     """
-Its X axis is the const [[psychedelic-ostrich/const]], which the \
-interpolation census gives as the axis of this table. An axis link joins a \
-table to an axis meaning only, so this table records the axis through its \
+Its X axis is the const [[evap_byte_reciprocal_blend_div_axis/const]], which \
+the interpolation census gives as the axis of this table. An axis link joins \
+a table to an axis meaning only, so this table records the axis through its \
 indexed_by dependency.""",
 ]
 level = "code"
@@ -45,7 +45,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "psychedelic-ostrich/const"
+to = "evap_byte_reciprocal_blend_div_axis/const"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -207,7 +207,7 @@ target placements without a uniquely established one-to-one binding."""
 
 [[link]]
 type = "depends"
-to = "psychedelic-ostrich/const"
+to = "evap_byte_reciprocal_blend_div_axis/const"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

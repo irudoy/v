@@ -77,20 +77,20 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "complex-firefly/tbl"
-type = "depends"
-end = "owner"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "p0128_model_temperature_live/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "p0128_rpm_curves_shared_axis/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -334,7 +334,7 @@ relies = "structure"
 
 [[link]]
 type = "depends"
-to = "complex-firefly/tbl"
+to = "p0128_rpm_curves_shared_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

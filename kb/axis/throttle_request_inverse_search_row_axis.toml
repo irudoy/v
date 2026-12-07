@@ -1,8 +1,14 @@
+summary = """
+Offset-binary 16-point row axis view of throttle_request_conversion_primary \
+(7mfk:0000e98e) searched inversely by primary_request_inverse_lookup \
+(00073432) and pedal_request_inverse_lookup (00075540) to recover the QH0 \
+coordinate from requested torque."""
+
 [[symbol]]
 layout = "1ba0a"
 address = "0001058e"
-name = "meticulous-kudu"
 level = "code"
+former = ["meticulous-kudu/axis/1ba0a-0001058e"]
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 00079722, pool 00079a04, 110 masked words)."""
@@ -20,8 +26,8 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 [[symbol]]
 layout = "1bf0a"
 address = "000105ba"
-name = "statuesque-slug"
 level = "code"
+former = ["statuesque-slug/axis/1bf0a-000105ba"]
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 00079fb2, pool 0007a294, 110 masked words)."""
@@ -39,8 +45,8 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 [[symbol]]
 layout = "1ca4a"
 address = "000109ac"
-name = "foamy-frigatebird"
 level = "code"
+former = ["foamy-frigatebird/axis/1ca4a-000109ac"]
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 0007b9ae, pool 0007bc90, 110 masked words)."""
@@ -58,8 +64,8 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 [[symbol]]
 layout = "1cj0c"
 address = "000109b0"
-name = "prehistoric-gerbil"
 level = "code"
+former = ["prehistoric-gerbil/axis/1cj0c-000109b0"]
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 0007bc12, pool 0007bef4, 110 masked words)."""
@@ -77,8 +83,8 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 [[symbol]]
 layout = "1cj1b"
 address = "000109b0"
-name = "icy-swallow"
 level = "code"
+former = ["icy-swallow/axis/1cj1b-000109b0"]
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 0007bc12, pool 0007bef4, 110 masked words)."""
@@ -96,7 +102,7 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 [[symbol]]
 layout = "1mb6a"
 address = "0000bf18"
-name = "kickass-echidna"
+former = ["kickass-echidna/axis/1mb6a-0000bf18"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -111,8 +117,8 @@ Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
 [[symbol]]
 layout = "1nb0a"
 address = "00010472"
-name = "perky-okapi"
 level = "code"
+former = ["perky-okapi/axis/1nb0a-00010472"]
 note = """
 Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 00077226, pool 00077508, 110 masked words)."""
@@ -130,7 +136,7 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 [[symbol]]
 layout = "1nf2d"
 address = "0000c31c"
-name = "slick-galago"
+former = ["slick-galago/axis/1nf2d-0000c31c"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -145,7 +151,7 @@ Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
 [[symbol]]
 layout = "1nh0c"
 address = "0000bf18"
-name = "military-pudu"
+former = ["military-pudu/axis/1nh0c-0000bf18"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -156,7 +162,7 @@ note = "1nh0c fn 0007605c loads 0000bf18"
 [[symbol]]
 layout = "1nh0d"
 address = "0000c31c"
-name = "handsome-chinchilla"
+former = ["handsome-chinchilla/axis/1nh0d-0000c31c"]
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -171,7 +177,7 @@ Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
 [[symbol]]
 layout = "7mfk"
 address = "0000e98e"
-name = "banana-tody"
+former = ["banana-tody/axis/7mfk-0000e98e"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -181,7 +187,7 @@ at = "7mfk:00070328"
 [[symbol]]
 layout = "jk00c"
 address = "00010492"
-name = "jasmine-emu"
+former = ["jasmine-emu/axis/jk00c-00010492"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -197,7 +203,7 @@ offset in r14 to r5."""
 [[symbol]]
 layout = "jk00d"
 address = "000104a2"
-name = "singing-hyena"
+former = ["singing-hyena/axis/jk00d-000104a2"]
 
 [[symbol.evidence]]
 kind = "l0"
@@ -213,7 +219,7 @@ offset in r14 to r5."""
 [[symbol]]
 layout = "jl20a"
 address = "0000e98e"
-name = "tactful-ringtail"
+former = ["tactful-ringtail/axis/jl20a-0000e98e"]
 
 [[symbol.evidence]]
 kind = "bin-reader"

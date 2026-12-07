@@ -32,7 +32,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "complex-firefly/tbl"
+to = "p0128_rpm_curves_shared_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -152,7 +152,7 @@ key = "linked"
 
 [[link]]
 type = "depends"
-to = "complex-firefly/tbl"
+to = "p0128_rpm_curves_shared_axis/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

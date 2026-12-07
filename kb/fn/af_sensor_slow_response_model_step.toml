@@ -119,6 +119,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "af_slow_response_model_curves_axis/tbl"
+type = "depends"
+end = "owner"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "apricot-ladybug/ram"
 type = "reader"
 end = "to"
@@ -158,15 +167,6 @@ role = "indexed_by"
 to = "enormous-cat/ram"
 type = "reader"
 end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "outrageous-ape/tbl"
-type = "depends"
-end = "owner"
 link_role = "indexed_by"
 relies = "structure"
 supports = "identity"
@@ -799,16 +799,16 @@ value = 156
 
 [[link]]
 type = "depends"
+to = "af_slow_response_model_curves_axis/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "af_slow_response_p0133_p0153_reporter/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "consumer"
-
-[[link]]
-type = "depends"
-to = "outrageous-ape/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"

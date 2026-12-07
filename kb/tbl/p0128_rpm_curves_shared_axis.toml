@@ -1,0 +1,16 @@
+summary = """
+Shared uint16 RPM/12.5 breakpoint axis (all-zero in stock) indexing \
+p0128_speed_selected_weight_divisor_curve (00015bf0), \
+p0128_temperature_gain_coordinate_rpm_curve (00015c40), and \
+p0128_state_weight_divisor_rpm_curve (00015c80) in \
+p0128_rpm_curve_coordinator (000b784e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00013ca8"
+former = ["complex-firefly/tbl/7mfk-00013ca8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b786c"

@@ -627,18 +627,18 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "park_neutral_and_misfire_selector_flags/ram"
+to = "obd_monitor_warmup_and_gate_flags/ram"
 type = "selector"
 end = "owner"
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "umber-trogon/ram"
+to = "park_neutral_and_misfire_selector_flags/ram"
 type = "selector"
 end = "owner"
-relies = "structure"
+relies = "level"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -1539,14 +1539,14 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "park_neutral_and_misfire_selector_flags/ram"
+to = "obd_monitor_warmup_and_gate_flags/ram"
 layouts = ["7mfk"]
-relies = "level"
+relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "umber-trogon/ram"
+to = "park_neutral_and_misfire_selector_flags/ram"
 layouts = ["7mfk"]
-relies = "structure"
+relies = "level"
 supports = "identity"

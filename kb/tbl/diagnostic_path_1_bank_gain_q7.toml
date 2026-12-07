@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "qualified-starfish/tbl"
+to = "diag_path1_bank_gain_q7_curve_axis/tbl"
 type = "depends"
 end = "owner"
 link_role = "indexed_by"
@@ -220,19 +220,19 @@ relies = "contract"
 
 [[link]]
 type = "depends"
+to = "diag_path1_bank_gain_q7_curve_axis/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "depends"
 to = "diagnostic_path_1_bank_gain_q7/tbl"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 role = "from_map"
-
-[[link]]
-type = "depends"
-to = "qualified-starfish/tbl"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-role = "indexed_by"
 
 [[link]]
 type = "index"
