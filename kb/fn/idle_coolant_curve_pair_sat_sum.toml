@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pink-hummingbird/ram"
+to = "idle_coolant_sum_addend_a_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "resolute-dragon/ram"
+to = "idle_coolant_sum_addend_b_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "serious-oarfish/ram"
+to = "idle_coolant_sum_combined_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -33,15 +33,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cinnamon-crayfish/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "rpm_div_12p5_selected_word/ram"
 type = "reader"
 end = "to"
@@ -52,6 +43,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm_drop_filter_previous_state/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_drop_four_sample_oldest_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -76,14 +76,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "porcelain-mastiff/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "rpm_drop_filtered_publication_byte/ram"
 type = "writer"
 end = "to"
@@ -101,6 +93,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "rpm_drop_publication_gate_latch/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_drop_publish_inhibit_lookup_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

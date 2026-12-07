@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "bright-bulldog/ram"
+to = "fuel_temperature_normalized_index/ram"
 type = "writer"
 end = "to"
 relies = "structure"

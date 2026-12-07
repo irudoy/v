@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fresh-crow/ram"
+to = "idle_coolant_soak_and_ac_cut_flags/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -71,7 +71,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hopeful-ostrich/ram"
+to = "idle_coolant_soak_threshold_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -87,7 +87,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "uppish-slug/ram"
+to = "idle_post_start_soak_elapsed_u32/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -95,7 +95,7 @@ supports = "scale"
 
 [[ledger.dependency]]
 role = "writes"
-to = "hopeful-ostrich/ram"
+to = "idle_coolant_soak_threshold_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -279,7 +279,7 @@ supports = ["identity", "scale"]
 
 [[link]]
 type = "threshold"
-to = "uppish-slug/ram"
+to = "idle_post_start_soak_elapsed_u32/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "scale"

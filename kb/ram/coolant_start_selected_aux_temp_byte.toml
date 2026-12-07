@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit start-selected auxiliary coolant byte updated by \
+selected_temperature_pair_update (000394b8) under gate 0003972a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff39ae"
+former = ["charming-oarfish/ram/7mfk-ffff39ae"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039532"
+
+[[link]]
+type = "writer"
+to = "selected_temperature_pair_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

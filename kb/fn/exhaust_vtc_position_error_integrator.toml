@@ -74,14 +74,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amphibian-shrimp/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "exhaust_cvtc_position_error_integrator/ram"
 type = "writer"
 end = "to"
@@ -98,7 +90,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "topaz-cassowary/ram"
+to = "exhaust_vtc_learned_integ_b2_u32/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_vtc_pos_error_integ_work_b1/ram"
 type = "writer"
 end = "to"
 relies = "structure"

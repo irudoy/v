@@ -53,7 +53,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wealthy-roadrunner/ram"
+to = "idle_centered_corr_sub_doubled/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -61,7 +61,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "xanthic-beagle/ram"
+to = "idle_centered_weighted_corr_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

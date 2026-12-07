@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "coral-lynx/ram"
+to = "engine_oil_temp_filtered_adc_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "prophetic-fox/ram"
+to = "engine_oil_temp_curve_output_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -192,7 +192,7 @@ role = "match"
 
 [[link]]
 type = "index"
-to = "coral-lynx/ram"
+to = "engine_oil_temp_filtered_adc_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

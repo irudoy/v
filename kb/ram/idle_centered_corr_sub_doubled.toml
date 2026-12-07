@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit doubled subtractive lookup 2*interp(00012d0a) subtracted \
+from ffff17de into ffff17dc by idle_centered_curve_weighted_correction \
+(00046c70)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19a8"
+former = ["xanthic-beagle/ram/7mfk-ffff19a8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046db4"
+
+[[link]]
+type = "lookup"
+to = "idle_centered_correction_subtract_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

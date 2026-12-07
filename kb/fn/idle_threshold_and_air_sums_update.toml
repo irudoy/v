@@ -47,7 +47,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "electric-gopher/ram"
+to = "idle_air_elec_load_comp_sum_byte/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -55,7 +55,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rigorous-lizard/ram"
+to = "idle_hyst_delayed_corr_state_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -63,7 +63,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "urban-ibex/ram"
+to = "idle_hyst_threshold_base_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -126,7 +126,7 @@ role = "consumer"
 
 [[link]]
 type = "threshold"
-to = "electric-gopher/ram"
+to = "idle_air_elec_load_comp_sum_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

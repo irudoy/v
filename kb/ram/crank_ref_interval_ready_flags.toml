@@ -1,0 +1,21 @@
+summary = """
+Bitfield whose bit 7 is set by rotation_reference_interval_history_update \
+(0003cf24) when a rotational-reference sample arrives and consumed by \
+misfire_detection_core (00085a70)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff84f8"
+former = ["macho-hound/ram/7mfk-ffff84f8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003cf50"
+
+[[link]]
+type = "writer"
+to = "rotation_reference_interval_history_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

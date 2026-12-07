@@ -77,23 +77,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fortunate-walrus/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "pn_off_and_start_signal_input_flags/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "rugged-uakari/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -109,7 +93,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "start_signal_holdoff_timer_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "start_signal_mirror_shared_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "start_signal_retained_state_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

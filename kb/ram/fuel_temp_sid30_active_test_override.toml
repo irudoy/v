@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit Service 0x30 Active Test override value substituted for DID \
+0x1104 fuel temperature while ffff99c5 is active in \
+fuel_temperature_diagnostic_publisher (00039788)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff992d"
+former = ["robust-catfish/ram/7mfk-ffff992d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000397a0"
+
+[[link]]
+type = "reader"
+to = "fuel_temperature_diagnostic_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

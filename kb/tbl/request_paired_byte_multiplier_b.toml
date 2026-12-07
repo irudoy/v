@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "innocent-mayfly/ram"
+to = "idle_and_torque_shared_temp_index_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -332,7 +332,7 @@ role = "from_map"
 
 [[link]]
 type = "index"
-to = "innocent-mayfly/ram"
+to = "idle_and_torque_shared_temp_index_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

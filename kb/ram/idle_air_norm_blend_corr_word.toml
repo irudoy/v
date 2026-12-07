@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit scaled blend correction word written by \
+idle_air_gated_blend_and_correction_update (000413cc)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2238"
+former = ["efficient-toucan/ram/7mfk-ffff2238"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041716"
+
+[[link]]
+type = "writer"
+to = "idle_air_gated_blend_and_correction_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

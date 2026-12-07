@@ -155,17 +155,6 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 
 [[link]]
 type = "selector"
-to = "fresh-crow/ram"
-slot = "bit7"
-note = "The off-idle and idle modes require ffff24d1.bit7."
-
-[[link.evidence]]
-kind = "spec"
-supports = "identity"
-path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
-
-[[link]]
-type = "selector"
 to = "fuel_base_composite_sum_word/ram"
 note = "Both banks require ffff15ce == 0."
 
@@ -179,6 +168,17 @@ type = "selector"
 to = "fuel_inhibit_and_feedback_flags_byte/ram"
 slot = "bit4"
 note = "Both banks require ffff2486.bit4 clear."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "selector"
+to = "idle_coolant_soak_and_ac_cut_flags/ram"
+slot = "bit7"
+note = "The off-idle and idle modes require ffff24d1.bit7."
 
 [[link.evidence]]
 kind = "spec"

@@ -84,14 +84,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "porcelain-mastiff/ram"
-type = "lookup"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "positive_rpm_drop_snapshot_byte/ram"
 type = "lookup"
 end = "to"
@@ -109,6 +101,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "rpm_drop_publication_gate_latch/ram"
+type = "lookup"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "rpm_drop_publish_inhibit_lookup_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

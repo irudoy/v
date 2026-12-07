@@ -111,7 +111,7 @@ note = "ffff11f4 = ffff1196 >> 6"
 
 [[step]]
 from = "rpm_mul_5p12_word/ram"
-to = "aquamarine-spaniel/ram"
+to = "engine_speed_rpm_div_50_live/ram"
 effect = "scales"
 sign = "positive"
 via = ["engine_speed_scaled_state_publisher/fn"]
@@ -119,7 +119,7 @@ note = "ffff11e6 = min(255, ffff1196 >> 8)"
 
 [[step]]
 from = "rpm_div_1p5625_word/ram"
-to = "liberal-falcon/ram"
+to = "rpm_div_25_live_byte/ram"
 effect = "scales"
 sign = "positive"
 via = ["engine_speed_rpm_div_25_byte_publisher/fn"]
@@ -150,7 +150,7 @@ via = ["coherent_snapshot/fn"]
 note = "ffff11bc = ffff11f4"
 
 [[step]]
-from = "aquamarine-spaniel/ram"
+from = "engine_speed_rpm_div_50_live/ram"
 to = "engine_speed_rpm_div_50_snapshot/ram"
 effect = "copies"
 sign = "positive"
@@ -158,7 +158,7 @@ via = ["coherent_snapshot/fn"]
 note = "ffff11ae = ffff11e6"
 
 [[step]]
-from = "liberal-falcon/ram"
+from = "rpm_div_25_live_byte/ram"
 to = "rpm_div_25_snapshot_byte/ram"
 effect = "copies"
 sign = "positive"

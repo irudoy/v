@@ -1,0 +1,13 @@
+summary = """
+Bitmask (bit 0 = Bank 1, bit 1 = Bank 2) arming exhaust-VTC release counters \
+in exhaust_cvtc_target_coordinator (000bfe88)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1ad9"
+former = ["original-starfish/ram/7mfk-ffff1ad9"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c0618"

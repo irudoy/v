@@ -1,0 +1,37 @@
+summary = """
+Unsigned 8-bit coolant-indexed normalized idle-air term (0001296c scaled by \
+ffff22e4/ffff16b1) written by idle_coolant_curve_normalized_term_update \
+(00045758) and summed (x4) in 000468b0 and 00041db6."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1765"
+former = ["eminent-rottweiler/ram/7mfk-ffff1765"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041dda"
+
+[[link]]
+type = "reader"
+to = "idle_air_saturating_term_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_signed_ratio_to_offset_binary_byte/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "idle_coolant_curve_normalized_term_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

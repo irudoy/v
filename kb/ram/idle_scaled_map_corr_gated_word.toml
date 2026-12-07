@@ -1,0 +1,29 @@
+summary = """
+Signed 16-bit triple-gated idle map correction copy of ffff1712 written by \
+idle_scaled_map_correction_update (00044500) and summed in \
+idle_air_saturating_term_sum (000468b0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff170a"
+former = ["prehistoric-harrier/ram/7mfk-ffff170a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000445a8"
+
+[[link]]
+type = "reader"
+to = "idle_air_saturating_term_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "idle_scaled_map_correction_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

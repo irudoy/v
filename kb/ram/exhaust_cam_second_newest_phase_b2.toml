@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit Bank 2 second-newest live exhaust-cam edge phase written by \
+bank2_exhaust_cam_imi4c_capture_isr (000c2c58)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1203"
+former = ["daft-markhor/ram/7mfk-ffff1203"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c2cf4"
+
+[[link]]
+type = "writer"
+to = "bank2_exhaust_cam_imi4c_capture_isr/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -88,23 +88,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "exhaust_cam_second_newest_phase_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cam_third_newest_phase_b1/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "exhaust_cam_window_edge_count_b1/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "perfect-saluki/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "prompt-bettong/ram"
 type = "writer"
 end = "to"
 relies = "structure"

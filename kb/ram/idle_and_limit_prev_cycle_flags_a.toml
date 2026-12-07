@@ -1,0 +1,14 @@
+summary = """
+Prior-cycle flag byte whose bit 2 is tested by \
+coolant_gated_torque_request_limit_builder (00075c48) and whose bits gate \
+idle slew/step, exhaust-cam learning, and overspeed update."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff246e"
+former = ["charcoal-caiman/ram/7mfk-ffff246e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003de9c"

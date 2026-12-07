@@ -72,22 +72,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "active-bullfrog/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "classic-tarantula/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "idle_opening_area_base/ram"
 type = "writer"
 end = "to"
@@ -96,7 +80,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ochre-tanuki/ram"
+to = "idle_opening_area_coolant_base_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "idle_opening_area_raw_sum_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "idle_opening_area_rpm_base_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -1,0 +1,15 @@
+summary = """
+Prior-cycle flag byte compared against ffff246c by \
+exhaust_vtc_enable_hysteresis_update (000bf630) and \
+exhaust_cvtc_target_coordinator (000bfe88) for rising/falling edge \
+detection, and read by idle slew/decay functions."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff246f"
+former = ["observant-pillbug/ram/7mfk-ffff246f"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043608"

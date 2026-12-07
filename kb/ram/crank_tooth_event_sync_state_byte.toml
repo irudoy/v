@@ -1,0 +1,23 @@
+summary = """
+Unsigned 8-bit crank-tooth synchronization state byte updated by \
+crank_tooth_ici0a_capture_and_dispatch_isr (00028ea2) and read by \
+injector_event_isr (0002be40) and sequential_injection_event_task \
+(00054a44)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2298"
+former = ["quiet-wolverine/ram/7mfk-ffff2298"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002969e"
+
+[[link]]
+type = "reader"
+to = "sequential_injection_event_task/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

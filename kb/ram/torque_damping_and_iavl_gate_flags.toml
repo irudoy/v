@@ -1,0 +1,14 @@
+summary = """
+Shared bitfield carrying driveline-damping selector bit 1 (written by \
+0007054a, read by 00070d82/00072328), IAVL enable flags (00043bf4), \
+injection mode bit (00051a98), and intake-CVTC flag (000bd20a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2490"
+former = ["exotic-bird/ram/7mfk-ffff2490"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043e20"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit percentage gain byte g looked up from 00012964 by \
+idle_scaled_map_correction_update (00044500)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1767"
+former = ["colossal-pudu/ram/7mfk-ffff1767"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00044548"
+
+[[link]]
+type = "lookup"
+to = "signed_delta_percentage_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

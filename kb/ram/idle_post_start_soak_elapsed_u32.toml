@@ -1,0 +1,15 @@
+summary = """
+Unsigned 32-bit post-start elapsed time compared against \
+10*lookup(coolant_indexed_times10_threshold_curve) in \
+idle_coolant_soak_mode_flags_update (00044448) and read by idle target RPM \
+floor/slew functions."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10c0"
+former = ["uppish-slug/ram/7mfk-ffff10c0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041f72"

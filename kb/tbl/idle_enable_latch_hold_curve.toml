@@ -85,7 +85,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "brass-herring/ram"
+to = "idle_enable_latch_hold_state_byte/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "brass-herring/ram"
+to = "exhaust_cvtc_and_idle_enable_flags/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -101,7 +101,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cvtc_and_idle_enable_flags/ram"
+to = "idle_enable_latch_hold_state_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -373,7 +373,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "threshold"
-to = "brass-herring/ram"
+to = "idle_enable_latch_hold_state_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

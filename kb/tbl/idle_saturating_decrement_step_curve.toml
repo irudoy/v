@@ -24,7 +24,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[ledger.dependency]]
 role = "base"
-to = "married-octopus/ram"
+to = "idle_target_sat_decrement_state_byte/ram"
 type = "depends"
 end = "owner"
 link_role = "base"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "brilliant-scorpion/ram"
+to = "idle_sat_decrement_step_lookup_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -205,7 +205,7 @@ role = "indexed_by"
 
 [[link]]
 type = "depends"
-to = "married-octopus/ram"
+to = "idle_target_sat_decrement_state_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

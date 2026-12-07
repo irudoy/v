@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit saturating decrement state byte updated via max(ffff1510 - \
+lookup(0001200e), 0) in idle_target_floor_and_work_support_adjustment \
+(000420b8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1510"
+former = ["married-octopus/ram/7mfk-ffff1510"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002cda6"

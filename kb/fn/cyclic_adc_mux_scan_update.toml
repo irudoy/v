@@ -103,7 +103,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "ultra-wrasse/ram"
+to = "fuel_temp_adc_an0_mux7_raw_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"

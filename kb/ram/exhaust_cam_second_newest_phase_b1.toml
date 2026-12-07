@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit Bank 1 second-newest live exhaust-cam edge phase written by \
+bank1_exhaust_cam_imi4d_capture_tail (000c2de0) and snapshotted to \
+exhaust_cam_second_newest_phase_snapshot_b1 by coherent_snapshot \
+(00020dfe)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1202"
+former = ["prompt-bettong/ram/7mfk-ffff1202"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c2e28"
+
+[[link]]
+type = "writer"
+to = "bank1_exhaust_cam_imi4d_capture_tail/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

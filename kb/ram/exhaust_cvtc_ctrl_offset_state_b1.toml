@@ -1,0 +1,29 @@
+summary = """
+Unsigned 16-bit Bank 1 offset-binary (0x8000 neutral) exhaust-CVTC \
+controller state initialized by cvtc_channel_neutral_state_initializer \
+(000bced0) and consumed by exhaust_vtc_bank_control_mode_update."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1a86"
+former = ["hairy-goshawk/ram/7mfk-ffff1a86"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcf88"
+
+[[link]]
+type = "reader"
+to = "exhaust_vtc_bank_control_mode_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "cvtc_channel_neutral_state_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

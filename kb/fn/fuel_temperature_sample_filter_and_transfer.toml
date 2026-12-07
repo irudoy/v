@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "ultra-wrasse/ram"
+to = "fuel_temp_adc_an0_mux7_raw_sample/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "calculating-basilisk/ram"
+to = "fuel_temp_adc_filtered_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -59,7 +59,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-binturong/ram"
+to = "fuel_temp_adc_glitch_filter_status/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_temp_filtered_adc_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_temp_transfer_curve_output_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -75,23 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "rough-bullfinch/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "solemn-dormouse/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stoic-civet/ram"
+to = "sensor_adc_filter_init_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

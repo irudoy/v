@@ -1,0 +1,28 @@
+summary = """
+Shared bitfield carrying 4-factor ignition window active bit 0 (0004b9b4), \
+idle-air coasting raise bit 2 (00047120), cooling fan PWM flag (000489d4), \
+and EVAP purge flag (00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2473"
+former = ["stimulating-guppy/ram/7mfk-ffff2473"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00047192"
+
+[[link]]
+type = "writer"
+to = "idle_air_coasting_term_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "ignition_four_factor_correction_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

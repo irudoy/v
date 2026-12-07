@@ -1,0 +1,27 @@
+summary = """
+Unsigned 8-bit oil-thermistor transfer output (deg C + 50) written by \
+engine_oil_temperature_publisher (0003eb84) before publishing DID 0x111F."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f94"
+former = ["prophetic-fox/ram/7mfk-ffff1f94"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003ec18"
+
+[[link]]
+type = "lookup"
+to = "engine_oil_thermistor_transfer_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "engine_oil_temperature_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

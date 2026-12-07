@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "prehistoric-harrier/ram"
+to = "idle_scaled_map_corr_gated_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -73,7 +73,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "stimulating-turaco/ram"
+to = "idle_scaled_map_corr_raw_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"

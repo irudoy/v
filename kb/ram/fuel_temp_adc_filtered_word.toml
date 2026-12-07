@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit glitch-filtered fuel-temperature ADC word written by \
+fuel_temperature_sample_filter_and_transfer (000397e8) via 0003a5e0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1fa8"
+former = ["rough-bullfinch/ram/7mfk-ffff1fa8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00039810"
+
+[[link]]
+type = "writer"
+to = "fuel_temperature_sample_filter_and_transfer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,13 @@
+summary = """
+Unsigned 8-bit saturating post-start counter zeroed on cranking and compared \
+against ffff17f0 in intake_cvtc_start_delay_and_enable_update (000bd20a)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff19aa"
+former = ["magic-kudu/ram/7mfk-ffff19aa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bd2e6"

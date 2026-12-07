@@ -66,7 +66,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "cute-turkey/ram"
+to = "intake_cvtc_diff_gain_offset_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

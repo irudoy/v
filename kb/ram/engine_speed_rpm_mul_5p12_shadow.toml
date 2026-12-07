@@ -1,0 +1,30 @@
+summary = """
+Unsigned 16-bit synchronized event-domain engine speed shadow copied by \
+engine_speed_rpm_mul_5p12_copy (0003829e) and indexing \
+idle_nonzero_gate_curve (000122d2) in 0004121c and 00041750."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff11f0"
+former = ["military-marmoset/ram/7mfk-ffff11f0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000382ae"
+
+[[link]]
+type = "reader"
+to = "idle_first_nonzero_gate_state_controller/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_gate_curve_and_signed_corridor_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

@@ -37,7 +37,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aquamarine-spaniel/ram"
+to = "engine_speed_rpm_div_50_live/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "congenial-skink/ram"
+to = "idle_signed_corridor_lower_bound/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -62,7 +62,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "congenial-skink/ram"
+to = "idle_signed_corridor_lower_bound/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -202,7 +202,7 @@ reverse_supports = "identity"
 
 [[link]]
 type = "threshold"
-to = "congenial-skink/ram"
+to = "idle_signed_corridor_lower_bound/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

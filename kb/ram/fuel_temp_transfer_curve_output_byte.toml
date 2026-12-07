@@ -1,0 +1,43 @@
+summary = """
+Unsigned 8-bit thermistor transfer output (deg C + 50) from 00012dea written \
+by 000397e8/0002c4f8 and consumed by fuel_temperature_diagnostic_publisher \
+(00039788) and 00039874."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f89"
+former = ["fluffy-binturong/ram/7mfk-ffff1f89"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c566"
+
+[[link]]
+type = "lookup"
+to = "shared_thermistor_transfer_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "fuel_temperature_diagnostic_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "coolant_adc_acquisition_and_conversion/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fuel_temperature_sample_filter_and_transfer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

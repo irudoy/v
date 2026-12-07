@@ -1,0 +1,29 @@
+summary = """
+Unsigned 32-bit previous event timestamp maintained by \
+event_interval_snapshot_b (00028b5c) to compute secondary 120-degree event \
+interval ffff22d4."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff84d0"
+former = ["jasper-bandicoot/ram/7mfk-ffff84d0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00028b5c"
+
+[[link]]
+type = "reader"
+to = "event_interval_snapshot_b/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "event_interval_snapshot_b/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

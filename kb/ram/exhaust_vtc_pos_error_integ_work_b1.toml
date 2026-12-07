@@ -1,0 +1,21 @@
+summary = """
+Unsigned 32-bit offset-binary Bank 1 working copy of exhaust-VTC position \
+error integrator ffff147c maintained by \
+exhaust_vtc_position_error_integrator and initialized by 000bced0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff148c"
+former = ["topaz-cassowary/ram/7mfk-ffff148c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcfea"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_position_error_integrator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

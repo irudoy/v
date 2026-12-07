@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit post-start delay threshold looked up from 00012a8a (oil temp) \
+or 00012a92 (coolant) by intake_cvtc_start_delay_and_enable_update \
+(000bd20a) and compared against counter ffff19aa."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff17f0"
+former = ["vengeful-falcon/ram/7mfk-ffff17f0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bd30a"
+
+[[link]]
+type = "lookup"
+to = "intake_cvtc_alternate_counter_threshold_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

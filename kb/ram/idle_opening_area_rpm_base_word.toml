@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit RPM-indexed idle opening-area base looked up from 0001469a \
+by idle_opening_area_builder (000476d2)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff12fc"
+former = ["ochre-tanuki/ram/7mfk-ffff12fc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00047702"
+
+[[link]]
+type = "writer"
+to = "idle_opening_area_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -142,7 +142,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "charcoal-caiman/ram"
+to = "idle_and_limit_prev_cycle_flags_a/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -511,7 +511,7 @@ role = "consumer"
 
 [[link]]
 type = "selector"
-to = "charcoal-caiman/ram"
+to = "idle_and_limit_prev_cycle_flags_a/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

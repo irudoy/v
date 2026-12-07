@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit idle-air RPM-deficit floored addend updated by \
+idle_air_periodic_map_lookup (00044910) and summed in \
+idle_air_saturating_term_sum (000468b0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff13f7"
+former = ["fluffy-marmot/ram/7mfk-ffff13f7"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00045584"
+
+[[link]]
+type = "reader"
+to = "idle_air_saturating_term_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

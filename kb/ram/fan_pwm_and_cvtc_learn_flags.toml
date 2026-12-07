@@ -1,0 +1,21 @@
+summary = """
+Shared bitfield carrying exhaust-cam rest-edge learn inhibit bit 3 \
+(000bfad4), cooling-fan PWM step transition flags (00048d6e/00048db6), IAVL \
+flag (00043e62), and EVAP flag (00069374)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2495"
+former = ["russet-crow/ram/7mfk-ffff2495"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043ec4"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_rest_edge_learner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

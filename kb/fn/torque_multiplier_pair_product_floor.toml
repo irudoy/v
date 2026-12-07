@@ -36,7 +36,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "innocent-mayfly/ram"
+to = "idle_and_torque_shared_temp_index_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "huge-yak/ram"
+to = "idle_air_coasting_term_state_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -164,14 +164,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "arboreal-wrasse/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "intake_cvtc_coolant_selected_target_copy/ram"
 type = "writer"
 end = "to"
@@ -180,7 +172,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "intake_cvtc_target/ram"
+to = "intake_cvtc_idle_rise_countdown_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -188,7 +180,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wooden-quetzal/ram"
+to = "intake_cvtc_idle_rise_reload_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "intake_cvtc_target/ram"
 type = "writer"
 end = "to"
 relies = "structure"

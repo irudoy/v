@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit first saturating sample-age counter updated by \
+rotation_reference_interval_history_update (0003cf24) and consumed by \
+misfire monitor 00082c8a/00085a70."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3832"
+former = ["opal-bug/ram/7mfk-ffff3832"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003cf8a"
+
+[[link]]
+type = "writer"
+to = "rotation_reference_interval_history_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

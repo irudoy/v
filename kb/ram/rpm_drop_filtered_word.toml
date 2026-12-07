@@ -39,14 +39,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "cinnamon-crayfish/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "rpm_div_12p5_selected_word/ram"
 type = "input"
 end = "owner"
@@ -56,6 +48,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm_drop_filter_previous_state/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_drop_four_sample_oldest_word/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -124,13 +124,6 @@ key = "reference"
 
 [[link]]
 type = "input"
-to = "cinnamon-crayfish/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "rpm_div_12p5_selected_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -139,6 +132,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "rpm_drop_filter_previous_state/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "rpm_drop_four_sample_oldest_word/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -183,26 +183,6 @@ key = "test_rpm_drop_modes_rising_branch_and_operands_match_stock"
 
 [[link]]
 type = "selector"
-to = "cinnamon-crayfish/ram"
-via = ["positive_rpm_drop_filter/fn"]
-layouts = ["7mfk"]
-relies = "structure"
-note = """
-On the normal filter path, a four-sample-old speed below current ffff114a \
-selects zero independently of previous filter ffff1e58. Equal or higher \
-history selects the non-rising recurrence."""
-
-[[link.evidence]]
-kind = "l0"
-at = "7mfk:0003e1fe"
-
-[[link.evidence]]
-kind = "test"
-path = "tools/kb/tests/test_engine_speed_drop.py"
-key = "test_rpm_drop_modes_rising_branch_and_operands_match_stock"
-
-[[link]]
-type = "selector"
 to = "crank_cam_stored_fault_predicate/fn"
 via = ["positive_rpm_drop_filter/fn"]
 layouts = ["7mfk"]
@@ -215,6 +195,26 @@ enable bit."""
 [[link.evidence]]
 kind = "l0"
 at = "7mfk:0003e1ea"
+
+[[link.evidence]]
+kind = "test"
+path = "tools/kb/tests/test_engine_speed_drop.py"
+key = "test_rpm_drop_modes_rising_branch_and_operands_match_stock"
+
+[[link]]
+type = "selector"
+to = "rpm_drop_four_sample_oldest_word/ram"
+via = ["positive_rpm_drop_filter/fn"]
+layouts = ["7mfk"]
+relies = "structure"
+note = """
+On the normal filter path, a four-sample-old speed below current ffff114a \
+selects zero independently of previous filter ffff1e58. Equal or higher \
+history selects the non-rising recurrence."""
+
+[[link.evidence]]
+kind = "l0"
+at = "7mfk:0003e1fe"
 
 [[link.evidence]]
 kind = "test"

@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "eminent-rottweiler/ram"
+to = "idle_coolant_normalized_term_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

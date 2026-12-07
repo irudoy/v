@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit clamped steady-state electrical-load idle-air compensation \
+sum written by idle_air_elec_load_comp_sum (00045e30) and read by 000420b8, \
+000464de, and 000465ae."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1742"
+former = ["electric-gopher/ram/7mfk-ffff1742"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000433d6"

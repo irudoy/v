@@ -40,7 +40,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "original-starfish/ram"
+to = "exhaust_cvtc_release_armed_mask/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -108,7 +108,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "original-starfish/ram"
+to = "exhaust_cvtc_release_armed_mask/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

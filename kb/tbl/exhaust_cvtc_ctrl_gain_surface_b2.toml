@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "bold-zebu/ram"
+to = "exhaust_cvtc_ctrl_gain_lookup_b1/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -83,7 +83,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mustard-muskox/ram"
+to = "exhaust_cvtc_ctrl_gain_lookup_b2/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

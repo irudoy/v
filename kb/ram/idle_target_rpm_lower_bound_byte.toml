@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit idle target RPM lower bound looked up from 00012758 by \
+idle_target_floor_and_work_support_adjustment (000420b8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff16b0"
+former = ["mighty-caracara/ram/7mfk-ffff16b0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002cb24"
+
+[[link]]
+type = "writer"
+to = "idle_target_floor_and_work_support_adjustment/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

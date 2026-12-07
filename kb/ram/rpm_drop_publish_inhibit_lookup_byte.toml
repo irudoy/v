@@ -1,0 +1,27 @@
+summary = """
+Unsigned 8-bit Boolean inhibit lookup from 0001202e written by \
+positive_rpm_drop_filter (0003e1da)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1ee0"
+former = ["porcelain-mastiff/ram/7mfk-ffff1ee0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e2da"
+
+[[link]]
+type = "lookup"
+to = "rpm_drop_class_publish_inhibit_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "positive_rpm_drop_filter/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

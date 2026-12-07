@@ -49,14 +49,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "charcoal-caiman/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
 to = "cvtc_speed_and_learning_flags_byte/ram"
 type = "selector"
 end = "owner"
@@ -65,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "intake_cvtc_control_flags_byte/ram"
+to = "exhaust_cam_learn_window_state_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -73,7 +65,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "tasteful-pogona/ram"
+to = "idle_and_limit_prev_cycle_flags_a/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "intake_cvtc_control_flags_byte/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "russet-crow/ram"
+to = "fan_pwm_and_cvtc_learn_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -262,13 +262,6 @@ value = 26
 
 [[link]]
 type = "selector"
-to = "charcoal-caiman/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
 to = "cvtc_speed_and_learning_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -276,14 +269,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "intake_cvtc_control_flags_byte/ram"
+to = "exhaust_cam_learn_window_state_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
 
 [[link]]
 type = "selector"
-to = "tasteful-pogona/ram"
+to = "idle_and_limit_prev_cycle_flags_a/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "intake_cvtc_control_flags_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

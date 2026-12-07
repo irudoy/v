@@ -35,7 +35,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "magic-kudu/ram"
+to = "intake_cvtc_start_delay_counter/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vengeful-falcon/ram"
+to = "intake_cvtc_start_delay_threshold/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -275,7 +275,7 @@ at = "1me3b:0011a484"
 
 [[link]]
 type = "threshold"
-to = "magic-kudu/ram"
+to = "intake_cvtc_start_delay_counter/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

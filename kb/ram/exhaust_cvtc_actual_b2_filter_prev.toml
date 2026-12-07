@@ -1,0 +1,13 @@
+summary = """
+Unsigned 8-bit previous/filter state for Bank 2 actual exhaust-cam timing \
+initialized by cvtc_channel_neutral_state_initializer (000bced0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff232b"
+former = ["nonchalant-penguin/ram/7mfk-ffff232b"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bd048"

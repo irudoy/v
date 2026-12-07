@@ -82,7 +82,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "resolute-dragon/ram"
+to = "idle_coolant_sum_addend_a_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

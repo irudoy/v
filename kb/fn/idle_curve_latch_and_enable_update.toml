@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "brass-herring/ram"
+to = "exhaust_cvtc_and_idle_enable_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cvtc_and_idle_enable_flags/ram"
+to = "idle_enable_latch_hold_state_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

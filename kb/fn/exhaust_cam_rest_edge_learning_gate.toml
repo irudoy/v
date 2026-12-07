@@ -74,26 +74,26 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amigurumi-pheasant/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "attentive-spider/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "cvtc_speed_and_learning_flags_byte/ram"
 type = "writer"
 end = "to"
 relies = "level"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cam_learn_hold_timer_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cam_learn_window_state_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
 supports = "identity"
 
 [[ledger.dependency]]
@@ -106,7 +106,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tasteful-pogona/ram"
+to = "vtc_enable_and_monitor_hyst_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

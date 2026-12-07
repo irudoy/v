@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "mauve-skua/ram"
+to = "idle_third_gate_and_ps_speed_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

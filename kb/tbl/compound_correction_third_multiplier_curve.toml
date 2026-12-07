@@ -54,7 +54,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "tiny-lobster/ram"
+to = "idle_compound_corr_third_mult_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

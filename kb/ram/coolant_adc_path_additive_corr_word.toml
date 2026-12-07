@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit low-16 sum of ffff5620 and \
+adc_path_ram_word_additive_correction_curve written by \
+coolant_adc_acquisition_and_conversion (0002c4f8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1fb0"
+former = ["valiant-bulldog/ram/7mfk-ffff1fb0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c58a"
+
+[[link]]
+type = "lookup"
+to = "adc_path_ram_word_additive_correction_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

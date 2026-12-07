@@ -16,7 +16,7 @@ at = "7mfk:00028af8"
 
 [[link]]
 type = "copy"
-to = "classy-bull/ram"
+to = "crank_event_current_capture_u32/ram"
 via = ["event_interval_snapshot_a/fn"]
 layouts = ["7mfk"]
 relies = "structure"

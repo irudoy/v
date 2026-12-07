@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "feathered-bullfrog/ram"
+to = "engine_speed_byte_prev1_sample/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -57,7 +57,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "maize-seal/ram"
+to = "engine_speed_byte_prev2_sample/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "engine_speed_rise_detected_flag/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -66,14 +74,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "rpm_div_12p5_saturated_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "steady-ladybug/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -70,7 +70,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-binturong/ram"
+to = "fuel_temp_adc_an0_mux7_raw_sample/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "fuel_temp_transfer_curve_output_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -79,14 +87,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "fuel_temperature_did_source/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "ultra-wrasse/ram"
 type = "writer"
 end = "to"
 relies = "structure"

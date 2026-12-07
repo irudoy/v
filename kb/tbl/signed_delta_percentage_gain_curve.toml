@@ -80,7 +80,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "colossal-pudu/ram"
+to = "idle_scaled_map_corr_raw_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -88,7 +88,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "stimulating-turaco/ram"
+to = "idle_signed_delta_pct_gain_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,21 @@
+summary = """
+Signed 16-bit offset-centered initial proportional gain from 00015cc0 stored \
+by idle_gate_curve_and_signed_corridor_update (00041750) and loaded into \
+ffff202a on mode entry."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2026"
+former = ["premium-corgi/ram/7mfk-ffff2026"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000419ec"
+
+[[link]]
+type = "lookup"
+to = "idle_rpm_feedback_initial_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

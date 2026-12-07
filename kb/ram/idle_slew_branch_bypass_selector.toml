@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit zero/nonzero bypass selector looked up from \
+calculated_branch_bypass_select_curve in 000420b8 and tested by 000413cc and \
+idle_target_rpm_slew_limiter (0004355c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff23ed"
+former = ["groovy-coyote/ram/7mfk-ffff23ed"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002cd8e"
+
+[[link]]
+type = "lookup"
+to = "calculated_branch_bypass_select_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "startup_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

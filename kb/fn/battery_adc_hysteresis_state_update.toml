@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "skilled-kestrel/ram"
+to = "battery_adc_hysteresis_fsm_state_u32/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -46,7 +46,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "wealthy-caracal/ram"
+to = "battery_hyst_and_cvtc_breakaway_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"

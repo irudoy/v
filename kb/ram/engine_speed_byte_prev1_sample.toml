@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit one-pass-prior engine-speed byte maintained by \
+engine_speed_byte_and_rise_flag_update (0003846e)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff229a"
+former = ["maize-seal/ram/7mfk-ffff229a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00038490"
+
+[[link]]
+type = "writer"
+to = "engine_speed_byte_and_rise_flag_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

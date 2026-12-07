@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit exact product lookup(00012042)*u8[ffff1a18] written by \
+idle_air_target_floor_lookup (00046938)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1720"
+former = ["invisible-oryx/ram/7mfk-ffff1720"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046a12"
+
+[[link]]
+type = "lookup"
+to = "unsigned_byte_product_multiplier_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit glitch-filtered engine-oil ADC word written by \
+engine_oil_temperature_publisher (0003eb84) via 0003a5e0."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f92"
+former = ["beryl-teal/ram/7mfk-ffff1f92"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003ebb8"
+
+[[link]]
+type = "writer"
+to = "engine_oil_temperature_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

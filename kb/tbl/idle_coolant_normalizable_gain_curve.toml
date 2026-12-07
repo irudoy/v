@@ -75,7 +75,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "nickel-adder/ram"
+to = "idle_coolant_normalized_gain_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

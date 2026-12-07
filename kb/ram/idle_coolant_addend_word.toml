@@ -1,0 +1,45 @@
+summary = """
+Signed/unsigned 16-bit coolant-indexed idle-air addend initialized from \
+000122e2 by idle_coolant_addend_lookup (0002c626), updated by 00044910, and \
+summed in idle_air_saturating_term_sum (000468b0) and \
+idle_air_coasting_term_update (00047120)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1230"
+former = ["mahogany-otter/ram/7mfk-ffff1230"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c63c"
+
+[[link]]
+type = "lookup"
+to = "idle_coolant_addend_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "reader"
+to = "idle_air_coasting_term_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_air_saturating_term_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "idle_coolant_addend_lookup/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 32-bit 4-state hysteresis FSM state (0x308/0x33c thresholds) \
+maintained by battery_adc_hysteresis_state_update (00038128)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff3674"
+former = ["skilled-kestrel/ram/7mfk-ffff3674"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003812e"
+
+[[link]]
+type = "writer"
+to = "battery_adc_hysteresis_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -63,14 +63,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "gainful-tarsier/ram"
-type = "input"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "intake_cvtc_actual_b1/ram"
 type = "input"
 end = "owner"
@@ -80,6 +72,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "intake_cvtc_actual_b2/ram"
+type = "input"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "intake_cvtc_idle_target_source_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -277,13 +277,6 @@ at = "jk78c:000687a2"
 
 [[link]]
 type = "input"
-to = "gainful-tarsier/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
 to = "intake_cvtc_actual_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
@@ -299,6 +292,13 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "intake_cvtc_cold_target_surface/tbl"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
+to = "intake_cvtc_idle_target_source_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -120,7 +120,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "exhaust_cvtc_learned_rest_edge_b2/ram"
+to = "exhaust_cvtc_actual_b2_filter_prev/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "nonchalant-penguin/ram"
+to = "exhaust_cvtc_learned_rest_edge_b2/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -334,6 +334,13 @@ supports = "identity"
 
 [[link]]
 type = "input"
+to = "exhaust_cvtc_actual_b2_filter_prev/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "input"
 to = "exhaust_cvtc_actual_position_filter_weight/tbl"
 layouts = ["7mfk"]
 relies = "structure"
@@ -342,13 +349,6 @@ supports = "identity"
 [[link]]
 type = "input"
 to = "exhaust_cvtc_learned_rest_edge_b2/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "input"
-to = "nonchalant-penguin/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

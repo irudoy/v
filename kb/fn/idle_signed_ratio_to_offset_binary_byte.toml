@@ -32,7 +32,25 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eminent-rottweiler/ram"
+to = "idle_air_config_offset_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_air_total_load_comp_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_coolant_normalized_term_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -51,24 +69,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "idle_selected_curve_term_times_4/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "innocent-turaco/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "wisteria-toad/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit base curve lookup from 00012768 written by 000420b8 and read \
+as normalization divisor in 00045758 and IAVL gates 00043bf4/000538fc."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff16b1"
+former = ["convivial-ibex/ram/7mfk-ffff16b1"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000426ee"
+
+[[link]]
+type = "lookup"
+to = "idle_floor_adjustment_product_input_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

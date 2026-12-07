@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit fallback fuel-temperature byte selected by \
+fuel_temp_fallback_selector_update (00039936) and read during startup \
+one-shot init 0003995a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f88"
+former = ["vivacious-ibex/ram/7mfk-ffff1f88"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003994c"

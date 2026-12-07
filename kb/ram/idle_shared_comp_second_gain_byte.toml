@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit second compensation multiplier looked up from 00012352 by \
+fault_gated_paired_compensation_update (000473ac) and consumed by 000474a4 \
+and 0005444c."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2fc1"
+former = ["abstract-jerboa/ram/7mfk-ffff2fc1"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004746e"
+
+[[link]]
+type = "lookup"
+to = "shared_compensation_second_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "fault_gated_paired_compensation_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

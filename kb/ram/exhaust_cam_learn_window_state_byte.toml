@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit exhaust-cam rest-edge learning gate status byte written by \
+exhaust_cam_rest_edge_learning_gate (000bf9b0) and tested by \
+exhaust_cam_rest_edge_learner (000bfad4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2535"
+former = ["tasteful-pogona/ram/7mfk-ffff2535"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcefc"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_rest_edge_learning_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

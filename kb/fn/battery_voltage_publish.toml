@@ -77,14 +77,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "amaranth-swine/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "battery_voltage/ram"
 type = "writer"
 end = "to"
@@ -93,7 +85,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "crouching-mole/ram"
+to = "battery_voltage_adc_raw_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "battery_voltage_adc_sample_copy/ram"
 type = "writer"
 end = "to"
 relies = "structure"

@@ -93,7 +93,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "daffodil-fennec/ram"
+to = "coolant_post_start_latched_raw_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

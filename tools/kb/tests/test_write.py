@@ -170,7 +170,7 @@ class PlanTest(unittest.TestCase):
         }
         old_ref = "idle_air_coasting_term_upper_bound_curve/tbl"
         for ref_path in (
-            store.path_of("ram", "huge-yak"),
+            store.path_of("ram", "idle_air_coasting_term_state_word"),
             store.path_of("fn", "idle_air_coasting_term_update"),
             store.path_of("fn", "idle_air_target_floor_apply"),
         ):

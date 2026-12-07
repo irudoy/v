@@ -131,7 +131,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fluffy-peacock/ram"
+to = "idle_air_aux_sums_term_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_coolant_addend_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -141,15 +150,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "idle_set_rpm_target_byte/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "mahogany-otter/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -225,7 +225,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "huge-yak/ram"
+to = "idle_air_coasting_term_state_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "idle_coasting_and_ign_window_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "idle_coasting_speed_coord_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -234,22 +250,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "shared_mode_and_override_flags/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stimulating-guppy/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stirring-eagle/ram"
 type = "writer"
 end = "to"
 relies = "structure"

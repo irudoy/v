@@ -74,7 +74,16 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fluffy-binturong/ram"
+to = "fuel_temp_sid30_active_test_override/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "fuel_temp_transfer_curve_output_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -84,15 +93,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "fuel_temperature_previous_byte/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "robust-catfish/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

@@ -49,7 +49,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "aquamarine-spaniel/ram"
+to = "engine_speed_rpm_div_50_live/ram"
 type = "writer"
 end = "to"
 relies = "structure"

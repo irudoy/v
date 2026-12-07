@@ -58,7 +58,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "liberal-falcon/ram"
+to = "rpm_div_25_live_byte/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -150,7 +150,7 @@ supports = "identity"
 
 [[link]]
 type = "copy"
-to = "liberal-falcon/ram"
+to = "rpm_div_25_live_byte/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -169,7 +169,7 @@ key = "test_rpm_snapshot_dispatch_and_all_fourteen_words_match_stock"
 
 [[link]]
 type = "input"
-to = "liberal-falcon/ram"
+to = "rpm_div_25_live_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

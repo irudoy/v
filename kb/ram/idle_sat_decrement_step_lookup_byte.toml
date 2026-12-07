@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit saturating decrement step looked up from 0001200e by \
+idle_target_floor_and_work_support_adjustment (000420b8) to decrement \
+ffff1510."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff13fe"
+former = ["brilliant-scorpion/ram/7mfk-ffff13fe"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004220c"
+
+[[link]]
+type = "lookup"
+to = "idle_saturating_decrement_step_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

@@ -1,0 +1,21 @@
+summary = """
+Unsigned 16-bit saturated sum of coolant base ffff1e74 and RPM base ffff12fc \
+written by idle_opening_area_builder (000476d2) before clamping by ffff133e \
+into ffff1340."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff12fa"
+former = ["classic-tarantula/ram/7mfk-ffff12fa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00047718"
+
+[[link]]
+type = "writer"
+to = "idle_opening_area_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

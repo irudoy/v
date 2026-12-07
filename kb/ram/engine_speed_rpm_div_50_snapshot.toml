@@ -97,7 +97,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aquamarine-spaniel/ram"
+to = "engine_speed_rpm_div_50_live/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -137,7 +137,7 @@ supports = "identity"
 
 [[link]]
 type = "copy"
-to = "aquamarine-spaniel/ram"
+to = "engine_speed_rpm_div_50_live/ram"
 via = ["coherent_snapshot/fn"]
 layouts = ["7mfk"]
 relies = "structure"
@@ -156,7 +156,7 @@ key = "test_rpm_snapshot_dispatch_and_all_fourteen_words_match_stock"
 
 [[link]]
 type = "input"
-to = "aquamarine-spaniel/ram"
+to = "engine_speed_rpm_div_50_live/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

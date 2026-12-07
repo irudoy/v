@@ -1,0 +1,31 @@
+summary = """
+Shared bitfield carrying idle coolant-soak warmup mode bits 3 and 4 \
+(00044448), A/C pressure cut flags (000480d8), and LTFT composite gate \
+input."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff24d1"
+former = ["fresh-crow/ram/7mfk-ffff24d1"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041f58"
+
+[[link]]
+type = "input"
+to = "idle_air_ltft_after_start_gate/ram"
+note = "Bit 7 copies ffff90f0."
+
+[[link.evidence]]
+kind = "spec"
+supports = "identity"
+path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
+
+[[link]]
+type = "lookup"
+to = "coolant_indexed_times10_threshold_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

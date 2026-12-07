@@ -1,0 +1,36 @@
+summary = """
+Unsigned 32-bit Bank 2 retained learned exhaust-VTC integrator longword \
+initialized to 0x80000000 by exhaust_vtc_retained_defaults_initializer \
+(000bccf0) and updated by exhaust_vtc_position_error_integrator."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4840"
+former = ["amphibian-shrimp/ram/7mfk-ffff4840"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcd12"
+
+[[link]]
+type = "reader"
+to = "exhaust_cvtc_target_coordinator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_position_error_integrator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_retained_defaults_initializer/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

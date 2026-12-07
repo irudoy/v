@@ -47,23 +47,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
+to = "exhaust_cam_learn_window_state_byte/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
+to = "fan_pwm_and_cvtc_learn_flags/ram"
+type = "selector"
+end = "owner"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "selector"
 to = "intake_cvtc_control_flags_byte/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "russet-crow/ram"
-type = "selector"
-end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "selector"
-to = "tasteful-pogona/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -148,21 +148,21 @@ supports = "identity"
 
 [[link]]
 type = "selector"
+to = "exhaust_cam_learn_window_state_byte/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
+to = "fan_pwm_and_cvtc_learn_flags/ram"
+layouts = ["7mfk"]
+relies = "structure"
+supports = "identity"
+
+[[link]]
+type = "selector"
 to = "intake_cvtc_control_flags_byte/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "russet-crow/ram"
-layouts = ["7mfk"]
-relies = "structure"
-supports = "identity"
-
-[[link]]
-type = "selector"
-to = "tasteful-pogona/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

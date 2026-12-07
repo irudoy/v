@@ -157,7 +157,7 @@ key = "Bounded injection pending-mask selection"
 
 [[link]]
 type = "input"
-to = "flawless-silkworm/ram"
+to = "crank_event_injection_lead_mode_flags/ram"
 via = ["sequential_injection_event_task/fn"]
 layouts = ["7mfk"]
 relies = "structure"

@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit Q7 product min(255, (u8[ffff16b1]*u8[ffff23f3])>>7) written \
+by idle_target_floor_and_work_support_adjustment (000420b8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff16ac"
+former = ["practical-snake/ram/7mfk-ffff16ac"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004270e"
+
+[[link]]
+type = "lookup"
+to = "idle_floor_adjustment_product_input_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

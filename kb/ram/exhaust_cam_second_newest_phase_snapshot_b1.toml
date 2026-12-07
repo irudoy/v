@@ -24,7 +24,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "prompt-bettong/ram"
+to = "exhaust_cam_second_newest_phase_b1/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -59,7 +59,7 @@ key = "body"
 
 [[link]]
 type = "input"
-to = "prompt-bettong/ram"
+to = "exhaust_cam_second_newest_phase_b1/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

@@ -1,0 +1,28 @@
+summary = """
+Shared VTC bitfield carrying exhaust-cam rest-edge low-RPM hysteresis bit 0 \
+(000bf9b0), non-neutral reload timer gate bit 4 (0008f168), and \
+intake/exhaust VTC monitor flags."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff24aa"
+former = ["amigurumi-pheasant/ram/7mfk-ffff24aa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008e306"
+
+[[link]]
+type = "writer"
+to = "exhaust_cam_rest_edge_learning_gate/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "exhaust_vtc_enable_hysteresis_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

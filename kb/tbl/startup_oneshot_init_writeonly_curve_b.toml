@@ -42,7 +42,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "vivacious-ibex/ram"
+to = "fuel_temp_fallback_selected_byte/ram"
 type = "index"
 end = "owner"
 relies = "structure"
@@ -180,7 +180,7 @@ at = "jk78c:0003d102"
 
 [[link]]
 type = "index"
-to = "vivacious-ibex/ram"
+to = "fuel_temp_fallback_selected_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

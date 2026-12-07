@@ -92,7 +92,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "abstract-scorpion/ram"
+to = "idle_coolant_sum_addend_b_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -100,7 +100,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "pink-hummingbird/ram"
+to = "idle_coolant_sum_combined_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -108,7 +108,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "serious-oarfish/ram"
+to = "idle_coolant_sum_saturated_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

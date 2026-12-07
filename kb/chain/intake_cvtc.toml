@@ -188,7 +188,7 @@ bit 0 are both \
 set.\",\"sign\":\"none\",\"to\":\"intake_cvtc_target/ram\",\"via\":[\"radiant-cuckoo/fn\"]}"""
 
 [[step]]
-from = "gainful-tarsier/ram"
+from = "intake_cvtc_idle_target_source_byte/ram"
 to = "intake_cvtc_target/ram"
 effect = "overrides"
 sign = "positive"
@@ -209,7 +209,7 @@ countdown.\",\"sign\":\"positive\",\"to\":\"intake_cvtc_target/ram\",\"via\":[\"
 
 [[step]]
 from = "intake_cvtc_idle_source_rpm_curve/tbl"
-to = "gainful-tarsier/ram"
+to = "intake_cvtc_idle_target_source_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["intake_cvtc_idle_source_builder/fn"]
@@ -229,7 +229,7 @@ trunc0((S-128)*W/128)).\",\"sign\":\"positive\",\"to\":\"gainful-tarsier/ram\",\
 
 [[step]]
 from = "intake_cvtc_idle_source_blend_coefficient/tbl"
-to = "gainful-tarsier/ram"
+to = "intake_cvtc_idle_target_source_byte/ram"
 effect = "multiplies"
 sign = "none"
 via = ["intake_cvtc_idle_source_builder/fn"]

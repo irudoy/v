@@ -29,7 +29,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "consumer"
-to = "exotic-bird/ram"
+to = "signed_request_boundary/fn"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -38,7 +38,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "consumer"
-to = "signed_request_boundary/fn"
+to = "torque_damping_and_iavl_gate_flags/ram"
 type = "depends"
 end = "owner"
 link_role = "consumer"
@@ -181,7 +181,7 @@ value = "mnemonic"
 
 [[link]]
 type = "depends"
-to = "exotic-bird/ram"
+to = "signed_request_boundary/fn"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
@@ -189,7 +189,7 @@ role = "consumer"
 
 [[link]]
 type = "depends"
-to = "signed_request_boundary/fn"
+to = "torque_damping_and_iavl_gate_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

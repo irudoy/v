@@ -64,7 +64,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "brilliant-hamster/ram"
+to = "start_signal_coolant_zero_gate_live/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "didactic-carp/ram"
+to = "start_signal_coolant_zero_gate_saved/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

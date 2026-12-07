@@ -107,14 +107,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "daft-markhor/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "exhaust_cam_edge_phase_b2/ram"
 type = "writer"
 end = "to"
@@ -123,7 +115,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "exhaust_cam_window_edge_count_b2/ram"
+to = "exhaust_cam_second_newest_phase_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -131,7 +123,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "spotted-turaco/ram"
+to = "exhaust_cam_third_newest_phase_b2/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_cam_window_edge_count_b2/ram"
 type = "writer"
 end = "to"
 relies = "structure"

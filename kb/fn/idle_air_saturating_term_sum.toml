@@ -30,7 +30,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "eminent-rottweiler/ram"
+to = "idle_air_aux_sums_term_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fluffy-marmot/ram"
+to = "idle_air_config_offset_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -48,7 +48,43 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "fluffy-peacock/ram"
+to = "idle_air_pair_avg_scaled_term_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_air_rpm_drop_floor_term_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_coolant_addend_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_coolant_normalized_term_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "idle_scaled_map_corr_gated_word/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -58,42 +94,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "idle_selected_curve_term_times_4/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "industrious-robin/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "innocent-turaco/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "mahogany-otter/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "prehistoric-harrier/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

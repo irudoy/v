@@ -1,0 +1,28 @@
+summary = """
+Signed 16-bit percentage-scaled 8x8 map correction \
+sat_s16(trunc0(ffff1750*g/100)) written by idle_scaled_map_correction_update \
+(00044500)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1712"
+former = ["stimulating-turaco/ram/7mfk-ffff1712"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00044572"
+
+[[link]]
+type = "lookup"
+to = "signed_delta_percentage_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "idle_scaled_map_correction_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

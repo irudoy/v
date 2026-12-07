@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit start-signal state byte updated by \
+computed_start_signal_state_update (00038d44) and read by \
+misfire_readiness_gate_periodic_update (000276ea)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f44"
+former = ["rugged-uakari/ram/7mfk-ffff1f44"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027722"
+
+[[link]]
+type = "writer"
+to = "computed_start_signal_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

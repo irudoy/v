@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit state byte loaded from 00012afa while ffff2462.bit6 is set \
+and tested for zero to hold ffff246c.bit7 in \
+idle_curve_latch_and_enable_update (00043aee)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff254d"
+former = ["brass-herring/ram/7mfk-ffff254d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c910"
+
+[[link]]
+type = "lookup"
+to = "idle_enable_latch_hold_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "idle_curve_latch_and_enable_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

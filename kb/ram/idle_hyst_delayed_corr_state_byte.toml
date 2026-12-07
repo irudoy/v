@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit hysteresis-delayed idle correction byte updated by \
+idle_target_floor_and_work_support_adjustment (000420b8) using threshold \
+base ffff1716 and electrical load ffff1742."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1693"
+former = ["urban-ibex/ram/7mfk-ffff1693"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043444"
+
+[[link]]
+type = "lookup"
+to = "correction_hysteresis_threshold_base_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "idle_threshold_and_air_sums_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

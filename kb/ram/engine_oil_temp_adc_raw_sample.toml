@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit raw engine-oil temperature ADC sample written by \
+cyclic_adc_mux_scan_update (000280d8) and filtered by \
+engine_oil_temperature_publisher (0003eb84)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1d5c"
+former = ["exuberant-sidewinder/ram/7mfk-ffff1d5c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00028290"
+
+[[link]]
+type = "reader"
+to = "engine_oil_temperature_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

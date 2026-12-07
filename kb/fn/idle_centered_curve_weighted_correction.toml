@@ -42,7 +42,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "lurking-monkey/ram"
+to = "idle_centered_corr_base_doubled/ram"
 type = "writer"
 end = "to"
 relies = "structure"

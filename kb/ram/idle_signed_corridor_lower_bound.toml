@@ -1,0 +1,20 @@
+summary = """
+Signed 16-bit lower corridor bound looked up from 00014e92 by \
+idle_gate_curve_and_signed_corridor_update (00041750)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff221a"
+former = ["congenial-skink/ram/7mfk-ffff221a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041b82"
+
+[[link]]
+type = "lookup"
+to = "idle_conditional_signed_lower_bound_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

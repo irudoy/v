@@ -91,7 +91,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mahogany-otter/ram"
+to = "idle_coolant_addend_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -1,0 +1,14 @@
+summary = """
+Unsigned 8-bit retained previous-pass copy of common exhaust-CVTC target \
+ffff2327 used by exhaust_vtc_diagnostic_coordinator (0008f168) to measure \
+target change magnitude and by 000bfe88."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff232d"
+former = ["umber-jackal/ram/7mfk-ffff232d"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008f57c"

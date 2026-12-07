@@ -1,0 +1,21 @@
+summary = """
+Bitfield updated by engine_oil_temperature_publisher (0003eb84) and read by \
+periodic_pending_task_dispatcher (000209d8) and coherent_snapshot \
+(00020dfe)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4182"
+former = ["micro-monkey/ram/7mfk-ffff4182"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00020d08"
+
+[[link]]
+type = "writer"
+to = "engine_oil_temperature_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

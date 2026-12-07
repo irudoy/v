@@ -151,7 +151,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "observant-pillbug/ram"
+to = "idle_and_cvtc_prev_cycle_flags_b/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -178,14 +178,6 @@ role = "selector"
 to = "throttle_and_fuel_cut_control_flags_byte/ram"
 type = "selector"
 end = "owner"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "amigurumi-pheasant/ram"
-type = "writer"
-end = "to"
 relies = "structure"
 supports = "identity"
 
@@ -224,6 +216,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exhaust_cvtc_and_idle_enable_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "vtc_enable_and_monitor_hyst_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -520,7 +520,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "observant-pillbug/ram"
+to = "idle_and_cvtc_prev_cycle_flags_b/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

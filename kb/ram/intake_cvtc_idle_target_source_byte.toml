@@ -1,0 +1,29 @@
+summary = """
+Unsigned 8-bit intake-cam idle target source clamp_u8(128 + \
+trunc0((S-128)*W/128)) written by intake_cvtc_idle_source_builder (000bdb66) \
+and selected into intake_cvtc_target by 000bdc66 while ffff24a7.bit1 is \
+set."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1553"
+former = ["gainful-tarsier/ram/7mfk-ffff1553"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcd9e"
+
+[[link]]
+type = "lookup"
+to = "intake_cvtc_idle_source_blend_coefficient/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "intake_cvtc_idle_source_builder/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

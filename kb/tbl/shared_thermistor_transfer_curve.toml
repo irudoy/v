@@ -200,7 +200,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "fluffy-binturong/ram"
+to = "fuel_temp_transfer_curve_output_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

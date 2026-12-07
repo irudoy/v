@@ -43,7 +43,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "exuberant-sidewinder/ram"
+to = "engine_oil_temp_adc_raw_sample/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -60,7 +60,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "beryl-teal/ram"
+to = "engine_oil_temp_adc_filtered_word/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -68,7 +68,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "coral-lynx/ram"
+to = "engine_oil_temp_curve_output_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -76,7 +76,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "micro-monkey/ram"
+to = "engine_oil_temp_filtered_adc_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "oil_temp_and_scheduler_status_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -85,14 +93,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "oil_temperature_did_source/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "prophetic-fox/ram"
 type = "writer"
 end = "to"
 relies = "structure"

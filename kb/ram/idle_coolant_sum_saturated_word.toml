@@ -1,0 +1,20 @@
+summary = """
+Unsigned 16-bit Q8 saturated sum of 0001234a and 00012342 lookups maintained \
+by idle_coolant_curve_pair_sat_sum (0004673c)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15b2"
+former = ["abstract-scorpion/ram/7mfk-ffff15b2"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000467bc"
+
+[[link]]
+type = "lookup"
+to = "idle_coolant_sum_second_addend_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

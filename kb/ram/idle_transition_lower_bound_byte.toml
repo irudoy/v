@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit lower bound L looked up from 00012738 by \
+idle_target_floor_and_work_support_adjustment (000420b8)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1843"
+former = ["free-mongrel/ram/7mfk-ffff1843"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00042780"
+
+[[link]]
+type = "lookup"
+to = "idle_transition_value_lower_bound_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

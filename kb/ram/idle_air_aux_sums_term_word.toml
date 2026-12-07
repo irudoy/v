@@ -1,0 +1,31 @@
+summary = """
+Unsigned 16-bit idle-air auxiliary sum term written by \
+idle_threshold_and_air_sums_update (000464de) and consumed by \
+idle_air_saturating_term_sum (000468b0) and idle_air_coasting_term_update \
+(00047120)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1748"
+former = ["fluffy-peacock/ram/7mfk-ffff1748"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000465a6"
+
+[[link]]
+type = "reader"
+to = "idle_air_coasting_term_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_air_saturating_term_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

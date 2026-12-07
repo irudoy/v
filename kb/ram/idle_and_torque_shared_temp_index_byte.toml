@@ -1,0 +1,37 @@
+summary = """
+Unsigned 8-bit shared temperature/load index byte indexing 00012758 in \
+000420b8, 00012352 in 000473ac, and 00012a2a in 00071650."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10f4"
+former = ["innocent-mayfly/ram/7mfk-ffff10f4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004328c"
+
+[[link]]
+type = "reader"
+to = "fault_gated_paired_compensation_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_target_floor_and_work_support_adjustment/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "torque_multiplier_pair_product_floor/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

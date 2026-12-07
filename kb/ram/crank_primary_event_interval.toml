@@ -141,7 +141,7 @@ relies = "level"
 
 [[link]]
 type = "input"
-to = "classy-bull/ram"
+to = "crank_event_current_capture_u32/ram"
 via = ["event_interval_snapshot_a/fn"]
 layouts = ["7mfk"]
 relies = "structure"

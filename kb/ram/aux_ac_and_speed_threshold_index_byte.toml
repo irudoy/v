@@ -1,0 +1,15 @@
+summary = """
+Unsigned 8-bit operating/mode index byte read by \
+idle_target_floor_and_work_support_adjustment (000420b8), \
+accelerator_pedal_high_state_comparator (00047a56), \
+ac_clutch_pressure_cut_gate_update (000480d8), and 000638b4."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10ec"
+former = ["silky-spider/ram/7mfk-ffff10ec"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004299e"

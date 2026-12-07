@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit scaled pair-average addend computed by \
+idle_air_pair_average_scaled_builder (000466f8) and summed in \
+idle_air_saturating_term_sum (000468b0)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff15ac"
+former = ["industrious-robin/ram/7mfk-ffff15ac"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046724"
+
+[[link]]
+type = "reader"
+to = "idle_air_saturating_term_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

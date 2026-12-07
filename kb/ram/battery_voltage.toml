@@ -360,7 +360,7 @@ role = "writes"
 
 [[link]]
 type = "input"
-to = "amaranth-swine/ram"
+to = "battery_voltage_adc_raw_byte/ram"
 via = ["battery_voltage_publish/fn", "maf_battery_adc_q15_trim_scaler/fn"]
 layouts = ["7mfk"]
 relies = "structure"

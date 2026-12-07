@@ -23,14 +23,6 @@ identity = [0, 1, 2, 3, 4]
 
 [[ledger.dependency]]
 role = "writes"
-to = "amphibian-shrimp/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "diag_status_and_exhaust_cvtc_learning_flags/ram"
 type = "writer"
 end = "to"
@@ -48,6 +40,14 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "exhaust_cvtc_retained_integrators/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "exhaust_vtc_learned_integ_b2_u32/ram"
 type = "writer"
 end = "to"
 relies = "structure"

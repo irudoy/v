@@ -1,0 +1,34 @@
+summary = """
+Unsigned 8-bit rise-rate reload value looked up from 000122ea/coolant reload \
+tables by 000bdb66/000bdc66 and loaded into countdown ffff25ee."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1a1e"
+former = ["arboreal-wrasse/ram/7mfk-ffff1a1e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bdc34"
+
+[[link]]
+type = "lookup"
+to = "intake_cvtc_idle_rise_reload_coolant/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "intake_cvtc_idle_rise_reload_implicit/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "intake_cvtc_coolant_target_conditioner/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

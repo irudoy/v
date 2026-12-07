@@ -172,7 +172,7 @@ ffff173a = clamp(S, 0, \
 
 [[step]]
 from = "idle_coolant_normalizable_gain_curve/tbl"
-to = "eminent-rottweiler/ram"
+to = "idle_coolant_normalized_term_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_coolant_curve_normalized_term_update/fn"]
@@ -192,7 +192,7 @@ ffff1765.\",\"sign\":\"positive\",\"to\":\"eminent-rottweiler/ram\",\"via\":[\"b
 
 [[step]]
 from = "coolant_index_scheduler_snapshot/ram"
-to = "eminent-rottweiler/ram"
+to = "idle_coolant_normalized_term_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_coolant_curve_normalized_term_update/fn"]
@@ -210,7 +210,7 @@ ffff106f indexes 0x1296c; the sign follows the table \
 shape.\",\"sign\":\"none\",\"to\":\"eminent-rottweiler/ram\",\"via\":[\"burrowing-peccary/fn\"]}"""
 
 [[step]]
-from = "eminent-rottweiler/ram"
+from = "idle_coolant_normalized_term_byte/ram"
 to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
@@ -230,7 +230,7 @@ ffff173a.\",\"sign\":\"positive\",\"to\":\"mindful-mamba/ram\",\"via\":[\"thick-
 
 [[step]]
 from = "idle_coolant_addend_curve/tbl"
-to = "mahogany-otter/ram"
+to = "idle_coolant_addend_word/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_coolant_addend_lookup/fn"]
@@ -249,7 +249,7 @@ ffff1230.\",\"sign\":\"positive\",\"to\":\"mahogany-otter/ram\",\"via\":[\"able-
 
 [[step]]
 from = "coolant_index/ram"
-to = "mahogany-otter/ram"
+to = "idle_coolant_addend_word/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_coolant_addend_lookup/fn"]
@@ -267,7 +267,7 @@ coolant index ffff1077 indexes 0x122e2; the sign follows the table \
 shape.\",\"sign\":\"none\",\"to\":\"mahogany-otter/ram\",\"via\":[\"able-crow/fn\"]}"""
 
 [[step]]
-from = "mahogany-otter/ram"
+from = "idle_coolant_addend_word/ram"
 to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"

@@ -1,0 +1,30 @@
+summary = """
+Unsigned 8-bit configuration-gated idle-air offset byte written by \
+idle_air_config_offset_builder (0004462e) and summed in 000468b0 and \
+00041db6."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f62"
+former = ["innocent-turaco/ram/7mfk-ffff1f62"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041dee"
+
+[[link]]
+type = "reader"
+to = "idle_air_saturating_term_sum/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "idle_signed_ratio_to_offset_binary_byte/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

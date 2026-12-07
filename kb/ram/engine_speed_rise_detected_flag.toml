@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit engine-speed rise flag set by \
+engine_speed_byte_and_rise_flag_update (0003846e) and evaluated in \
+computed_start_signal_state_update (00038d44)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2219"
+former = ["steady-ladybug/ram/7mfk-ffff2219"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000384c6"
+
+[[link]]
+type = "writer"
+to = "engine_speed_byte_and_rise_flag_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

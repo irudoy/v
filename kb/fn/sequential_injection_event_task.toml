@@ -96,6 +96,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
+to = "crank_tooth_event_sync_state_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
 to = "injection_start_intra_event_snap/ram"
 type = "reader"
 end = "to"
@@ -115,15 +124,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "knock_channel_primary/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
-to = "quiet-wolverine/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -156,7 +156,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "engine_event_injection_counter_byte/ram"
+to = "crank_event_injection_lead_mode_flags/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -164,7 +164,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "flawless-silkworm/ram"
+to = "engine_event_injection_counter_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -767,7 +767,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "flawless-silkworm/ram"
+to = "crank_event_injection_lead_mode_flags/ram"
 slot = "bit5"
 via = ["sequential_injection_event_task/fn"]
 layouts = ["7mfk"]

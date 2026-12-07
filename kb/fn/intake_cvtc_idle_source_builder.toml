@@ -87,7 +87,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "gainful-tarsier/ram"
+to = "intake_cvtc_idle_target_source_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

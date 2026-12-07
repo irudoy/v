@@ -1,0 +1,22 @@
+summary = """
+Unsigned 8-bit slew/IIR-blended total idle-air load compensation written by \
+idle_air_total_load_comp_blend (00046628) and read by 00041db6 and \
+000466a6."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1763"
+former = ["wisteria-toad/ram/7mfk-ffff1763"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041de0"
+
+[[link]]
+type = "reader"
+to = "idle_signed_ratio_to_offset_binary_byte/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

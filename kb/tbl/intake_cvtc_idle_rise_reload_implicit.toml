@@ -58,7 +58,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 [[ledger.dependency]]
 role = "writes"
-to = "arboreal-wrasse/ram"
+to = "intake_cvtc_idle_rise_reload_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

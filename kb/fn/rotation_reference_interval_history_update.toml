@@ -92,7 +92,23 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "macho-hound/ram"
+to = "crank_ref_interval_ready_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_ref_interval_sample_age_a/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "crank_ref_interval_sample_age_b/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -109,22 +125,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "misfire_tooth_9_interval_pending_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "nimble-malkoha/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "opal-bug/ram"
 type = "writer"
 end = "to"
 relies = "structure"

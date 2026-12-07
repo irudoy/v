@@ -1,0 +1,39 @@
+summary = """
+Unsigned 8-bit live engine speed min(255, ffff1196>>8) (50 RPM/count) \
+written by engine_speed_scaled_state_publisher (000384fe), snapshotted to \
+engine_speed_rpm_div_50_snapshot by coherent_snapshot (00020dfe), and read \
+by misfire monitors."""
+note = ["The pre-snapshot engine-speed byte uses RPM/50 counts."]
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff11e6"
+former = ["aquamarine-spaniel/ram/7mfk-ffff11e6"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003858a"
+
+[[link]]
+type = "reader"
+to = "coherent_snapshot/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "reader"
+to = "misfire_five_channel_sample_accumulator/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"
+
+[[link]]
+type = "writer"
+to = "engine_speed_scaled_state_publisher/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

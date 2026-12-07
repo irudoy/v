@@ -44,7 +44,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "selector"
-to = "amigurumi-pheasant/ram"
+to = "vtc_enable_and_monitor_hyst_flags/ram"
 type = "selector"
 end = "owner"
 relies = "structure"
@@ -128,7 +128,7 @@ supports = "identity"
 
 [[link]]
 type = "selector"
-to = "amigurumi-pheasant/ram"
+to = "vtc_enable_and_monitor_hyst_flags/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

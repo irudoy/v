@@ -161,15 +161,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "aquamarine-spaniel/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "battery_voltage/ram"
 type = "reader"
 end = "to"
@@ -216,6 +207,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "engine_control_mode_flags_live_byte/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "engine_speed_rpm_div_50_live/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -314,15 +314,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "liberal-falcon/ram"
-type = "reader"
-end = "to"
-link_role = "indexed_by"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "indexed_by"
 to = "normalized_bfs_live/ram"
 type = "reader"
 end = "to"
@@ -351,6 +342,15 @@ supports = "identity"
 [[ledger.dependency]]
 role = "indexed_by"
 to = "rpm_div_12p5_source_word/ram"
+type = "reader"
+end = "to"
+link_role = "indexed_by"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "indexed_by"
+to = "rpm_div_25_live_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"

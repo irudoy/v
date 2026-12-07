@@ -1,0 +1,21 @@
+summary = """
+Unsigned 8-bit vehicle-speed coordinate (ffff110e or offset-adjusted) formed \
+by idle_air_coasting_term_update (00047120) to index coasting ceiling curve \
+00011ff6."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1a7a"
+former = ["stirring-eagle/ram/7mfk-ffff1a7a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000471f2"
+
+[[link]]
+type = "writer"
+to = "idle_air_coasting_term_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

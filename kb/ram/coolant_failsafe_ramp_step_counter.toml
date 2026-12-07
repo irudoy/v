@@ -31,7 +31,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "festive-lemming/ram"
+to = "coolant_failsafe_ramp_tick_countdown/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -127,7 +127,7 @@ relies = "structure"
 
 [[link]]
 type = "input"
-to = "festive-lemming/ram"
+to = "coolant_failsafe_ramp_tick_countdown/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

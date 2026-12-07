@@ -74,7 +74,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "efficient-toucan/ram"
+to = "idle_air_norm_blend_corr_word/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "idle_air_norm_blend_factor_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -83,14 +91,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "idle_target_rpm_mul_5p12_word/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "witty-tanuki/ram"
 type = "writer"
 end = "to"
 relies = "structure"

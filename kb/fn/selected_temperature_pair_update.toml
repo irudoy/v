@@ -94,7 +94,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "dainty-starling/ram"
+to = "coolant_start_selected_aux_temp_prev/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -138,14 +138,6 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "charming-oarfish/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
 to = "coolant/ram"
 type = "writer"
 end = "to"
@@ -154,7 +146,15 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "daffodil-fennec/ram"
+to = "coolant_post_start_latched_raw_byte/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
+to = "coolant_start_selected_aux_temp_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"

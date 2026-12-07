@@ -72,7 +72,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "groovy-coyote/ram"
+to = "idle_slew_branch_bypass_selector/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

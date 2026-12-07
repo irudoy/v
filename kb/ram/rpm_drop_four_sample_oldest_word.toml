@@ -1,0 +1,22 @@
+summary = """
+Unsigned 16-bit oldest RPM/12.5 sample in the 4-sample ring buffer \
+maintained by positive_rpm_drop_filter (0003e1da) to form ffff1f76 - \
+ffff114a."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1f76"
+former = ["cinnamon-crayfish/ram/7mfk-ffff1f76"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003e1fe"
+
+[[link]]
+type = "reader"
+to = "positive_rpm_drop_filter/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+role = "indexed_by"

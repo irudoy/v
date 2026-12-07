@@ -81,7 +81,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "active-bullfrog/ram"
+to = "idle_opening_area_coolant_base_word/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

@@ -57,7 +57,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "threshold"
-to = "fluffy-marmot/ram"
+to = "idle_air_rpm_drop_floor_term_byte/ram"
 type = "threshold"
 end = "owner"
 relies = "structure"
@@ -65,7 +65,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "vivacious-nyala/ram"
+to = "idle_air_rpm_drop_floor_lookup_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -259,7 +259,7 @@ supports = "identity"
 
 [[link]]
 type = "threshold"
-to = "fluffy-marmot/ram"
+to = "idle_air_rpm_drop_floor_term_byte/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"

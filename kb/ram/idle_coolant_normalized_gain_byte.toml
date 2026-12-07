@@ -1,0 +1,28 @@
+summary = """
+Unsigned 8-bit coolant-indexed gain byte from 0001296c written by \
+idle_coolant_curve_normalized_gain_update (0006e3d8) and consumed by \
+0006e442 and 0006e490."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff1766"
+former = ["nickel-adder/ram/7mfk-ffff1766"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006e440"
+
+[[link]]
+type = "lookup"
+to = "idle_coolant_normalizable_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "writer"
+to = "idle_coolant_curve_normalized_gain_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

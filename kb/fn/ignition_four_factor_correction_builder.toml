@@ -74,6 +74,14 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
+to = "idle_coasting_and_ign_window_flags/ram"
+type = "writer"
+end = "to"
+relies = "structure"
+supports = "identity"
+
+[[ledger.dependency]]
+role = "writes"
 to = "ignition_four_factor_window_retard/ram"
 type = "writer"
 end = "to"
@@ -91,14 +99,6 @@ supports = "identity"
 [[ledger.dependency]]
 role = "writes"
 to = "ignition_window_mult_factor_c_byte/ram"
-type = "writer"
-end = "to"
-relies = "structure"
-supports = "identity"
-
-[[ledger.dependency]]
-role = "writes"
-to = "stimulating-guppy/ram"
 type = "writer"
 end = "to"
 relies = "structure"

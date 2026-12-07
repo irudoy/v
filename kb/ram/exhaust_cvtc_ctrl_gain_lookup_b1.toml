@@ -1,0 +1,28 @@
+summary = """
+Unsigned 16-bit Bank 1 exhaust eVTC controller gain/feedforward surface \
+lookup initialized by cvtc_channel_neutral_state_initializer (000bced0) and \
+updated from exhaust_cvtc_ctrl_gain_surface_b1."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff13e0"
+former = ["mustard-muskox/ram/7mfk-ffff13e0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bcfb0"
+
+[[link]]
+type = "lookup"
+to = "exhaust_cvtc_ctrl_gain_surface_b1/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "exhaust_cvtc_ctrl_gain_surface_b2/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

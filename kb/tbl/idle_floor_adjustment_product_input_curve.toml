@@ -51,7 +51,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "convivial-ibex/ram"
+to = "idle_floor_adj_base_curve_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"
@@ -59,7 +59,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "practical-snake/ram"
+to = "idle_floor_adj_q7_product_byte/ram"
 type = "lookup"
 end = "to"
 relies = "structure"

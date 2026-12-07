@@ -1,0 +1,20 @@
+summary = """
+Unsigned 8-bit start-signal qualification/holdoff timer maintained by \
+computed_start_signal_state_update (00038d44)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff25a4"
+former = ["fortunate-walrus/ram/7mfk-ffff25a4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002cff0"
+
+[[link]]
+type = "writer"
+to = "computed_start_signal_state_update/fn"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

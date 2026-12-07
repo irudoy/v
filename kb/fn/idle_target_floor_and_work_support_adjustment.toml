@@ -67,7 +67,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "innocent-mayfly/ram"
+to = "idle_and_torque_shared_temp_index_byte/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -119,7 +119,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "idle_work_support_adjustment/ram"
+to = "idle_target_rpm_lower_bound_byte/ram"
 type = "writer"
 end = "to"
 relies = "structure"
@@ -127,7 +127,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "mighty-caracara/ram"
+to = "idle_work_support_adjustment/ram"
 type = "writer"
 end = "to"
 relies = "structure"

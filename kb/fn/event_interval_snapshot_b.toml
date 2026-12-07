@@ -30,7 +30,7 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "classy-bull/ram"
+to = "crank_event_current_capture_u32/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -39,7 +39,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "jasper-bandicoot/ram"
+to = "crank_secondary_prev_event_capture/ram"
 type = "reader"
 end = "to"
 link_role = "indexed_by"
@@ -56,7 +56,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "writes"
-to = "jasper-bandicoot/ram"
+to = "crank_secondary_prev_event_capture/ram"
 type = "writer"
 end = "to"
 relies = "structure"

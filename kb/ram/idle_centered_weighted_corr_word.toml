@@ -1,0 +1,28 @@
+summary = """
+Signed 16-bit centered weighted idle correction sat_s16(ffff17de - ffff19a8) \
+written by idle_centered_curve_weighted_correction (00046c70) and consumed \
+by idle_air_target_floor_apply (000474a4)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff17dc"
+former = ["wealthy-roadrunner/ram/7mfk-ffff17dc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000470a6"
+
+[[link]]
+type = "lookup"
+to = "idle_centered_correction_subtract_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"
+
+[[link]]
+type = "lookup"
+to = "weighted_correction_centered_q6_gain_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

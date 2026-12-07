@@ -1,0 +1,20 @@
+summary = """
+Signed 16-bit upper corridor bound looked up from 00014caa by \
+idle_gate_curve_and_signed_corridor_update (00041750)."""
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff202e"
+former = ["ginger-sheep/ram/7mfk-ffff202e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00041b96"
+
+[[link]]
+type = "lookup"
+to = "idle_signed_corridor_upper_bound_curve/tbl"
+layouts = ["7mfk"]
+reverse_relies = "structure"
+reverse_supports = "identity"

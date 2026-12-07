@@ -50,7 +50,7 @@ supports = "identity"
 
 [[ledger.dependency]]
 role = "indexed_by"
-to = "observant-pillbug/ram"
+to = "idle_and_cvtc_prev_cycle_flags_b/ram"
 type = "input"
 end = "owner"
 relies = "structure"
@@ -113,7 +113,7 @@ supports = "identity"
 
 [[link]]
 type = "input"
-to = "observant-pillbug/ram"
+to = "idle_and_cvtc_prev_cycle_flags_b/ram"
 layouts = ["7mfk"]
 relies = "structure"
 supports = "identity"
