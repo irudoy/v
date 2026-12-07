@@ -270,18 +270,29 @@ def test_live_rpm_adjustment_res_set_tachometer_and_coexistence():
 
 
 def test_stationary_failed_attempt_and_dashboard_feedback():
-    cal = _calibration(stationary_enable_mask=0)  # Disabled on all maps
+    cal = _calibration(stationary_enable_mask=0, rolling_enable_mask=0)  # Disabled on all maps
     table = _table()
-    # Brake held with gas released -> normal stop at traffic light, no failure lamp!
+    # Brake held with gas released -> normal stop at traffic light, TRIGGER_HELD clear (RICF v2 free).
     s_idle = lc.step(
         lc.RuntimeState(),
         _stationary_inputs(pedal=0, accel_pressed=False, brake_pressed=True),
         cal,
         table,
     ).state
+    assert not (s_idle.flags & lc.Flag.TRIGGER_HELD)
     assert lc.apply_dashboard_feedback(s_idle, 0x02) == 0x02
 
-    # Brake + gas pressed on disabled map -> failed attempt shows CRUISE-only (0x50).
+    # Moving brake + light pedal without CANCEL -> must NOT assert TRIGGER_HELD or state 5!
+    s_moving_brake = lc.step(
+        lc.RuntimeState(),
+        _rolling_inputs(button=lc.BUTTON_RELEASED, brake_pressed=True, pedal=20),
+        cal,
+        table,
+    ).state
+    assert not (s_moving_brake.flags & lc.Flag.TRIGGER_HELD)
+    assert lc.apply_dashboard_feedback(s_moving_brake, 0x02) == 0x02
+
+    # Brake + gas pressed on disabled map while stationary -> TRIGGER_HELD set, CRUISE-only (0x50).
     s_fail = lc.step(
         lc.RuntimeState(),
         _stationary_inputs(pedal=150, accel_pressed=True, brake_pressed=True),
@@ -289,7 +300,31 @@ def test_stationary_failed_attempt_and_dashboard_feedback():
         table,
     ).state
     assert s_fail.abort_reason == lc.AbortReason.MAP_DISABLED
+    assert s_fail.flags & lc.Flag.TRIGGER_HELD
     assert lc.apply_dashboard_feedback(s_fail, 0x02) == 0x52
+
+
+def test_stationary_approach_band_exit_before_next_tooth_does_not_corrupt():
+    cal = _calibration(stationary_trim_band_native=32)
+    table = _table()
+    # Enter ACTIVE inside approach band -> applied_trim becomes 40 on tooth ISR.
+    s = lc.step(lc.RuntimeState(), _stationary_inputs(rpm_native=300), cal, table).state
+    s = lc.ignition_step(s, 80, cal, table)
+    assert s.active_max_trim == 40 and s.applied_trim == 40
+
+    # Engine drops below approach band before next tooth ISR: active_max_trim drops to 0 while applied_trim is 40.
+    s = lc.step(s, _stationary_inputs(rpm_native=250), cal, table).state
+    assert s.phase == lc.Phase.ACTIVE
+    assert s.active_max_trim == 0 and s.applied_trim == 40
+
+    # Next engine tick before tooth ISR must remain structurally valid (no STATE_CORRUPT).
+    s = lc.step(s, _stationary_inputs(rpm_native=255), cal, table).state
+    assert s.phase == lc.Phase.ACTIVE
+    assert s.abort_reason == lc.AbortReason.NONE
+
+    # Next tooth ISR restores stock timing cleanly.
+    s = lc.ignition_step(s, 80, cal, table)
+    assert s.effective_command == 80 and s.applied_trim == 0
 
 
 def test_spark_event_misfire_latch_and_state_roundtrip():

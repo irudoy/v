@@ -256,7 +256,7 @@ class Calibration:
     stationary_max_speed: int = 50          # 5.0 km/h (0.1 km/h units)
     rolling_min_speed: int = 200            # 20.0 km/h
     rolling_max_speed: int = 1200           # 120.0 km/h (0 disables upper bound)
-    min_rpm_native: int = 80                # 1000 RPM
+    min_rpm_native: int = 40                # 500 RPM (above 0 so MSCF v2 RPM==0 stays disjoint)
     stationary_min_pedal: int = 100         # ~45% pedal on 0xFFFF2672 (45..170)
     rolling_min_pedal: int = 1
     stationary_trim_band_native: int = 32   # 400 RPM approach band (0 = immediate)
@@ -733,7 +733,10 @@ def evaluate_gates(
     if branch == Branch.STATIONARY:
         if not (inputs.ascd_status & MAIN_PRESSED_MASK):
             flags |= Flag.MAIN_RELEASED
-        gate(inputs.brake_pressed, Flag.TRIGGER_HELD, AbortReason.BRAKE_RELEASED)
+        stationary_pedal_ok = valid and _integer(inputs.pedal, calibration.stationary_min_pedal, 65535)
+        if inputs.brake_pressed and stationary_pedal_ok:
+            flags |= Flag.TRIGGER_HELD
+        gate(inputs.brake_pressed, Flag(0), AbortReason.BRAKE_RELEASED)
     else:
         gate(not (inputs.ascd_status & MAIN_PRESSED_MASK), Flag.MAIN_RELEASED, AbortReason.MAIN_PRESSED)
         gate(inputs.button == BUTTON_CANCEL, Flag.TRIGGER_HELD, AbortReason.BUTTON_INVALID)
@@ -1239,13 +1242,8 @@ def apply_dashboard_feedback(
         value = ASCD_FEEDBACK_CRUISE_SET
     elif state.phase == Phase.COOLDOWN:
         value = ASCD_FEEDBACK_OFF
-    elif state.phase == Phase.IDLE and state.abort_reason != AbortReason.NONE:
-        rolling_attempt = bool(state.flags & Flag.TRIGGER_HELD) and not bool(state.flags & Flag.BRAKE_HELD)
-        stationary_attempt = bool(state.flags & Flag.BRAKE_HELD) and bool(state.flags & Flag.PEDAL_OK)
-        if rolling_attempt or stationary_attempt:
-            value = ASCD_FEEDBACK_CRUISE
-        else:
-            return serialized_status
+    elif state.phase == Phase.IDLE and state.abort_reason != AbortReason.NONE and (state.flags & Flag.TRIGGER_HELD):
+        value = ASCD_FEEDBACK_CRUISE
     else:
         return serialized_status
     return (serialized_status & ~ASCD_FEEDBACK_MASK) | value

@@ -237,7 +237,7 @@ RAM (reset to the ROM map default on every ECU restart):
 | `+0x0A` | 2 | `H` | `stationary_max_speed` | `1..65535` (`50` = `5.0 km/h`) |
 | `+0x0C` | 2 | `H` | `rolling_min_speed` | `stationary_max_speed..65535` (`200` = `20.0 km/h`) |
 | `+0x0E` | 2 | `H` | `rolling_max_speed` | `0` or `>= rolling_min_speed` (`1200` = `120.0 km/h`) |
-| `+0x10` | 2 | `H` | `min_rpm_native` | `1..32766` (`80` = `1000 RPM`) |
+| `+0x10` | 2 | `H` | `min_rpm_native` | `1..654` (`40` = `500 RPM`, strictly above `0` so `MSCF` v2 `RPM == 0` stays disjoint) |
 | `+0x12` | 2 | `H` | `stationary_min_pedal` | `1..65535` (`100`) |
 | `+0x14` | 2 | `H` | `rolling_min_pedal` | `0..65535` (`1`) |
 | `+0x16` | 2 | `H` | `stationary_trim_band_native` | `0..32767` (`32` = `400 RPM`) |
