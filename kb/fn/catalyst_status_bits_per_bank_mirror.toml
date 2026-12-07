@@ -1,0 +1,17 @@
+title = "Catalyst diagnostic per-bank status bits mirror"
+summary = """
+Mirrors per-bank catalyst monitor completion, closed-loop, and active flags \
+into bits 2, 3, and 7 of the bank status byte."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a398e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a398e"

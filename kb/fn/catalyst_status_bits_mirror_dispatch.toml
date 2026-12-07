@@ -1,0 +1,16 @@
+title = "Catalyst diagnostic status bits mirror dispatcher"
+summary = """
+Updates global and both Bank 1/2 catalyst diagnostic status mirror bytes."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a39f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a39f8"

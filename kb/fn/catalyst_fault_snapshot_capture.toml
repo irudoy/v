@@ -1,0 +1,17 @@
+title = "Catalyst fault metric and threshold snapshot capture"
+summary = """
+Snapshots the measured bank catalyst index and calibration limit 0x08970 \
+when a degradation event is recorded."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a2072"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2072"

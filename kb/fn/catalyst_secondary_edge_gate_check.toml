@@ -1,0 +1,17 @@
+title = "Catalyst secondary monitor crossing-count gate"
+summary = """
+Enables secondary catalyst accumulation once crossing count reaches \
+threshold 0x089d0 and front/rear O2 states are opposite."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a2c8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2c8e"

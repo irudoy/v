@@ -1,0 +1,17 @@
+title = "Catalyst per-bank oscillation direction latch"
+summary = """
+Latches mutually exclusive lean/rich oscillation state bits for the \
+specified catalyst bank."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a18de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a18de"

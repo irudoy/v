@@ -1,0 +1,17 @@
+title = "Catalyst secondary monitor settle and hold timers"
+summary = """
+Manages entry debounce and dropout hold timers (0x0848e, 0x08356, 0x08359) \
+for the secondary catalyst OSC monitor."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a2bd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2bd8"

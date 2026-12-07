@@ -1,0 +1,17 @@
+title = "A/F closed-loop adjustment workspace initializer"
+summary = """
+Initializes the Bank 1/2 A/F adjustment workspace structures, nominal 0x6400 \
+lambda references, 0xFFFF extrema slots, integrators, and control flags."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a0cdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a0cdc"

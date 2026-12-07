@@ -1,0 +1,17 @@
+title = "Catalyst primary accumulators and flags reset"
+summary = """
+Reloads sample timers and zeroes the per-bank 32-bit accumulators, sample \
+count, and 5 active stage flags."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3b3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3b3c"

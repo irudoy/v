@@ -1,0 +1,17 @@
+title = "Catalyst secondary monitor per-bank window reset"
+summary = """
+Clears per-bank sample counters and active flags and sets the window-reset \
+latch for the secondary catalyst monitor."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a2f16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2f16"

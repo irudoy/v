@@ -1,0 +1,17 @@
+title = "Catalyst primary monitor full bank reset"
+summary = """
+Calls accumulator reset and additionally clears peak-hold extrema \
+(0xFF/0x00), summary counters, and OBD readiness bit for the active bank."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3ba8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3ba8"

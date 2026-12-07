@@ -1,0 +1,19 @@
+title = "Catalyst efficiency monitor periodic coordinator"
+summary = """
+Top-level periodic coordinator for Bank 1/2 catalyst efficiency monitoring: \
+handles reset, warmup timers, preconditions, metric integration, \
+catalyst_and_rear_o2_heater_command_dispatch, status mirrors, and IUMPR \
+denominator."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3ea0"

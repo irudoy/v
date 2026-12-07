@@ -1,0 +1,17 @@
+title = "Catalyst thermal readiness flag updater"
+summary = """
+Tracks sustained operating time above catalyst temperature threshold 0x087ec \
+and sets or clears thermal-ready bit 4 at base+0x0c."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a1882"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a1882"

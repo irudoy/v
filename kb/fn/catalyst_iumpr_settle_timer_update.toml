@@ -1,0 +1,17 @@
+title = "Catalyst IUMPR settle and dropout timer updater"
+summary = """
+Maintains the catalyst IUMPR sustain timer (0x08359) and dropout grace timer \
+(0x0848e) before setting the qualifying integration bit."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a36d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a36d4"

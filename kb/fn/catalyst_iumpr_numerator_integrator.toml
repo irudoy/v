@@ -1,0 +1,18 @@
+title = "Catalyst IUMPR exhaust-flow numerator integrator"
+summary = """
+Accumulates exhaust flow into a 32-bit bank total, counts completed segments \
+up to 0x08b0e, and increments Bank 1/2 IUMPR numerators with 0xFFFF overflow \
+halving."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a375e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a375e"

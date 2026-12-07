@@ -1,0 +1,15 @@
+title = "Diagnostic monitor no-op thunk stub"
+summary = "Two-instruction thunk jumping to empty stub 000a3fea."
+level = "code"
+role = "service"
+block = "ignition_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3f6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3f6c"

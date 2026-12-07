@@ -1,0 +1,18 @@
+title = "Catalyst IUMPR denominator increment and clear service"
+summary = """
+Increments the shared 16-bit catalyst IUMPR denominator once per drive cycle \
+(halving numerators on 0xFFFF overflow) and clears all IUMPR counters on \
+diagnostic reset."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3dc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3dc0"

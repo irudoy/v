@@ -1,0 +1,17 @@
+title = "Catalyst primary monitor abort-reset checker"
+summary = """
+Checks pending abort flags on Bank 1 and Bank 2 and clears primary catalyst \
+accumulators and flags when triggered."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3a48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3a48"

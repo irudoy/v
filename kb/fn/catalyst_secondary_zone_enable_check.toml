@@ -1,0 +1,17 @@
+title = "Catalyst secondary monitor operating-zone evaluator"
+summary = """
+Evaluates RPM, load, exhaust flow, fuel trim, DFCO, purge, and speed windows \
+for the secondary catalyst OSC monitor bank enable bit."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a27ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a27ce"

@@ -1,0 +1,17 @@
+title = "Catalyst metric dual-threshold comparator"
+summary = """
+Compares the scaled bank catalyst metric against low and high calibration \
+limits at 0x08b0e and 0x08b0f to update pass/fail flags."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a2e78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2e78"

@@ -1,0 +1,17 @@
+title = "Catalyst measurement settle-time debounce gate"
+summary = """
+Reloads settle timer 0x0835a whenever entry conditions drop and sets the \
+measurement-active bank bit once settling completes."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a1fa6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a1fa6"

@@ -1,0 +1,17 @@
+title = "Catalyst thermal readiness delay target selector"
+summary = """
+Selects either zero or calibration delay 0x087f0 depending on whether the \
+warmup counter reached threshold 0x08798."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a1866"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a1866"

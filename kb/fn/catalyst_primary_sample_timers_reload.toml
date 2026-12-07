@@ -1,0 +1,17 @@
+title = "Catalyst primary sample timers reload helper"
+summary = """
+Reloads per-bank primary catalyst sample pacing timers from calibration \
+bytes 0x08b27 and 0x08979."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3ad4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3ad4"

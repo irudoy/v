@@ -1,0 +1,18 @@
+title = "Dual-bank A/F closed-loop error and step-gate service"
+summary = """
+Computes saturated Bank 1/2 A/F tracking deltas, increments transition \
+timers, gates active correction flags, computes Q15 proportional step around \
+nominal 0x6400, and latches prior bank state."""
+level = "code"
+role = "service"
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a0a30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a0a30"

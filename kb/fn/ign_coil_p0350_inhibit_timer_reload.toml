@@ -1,0 +1,17 @@
+title = "Ignition coil P0350 monitor inhibit timer reload"
+summary = """
+Reloads the 30-tick (0x1E) P0350 primary ignition monitor inhibit timer at \
+base+0x39 when cranking or power-supply inhibit flags are set."""
+level = "code"
+role = "service"
+block = "ignition_output/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3f78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3f78"

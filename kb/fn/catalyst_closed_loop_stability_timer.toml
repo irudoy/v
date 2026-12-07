@@ -1,0 +1,17 @@
+title = "Catalyst closed-loop stability debounce timer"
+summary = """
+Verifies closed-loop stability, absence of purge/DFCO disturbances, and \
+debounce timer 0x08355 before setting the bank stability flag."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a1c06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a1c06"

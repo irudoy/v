@@ -1,0 +1,18 @@
+title = "Catalyst primary and secondary operating-zone check"
+summary = """
+Evaluates RPM, load, vehicle speed, fuel-trim, and exhaust-flow bounds for \
+both primary and secondary catalyst monitor operating windows and updates \
+the zone bitfield at base+8."""
+level = "code"
+role = "monitor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a1974"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a1974"

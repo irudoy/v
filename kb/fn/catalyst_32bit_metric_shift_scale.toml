@@ -1,0 +1,18 @@
+title = "Catalyst 32-bit accumulator saturating left-shift scaler"
+summary = """
+Left-shifts the per-bank 32-bit catalyst metric accumulator by calibration \
+shift 0x08b26 with saturation, stores the top byte, and clears the \
+accumulator."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a2cfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a2cfc"

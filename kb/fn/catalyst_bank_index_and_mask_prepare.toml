@@ -1,0 +1,17 @@
+title = "Catalyst monitor bank index and bitmask helper"
+summary = """
+Derives the current bank bitmask, bank index, 1-based bank flag, and parity \
+offset from the active catalyst bank selector."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a192c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a192c"

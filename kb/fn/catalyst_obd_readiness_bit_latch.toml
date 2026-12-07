@@ -1,0 +1,17 @@
+title = "Catalyst OBD-II readiness completion bit latch"
+summary = """
+Sets bank completion bits and latches OBD-II Mode 01 catalyst readiness bit \
+0 at base+8 once all active banks have passed."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3cfe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3cfe"

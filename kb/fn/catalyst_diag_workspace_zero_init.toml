@@ -1,0 +1,16 @@
+title = "Catalyst diagnostic workspace 20-byte zero init"
+summary = """
+Zero-initializes the 20-byte catalyst diagnostic state structure on reset."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a17dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a17dc"

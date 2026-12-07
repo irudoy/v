@@ -1,0 +1,17 @@
+title = "Catalyst primary monitor dual-bank reset dispatcher"
+summary = """
+Selects Bank 1 (and Bank 2 when dual-bank mode is enabled in 0x186c8[6]) and \
+invokes full primary catalyst bank reset."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a3a14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a3a14"

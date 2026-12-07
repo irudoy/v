@@ -1,0 +1,17 @@
+title = "Catalyst monitor preconditions pipeline dispatcher"
+summary = """
+Runs bank mask setup, operating-zone check, closed-loop stability timer, \
+upstream-fault inhibit check, entry combiner, and measurement settle gate."""
+level = "code"
+role = "dispatch"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a23b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a23b6"

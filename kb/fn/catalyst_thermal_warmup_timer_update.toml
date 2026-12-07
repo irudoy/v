@@ -1,0 +1,17 @@
+title = "Catalyst thermal warmup ramp timer updater"
+summary = """
+Increments or decrements the catalyst thermal warmup counter against \
+calibration thresholds at 0x087ef and 0x08797."""
+level = "code"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "000a1824"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a1824"
