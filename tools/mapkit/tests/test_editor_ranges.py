@@ -89,6 +89,38 @@ def test_complete_json_extent_must_fit_one_builder_range(kind):
         editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x12), (0x12, 0x14)))
 
 
+def test_json_mirror_addresses_must_fit_builder_ranges():
+    rom_entry = {
+        "tables": [{
+            "name": "probe",
+            "type": "2D",
+            "address": 0x10,
+            "mirrors": [0x20],
+            "storage_type": "uint16",
+            "size_x": 2,
+            "size_y": 1,
+            "x_axis": {
+                "kind": "rom",
+                "address": 0x30,
+                "mirrors": [0x40],
+                "storage_type": "uint16",
+                "length": 2,
+            },
+        }]
+    }
+    editor_ranges.require_json_coverage(
+        "probe", rom_entry, ((0x10, 0x14), (0x20, 0x24), (0x30, 0x34), (0x40, 0x44))
+    )
+    with pytest.raises(ValueError, match="mirror"):
+        editor_ranges.require_json_coverage(
+            "probe", rom_entry, ((0x10, 0x14), (0x30, 0x34), (0x40, 0x44))
+        )
+    with pytest.raises(ValueError, match="x_axis mirror"):
+        editor_ranges.require_json_coverage(
+            "probe", rom_entry, ((0x10, 0x14), (0x20, 0x24), (0x30, 0x34))
+        )
+
+
 def test_protected_axis_labels_use_exact_image_points_without_mutating_facts():
     image = romkit.Image("probe", None, bytes.fromhex("00001000"))
     axis = dict(addr="00000000", len=2, storagetype="uint16", scale_expr="x*100/40960")

@@ -289,6 +289,166 @@ def _table_shape(m: dict) -> tuple[str, int, int]:
     return "2D", int(m["width"]), 1
 
 
+def _normalize_mirror_addrs(primary: int, mirrors) -> list[int]:
+    if not mirrors:
+        return []
+    return sorted({int(addr) for addr in mirrors if int(addr) != primary})
+
+
+def _axis_byte_len(axis: dict) -> int:
+    return editor_ranges.STORAGE_BYTES[axis["storage_type"]] * int(axis["length"])
+
+
+def _table_byte_len(table: dict) -> int:
+    if table["type"] == "Switch":
+        return max(
+            len(bytes.fromhex(st["data_hex"]))
+            for st in (table.get("states") or ())
+        )
+    return (
+        editor_ranges.STORAGE_BYTES[table["storage_type"]]
+        * int(table.get("size_x", 1))
+        * int(table.get("size_y", 1))
+    )
+
+
+def _mirror_match_key(name: str) -> tuple[str, str] | None:
+    """Return ``(primary_lookup_name, merged_display_name)`` if ``name`` is a mirror copy."""
+    if name.endswith(" - Validation Copy"):
+        base = name[: -len(" - Validation Copy")]
+        return f"{base} - Primary", base
+    if name.endswith(", Second Copy [stored count]"):
+        base = name[: -len(", Second Copy [stored count]")]
+        return f"{base} [stored count]", f"{base} [stored count]"
+    if name.endswith(", Second Copy"):
+        base = name[: -len(", Second Copy")]
+        return base, base
+    return None
+
+
+def _verify_mirror_bytes(
+    rom_name: str,
+    label: str,
+    primary_addr: int,
+    mirror_addr: int,
+    byte_len: int,
+    image_bytes: bytes | None,
+) -> None:
+    if image_bytes is None:
+        return
+    p_slice = image_bytes[primary_addr : primary_addr + byte_len]
+    m_slice = image_bytes[mirror_addr : mirror_addr + byte_len]
+    if p_slice != m_slice:
+        raise ValueError(
+            f"{rom_name}: stock mirror mismatch for {label} "
+            f"(primary 0x{primary_addr:05X} != mirror 0x{mirror_addr:05X}, {byte_len} bytes)"
+        )
+
+
+def _fold_mirrored_tables(
+    tables: list[dict],
+    *,
+    rom_name: str,
+    image_bytes: bytes | None = None,
+) -> list[dict]:
+    """Fold paired validation/second-copy entries into synchronized mirror lists."""
+    by_name: dict[str, dict] = {t["name"]: t for t in tables}
+    folded_mirror_ids: set[str] = set()
+    renames: dict[int, str] = {}
+
+    for mirror in tables:
+        match = _mirror_match_key(mirror["name"])
+        if match is None:
+            continue
+        primary_lookup, merged_name = match
+        primary = by_name.get(primary_lookup)
+        if primary is None or primary is mirror:
+            continue
+        if (
+            primary["type"] != mirror["type"]
+            or primary["storage_type"] != mirror["storage_type"]
+            or primary["endian"] != mirror["endian"]
+            or primary["size_x"] != mirror["size_x"]
+            or primary["size_y"] != mirror["size_y"]
+            or primary["bit_mask"] != mirror["bit_mask"]
+        ):
+            raise ValueError(
+                f"{rom_name}: mirror {mirror['name']!r} geometry/storage differs from "
+                f"primary {primary['name']!r}"
+            )
+        _verify_mirror_bytes(
+            rom_name,
+            merged_name,
+            primary["address"],
+            mirror["address"],
+            _table_byte_len(primary),
+            image_bytes,
+        )
+        t_mirrors = _normalize_mirror_addrs(
+            primary["address"],
+            [*(primary.get("mirrors") or ()), mirror["address"], *(mirror.get("mirrors") or ())],
+        )
+        if t_mirrors:
+            primary["mirrors"] = t_mirrors
+
+        for axis_key in ("x_axis", "y_axis"):
+            p_ax = primary.get(axis_key)
+            m_ax = mirror.get(axis_key)
+            if (
+                p_ax is not None
+                and m_ax is not None
+                and p_ax.get("kind") == "rom"
+                and m_ax.get("kind") == "rom"
+                and p_ax.get("address") is not None
+                and m_ax.get("address") is not None
+                and p_ax["address"] != m_ax["address"]
+            ):
+                if (
+                    p_ax["length"] != m_ax["length"]
+                    or p_ax["storage_type"] != m_ax["storage_type"]
+                    or p_ax["endian"] != m_ax["endian"]
+                ):
+                    raise ValueError(
+                        f"{rom_name}: mirror {mirror['name']!r} {axis_key} differs from primary"
+                    )
+                _verify_mirror_bytes(
+                    rom_name,
+                    f"{merged_name} {axis_key}",
+                    p_ax["address"],
+                    m_ax["address"],
+                    _axis_byte_len(p_ax),
+                    image_bytes,
+                )
+                ax_mirrors = _normalize_mirror_addrs(
+                    p_ax["address"],
+                    [*(p_ax.get("mirrors") or ()), m_ax["address"], *(m_ax.get("mirrors") or ())],
+                )
+                if ax_mirrors:
+                    p_ax["mirrors"] = ax_mirrors
+
+        renames[id(primary)] = merged_name
+        folded_mirror_ids.add(mirror["id"])
+
+    result: list[dict] = []
+    seen_ids: set[str] = set()
+    for table in tables:
+        if table["id"] in folded_mirror_ids:
+            continue
+        if id(table) in renames:
+            merged_name = renames[id(table)]
+            table["name"] = merged_name
+            base_id = f"0x{table['address']:05X}:{merged_name}"
+            table_id = base_id
+            suffix = 2
+            while table_id in seen_ids:
+                table_id = f"{base_id}#{suffix}"
+                suffix += 1
+            table["id"] = table_id
+        seen_ids.add(table["id"])
+        result.append(table)
+    return result
+
+
 def build_rom_entry(
     model: emit_def.TargetDefinitionModel,
     *,
@@ -495,6 +655,12 @@ def build_rom_entry(
             "states": None,
             "bits": None,
         })
+
+    image_obj = getattr(getattr(model, "target", None), "image", None)
+    image_bytes = getattr(image_obj, "data", None)
+    tables = _fold_mirrored_tables(
+        tables, rom_name=model.rom, image_bytes=image_bytes
+    )
 
     rom_entry = {
         "rom_id": rom_id,

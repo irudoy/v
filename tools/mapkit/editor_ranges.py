@@ -113,6 +113,8 @@ def require_json_coverage(rom, rom_entry, ranges=None):
                     * int(table.get("size_y", 1))
                 )
             require(address, size, f"JSON {table.get('name')}")
+            for mirror_addr in table.get("mirrors", ()):
+                require(mirror_addr, size, f"JSON {table.get('name')} mirror")
         for axis_key in ("x_axis", "y_axis"):
             axis = table.get(axis_key)
             if not axis or axis.get("kind") != "rom" or axis.get("address") is None:
@@ -123,3 +125,9 @@ def require_json_coverage(rom, rom_entry, ranges=None):
                 axis_size,
                 f"JSON {table.get('name')} {axis_key}",
             )
+            for mirror_addr in axis.get("mirrors", ()):
+                require(
+                    mirror_addr,
+                    axis_size,
+                    f"JSON {table.get('name')} {axis_key} mirror",
+                )

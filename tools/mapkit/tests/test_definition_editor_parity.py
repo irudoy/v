@@ -66,17 +66,34 @@ def test_json_pack_covers_every_registered_rom(rom_defs_pack):
 @pytest.mark.parametrize("rom", ROMS)
 def test_calibration_tables_match(rom, rom_defs_pack):
     root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
-    xml_tables = sorted(
-        (table.get("name"), table.get("type"), int(table.get("storageaddress"), 16))
+    xml_entries = sorted(
+        (table.get("type"), int(table.get("storageaddress"), 16))
         for table in root.findall("table")
         if table.get("type") in CAL_TYPES
     )
-    json_tables = sorted(
-        (table["name"], table["type"], table["address"])
-        for table in rom_defs_pack[rom]["tables"]
-        if table["type"] in CAL_TYPES
-    )
-    assert xml_tables == json_tables
+    json_entries = []
+    for table in rom_defs_pack[rom]["tables"]:
+        if table["type"] not in CAL_TYPES:
+            continue
+        assert not table["name"].endswith(" - Validation Copy"), (rom, table["name"])
+        assert ", Second Copy" not in table["name"], (rom, table["name"])
+        json_entries.append((table["type"], table["address"]))
+        for mirror_addr in table.get("mirrors", ()):
+            json_entries.append((table["type"], mirror_addr))
+    assert xml_entries == sorted(json_entries)
+
+
+@pytest.mark.parametrize("rom", ROMS)
+def test_dbw_validation_pairs_are_folded_into_synchronized_mirrors(rom, rom_defs_pack):
+    by_name = {table["name"]: table for table in rom_defs_pack[rom]["tables"]}
+    qh0 = by_name["Requested Torque Conversion by QH0"]
+    assert len(qh0.get("mirrors", ())) == 1
+    assert len(qh0["x_axis"].get("mirrors", ())) == 1
+    assert len(qh0["y_axis"].get("mirrors", ())) == 1
+
+    throttle = by_name["Throttle Angle-to-Area Conversion"]
+    assert len(throttle.get("mirrors", ())) == 1
+    assert len(throttle["x_axis"].get("mirrors", ())) == 1
 
 
 @pytest.mark.parametrize("rom", ROMS)
