@@ -148,10 +148,14 @@ class PlanTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        named_path = store.path_of("tbl", "idle_air_coasting_term_upper_bound_curve")
         table_path = store.path_of("tbl", "astute-toad")
-        table = store.load(repo.ROOT, table_path)
-        table["symbol"] = [entry for entry in table["symbol"] if entry["layout"] == "7mfk"]
-        cls.table_home = copy.deepcopy(table["symbol"][0])
+        table = store.load(repo.ROOT, named_path)
+        [table_home] = [entry for entry in table["symbol"] if entry["layout"] == "7mfk"]
+        table_home.pop("former", None)
+        table_home["name"] = "astute-toad"
+        table["symbol"] = [table_home]
+        cls.table_home = copy.deepcopy(table_home)
         selector_path = store.path_of("fn", "accelerator_pedal_pair_selector")
         selector = store.load(repo.ROOT, selector_path)
         [home] = [entry for entry in selector["symbol"] if entry["layout"] == "7mfk"]
@@ -159,8 +163,21 @@ class PlanTest(unittest.TestCase):
                           f"probe-heron/fn/7mfk-{SELECTOR_HOME:08x}",
                           f"probe-otter/fn/7mfk-{SELECTOR_HOME:08x}"]
         cls.selector_home = copy.deepcopy(home)
-        cls.base = compile.build(repo.ROOT, {table_path: store.render("tbl", table),
-                                             selector_path: store.render("fn", selector)})
+        overrides = {
+            named_path: None,
+            table_path: store.render("tbl", table),
+            selector_path: store.render("fn", selector),
+        }
+        old_ref = "idle_air_coasting_term_upper_bound_curve/tbl"
+        for ref_path in (
+            store.path_of("ram", "huge-yak"),
+            store.path_of("fn", "idle_air_coasting_term_update"),
+            store.path_of("fn", "idle_air_target_floor_apply"),
+        ):
+            raw = (repo.ROOT / ref_path).read_text(encoding="utf-8")
+            if old_ref in raw:
+                overrides[ref_path] = raw.replace(old_ref, TABLE)
+        cls.base = compile.build(repo.ROOT, overrides)
 
     def plan(self, *ops):
         return write.plan(list(ops), self.base, write.model_resolver(self.base), root=self.base.root)
