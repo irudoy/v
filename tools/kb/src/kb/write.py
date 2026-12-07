@@ -1655,8 +1655,11 @@ class Change:
             paths = {path for _, _, path in store.files(self.root, self.model.overlay)}
             index = {}
             for path in paths:
+                document = store.load(self.root, path, self.model.overlay)
+                if document.get("retired") is True:
+                    continue
                 names_in_doc = set()
-                _referenced_names(store.load(self.root, path, self.model.overlay), names_in_doc)
+                _referenced_names(document, names_in_doc)
                 for name in names_in_doc:
                     index.setdefault(name, set()).add(path)
             self._store_paths = paths
@@ -1680,6 +1683,8 @@ class Change:
             document = self.documents.get(path)
             if document is None:
                 document = store.load(self.root, path, self.model.overlay)
+            if document.get("retired") is True:
+                continue
             document, count = renamed(document, others, kind, target)
             if path == own and not keep_self_links:
                 document["link"] = [
@@ -1957,6 +1962,8 @@ class Change:
             document = self.documents.get(path)
             if document is None:
                 document = store.load(self.root, path, self.model.overlay)
+            if document.get("retired") is True:
+                continue
             document, count = relocated(document, moves)
             if count:
                 self.documents[path] = document
