@@ -286,6 +286,64 @@ kind = "spec"
 path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Bounded LTFT publication"
 
+[[symbol]]
+layout = "jk00c"
+address = "00059a46"
+level = "code"
+note = """
+JK00C two-bank LTFT raw-word publisher: sums ffff237a+2*b and ffff56c0+2*b \
+minus 0x6400, clamps on mask ffff2382, tests ffff4353.bit1 at 00059b18 and \
+control bits for neutral 0x6400, and stores to ffff2376+2*b at 00059b4a."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00059a46"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00059a56"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00059b18"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00059b4a"
+
+[[symbol]]
+layout = "jk00d"
+address = "00059a42"
+level = "code"
+note = """
+JK00D two-bank LTFT raw-word publisher: sums ffff2382+2*b and ffff56d4+2*b \
+minus 0x6400, clamps on mask ffff238a, tests ffff4367.bit1 at 00059b14 and \
+control bits for neutral 0x6400, and stores to ffff237e+2*b at 00059b46."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00059a42"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00059a52"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00059b14"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00059b46"
+
 [[link]]
 type = "depends"
 to = "nissan_sid22_read_data_by_identifier/fn"

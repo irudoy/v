@@ -1,5 +1,5 @@
 summary = """
-Reads SH7058 knock ADC result registers ADDR10 (0xfffff844) and ADDR11 \
+Reads SH7058 knock ADC result registers ADDR26 (0xfffff844) and ADDR27 \
 (0xfffff846), storing 10-bit (>>6) and 8-bit clamped (>>8) Bank 1/2 knock \
 sensor voltage samples for knock_adc_dma_initializer."""
 level = "code"

@@ -306,6 +306,42 @@ path = "defs/analysis/fuel/JK08A.closed-loop-publication.md"
 key = "Learned-grid selection"
 
 [[symbol]]
+layout = "jk00c"
+address = "0005988c"
+level = "code"
+note = """
+JK00C bank-indexed 8x8 LTFT cell selector with BFS/RPM hysteresis; reads \
+ffff4353.bit1 (ltft_publication_neutral_control) at 000599d2."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:0005988c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:000599d2"
+
+[[symbol]]
+layout = "jk00d"
+address = "00059888"
+level = "code"
+note = """
+JK00D bank-indexed 8x8 LTFT cell selector with BFS/RPM hysteresis; reads \
+ffff4367.bit1 (ltft_publication_neutral_control) at 000599ce."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00059888"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:000599ce"
+
+[[symbol]]
 layout = "jk78c"
 address = "00073ee4"
 level = "code"

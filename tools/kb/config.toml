@@ -129,6 +129,12 @@ review = [
     # (mux phase 2, cmp/eq #2, fffe8d7e) because the ADC shift sequence repeats
     # per mux phase; the actual 1nd phase-5 store is at 1nd:0002bad4 (c118 -> fffe8d74).
     "sh7059_coolant_adc_sample/ram/1nd 1me3b:0002e8c2",
+    # 7mfk:0009c1d4 sets bit 7 (0x80) of packed flag byte ffff41b5, unrelated to
+    # bit 0 (ltft_publication_neutral_control). On jk00c/jk00d, bit 7 lives in
+    # ffff4352/ffff4366 while the LTFT neutralization pulse lives in bit 1 of
+    # ffff4353/ffff4367 (written by 00059820/0005981c, read by 00059a46/00059a42).
+    "ltft_publication_neutral_control/ram/jk00c 7mfk:0009c1d4",
+    "ltft_publication_neutral_control/ram/jk00d 7mfk:0009c1d4",
 ]
 
 # Arithmetic notation of chain notes. Binary groups run from the lowest

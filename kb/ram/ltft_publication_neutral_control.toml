@@ -146,6 +146,76 @@ kind = "l0"
 at = "7mfk:00057950"
 
 [[symbol]]
+layout = "jk00c"
+address = "ffff4353"
+level = "code"
+note = """
+FUN 00059820 produces bit 1 as the rising-request pulse of ffff99e8.bit5 \
+before ffff43a4.bit7 latches it, and clears it otherwise (and clears \
+latch/completion ffff43f7.bit4 when the request clears). LTFT publisher \
+00059a46 selects neutral output 0x6400 on mask 0x02 at 00059b18, and grid \
+selector 0005988c reads the same bit at 000599d2."""
+
+[[symbol.bit]]
+bit = 1
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:0005985c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00059870"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:000599d2"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00c:00059b18"
+
+[[symbol]]
+layout = "jk00d"
+address = "ffff4367"
+level = "code"
+note = """
+FUN 0005981c produces bit 1 as the rising-request pulse of ffff99e8.bit5 \
+before ffff43b8.bit7 latches it, and clears it otherwise (and clears \
+latch/completion ffff440b.bit4 when the request clears). LTFT publisher \
+00059a42 selects neutral output 0x6400 on mask 0x02 at 00059b14, and grid \
+selector 00059888 reads the same bit at 000599ce."""
+
+[[symbol.bit]]
+bit = 1
+name = "neutralize_publication_and_reset_grid"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00059858"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:0005986c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:000599ce"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00059b14"
+
+[[symbol]]
 layout = "jk78c"
 address = "ffff4514"
 level = "code"
@@ -172,40 +242,6 @@ JK78C and 0x01 on 7mfk."""
 [[symbol.evidence]]
 kind = "l0"
 at = "jk78c:00073eb4"
-
-[[status]]
-layout = "jk00c"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:ffff41b5"
-count = 2
-l0 = "076daf516ac21dd8"
-note = """
-Bit 1 of FFFF4353 carries the neutralization pulse: FUN 00059820 produces it \
-as the rising-request pulse of FFFF99E8.bit5 before FFFF43A4.bit7 latches \
-it, and the LTFT publisher 00059A46 neutralizes its output on mask 0x02 \
-where the 7mfk publisher tests bit 0. The 7mfk store 0009C1D4 sets bit 7 of \
-FFFF41B5 and aligns with the JK00C store 000A149C, which sets bit 1 of the \
-adjacent byte FFFF4352, so this layout keeps that flag of the 7mfk byte in \
-FFFF4352. The shared profile decodes bit 0 of one byte and has no conversion \
-for this source, so this field is unavailable on JK00C."""
-
-[[status]]
-layout = "jk00d"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:ffff41b5"
-count = 2
-l0 = "fedbe5c5062f8a0d"
-note = """
-Bit 1 of FFFF4367 carries the neutralization pulse: FUN 0005981C produces it \
-as the rising-request pulse of FFFF99E8.bit5 before FFFF43B8.bit7 latches \
-it, and the LTFT publisher 00059A42 neutralizes its output on mask 0x02 \
-where the 7mfk publisher tests bit 0. The 7mfk store 0009C1D4 sets bit 7 of \
-FFFF41B5 and aligns with the JK00D store 000A1488, which sets bit 1 of the \
-adjacent byte FFFF4366, so this layout keeps that flag of the 7mfk byte in \
-FFFF4366. The shared profile decodes bit 0 of one byte and has no conversion \
-for this source, so this field is unavailable on JK00D."""
 
 [[link]]
 type = "reader"
