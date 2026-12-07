@@ -33,9 +33,8 @@ def test_definitions_package_contains_exact_committed_files(repository):
     (root / "defs").mkdir()
     definitions = {
         "defs/ZZZ.xml": b"<roms>\r\n</roms>\r\n",
-        "defs/ZZZ.xdf": b"<xdf/>\n",
         "defs/AAA.xml": b"<roms/>\n",
-        "defs/AAA.xdf": b"<xdf>\n</xdf>\n",
+        "defs/vq-rom-defs.json": b'{"schema_version": 1, "roms": {}}\n',
         "defs/README.md": b"Definition documentation\n",
     }
     for name, data in definitions.items():
@@ -46,7 +45,7 @@ def test_definitions_package_contains_exact_committed_files(repository):
     git("commit", "-qm", "test: add definitions")
     sha = git("rev-parse", "HEAD")
     (root / "defs/AAA.xml").write_text("local changes", encoding="utf-8")
-    (root / "defs/local.xdf").write_text("<local/>", encoding="utf-8")
+    (root / "defs/local.xml").write_text("<local/>", encoding="utf-8")
 
     archive = package_defs.build_package(root / "out/defs.zip", root=root)
     other = package_defs.build_package(root / "other.zip", root=root)

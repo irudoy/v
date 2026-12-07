@@ -328,7 +328,7 @@ consumers = ["tools/romviz/", "tools/kb/tests/"]
 read = "guarded"
 
 [[projection]]
-path = "defs/*.{xml,xdf}"
+path = "defs/*.xml"
 generator = "uv run python tools/mapkit/emit_def.py all"
 check = ["uv","run","python","tools/mapkit/emit_def.py","all","--check"]
 inputs = [
@@ -350,6 +350,7 @@ inputs = [
     "defs/registries/JK08A.{findings,axes,funcs,vars,interp,diagnostic-bindings}.csv",
     "patches/map-switching-layout.toml",
     "patches/launch-control-layout.toml",
+    "patches/rotational-idle-layout.toml",
     "patches/rom-address-profiles.toml",
     "rom-images/roms.csv",
     "tools/mapkit/",
@@ -358,8 +359,8 @@ consumers = [
     "tools/mapkit/validate_map_switching.py",
     "tools/mapkit/tests/",
     "tools/romviz/model.py",
+    "tools/ci/package_defs.py",
     "RomRaider",
-    "TunerPro",
 ]
 read = "open"
 
@@ -726,16 +727,35 @@ path = "defs/vq-rom-defs.json"
 generator = "uv run python tools/mapkit/build_rom_defs.py"
 check = ["uv","run","python","tools/mapkit/build_rom_defs.py","--check"]
 inputs = [
-    "defs/*.xml",
+    "kb/",
+    "l0/",
+    "tools/memgraph/",
+    "tools/kb/src/kb/",
+    "tools/diagnostic_context.py",
+    "rom-images/",
+    "defs/JK08A.overrides.toml",
     "defs/rom-identities.toml",
+    "defs/rom-inheritance.toml",
+    "defs/definition-projections.toml",
+    "defs/registries/JK08A-*.definition-addresses.csv",
+    "defs/registries/*.dtc.csv",
+    "defs/registries/vq37-native-tables.toml",
+    "defs/registries/vq37-native-fuel-cut.toml",
+    "defs/registries/JK08A.{findings,axes,funcs,vars,interp,diagnostic-bindings}.csv",
+    "patches/map-switching-layout.toml",
+    "patches/launch-control-layout.toml",
+    "patches/rotational-idle-layout.toml",
+    "patches/rom-address-profiles.toml",
     "patches/checksum-layouts.toml",
     "patches/can-telemetry-schema.json",
+    "rom-images/roms.csv",
     "tools/can_dashboard/live_feed.py",
-    "tools/mapkit/build_rom_defs.py",
+    "tools/mapkit/",
 ]
 consumers = [
     "tools/can_dashboard/rom/defs.py",
     "tools/ci/package_defs.py",
+    "tools/mapkit/validate_map_switching.py",
 ]
 read = "open"
 

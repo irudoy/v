@@ -1,10 +1,12 @@
 from copy import deepcopy
 from pathlib import Path
 import tomllib
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 from patches import map_switching_layout
-from tools.mapkit import emit_def, map_switching, tunerpro
+from tools.mapkit import build_rom_defs, emit_def, map_switching
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -349,7 +351,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         )
         self.assertIn('mask="80"', view_xml)
 
-    def test_tunerpro_renderer_accepts_the_same_projected_model(self):
+    def test_primary_json_renderer_accepts_the_same_projected_model(self):
         projection = self.project()
         calibrations = [
             model
@@ -362,28 +364,47 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
             projection.overrides,
             {model["addr"]: model for model in calibrations},
         )
-        image = map_switching_layout.materialize_calibration_copies(
-            self.layout
+        ovr = deepcopy(projection.overrides)
+        ovr["logparam"] = {}
+        for tbl_ovr in ovr.get("table", {}).values():
+            tbl_ovr.pop("static_axis_operand", None)
+        ovr["rom"] = {
+            "xmlid": "JK08A",
+            "internalidaddress": "0x2000",
+            "internalidstring": "JK08A",
+            "ecuid": "1JK08A",
+            "caseid": "7MFK",
+            "make": "Nissan",
+            "model": "Skyline",
+            "submodel": "250GT",
+            "market": "JDM",
+            "transmission": "AT",
+            "memmodel": "SH7058",
+            "endian": "big",
+            "filesize": "1024kb",
+        }
+        model = SimpleNamespace(
+            rom="JK08A",
+            ovr=ovr,
+            axes=self.axes,
+            emit=calibrations,
+            views_by_source=views_by_source,
+            switches=[],
+            native_bitwise_switches=[],
         )
-        xdf, stats = tunerpro.render(
-            "JK08A",
-            image,
-            calibrations,
-            self.axes,
-            projection.overrides,
-            views_by_source,
-            [],
-            [],
-        )
-        self.assertEqual(stats["calibration_tables"], 61)
-        self.assertEqual(stats["masked_views"], 11)
-        self.assertIn("<title>Map 5 - Exhaust CVTC Target - Main</title>", xdf)
-        self.assertIn('mmedaddress="0xD3000"', xdf)
-        self.assertNotIn("JK08A-MS5", xdf)
-        self.assertIn(
-            "Stock firmware does not reference this allocated storage",
-            xdf,
-        )
+        with mock.patch.object(build_rom_defs.editor_ranges, "require_json_coverage"):
+            rom_entry = build_rom_defs.build_rom_entry(
+                model, checksum_layout=None, logparam_map={},
+            )
+        tables = rom_entry["tables"]
+        self.assertEqual(len(tables), 61 + 11)
+        by_name = {table["name"]: table for table in tables}
+        exhaust = by_name["Map 5 - Exhaust CVTC Target - Main"]
+        self.assertEqual(exhaust["address"], 0xD3000)
+        self.assertEqual(exhaust["category"], "Variable Valve Timing / Exhaust Cam")
+        self.assertEqual(exhaust["type"], "3D")
+        self.assertNotIn("JK08A-MS5", str(rom_entry))
+        self.assertEqual(exhaust["description"], "Exhaust CVTC Target - Main.")
 
     def test_common_jk08a_definition_enables_the_projection(self):
         maps, overrides, projection = emit_def.apply_definition_projections(

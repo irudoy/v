@@ -2,7 +2,8 @@
 
 ## Purpose
 
-The presentation layer for RomRaider and TunerPro is `[editor]` of the `7mfk`
+The presentation layer for `defs/vq-rom-defs.json` and compatibility RomRaider
+XML is `[editor]` of the `7mfk`
 tables and axes and `[logparam]` of the `7mfk` RAM in `kb/`, with the default
 visibility, the switches, and the JK08A header metadata of
 `kb/feature/definitions.toml`. `uv run kb project` renders it into
@@ -126,5 +127,6 @@ uv run python tools/mapkit/presentation_audit.py
 uv run pytest -q tools/mapkit/tests
 ```
 
-The generated XML and XDF must then be reproduced together through
-`tools/mapkit/emit_def.py`; neither generated file is an editable authority.
+The generated `defs/vq-rom-defs.json` and compatibility XML must then be
+reproduced through `make defs-generate`; neither generated file is an editable
+authority.

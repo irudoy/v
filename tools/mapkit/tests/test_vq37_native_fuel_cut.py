@@ -3,9 +3,9 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
+from tools.mapkit import build_rom_defs
 from tools.mapkit import emit_def
 from tools.mapkit import rom as romkit
-from tools.mapkit import tunerpro
 from tools.mapkit import vq37_native_fuel_cut
 from tools.mapkit import vq37_native_tables
 
@@ -146,10 +146,10 @@ def xml_axes(maps, axes, overrides, key):
     return ET.fromstring("<table>" + "\n".join(lines) + "</table>")
 
 
-def xdf_axes(maps, axes, overrides, key):
-    table = ET.Element("XDFTABLE")
-    tunerpro.add_table_axes(table, maps[key], overrides["table"][key], overrides, axes)
-    return {axis.get("id"): axis for axis in table.findall("XDFAXIS")}
+def json_axes(maps, axes, overrides, key):
+    return build_rom_defs._build_table_axes(
+        maps[key], overrides["table"][key], overrides, axes, logparam_map={},
+    )
 
 
 @pytest.mark.parametrize("rom", TARGETS)
@@ -173,16 +173,19 @@ def test_both_tables_read_the_breakpoints_of_the_shared_axis_from_the_image(rom)
         assert tuned.values(address, 8, "uint16") == edited
         assert image.values(address, 8, "uint16") == stock
 
-        embedded = xdf_axes(maps, axes, overrides, key)["x"].find("EMBEDDEDDATA")
-        assert embedded.get("mmedaddress") == tunerpro.xdf_address(axis)
-        assert embedded.get("mmedelementsizebits") == "16"
-        assert embedded.get("mmedcolcount") == "8"
+        x_axis, _ = json_axes(maps, axes, overrides, key)
+        assert x_axis["kind"] == "rom"
+        assert x_axis["address"] == int(axis, 16)
+        assert x_axis["storage_type"] == "uint16"
+        assert x_axis["length"] == 8
 
     rows = xml_axes(maps, axes, overrides, curves).find("table[@type='Static Y Axis']")
     assert rows.get("name") == "Transition"
     assert [item.text for item in rows.findall("data")] == ["Activation", "Release"]
-    labels = xdf_axes(maps, axes, overrides, curves)["y"].findall("LABEL")
-    assert [label.get("value") for label in labels] == ["Activation", "Release"]
+    _, y_axis = json_axes(maps, axes, overrides, curves)
+    assert y_axis["kind"] == "static"
+    assert y_axis["name"] == "Transition"
+    assert y_axis["static_values"] == ["Activation", "Release"]
 
 
 def changed_curves(change):

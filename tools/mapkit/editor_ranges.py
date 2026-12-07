@@ -7,7 +7,14 @@ import xml.etree.ElementTree as ET
 from patches import calibration_ranges, rom_checksums, runtime_targets
 
 
-STORAGE_BYTES = {"uint8": 1, "uint16": 2, "int16": 2, "uint32": 4}
+STORAGE_BYTES = {
+    "uint8": 1,
+    "int8": 1,
+    "uint16": 2,
+    "int16": 2,
+    "uint32": 4,
+    "int32": 4,
+}
 
 
 @lru_cache(maxsize=None)
@@ -56,8 +63,8 @@ def bind_axes(rom, image, axes, addresses):
     return result
 
 
-def require_coverage(rom, xml, xdf, ranges=None):
-    """Check every complete writable extent in both rendered formats."""
+def require_coverage(rom, xml, ranges=None):
+    """Check every complete writable extent in rendered compatibility XML."""
     ranges = writable_ranges(rom) if ranges is None else ranges
 
     def require(address, size, name):
@@ -78,14 +85,41 @@ def require_coverage(rom, xml, xdf, ranges=None):
             size = (STORAGE_BYTES[table.get("storagetype")]
                     * int(table.get("sizex", "1")) * int(table.get("sizey", "1")))
         require(address, size, f"RomRaider {table.get('name')}")
-    root = ET.fromstring(xdf)
-    for data in root.iter("EMBEDDEDDATA"):
-        if "mmedaddress" not in data.attrib:
-            continue
-        size = ((int(data.get("mmedelementsizebits")) + 7) // 8
-                * int(data.get("mmedrowcount", "1"))
-                * int(data.get("mmedcolcount", "1")))
-        require(int(data.get("mmedaddress"), 16), size, "TunerPro data")
-    for entry in root.iter("XDFPATCHENTRY"):
-        require(int(entry.get("address"), 16), int(entry.get("datasize"), 16),
-                "TunerPro patch")
+
+
+def require_json_coverage(rom, rom_entry, ranges=None):
+    """Check every complete writable extent in a primary JSON ROM definition."""
+    ranges = writable_ranges(rom) if ranges is None else ranges
+
+    def require(address, size, name):
+        if not contains(ranges, address, size):
+            raise ValueError(
+                f"{rom}: editable {name} at {address:#x} ({size} bytes) "
+                "is outside builder calibration, profile, or stock calibration ranges"
+            )
+
+    for table in rom_entry.get("tables", ()):
+        address = table.get("address")
+        if address is not None:
+            if table.get("type") == "Switch":
+                size = max(
+                    len(bytes.fromhex(state["data_hex"]))
+                    for state in (table.get("states") or ())
+                )
+            else:
+                size = (
+                    STORAGE_BYTES[table["storage_type"]]
+                    * int(table.get("size_x", 1))
+                    * int(table.get("size_y", 1))
+                )
+            require(address, size, f"JSON {table.get('name')}")
+        for axis_key in ("x_axis", "y_axis"):
+            axis = table.get(axis_key)
+            if not axis or axis.get("kind") != "rom" or axis.get("address") is None:
+                continue
+            axis_size = STORAGE_BYTES[axis["storage_type"]] * int(axis["length"])
+            require(
+                axis["address"],
+                axis_size,
+                f"JSON {table.get('name')} {axis_key}",
+            )

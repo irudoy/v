@@ -1,14 +1,15 @@
 """Tests for exact-family Launch Control (LCCF v1) editor definitions."""
 
 import struct
+from types import SimpleNamespace
 import unittest
 import xml.etree.ElementTree as ET
 
 from patches import launch_control as contract
 from patches import launch_control_layout
+from tools.mapkit import build_rom_defs
 from tools.mapkit import emit_def
 from tools.mapkit import launch_control as projection_module
-from tools.mapkit import tunerpro
 
 
 class LaunchControlDefinitionTest(unittest.TestCase):
@@ -88,20 +89,25 @@ class LaunchControlDefinitionTest(unittest.TestCase):
         offset_addr = result.address("target_speed_offset")
         self.assertEqual(result.maps[offset_addr]["storagetype"], "int16")
 
-    def test_romraider_and_tunerpro_render_all_launch_control_views(self):
+    def test_primary_json_and_romraider_render_all_launch_control_views(self):
         result = projection_module.project_definition_model(
             {},
             {
                 "table": {},
                 "rom": {
-                    "author": "test",
-                    "title": "JK08A",
-                    "description": "test",
-                    "year": "2007",
+                    "xmlid": "JK08A",
+                    "internalidaddress": "0x2000",
+                    "internalidstring": "JK08A",
+                    "ecuid": "1JK08A",
+                    "caseid": "7MFK",
                     "make": "Nissan",
                     "model": "Skyline",
                     "submodel": "250GT",
-                    "filesize": "1048576",
+                    "market": "JDM",
+                    "transmission": "AT",
+                    "memmodel": "SH7058",
+                    "endian": "big",
+                    "filesize": "1024kb",
                 },
             },
             self.layout,
@@ -121,25 +127,38 @@ class LaunchControlDefinitionTest(unittest.TestCase):
         root = ET.fromstring(xml_text)
         self.assertEqual(len(root.findall("./table")), 55)
 
-        image = b"\xff" * 0x100000
-        xdf_text, stats = tunerpro.render(
-            "JK08A", image, calibrations, {}, result.overrides, {}, [], switches, bitwise
+        model = SimpleNamespace(
+            rom="JK08A",
+            ovr=result.overrides,
+            axes={},
+            emit=calibrations,
+            views_by_source={},
+            switches=switches,
+            native_bitwise_switches=bitwise,
         )
-        xdf_root = ET.fromstring(xdf_text)
-        self.assertEqual(stats["calibration_tables"], 53)
-        self.assertEqual(stats["bitwise_flags"], 10)
+        rom_entry = build_rom_defs.build_rom_entry(
+            model, checksum_layout=None, logparam_map={},
+        )
+        json_tables = rom_entry["tables"]
+        cal_json = [t for t in json_tables if t["type"] == "1D"]
+        bw_json = [t for t in json_tables if t["type"] == "BitwiseSwitch"]
+        self.assertEqual(len(cal_json), 53)
+        self.assertEqual(len(bw_json), 2)
+        self.assertEqual(sum(len(t["bits"]) for t in bw_json), 10)
+        for t in cal_json:
+            self.assertIsNone(t["x_axis"])
+            self.assertIsNone(t["y_axis"])
         offset_tbl = next(
-            tbl for tbl in xdf_root.findall("./XDFTABLE")
-            if tbl.findtext("./title") == "Rolling Launch Target Speed Offset"
+            tbl for tbl in cal_json
+            if tbl["name"] == "Rolling Launch Target Speed Offset"
         )
-        z_data = offset_tbl.find("./XDFAXIS[@id='z']/EMBEDDEDDATA")
-        self.assertEqual(z_data.get("mmedelementsizebits"), "16")
-        self.assertEqual(z_data.get("mmedtypeflags"), "0x01")
+        self.assertEqual(offset_tbl["storage_type"], "int16")
+        bw_bit_names = {bit["name"] for t in bw_json for bit in t["bits"]}
         for slot in range(1, 6):
             self.assertIn(f"Map {slot} - Stationary Launch Enable", xml_text)
             self.assertIn(f"Map {slot} - Rolling Launch Enable", xml_text)
-            self.assertIn(f"Map {slot} - Stationary Launch Enable", xdf_text)
-            self.assertIn(f"Map {slot} - Rolling Launch Enable", xdf_text)
+            self.assertIn(f"Map {slot} - Stationary Launch Enable", bw_bit_names)
+            self.assertIn(f"Map {slot} - Rolling Launch Enable", bw_bit_names)
 
 
 if __name__ == "__main__":

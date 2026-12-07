@@ -11,14 +11,13 @@ def _fake_emitter(failing_rom=None):
     def emit(
         rom,
         romraider_path,
-        tunerpro_path,
         facts_cache=None,
-        display_paths=None,
+        display_path=None,
+        graph=None,
     ):
         if rom == failing_rom:
             raise RuntimeError(f"failed {rom}")
         Path(romraider_path).write_text(f"xml {rom}\n", encoding="utf-8")
-        Path(tunerpro_path).write_text(f"xdf {rom}\n", encoding="utf-8")
 
     return emit
 
@@ -37,7 +36,6 @@ def test_emit_all_generates_every_registered_target():
         assert all(cache is caches[0] for cache in caches)
         for rom in targets:
             assert (output_dir / f"{rom}.xml").read_text() == f"xml {rom}\n"
-            assert (output_dir / f"{rom}.xdf").read_text() == f"xdf {rom}\n"
 
 
 def test_emit_all_keeps_existing_outputs_when_one_target_fails():
@@ -46,7 +44,6 @@ def test_emit_all_keeps_existing_outputs_when_one_target_fails():
         targets = definition_targets.registered_targets()
         for rom in targets:
             (output_dir / f"{rom}.xml").write_text("old xml\n")
-            (output_dir / f"{rom}.xdf").write_text("old xdf\n")
 
         with mock.patch.object(
             emit_def,
@@ -58,7 +55,6 @@ def test_emit_all_keeps_existing_outputs_when_one_target_fails():
 
         for rom in targets:
             assert (output_dir / f"{rom}.xml").read_text() == "old xml\n"
-            assert (output_dir / f"{rom}.xdf").read_text() == "old xdf\n"
 
 
 def test_no_argument_cli_selects_all_targets():

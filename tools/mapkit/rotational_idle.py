@@ -2,8 +2,9 @@
 
 The runtime stores its map-enable mask, global engineering controller controls,
 and five map slots in a validated RICF v2 record (`patches/rotational_idle.py`).
-This module projects the editable fields into paired RomRaider XML / TunerPro
-XDF editor models backed by the canonical executable layout. Header magic,
+This module projects the editable fields into the shared definition model
+(primary vq-rom-defs.json and compatibility-only RomRaider XML) backed by
+the canonical executable layout. Header magic,
 schema version, dual 0xA55A sentinels, and reserved bytes remain hidden. This
 module does not write definitions or ROM images.
 """
@@ -229,8 +230,6 @@ def _scalar_presentation(control):
         "format": control.fmt,
         "fine": control.fine,
         "coarse": control.coarse,
-        "static_axis_name": "Configuration",
-        "static_axis": [control.axis_label],
     }
 
 

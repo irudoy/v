@@ -3,7 +3,7 @@
 The input maps remain graph-backed canonical facts. This module clones only
 their storage addresses and tuner presentation for the slot copies declared by
 ``patches/map-switching-layout.toml``. ``emit_def.py`` places the projection
-inside each target-specific XML/XDF output. Slot numbers are added to names;
+inside each target-specific editor definition output. Slot numbers are added to names;
 each copy remains in the canonical functional category. This module does not
 write artifacts.
 """

@@ -1,68 +1,42 @@
 #!/usr/bin/env python3
-"""Generate and validate the project-native JSON ROM definition pack.
+"""Generate and validate the primary project-native JSON ROM definition pack.
 
-Compiles the registered ROM identities, emitted calibration definitions,
-authoritative checksum layouts, and telemetry channel bindings into a single
+Compiles the registered ROM identities, shared tools/mapkit definition models,
+authoritative checksum layouts, and telemetry channel bindings directly into a
 self-contained ``defs/vq-rom-defs.json`` package (``schema_version = 1``)
-consumed directly by the CAN dashboard offline ROM editor without requiring
-an XML parser or repository checkout at runtime.
+consumed by the project ROM editor without depending on RomRaider XML parsing.
 """
 
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import re
 import sys
-import tomllib
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from kb import reader
 from patches import rom_checksums
 from tools.can_dashboard import live_feed
 from tools.logs import can_telemetry
+from tools.mapkit import (
+    definition_targets,
+    editor_ranges,
+    emit_def,
+    presentation as presentation_policy,
+)
 
 SCHEMA_VERSION = 1
 DEFAULT_OUTPUT = ROOT / "defs/vq-rom-defs.json"
-IDENTITIES_PATH = ROOT / "defs/rom-identities.toml"
 TELEMETRY_SCHEMA_PATH = ROOT / "patches/can-telemetry-schema.json"
 GENERATOR_ID = "tools/mapkit/build_rom_defs.py"
 
 _FILESIZE_RE = re.compile(r"^\s*(\d+)\s*(kb|mb|b)?\s*$", re.IGNORECASE)
-
-
-def _parse_int(text: str | None, *, default: int = 0) -> int:
-    if text is None:
-        return default
-    raw = str(text).strip()
-    if not raw:
-        return default
-    if raw.lower().startswith("0x"):
-        return int(raw, 16)
-    # RomRaider internalidaddress values are hexadecimal without a 0x prefix.
-    return int(raw, 16)
-
-
-def _parse_dec_int(text: str | None, *, default: int = 0) -> int:
-    if text is None:
-        return default
-    raw = str(text).strip()
-    if not raw:
-        return default
-    return int(raw, 0)
-
-
-def _parse_float_opt(text: str | None) -> float | None:
-    if text is None:
-        return None
-    raw = str(text).strip()
-    if not raw:
-        return None
-    return float(raw)
 
 
 def _parse_filesize(text: str) -> int:
@@ -81,7 +55,9 @@ def _parse_filesize(text: str) -> int:
 def _normalize_category(raw: str | None) -> str:
     if not raw:
         return "General"
-    parts = [part.strip() for part in str(raw).split("//") if part.strip()]
+    text = str(raw)
+    sep = "//" if "//" in text else " / "
+    parts = [part.strip() for part in text.split(sep) if part.strip()]
     return " / ".join(parts) if parts else "General"
 
 
@@ -130,125 +106,218 @@ def _serialize_checksum_layout(layout: rom_checksums.ChecksumLayout) -> dict:
     }
 
 
-def _parse_scaling(node: ET.Element | None) -> dict:
-    if node is None:
-        return {
-            "units": "raw",
-            "expression": "x",
-            "to_raw": "x",
-            "format": "0",
-            "fine": None,
-            "coarse": None,
-        }
+def _default_scaling() -> dict:
     return {
-        "units": node.get("units", "raw"),
-        "expression": node.get("expression") or node.get("toexpr") or "x",
-        "to_raw": node.get("to_byte") or node.get("frexpr") or "x",
-        "format": node.get("format", "0"),
-        "fine": _parse_float_opt(node.get("fineincrement")),
-        "coarse": _parse_float_opt(node.get("coarseincrement")),
+        "units": "raw",
+        "expression": "x",
+        "to_raw": "x",
+        "format": "0",
+        "fine": None,
+        "coarse": None,
     }
 
 
-def _parse_axis(
-    node: ET.Element, *, logparam_map: dict[str, str]
+def _build_scaling(
+    units: str,
+    expr: str,
+    to_byte: str,
+    conf: str | None,
+    fmt: str = "0",
+    fine=None,
+    coarse=None,
 ) -> dict:
-    axis_type = node.get("type", "")
-    is_static = axis_type.startswith("Static")
-    logparam = node.get("logparam")
-    channel_key = logparam_map.get(logparam) if logparam else None
-    length = _parse_dec_int(node.get("sizex") or node.get("sizey"), default=0)
-    if is_static:
-        raw_values = [
-            (child.text or "").strip() for child in node.findall("data")
-        ]
-        parsed_values: list[float | str] = []
-        for item in raw_values:
-            try:
-                parsed_values.append(float(item))
-            except ValueError:
-                parsed_values.append(item)
-        if length == 0:
-            length = len(parsed_values)
-        return {
-            "kind": "static",
-            "name": node.get("name", "Axis"),
-            "address": None,
-            "storage_type": None,
-            "endian": "big",
-            "length": length,
-            "scaling": _parse_scaling(node.find("scaling")),
-            "static_values": parsed_values,
-            "logparam": logparam,
-            "channel_key": channel_key,
-        }
+    shown_units = str(units)
+    if conf and conf not in emit_def.ESTABLISHED_SCALE:
+        shown_units += " [cand]"
+    return {
+        "units": shown_units,
+        "expression": str(expr),
+        "to_raw": str(to_byte),
+        "format": str(fmt or "0"),
+        "fine": float(fine) if fine is not None else None,
+        "coarse": float(coarse) if coarse is not None else None,
+    }
+
+
+def _parse_static_values(values) -> list[float | str]:
+    parsed: list[float | str] = []
+    for item in values:
+        if isinstance(item, (int, float)) and not isinstance(item, bool):
+            parsed.append(float(item))
+            continue
+        text = str(item).strip()
+        try:
+            parsed.append(float(text))
+        except ValueError:
+            parsed.append(text)
+    return parsed
+
+
+def _build_static_axis(
+    values,
+    name: str,
+    *,
+    logparam: str | None = None,
+    logparam_map: dict[str, str],
+) -> dict:
+    parsed_values = _parse_static_values(values)
+    return {
+        "kind": "static",
+        "name": str(name),
+        "address": None,
+        "storage_type": None,
+        "endian": "big",
+        "length": len(parsed_values),
+        "scaling": _default_scaling(),
+        "static_values": parsed_values,
+        "logparam": logparam,
+        "channel_key": logparam_map.get(logparam) if logparam else None,
+    }
+
+
+def _build_rom_axis(
+    axis: dict,
+    ovr: dict,
+    *,
+    logparam_map: dict[str, str],
+) -> dict:
+    axis_ovr = ovr.get("axis", {}).get(axis["addr"], {})
+    name = axis_ovr.get("name") or emit_def.AXIS_NAMES[axis["kind"]]
+    logparam = emit_def.axis_logparam(axis, ovr)
+    if "read_only_values" in axis:
+        return _build_static_axis(
+            axis["read_only_values"],
+            f"{name} ({axis['units']})",
+            logparam=logparam,
+            logparam_map=logparam_map,
+        )
     return {
         "kind": "rom",
-        "name": node.get("name", "Axis"),
-        "address": _parse_int(node.get("storageaddress")),
-        "storage_type": node.get("storagetype", "uint8"),
-        "endian": node.get("endian", "big"),
-        "length": length,
-        "scaling": _parse_scaling(node.find("scaling")),
+        "name": str(name),
+        "address": int(axis["addr"], 16),
+        "storage_type": str(axis["storagetype"]),
+        "endian": "big",
+        "length": int(axis["len"]),
+        "scaling": _build_scaling(
+            axis["units"],
+            axis["scale_expr"],
+            axis["to_byte"],
+            axis["scale_conf"],
+            axis_ovr.get("format", "0"),
+            axis_ovr.get("fine"),
+            axis_ovr.get("coarse"),
+        ),
         "static_values": None,
         "logparam": logparam,
-        "channel_key": channel_key,
+        "channel_key": logparam_map.get(logparam) if logparam else None,
     }
 
 
-def _parse_rom_xml(
-    rom_name: str,
-    xml_path: Path,
+def _build_table_axes(
+    m: dict,
+    o: dict,
+    ovr: dict,
+    axes: dict,
+    *,
+    logparam_map: dict[str, str],
+) -> tuple[dict | None, dict | None]:
+    if emit_def.is_scalar_1d(m):
+        return None, None
+    if m["dims"] == 2:
+        if m["axis_x"] and m["axis_y"]:
+            x_axis = _build_rom_axis(axes[m["axis_y"][0]], ovr, logparam_map=logparam_map)
+            y_axis = _build_rom_axis(axes[m["axis_x"][0]], ovr, logparam_map=logparam_map)
+            return x_axis, y_axis
+        if presentation_policy.row_labelled(m, o):
+            x_axis = _build_rom_axis(axes[m["axis_y"][0]], ovr, logparam_map=logparam_map)
+            y_axis = _build_static_axis(
+                o["static_axis_y"],
+                o.get("static_axis_y_name", "Y Axis"),
+                logparam_map=logparam_map,
+            )
+            return x_axis, y_axis
+        x_axis = _build_static_axis(
+            o["static_axis_x"],
+            o.get("static_axis_x_name", "X Axis"),
+            logparam_map=logparam_map,
+        )
+        y_axis = _build_static_axis(
+            o["static_axis_y"],
+            o.get("static_axis_y_name", "Y Axis"),
+            logparam_map=logparam_map,
+        )
+        return x_axis, y_axis
+    if m["axis_x"]:
+        return _build_rom_axis(axes[m["axis_x"][0]], ovr, logparam_map=logparam_map), None
+    if m["steps"]:
+        if "static_axis" in o:
+            return (
+                _build_static_axis(
+                    o["static_axis"],
+                    o.get("static_axis_name", "X Axis"),
+                    logparam=emit_def.static_axis_logparam(m, o, ovr),
+                    logparam_map=logparam_map,
+                ),
+                None,
+            )
+        step = m["steps"][0]
+        return (
+            _build_static_axis(
+                [i * step for i in range(m["width"])],
+                f"Raw input (step {step})",
+                logparam_map=logparam_map,
+            ),
+            None,
+        )
+    return (
+        _build_static_axis(
+            o["static_axis"],
+            o.get("static_axis_name", "Selector"),
+            logparam_map=logparam_map,
+        ),
+        None,
+    )
+
+
+def _table_shape(m: dict) -> tuple[str, int, int]:
+    if emit_def.is_scalar_1d(m):
+        return "1D", 1, 1
+    if m["dims"] == 2:
+        if m["family"] == "direct-row-major":
+            return "3D", int(m["width"]), int(m["height"])
+        return "3D", int(m["height"]), int(m["width"])
+    return "2D", int(m["width"]), 1
+
+
+def build_rom_entry(
+    model: emit_def.TargetDefinitionModel,
     *,
     checksum_layout: rom_checksums.ChecksumLayout | None,
     logparam_map: dict[str, str],
 ) -> dict:
-    root = ET.parse(xml_path).getroot()
-    rom_elem = root.find("rom")
-    if rom_elem is None:
-        raise ValueError(f"{xml_path}: missing <rom> element")
-    romid_elem = rom_elem.find("romid")
-    if romid_elem is None:
-        raise ValueError(f"{xml_path}: missing <romid> element")
-
-    def _id_text(tag: str, default: str = "") -> str:
-        child = romid_elem.find(tag)
-        return (child.text or "").strip() if child is not None else default
-
+    """Serialize one validated TargetDefinitionModel into a JSON ROM entry."""
+    ovr = model.ovr
+    romid = ovr["rom"]
     rom_id = {
-        "xmlid": _id_text("xmlid", rom_name),
-        "internal_id_address": _parse_int(_id_text("internalidaddress", "8205")),
-        "internal_id_string": _id_text("internalidstring", rom_name),
-        "ecu_id": _id_text("ecuid", ""),
-        "case_id": _id_text("caseid", ""),
-        "make": _id_text("make", ""),
-        "model": _id_text("model", ""),
-        "submodel": _id_text("submodel", ""),
-        "market": _id_text("market", ""),
-        "transmission": _id_text("transmission", ""),
-        "memmodel": _id_text("memmodel", ""),
-        "endian": _id_text("endian", "big"),
-        "file_size": _parse_filesize(_id_text("filesize", "1024kb")),
+        "xmlid": romid["xmlid"],
+        "internal_id_address": int(romid["internalidaddress"], 16),
+        "internal_id_string": romid["internalidstring"],
+        "ecu_id": romid["ecuid"],
+        "case_id": romid["caseid"],
+        "make": romid["make"],
+        "model": romid["model"],
+        "submodel": romid["submodel"],
+        "market": romid["market"],
+        "transmission": romid["transmission"],
+        "memmodel": romid["memmodel"],
+        "endian": romid["endian"],
+        "file_size": _parse_filesize(romid["filesize"]),
     }
 
     tables: list[dict] = []
     seen_ids: set[str] = set()
-    for elem in rom_elem.findall("table"):
-        raw_type = elem.get("type", "")
-        name = elem.get("name", "").strip()
-        category = _normalize_category(elem.get("category"))
-        address = _parse_int(elem.get("storageaddress"))
-        storage_type = elem.get("storagetype", "uint8")
-        endian = elem.get("endian", rom_id["endian"] or "big")
-        desc_elem = elem.find("description")
-        description = (
-            " ".join((desc_elem.text or "").split())
-            if desc_elem is not None and desc_elem.text
-            else ""
-        )
-        mask_raw = elem.get("mask")
-        bit_mask = _parse_int(mask_raw) if mask_raw is not None else None
 
+    def _next_id(address: int, name: str) -> str:
         base_id = f"0x{address:05X}:{name}"
         table_id = base_id
         suffix = 2
@@ -256,105 +325,178 @@ def _parse_rom_xml(
             table_id = f"{base_id}#{suffix}"
             suffix += 1
         seen_ids.add(table_id)
+        return table_id
 
-        if raw_type == "Switch":
-            size_x = _parse_dec_int(elem.get("sizex"), default=0)
-            size_y = _parse_dec_int(elem.get("sizey"), default=0)
-            elem_count = max(1, size_x or size_y or 1)
-            states = [
-                {
-                    "name": st.get("name", ""),
-                    "data_hex": " ".join(st.get("data", "").upper().split()),
-                }
-                for st in elem.findall("state")
-            ]
-            tables.append({
-                "id": table_id,
-                "type": "Switch",
-                "name": name,
-                "category": category,
-                "description": description,
-                "address": address,
-                "storage_type": storage_type,
-                "endian": endian,
-                "size_x": elem_count,
-                "size_y": 1,
-                "bit_mask": bit_mask,
-                "scaling": None,
-                "x_axis": None,
-                "y_axis": None,
-                "states": states,
-                "bits": None,
-            })
-            continue
-
-        if raw_type == "BitwiseSwitch":
-            bits = [
-                {
-                    "name": bit.get("name", ""),
-                    "position": _parse_dec_int(bit.get("position")),
-                }
-                for bit in elem.findall("bit")
-            ]
-            tables.append({
-                "id": table_id,
-                "type": "BitwiseSwitch",
-                "name": name,
-                "category": category,
-                "description": description,
-                "address": address,
-                "storage_type": storage_type,
-                "endian": endian,
-                "size_x": 1,
-                "size_y": 1,
-                "bit_mask": bit_mask,
-                "scaling": None,
-                "x_axis": None,
-                "y_axis": None,
-                "states": None,
-                "bits": bits,
-            })
-            continue
-
-        size_x = _parse_dec_int(elem.get("sizex"), default=1)
-        size_y = _parse_dec_int(elem.get("sizey"), default=1)
-        scaling = _parse_scaling(elem.find("scaling"))
-        x_axis = None
-        y_axis = None
-        for sub in elem.findall("table"):
-            sub_type = sub.get("type", "")
-            if sub_type in ("X Axis", "Static X Axis"):
-                x_axis = _parse_axis(sub, logparam_map=logparam_map)
-            elif sub_type in ("Y Axis", "Static Y Axis"):
-                y_axis = _parse_axis(sub, logparam_map=logparam_map)
-
-        if raw_type == "3D":
-            norm_type = "3D"
-        elif size_x == 1 and size_y == 1:
-            norm_type = "1D"
-        else:
-            norm_type = "2D"
-
+    for entry in model.switches:
+        address = int(str(entry["storageaddress"]), 0)
+        name = str(entry["name"]).strip()
+        size_x = int(str(entry.get("sizex") or 0), 0)
+        size_y = int(str(entry.get("sizey") or 0), 0)
+        elem_count = max(1, size_x or size_y or 1)
+        states = [
+            {
+                "name": str(st["name"]),
+                "data_hex": " ".join(str(st["data"]).upper().split()),
+            }
+            for st in entry["state"]
+        ]
         tables.append({
-            "id": table_id,
+            "id": _next_id(address, name),
+            "type": "Switch",
+            "name": name,
+            "category": _normalize_category(entry.get("category")),
+            "description": " ".join(str(entry.get("description") or "").split()),
+            "address": address,
+            "storage_type": str(entry["storagetype"]),
+            "endian": str(entry.get("endian") or rom_id["endian"] or "big"),
+            "size_x": elem_count,
+            "size_y": 1,
+            "bit_mask": None,
+            "scaling": None,
+            "x_axis": None,
+            "y_axis": None,
+            "states": states,
+            "bits": None,
+        })
+
+    for entry in model.native_bitwise_switches:
+        address = int(str(entry["storageaddress"]), 0)
+        name = str(entry["name"]).strip()
+        bits = [
+            {
+                "name": str(bit["name"]),
+                "position": int(bit["position"]),
+            }
+            for bit in entry["bit"]
+        ]
+        tables.append({
+            "id": _next_id(address, name),
+            "type": "BitwiseSwitch",
+            "name": name,
+            "category": _normalize_category(entry.get("category")),
+            "description": " ".join(str(entry.get("description") or "").split()),
+            "address": address,
+            "storage_type": str(entry["storagetype"]),
+            "endian": str(entry.get("endian") or rom_id["endian"] or "big"),
+            "size_x": 1,
+            "size_y": 1,
+            "bit_mask": None,
+            "scaling": None,
+            "x_axis": None,
+            "y_axis": None,
+            "states": None,
+            "bits": bits,
+        })
+
+    for m in sorted(
+        model.emit,
+        key=lambda item: (ovr["table"][item["addr"]].get("order", 1 << 20), item["addr"]),
+    ):
+        o = ovr["table"][m["addr"]]
+        address = int(m["addr"], 16)
+        name = str(o["name"]).strip()
+        norm_type, size_x, size_y = _table_shape(m)
+        x_axis, y_axis = _build_table_axes(
+            m, o, ovr, model.axes, logparam_map=logparam_map
+        )
+        mask_raw = o.get("mask")
+        bit_mask = int(str(mask_raw), 16) if mask_raw is not None else None
+        tables.append({
+            "id": _next_id(address, name),
             "type": norm_type,
             "name": name,
-            "category": category,
-            "description": description,
+            "category": _normalize_category(o.get("category")),
+            "description": emit_def._table_description(m, mask=mask_raw),
             "address": address,
-            "storage_type": storage_type,
-            "endian": endian,
+            "storage_type": str(m["storagetype"]),
+            "endian": "big",
             "size_x": size_x,
             "size_y": size_y,
             "bit_mask": bit_mask,
-            "scaling": scaling,
+            "scaling": _build_scaling(
+                m["units"],
+                m["scale_expr"],
+                m["to_byte"],
+                m["scale_conf"],
+                o.get("format", "0"),
+                o.get("fine"),
+                o.get("coarse"),
+            ),
             "x_axis": x_axis,
             "y_axis": y_axis,
             "states": None,
             "bits": None,
         })
+        for view in model.views_by_source.get(m["addr"], []):
+            view_name = str(view["name"]).strip()
+            view_mask = int(str(view["mask"]), 16)
+            tables.append({
+                "id": _next_id(address, view_name),
+                "type": norm_type,
+                "name": view_name,
+                "category": _normalize_category(view.get("category")),
+                "description": emit_def._table_description(m, mask=view["mask"]),
+                "address": address,
+                "storage_type": str(m["storagetype"]),
+                "endian": "big",
+                "size_x": size_x,
+                "size_y": size_y,
+                "bit_mask": view_mask,
+                "scaling": _build_scaling(
+                    view["units"],
+                    view["expression"],
+                    view["to_byte"],
+                    m["confidence"],
+                    view.get("format", "0"),
+                    view.get("fine"),
+                    view.get("coarse"),
+                ),
+                "x_axis": x_axis,
+                "y_axis": y_axis,
+                "states": None,
+                "bits": None,
+            })
 
-    return {
+    for a in sorted(
+        ovr.get("axisview", {}),
+        key=lambda addr: (ovr["axisview"][addr].get("order", 1 << 20), addr),
+    ):
+        o, x = ovr["axisview"][a], model.axes[a]
+        address = int(a, 16)
+        name = str(o["name"]).strip()
+        length = int(x["len"])
+        tables.append({
+            "id": _next_id(address, name),
+            "type": "2D",
+            "name": name,
+            "category": _normalize_category(o.get("category")),
+            "description": " ".join((x.get("note") or "").split()),
+            "address": address,
+            "storage_type": str(x["storagetype"]),
+            "endian": "big",
+            "size_x": length,
+            "size_y": 1,
+            "bit_mask": None,
+            "scaling": _build_scaling(
+                x["units"],
+                x["scale_expr"],
+                x["to_byte"],
+                x["scale_conf"],
+                o.get("format", "0"),
+                o.get("fine"),
+                o.get("coarse"),
+            ),
+            "x_axis": _build_static_axis(
+                list(range(length)),
+                "Index",
+                logparam_map=logparam_map,
+            ),
+            "y_axis": None,
+            "states": None,
+            "bits": None,
+        })
+
+    rom_entry = {
         "rom_id": rom_id,
         "checksum_layout": (
             _serialize_checksum_layout(checksum_layout)
@@ -363,32 +505,33 @@ def _parse_rom_xml(
         ),
         "tables": tables,
     }
+    editor_ranges.require_json_coverage(model.rom, rom_entry)
+    return rom_entry
 
 
-def build_pack(*, root: Path = ROOT) -> dict:
+def build_pack(*, graph=None) -> dict:
     """Build the complete JSON ROM definition pack for all registered ROMs."""
-    identities = tomllib.loads(
-        (root / "defs/rom-identities.toml").read_text(encoding="utf-8")
-    )
+    targets = definition_targets.registered_targets()
     _layouts, layout_by_rom = rom_checksums.load_registry()
     logparam_map = _logparam_to_channel_map()
+    facts_cache: dict = {}
 
     roms: list[dict] = []
-    for rom_name in identities["rom"]:
-        xml_path = root / "defs" / f"{rom_name}.xml"
-        if not xml_path.is_file():
-            raise FileNotFoundError(f"missing definition source: {xml_path}")
-        layout = layout_by_rom.get(rom_name)
-        if layout is not None:
-            layout = rom_checksums.layout_for_rom(rom_name, for_build=False)
-        roms.append(
-            _parse_rom_xml(
-                rom_name,
-                xml_path,
-                checksum_layout=layout,
-                logparam_map=logparam_map,
+    with reader.session() if graph is None else nullcontext(graph) as session:
+        for rom_name in targets:
+            model = emit_def.build_target_model(
+                rom_name, facts_cache=facts_cache, graph=session
             )
-        )
+            layout = layout_by_rom.get(rom_name)
+            if layout is not None:
+                layout = rom_checksums.layout_for_rom(rom_name, for_build=False)
+            roms.append(
+                build_rom_entry(
+                    model,
+                    checksum_layout=layout,
+                    logparam_map=logparam_map,
+                )
+            )
     return {
         "schema_version": SCHEMA_VERSION,
         "generated_by": GENERATOR_ID,
@@ -396,8 +539,8 @@ def build_pack(*, root: Path = ROOT) -> dict:
     }
 
 
-def render_json(*, root: Path = ROOT) -> str:
-    pack = build_pack(root=root)
+def render_json(*, graph=None) -> str:
+    pack = build_pack(graph=graph)
     return json.dumps(pack, separators=(",", ":"), ensure_ascii=True) + "\n"
 
 
@@ -415,7 +558,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Verify that the tracked JSON definition pack matches its sources.",
     )
     args = parser.parse_args(argv)
-    rendered = render_json(root=ROOT)
+    rendered = render_json()
     if args.check:
         if not args.output.is_file():
             print(

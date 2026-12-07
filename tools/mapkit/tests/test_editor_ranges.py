@@ -1,5 +1,6 @@
 """Editor writes fit builder storage; protected axis labels retain stock data."""
 
+import json
 from pathlib import Path
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -13,26 +14,79 @@ from tools.mapkit import definition_targets, editor_ranges, rom as romkit
 ROOT = Path(__file__).resolve().parents[3]
 
 
-@pytest.mark.parametrize("kind", ("table", "axis", "switch", "flag", "patch"))
+@pytest.mark.parametrize("kind", ("table", "axis", "switch"))
 def test_complete_editor_extent_must_fit_one_builder_range(kind):
-    xml, xdf = "<roms/>", "<XDFFORMAT/>"
     if kind in {"table", "axis"}:
         xml = ('<roms><table type="2D" name="probe" storageaddress="0x10" '
                'storagetype="uint16" sizex="2"/></roms>')
-    elif kind == "switch":
+    else:
         xml = ('<roms><table type="Switch" name="probe" storageaddress="0x10">'
                '<state data="00 01 02 03"/></table></roms>')
-    elif kind == "flag":
-        xdf = ('<XDFFORMAT><XDFFLAG><EMBEDDEDDATA mmedaddress="0x10" '
-               'mmedelementsizebits="32"/></XDFFLAG></XDFFORMAT>')
+    editor_ranges.require_coverage("probe", xml, ((0x10, 0x14),))
+    with pytest.raises(ValueError, match="outside builder"):
+        editor_ranges.require_coverage("probe", xml, ((0x10, 0x13),))
+    with pytest.raises(ValueError, match="outside builder"):
+        editor_ranges.require_coverage("probe", xml, ((0x10, 0x12), (0x12, 0x14)))
+
+
+@pytest.mark.parametrize("kind", ("table", "axis", "switch", "bitwise"))
+def test_complete_json_extent_must_fit_one_builder_range(kind):
+    if kind == "table":
+        rom_entry = {
+            "tables": [{
+                "name": "probe",
+                "type": "2D",
+                "address": 0x10,
+                "storage_type": "uint16",
+                "size_x": 2,
+                "size_y": 1,
+            }]
+        }
+    elif kind == "axis":
+        rom_entry = {
+            "tables": [{
+                "name": "probe",
+                "type": "2D",
+                "address": 0x10,
+                "storage_type": "uint8",
+                "size_x": 2,
+                "size_y": 1,
+                "x_axis": {
+                    "kind": "rom",
+                    "address": 0x10,
+                    "storage_type": "uint16",
+                    "length": 2,
+                },
+            }]
+        }
+    elif kind == "switch":
+        rom_entry = {
+            "tables": [{
+                "name": "probe",
+                "type": "Switch",
+                "address": 0x10,
+                "states": [
+                    {"name": "Stock", "data_hex": "00 01 02 03"},
+                    {"name": "Patched", "data_hex": "00 00 00 00"},
+                ],
+            }]
+        }
     else:
-        xdf = ('<XDFFORMAT><XDFPATCHENTRY address="0x10" datasize="0x4"/>'
-               '</XDFFORMAT>')
-    editor_ranges.require_coverage("probe", xml, xdf, ((0x10, 0x14),))
+        rom_entry = {
+            "tables": [{
+                "name": "probe",
+                "type": "BitwiseSwitch",
+                "address": 0x10,
+                "storage_type": "uint32",
+                "size_x": 1,
+                "size_y": 1,
+            }]
+        }
+    editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x14),))
     with pytest.raises(ValueError, match="outside builder"):
-        editor_ranges.require_coverage("probe", xml, xdf, ((0x10, 0x13),))
+        editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x13),))
     with pytest.raises(ValueError, match="outside builder"):
-        editor_ranges.require_coverage("probe", xml, xdf, ((0x10, 0x12), (0x12, 0x14)))
+        editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x12), (0x12, 0x14)))
 
 
 def test_protected_axis_labels_use_exact_image_points_without_mutating_facts():
@@ -55,16 +109,22 @@ def test_editor_without_runtime_uses_stock_checksum_domain():
     assert not editor_ranges.contains(ranges, 0x20000, 2)
 
 
+@pytest.fixture(scope="module")
+def rom_defs_pack():
+    raw = json.loads((ROOT / "defs/vq-rom-defs.json").read_text(encoding="utf-8"))
+    return {entry["rom_id"]["xmlid"]: entry for entry in raw["roms"]}
+
+
 @pytest.mark.parametrize("rom", definition_targets.registered_targets())
-def test_registered_editor_artifacts_fit_builder_ranges(rom):
+def test_registered_editor_artifacts_fit_builder_ranges(rom, rom_defs_pack):
+    editor_ranges.require_json_coverage(rom, rom_defs_pack[rom])
     editor_ranges.require_coverage(
         rom, (ROOT / f"defs/{rom}.xml").read_text(),
-        (ROOT / f"defs/{rom}.xdf").read_text(),
     )
 
 
 @pytest.mark.parametrize("rom", definition_targets.registered_targets())
-def test_registered_torque_axis_labels_match_each_stock_image(rom):
+def test_registered_torque_axis_labels_match_each_stock_image(rom, rom_defs_pack):
     target = definition_targets.load_target(rom)
     address = "0002378c"
     if target.definition_projection is not None:
@@ -74,6 +134,13 @@ def test_registered_torque_axis_labels_match_each_stock_image(rom):
         address = bindings[0]
     expected = [format(value * 100 / 40960, ".15g")
                 for value in target.image.values(address, 16, "uint16")]
+    json_table = next(
+        row for row in rom_defs_pack[rom]["tables"]
+        if row["name"] == "Engine Torque Surface"
+    )
+    assert json_table["x_axis"]["kind"] == "static"
+    assert [format(v, ".15g") for v in json_table["x_axis"]["static_values"]] == expected
+
     xml = ET.parse(ROOT / f"defs/{rom}.xml").getroot()
     table = next(row for row in xml.iter("table")
                  if row.get("name") == "Engine Torque Surface")
@@ -81,9 +148,3 @@ def test_registered_torque_axis_labels_match_each_stock_image(rom):
     assert axis is not None
     assert "storageaddress" not in axis.attrib
     assert [item.text for item in axis.findall("data")] == expected
-    xdf = ET.parse(ROOT / f"defs/{rom}.xdf").getroot()
-    table = next(row for row in xdf.iter("XDFTABLE")
-                 if row.findtext("title") == "Engine Torque Surface")
-    axis = table.find("./XDFAXIS[@id='x']")
-    assert "mmedaddress" not in axis.find("EMBEDDEDDATA").attrib
-    assert [item.get("value") for item in axis.findall("LABEL")] == expected

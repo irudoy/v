@@ -1,8 +1,9 @@
 """Definition projection for exact-family Launch Control (LCCF v1).
 
 Projects the 110-byte LCCF v1 head controls, independent Stationary and Rolling
-per-map enable masks, and five map slots into paired RomRaider XML / TunerPro
-XDF / vq-rom-defs.json editor models backed by patches/launch-control-layout.toml.
+per-map enable masks, and five map slots into the shared definition model
+(primary vq-rom-defs.json and compatibility-only RomRaider XML) backed by
+patches/launch-control-layout.toml.
 The efficiency table E[0..40] derived from stock F and reserved bytes stay hidden;
 refresh E after editing F with patches/refresh_launch_control.py.
 """
@@ -396,7 +397,7 @@ def _scalar_model(address, *, storagetype, semantics, units, scale_expr, to_byte
     }
 
 
-def _scalar_presentation(name, category, order, axis_label, *, fmt="0.0", fine=None, coarse=None):
+def _scalar_presentation(name, category, order, *, fmt="0.0", fine=None, coarse=None):
     return {
         "name": name,
         "category": category,
@@ -405,8 +406,6 @@ def _scalar_presentation(name, category, order, axis_label, *, fmt="0.0", fine=N
         "format": fmt,
         "fine": fine,
         "coarse": coarse,
-        "static_axis_name": "Configuration",
-        "static_axis": [axis_label],
     }
 
 
@@ -428,7 +427,6 @@ def _configuration_tables(configuration_address):
                 control.name,
                 control.category,
                 control.order,
-                control.axis_label,
                 fmt=control.fmt,
                 fine=control.fine,
                 coarse=control.coarse,

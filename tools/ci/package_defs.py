@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Archive the registered RomRaider and TunerPro definitions at HEAD."""
+"""Archive the primary JSON and compatibility RomRaider definitions at HEAD."""
 
 from __future__ import annotations
 
@@ -30,17 +30,13 @@ def build_package(output, *, force=False, root=ROOT):
         return subprocess.check_output(["git", "cat-file", "blob", f"{commit}:{path}"], cwd=root)
 
     identities = tomllib.loads(read_blob("defs/rom-identities.toml").decode("utf-8"))
-    members = {"defs/README.md": read_blob("defs/README.md")}
-    rom_defs_path = "defs/vq-rom-defs.json"
-    if (root / rom_defs_path).exists():
-        try:
-            members[rom_defs_path] = read_blob(rom_defs_path)
-        except subprocess.CalledProcessError:
-            pass
+    members = {
+        "defs/README.md": read_blob("defs/README.md"),
+        "defs/vq-rom-defs.json": read_blob("defs/vq-rom-defs.json"),
+    }
     for rom in identities["rom"]:
-        for extension in ("xml", "xdf"):
-            path = f"defs/{rom}.{extension}"
-            members[path] = read_blob(path)
+        path = f"defs/{rom}.xml"
+        members[path] = read_blob(path)
 
     members["VERSION.txt"] = f"{commit}\n".encode("ascii")
     manifest = {

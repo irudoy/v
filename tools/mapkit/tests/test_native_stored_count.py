@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from tools.mapkit import emit_def, rom as romkit, tunerpro, vq37_native_tables as native
+from tools.mapkit import build_rom_defs, emit_def, rom as romkit, vq37_native_tables as native
 from tools.mapkit.tests.test_vq37_native_tables import _projected_axes, _registry_text
 
 
@@ -45,15 +45,24 @@ def test_unasserted_conversion_renders_counts_without_scale_evidence(kind, level
         xml = ET.fromstring("\n".join(emit_def.axis_xml(
             "X Axis", model, {"axis": {model["addr"]: view}}, "sizex",
         )))
-        root = ET.Element("root")
-        tunerpro.add_embedded_axis(root, "x", model, view)
-        assert root.find("XDFAXIS/units").text == "Stored count"
-        assert root.find("XDFAXIS/MATH").get("equation") == "X"
+        json_axis = build_rom_defs._build_rom_axis(
+            model, {"axis": {model["addr"]: view}}, logparam_map={},
+        )
+        assert json_axis["scaling"]["units"] == "Stored count"
+        assert json_axis["scaling"]["expression"] == "x"
+        assert json_axis["scaling"]["to_raw"] == "x"
     else:
         xml = ET.fromstring(emit_def.scaling(
             model["units"], model["scale_expr"], model["to_byte"], model["scale_conf"],
             view["format"], view["fine"], view["coarse"], 0,
         ))
+        json_scaling = build_rom_defs._build_scaling(
+            model["units"], model["scale_expr"], model["to_byte"], model["scale_conf"],
+            view["format"], view["fine"], view["coarse"],
+        )
+        assert json_scaling["units"] == "Stored count"
+        assert json_scaling["expression"] == "x"
+        assert json_scaling["to_raw"] == "x"
     scale = xml.find("scaling") if kind == "axis" else xml
     assert scale.attrib == {
         "units": "Stored count", "expression": "x", "to_byte": "x", "format": "0",

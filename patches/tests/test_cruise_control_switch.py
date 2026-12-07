@@ -12,6 +12,7 @@ the monitor instructions, and the calibration transfer of the ROM builder.
 from __future__ import annotations
 
 import csv
+import json
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -378,9 +379,11 @@ def _xml_switches(image: str) -> list[ET.Element]:
     return [table for table in root.iter("table") if table.get("name") == NAME]
 
 
-def _xdf_patches(image: str) -> list[ET.Element]:
-    root = ET.parse(ROOT / f"defs/{image}.xdf").getroot()
-    return [patch for patch in root.iter("XDFPATCH") if patch.findtext("title") == NAME]
+def _json_switches(pack_by_rom: dict, image: str) -> list[dict]:
+    return [
+        table for table in pack_by_rom[image]["tables"]
+        if table["type"] == "Switch" and table["name"] == NAME
+    ]
 
 
 def test_definitions_list_the_stock_state_first() -> None:
@@ -388,6 +391,8 @@ def test_definitions_list_the_stock_state_first() -> None:
     (entry,) = [switch for switch in overrides["switch"] if switch["name"] == NAME]
     assert int(entry["storageaddress"], 16) == _site("JK08A")[2]
     assert {state["name"]: int(state["data"], 16) for state in entry["state"]} == STATES
+    pack_raw = json.loads((ROOT / "defs/vq-rom-defs.json").read_text(encoding="utf-8"))
+    pack_by_rom = {rom["rom_id"]["xmlid"]: rom for rom in pack_raw["roms"]}
     for image, _, byte, stock, state in SITES:
         (other,) = [name for name in STATES if name != state]
         (table,) = _xml_switches(image)
@@ -396,13 +401,12 @@ def test_definitions_list_the_stock_state_first() -> None:
         states = [(item.get("name"), int(item.get("data"), 16)) for item in table.iter("state")]
         assert states == [(state, stock), (other, STATES[other])], image
         assert table.findtext("description").startswith(f"Exact {image} only."), image
-        (patch,) = _xdf_patches(image)
-        (patch_entry,) = patch.findall("XDFPATCHENTRY")
-        assert int(patch_entry.get("address"), 16) == byte, image
-        assert int(patch_entry.get("basedata"), 16) == stock, image
-        assert int(patch_entry.get("patchdata"), 16) == STATES[other], image
+        (jtable,) = _json_switches(pack_by_rom, image)
+        assert jtable["address"] == byte, image
+        jstates = [(item["name"], int(item["data_hex"], 16)) for item in jtable["states"]]
+        assert jstates == [(state, stock), (other, STATES[other])], image
     for image, _ in WITHOUT_SWITCH.values():
-        assert not _xml_switches(image) and not _xdf_patches(image), image
+        assert not _xml_switches(image) and not _json_switches(pack_by_rom, image), image
 
 
 @pytest.mark.parametrize("image", BUILDS)

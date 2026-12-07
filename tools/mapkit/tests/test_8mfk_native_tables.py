@@ -6,6 +6,7 @@ an implicit axis. The relocated JK08A byte curves stay unsupported on both
 targets, and the native table registry publishes the word curves.
 """
 
+import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -134,8 +135,9 @@ def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
     axis_address = expected[AXIS][0]
     target = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
     tables = {table.get("name"): table for table in target.findall("table")}
-    xdf = ET.parse(DEFS / f"{rom}.xdf").getroot()
-    xdf_tables = {table.findtext("title"): table for table in xdf.findall("XDFTABLE")}
+    pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    roms_by_id = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
+    json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
 
     for role in (BASE, CONDITIONAL):
         address = expected[role][0]
@@ -151,16 +153,14 @@ def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
             "X Axis", "uint16", f"0x{axis_address:05X}", "8")
         assert axis.find("scaling").get("expression") == "x*12.5"
 
-        cells = xdf_tables[NAMES[role]].find("./XDFAXIS[@id='z']")
-        points = xdf_tables[NAMES[role]].find("./XDFAXIS[@id='x']")
-        assert (cells.find("EMBEDDEDDATA").get("mmedaddress"),
-                cells.find("EMBEDDEDDATA").get("mmedelementsizebits"),
-                cells.find("MATH").get("equation")) == (
-            f"0x{address:X}", "16", "X*4-590")
-        assert (points.find("EMBEDDEDDATA").get("mmedaddress"),
-                points.find("EMBEDDEDDATA").get("mmedelementsizebits"),
-                points.find("MATH").get("equation")) == (
-            f"0x{axis_address:X}", "16", "X*12.5")
+        jt = json_tables[NAMES[role]]
+        assert (jt["type"], jt["storage_type"], jt["address"], jt["size_x"]) == (
+            "2D", "uint16", address, 8)
+        assert jt["scaling"]["expression"] == "x*4-590"
+        jx = jt["x_axis"]
+        assert (jx["kind"], jx["storage_type"], jx["address"], jx["length"]) == (
+            "rom", "uint16", axis_address, 8)
+        assert jx["scaling"]["expression"] == "x*12.5"
 
 
 def test_jk08a_keeps_the_byte_curves_on_the_implicit_axis():

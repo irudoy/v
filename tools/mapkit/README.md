@@ -22,7 +22,7 @@ not be edited by hand.
 | `defs/registries/JK08A-*.definition-addresses.csv` | Reviewed target map and axis addresses |
 | `defs/registries/vq37-native-fuel-cut.toml` | Exact target-native VQ37 fuel-cut maps and executable bindings |
 | `defs/registries/vq37-native-tables.toml` | Exact target-native calibration tables and axes with no canonical source: those of the VQ37 targets, including the VVEL target set and declared absent roles, and the JK00C and JK00D end-of-injection curves that the relocated JK08A model cannot state |
-| `defs/rom-identities.toml` | Target-specific RomRaider and TunerPro identity fields |
+| `defs/rom-identities.toml` | Target-specific ROM identity fields |
 | Runtime layout manifests | Canonical and target-specific map-slot and Rolling Launch projections |
 | `rom-images/roms.csv` | Exact source-image identity and path |
 
@@ -63,9 +63,10 @@ view. A target symbol without an explicit scale decision keeps the normal
 source projection. Local static X-axis labels replace the inherited column
 labels when the stock reader selects a different grid.
 
-## Paired editor definitions
+## Generated editor definitions
 
-Generate every registered RomRaider XML and TunerPro XDF pair:
+Generate the primary `defs/vq-rom-defs.json` pack and compatibility-only
+RomRaider XML for every registered ROM:
 
 ```bash
 make defs-generate
@@ -74,11 +75,12 @@ make defs-generate
 The all-target mode obtains its ordered target set from
 `defs/rom-identities.toml`, reuses each canonical graph projection, and stages
 the complete output set before replacing tracked artifacts. A failure for one
-target leaves every existing XML/XDF unchanged. Use
-`make defs-generate DEFS_ROM=<ROM>` to generate only one target while retaining
-the independently selected canonical ledger. The lower-level script's optional
-second and third positional arguments select alternate XML and XDF paths for a
-reproducibility comparison.
+target leaves every existing definition unchanged. Use
+`make defs-generate DEFS_ROM=<ROM>` to regenerate one compatibility XML target
+while retaining the independently selected canonical ledger. `emit_def.py`'s
+optional second positional argument selects an alternate XML path for a
+reproducibility comparison; `build_rom_defs.py` builds `defs/vq-rom-defs.json`
+directly from `emit_def.build_target_model()` without reading XML files.
 The generator validates the selected ROM identity, inheritance or relocated
 projection hashes, canonical graph facts, definition gate, applicable target
 DTC storage, presentation schema, and each capability enabled for a relocated
@@ -98,22 +100,24 @@ are preserved verbatim.
 
 The generated headers identify their inputs and warn that manual changes do not
 survive regeneration. Change the tracked canonical source layer or target
-identity and run the generator again instead of editing generated XML/XDF.
+identity and run the generator again instead of editing generated definitions.
 
-For a runtime target, every writable extent in both editor formats must fit a
-builder calibration range or a Rolling Launch or CAN telemetry configuration
-record transferred in a build profile. The generator checks complete table,
-axis, flag and patch extents before writing either definition. The allowed storage comes from
+For a runtime target, every writable extent in both `defs/vq-rom-defs.json` and
+compatibility XML must fit a builder calibration range or a Rolling Launch or
+Rotational Idle configuration record transferred in a build profile. The
+generator checks complete table, axis, switch, and bitwise-switch extents before
+writing either projection. The allowed storage comes from
 `patches/calibration_ranges.py` and the target runtime layouts. An image with
 editor support alone takes its writable window from the stock calibration
 SUM16 domain, with the identity and checksum fields excluded.
 
 An axis outside that storage, including the load axis of Engine Torque Surface,
-uses fixed labels in RomRaider and TunerPro. The labels are calculated from the
-selected ROM's SHA-bound stock bytes with the reviewed axis expression. They
-carry no writable ROM address; RomRaider retains an applicable Logger binding.
-The artifact tests compare the labels against each registered stock image.
-Other unsupported editor writes fail generation with their address and size.
+uses fixed read-only labels in `defs/vq-rom-defs.json` and compatibility XML.
+The labels are calculated from the selected ROM's SHA-bound stock bytes with
+the reviewed axis expression. They carry no writable ROM address and retain any
+applicable Logger binding. The artifact tests compare the labels against each
+registered stock image. Other unsupported editor writes fail generation with
+their address and size.
 
 ## Map ledger
 
@@ -158,10 +162,12 @@ ROM:
 uv run python tools/mapkit/definition_projections.py --check
 ```
 
-Compare every registered XML/XDF pair and canonical map ledger with the same
-production renderer without replacing existing outputs:
+Compare `defs/vq-rom-defs.json`, every registered compatibility XML, and the
+canonical map ledger with the same production renderers without replacing
+existing outputs:
 
 ```bash
+uv run python tools/mapkit/build_rom_defs.py --check
 uv run python tools/mapkit/emit_def.py all --check
 uv run python tools/maps/build_tracker.py all --check
 uv run python tools/mapkit/dtc_projection.py --check
@@ -177,8 +183,8 @@ regenerate with `make defs-generate`. `make check` runs both comparisons after
 the graph preflight and compares the complete bytes of the relocated DTC
 registries, including CSV framing and line endings. DTC regeneration uses
 `uv run python tools/mapkit/dtc_projection.py --write`; `--check` and `--write`
-are mutually exclusive. The full Python unit contract
-also exercises XML, XDF, DTC, map-switching, and TunerPro behavior:
+are mutually exclusive. The full Python unit contract also exercises primary JSON, compatibility XML,
+DTC, map-switching, and native `1D` scalar behavior:
 
 ```bash
 uv run pytest -q tools/mapkit/tests
@@ -235,7 +241,11 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   address bounds are validated before emission.
 - Relocated definitions retain canonical provenance while applying only
   explicit target-address bindings.
-- XML and XDF are rendered from the same in-memory model in one invocation.
+- `defs/vq-rom-defs.json` and compatibility RomRaider XML render from the same
+  validated `TargetDefinitionModel`.
+- Single-cell (`1x1`) calibration scalars emit as native `1D` parameters with
+  no synthetic axis in both JSON (`x_axis = null, y_axis = null`) and
+  compatibility XML (`type="1D"`).
 - `[logparam]` of the meaning of a runtime lookup operand, which the
   presentation layer renders as `[logparam.<operand>]`, declares the Logger
   ID, the axis units, and optionally the axis expression for the operand. A RomRaider axis names a Logger parameter in `logparam` only when
@@ -251,9 +261,9 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   `telemetry_unavailable` list of the target address profile: the target
   encodes such a field from a cleared zero source, so the parameter reads zero
   there.
-- Canonical category paths use ` / ` internally. RomRaider XML renders those
-  paths with its `//` hierarchy separator, while TunerPro retains flat category
-  names.
+- Canonical category paths use ` / ` internally and in `defs/vq-rom-defs.json`.
+  Compatibility RomRaider XML renders those paths with its `//` hierarchy
+  separator.
 - Map slots remain in their canonical functional categories and use the slot
   number in the editor name; each target retains its own ROM identity.
 - `presentation.default_emit` sets default visibility, and `emit = false` hides
@@ -266,16 +276,14 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   Exact-code inheritors share the canonical claims unchanged.
 - Hidden or unresolved maps remain in the graph and ledger unless their source
   facts are removed. Visibility is a presentation decision, not deletion.
-- RomRaider `Overlay Log` follows a Logger parameter along an axis that names
-  it in `logparam`. An axis whose scaling confidence falls below `code` without
-  a declared expression, an axis with several operands, and an axis without a
-  recorded operand stay without live data. A three-dimensional table supports the overlay only
-  when both of its axes name a parameter. TunerPro XDF has no counterpart and
-  is unchanged by the declaration.
+- Live telemetry overlays follow a Logger parameter along an axis that names it
+  in `logparam`. An axis whose scaling confidence falls below `code` without a
+  declared expression, an axis with several operands, and an axis without a
+  recorded operand stay without live data. A three-dimensional table supports
+  the overlay only when both of its axes name a parameter.
 - DTC records are checked against the exact stock descriptor and attribute
-  bytes. RomRaider receives coordinated native switches and TunerPro receives
-  atomic patches for individual records and declared groups; there is no
-  implicit all-DTC patch.
+  bytes and exposed as coordinated native switches for descriptor and attribute
+  ranges; there is no implicit all-DTC switch.
 - The map-switching projection reuses canonical Map 1 storage and adds only the
   reserved Map 2 through Map 5 editor views declared by the current layout, and
   the Rolling Launch projection exposes only validated configuration controls.

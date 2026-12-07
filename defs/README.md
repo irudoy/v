@@ -1,7 +1,8 @@
 # ECU definition sources and projections
 
-`defs/` contains the XML and XDF files loaded by RomRaider and TunerPro and the
-configuration for generating those files. See [registries/](registries/) for
+`defs/` contains the primary VQ CAN Telemetry definition pack
+(`vq-rom-defs.json`), compatibility-only RomRaider XML files (`<ROM>.xml`), and
+the configuration for generating them. See [registries/](registries/) for
 machine-readable ledgers and cross-ROM correspondence and [analysis/](analysis/)
 for mechanism specifications and their claim manifests, grouped by subsystem.
 Pinned external definition sources live under
@@ -40,10 +41,10 @@ Editor outputs and their configuration files are listed by filename in `defs/`.
 | `JK08A-*.definition-addresses.csv` | Reviewed source-to-target map and axis addresses | no, `kb` projection |
 | `vq37-native-fuel-cut.toml` | Exact VQ37 coordinator, state-machine, pointer, cap, curve, and RAM bindings | no, `kb` projection |
 | `vq37-native-tables.toml` | Exact VQ37 calibration tables and axes that have no canonical source, with stock value and accessor bindings and declared absent roles | no, `kb` projection |
-| `rom-identities.toml` | Target-specific RomRaider and TunerPro identity metadata | yes |
+| `rom-identities.toml` | Target-specific ROM identity metadata | yes |
 | `JK08A.maps.csv` | Catalog ledger projected from Memgraph | no, regenerate |
-| `<ROM>.xml` | Target-specific RomRaider definition projection | no, regenerate |
-| `<ROM>.xdf` | Target-specific TunerPro XDF projection | no, regenerate |
+| `vq-rom-defs.json` | Primary multi-ROM definition pack for VQ CAN Telemetry | no, regenerate |
+| `<ROM>.xml` | Target-specific compatibility-only RomRaider XML projection | no, regenerate |
 
 The exact ROM supplies every map and axis value during ingestion. Handwritten
 files must not duplicate image values. The graph is a reproducible relationship
@@ -71,7 +72,7 @@ JK08A is the only live annotation and presentation source for its exact-code
 family. `rom-inheritance.toml` binds JK00A, JK03A, and JK03B only after
 verifying both image hashes and the declared executable-code ranges. An
 inherited ROM keeps its own stock image and value measurements. It does not
-receive copied semantic CSV or presentation TOML files. Its XML/XDF outputs use
+receive copied semantic CSV or presentation TOML files. Its definitions use
 the canonical structure with the selected stock image and target identity.
 
 The source model and exact image are validated before every complete ingest.
@@ -237,7 +238,7 @@ registry table may declare `constant_content = true`, which accepts a stock
 block of all one bits as a reviewed value: the two gate thresholds carry it
 for the stock `0xFF` and `0xFFFF` of JK78C and 1ND3B, and the registry
 rejects an unmarked all-ones block as erased flash. The
-XML/XDF files expose editor controls; the unified builder remains responsible
+`defs/vq-rom-defs.json` and compatibility XML expose editor controls; the unified builder remains responsible
 for runtime composition and complete checksum closure.
 
 `JK08A-1ND.definition-addresses.csv` projects the reviewed VQ37 semantic set
@@ -413,8 +414,11 @@ claims and evidence remain in the CSV layer rather than being copied into prose.
 inheritance or a SHA-bound relocated definition projection. It reads the
 canonical live graph projection, applicable DTC manifest,
 `JK08A.overrides.toml`, `rom-identities.toml`, the selected exact stock image,
-and current patch layout manifests. It renders one target-specific XML/XDF
-pair from a single in-memory model. The `all` mode renders every identity
+and current patch layout manifests into one validated `TargetDefinitionModel`.
+`tools/mapkit/build_rom_defs.py` projects every registered model directly into
+the primary `defs/vq-rom-defs.json` pack (with native `1D` scalar parameters
+and no synthetic axes), while `emit_def.py` renders compatibility-only
+RomRaider XML (`defs/<ROM>.xml`). The `all` mode renders every identity
 registered in `rom-identities.toml`; it stages the full set and leaves existing
 outputs unchanged if any target fails.
 
@@ -452,8 +456,8 @@ enabled.
 Neither projection creates speculative canonical graph maps or copies JK08A
 calibration values into another ROM.
 
-RomRaider and TunerPro receive equivalent calibration tables and controls in
-their native formats. TunerPro does not own image checksum correction. A ROM
+`defs/vq-rom-defs.json` and compatibility RomRaider XML receive equivalent
+calibration tables, switches, and controls from the same in-memory model. A ROM
 with a verified builder must pass the builder and checksum gates documented in
 `../patches/rom-builder.md`; a definition-only target remains ineligible for
 flashing.
@@ -476,9 +480,9 @@ not the complete physical meaning of a monitor or complete disabling.
 Relocated registries retain their nine-column format and carry no canonical
 byte evidence.
 
-The generator validates stock bytes before creating controls. RomRaider uses
-coordinated native switches for descriptor and attribute ranges. TunerPro uses
-atomic individual and declared group patches. Duplicate public codes remain
+The generator validates stock bytes before creating controls. Both
+`defs/vq-rom-defs.json` and compatibility RomRaider XML expose coordinated
+native switches for descriptor and attribute ranges. Duplicate public codes remain
 separate records when the ROM contains distinct paths. No implicit all-DTC
 control exists.
 
@@ -538,5 +542,5 @@ uv run pytest -q tools/mapkit/tests tools/memgraph/tests
 
 Definition regeneration also requires a running, current Memgraph projection.
 Use alternate output paths for byte-for-byte comparison before replacing the
-tracked XML and XDF. Generated file headers identify their inputs and explicitly
-reject manual authority.
+tracked `vq-rom-defs.json` and compatibility XML. Generated headers identify
+their inputs and explicitly reject manual authority.

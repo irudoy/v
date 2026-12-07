@@ -245,7 +245,7 @@ class EmitDefStaticAxesTest(unittest.TestCase):
         self.assertIn("<data>-40</data>", xml)
         self.assertNotIn("Raw input", xml)
 
-    def test_direct_scalar_accepts_one_reviewed_label(self):
+    def test_direct_scalar_emits_as_native_1d_without_static_axis(self):
         scalar = dict(
             self.map,
             family="direct-scalar",
@@ -259,7 +259,6 @@ class EmitDefStaticAxesTest(unittest.TestCase):
         presentation = {
             "name": "Base Fuel Schedule K-Value",
             "category": "Fuelling / MAF Scaling",
-            "static_axis": ["K-Value"],
         }
         self.assertIsNone(
             emit_def.emittable(scalar, {}, presentation)
@@ -268,7 +267,9 @@ class EmitDefStaticAxesTest(unittest.TestCase):
         xml = "\n".join(
             emit_def.table_xml(scalar, overrides, {}, "JK08A")
         )
-        self.assertIn("<data>K-Value</data>", xml)
+        self.assertIn('type="1D"', xml)
+        self.assertNotIn("Static X Axis", xml)
+        self.assertNotIn("sizex=", xml)
 
     def test_xml_keeps_row_major_geometry_mask_and_axis_types(self):
         overrides = {"table": {self.map["addr"]: self.presentation}}
@@ -698,7 +699,7 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(by_name[name].get("storageaddress"), address)
         pedal = by_name["Rolling Launch Minimum Pedal"]
-        self.assertEqual(pedal.get("type"), "2D")
+        self.assertEqual(pedal.get("type"), "1D")
         self.assertEqual(pedal.get("storagetype"), "uint16")
         offset = by_name["Rolling Launch Target Speed Offset"]
         self.assertEqual(offset.get("storagetype"), "int16")
@@ -893,9 +894,10 @@ class EmitDefDtcSwitchTest(unittest.TestCase):
             )
         )
         scaling = table.find("./scaling")
+        self.assertEqual(table.get("type"), "1D")
         self.assertEqual(table.get("storageaddress"), "0x0942C")
         self.assertEqual(table.get("storagetype"), "uint16")
-        self.assertEqual(table.get("sizex"), "1")
+        self.assertIsNone(table.get("sizex"))
         self.assertEqual(scaling.get("units"), "RPM")
         self.assertEqual(scaling.get("expression"), "x*0.78125")
 

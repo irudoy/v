@@ -7,7 +7,8 @@ stages, claim-specific provenance, and output invariants.
 
 Memgraph is a rebuildable query and relationship index. It is not the durable
 authority for a claim. Technical facts live in tracked source files and exact
-ROM bytes; generated graph nodes, XML, XDF, ledgers, and counts are projections.
+ROM bytes; generated graph nodes, `defs/vq-rom-defs.json`, compatibility XML,
+ledgers, and counts are projections.
 
 ## Data flow
 
@@ -19,7 +20,7 @@ stock ROM + tracked source registries
   -> code, diagnostic, catalog, and homology review
   -> canonical CSV/TOML claim updates
   -> repeat ingest and strict provenance audit
-  -> XML, XDF, and ledger projections
+  -> `defs/vq-rom-defs.json`, compatibility XML, and ledger projections
 ```
 
 ## Tracked source inputs
@@ -52,7 +53,7 @@ storage type.
 `<source>` is the canonical annotation layer selected by
 `rom-inheritance.toml`. An exact-code target receives reviewed source claims,
 reads the L0 of its family's layout, and keeps its own image measurements,
-graph nodes, and diagnostic scope. No copied XML, XDF, ledger, or presentation layer is created for an
+graph nodes, and diagnostic scope. No copied XML, ledger, or presentation layer is created for an
 inherited target.
 
 ## Headless Ghidra exports
@@ -274,23 +275,25 @@ explicit applicability contract.
 
 ### 8. Generate projections
 
-After a successful audit, regenerate the canonical map ledger and the paired
-XML/XDF definitions. Review their diff as a projection of the source change.
+After a successful audit, regenerate the canonical map ledger, primary
+`defs/vq-rom-defs.json`, and compatibility XML definitions. Review their diff
+as a projection of the source change.
 
 ## Definition generator contract
 
-`tools/mapkit/emit_def.py <rom> [xml-output] [xdf-output]` combines one
-in-memory model from:
+`tools/mapkit/emit_def.py` builds one validated `TargetDefinitionModel` from:
 
 - graph-projected map geometry, axes, values, semantics, and confidence;
 - `defs/registries/<rom>.dtc.csv` exact DTC edit ranges;
 - `defs/<rom>.overrides.toml` presentation and visibility;
-- current map-switching and Rolling Launch layout projections;
+- current map-switching, Rolling Launch, and Rotational Idle layout projections;
 - exact ROM bytes selected by `roms.csv`.
 
-The generator writes RomRaider XML and TunerPro XDF together. The outputs share
-calibration geometry, names, categories, views, switches, and exact stock
-validation while using the native representation of each editor.
+`tools/mapkit/build_rom_defs.py` projects all registered models directly into
+the primary `defs/vq-rom-defs.json` pack, and `tools/mapkit/emit_def.py <rom>
+[xml-output]` writes compatibility-only RomRaider XML. Both outputs share
+calibration geometry, names, categories, views, switches, native `1D` scalar
+representation, and exact stock validation.
 
 A selected map passes the definition gate only when it has table role,
 nonempty semantics, complete geometry, usable scaling, confidence at least
@@ -300,8 +303,8 @@ address, or an explicitly visible table that fails a gate stops generation.
 
 `tools/maps/build_tracker.py` renders `defs/registries/<rom>.maps.csv` from the graph as a
 reviewable catalog snapshot. Open work is represented by its role, confidence,
-and empty semantics; no parallel status field is maintained. The ledger, XML,
-and XDF must never be edited manually.
+and empty semantics; no parallel status field is maintained. The ledger,
+`defs/vq-rom-defs.json`, and compatibility XML must never be edited manually.
 
 The commands, the presentation and Logger declarations, the DTC switch and
 patch policy, the map-switching and Rolling Launch projections, and the
@@ -321,8 +324,9 @@ complete invariant list are in [`mapkit/README.md`](mapkit/README.md).
 - Firmware confidence, physical scaling confidence, diagnostic applicability,
   and hardware result are independent dimensions.
 - Loaders own graph mutation; direct graph changes are disposable.
-- XML, XDF, ledgers, vendor catalogs, and diagnostic tables identify themselves
-  as generated projections and reproduce from declared inputs.
+- `defs/vq-rom-defs.json`, compatibility XML, ledgers, vendor catalogs, and
+  diagnostic tables identify themselves as generated projections and reproduce
+  from declared inputs.
 - A presentation change cannot replace an addressed technical fact.
 - Only hardware evidence can establish silicon behavior. Software and graph
   gates remain necessary but insufficient for flashing.

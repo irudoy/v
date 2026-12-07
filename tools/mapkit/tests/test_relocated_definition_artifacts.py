@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -65,17 +66,14 @@ def _xml_tables(rom):
     }
 
 
-def _xdf_tables(root):
-    return {
-        table.findtext("title"): table
-        for table in root.findall("XDFTABLE")
-    }
+def _json_pack():
+    raw = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    return {"roms": {entry["rom_id"]["xmlid"]: entry for entry in raw["roms"]}}
 
 
-def _xdf_table_address(table):
-    return table.find("./XDFAXIS[@id='z']/EMBEDDEDDATA").get(
-        "mmedaddress"
-    )
+def _json_tables(pack, rom):
+    rom_entry = pack["roms"][rom]
+    return rom_entry, {table["name"]: table for table in rom_entry["tables"]}
 
 
 def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
@@ -97,9 +95,10 @@ def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
                    (0xB6C4, 0x145A2, 0x1459A, 8)),
     }
     bindings["1ND3B"] = bindings["1ND0A"]
+    pack = _json_pack()
     for rom, rows in bindings.items():
         _, xml = _xml_tables(rom)
-        xdf = _xdf_tables(ET.parse(DEFS / f"{rom}.xdf").getroot())
+        _, jtables = _json_tables(pack, rom)
         for name, (address, row, column, column_bits) in zip(names, rows):
             table = xml[name]
             assert int(table.get("storageaddress"), 16) == address
@@ -111,21 +110,27 @@ def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
                 assert (scale.get("units"), scale.get("expression"), scale.get("to_byte")) == (
                     "Stored count", "x", "x"
                 )
-            for kind, axis_address, bits, identifier in (
-                ("X Axis", column, column_bits, "x"),
-                ("Y Axis", row, 8, "y"),
+            jt = jtables[name]
+            assert jt["address"] == address
+            assert (jt["storage_type"], jt["size_x"], jt["size_y"]) == ("uint8", 8, 8)
+            assert (jt["scaling"]["units"], jt["scaling"]["expression"], jt["scaling"]["to_raw"]) == (
+                "Stored count", "x", "x"
+            )
+            for kind, axis_address, bits, axis_key in (
+                ("X Axis", column, column_bits, "x_axis"),
+                ("Y Axis", row, 8, "y_axis"),
             ):
                 axis = table.find(f"table[@type='{kind}']")
                 assert int(axis.get("storageaddress"), 16) == axis_address
                 assert axis.get("storagetype") == f"uint{bits}"
-                data = xdf[name].find(f"XDFAXIS[@id='{identifier}']/EMBEDDEDDATA")
-                assert int(data.get("mmedaddress"), 16) == axis_address
-                assert int(data.get("mmedelementsizebits")) == bits
-                assert data.get("mmedcolcount") == "8"
-            assert int(_xdf_table_address(xdf[name]), 16) == address
-            for axis in xdf[name].findall("XDFAXIS"):
-                assert axis.findtext("units") == "Stored count"
-                assert axis.find("MATH").get("equation") == "X"
+                jaxis = jt[axis_key]
+                assert jaxis["kind"] == "rom"
+                assert jaxis["address"] == axis_address
+                assert jaxis["storage_type"] == f"uint{bits}"
+                assert jaxis["length"] == 8
+                assert (jaxis["scaling"]["units"], jaxis["scaling"]["expression"]) == (
+                    "Stored count", "x"
+                )
 
 
 def test_sh7059_mixture_artifacts_keep_q7_values_and_candidate_rpm_axes():
@@ -134,13 +139,14 @@ def test_sh7059_mixture_artifacts_keep_q7_values_and_candidate_rpm_axes():
         "1ND3B": (0xA7D0, 0x13F0A, 0x137B9, 0x13640, 0x137C1),
         "1ME3B": (0xA704, 0x13CE6, 0x1350D, 0x13384, 0x13515),
     }
+    pack = _json_pack()
     for rom, (main, high, rpm, load, high_rpm) in bindings.items():
         _, xml = _xml_tables(rom)
-        xdf = _xdf_tables(ET.parse(DEFS / f"{rom}.xdf").getroot())
-        for name, address, axis_type, rpm_address, identifier in (
-            ("Target Mixture - Main", main, "Y Axis", rpm, "y"),
+        _, jtables = _json_tables(pack, rom)
+        for name, address, axis_type, rpm_address, axis_key in (
+            ("Target Mixture - Main", main, "Y Axis", rpm, "y_axis"),
             ("Target Mixture Multiplier - High-Detonation State", high,
-             "X Axis", high_rpm, "x"),
+             "X Axis", high_rpm, "x_axis"),
         ):
             table = xml[name]
             assert int(table.get("storageaddress"), 16) == address
@@ -148,8 +154,11 @@ def test_sh7059_mixture_artifacts_keep_q7_values_and_candidate_rpm_axes():
             axis = table.find(f"table[@type='{axis_type}']")
             assert int(axis.get("storageaddress"), 16) == rpm_address
             assert axis.find("scaling").get("units") == "RPM [cand]"
-            assert int(_xdf_table_address(xdf[name]), 16) == address
-            assert xdf[name].findtext(f"XDFAXIS[@id='{identifier}']/units") == "RPM [cand]"
+            jt = jtables[name]
+            assert jt["address"] == address
+            assert jt["scaling"]["expression"] == "x/128"
+            assert jt[axis_key]["address"] == rpm_address
+            assert jt[axis_key]["scaling"]["units"] == "RPM [cand]"
         load_axis = xml["Target Mixture - Main"].find("table[@type='X Axis']")
         assert int(load_axis.get("storageaddress"), 16) == load
         assert load_axis.find("scaling").get("units") == "Normalized BFS [%]"
@@ -247,28 +256,22 @@ def test_8mfk_artifacts_keep_jk08a_scale_confidence_and_logger_bindings():
             assert bindings == expected_bindings, (rom, name)
 
 
-def test_relocated_tunerpro_artifacts_match_romraider_projection():
+def test_relocated_json_artifacts_match_romraider_projection():
+    pack = _json_pack()
     for rom, expected in TARGETS.items():
-        root = ET.parse(DEFS / f"{rom}.xdf").getroot()
-        header = root.find("XDFHEADER")
-        tables = _xdf_tables(root)
-        description = header.findtext("description")
+        rom_entry, jtables = _json_tables(pack, rom)
 
-        assert header.findtext("deftitle") == f"{rom} - VQ HR ECU"
-        assert f"defs/registries/JK08A-{rom}.definition-addresses.csv" in description
-        assert f"defs/registries/{rom}-{rom}.definition-addresses.csv" not in description
-        assert f"defs/registries/{rom}.dtc.csv" in description
-        assert len(root.findall("XDFTABLE")) > 0
-        assert root.findall("XDFFLAG") == []
-        assert root.find("XDFCHECKSUM") is None
-
-        assert _xdf_table_address(
-            tables["Map 1 - Intake CVTC Target - Main"]
-        ) == expected["intake_cvtc_target"].replace("0x0", "0x")
-        assert _xdf_table_address(
-            tables["Map 1 - Exhaust CVTC Target - Main"]
-        ) == expected["exhaust_cvtc_target"].replace("0x0", "0x")
-        assert not any("Rolling Launch" in title for title in tables)
+        assert rom_entry["rom_id"]["xmlid"] == rom
+        assert rom_entry["rom_id"]["internal_id_string"] == rom
+        assert len(jtables) > 0
+        assert not any(t["type"] == "BitwiseSwitch" for t in jtables.values())
+        assert jtables["Map 1 - Intake CVTC Target - Main"]["address"] == int(
+            expected["intake_cvtc_target"], 16
+        )
+        assert jtables["Map 1 - Exhaust CVTC Target - Main"]["address"] == int(
+            expected["exhaust_cvtc_target"], 16
+        )
+        assert not any("Rolling Launch" in title for title in jtables)
 
 
 def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
@@ -327,30 +330,21 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
     assert "defs/registries/JK08A-JK78C.definition-addresses.csv" in xml_text
     assert "storageaddress=\"0x099DB0\"" not in xml_text
 
-    root = ET.parse(DEFS / "JK78C.xdf").getroot()
-    description = root.find("XDFHEADER").findtext("description")
-    xdf_tables = _xdf_tables(root)
-    assert len(root.findall("XDFTABLE")) > 0
-    patches = root.findall("XDFPATCH")
-    patches_by_title = {patch.findtext("title"): patch for patch in patches}
-    non_dtc_patches = {
-        title
-        for title in patches_by_title
-        if not title.startswith(("DTC ", "Disable DTC group:"))
+    pack = _json_pack()
+    _, jtables = _json_tables(pack, "JK78C")
+    assert len(jtables) > 0
+    non_dtc_switches = {
+        name for name, table in jtables.items()
+        if table["type"] == "Switch" and not name.startswith("DTC ")
     }
-    assert non_dtc_patches == {
-        "Developer Immobilizer",
-    }
-    assert any(title.startswith("DTC ") for title in patches_by_title)
-    assert any(title.startswith("Disable DTC group:") for title in patches_by_title)
-    assert root.findall("XDFFLAG") == []
-    assert root.find("XDFCHECKSUM") is None
-    assert "No editor-side checksum is declared" in description
-    assert "no verified" not in description.lower()
+    assert non_dtc_switches == {"Developer Immobilizer"}
+    assert any(
+        name.startswith("DTC ") and table["type"] == "Switch"
+        for name, table in jtables.items()
+    )
+    assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())
     for name, address in JK78C_MAP_ADDRESSES.items():
-        assert _xdf_table_address(xdf_tables[name]) == address.replace(
-            "0x0", "0x"
-        )
+        assert jtables[name]["address"] == int(address, 16)
 
 
 def test_1nd_artifacts_use_shared_sh7059_definition_projection():
@@ -435,36 +429,24 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
         xml_text = (DEFS / f"{rom}.xml").read_text(encoding="utf-8")
         assert "defs/registries/JK08A-1ND.definition-addresses.csv" in xml_text
 
-        root = ET.parse(DEFS / f"{rom}.xdf").getroot()
-        description = root.find("XDFHEADER").findtext("description")
-        xdf_tables = _xdf_tables(root)
-        assert len(root.findall("XDFTABLE")) > 0
-        patches = root.findall("XDFPATCH")
-        patches_by_title = {
-            patch.findtext("title"): patch for patch in patches
+        pack = _json_pack()
+        _, jtables = _json_tables(pack, rom)
+        assert len(jtables) > 0
+        non_dtc_switches = {
+            name for name, table in jtables.items()
+            if table["type"] == "Switch" and not name.startswith("DTC ")
         }
-        non_dtc_patches = {
-            title
-            for title in patches_by_title
-            if not title.startswith(("DTC ", "Disable DTC group:"))
-        }
-        assert non_dtc_patches == {
+        assert non_dtc_switches == {
             "Developer Immobilizer",
             "Cruise Control Switch",
         }
-        assert any(title.startswith("DTC ") for title in patches_by_title)
-        assert any(title.startswith("Disable DTC group:") for title in patches_by_title)
-        assert root.findall("XDFFLAG") == []
-        assert (
-            "No editor-side checksum is declared; the flashing workflow "
-            "handles checksum correction." in description
+        assert any(
+            name.startswith("DTC ") and table["type"] == "Switch"
+            for name, table in jtables.items()
         )
-        assert "no verified" not in description.lower()
-        assert "defs/registries/JK08A-1ND.definition-addresses.csv" in description
+        assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())
         for name, address in ONE_ND_MAP_ADDRESSES.items():
-            assert _xdf_table_address(xdf_tables[name]) == address.replace(
-                "0x0", "0x"
-            )
+            assert jtables[name]["address"] == int(address, 16)
 
 
 def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
@@ -552,19 +534,16 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     xml_text = (DEFS / "1ME3B.xml").read_text(encoding="utf-8")
     assert "defs/registries/JK08A-1ME3B.definition-addresses.csv" in xml_text
 
-    root = ET.parse(DEFS / "1ME3B.xdf").getroot()
-    xdf_tables = _xdf_tables(root)
-    assert len(root.findall("XDFTABLE")) > 0
-    assert root.find("XDFCHECKSUM") is None
-    assert _xdf_table_address(xdf_tables["MAF Factor"]) == "0x8965"
-    patches_by_title = {
-        patch.findtext("title"): patch for patch in root.findall("XDFPATCH")
-    }
+    pack = _json_pack()
+    _, jtables = _json_tables(pack, "1ME3B")
+    assert len(jtables) > 0
+    assert jtables["MAF Factor"]["address"] == 0x8965
+    assert jtables["MAF Factor"]["type"] == "1D"
+    assert jtables["MAF Factor"]["x_axis"] is None
     assert {
-        title
-        for title in patches_by_title
-        if not title.startswith(("DTC ", "Disable DTC group:"))
+        name for name, table in jtables.items()
+        if table["type"] == "Switch" and not name.startswith("DTC ")
     } == {
         "Developer Immobilizer",
     }
-    assert root.findall("XDFFLAG") == []
+    assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())

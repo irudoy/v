@@ -14,7 +14,7 @@ from tools.maps import build_tracker
 
 TARGETS = definition_targets.registered_targets()
 SOURCES = definition_targets.registered_sources()
-FILES = [(emit_def, f'{rom}.{suffix}') for rom in TARGETS for suffix in ('xml', 'xdf')]
+FILES = [(emit_def, f'{rom}.xml') for rom in TARGETS]
 FILES += [(build_tracker, f'{rom}.maps.csv') for rom in SOURCES]
 
 
@@ -84,7 +84,6 @@ def test_check_retains_one_transaction_through_comparison_and_writes_no_outputs(
 
 SAMPLE_FILES = [
     (emit_def, f'{TARGETS[0]}.xml'),
-    (emit_def, f'{TARGETS[0]}.xdf'),
     (build_tracker, f'{SOURCES[0]}.maps.csv'),
 ]
 
@@ -106,7 +105,7 @@ def test_every_registered_output_is_checked_and_preserved(renderer, module, name
     assert events == ['begin', 'end']
 
 
-@pytest.mark.parametrize('module,extra', [(emit_def, 'EXTRA.xml'), (emit_def, 'EXTRA.xdf'),
+@pytest.mark.parametrize('module,extra', [(emit_def, 'EXTRA.xml'),
                                        (build_tracker, 'EXTRA.maps.csv')])
 def test_unexpected_outputs_are_rejected_without_deletion(renderer, module, extra):
     output, _, _ = renderer(module)

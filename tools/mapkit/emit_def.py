@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Definition generator contract: tools/map-analysis-pipeline.md.
 # Memgraph (facts) + defs/registries/<rom>.dtc.csv (DTC) + defs/<rom>.overrides.toml (presentation)
-# -> defs/<rom>.xml (RomRaider) + defs/<rom>.xdf (TunerPro).
+# -> shared TargetDefinitionModel for primary JSON (defs/vq-rom-defs.json)
+#    and compatibility-only RomRaider XML (defs/<rom>.xml).
 #
 # Declare each fact once: address,
 # shape, element, axes, scaling, and confidence live in the graph, populated by the resolver
@@ -49,8 +50,7 @@
 # graph facts.
 #
 # Invocation:
-# uv run python tools/mapkit/emit_def.py \
-#   [<rom>|all|--all] [<romraider-out>] [<tunerpro-out>]
+# uv run python tools/mapkit/emit_def.py [<rom>|all|--all] [<romraider-out>]
 import copy
 from contextlib import nullcontext
 import csv
@@ -81,7 +81,6 @@ if __package__:
         launch_control,
         rotational_idle,
         rom as romkit,
-        tunerpro,
     )
     from tools import diagnostic_context
 else:
@@ -95,7 +94,6 @@ else:
         launch_control,
         rotational_idle,
         rom as romkit,
-        tunerpro,
     )
     import diagnostic_context
 from tools import rom_sources
@@ -619,9 +617,9 @@ def dtc_switches(rom, image=None, manifest_path=None, records=None):
 def stock_state_first(switches, image):
     """Put first in each switch the state that holds the stock bytes of the image.
 
-    TunerPro takes the first state as the base data of its patch, and the base
-    data is the stock image. A switch whose stock bytes match no state, such as
-    a control in erased runtime space, keeps its order.
+    The first state represents the stock baseline of the image. A switch whose
+    stock bytes match no state, such as a control in erased runtime space, keeps
+    its order.
     """
     ordered = []
     for entry in switches:
@@ -959,13 +957,22 @@ def _table_description(m, *, mask=None):
     return " ".join(parts)
 
 
+def is_scalar_1d(m):
+    """Return True when a calibration is a native 1x1 scalar with no axis."""
+    return m["dims"] == 1 and m["width"] == 1 and not m["axis_x"] and not m["steps"]
+
+
 def table_xml(m, ovr, axes, source_rom):
     o = ovr["table"][m["addr"]]
     cat = presentation.romraider_category_name(o["category"])
-    dims = "3D" if m["dims"] == 2 else "2D"
+    scalar = is_scalar_1d(m)
+    dims = "1D" if scalar else ("3D" if m["dims"] == 2 else "2D")
     # RomRaider shape: sizex is columns (r6 axis), while sizey is rows (r5 axis).
-    # A one-dimensional map has one axis whose length is sizex.
-    if m["dims"] == 2 and m["family"] == "direct-row-major":
+    # A one-dimensional map has one axis whose length is sizex; a 1x1 scalar is
+    # emitted as a native 1D entry without a synthetic static axis wrapper.
+    if scalar:
+        size = []
+    elif m["dims"] == 2 and m["family"] == "direct-row-major":
         size = [f'sizex="{m["width"]}"', f'sizey="{m["height"]}"']
     elif m["dims"] == 2:
         size = [f'sizex="{m["height"]}"', f'sizey="{m["width"]}"']
@@ -986,7 +993,8 @@ def table_xml(m, ovr, axes, source_rom):
                        o.get("format", "0"), o.get("fine"), o.get("coarse"), 6))
 
     # The emission gate permits exactly one axis per map edge, so only such maps reach here.
-    out += table_axes_xml(m, o, ovr, axes)
+    if not scalar:
+        out += table_axes_xml(m, o, ovr, axes)
     out.append("    </table>")
     return out
 
@@ -994,8 +1002,11 @@ def table_xml(m, ovr, axes, source_rom):
 def masked_view_xml(m, view, ovr, axes, source_rom):
     """Build an additional masked view of the same cells without duplicating the Map fact."""
     source = ovr["table"][m["addr"]]
-    dims = "3D" if m["dims"] == 2 else "2D"
-    if m["dims"] == 2 and m["family"] == "direct-row-major":
+    scalar = is_scalar_1d(m)
+    dims = "1D" if scalar else ("3D" if m["dims"] == 2 else "2D")
+    if scalar:
+        size = []
+    elif m["dims"] == 2 and m["family"] == "direct-row-major":
         size = [f'sizex="{m["width"]}"', f'sizey="{m["height"]}"']
     elif m["dims"] == 2:
         size = [f'sizex="{m["height"]}"', f'sizey="{m["width"]}"']
@@ -1037,7 +1048,8 @@ def masked_view_xml(m, view, ovr, axes, source_rom):
         view["units"], view["expression"], view["to_byte"], m["confidence"],
         view.get("format", "0"), view.get("fine"), view.get("coarse"), 6,
     ))
-    out += table_axes_xml(m, source, ovr, axes)
+    if not scalar:
+        out += table_axes_xml(m, source, ovr, axes)
     out.append("    </table>")
     return out
 
@@ -1312,10 +1324,14 @@ def definition_failure(m, axes, ovr=None):
         return why
     if not ovr.get("name") or not ovr.get("category"):
         return "missing presentation name/category"
-    # For a map without an axis, only an override can provide cell labels.
+    # Multi-cell direct maps without a ROM axis or step need static cell labels;
+    # 1x1 scalars are emitted natively without a synthetic static axis wrapper.
     if m["dims"] == 1 and not (m["axis_x"] or m["steps"]):
-        if len(ovr.get("static_axis", [])) != m["width"]:
-            return f'a static_axis with {m["width"]} labels is required'
+        if m["width"] > 1:
+            if len(ovr.get("static_axis", [])) != m["width"]:
+                return f'a static_axis with {m["width"]} labels is required'
+        elif "static_axis" in ovr and len(ovr["static_axis"]) != 1:
+            return "static_axis must contain 1 labels"
     elif m["dims"] == 1 and "static_axis" in ovr:
         if m["axis_x"]:
             return f'static_axis overlaps graph axis {hexa(m["axis_x"][0])}'
@@ -1341,17 +1357,36 @@ def editor_axes(rom, image, emit, axes, ovr):
     return axes
 
 
-def emit_target(
-    rom,
-    romraider_path=None,
-    tunerpro_path=None,
-    facts_cache=None,
-    display_paths=None,
-    graph=None,
-):
-    """Generate one target-specific RomRaider XML and TunerPro XDF."""
-    romraider_path = romraider_path or os.path.join(DEFS, f"{rom}.xml")
-    tunerpro_path = tunerpro_path or os.path.splitext(romraider_path)[0] + ".xdf"
+@dataclass(frozen=True)
+class TargetDefinitionModel:
+    """Shared in-memory definition model consumed by JSON and compatibility XML emitters."""
+
+    rom: str
+    target: definition_targets.DefinitionTarget
+    source_rom: str
+    dtc_rom: str
+    ovr_path: str
+    ovr: dict
+    maps: dict
+    emit: list
+    hidden: list
+    skipped: list
+    axes: dict
+    view_entries: list
+    views_by_source: dict
+    native_switches: list
+    native_bitwise_switches: list
+    records: list
+    dtc_entries: list
+    switches: list
+    address_projection: object | None
+    definition_projection: AppliedDefinitionProjections | None
+    catalog_map_count: int
+    source_catalog_map_count: int
+
+
+def build_target_model(rom, *, facts_cache=None, graph=None):
+    """Build and validate the shared definition model for one registered ROM."""
     try:
         target = definition_targets.load_target(rom)
     except definition_targets.DefinitionTargetError as error:
@@ -1503,6 +1538,53 @@ def emit_target(
     switches = list(native_switches)
     switches += dtc_entries
 
+    romid = ovr["rom"]
+    missing = [f for f in ROMID_FIELDS if f not in romid]
+    if missing:
+        sys.exit(f"{os.path.basename(ovr_path)}: [rom] is missing fields {', '.join(missing)}")
+
+    return TargetDefinitionModel(
+        rom=rom,
+        target=target,
+        source_rom=source_rom,
+        dtc_rom=dtc_rom,
+        ovr_path=ovr_path,
+        ovr=ovr,
+        maps=maps,
+        emit=emit,
+        hidden=hidden,
+        skipped=skipped,
+        axes=axes,
+        view_entries=view_entries,
+        views_by_source=views_by_source,
+        native_switches=native_switches,
+        native_bitwise_switches=native_bitwise_switches,
+        records=records,
+        dtc_entries=dtc_entries,
+        switches=switches,
+        address_projection=address_projection,
+        definition_projection=definition_projection,
+        catalog_map_count=catalog_map_count,
+        source_catalog_map_count=source_catalog_map_count,
+    )
+
+
+def render_xml(model):
+    """Render compatibility-only RomRaider XML from a validated TargetDefinitionModel."""
+    rom = model.rom
+    target = model.target
+    source_rom = model.source_rom
+    dtc_rom = model.dtc_rom
+    ovr_path = model.ovr_path
+    ovr = model.ovr
+    emit = model.emit
+    axes = model.axes
+    views_by_source = model.views_by_source
+    switches = model.switches
+    native_bitwise_switches = model.native_bitwise_switches
+    dtc_entries = model.dtc_entries
+    definition_projection = model.definition_projection
+
     body = []
     for index, entry in enumerate(switches, 1):
         body += switch_xml(entry, index) + [""]
@@ -1535,9 +1617,6 @@ def emit_target(
         body += ["    </table>", ""]
 
     romid = ovr["rom"]
-    missing = [f for f in ROMID_FIELDS if f not in romid]
-    if missing:
-        sys.exit(f"{os.path.basename(ovr_path)}: [rom] is missing fields {', '.join(missing)}")
     sources = [
         "Memgraph (facts)"
         if source_rom == rom
@@ -1579,7 +1658,9 @@ def emit_target(
         sources.append(
             "patches/rotational-idle-layout.toml (Rotational Idle controls)"
         )
-    head = [comment([f"RomRaider definition for {rom}. Generated by tools/mapkit/emit_def.py from "
+    head = [comment([f"Compatibility-only RomRaider definition for {rom}. "
+                     "Primary definitions for the project ROM editor live in defs/vq-rom-defs.json. "
+                     "Generated by tools/mapkit/emit_def.py from "
                      + ", ".join(sources) + ".",
                      "Edits to this file do not survive the next run.",
                      "Edit the canonical sources in kb and "
@@ -1620,43 +1701,33 @@ def emit_target(
            + "\n  </rom>\n</roms>\n")
     if checksums:
         require_checksum_coverage(rom, xml, checksums)
-    xdf, xdf_stats = tunerpro.render(
-        rom,
-        image,
-        emit,
-        axes,
-        ovr,
-        views_by_source,
-        records,
-        native_switches,
-        native_bitwise_switches,
-        source_rom=source_rom,
-        dtc_rom=dtc_rom,
-        definition_projection=target.definition_projection,
-    )
-    editor_ranges.require_coverage(rom, xml, xdf)
+    editor_ranges.require_coverage(rom, xml)
+    return xml
+
+
+def emit_target(
+    rom,
+    romraider_path=None,
+    facts_cache=None,
+    display_path=None,
+    graph=None,
+):
+    """Generate one target-specific compatibility-only RomRaider XML."""
+    romraider_path = romraider_path or os.path.join(DEFS, f"{rom}.xml")
+    model = build_target_model(rom, facts_cache=facts_cache, graph=graph)
+    xml = render_xml(model)
     with open(romraider_path, "w") as f:
         f.write(xml)
-    with open(tunerpro_path, "w") as f:
-        f.write(xdf)
 
-    shown_xml, shown_xdf = display_paths or (romraider_path, tunerpro_path)
+    shown_xml = display_path or romraider_path
+    emit = model.emit
+    maps = model.maps
+    ovr = model.ovr
     print(f"{os.path.relpath(shown_xml)}: {len(emit)} calibration tables, "
-          f"{len(dtc_entries)} DTC switches, "
-          f"{len(view_entries)} masked views, {len(ovr.get('axisview', {}))} reference axes, "
-          f"{len(switches)} switches, "
-          f"{len(native_bitwise_switches)} bitwise switches")
-    print(
-        f"{os.path.relpath(shown_xdf)}: "
-        f"{xdf_stats['calibration_tables']} calibration tables, "
-        f"{xdf_stats['masked_views']} masked views, "
-        f"{xdf_stats['bitwise_flags']} bitwise flags, "
-        f"{xdf_stats['axis_views']} reference axes, "
-        f"{xdf_stats['individual_dtc_patches']} individual DTC patches, "
-        f"{xdf_stats['group_dtc_patches']} group DTC patches "
-        f"({xdf_stats['group_dtc_ranges']} group ranges), "
-        f"{xdf_stats['other_patches']} other patches"
-    )
+          f"{len(model.dtc_entries)} DTC switches, "
+          f"{len(model.view_entries)} masked views, {len(ovr.get('axisview', {}))} reference axes, "
+          f"{len(model.switches)} switches, "
+          f"{len(model.native_bitwise_switches)} bitwise switches")
     lvl = {}
     for m in emit:
         lvl[m["confidence"]] = lvl.get(m["confidence"], 0) + 1
@@ -1664,19 +1735,20 @@ def emit_target(
     cand = [m for m in emit if m["scale_conf"] and m["scale_conf"] not in ESTABLISHED_SCALE]
     print(f"  scaling not established by code or hardware: {len(cand)} "
           f"({', '.join(hexa(m['addr']) for m in cand)})")
-    print(f"  catalog: {catalog_map_count} maps; "
+    print(f"  catalog: {model.catalog_map_count} maps; "
           f"projected model: {len(maps)} maps; visible: {len(emit)}; "
-          f"hidden by presentation: {len(hidden)}; "
-          f"rejected by definition gate: {len(skipped)}")
-    if address_projection is not None:
+          f"hidden by presentation: {len(model.hidden)}; "
+          f"rejected by definition gate: {len(model.skipped)}")
+    if model.address_projection is not None:
         print(
             "  relocated definition source: "
-            f"source catalog={source_catalog_map_count}; "
-            f"mapped maps={address_projection.mapped_map_count}; "
-            f"mapped axes={address_projection.mapped_axis_count}; "
+            f"source catalog={model.source_catalog_map_count}; "
+            f"mapped maps={model.address_projection.mapped_map_count}; "
+            f"mapped axes={model.address_projection.mapped_axis_count}; "
             "unsupported visible homologs="
-            f"{len(address_projection.unsupported_required_maps)}"
+            f"{len(model.address_projection.unsupported_required_maps)}"
         )
+    definition_projection = model.definition_projection
     if (
         definition_projection is not None
         and definition_projection.map_switching is not None
@@ -1712,14 +1784,14 @@ def emit_target(
             f"enable bits={ri.enable_bit_count}; "
             f"editor views={ri.editor_view_count}"
         )
-    for a, sem, why in skipped:
+    for a, sem, why in model.skipped:
         print(f"    {hexa(a)} {sem}: {why}")
     nosem = sum(1 for m in maps.values() if not m["semantics"] and m["role"] == "table")
     print(f"    {nosem} table-role maps lack semantics and remain open ledger work")
 
 
 def emit_all(output_dir=DEFS, *, check=False, graph=None):
-    """Generate every registered target without partial output on render failure."""
+    """Generate every registered compatibility XML without partial output on failure."""
     if check and graph is None:
         with reader.session() as transaction:
             return emit_all(output_dir, check=True, graph=transaction)
@@ -1732,23 +1804,19 @@ def emit_all(output_dir=DEFS, *, check=False, graph=None):
         staged = []
         for rom in targets:
             final_xml = os.path.join(output_dir, f"{rom}.xml")
-            final_xdf = os.path.join(output_dir, f"{rom}.xdf")
             stage_xml = os.path.join(stage_dir, f"{rom}.xml")
-            stage_xdf = os.path.join(stage_dir, f"{rom}.xdf")
             emit_target(
                 rom,
                 stage_xml,
-                stage_xdf,
                 facts_cache=facts_cache,
-                display_paths=(final_xml, final_xdf),
+                display_path=final_xml,
                 **({"graph": graph} if graph is not None else {}),
             )
             staged.append((stage_xml, final_xml))
-            staged.append((stage_xdf, final_xdf))
         if check:
             projection_check.compare(
                 {Path(path).name: Path(path).read_bytes() for path, _ in staged},
-                output_dir, ("*.xml", "*.xdf"), regenerate="make defs-generate",
+                output_dir, ("*.xml",), regenerate="make defs-generate",
             )
         else:
             for staged_path, final_path in staged:
@@ -1772,17 +1840,14 @@ def main(argv=None):
                 emit_all(check=True)
             except (OSError, ValueError) as error:
                 sys.exit(str(error))
-            print("status=PASS; every registered XML/XDF matches its rendering")
+            print("status=PASS; every registered compatibility XML matches its rendering")
         else:
             emit_all()
         return
     if check:
         sys.exit("--check requires all targets and no explicit output paths")
-    if len(args) > 3:
-        sys.exit(
-            "usage: emit_def.py [<rom>|all|--all] "
-            "[<romraider-out>] [<tunerpro-out>]"
-        )
+    if len(args) > 2:
+        sys.exit("usage: emit_def.py [<rom>|all|--all] [<romraider-out>]")
     emit_target(*args)
 
 

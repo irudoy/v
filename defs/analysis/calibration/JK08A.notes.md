@@ -28,7 +28,7 @@ diagnostic bindings.
 | Intake/exhaust-CVTC target and reference model | `JK08A.cvtc.md` |
 | Exact target/source relationship | `rom-inheritance.toml` |
 | Measured catalog and open semantic work | Generated `JK08A.maps.csv` |
-| RomRaider and TunerPro output | Generated `JK08A.xml` and `JK08A.xdf` |
+| Editor definition output | Generated `vq-rom-defs.json` and compatibility `JK08A.xml` |
 | Hardware-derived image identities and outcomes | `patches/hardware-results.toml` |
 
 Evidence listings and decompilation are reproducible from the exact Ghidra
