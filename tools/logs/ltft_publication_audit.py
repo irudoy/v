@@ -61,8 +61,13 @@ word; fewer pulses mean that snapshots miss the one-pass pulse. Bit b of
 decrease of the latched af_adjustment copy fails the composite gate for one
 pass, which clears the eligibility counter and bit b of 0xFFFF1458. The
 updater FUN 00057D1E requires bit b of both bytes, so an in-visit update
-expects bit b of 0xFFFF1458 between its two tag-0 samples. A pulse of
-0xFFFF41B5.bit0 refills the learned grid with 0x6400 in FUN 0005796C.
+expects bit b of 0xFFFF1458 between its two tag-0 samples. A bounded in-visit
+change across a window where 0xFFFF1458.bit(b) is observed clear on every
+snapshot cannot be a FUN 00057D1E update: it is classified as either a neutral
+reset (when 0xFFFF41B5.bit0 pulses in the window and the cell returns to
+0x6400) or a boundary replay mismatch (an offline cell-selector hysteresis
+discrepancy between adjacent static cells). A pulse of 0xFFFF41B5.bit0 refills
+the learned grid with 0x6400 in FUN 0005796C.
 """
 
 from __future__ import annotations
@@ -446,6 +451,25 @@ def replay_cells(snapshots: Snapshots, calibration: Calibration) -> list[int | N
     return cells
 
 
+def in_hysteresis_band(
+    calibration: Calibration, bfs: int | None, rpm: int | None
+) -> bool:
+    """Return whether BFS or RPM lies inside a FUN 0005796C hysteresis band."""
+    if bfs is not None:
+        h_bfs = calibration.bfs_hysteresis << 8
+        for threshold in calibration.bfs_axis[1:]:
+            center = threshold << 8
+            if center - h_bfs <= bfs <= center + h_bfs:
+                return True
+    if rpm is not None:
+        rpm_byte = min(255, rpm >> 2)
+        h_rpm = calibration.rpm_hysteresis
+        for threshold in calibration.rpm_axis[1:]:
+            if threshold - h_rpm <= rpm_byte <= threshold + h_rpm:
+                return True
+    return False
+
+
 def update_bound(snapshots: Snapshots, calibration: Calibration, bank: int = 1) -> int:
     deviations = [
         abs(value - NEUTRAL)
@@ -728,6 +752,8 @@ def permit_behavior(
         None,
     )
     cells = replay_cells(snapshots, calibration)
+    bfs = columns["bfs_raw"]
+    neutral = _bits(columns[NEUTRAL_CONTROL], 1)
     observed = [
         first is not None and second is not None for first, second in zip(stability, composite)
     ]
@@ -824,11 +850,27 @@ def permit_behavior(
                 updates["with_stability"] += 1
             elif None in stable:
                 updates["unobserved"] += 1
+            else:
+                updates["without_stability"] += 1
+                if True in _seen(neutral, window) and learned[after] == NEUTRAL:
+                    updates["neutral_reset"] += 1
+                else:
+                    updates["boundary_mismatch"] += 1
+                    if any(
+                        in_hysteresis_band(calibration, bfs[i], rpm[i])
+                        for i in range(before, after + 1)
+                    ):
+                        updates["boundary_mismatch_hysteresis"] += 1
             updates["with_pulse"] += True in pulsed
         result[f"in_visit_update_b{bank}_with_stability_count"] = updates["with_stability"]
         result[f"in_visit_update_b{bank}_with_pulse_count"] = updates["with_pulse"]
         result[f"in_visit_update_b{bank}_unobserved_count"] = updates["unobserved"]
-    neutral = _bits(columns[NEUTRAL_CONTROL], 1)
+        result[f"in_visit_update_b{bank}_without_stability_count"] = updates["without_stability"]
+        result[f"in_visit_update_b{bank}_neutral_reset_count"] = updates["neutral_reset"]
+        result[f"in_visit_update_b{bank}_boundary_mismatch_count"] = updates["boundary_mismatch"]
+        result[f"in_visit_update_b{bank}_boundary_mismatch_hysteresis_count"] = updates[
+            "boundary_mismatch_hysteresis"
+        ]
     edges = _rising(neutral, snapshots)
     learned_refreshes = refreshes(snapshots, phase, LEARNED_TAG)
     refilled = 0

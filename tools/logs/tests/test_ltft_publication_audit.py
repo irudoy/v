@@ -355,6 +355,10 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(result["af_adjustment_b1_drop_with_clear_count"], 1)
         self.assertEqual(result["in_visit_update_b1_with_stability_count"], 1)
         self.assertEqual(result["in_visit_update_b1_with_pulse_count"], 1)
+        self.assertEqual(result["in_visit_update_b1_without_stability_count"], 1)
+        self.assertEqual(result["in_visit_update_b1_neutral_reset_count"], 1)
+        self.assertEqual(result["in_visit_update_b1_boundary_mismatch_count"], 0)
+        self.assertEqual(result["in_visit_update_b1_boundary_mismatch_hysteresis_count"], 0)
         self.assertEqual(result["neutral_control_pulse_count"], 1)
         self.assertEqual(result["neutral_control_pulse_learned_neutral_count"], 1)
         # Bank 2 bits stay clear and its learned word stays neutral.
@@ -494,6 +498,41 @@ class LtftPublicationAuditTest(unittest.TestCase):
             {key: value for key, value in stalled.items() if key != "capture_sha256"},
             {key: value for key, value in running.items() if key != "capture_sha256"},
         )
+
+    def test_permit_clear_in_visit_changes_classify_as_boundary_mismatches(self):
+        # Two bounded in-visit changes with permit_a=0, permit_b=0, neutral=0:
+        # tick 121 sits inside the BFS column-1 hysteresis band (0x15 << 8 = 5376, +/- 1024),
+        # while tick 141 sits well inside cell 27 away from any axis hysteresis band.
+        rows = []
+        for row in self.rows:
+            tick = row["tick16"]
+            learned_tick = last_refresh(tick, (PUBLISHED_RESIDUE - 2) % audit.TAG_COUNT)
+            if learned_tick < 120:
+                learned = NEUTRAL + 200
+            elif learned_tick < 140:
+                learned = NEUTRAL + 260
+            else:
+                learned = NEUTRAL + 200
+            bfs = 0x1500 if tick < 130 else CELL_BFS
+            rows.append(dict(
+                row,
+                bfs_raw=bfs,
+                rpm_raw=220,
+                stock_rpm=220 * 12.5,
+                ltft_learned_b1_raw=learned,
+                fuel_learning_permit_a_raw=0,
+                fuel_learning_permit_b_raw=0,
+                ltft_publication_neutral_control_raw=0,
+            ))
+        snapshots = snapshots_from(rows)
+        phase = audit.refresh_phase(snapshots)
+        result = audit.permit_behavior(snapshots, phase, self.calibration)
+        self.assertEqual(result["in_visit_update_b1_with_stability_count"], 0)
+        self.assertEqual(result["in_visit_update_b1_unobserved_count"], 0)
+        self.assertEqual(result["in_visit_update_b1_without_stability_count"], 2)
+        self.assertEqual(result["in_visit_update_b1_neutral_reset_count"], 0)
+        self.assertEqual(result["in_visit_update_b1_boundary_mismatch_count"], 2)
+        self.assertEqual(result["in_visit_update_b1_boundary_mismatch_hysteresis_count"], 1)
 
 
 if __name__ == "__main__":
