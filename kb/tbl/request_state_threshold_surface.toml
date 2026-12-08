@@ -281,7 +281,7 @@ state = "unresolved"
 method = "l0"
 target = "jk78c:000098ca"
 count = 3
-l0 = "123d024b0dcbf77b"
+l0 = "1f1f1c5a3daf77fd"
 note = """
 JK78C 0009a16a calls its 4x4 helper at 0009a1c4 and compares four times the \
 result with a state word. In the 1ME3B request block, 000b7cb2 calls \

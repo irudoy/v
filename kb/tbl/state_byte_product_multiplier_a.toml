@@ -303,7 +303,7 @@ state = "unresolved"
 method = "l0"
 target = "7mfk:0001211e"
 count = 0
-l0 = "748dfeef4054e077"
+l0 = "64e7483688eab609"
 note = """
 The source reference at 7mfk:0004ad26 supplies the first byte factor to the \
 three-byte product in 0004ac7a, before its right shift by 14 and byte cap. \

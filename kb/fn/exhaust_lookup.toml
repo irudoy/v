@@ -109,7 +109,7 @@ state = "unresolved"
 method = "interp-contract"
 target = "7mfk:000261b8"
 count = 0
-l0 = "7884015035afe265"
+l0 = "555f780bc4fc0f82"
 note = """
 complete-1ND0A-interpolation-library-census-has-no-matching-standard-finisher-contract"""
 
@@ -119,7 +119,7 @@ state = "unresolved"
 method = "interp-contract"
 target = "7mfk:000261b8"
 count = 0
-l0 = "748dfeef4054e077"
+l0 = "64e7483688eab609"
 note = """
 complete-JK78C-interpolation-library-census-has-no-matching-standard-finisher-contract"""
 

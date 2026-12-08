@@ -229,7 +229,7 @@ state = "unresolved"
 method = "l0"
 target = "7mfk:000120ce"
 count = 0
-l0 = "748dfeef4054e077"
+l0 = "64e7483688eab609"
 note = """
 The first JK78C lookup at 000872b2 uses uint16 curve 00015d72 and input \
 min(0xffff, 2*u16(ffff1016)). The latter is the snapshot of ffff1022 \

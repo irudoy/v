@@ -190,7 +190,7 @@ state = "unresolved"
 method = "l0"
 target = "jk78c:000246c4"
 count = 3
-l0 = "123d024b0dcbf77b"
+l0 = "1f1f1c5a3daf77fd"
 note = """
 JK78C 00087bd0 looks up 16-bit divisors 000246a4, 000246c4 and 000246e4 \
 along the 1..8 axes with count byte 0000866f. The first two byte weights are \
@@ -209,7 +209,7 @@ state = "unresolved"
 method = "l0"
 target = "jk78c:000246c4"
 count = 2
-l0 = "7884015035afe265"
+l0 = "555f780bc4fc0f82"
 note = """
 Both native 1ND placements use the same eight word cells and the same 1..8 \
 axis as the three JK78C placements. In 1ND, 000990c6 derives a weight for \

@@ -262,7 +262,7 @@ method = "l0"
 target = "jk78c:000dfc5e"
 count = 1
 candidate = "jk78c:000df756"
-l0 = "748dfeef4054e077"
+l0 = "64e7483688eab609"
 note = """
 JK78C 000df756 is a 666-byte coordinator owned by \
 thermostat_model_coordinator_jk/fn. Current L0 records fourteen outgoing \

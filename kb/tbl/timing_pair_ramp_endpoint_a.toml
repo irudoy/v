@@ -51,7 +51,7 @@ state = "unresolved"
 method = "l0"
 target = "jk78c:00009a5a"
 count = 4
-l0 = "123d024b0dcbf77b"
+l0 = "1f1f1c5a3daf77fd"
 note = """
 1ME3B 00073c6a reads five endpoints. The ramp weights 00009c14, 00009c54, \
 00009cd4 or 00009d14 by w, selected by fffeb9ca bit 2 and fffe94b3 bit 5, \
@@ -64,7 +64,7 @@ state = "unresolved"
 method = "l0"
 target = "jk78c:00009a5a"
 count = 2
-l0 = "7884015035afe265"
+l0 = "555f780bc4fc0f82"
 note = """
 1ND 0006fdc2 reads three endpoints. The ramp weights 00009d20 or 00009da0 by \
 w, selected by fffe94e2 bit 4, where JK78C 00065010 reads the one endpoint \

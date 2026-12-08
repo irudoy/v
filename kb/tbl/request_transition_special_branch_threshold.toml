@@ -40,7 +40,7 @@ state = "unresolved"
 method = "l0"
 target = "jk78c:0000918e"
 count = 2
-l0 = "123d024b0dcbf77b"
+l0 = "1f1f1c5a3daf77fd"
 note = """
 1ME3B conditioner 000b2f2c chooses the special rate branch with one of two \
 words, 00009464 when bit 4 of fffe9450 is clear and 00009468 when it is set; \
@@ -54,7 +54,7 @@ state = "unresolved"
 method = "l0"
 target = "jk78c:0000918e"
 count = 2
-l0 = "7884015035afe265"
+l0 = "555f780bc4fc0f82"
 note = """
 1ND conditioner 000abc6e chooses the special rate branch with one of two \
 words, 000093ac when bit 6 of fffe9480 is clear and 000093b0 when it is set. \

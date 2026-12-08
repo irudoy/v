@@ -119,7 +119,7 @@ method = "l0"
 target = "jk78c:00013c72"
 count = 1
 candidate = "1me3b:00013f00"
-l0 = "123d024b0dcbf77b"
+l0 = "1f1f1c5a3daf77fd"
 note = """
 Reader 00067bf8 passes 00013f00 at 00067e10 to 0002aa98. The helper linearly \
 interpolates 32 byte cells at step 8 and returns cell 31 from index 0xf8. \
