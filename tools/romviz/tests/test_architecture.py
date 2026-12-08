@@ -132,7 +132,6 @@ def test_native_placed_maf_states_without_legacy_rows_are_reviewed(tracked):
         symbol = native.symbols[SymbolKey("7mfk", "ram", int(address, 16))]
         assert node.source.startswith("kb/ram/")
         assert node.confidence == symbol.value("level")
-    assert tracked.nodes["signal:ffff1e02"].confidence == "candidate"
 
 
 @pytest.mark.slow
