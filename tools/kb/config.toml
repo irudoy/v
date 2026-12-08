@@ -65,6 +65,7 @@ git = ["add", "checkout", "commit", "diff", "log", "merge", "mv", "rebase", "res
 [budget]
 at = 600
 brief = 2000
+cluster = 2000
 code = 4000
 cypher = 2000
 find = 800

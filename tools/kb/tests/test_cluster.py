@@ -1,0 +1,154 @@
+import unittest
+
+import pytest
+
+from kb import cli, cluster, mcp, reader
+from kb.repo import KbError
+
+
+class ClusterHelpersTest(unittest.TestCase):
+    def test_normalize_block_ref(self):
+        self.assertEqual(cluster.normalize_block_ref("ignition-timing"),
+                         ("ignition_timing/block", "ignition_timing"))
+        self.assertEqual(cluster.normalize_block_ref("ignition_timing/block"),
+                         ("ignition_timing/block", "ignition_timing"))
+
+    def test_rank_coordinators_prefers_call_roots_and_higher_out_degree(self):
+        addrs = [0x1000, 0x1020, 0x1040, 0x1060]
+        calls = [(0x1040, 0x1000), (0x1040, 0x1020), (0x1020, 0x1060)]
+        ordered = cluster.rank_coordinators(addrs, calls, {0x1000: 5, 0x1060: 1})
+        self.assertEqual(ordered[0], 0x1040)
+        self.assertEqual(ordered[1], 0x1020)
+
+    def test_cluster_label_extracts_shared_domain_tokens(self):
+        label = cluster.cluster_label(
+            [
+                "ignition_shuffle_damping_entry_gate",
+                "ignition_shuffle_damping_permit_update",
+                "ignition_shuffle_phase1_retard_builder",
+            ],
+            "ignition_shuffle_damping_entry_gate",
+            "ignition_timing",
+        )
+        self.assertEqual(label, "shuffle_damping")
+
+
+class ClusterMockGraphTest(unittest.TestCase):
+    def _mock_graph(self, *, has_procedure=True):
+        class FakeGraph:
+            def run(self, query, **params):
+                if "MATCH (b:Kb:Entity {kind: 'block'})" in query:
+                    if params["key"] != "demo_blk/block":
+                        return []
+                    return [{
+                        "key": "demo_blk/block",
+                        "name": None,
+                        "title": "Demo block",
+                        "home": "7mfk",
+                        "summary": "Demo",
+                    }]
+                if "CALL mg.procedures()" in query:
+                    if not has_procedure:
+                        return []
+                    return [{"name": params["name"], "is_write": False}]
+                if "kind: 'fn'" in query and "collect(DISTINCT" in query:
+                    return [
+                        {"address": 0x1000, "meaning": "demo_coord/fn", "name": "demo_coord",
+                         "symbol_name": "demo_coord",
+                         "maps": [{"address": 0x9000, "meaning": "demo_tbl/tbl", "name": "demo_tbl"}]},
+                        {"address": 0x1020, "meaning": "demo_worker/fn", "name": "demo_worker",
+                         "symbol_name": "demo_worker", "maps": []},
+                        {"address": 0x1040, "meaning": "demo_alone/fn", "name": "demo_alone",
+                         "symbol_name": "demo_alone", "maps": []},
+                    ]
+                if "-[:CALL]->" in query and "NOT b.address IN" not in query:
+                    return [{"caller": 0x1000, "callee": 0x1020}]
+                if "space: 'ram'" in query and "total_funcs" in query:
+                    return [
+                        {"address": 0xFFFF247C, "symbol_key": "7mfk-ffff247c/ram",
+                         "meaning_key": "shared_flags/ram", "name": "shared_flags",
+                         "unit": "bitfield", "summary": "", "width": 1,
+                         "total_funcs": 30, "rw_funcs": 30, "literal_only": 0, "rw_blocks": 10},
+                        {"address": 0xFFFF1071, "symbol_key": "7mfk-ffff1071/ram",
+                         "meaning_key": "coolant/ram", "name": "coolant",
+                         "unit": "degC", "summary": "", "width": 1,
+                         "total_funcs": 80, "rw_funcs": 80, "literal_only": 0, "rw_blocks": 20},
+                        {"address": 0xFFFF3000, "symbol_key": "7mfk-ffff3000/ram",
+                         "meaning_key": "demo_signal/ram", "name": "demo_signal",
+                         "unit": "deg", "summary": "", "width": 2,
+                         "total_funcs": 2, "rw_funcs": 2, "literal_only": 0, "rw_blocks": 1},
+                    ]
+                if "a.modes AS modes" in query and "f.address IN $addrs" in query:
+                    return [
+                        {"func_addr": 0x1000, "ram_addr": 0xFFFF3000, "modes": ["write"]},
+                        {"func_addr": 0x1020, "ram_addr": 0xFFFF3000, "modes": ["read"]},
+                        {"func_addr": 0x1000, "ram_addr": 0xFFFF247C, "modes": ["write"]},
+                        {"func_addr": 0x1040, "ram_addr": 0xFFFF247C, "modes": ["read"]},
+                        {"func_addr": 0x1000, "ram_addr": 0xFFFF1071, "modes": ["read"]},
+                    ]
+                if "community_detection.get_subgraph" in query or "leiden_community_detection.get_subgraph" in query:
+                    return [
+                        {"address": 0x1000, "community": 7},
+                        {"address": 0x1020, "community": 7},
+                        {"address": 0x1040, "community": -1},
+                    ]
+                return []
+
+        return FakeGraph()
+
+    def test_block_clusters_clean_subgraph_and_excludes_flag_and_bus(self):
+        ans = cluster.block(self._mock_graph(), "demo-blk", "7mfk")
+        data = ans.data
+        self.assertEqual(data["function_count"], 3)
+        self.assertEqual(len(data["clusters"]), 1)
+        self.assertEqual(data["clusters"][0]["coordinators"][0]["name"], "demo_coord")
+        self.assertEqual(len(data["clusters"][0]["maps"]), 1)
+        self.assertEqual([item["name"] for item in data["isolated"]], ["demo_alone"])
+        self.assertEqual(data["excluded_carriers"], {"bus": 1, "flag_byte": 1})
+        self.assertEqual(data["bus_signals"][0]["name"], "coolant")
+
+    def test_missing_block_and_missing_procedure_exit_codes(self):
+        with self.assertRaises(KbError) as err:
+            cluster.block(self._mock_graph(), "no-such-block", "7mfk")
+        self.assertEqual(err.exception.code, 5)
+        with self.assertRaises(KbError) as err:
+            cluster.block(self._mock_graph(has_procedure=False), "demo-blk", "7mfk")
+        self.assertEqual(err.exception.code, 6)
+
+    def test_mcp_schema_exposes_cluster_and_include_flags(self):
+        tools = {tool["name"]: tool["inputSchema"] for tool in mcp.tools(cli.build_parser())}
+        self.assertIn("kb_cluster", tools)
+        cl = tools["kb_cluster"]
+        self.assertEqual(cl["required"], ["block"])
+        self.assertEqual(cl["properties"]["algorithm"]["enum"], ["louvain", "leiden"])
+        self.assertEqual(cl["properties"]["resolution"]["type"], "number")
+        self.assertEqual(cl["properties"]["include_flags"]["type"], "boolean")
+        self.assertEqual(cl["properties"]["include_bus"]["type"], "boolean")
+        self.assertEqual(
+            mcp.argv("cluster", {"block": "ignition-timing", "algorithm": "leiden", "resolution": 0.1}),
+            ["cluster", "ignition-timing", "--algorithm", "leiden", "--resolution", "0.1"],
+        )
+        self.assertEqual(tools["kb_impact"]["properties"]["include_flags"]["type"], "boolean")
+        self.assertEqual(tools["kb_path"]["properties"]["include_flags"]["type"], "boolean")
+
+
+@pytest.mark.graph
+class LiveClusterGraphTest(unittest.TestCase):
+    def test_large_blocks_partition_cleanly_and_deterministically(self):
+        with reader.graph_session() as g:
+            first = cluster.block(g, "ignition-timing", "7mfk").data
+            second = cluster.block(g, "ignition-timing", "7mfk").data
+            fcl = cluster.block(g, "fuel-closed-loop", "7mfk").data
+        self.assertEqual(first, second)
+        self.assertGreaterEqual(len(first["clusters"]), 4)
+        self.assertEqual(
+            sum(c["size"] for c in first["clusters"]) + len(first["isolated"]),
+            first["function_count"],
+        )
+        self.assertGreater(first["excluded_carriers"].get("flag_byte", 0), 0)
+        self.assertGreater(first["excluded_carriers"].get("bus", 0), 0)
+        self.assertGreaterEqual(len(fcl["clusters"]), 4)
+        self.assertEqual(
+            sum(c["size"] for c in fcl["clusters"]) + len(fcl["isolated"]),
+            fcl["function_count"],
+        )

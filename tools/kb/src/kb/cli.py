@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tomllib
 
-from kb import (answer, catalog, checks, compile, family, fingerprint, graph, guard, instance, l0, lock, match, passes, project, publication,
+from kb import (answer, catalog, checks, cluster, compile, family, fingerprint, graph, guard, instance, l0, lock, match, passes, project, publication,
                 read, reader, refs, repo, sites, spec, store, suggest, vocab, write)
 from kb.answer import fit
 from kb.repo import KbError
@@ -310,12 +310,20 @@ def command_where(args, root=repo.ROOT):
 
 def command_impact(args, root=repo.ROOT):
     return _answer(args, "impact",
-                   lambda g: read.impact(g, args.ref, args.layout, args.expand, root), root)
+                   lambda g: read.impact(g, args.ref, args.layout, args.expand, root,
+                                         include_flags=args.include_flags), root)
 
 
 def command_path(args, root=repo.ROOT):
     return _answer(args, "path", lambda g: read.path(
-        g, args.first, args.second, args.layout, args.expand, args.limit, root), root)
+        g, args.first, args.second, args.layout, args.expand, args.limit, root,
+        include_flags=args.include_flags), root)
+
+
+def command_cluster(args, root=repo.ROOT):
+    return _answer(args, "cluster", lambda g: cluster.block(
+        g, args.block, args.layout, algorithm=args.algorithm, resolution=args.resolution,
+        include_flags=args.include_flags, include_bus=args.include_bus, root=root), root)
 
 
 def command_find(args, root=repo.ROOT):
@@ -702,12 +710,27 @@ def build_parser():
            layout=False).set_defaults(handler=command_where)
     impact = reader("impact", "every entity that depends on a reference", reference)
     impact.add_argument("--expand", action="append", help="expand a hub; repeatable")
+    impact.add_argument("--include-flags", action="store_true",
+                        help="traverse packed flag bytes and struct base pointers")
     impact.set_defaults(handler=command_impact)
     route = reader("path", "the shortest typed paths between two entities",
                    ("first", "a reference"), ("second", "a reference"))
     route.add_argument("--expand", action="append", help="expand a hub; repeatable")
     route.add_argument("--limit", type=int, default=3, help="paths to list (default 3)")
+    route.add_argument("--include-flags", action="store_true",
+                       help="traverse packed flag bytes and struct base pointers")
     route.set_defaults(handler=command_path)
+    grouped = reader("cluster", "MAGE community outline of one architecture block",
+                     ("block", "a block slug or key (e.g. ignition-timing)"))
+    grouped.add_argument("--algorithm", choices=cluster.ALGORITHMS, default="louvain",
+                         help="community algorithm: louvain (default) or leiden")
+    grouped.add_argument("--resolution", type=float,
+                         help="resolution parameter for leiden (default 0.05)")
+    grouped.add_argument("--include-flags", action="store_true",
+                         help="include packed flag bytes in the clustering subgraph")
+    grouped.add_argument("--include-bus", action="store_true",
+                         help="include global broadcast bus signals in the clustering subgraph")
+    grouped.set_defaults(handler=command_cluster)
     search = reader("find", "entities ranked by name, former name, title, and summary",
                     layout=False)
     search.add_argument("words", nargs="+")

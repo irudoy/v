@@ -12,7 +12,7 @@ import math
 import re
 import tomllib
 
-from kb import names, project, refs, repo, spec, store, targets
+from kb import carriers, names, project, refs, repo, spec, store, targets
 from kb.answer import DETAIL, EVIDENCE, FACTS, IDENTITY, LINKS, Answer
 from kb.refs import location_ref, symbol_ref
 from kb.repo import KbError
@@ -912,7 +912,7 @@ class LinkGraph:
     a hub (section 12.4).
     """
 
-    def __init__(self, graph, layout=None):
+    def __init__(self, graph, layout=None, *, include_flags=False):
         if layout is None:
             nodes = graph.run("MATCH (m:Kb:Meaning) RETURN m.key AS key, m.kind AS kind, "
                               "m.name AS name")
@@ -920,6 +920,7 @@ class LinkGraph:
                              "RETURN a.key AS a, type(r) AS type, b.key AS b, r.role AS role, "
                              "null AS verified")
             self.refs = {row["key"]: row["key"] for row in nodes}
+            self.carrier_roles = carriers.meaning_roles(graph)
         else:
             nodes = graph.run("MATCH (s:Kb:Symbol {layout: $layout}) RETURN s.key AS key, "
                               "s.kind AS kind, s.name AS name, s.layout AS layout, "
@@ -928,6 +929,8 @@ class LinkGraph:
                              "RETURN a.key AS a, type(r) AS type, b.key AS b, r.role AS role, "
                              "r.verified AS verified", layout=layout)
             self.refs = {row["key"]: symbol_ref(row) for row in nodes}
+            self.carrier_roles = carriers.symbol_roles(graph, layout)
+        self.include_flags = include_flags
         self.kinds = {row["key"]: row["kind"] for row in nodes}
         self.edges = defaultdict(lambda: defaultdict(list))
         self.degree = defaultdict(int)
@@ -974,7 +977,15 @@ class LinkGraph:
         return parent, child, category, fact
 
     def hub(self, key):
+        if not self.include_flags and self.carrier_roles.get(key) in carriers.NOISE_ROLES:
+            return True
         return self.degree.get(key, 0) > self.threshold.get(self.kinds.get(key), math.inf)
+
+    def hub_reason(self, key):
+        role = self.carrier_roles.get(key)
+        if not self.include_flags and role in carriers.NOISE_ROLES:
+            return role
+        return None
 
     def ref(self, key):
         return self.refs.get(key, key)
@@ -1015,7 +1026,7 @@ def _expanded(graph, texts, layout, root):
 
 # kb impact -------------------------------------------------------------------------------------
 
-def impact(graph, text, layout=None, expand=(), root=repo.ROOT):
+def impact(graph, text, layout=None, expand=(), root=repo.ROOT, *, include_flags=False):
     """What a change to a reference reaches: the data computed from it through
     value links, transitively; the functions that read the reference or any of
     those data; the functions that consume a function reference; the claims
@@ -1026,7 +1037,7 @@ def impact(graph, text, layout=None, expand=(), root=repo.ROOT):
     if ref.kind == "entity" and ref.node.get("kind") in ("field", "feature"):
         return _entity_impact(graph, ref, layout, root)
     scope, start = _start(graph, ref, root)
-    links = LinkGraph(graph, scope)
+    links = LinkGraph(graph, scope, include_flags=include_flags)
     opened = _expanded(graph, expand, scope, root)
     depth = {start: 0}
     values, hubs = [], {}
@@ -1375,7 +1386,8 @@ SEARCHES = (("dataflow", False, False), ("reverse dataflow", True, False),
 PATH_CATEGORIES = ("value", "read", "write", "call")
 
 
-def path(graph, first, second, layout=None, expand=(), limit=3, root=repo.ROOT):
+def path(graph, first, second, layout=None, expand=(), limit=3, root=repo.ROOT, *,
+         include_flags=False):
     a = refs.resolve(graph, first, layout, root)
     b = refs.resolve(graph, second, layout, root)
     scope_a, start = _start(graph, a, root)
@@ -1383,7 +1395,7 @@ def path(graph, first, second, layout=None, expand=(), limit=3, root=repo.ROOT):
     if scope_a != scope_b:
         raise KbError(f"{a.text} and {b.text} lie on different layouts; "
                       "name meanings or pass --layout", code=2)
-    links = LinkGraph(graph, scope_a)
+    links = LinkGraph(graph, scope_a, include_flags=include_flags)
     opened = _expanded(graph, expand, scope_a, root)
     answer = Answer(f"kb path {first} {second} --budget <tokens>")
     found, hubs, through = None, set(), None
@@ -1463,8 +1475,11 @@ def _through_data(links, through, opened):
 
 def _hub_lines(links, hubs, limit=5):
     ordered = sorted(hubs, key=lambda key: (-links.degree[key], key))
-    lines = [f"  {links.ref(key)}  degree {links.degree[key]}  (--expand {links.ref(key)})"
-             for key in ordered[:limit]]
+    lines = []
+    for key in ordered[:limit]:
+        reason = links.hub_reason(key)
+        tag = f"  [{reason}]" if reason else ""
+        lines.append(f"  {links.ref(key)}  degree {links.degree[key]}{tag}  (--expand {links.ref(key)})")
     if len(ordered) > limit:
         lines.append(f"  +{len(ordered) - limit} more hubs")
     return lines

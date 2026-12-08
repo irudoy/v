@@ -26,8 +26,8 @@ import tempfile
 from kb import cli
 
 # The read commands of section 12.2 that the current stage implements.
-READ_COMMANDS = ("brief", "coverage", "show", "at", "where", "impact", "path", "find", "gaps", "code", "suggest",
-                 "log", "raw", "cypher", "audit", "bench", "check")
+READ_COMMANDS = ("brief", "coverage", "show", "at", "where", "impact", "path", "cluster", "find",
+                 "gaps", "code", "suggest", "log", "raw", "cypher", "audit", "bench", "check")
 # Writes reach MCP as batches (section 12.3).
 WRITE_COMMANDS = ("apply",)
 COMMANDS = READ_COMMANDS + WRITE_COMMANDS
@@ -51,14 +51,14 @@ def _property(action):
     if isinstance(action, argparse._StoreTrueAction):
         schema = {"type": "boolean"}
     elif isinstance(action, argparse._AppendAction) or action.nargs == "+":
-        item = {"type": "integer" if action.type is int else "string"}
+        item = {"type": "integer" if action.type is int else "number" if action.type is float else "string"}
         if action.choices:
             item["enum"] = list(action.choices)
         schema = {"type": "array", "items": item}
         if action.nargs == "+":
             schema = {"oneOf": [{"type": "string"}, {**schema, "minItems": 1}]}
     else:
-        schema = {"type": "integer" if action.type is int else "string"}
+        schema = {"type": "integer" if action.type is int else "number" if action.type is float else "string"}
         if action.choices:
             schema["enum"] = list(action.choices)
     if action.help:
@@ -121,6 +121,9 @@ def argv(name, arguments, parser=None):
         elif isinstance(action, argparse._StoreTrueAction):
             if type(value) is not bool:
                 raise ValueError(f"{dest} is a boolean")
+        elif action.type is float:
+            if type(value) not in (int, float):
+                raise ValueError(f"{dest} is a number")
         elif type(value) is not (int if action.type is int else str):
             raise ValueError(f"{dest} is an {'integer' if action.type is int else 'string'}")
         if not action.option_strings:
