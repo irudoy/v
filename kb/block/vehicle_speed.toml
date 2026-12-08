@@ -6,3 +6,62 @@ byte."""
 specs = ["defs/analysis/can/JK08A.can.md"]
 home = "7mfk"
 order = 8
+
+[[subblock]]
+id = "wheel_speed_delta_p1720_monitor"
+title = "Wheel/vehicle speed delta monitor (P1720)"
+summary = """
+A/T primary-vs-secondary vehicle speed discrepancy coordinator, enable gate, \
+absolute difference evaluator, and P1720 DTC reporter."""
+members = [
+    "wheel_speed_delta_p1720_abs_diff/fn",
+    "wheel_speed_delta_p1720_coordinator/fn",
+    "wheel_speed_delta_p1720_dtc_reporter/fn",
+    "wheel_speed_delta_p1720_enable_gate/fn",
+]
+
+[[subblock]]
+id = "vss_p0500_signal_loss_monitor"
+title = "VSS signal-loss (P0500/P0720) & IUMPR monitor"
+summary = """
+P0500 VSS monitor coordinator, drive signal-loss evaluator, IUMPR completion \
+tracker, timer/IUMPR reset, and paired P0720/P0500 fault clear."""
+members = [
+    "vss_p0500_drive_signal_loss_monitor/fn",
+    "vss_p0500_iumpr_completion_monitor/fn",
+    "vss_p0500_monitor_coordinator/fn",
+    "vss_p0500_monitor_timers_iumpr_reset/fn",
+    "vss_p0720_p0500_fault_clear_service/fn",
+]
+
+[[subblock]]
+id = "odometer_and_mil_distance"
+title = "Trip odometer & OBD MIL-on distance accumulators"
+summary = """
+Fractional/whole-kilometer vehicle distance integrator, OBD MIL-illuminated \
+and post-clear distance counters, and EEPROM startup loader."""
+members = [
+    "obd_mil_distance_eeprom_init_loader/fn",
+    "obd_mil_on_distance_accumulator_update/fn",
+    "vehicle_distance_odometer_accumulator/fn",
+]
+
+[[subblock]]
+id = "vss_filtering_and_accel"
+title = "Vehicle speed filtering, coarse byte, standstill & acceleration"
+summary = """
+Master vehicle-speed coordinator, first-order speed filter, pulse latch, \
+coarse-byte publisher, standstill detection, longitudinal acceleration, and \
+SH7059 speed update."""
+members = [
+    "sh7059_vehicle_speed_update/fn",
+    "vehicle_speed_acceleration_estimate/fn",
+    "vehicle_speed_and_decel_coordinator/fn",
+    "vehicle_speed_coarse_byte_copy/fn",
+    "vehicle_speed_coarse_byte_publisher/fn",
+    "vehicle_speed_filter_pipeline_dispatch/fn",
+    "vehicle_speed_first_order_filter/fn",
+    "vehicle_speed_output_word_copy/fn",
+    "vehicle_speed_pulse_counter_latch/fn",
+    "vehicle_speed_standstill_and_trip_update/fn",
+]

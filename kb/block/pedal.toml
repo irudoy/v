@@ -9,3 +9,85 @@ specs = [
 ]
 home = "7mfk"
 order = 9
+
+[[subblock]]
+id = "app_adc_and_channel_adjust"
+title = "APP1/APP2 ADC capture, channel adjustment & fault substitution"
+summary = """
+JK78C/SH7059 paired APP ADC sampling and live publication, channel 0/1 \
+offset adjustment, and single-channel fault substitution."""
+members = [
+    "accelerator_pedal_channel_0_adjuster/fn",
+    "accelerator_pedal_channel_1_adjuster/fn",
+    "app_sensor_channel_substitution_update/fn",
+    "jk78c_app_adc_capture/fn",
+    "sh7059_app1_live_publication/fn",
+    "sh7059_app2_live_publication/fn",
+    "sh7059_app_adc_sampler/fn",
+]
+
+[[subblock]]
+id = "app_closed_position_learning"
+title = "APP closed-position self-learning, EEPROM & delta monitor"
+summary = """
+Closed-pedal offset learning controllers for APP1/APP2, 8-sample averagers, \
+closed-switch detection, EEPROM loader, and 100 ms dual-channel delta \
+mismatch debounce."""
+members = [
+    "accelerator_pedal_ch2_offset_learner/fn",
+    "accelerator_pedal_ch2_sample_averager/fn",
+    "app_ch1_8sample_average_builder/fn",
+    "app_closed_learn_complete_flag_update/fn",
+    "app_closed_learn_startup_init/fn",
+    "app_closed_position_eeprom_loader/fn",
+    "app_closed_position_learn_controller/fn",
+    "app_closed_position_switch_update/fn",
+    "app_closed_switch_coordinator/fn",
+    "app_delta_check_periodic_scheduler/fn",
+    "app_delta_mismatch_debounce_update/fn",
+    "app_dual_channel_delta_builder/fn",
+]
+
+[[subblock]]
+id = "app_validation_and_failsafe"
+title = "APP redundant validation path & brake/DFCO zero gate"
+summary = """
+Validation APP coordinator, validation pair selector and opening scaler, and \
+brake/DFCO forced-zero pedal override gate."""
+members = [
+    "accelerator_pedal_failsafe_zero_gate/fn",
+    "accelerator_pedal_validation_coordinator/fn",
+    "accelerator_pedal_validation_opening_scaler/fn",
+    "accelerator_pedal_validation_pair_selector/fn",
+]
+
+[[subblock]]
+id = "pedal_request_mapping"
+title = "Pedal-to-request preprocessing, compensation & inverse lookup"
+summary = """
+Pedal request preprocessor, high-state comparator, mode selector, signed \
+scaler, compensator, and RPM-row inverse coordinate lookup."""
+members = [
+    "accelerator_pedal_high_state_comparator/fn",
+    "accelerator_pedal_request_preprocessor/fn",
+    "pedal_request_compensator/fn",
+    "pedal_request_inverse_lookup/fn",
+    "pedal_request_mode_selector/fn",
+    "pedal_request_scaler/fn",
+]
+
+[[subblock]]
+id = "app_opening_and_rate_shaping"
+title = "APP coordinator, opening scaling, tip-in rate & history"
+summary = """
+Main accelerator-pedal coordinator, dual-channel pair selector, opening \
+scaler, 8-step tip-in rate builder, alpha-N flow assist, and 10-sample \
+history."""
+members = [
+    "accelerator_pedal_coordinator/fn",
+    "accelerator_pedal_opening_scaler/fn",
+    "accelerator_pedal_pair_selector/fn",
+    "app_tip_in_positive_rate_builder/fn",
+    "pedal_alpha_n_flow_assist_update/fn",
+    "pedal_ten_sample_history_shift_update/fn",
+]

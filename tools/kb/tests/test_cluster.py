@@ -185,10 +185,11 @@ class LiveClusterGraphTest(unittest.TestCase):
             auto_first = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
             auto_second = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
             fcl = cluster.block(g, "fuel-closed-loop", "7mfk").data
-            temps = cluster.block(g, "temperatures", "7mfk").data
+            ign_out = cluster.block(g, "ignition-output", "7mfk").data
             jk78c_ign = cluster.block(g, "ignition-timing", "jk78c").data
             jk78c_af = cluster.block(g, "airflow-load", "jk78c").data
             vvel_1nd = cluster.block(g, "vvel", "1nd").data
+            fc_jk00d = cluster.block(g, "fuel-cut", "jk00d").data
         self.assertTrue(curated["curated"])
         self.assertEqual(curated["isolated"], [])
         self.assertEqual(sum(c["size"] for c in curated["clusters"]), curated["function_count"])
@@ -203,11 +204,11 @@ class LiveClusterGraphTest(unittest.TestCase):
         self.assertGreater(auto_first["excluded_carriers"].get("bus", 0), 0)
         self.assertTrue(fcl["curated"])
         self.assertEqual(sum(c["size"] for c in fcl["clusters"]), fcl["function_count"])
-        # Cross-ROM curated subblocks cover VQ37/SH7059 functions with zero isolated entries.
-        for cross in (jk78c_ign, jk78c_af, vvel_1nd):
+        # Cross-ROM curated subblocks cover VQ37/8MFK/SH7059 functions with zero isolated entries.
+        for cross in (jk78c_ign, jk78c_af, vvel_1nd, fc_jk00d):
             self.assertTrue(cross["curated"])
             self.assertEqual(cross["isolated"], [])
             self.assertEqual(sum(c["size"] for c in cross["clusters"]), cross["function_count"])
-        # Uncurated block falls back cleanly to deterministic MAGE auto-clusters.
-        self.assertFalse(temps["curated"])
-        self.assertGreaterEqual(len(temps["clusters"]), 4)
+        # Small uncurated block falls back cleanly to deterministic MAGE auto-clusters.
+        self.assertFalse(ign_out["curated"])
+        self.assertGreaterEqual(len(ign_out["clusters"]), 4)

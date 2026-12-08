@@ -5,3 +5,99 @@ Exhaust-VTC position, magnet-retarder circuit, and cam reference monitors."""
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
 home = "7mfk"
 order = 36
+
+[[subblock]]
+id = "exhaust_cam_reference_monitors"
+title = "Exhaust cam reference & P1080/P1086 monitors"
+summary = """
+Exhaust cam reference deviation monitor dispatcher, reset, and P1080/P1086 \
+phase boundary check."""
+members = [
+    "exhaust_cam_phase_p1080_p1086_monitor/fn",
+    "exhaust_cam_reference_deviation_monitor/fn",
+    "exhaust_cam_reference_monitor_dispatch/fn",
+    "exhaust_cam_reference_monitor_reset/fn",
+]
+
+[[subblock]]
+id = "exhaust_vtc_phase_and_circuit"
+title = "Exhaust VTC phase tracking, edge & magnet circuit monitors"
+summary = """
+Exhaust VTC coordinator, P0014/P0024 phase tracking/healing, P0078/P0084 \
+magnet retarder circuit monitor, no-edge/extra-edge checks, and 8MFK \
+rest/tracking monitors."""
+members = [
+    "exhaust_cam_position_extra_edge_monitor/fn",
+    "exhaust_cam_position_no_edge_monitor/fn",
+    "exhaust_cvtc_rest_monitor_8mfk/fn",
+    "exhaust_cvtc_tracking_monitor_8mfk/fn",
+    "exhaust_vtc_diag_dual_bank_state_reset/fn",
+    "exhaust_vtc_diagnostic_coordinator/fn",
+    "exhaust_vtc_magnet_retarder_circuit_monitor/fn",
+    "exhaust_vtc_phase_p0014_p0024_clear_evaluator/fn",
+    "exhaust_vtc_phase_tracking_p0014_p0024_monitor/fn",
+]
+
+[[subblock]]
+id = "intake_vtc_solenoid_and_reports"
+title = "Intake VTC solenoid circuit & DTC reporting"
+summary = """
+Intake VTC solenoid stuck/high checks, P0011/P0021/P0075/P0081 DTC \
+reporters, and 8MFK/SH7059 solenoid/circuit feedback qualifiers."""
+members = [
+    "intake_cvtc_circuit_alternate_sh7059/fn",
+    "intake_cvtc_circuit_qualifier_sh7059/fn",
+    "intake_cvtc_report_dispatch_8mfk/fn",
+    "intake_cvtc_solenoid_command_classify_1ek7a/fn",
+    "intake_cvtc_solenoid_feedback_sample_1me3b/fn",
+    "intake_cvtc_solenoid_monitor_8mfk/fn",
+    "intake_cvtc_solenoid_off_monitor_8mfk/fn",
+    "intake_cvtc_timing_circuit_reports_sh7059/fn",
+    "intake_vtc_dtc_p0011_p0075_reporter/fn",
+    "intake_vtc_solenoid_high_bank_check/fn",
+    "intake_vtc_solenoid_stuck_bank_check/fn",
+]
+
+[[subblock]]
+id = "intake_vtc_phase_monitors_7mfk"
+title = "Intake VTC 7MFK phase tracking, enable gates & IUMPR"
+summary = """
+7MFK crank/cam/VTC master coordinator and reset, intake VTC precondition \
+dispatch, dual-bank phase tracking (P0011/P0021), error windows, and IUMPR \
+counters."""
+members = [
+    "crank_cam_and_vtc_monitor_all_reset/fn",
+    "crank_cam_and_vtc_monitor_coordinator/fn",
+    "intake_vtc_diag_bank_state_reset/fn",
+    "intake_vtc_diag_enable_flags_clear/fn",
+    "intake_vtc_diag_precondition_dispatch/fn",
+    "intake_vtc_dual_bank_monitor_core/fn",
+    "intake_vtc_iumpr_counter_update/fn",
+    "intake_vtc_monitor_enable_gate_update/fn",
+    "intake_vtc_phase_error_window_check/fn",
+    "intake_vtc_phase_monitor_state_reset/fn",
+    "intake_vtc_phase_p0011_p0021_monitor/fn",
+    "intake_vtc_phase_perf_bank_check/fn",
+]
+
+[[subblock]]
+id = "intake_cvtc_monitors_8mfk_sh7059"
+title = "Intake CVTC 8MFK/SH7059 phase & oil-pressure qualifiers"
+summary = """
+8MFK and SH7059 intake CVTC diagnostic coordinators, primary/independent \
+timing monitors, P0524 oil-phase qualifiers, bank disparity, and capture \
+helpers."""
+members = [
+    "intake_capture_signed_divide_sh7059/fn",
+    "intake_cvtc_bank_disparity_update_sh7059/fn",
+    "intake_cvtc_coordinator_8mfk/fn",
+    "intake_cvtc_diag_coordinator_sh7059/fn",
+    "intake_cvtc_independent_monitor_8mfk/fn",
+    "intake_cvtc_independent_timing_parent_sh7059/fn",
+    "intake_cvtc_oil_phase_qualifier_sh7059/fn",
+    "intake_cvtc_primary_wrapper_sh7059/fn",
+    "intake_cvtc_qualifier_8mfk/fn",
+    "intake_cvtc_secondary_timing_reports_sh7059/fn",
+    "intake_cvtc_timing_monitor_8mfk/fn",
+    "intake_cvtc_timing_qualifier_sh7059/fn",
+]

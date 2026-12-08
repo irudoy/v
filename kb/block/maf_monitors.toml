@@ -4,3 +4,77 @@ summary = "Dual-bank MAF circuit and range-performance monitors P0101 and P010B.
 specs = ["defs/analysis/diagnostics/JK08A.maf-range-monitor.md"]
 home = "7mfk"
 order = 32
+
+[[subblock]]
+id = "maf_range_performance_models"
+title = "MAF range/performance model monitors (P0101/P010B)"
+summary = """
+Dual-bank MAF range/performance monitors (P0101/P010B), model byte builder, \
+ratio normalization, and JK78C/1ND/1ME3B/1EK7A range qualifiers."""
+members = [
+    "maf_range_classify_1me3b/fn",
+    "maf_range_model_1nd/fn",
+    "maf_range_model_byte_builder/fn",
+    "maf_range_monitor_1ek7a/fn",
+    "maf_range_monitor_jk78c/fn",
+    "maf_range_normalization_override_1me3b/fn",
+    "maf_range_normalization_sample_1me3b/fn",
+    "maf_range_observation_1nd/fn",
+    "maf_range_performance_bank_1_monitor/fn",
+    "maf_range_performance_bank_2_monitor/fn",
+    "maf_range_qualify_1ek7a/fn",
+    "maf_range_ratio_gate_1me3b/fn",
+    "sh7059_maf_range_numerator_publish/fn",
+]
+
+[[subblock]]
+id = "maf_monitor_dispatch_and_timers"
+title = "Dual-bank MAF monitor coordinator, dispatch & timers"
+summary = """
+Dual-bank MAF diagnostic coordinator, boolean-to-DTC record dispatcher, \
+circuit/range debounce timer resets, and high-voltage timer reload."""
+members = [
+    "dual_bank_maf_diagnostic_dispatch/fn",
+    "dual_bank_maf_range_monitor_coordinator/fn",
+    "maf_circuit_monitor_timers_reset/fn",
+    "maf_high_voltage_timer_reload/fn",
+    "maf_monitor_unused_return_zero_stub/fn",
+]
+
+[[subblock]]
+id = "maf_circuit_high_low_7mfk_8mfk"
+title = "MAF high/low circuit monitors (7MFK/8MFK P0102/P0103/P010C/P010D)"
+summary = """
+7MFK and 8MFK Bank 1/2 MAF circuit high-voltage and idle/running low-voltage \
+threshold monitors."""
+members = [
+    "maf_b1_circuit_aux_low_8mfk/fn",
+    "maf_b1_circuit_high_8mfk/fn",
+    "maf_b1_circuit_high_p0103_monitor/fn",
+    "maf_b1_circuit_low_8mfk/fn",
+    "maf_b1_circuit_low_idle_p0102_monitor/fn",
+    "maf_b1_circuit_low_run_p0102_monitor/fn",
+    "maf_b2_circuit_aux_low_8mfk/fn",
+    "maf_b2_circuit_high_8mfk/fn",
+    "maf_b2_circuit_high_p010d_monitor/fn",
+    "maf_b2_circuit_low_8mfk/fn",
+    "maf_b2_circuit_low_idle_p010c_monitor/fn",
+    "maf_b2_circuit_low_run_p010c_monitor/fn",
+]
+
+[[subblock]]
+id = "maf_circuit_sh7059_jk78c"
+title = "MAF high/low circuit monitors (JK78C/SH7059)"
+summary = """
+JK78C and SH7059 dual-bank MAF high/low electrical circuit monitors, \
+secondary low bounds, and early-marker/report delay handlers."""
+members = [
+    "maf_circuit_high_bank1_jk78c/fn",
+    "maf_circuit_high_bank2_jk78c/fn",
+    "maf_circuit_low_bank1_jk78c/fn",
+    "maf_circuit_low_bank2_jk78c/fn",
+    "maf_circuit_low_secondary_bank1_jk78c/fn",
+    "maf_circuit_low_secondary_bank2_jk78c/fn",
+    "maf_circuit_reports_sh7059/fn",
+    "maf_high_circuit_delay_rearm_sh7059/fn",
+]

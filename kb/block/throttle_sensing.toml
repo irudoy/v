@@ -6,3 +6,67 @@ conversion through the reciprocal opening-area pair."""
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]
 home = "7mfk"
 order = 4
+
+[[subblock]]
+id = "tps_adc_and_feedback_normalizers"
+title = "TPS paired ADC acquisition & dual-sensor feedback normalizers"
+summary = """
+Primary/secondary TPS ADC accumulators, JK78C/SH7059 paired throttle \
+samplers, bank-2 conditioner, feedback normalizers A/B, and dual-sensor \
+difference clamp."""
+members = [
+    "jk78c_primary_throttle_adc_sampler/fn",
+    "sh7059_throttle_paired_adc_measurement/fn",
+    "throttle_bank2_sensor_conditioner/fn",
+    "throttle_feedback_acquisition/fn",
+    "throttle_feedback_dual_sensor_diff_clamp/fn",
+    "throttle_feedback_normalizer_a/fn",
+    "throttle_feedback_normalizer_b/fn",
+    "throttle_feedback_periodic_dispatch/fn",
+    "throttle_tps_primary_adc_sample_accum/fn",
+    "throttle_tps_secondary_adc_sample_accum/fn",
+]
+
+[[subblock]]
+id = "throttle_history_and_delta"
+title = "Throttle 10-sample history, rate & stability detection"
+summary = """
+Throttle history shift register with idle-offset rebasing, transient \
+delta/stability checks, percent rate counters, and history mode flags."""
+members = [
+    "throttle_history_and_delta_dispatch/fn",
+    "throttle_history_mode_flag_update/fn",
+    "throttle_percent_rate_and_flag_update/fn",
+    "throttle_position_delta_and_stability_check/fn",
+    "throttle_position_history_shift_update/fn",
+]
+
+[[subblock]]
+id = "tps_substitution_and_limp"
+title = "APP/TPS channel fault substitution & limp-home aggregator"
+summary = """
+APP/TPS sensor substitution coordinator, per-bank TPS single-channel \
+substitution and flag merge, and combined APP/TPS DTC limp aggregator."""
+members = [
+    "app_tps_sensor_substitution_coordinator/fn",
+    "throttle_and_pedal_dtc_limp_aggregator/fn",
+    "tps_sensor_channel_substitution_update/fn",
+    "tps_sensor_substitution_flag_merge/fn",
+]
+
+[[subblock]]
+id = "throttle_area_and_percent_builders"
+title = "Throttle mean/selected angle & OBD/CAN percent publishers"
+summary = """
+Forward-average-inverse throttle area-to-angle builders, percent publisher \
+coordinator, per-bank/combined TPS and APP minimum percent builders, and \
+dual-bank average."""
+members = [
+    "app_min_percent_byte_builder/fn",
+    "throttle_area_mean_angle_builder/fn",
+    "throttle_position_percent_coordinator/fn",
+    "throttle_selected_pair_angle_builder/fn",
+    "tps_bank_min_percent_byte_builder/fn",
+    "tps_combined_min_percent_byte_builder/fn",
+    "tps_dual_bank_average_builder/fn",
+]

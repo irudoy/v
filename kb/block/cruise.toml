@@ -4,3 +4,62 @@ summary = "ASCD control task, display state, and steering-switch decoder."
 specs = ["defs/analysis/can/JK08A.can.md"]
 home = "7mfk"
 order = 22
+
+[[subblock]]
+id = "ascd_enable_and_inhibit_gates"
+title = "ASCD brake, speed, fault & mode enable gates"
+summary = """
+Periodic ASCD enable-gate dispatcher combining brake-switch, \
+speed-threshold, diagnostic fault/inhibit, config-mode, and final control \
+enable gates."""
+members = [
+    "ascd_brake_switch_input_gate_update/fn",
+    "ascd_config_mode_enable_gate_combine/fn",
+    "ascd_enable_gates_periodic_dispatch/fn",
+    "ascd_fault_and_inhibit_gate_combine/fn",
+    "ascd_final_control_enable_gate_update/fn",
+    "ascd_speed_threshold_enable_gate_update/fn",
+]
+
+[[subblock]]
+id = "ascd_switch_and_cancel_arbiter"
+title = "ASCD steering-switch ladder, debounce & cancel arbiter"
+summary = """
+Steering-switch ADC voltage ladder sampler, 5-sample switch debouncer, \
+decel/shift cancel evaluator, power/timer gate, and engagement/cancel \
+arbiter."""
+members = [
+    "ascd_control_and_steering_switch_update/fn",
+    "ascd_cruise_power_and_timer_gate_update/fn",
+    "ascd_decel_and_shift_cancel_eval/fn",
+    "ascd_engagement_and_cancel_arbiter/fn",
+    "ascd_steering_ladder_and_brake_sampler/fn",
+    "ascd_switch_debounce_and_cancel_dispatch/fn",
+]
+
+[[subblock]]
+id = "ascd_set_resume_and_speed_ramp"
+title = "ASCD SET/COAST, RESUME/ACCEL & target speed ramp"
+summary = """
+Top-level ASCD coordinator, SET/COAST and RESUME/ACCEL press/release \
+handlers, and 32-bit fixed-point cruise speed filter and ramp."""
+members = [
+    "ascd_periodic_coordinator/fn",
+    "ascd_resume_accel_press_handler/fn",
+    "ascd_resume_accel_release_handler/fn",
+    "ascd_set_coast_press_handler/fn",
+    "ascd_set_coast_release_handler/fn",
+    "ascd_vehicle_speed_filter_and_ramp/fn",
+]
+
+[[subblock]]
+id = "ascd_output_display_and_selector"
+title = "ASCD torque request, display state & map-switch selector hook"
+summary = """
+ASCD torque/opening request publisher, dashboard display-state updater, and \
+periodic selector_function hook."""
+members = [
+    "ascd_operating_and_display_state_update/fn",
+    "ascd_torque_opening_request_publisher/fn",
+    "selector_function/fn",
+]

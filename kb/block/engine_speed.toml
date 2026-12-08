@@ -11,3 +11,70 @@ specs = [
 ]
 home = "7mfk"
 order = 5
+
+[[subblock]]
+id = "crank_event_rpm_computation"
+title = "Combustion-event & crank-tooth RPM/acceleration computation"
+summary = """
+Event-domain engine-speed pipeline, interval-to-RPM conversion, event delta \
+RPM, filtered acceleration, event frequency scaling, and crank-tooth period \
+scaling."""
+members = [
+    "crank_interval_10_deg_rpm_byte_publish/fn",
+    "crank_tooth_interval_scaled_period_update/fn",
+    "engine_event_frequency_scaler/fn",
+    "engine_speed_acceleration_filtered_update/fn",
+    "engine_speed_event_delta_rpm_update/fn",
+    "engine_speed_event_pipeline_dispatch/fn",
+    "engine_speed_from_event_interval/fn",
+    "engine_speed_rpm_mul_5p12_copy/fn",
+]
+
+[[subblock]]
+id = "periodic_rpm_filtering_and_drop"
+title = "Periodic RPM median filter, RPM-drop filter & thresholds"
+summary = """
+Periodic RPM task dispatcher, interval median filter, RPM/12.5 publisher, \
+positive RPM-drop filter, gear-indexed drop hysteresis, and speed \
+source/low-RPM timers."""
+members = [
+    "current_rpm_div_12p5_publisher/fn",
+    "engine_speed_interval_median_filter/fn",
+    "engine_speed_periodic_task_dispatch/fn",
+    "positive_rpm_drop_filter/fn",
+    "rpm_drop_gear_threshold_hyst_latch/fn",
+    "rpm_high_speed_hysteresis_source_select/fn",
+    "rpm_low_threshold_timer_reload/fn",
+]
+
+[[subblock]]
+id = "rpm_sample_histories"
+title = "Engine-speed ring buffers & multi-sample shift histories"
+summary = """
+Multi-sample engine-speed ring buffer, 5-sample RPM/12.5 shift history, and \
+auxiliary previous-RPM byte shift."""
+members = [
+    "engine_speed_sample_ring_buffer_update/fn",
+    "rpm_aux_byte_previous_shift/fn",
+    "rpm_div_12p5_five_sample_history_shift/fn",
+]
+
+[[subblock]]
+id = "rpm_scaled_representations"
+title = "Scaled RPM representations, mirrors & torque-row coordinates"
+summary = """
+Common scaled RPM publishers (div 1.5625/12.5/25), word mirrors, zero-speed \
+gate flag, SH7059 live speed update, and torque-request RPM row/overspeed \
+bookkeeping."""
+members = [
+    "engine_speed_byte_and_rise_flag_update/fn",
+    "engine_speed_rpm_div_25_byte_publisher/fn",
+    "engine_speed_scaled_state_publisher/fn",
+    "engine_speed_zero_gate_flag_update/fn",
+    "rpm_div_12p5_synced_min_clamp_update/fn",
+    "rpm_div_1p5625_from_period_or_copy/fn",
+    "rpm_div_1p5625_word_mirror_copy/fn",
+    "rpm_div_1p5625_word_mirror_copy_thunk/fn",
+    "sh7059_engine_speed_update/fn",
+    "torque_request_rpm_rows_and_overspeed_update/fn",
+]

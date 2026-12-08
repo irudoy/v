@@ -101,15 +101,23 @@ class LiveRomvizClusterTest(unittest.TestCase):
         clustered = [idx for cl in ign["clusters"] for idx in cl["members"]]
         self.assertEqual(len(clustered), len(set(clustered)))
         self.assertEqual(set(clustered), fn_members)
-        # Uncurated blocks fall back to MAGE auto-clusters.
-        temps = by_id["temperatures"]
-        self.assertGreaterEqual(len(temps.get("clusters", [])), 4)
-        self.assertTrue(all(not cl["curated"] for cl in temps["clusters"]))
+        # Every JK08A block with >= 20 functions has a complete curated subblock partition.
+        for blk in exported["blocks"]:
+            blk_fns = {idx for idx in blk["members"] if nodes[idx]["kind"] == "function"}
+            if len(blk_fns) < 20 or blk["id"] == "unattributed":
+                continue
+            self.assertTrue(blk.get("clusters"), f"7mfk:{blk['id']} missing curated clusters")
+            self.assertTrue(all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
+                            f"7mfk:{blk['id']} has non-curated or isolated clusters")
+            blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
+            self.assertEqual(len(blk_cl), len(set(blk_cl)))
+            self.assertEqual(set(blk_cl), blk_fns)
 
-        # Cross-ROM curated blocks (VQ37/SH7059) export complete curated partitions with zero standalone.
+        # Cross-ROM curated blocks (VQ37/8MFK/SH7059) export complete curated partitions with zero standalone.
         for layout, image, block_ids in (
-            ("jk78c", "JK78C", ("ignition-timing", "throttle-target", "airflow-load")),
-            ("1nd", "1ND0A", ("ignition-timing", "vvel", "library")),
+            ("jk78c", "JK78C", ("ignition-timing", "throttle-target", "airflow-load", "fuel-cut", "knock")),
+            ("1nd", "1ND0A", ("ignition-timing", "vvel", "library", "vtc-monitors")),
+            ("jk00d", "JK00D", ("fuel-cut", "cvtc-exhaust", "temperatures")),
         ):
             cross_exp = kn.model(layout, image).export()
             cross_nodes = cross_exp["nodes"]

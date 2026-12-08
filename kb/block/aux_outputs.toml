@@ -3,3 +3,67 @@ stage = "actuation/stage"
 summary = "Status decoder of the five-device output-driver table."
 home = "7mfk"
 order = 30
+
+[[subblock]]
+id = "ac_clutch_control"
+title = "A/C compressor clutch cut & engagement control"
+summary = """
+A/C clutch coordinator, post-start delay, WOT pedal-high cut, low-speed/load \
+cut, refrigerant pressure cut, and combined cut latch."""
+members = [
+    "ac_clutch_combined_cut_flag_update/fn",
+    "ac_clutch_control_coordinator/fn",
+    "ac_clutch_cut_latch_update/fn",
+    "ac_clutch_low_speed_cut_gate_update/fn",
+    "ac_clutch_pedal_high_cut_update/fn",
+    "ac_clutch_post_start_delay_gate/fn",
+    "ac_clutch_pressure_cut_gate_update/fn",
+]
+
+[[subblock]]
+id = "cooling_fan_relay_and_pwm"
+title = "Cooling fan relay staging, PWM duty & Active Test"
+summary = """
+Cooling fan coordinator, 12-zone relay stage selector and slew limiter, \
+coolant/A/C PWM duty builders and arbitration, and Active Test override."""
+members = [
+    "cooling_fan_active_test_gate/fn",
+    "cooling_fan_active_test_override_eval/fn",
+    "cooling_fan_control_coordinator/fn",
+    "cooling_fan_pwm_ac_duty_builder/fn",
+    "cooling_fan_pwm_coolant_duty_builder/fn",
+    "cooling_fan_pwm_duty_change_timer_update/fn",
+    "cooling_fan_pwm_duty_publisher/fn",
+    "cooling_fan_relay_stage_publisher/fn",
+    "cooling_fan_relay_stage_selector/fn",
+    "cooling_fan_relay_stage_slew_update/fn",
+]
+
+[[subblock]]
+id = "output_driver_spi_diagnostics"
+title = "Smart power output-driver IC SPI polling & diagnostics"
+summary = """
+SCI/SPI init, 21-slot output-driver polling sweep, RX ISR, echo \
+verification, timeout clearing, and 5-device channel fault decoder."""
+members = [
+    "output_driver_diagnostic_status_decoder/fn",
+    "output_driver_spi_poll_start/fn",
+    "output_driver_spi_response_verify/fn",
+    "output_driver_spi_rx_isr/fn",
+    "output_driver_spi_sci_init/fn",
+    "output_driver_spi_timeout_clear/fn",
+]
+
+[[subblock]]
+id = "relays_and_gpio_drivers"
+title = "Main/fuel-pump/ETC relays & discrete GPIO output port"
+summary = """
+ECM self-shutoff main relay FSM, fuel pump relay and speed-mode control, \
+throttle motor relay enable, and discrete GPIO port writer."""
+members = [
+    "aux_gpio_output_port_driver/fn",
+    "ecm_main_relay_self_shutoff_fsm/fn",
+    "fuel_pump_relay_control_update/fn",
+    "fuel_pump_speed_mode_control_update/fn",
+    "throttle_motor_relay_control_update/fn",
+]

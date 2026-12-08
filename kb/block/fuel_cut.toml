@@ -7,3 +7,86 @@ Balance."""
 specs = ["defs/analysis/fuel/JK08A.fuel-inhibit.md"]
 home = "7mfk"
 order = 23
+
+[[subblock]]
+id = "fuel_cut_coordinators_and_masks"
+title = "Six-channel fuel-cut coordinators, mask ops & Power Balance"
+summary = """
+Fuel-output inhibit coordinators, 6-channel mask conversion/merge/rotation \
+helpers, and Service 0x30 Power Balance cylinder-cut override."""
+members = [
+    "boolean_to_six_channel_mask/fn",
+    "count_to_inhibit_mask/fn",
+    "fuel_cut_coordinator/fn",
+    "fuel_output_inhibit_coordinator/fn",
+    "merge_six_channel_masks/fn",
+    "power_balance_mask_apply/fn",
+    "power_balance_mask_update/fn",
+    "rotate_six_channel_mask/fn",
+]
+
+[[subblock]]
+id = "rev_and_vss_limiters"
+title = "Main RPM, stationary rev, vehicle-speed & CAN ceiling limiters"
+summary = """
+Primary/alternate RPM rev-limiter state machines, stationary neutral rev \
+limiter, vehicle-speed fuel cut with RPM gate, and CAN-requested RPM \
+ceiling."""
+members = [
+    "can_requested_rpm_ceiling_inhibit/fn",
+    "main_rpm_fuel_cut_state_machine/fn",
+    "rev_fuel_cut_state_machine/fn",
+    "stationary_rpm_fuel_cut_state_machine/fn",
+    "vehicle_speed_cut_rpm_gate_update/fn",
+    "vehicle_speed_fuel_cut_state_machine/fn",
+]
+
+[[subblock]]
+id = "etc_and_fault_inhibit_masks"
+title = "ETC staged cut & fault/overtemp RPM fuel inhibits"
+summary = """
+P2119/P1238 ETC staged 6-channel RPM and low-speed cut masks plus \
+P0605/MAF/VTC/P1217 overtemperature fault RPM inhibits."""
+members = [
+    "critical_ecm_etc_fault_rpm_inhibit/fn",
+    "dual_bank_maf_fault_rpm_inhibit/fn",
+    "engine_overtemperature_fuel_inhibit/fn",
+    "etc_actuator_fault_inhibit_mask/fn",
+    "etc_fault_low_speed_full_mask/fn",
+    "etc_fault_staged_rpm_mask/fn",
+    "intake_valve_timing_fault_rpm_inhibit/fn",
+]
+
+[[subblock]]
+id = "fuel_cut_gear_and_timers"
+title = "Fuel-cut gear-ratio sync, speed permit & exposure timers"
+summary = """
+Driveline gear-ratio RPM sync check, gear/mode debounce, speed-mode permit \
+flags, high-speed exposure counter, and elapsed countdown snapshot."""
+members = [
+    "fuel_cut_elapsed_timer_snapshot/fn",
+    "fuel_cut_gear_debounce_update/fn",
+    "fuel_cut_gear_ratio_rpm_sync_check/fn",
+    "fuel_cut_high_speed_exposure_counter/fn",
+    "fuel_cut_speed_mode_permit_update/fn",
+    "fuel_cut_sync_enable_flag_update/fn",
+]
+
+[[subblock]]
+id = "low_speed_and_bfs_inhibits"
+title = "Low-speed BFS/exposure & composite status fuel inhibits"
+summary = """
+Low-speed and zero-speed BFS/RPM exposure accumulators and latches, \
+transition-window inhibit, and composite/shared status fuel-inhibit \
+contributors."""
+members = [
+    "composite_status_rpm_inhibit/fn",
+    "low_speed_bfs_rpm_latch_update/fn",
+    "low_speed_rpm_exposure_accumulator_update/fn",
+    "low_speed_sustained_rpm_inhibit/fn",
+    "shared_status_bit1_fuel_inhibit/fn",
+    "status_gated_engine_running_inhibit/fn",
+    "stock_inert_bfs_hysteresis_inhibit/fn",
+    "transition_window_low_speed_rpm_inhibit/fn",
+    "zero_speed_high_bfs_rpm_inhibit/fn",
+]

@@ -10,3 +10,87 @@ specs = [
 ]
 home = "7mfk"
 order = 45
+
+[[subblock]]
+id = "sci2_spi_eeprom_driver"
+title = "SCI2 SPI Serial EEPROM low-level bus & R/W driver"
+summary = """
+SH7058/SH7059 SCI2 SPI bus acquire/release, WREN/WRDI commands, \
+byte/word/buffer read-write primitives, 32-byte page erase, and SH7059 \
+EEPROM transport."""
+members = [
+    "eeprom_sci2_acquire/fn",
+    "eeprom_sci2_release/fn",
+    "eeprom_stock_word_write/fn",
+    "sci2_eeprom_32byte_page_erase/fn",
+    "sci2_eeprom_buffer_read/fn",
+    "sci2_eeprom_buffer_write/fn",
+    "sci2_eeprom_bus_acquire/fn",
+    "sci2_eeprom_bus_release/fn",
+    "sci2_eeprom_byte_read/fn",
+    "sci2_eeprom_byte_write/fn",
+    "sci2_eeprom_word_read/fn",
+    "sci2_eeprom_word_read_ext/fn",
+    "sci2_eeprom_word_write/fn",
+    "sci2_eeprom_word_write_ext/fn",
+    "sci2_eeprom_write_disable_wrdi/fn",
+    "sci2_eeprom_write_enable_wren/fn",
+    "sh7059_eeprom_periodic_coordinator/fn",
+    "sh7059_eeprom_read_transport/fn",
+]
+
+[[subblock]]
+id = "eeprom_shadow_sync_p0605_0x79"
+title = "Learned-value EEPROM shadow-sync FSM (P0605 0x79)"
+summary = """
+37-entry dual-bank learned-value EEPROM shadow-sync FSM, entry descriptor \
+loader, RAM word packer, dispatcher, and abort/reset handler."""
+members = [
+    "eeprom_shadow_entry_descriptor_load/fn",
+    "eeprom_shadow_ram_word_pack/fn",
+    "eeprom_shadow_sync_abort_reset/fn",
+    "eeprom_shadow_sync_p0605_0x79_dispatch/fn",
+    "eeprom_shadow_sync_p0605_0x79_fsm/fn",
+]
+
+[[subblock]]
+id = "eeprom_integrity_and_backup_tests"
+title = "EEPROM complement-pair self-test (0x7A) & adaptive backup"
+summary = """
+8-pair complement integrity verifier (P0605 0x7A), abort reset, and 12-word \
+dual-bank adaptive backup/pattern-test/restore FSM."""
+members = [
+    "eeprom_adaptive_backup_test_restore_fsm/fn",
+    "eeprom_complement_p0605_0x7a_dispatch/fn",
+    "eeprom_complement_pair_p0605_0x7a_test/fn",
+    "eeprom_complement_test_abort_reset/fn",
+]
+
+[[subblock]]
+id = "maf_calibration_eeprom_import"
+title = "Factory MAF calibration EEPROM startup import"
+summary = """
+Startup import sequence for factory MAF ADC gain calibration word from \
+EEPROM with stock ROM fallback."""
+members = [
+    "maf_calibration_eeprom_import_dispatch/fn",
+    "maf_calibration_eeprom_import_fallback/fn",
+    "maf_calibration_eeprom_import_start/fn",
+]
+
+[[subblock]]
+id = "eeprom_request_and_startup_loaders"
+title = "EEPROM request queue, VIN/CVN loaders & diag-table sync"
+summary = """
+Queued EEPROM request dispatcher, stability-checked word reader, \
+VIN/CALID/CVN/diagnostic-table startup loaders, and periodic dirty-table \
+writeback."""
+members = [
+    "eeprom_cvn_word_pair_loader/fn",
+    "eeprom_diag_table_dirty_sync_service/fn",
+    "eeprom_diag_table_dirty_sync_thunk/fn",
+    "eeprom_diag_table_startup_loader/fn",
+    "eeprom_request_dispatch/fn",
+    "eeprom_vin_and_calid_startup_loader/fn",
+    "eeprom_word_read_with_stability_check/fn",
+]

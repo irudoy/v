@@ -6,3 +6,70 @@ the per-bank duty controller."""
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
 home = "7mfk"
 order = 17
+
+[[subblock]]
+id = "exhaust_cam_reference_learning"
+title = "Exhaust cam actual timing, reference & rest-edge learning"
+summary = """
+Actual exhaust-cam timing publisher, reference learning \
+coordinator/gate/learner, and rest-edge learning gate and learner."""
+members = [
+    "exhaust_cam_actual_timing_publisher/fn",
+    "exhaust_cam_reference_learner/fn",
+    "exhaust_cam_reference_learning_coordinator/fn",
+    "exhaust_cam_reference_learning_gate/fn",
+    "exhaust_cam_rest_edge_learner/fn",
+    "exhaust_cam_rest_edge_learning_gate/fn",
+]
+
+[[subblock]]
+id = "exhaust_vtc_coil_thermal_model"
+title = "Exhaust eVTC brake-coil thermal model & overtemp inhibit"
+summary = """
+10-tick exhaust eVTC electromagnetic brake coil thermal model (oil/RPM/cam \
+heating gains, equilibrium temperature, Q24 IIR filter) and overtemperature \
+inhibit."""
+members = [
+    "exhaust_vtc_overtemp_inhibit_update/fn",
+    "exhaust_vtc_thermal_base_temp_builder/fn",
+    "exhaust_vtc_thermal_cam_term_builder/fn",
+    "exhaust_vtc_thermal_equilibrium_builder/fn",
+    "exhaust_vtc_thermal_filter_update/fn",
+    "exhaust_vtc_thermal_model_coordinator/fn",
+    "exhaust_vtc_thermal_oil_gain_builder/fn",
+    "exhaust_vtc_thermal_q24_iir_filter/fn",
+    "exhaust_vtc_thermal_rpm_gain_builder/fn",
+    "exhaust_vtc_thermal_rpm_term_builder/fn",
+]
+
+[[subblock]]
+id = "exhaust_vtc_duty_and_pwm_driver"
+title = "Exhaust eVTC error integrator, Vbatt duty & ATU PWM"
+summary = """
+Centered phase error/rate builder, position error integrator, \
+battery-voltage duty compensation, ATU-II PWM output driver, and \
+duty/checksum reset."""
+members = [
+    "exhaust_vtc_atu_pwm_output_driver/fn",
+    "exhaust_vtc_battery_comp_duty_builder/fn",
+    "exhaust_vtc_duty_and_checksum_reset/fn",
+    "exhaust_vtc_phase_error_and_rate_builder/fn",
+    "exhaust_vtc_position_error_integrator/fn",
+    "exhaust_vtc_retained_defaults_initializer/fn",
+]
+
+[[subblock]]
+id = "exhaust_vtc_target_and_bank_control"
+title = "Exhaust eVTC target surfaces, enable hysteresis & bank mode"
+summary = """
+Exhaust CVTC target surface lookup and coordinator, two-bank control \
+coordinator, per-bank control mode FSM, coefficient update, and enable \
+hysteresis."""
+members = [
+    "exhaust_cvtc_coefficient_and_state_update/fn",
+    "exhaust_cvtc_target_coordinator/fn",
+    "exhaust_cvtc_target_surface_lookup/fn",
+    "exhaust_vtc_bank_control_mode_update/fn",
+    "exhaust_vtc_bank_coordinator/fn",
+    "exhaust_vtc_enable_hysteresis_update/fn",
+]

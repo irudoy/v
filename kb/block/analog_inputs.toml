@@ -10,3 +10,88 @@ specs = [
 ]
 home = "7mfk"
 order = 2
+
+[[subblock]]
+id = "battery_voltage_sensing"
+title = "Battery voltage ADC filtering, publish & crank hysteresis"
+summary = """
+Battery voltage dispatch, diagnostic byte publication, voltage filtering, \
+raw ADC hysteresis, and low-voltage crank-sag hysteresis flags."""
+members = [
+    "battery_adc_hysteresis_state_update/fn",
+    "battery_voltage_adc_filter_update/fn",
+    "battery_voltage_and_current_dispatch/fn",
+    "battery_voltage_crank_hysteresis_update/fn",
+    "battery_voltage_publish/fn",
+]
+
+[[subblock]]
+id = "map_and_baro_pressure"
+title = "MAP & barometric pressure filtering and plausibility"
+summary = """
+MAP/baro coordinator, MAP ADC glitch filter, plausibility/clamp checks, \
+barometric DID 0x1129 capture, and pressure sensor fault inhibit gate."""
+members = [
+    "baro_sensor_fault_inhibit_gate/fn",
+    "barometric_pressure_did_1129_publisher/fn",
+    "map_and_baro_pressure_coordinator/fn",
+    "map_sensor_adc_glitch_filter_update/fn",
+    "map_sensor_plausibility_and_clamp_update/fn",
+]
+
+[[subblock]]
+id = "ac_refrigerant_pressure"
+title = "A/C refrigerant pressure linearization & override"
+summary = """
+A/C refrigerant pressure voltage linearization, low-pass filtering, mode \
+override selector, and branch trampoline."""
+members = [
+    "ac_pressure_mode_branch_trampoline/fn",
+    "ac_pressure_sensor_mode_override_select/fn",
+    "ac_refrigerant_pressure_filter_publish/fn",
+]
+
+[[subblock]]
+id = "adc_q15_trim_and_mux_filters"
+title = "Q15 ADC gain trim & multiplexed channel filters"
+summary = """
+Shared Q1.15 MAF/battery ADC trim guard and scaler, multiplexed channel Q15 \
+trim publishers, dual IIR mux filters, and SH7059 analog gain scaling."""
+members = [
+    "adc_mux_ffff1d4e_q15_trim_publish/fn",
+    "adc_mux_ffff1d4e_q15_trim_publish_thunk/fn",
+    "adc_mux_ffff1d50_dual_iir_filter_update/fn",
+    "adc_mux_ffff3632_u8_shift_publish/fn",
+    "adc_mux_ffff363e_dual_lane_trim_dispatch/fn",
+    "adc_mux_ffff363e_lane_q15_trim_publish/fn",
+    "an1_mux_phase67_adc_trim_and_publish/fn",
+    "an1_mux_phase67_branch_trampoline/fn",
+    "filtered_adc_word_converter/fn",
+    "maf_battery_adc_q15_trim_scaler/fn",
+    "maf_battery_adc_trim_coefficient_guard/fn",
+    "sh7059_analog_gain_check/fn",
+    "sh7059_analog_q15_scale/fn",
+]
+
+[[subblock]]
+id = "adc_hardware_and_mux_scan"
+title = "SH7058/SH7059 on-chip ADC hardware & external mux scanner"
+summary = """
+On-chip A/D module initialization, single/four-channel conversion readers, \
+PF13-PF15 external mux cyclic scanner, startup averaging, and APP/MAF ADC \
+samplers."""
+members = [
+    "accelerator_pedal_adc_sampler/fn",
+    "adc_channel_raw_copy_03976c/fn",
+    "adc_channel_read_with_mux_select/fn",
+    "adc_startup_four_sample_mux_average/fn",
+    "analog_inputs_empty_stub_03d97c/fn",
+    "cyclic_adc_mux_scan_update/fn",
+    "on_chip_adc_four_channel_sampler/fn",
+    "on_chip_adc_modules_init/fn",
+    "on_chip_adc_single_conversion_read/fn",
+    "sensor_task_noop_stub_037c08/fn",
+    "sh7059_maf_adc_capture/fn",
+    "sh7059_mux_adc_direct_read/fn",
+    "sh7059_mux_adc_scan/fn",
+]

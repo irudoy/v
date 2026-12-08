@@ -6,3 +6,84 @@ knock monitor, and the knock-circuit monitor surfaces."""
 specs = ["defs/analysis/ignition/JK08A.knock-detection.md"]
 home = "7mfk"
 order = 11
+
+[[subblock]]
+id = "knock_adc_dma_acquisition"
+title = "Knock ADC2 mux setup, DMAC capture & sample reader"
+summary = """
+ADC2 channel mux configuration, DMAC channel-2 double-buffered knock capture \
+initializer/ISR/finalizer, and raw knock ADC sample reader."""
+members = [
+    "knock_adc_channel_mux_config/fn",
+    "knock_adc_dma_completion_isr/fn",
+    "knock_adc_dma_finalizer/fn",
+    "knock_adc_dma_initializer/fn",
+    "knock_adc_sample_reader/fn",
+    "knock_reserved_noop/fn",
+]
+
+[[subblock]]
+id = "knock_dft_spectrum_pipeline"
+title = "32-point butterfly & 8-bin DFT knock spectrum"
+summary = """
+32-point radix-2 butterfly preprocessing stage, add/sub butterfly kernels, \
+Q16 bin dot-product, and 8-bin knock amplitude spectrum builder."""
+members = [
+    "knock_dft_bin_dot_product/fn",
+    "knock_dft_butterfly_add_sub/fn",
+    "knock_dft_butterfly_stage/fn",
+    "knock_dft_butterfly_sub_add/fn",
+    "knock_dft_magnitude_spectrum_builder/fn",
+]
+
+[[subblock]]
+id = "knock_slice_and_reference"
+title = "Knock slice evaluation, background reference & metric scaling"
+summary = """
+Per-channel knock slice evaluator, channel threshold lookup, background \
+reference learner, masked difference sum, and signed metric scaler."""
+members = [
+    "knock_metric_scaler/fn",
+    "knock_reference_learning/fn",
+    "knock_selected_difference_sum/fn",
+    "knock_slice_evaluator/fn",
+    "knock_slice_threshold_lookup/fn",
+]
+
+[[subblock]]
+id = "knock_circuit_p0327_monitor"
+title = "Knock sensor circuit monitor (P0327/P0328/P0332/P0333)"
+summary = """
+Dual-bank knock sensor low/high voltage circuit monitor coordinator, reset \
+hook, voltage threshold evaluator, and fault flag summary."""
+members = [
+    "knock_sensor_circuit_mon_coordinator/fn",
+    "knock_sensor_circuit_reset_noop_stub/fn",
+    "knock_sensor_p0327_p0333_circuit_mon/fn",
+    "knock_sensor_p0327_p0333_fault_flag/fn",
+]
+
+[[subblock]]
+id = "knock_thermal_monitor_model"
+title = "Knock monitor thermal estimation & surface thresholds"
+summary = """
+13-step knock monitor thermal estimation pipeline (load energy integrator, \
+dual Q16 IIR filters, ambient baseline, blend) and temperature/surface \
+threshold lookups."""
+members = [
+    "knock_monitor_airflow_curve_interp/fn",
+    "knock_monitor_ambient_temp_baseline/fn",
+    "knock_monitor_curve_q5_gain_scale/fn",
+    "knock_monitor_dual_temp_blend_output/fn",
+    "knock_monitor_filtered_temp_publish/fn",
+    "knock_monitor_load_energy_integrator/fn",
+    "knock_monitor_primary_temp_iir_step/fn",
+    "knock_monitor_secondary_temp_iir_step/fn",
+    "knock_monitor_temp_diag_snapshot/fn",
+    "knock_monitor_temp_offset_subtract/fn",
+    "knock_monitor_thermal_model_dispatch/fn",
+    "knock_monitor_warmup_latch_gate/fn",
+    "knock_sensor_monitor_surface_lookup/fn",
+    "knock_sensor_q16_iir_filter_kernel/fn",
+    "knock_sensor_temperature_threshold_lookup/fn",
+]

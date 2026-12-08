@@ -6,3 +6,84 @@ normalized coolant indices, and the computed START SIGNAL state."""
 specs = ["defs/analysis/runtime/JK08A.start-signal-temperature-selector.md"]
 home = "7mfk"
 order = 7
+
+[[subblock]]
+id = "fuel_temp_p0181_monitors"
+title = "Fuel temperature circuit & soak rationality monitors (P0181-P0183)"
+summary = """
+Fuel temperature monitor coordinator, P0182/P0183 circuit bounds, cold/hot \
+stuck and soak rationality checks (P0181), IUMPR counters, and DTC \
+reporter."""
+members = [
+    "fuel_temp_monitor_timers_iumpr_reset/fn",
+    "fuel_temp_p0181_cold_iumpr_check/fn",
+    "fuel_temp_p0181_cold_stuck_check/fn",
+    "fuel_temp_p0181_hot_iumpr_check/fn",
+    "fuel_temp_p0181_hot_stuck_check/fn",
+    "fuel_temp_p0181_p0183_coordinator/fn",
+    "fuel_temp_p0181_p0183_dtc_reporter/fn",
+    "fuel_temp_p0181_soak_rationality_mon/fn",
+    "fuel_temp_p0182_p0183_circuit_mon/fn",
+]
+
+[[subblock]]
+id = "fuel_temp_sensing_and_oil"
+title = "Fuel & engine-oil temperature sensing and normalization"
+summary = """
+Fuel temperature sample filter, transfer lookup, diagnostic publisher, \
+fallback/hold gates, index normalizer, and engine-oil temperature ADC \
+publisher."""
+members = [
+    "engine_oil_temperature_publisher/fn",
+    "fuel_temp_fallback_selector_update/fn",
+    "fuel_temp_hold_gate_flag_update/fn",
+    "fuel_temp_previous_sample_capture/fn",
+    "fuel_temp_sensor_fault_flag_copy/fn",
+    "fuel_temperature_diagnostic_publisher/fn",
+    "fuel_temperature_index_normalizer/fn",
+    "fuel_temperature_sample_filter_and_transfer/fn",
+]
+
+[[subblock]]
+id = "ect_and_iat_monitors"
+title = "ECT (P0116-P0118) & dual-bank IAT (P0111-P0113/P0096-P0098)"
+summary = """
+ECT circuit and range/performance monitors, dual-bank IAT monitors and speed \
+gate, SH7059 IAT sample filtering/curve lookup, and 1EK7A performance \
+dispatch."""
+members = [
+    "ect_circuit_reports_sh7059/fn",
+    "ect_p0117_p0118_circuit_range_monitor/fn",
+    "ect_p0117_p0118_monitor_coordinator/fn",
+    "ect_p0117_p0118_reset_noop_stub/fn",
+    "ect_performance_report_sh7059/fn",
+    "iat_circuit_reports_sh7059/fn",
+    "iat_dual_bank_iumpr_counters_reset/fn",
+    "iat_dual_bank_monitor_coordinator/fn",
+    "iat_dual_bank_p0112_p0098_monitor/fn",
+    "iat_monitor_vehicle_speed_enable_gate/fn",
+    "sh7059_iat_curve_update/fn",
+    "sh7059_iat_filter/fn",
+    "temperature_performance_alt_dispatch_1ek7a/fn",
+]
+
+[[subblock]]
+id = "coolant_sensing_and_failsafe"
+title = "Coolant temperature ADC sensing, failsafe ramp & start latch"
+summary = """
+ECT ADC acquisition, transfer lookup, input range check, fall-rate limiter, \
+failsafe substitute ramp, index normalizer, and low-voltage \
+start-temperature selection."""
+members = [
+    "computed_start_signal_state_update/fn",
+    "coolant_adc_acquisition_and_conversion/fn",
+    "coolant_adc_input_range_check/fn",
+    "coolant_sample_transfer_lookup/fn",
+    "coolant_snapshot_start_low_voltage_gate/fn",
+    "coolant_temperature_failsafe_ramp/fn",
+    "coolant_temperature_fall_rate_limiter/fn",
+    "coolant_temperature_index_normalizer/fn",
+    "selected_temperature_pair_update/fn",
+    "sh7059_coolant_sensor_update/fn",
+    "start_low_voltage_temperature_selector/fn",
+]

@@ -4,3 +4,81 @@ summary = "TCM status decoding and the transmission request bounds."
 specs = ["defs/analysis/can/JK08A.can.md"]
 home = "7mfk"
 order = 21
+
+[[subblock]]
+id = "pnp_switch_p0850_monitor"
+title = "Park/Neutral position switch monitor (P0850)"
+summary = """
+P0850 monitor coordinator, drive preconditions, stuck-in-gear and \
+stuck-in-P/N checks, clear gate, and DTC reporter."""
+members = [
+    "pnp_switch_p0850_clear_gate/fn",
+    "pnp_switch_p0850_drive_precondition/fn",
+    "pnp_switch_p0850_dtc_reporter/fn",
+    "pnp_switch_p0850_monitor_coordinator/fn",
+    "pnp_switch_stuck_in_gear_check/fn",
+    "pnp_switch_stuck_in_pn_check/fn",
+]
+
+[[subblock]]
+id = "tcm_dtc_and_shift_monitors"
+title = "TCM MIL/DTC mirror & A/T speed/shift monitors (P1700-P1780)"
+summary = """
+CAN TCM fault-to-OBD DTC mirror, P1700 MIL request, P1715/P1720 turbine/VSS \
+plausibility, and P1780 shift signal monitor."""
+members = [
+    "at_turbine_and_vss_p1715_p1720_monitor/fn",
+    "tcm_can_dtc_mirror_reporter/fn",
+    "tcm_mil_request_p1700_monitor/fn",
+    "tcm_shift_signal_p1780_monitor/fn",
+]
+
+[[subblock]]
+id = "transmission_speed_filtering"
+title = "Transmission input/output speed IIR filters & scaling"
+summary = """
+Transmission input pulley speed and output shaft speed Q8 IIR filters, \
+coordinator, and output speed denormalizer."""
+members = [
+    "transmission_input_speed_iir_filter/fn",
+    "transmission_input_speed_iir_filter_thunk/fn",
+    "transmission_output_speed_coordinator/fn",
+    "transmission_output_speed_iir_filter/fn",
+    "transmission_output_speed_scaler/fn",
+]
+
+[[subblock]]
+id = "at_request_coordinators_and_bounds"
+title = "A/T shift coordinators, gear-ratio bands & request caps"
+summary = """
+Stock/alternate A/T torque request coordinators, secondary TCM dispatch, \
+min-cap arbiter, counter/flag threshold updater, and gear-ratio RPM/VSS band \
+flags."""
+members = [
+    "alternate_transmission_request_coordinator/fn",
+    "automatic_transmission_request_coordinator/fn",
+    "gear_ratio_rpm_speed_band_flags_update/fn",
+    "torque_request_secondary_and_tcm_dispatch/fn",
+    "transmission_counter_threshold_and_flag_update/fn",
+    "transmission_request_min_cap_arbiter/fn",
+]
+
+[[subblock]]
+id = "tcm_can_and_torque_requests"
+title = "TCM CAN 0x174 status & torque-request qualification"
+summary = """
+CAN 0x174 status decoding, TCM torque request dispatch, enable debounce, \
+excess-torque integrator, DTC inhibit arbiter, mode bounds, and shift hold \
+timer."""
+members = [
+    "can_external_torque_rx_and_pack_dispatch/fn",
+    "tcm_can_174_status_decoder/fn",
+    "tcm_request_enable_and_debounce_eval/fn",
+    "tcm_request_fault_inhibit_arbiter/fn",
+    "tcm_request_mode_bounds_publisher/fn",
+    "tcm_request_torque_excess_integrator/fn",
+    "tcm_torque_inhibit_dtc_status_eval/fn",
+    "transmission_request_bound_publisher/fn",
+    "transmission_request_dispatch/fn",
+    "transmission_shift_hold_timer_update/fn",
+]
