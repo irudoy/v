@@ -18,6 +18,7 @@ selection/commit/decay, and fault-gated resets."""
 members = [
     "af_adjustment_latch_update/fn",
     "fuel_learning_and_af_startup_init/fn",
+    "fuel_trim_adjustment_updater/fn",
     "fuel_trim_init/fn",
     "ltft_adjustment_builder/fn",
     "ltft_aux_cell_decay_and_update/fn",

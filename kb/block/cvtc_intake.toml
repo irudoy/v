@@ -6,3 +6,109 @@ centered intake-cam timing."""
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
 home = "7mfk"
 order = 16
+
+[[subblock]]
+id = "intake_cvtc_diagnostics"
+title = "Intake CVTC timing & solenoid diagnostics (P0011/P0021/P0524)"
+summary = """
+JK78C/1ND intake CVTC diagnostic coordinators, primary/companion/independent \
+timing qualifiers, solenoid feedback checks, and \
+P0011/P0021/P0075/P0081/P0524 reporters."""
+members = [
+    "dtc_report_marker_clear_1nd/fn",
+    "intake_cvtc_alternate_timing_1nd/fn",
+    "intake_cvtc_companion_timing_qualifier_jk78c/fn",
+    "intake_cvtc_diag_coordinator_jk78c/fn",
+    "intake_cvtc_diag_wrapper_jk78c/fn",
+    "intake_cvtc_independent_phase_compare_jk78c/fn",
+    "intake_cvtc_independent_timing_jk78c/fn",
+    "intake_cvtc_primary_timing_qualifier_jk78c/fn",
+    "intake_cvtc_primary_wrapper_1nd/fn",
+    "intake_cvtc_reports_jk78c/fn",
+    "intake_cvtc_secondary_wrapper_1nd/fn",
+    "intake_cvtc_solenoid_complement_jk78c/fn",
+    "intake_cvtc_solenoid_qualifier_jk78c/fn",
+]
+
+[[subblock]]
+id = "intake_duty_and_pwm_driver"
+title = "Intake CVTC duty calculation, cleaning pulse & ATU PWM"
+summary = """
+OCV duty coefficient/error/assembler stages, battery-voltage compensation, \
+breakaway and cleaning-pulse schedulers, and SH7058/SH7059 ATU-II PWM output \
+drivers."""
+members = [
+    "intake_cvtc_atu_pwm_output_driver/fn",
+    "intake_cvtc_battery_comp_duty_builder/fn",
+    "intake_cvtc_breakaway_pulse_timer/fn",
+    "intake_cvtc_cleaning_pulse_gate_update/fn",
+    "intake_cvtc_cleaning_pulse_scheduler/fn",
+    "intake_cvtc_duty_bank_output_assembler/fn",
+    "intake_cvtc_duty_coefficients_reader/fn",
+    "intake_cvtc_duty_coefficients_reader_1ek7a/fn",
+    "intake_cvtc_duty_error_divisor_reader_1ek7a/fn",
+    "intake_cvtc_duty_hold_offset_reader_1ek7a/fn",
+    "intake_cvtc_duty_signed_error_stage/fn",
+    "intake_cvtc_live_duty_publisher_1ek7a/fn",
+    "intake_cvtc_pwm_driver_coordinator/fn",
+    "intake_cvtc_pwm_programmer_sh7059/fn",
+]
+
+[[subblock]]
+id = "intake_cam_phase_and_reference"
+title = "Intake cam actual phase, references & error builder"
+summary = """
+Intake cam reference initializers and updaters, actual phase angle \
+publishers across 7MFK/SH7059, centered phase-error builder, and channel \
+neutral/offset state init."""
+members = [
+    "cvtc_channel_neutral_state_initializer/fn",
+    "cvtc_channel_offset_state_init/fn",
+    "intake_cam_actual_timing_publisher/fn",
+    "intake_cam_centered_state_initializer/fn",
+    "intake_cam_reference_initializer/fn",
+    "intake_cam_reference_update/fn",
+    "intake_cvtc_phase_error_builder/fn",
+    "intake_cvtc_phase_publisher_1me3b/fn",
+    "intake_cvtc_phase_reference_update_sh7059/fn",
+    "intake_cvtc_phase_task_sh7059/fn",
+]
+
+[[subblock]]
+id = "intake_feedback_and_corrections"
+title = "Intake CVTC bank dispatch, feedback & dither corrections"
+summary = """
+Two-bank intake CVTC control-loop dispatcher, indexed difference and \
+additive map-family corrections, pair filter/curve gate, deadband dither, \
+and JK78C alternate terms."""
+members = [
+    "cvtc_intake_alternate_channel_term/fn",
+    "cvtc_intake_alternate_pair_term/fn",
+    "intake_cvtc_additive_map_family_select/fn",
+    "intake_cvtc_bank_dispatch/fn",
+    "intake_cvtc_deadband_dither_update/fn",
+    "intake_cvtc_indexed_difference_correction/fn",
+    "intake_cvtc_pair_filter_and_curve_gate/fn",
+]
+
+[[subblock]]
+id = "intake_target_and_filtering"
+title = "Intake CVTC target surfaces, delay line & settle gates"
+summary = """
+Intake cam target-map lookups, coolant conditioning, idle source, target IIR \
+filter and 100-byte delay line, start/settle/zero-position gates, and target \
+limiters."""
+members = [
+    "cvtc_intake_model_fraction_lookup/fn",
+    "intake_cvtc_control_settle_latch/fn",
+    "intake_cvtc_coolant_target_conditioner/fn",
+    "intake_cvtc_idle_source_builder/fn",
+    "intake_cvtc_selected_target_limiter/fn",
+    "intake_cvtc_settle_count_reader_1ek7a/fn",
+    "intake_cvtc_start_delay_and_enable_update/fn",
+    "intake_cvtc_startup_settle_initializer/fn",
+    "intake_cvtc_target_filter_delay_line/fn",
+    "intake_cvtc_target_limit_reader_1ek7a/fn",
+    "intake_cvtc_target_surface_lookup/fn",
+    "intake_cvtc_zero_position_gate_update/fn",
+]

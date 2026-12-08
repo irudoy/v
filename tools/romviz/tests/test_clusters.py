@@ -101,7 +101,25 @@ class LiveRomvizClusterTest(unittest.TestCase):
         clustered = [idx for cl in ign["clusters"] for idx in cl["members"]]
         self.assertEqual(len(clustered), len(set(clustered)))
         self.assertEqual(set(clustered), fn_members)
-        # Uncurated large blocks fall back to MAGE auto-clusters.
-        o2 = by_id["o2-catalyst"]
-        self.assertGreaterEqual(len(o2.get("clusters", [])), 4)
-        self.assertTrue(all(not cl["curated"] for cl in o2["clusters"]))
+        # Uncurated blocks fall back to MAGE auto-clusters.
+        temps = by_id["temperatures"]
+        self.assertGreaterEqual(len(temps.get("clusters", [])), 4)
+        self.assertTrue(all(not cl["curated"] for cl in temps["clusters"]))
+
+        # Cross-ROM curated blocks (VQ37/SH7059) export complete curated partitions with zero standalone.
+        for layout, image, block_ids in (
+            ("jk78c", "JK78C", ("ignition-timing", "throttle-target", "airflow-load")),
+            ("1nd", "1ND0A", ("ignition-timing", "vvel", "library")),
+        ):
+            cross_exp = kn.model(layout, image).export()
+            cross_nodes = cross_exp["nodes"]
+            cross_by_id = {b["id"]: b for b in cross_exp["blocks"]}
+            for bid in block_ids:
+                blk = cross_by_id[bid]
+                self.assertTrue(blk.get("clusters"), f"{layout}:{bid} missing clusters")
+                self.assertTrue(all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
+                                f"{layout}:{bid} has non-curated or isolated clusters")
+                blk_fns = {idx for idx in blk["members"] if cross_nodes[idx]["kind"] == "function"}
+                blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
+                self.assertEqual(len(blk_cl), len(set(blk_cl)))
+                self.assertEqual(set(blk_cl), blk_fns)

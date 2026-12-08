@@ -3,3 +3,235 @@ stage = "platform/stage"
 summary = "Background ROM self-test scanner and the memory and ROM-check task."
 home = "7mfk"
 order = 44
+
+[[subblock]]
+id = "boot_rsa_bignum_and_crypto"
+title = "Bootloader RSA bignum, Feistel & signature crypto"
+summary = """
+Boot-sector multi-precision bignum arithmetic, RSA Montgomery modular \
+exponentiation, Feistel block decryption, digest helpers, CRC-16, and ROM \
+checksum verification."""
+members = [
+    "boot_app_rom_checksum_verify/fn",
+    "boot_bignum_add/fn",
+    "boot_bignum_bit_test/fn",
+    "boot_bignum_compare/fn",
+    "boot_bignum_copy_zero_pad/fn",
+    "boot_bignum_div_mod/fn",
+    "boot_bignum_mul_add_word/fn",
+    "boot_bignum_mul_sub_word/fn",
+    "boot_bignum_multiply/fn",
+    "boot_bignum_shift_left_bits/fn",
+    "boot_bignum_shift_right_bits/fn",
+    "boot_bignum_sub/fn",
+    "boot_crc16_ccitt_compute/fn",
+    "boot_crypto_noop_stub/fn",
+    "boot_external_watchdog_pldr_toggle/fn",
+    "boot_feistel_block_decrypt/fn",
+    "boot_feistel_round_f1_mix/fn",
+    "boot_feistel_round_f2_mix/fn",
+    "boot_feistel_u16_pair_swap/fn",
+    "boot_hash_block_workspace_clear/fn",
+    "boot_hash_init_constant_load/fn",
+    "boot_hash_round_or_helper/fn",
+    "boot_hash_round_xor_helper/fn",
+    "boot_rsa_montgomery_modexp/fn",
+    "boot_rsa_montgomery_reduce/fn",
+    "boot_signature_digest_word_compare/fn",
+    "boot_signature_status_mask_read/fn",
+]
+
+[[subblock]]
+id = "boot_security_access_and_verify"
+title = "Bootloader SecurityAccess challenge & unlock"
+summary = """
+Boot-sector SID 0x27 seed/key LCG derivation, TCNT0 challenge generation, \
+bit-permutation key verification, header checks, and security unlock \
+commit."""
+members = [
+    "boot_kwp_block_header_verify/fn",
+    "boot_kwp_security_seed_27_handler/fn",
+    "boot_kwp_security_unlock_commit/fn",
+    "boot_security_bit_perm_key_verify/fn",
+    "boot_security_challenge_10byte_pack/fn",
+    "boot_security_key_lcg_crc16_derive/fn",
+    "boot_security_lcg_transform_a/fn",
+    "boot_security_lcg_transform_b/fn",
+    "boot_security_seed_tcnt0_crc16_gen/fn",
+    "boot_security_tcnt0_challenge_build/fn",
+]
+
+[[subblock]]
+id = "rom_checksum_and_cvn"
+title = "Runtime ROM checksum, CVN & memory task dispatch"
+summary = """
+Incremental background ROM additive/XOR checksum verifier, CVN calibration \
+calculators, P0605 mismatch reporter, and diagnostic memory task \
+dispatchers."""
+members = [
+    "background_cal_secondary_cvn_calculator/fn",
+    "background_rom_checksum_cvn_calculator/fn",
+    "diagnostic_rom_ram_eeprom_task_dispatch/fn",
+    "periodic_diagnostic_memory_task_dispatch/fn",
+    "rom_checksum_accumulators_commit_reset/fn",
+    "rom_checksum_mismatch_p0605_reporter/fn",
+    "rom_checksum_monitor_cursor_init/fn",
+    "rom_checksum_periodic_verifier/fn",
+    "rom_checksum_step_size_init/fn",
+]
+
+[[subblock]]
+id = "ram_march_and_kam_integrity"
+title = "RAM march tests, parity & KAM retention integrity"
+summary = """
+DMA-safe non-destructive RAM march monitors, complementary retained-RAM and \
+LTFT grid startup verifiers, stack watermark scan, EEPROM KAM P0603, and \
+parity checks."""
+members = [
+    "ecm_parity_p0605_7b_monitor/fn",
+    "ecm_parity_p0605_7b_timer_reset/fn",
+    "eeprom_kam_p0603_integrity_monitor/fn",
+    "ram_march_dmac_busy_predicate/fn",
+    "ram_march_test_background_p0605_monitor/fn",
+    "ram_march_test_p0605_dispatcher/fn",
+    "ram_march_test_primary_p0605_monitor/fn",
+    "startup_complement_word_pairs_verifier/fn",
+    "startup_ltft_grid_bounds_verifier/fn",
+    "startup_retained_ram_checksum_compute/fn",
+    "startup_stack_sentinel_scan/fn",
+]
+
+[[subblock]]
+id = "sh2e_cpu_and_timer_selftest"
+title = "SH-2E CPU instruction/ALU & timer IRQ self-tests"
+summary = """
+SH-2E ALU/register/instruction/delay-slot self-test suite, timed vector IRQ \
+self-test (P0605 0x77), DMAC/timer latency monitoring, and P0605 \
+0x4E/0x50/0x51/0x54 reporters."""
+members = [
+    "cpu_timer_irq_selftest_p0605_0x77/fn",
+    "cpu_timer_selftest_armed_flag_latch/fn",
+    "cpu_timer_selftest_count_snapshot/fn",
+    "cpu_timer_selftest_irq_ack_check/fn",
+    "cpu_timer_selftest_ready_status_update/fn",
+    "cpu_timer_selftest_state_reset/fn",
+    "cpu_timer_selftest_status_coordinator/fn",
+    "diag_cycle_timing_monitor_reset/fn",
+    "diag_dmac_and_timer_latency_monitor/fn",
+    "ecm_cpu_selftest_stage_coordinator/fn",
+    "ecm_cpu_selftest_top_dispatcher/fn",
+    "ecm_selftest_app_idle_gate_check/fn",
+    "ecm_selftest_enable_mask_update/fn",
+    "ecm_selftest_execution_budget_check/fn",
+    "ecm_selftest_p0605_4e_monitor/fn",
+    "ecm_selftest_p0605_50_monitor/fn",
+    "ecm_selftest_p0605_51_monitor/fn",
+    "ecm_selftest_p0605_54_dtc_reporter/fn",
+    "ecm_selftest_startup_flags_init/fn",
+    "sh2e_cpu_alu_register_selftest/fn",
+    "sh2e_cpu_instruction_branch_selftest/fn",
+    "sh2e_cpu_selftest_not_probe_a/fn",
+    "sh2e_cpu_selftest_not_probe_b/fn",
+    "sh2e_cpu_selftest_not_probe_c/fn",
+    "sh2e_cpu_selftest_pass_flag_clear/fn",
+    "sh2e_cpu_selftest_runner/fn",
+    "sh2e_cpu_selftest_stack_delta_probe/fn",
+]
+
+[[subblock]]
+id = "scheduler_watchdog_and_subcpu"
+title = "Scheduler watchdog & sub-CPU heartbeat monitors"
+summary = """
+Fast/slow/aux task stall and overrun monitors (P0605 0x74), sub-CPU \
+heartbeat toggle/period/phase monitor (P0605 0x53), ATU-II clock capture \
+ISR, and external WDT strobe."""
+members = [
+    "atu2_imi3d_subcpu_clock_capture_isr/fn",
+    "ecm_window_p0605_78_counter_init/fn",
+    "ecm_window_p0605_78_range_monitor/fn",
+    "external_watchdog_port_l_bit5_toggle/fn",
+    "sched_aux_task_heartbeat_monitor/fn",
+    "sched_fast_task_heartbeat_strobe/fn",
+    "sched_fast_task_stall_monitor/fn",
+    "sched_overrun_hook_heartbeat_monitor/fn",
+    "sched_slow_task_heartbeat_strobe/fn",
+    "sched_slow_task_stall_monitor/fn",
+    "sched_task_overrun_p0605_monitor/fn",
+    "sched_watchdog_p0605_0x74_coordinator/fn",
+    "sched_watchdog_p0605_0x74_dtc_reporter/fn",
+    "sched_watchdog_p0605_0x74_enable_gate/fn",
+    "sched_watchdog_peak_counters_latch/fn",
+    "subcpu_heartbeat_adc_hysteresis_sample/fn",
+    "subcpu_heartbeat_command_bit_toggle/fn",
+    "subcpu_heartbeat_monitor_enable_gate/fn",
+    "subcpu_heartbeat_p0605_53_coordinator/fn",
+    "subcpu_heartbeat_p0605_53_dtc_reporter/fn",
+    "subcpu_heartbeat_peak_diag_recorder/fn",
+    "subcpu_heartbeat_period_debounce_check/fn",
+    "subcpu_heartbeat_period_delta_compute/fn",
+    "subcpu_heartbeat_phase_mismatch_counter/fn",
+    "subcpu_heartbeat_stuck_edge_counter/fn",
+]
+
+[[subblock]]
+id = "redundant_adc_and_channel_crosscheck"
+title = "Redundant ADC & dual-channel P0605 cross-checks"
+summary = """
+Redundant ADC channel 1/2 discrepancy monitors (0x5F/0x124), paired-word \
+monitors (0x5D/0x5E), and ECM internal cross-check monitors \
+(0x64/0x65/0x66/0x67/0x6A)."""
+members = [
+    "ecm_crosscheck_p0605_64_monitor/fn",
+    "ecm_crosscheck_p0605_65_monitor/fn",
+    "ecm_crosscheck_p0605_66_coordinator/fn",
+    "ecm_crosscheck_p0605_66_delta_compute/fn",
+    "ecm_crosscheck_p0605_66_dtc_reporter/fn",
+    "ecm_crosscheck_p0605_66_enable_gate/fn",
+    "ecm_crosscheck_p0605_66_threshold_check/fn",
+    "ecm_crosscheck_p0605_67_coordinator/fn",
+    "ecm_crosscheck_p0605_67_delta_evaluator/fn",
+    "ecm_crosscheck_p0605_67_enable_gate/fn",
+    "ecm_crosscheck_p0605_6a_monitor/fn",
+    "ecm_crosscheck_p0605_6a_monitor_thunk/fn",
+    "ecu_adc_ch1_p0605_0x5f_fault_check/fn",
+    "ecu_adc_ch1_p0605_delta_compute/fn",
+    "ecu_adc_ch1_p0605_delta_snapshot/fn",
+    "ecu_adc_ch1_p0605_enable_gate/fn",
+    "ecu_adc_ch2_p0605_0x124_fault_check/fn",
+    "ecu_adc_ch2_p0605_delta_compute/fn",
+    "ecu_adc_ch2_p0605_delta_snapshot/fn",
+    "ecu_adc_ch2_p0605_enable_gate/fn",
+    "ecu_cross_check_p0605_0x5e_delta/fn",
+    "ecu_cross_check_p0605_0x5e_dispatch/fn",
+    "ecu_cross_check_p0605_0x5e_enable/fn",
+    "ecu_cross_check_p0605_0x5e_monitor/fn",
+    "ecu_cross_check_p0605_0x5e_reset/fn",
+    "ecu_dual_adc_cross_check_p0605_dispatch/fn",
+    "ecu_dual_channel_p0605_monitor_dispatch/fn",
+    "ecu_paired_word_p0605_0x5d_monitor/fn",
+    "ecu_paired_word_p0605_timer_reload/fn",
+]
+
+[[subblock]]
+id = "torque_and_etc_safety_crosscheck"
+title = "Torque/ETC safety cross-check & min/max monitors"
+summary = """
+Redundant torque cross-check (P0605 0x60), ECM/ETC torque-to-throttle \
+plausibility monitor (0x57/0x120), DFCO safety inhibit gate, and safety \
+diagnostic peak trackers."""
+members = [
+    "ecu_cross_check_p0605_delta_compute/fn",
+    "ecu_cross_check_p0605_enable_gate/fn",
+    "ecu_cross_check_p0605_fault_check/fn",
+    "ecu_cross_check_p0605_peak_record/fn",
+    "ecu_cross_check_p0605_state_reset/fn",
+    "ecu_safety_diag_minmax_buffers_reset/fn",
+    "ecu_safety_diag_minmax_peak_monitor/fn",
+    "ecu_torque_cross_check_p0605_dispatch/fn",
+    "etc_failsafe_dfco_inhibit_gate/fn",
+    "etc_safety_p0605_57_120_coordinator/fn",
+    "etc_safety_p0605_57_120_dtc_reporter/fn",
+    "etc_safety_p0605_57_enable_gate/fn",
+    "etc_safety_p0605_57_ratio_compute/fn",
+    "etc_safety_p0605_57_state_reset/fn",
+]

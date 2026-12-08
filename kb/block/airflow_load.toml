@@ -11,3 +11,239 @@ specs = [
 ]
 home = "7mfk"
 order = 6
+
+[[subblock]]
+id = "maf_bank_processing"
+title = "Dual-bank MAF sensing & aggregation"
+summary = """
+Paired MAF ADC capture, per-bank conditioning, transfer curves, bank \
+correction factors, diagnostic words, and combined MAF aggregation across \
+7MFK/8MFK/SH7059."""
+members = [
+    "combined_maf_aggregate/fn",
+    "dual_bank_maf_coordinator/fn",
+    "dual_bank_maf_diagnostic_coordinator/fn",
+    "jk78c_paired_adc_sampler/fn",
+    "maf_adc_capture_jk78c/fn",
+    "maf_airflow_word_8mfk/fn",
+    "maf_bank_adc_snapshot_copy/fn",
+    "maf_bank_contribution_builder/fn",
+    "maf_bank_corrected_contribution_builder/fn",
+    "maf_bank_correction_factor_builder/fn",
+    "maf_bank_diagnostic_word_publisher/fn",
+    "maf_bank_first_order_filter/fn",
+    "maf_bank_input_preprocessor/fn",
+    "maf_bank_working_word_copy/fn",
+    "maf_common_signed_correction_builder/fn",
+    "maf_diagnostic_sum_1nd/fn",
+    "maf_total_diagnostic_word_builder/fn",
+    "maf_transfer_condition_8mfk/fn",
+    "maf_transfer_copy_8mfk/fn",
+    "maf_weighted_split_and_throttle_area_update/fn",
+    "sh7059_airflow_publication/fn",
+    "sh7059_dual_bank_maf_transfer/fn",
+    "sh7059_maf_bank1_conditioner/fn",
+    "sh7059_maf_bank1_publish/fn",
+    "sh7059_maf_halfword_accumulator/fn",
+]
+
+[[subblock]]
+id = "maf_factory_calibration"
+title = "Factory MAF ADC gain calibration"
+summary = """
+Seven-stage factory MAF ADC gain calibration state machine, sample \
+accumulator, coefficient builder/import, verification, and EEPROM commit."""
+members = [
+    "maf_calibration_abort_flag_set/fn",
+    "maf_calibration_coefficient_builder/fn",
+    "maf_calibration_coefficient_import/fn",
+    "maf_calibration_eeprom_commit/fn",
+    "maf_calibration_entry_gate/fn",
+    "maf_calibration_result_verify/fn",
+    "maf_calibration_sample_accumulator/fn",
+    "maf_calibration_sequence_coordinator/fn",
+    "maf_calibration_state3_advance/fn",
+]
+
+[[subblock]]
+id = "qh0_and_alpha_n"
+title = "QH0 speed normalization & alpha-N flow"
+summary = """
+Engine-speed product and reciprocal scaling for QH0/alpha-N area-per-speed \
+normalization and startup fallback clearing."""
+members = [
+    "airflow_engine_speed_product_update/fn",
+    "airflow_init_fallback_flag_clear/fn",
+    "airflow_inverse_result_or_fixed_word_select/fn",
+    "airflow_qh0_and_alpha_n_coordinator/fn",
+    "airflow_qh0_reciprocal_speed_update/fn",
+]
+
+[[subblock]]
+id = "bfs_schedule_and_load"
+title = "Base Fuel Schedule & load monitoring"
+summary = """
+Base Fuel Schedule (BFS/TP) producers, JK78C fill-BFS rate/limit/blend \
+stages, load history deltas, and BFS window monitoring."""
+members = [
+    "airflow_monitor_tolerance_and_reference_update/fn",
+    "base_fuel_schedule_producer/fn",
+    "base_fuel_schedule_publication_sh7059/fn",
+    "base_fuel_schedule_task_1ek7a/fn",
+    "bfs_window_and_coolant_lookup_update/fn",
+    "charge_difference_bfs_correction_producer/fn",
+    "fill_bfs_blend_stage/fn",
+    "fill_bfs_limit_stage/fn",
+    "fill_bfs_rate_stage/fn",
+    "fill_bfs_task/fn",
+    "fill_bfs_unblended_copy/fn",
+    "fill_bfs_word_producer/fn",
+    "fuel_compensation_coordinate_publisher/fn",
+    "load_ten_sample_history_abs_delta_update/fn",
+    "maf_bfs_sum_filtered_word_update/fn",
+    "maf_bfs_sum_filtered_word_update_thunk/fn",
+]
+
+[[subblock]]
+id = "manifold_fill_model"
+title = "Manifold filling & mass-balance model"
+summary = """
+JK78C fast/slow intake manifold fill-model integrators, inflow/outflow mass \
+balance, auxiliary share, standstill gate, and saturating arithmetic \
+helpers."""
+members = [
+    "fill_auxiliary_event_quantity_producer/fn",
+    "fill_auxiliary_inflow_producer/fn",
+    "fill_auxiliary_outflow_producer/fn",
+    "fill_auxiliary_quantity_integrator/fn",
+    "fill_auxiliary_share_producer/fn",
+    "fill_event_quantity_producer/fn",
+    "fill_level_filter/fn",
+    "fill_level_producer/fn",
+    "fill_maf_inflow_producer/fn",
+    "fill_maf_sum_filter/fn",
+    "fill_maf_sum_producer/fn",
+    "fill_model_fast_task/fn",
+    "fill_model_slow_task/fn",
+    "fill_outflow_maf_scale_filter/fn",
+    "fill_outflow_maf_scale_producer/fn",
+    "fill_outflow_producer/fn",
+    "fill_quantity_integrator/fn",
+    "fill_reference_bfs_word_producer/fn",
+    "fill_standstill_gate/fn",
+    "fill_temperature_selector/fn",
+    "saturating_add_u32/fn",
+    "saturating_mul_u32/fn",
+    "saturating_scaled_quotient/fn",
+]
+
+[[subblock]]
+id = "intake_event_and_vvel_load"
+title = "Intake event offsets & VVEL load ratio"
+summary = """
+Intake valve event offset tasks, crank-angle reference producers, measured \
+VVEL shaft-duration conversion, and VVEL load-ratio coordinate publishers."""
+members = [
+    "charge_angle_offset_holder/fn",
+    "charge_angle_reference_producer/fn",
+    "charge_angle_reference_validation_producer/fn",
+    "intake_event_fault_check/fn",
+    "intake_event_input_task/fn",
+    "intake_event_input_validation_task/fn",
+    "intake_event_offset_combiner/fn",
+    "intake_event_offset_min_validation_producer/fn",
+    "intake_event_offset_producer/fn",
+    "vvel_load_coordinate_publisher/fn",
+    "vvel_load_coordinate_publisher_validation/fn",
+    "vvel_load_ratio_lookup/fn",
+    "vvel_load_ratio_lookup_validation/fn",
+    "vvel_load_ratio_stage_validation/fn",
+    "vvel_load_speed_product_validation/fn",
+    "vvel_load_surface_lookup_validation/fn",
+    "vvel_measured_duration_converter/fn",
+    "vvel_measured_duration_converter_validation/fn",
+]
+
+[[subblock]]
+id = "charge_model_primary"
+title = "Primary VQ37 cylinder charge model"
+summary = """
+Primary JK78C floating-point cylinder charge model: valve area/duration, \
+cylinder volume slopes/differences, mass flux stages, and VVEL state charge \
+ratios."""
+members = [
+    "charge_angle_coefficient_lookup/fn",
+    "charge_closing_correction_lookup/fn",
+    "charge_closing_limit_check/fn",
+    "charge_duration_coefficient_lookup/fn",
+    "charge_event_volume_lookup/fn",
+    "charge_fill_ratio_lookup/fn",
+    "charge_flow_a_builder/fn",
+    "charge_flow_b_builder/fn",
+    "charge_flow_c_builder/fn",
+    "charge_model/fn",
+    "charge_ratio_response_lookup/fn",
+    "charge_ratio_temperature_lookup/fn",
+    "charge_speed_angle_term_lookup/fn",
+    "charge_state_ratio_lookup/fn",
+    "charge_state_ratio_model_load_lookup/fn",
+    "charge_valve_area_builder/fn",
+    "charge_valve_duration_builder/fn",
+    "charge_volume_difference_builder/fn",
+    "charge_volume_rate_a_builder/fn",
+    "charge_volume_rate_b_builder/fn",
+    "charge_volume_slope_a_builder/fn",
+    "charge_volume_slope_b_builder/fn",
+]
+
+[[subblock]]
+id = "charge_model_validation"
+title = "Validation VQ37 cylinder charge model"
+summary = """
+Redundant validation copy of the JK78C floating-point cylinder charge model \
+covering valve area, cylinder volume, flow, and state-ratio lookups."""
+members = [
+    "charge_angle_coefficient_lookup_validation/fn",
+    "charge_closing_correction_lookup_validation/fn",
+    "charge_closing_limit_check_validation/fn",
+    "charge_duration_coefficient_lookup_validation/fn",
+    "charge_event_volume_lookup_validation/fn",
+    "charge_flow_a_builder_validation/fn",
+    "charge_flow_b_builder_validation/fn",
+    "charge_flow_c_builder_validation/fn",
+    "charge_model_validation/fn",
+    "charge_ratio_response_lookup_validation/fn",
+    "charge_ratio_temperature_lookup_validation/fn",
+    "charge_speed_angle_term_lookup_validation/fn",
+    "charge_state_ratio_lookup_validation/fn",
+    "charge_valve_area_builder_validation/fn",
+    "charge_valve_duration_builder_validation/fn",
+    "charge_volume_difference_builder_validation/fn",
+    "charge_volume_rate_a_builder_validation/fn",
+    "charge_volume_rate_b_builder_validation/fn",
+    "charge_volume_slope_a_builder_validation/fn",
+    "charge_volume_slope_b_builder_validation/fn",
+]
+
+[[subblock]]
+id = "charge_target_model"
+title = "VQ37 charge target & inverse model"
+summary = """
+JK78C charge target model and inverse duration/ratio/volume lookups \
+computing target intake charge and valve flow parameters."""
+members = [
+    "charge_target_angle_coefficient_lookup/fn",
+    "charge_target_clearance_builder/fn",
+    "charge_target_closing_correction_lookup/fn",
+    "charge_target_duration_inverse/fn",
+    "charge_target_flow_builder/fn",
+    "charge_target_flow_c_builder/fn",
+    "charge_target_model/fn",
+    "charge_target_partial_duration_lookup/fn",
+    "charge_target_ratio_inverse/fn",
+    "charge_target_ratio_lookup/fn",
+    "charge_target_valve_area_builder/fn",
+    "charge_target_volume_difference_builder/fn",
+    "charge_target_volume_lookup/fn",
+    "charge_target_volume_rate_builder/fn",
+]

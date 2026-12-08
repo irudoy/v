@@ -6,3 +6,151 @@ shared by every subsystem."""
 generic = true
 home = "7mfk"
 order = 46
+
+[[subblock]]
+id = "interp_copy2_word_kernels"
+title = "Secondary (copy2) word interpolation wrappers & cores"
+summary = """
+Independent copy2 word/mixed/implicit-4096 interpolation wrappers, search \
+cores, and bilinear/linear finishers used by validation and secondary \
+paths."""
+members = [
+    "explicit_1d_word_16_lookup_copy2/fn",
+    "explicit_1d_word_32_lookup_copy2/fn",
+    "explicit_1d_word_8_lookup_copy2/fn",
+    "explicit_word_axis_interp_search_core_copy2/fn",
+    "implicit_1d_word_16_step_4096_lookup_copy2/fn",
+    "implicit_axis_step_4096_shift_entry_copy2/fn",
+    "interp_2d_16x16_explicit_word_axes_copy2/fn",
+    "interp_2d_8x8_explicit_word_axes_copy2/fn",
+    "interp_2d_u16_16x16_u8_u16_axes_copy2/fn",
+    "interp_bilinear_u16_core_copy2/fn",
+    "interp_linear_u16_q16_directional_copy2/fn",
+    "interp_mixed_axis_u8_search_copy2/fn",
+]
+
+[[subblock]]
+id = "interp_explicit_word_and_mixed"
+title = "Primary explicit-axis word & mixed interpolation"
+summary = """
+Explicit-axis 1D/2D word and mixed byte/word table lookup wrappers, \
+descending word-axis search core, bilinear u16 finisher, and Q16 directional \
+linear interpolation."""
+members = [
+    "explicit_1d_word_16_lookup/fn",
+    "explicit_1d_word_32_lookup/fn",
+    "explicit_1d_word_8_lookup/fn",
+    "explicit_1d_word_axis_byte_16_lookup/fn",
+    "explicit_axis_second_pass_fraction/fn",
+    "explicit_word_axis_interp_search_core/fn",
+    "interp_2d_16x16_explicit_word_axes/fn",
+    "interp_2d_8x8_explicit_word_axes/fn",
+    "interp_2d_u16_16x16_u8_u16_axes/fn",
+    "interp_bilinear_u16_core/fn",
+    "interp_linear_u16_q16_directional/fn",
+    "interp_mixed_axis_u8_search/fn",
+    "interp_positive_fraction_divide/fn",
+]
+
+[[subblock]]
+id = "interp_explicit_byte_maps"
+title = "Explicit-axis byte 1D/2D interpolation"
+summary = """
+Explicit-axis byte 1D/2D lookup wrappers (ignition, fuel compensation, \
+exhaust, 4x4/8x8/16x16), byte-axis search cores, and u8/u7 bilinear \
+finishers."""
+members = [
+    "exhaust_lookup/fn",
+    "explicit_1d_byte_16_lookup/fn",
+    "explicit_1d_byte_8_lookup/fn",
+    "explicit_2d_u8_16x16_high_bit_sentinel_lookup/fn",
+    "explicit_2d_u8_point_lookup/fn",
+    "explicit_byte_axis_interp_search_core/fn",
+    "explicit_byte_axis_x4_interp_search_core/fn",
+    "fuel_compensation_lookup/fn",
+    "ignition_lookup/fn",
+    "interp_2d_4x4_byte_axes_row_x4/fn",
+    "interp_2d_4x4_explicit_byte_axes/fn",
+    "interp_2d_8x8_byte_axes_row_x4/fn",
+    "interp_2d_8x8_explicit_byte_axes/fn",
+    "interp_2d_u7_or_128/fn",
+    "interp_2d_u7_preserve_flag/fn",
+    "interp_2d_u8/fn",
+]
+
+[[subblock]]
+id = "interp_implicit_axis_maps"
+title = "Implicit-axis uniform-step 1D/2D interpolation"
+summary = """
+Uniform-step implicit-axis 1D/2D lookup primitives (idle ignition, DFCO, \
+4/8/16/32/64-point byte/word maps) and SHLR/ROTCR shift-chain entry \
+kernels."""
+members = [
+    "dfco_lookup/fn",
+    "idle_ignition_lookup/fn",
+    "implicit_1d_16_offset_binary_lookup/fn",
+    "implicit_1d_u16_4_lookup/fn",
+    "implicit_1d_u16_64_lookup/fn",
+    "implicit_1d_u16_8_lookup/fn",
+    "implicit_1d_u8_32_lookup/fn",
+    "implicit_1d_u8_4_lookup/fn",
+    "implicit_1d_word_16_step_4096_lookup/fn",
+    "implicit_2d_byte_shift_kernel/fn",
+    "implicit_2d_u8_8x8_lookup/fn",
+    "implicit_2d_word_entry/fn",
+    "implicit_2d_word_shift_kernel/fn",
+    "implicit_axis_step_16384_shift_entry/fn",
+    "implicit_axis_step_8192_shift_entry/fn",
+]
+
+[[subblock]]
+id = "fixed_point_math_and_shifts"
+title = "SH-2E fixed-point division, multiply & shift kernels"
+summary = """
+Signed/unsigned 32-bit division kernels, fixed-point multiply, \
+overflow-checked addition, and SH-2E fixed/variable arithmetic and logical \
+shift jump-table stubs."""
+members = [
+    "arithmetic_right_shift_10_i32/fn",
+    "arithmetic_right_shift_11_i32/fn",
+    "arithmetic_right_shift_12_i32/fn",
+    "arithmetic_right_shift_13_i32/fn",
+    "arithmetic_right_shift_24_i32/fn",
+    "arithmetic_right_shift_6_i32/fn",
+    "arithmetic_right_shift_7/fn",
+    "arithmetic_right_shift_var_i32/fn",
+    "fixed_point_multiply_with_signed_multiplier/fn",
+    "i32_sign_branch_overflow_checked_add/fn",
+    "logical_left_shift_7_u32/fn",
+    "logical_left_shift_var_u32/fn",
+    "logical_right_shift_7_u32/fn",
+    "logical_right_shift_var_u32/fn",
+    "signed_div_32_by_32_zero_guard/fn",
+    "signed_divide/fn",
+    "signed_fixed_point_multiply/fn",
+    "unsigned_div_32_by_16_zero_guard/fn",
+    "unsigned_div_u16_by_u16_q16/fn",
+    "unsigned_divide/fn",
+]
+
+[[subblock]]
+id = "memory_filters_and_hysteresis"
+title = "Unrolled memory copy, filters & hysteresis helpers"
+summary = """
+Unrolled 32-bit word block copy kernels, byte span copy, ADC glitch and Q8 \
+IIR filters, and shared signed/unsigned hysteresis threshold comparators."""
+members = [
+    "adc_sample_glitch_filter/fn",
+    "copy_byte_span/fn",
+    "hysteresis_threshold_compare_predicate/fn",
+    "memcpy_u32_short_jump_dispatch/fn",
+    "memcpy_u32_short_tail_dispatch/fn",
+    "memcpy_u32_unrolled_16word_body/fn",
+    "memcpy_u32_unrolled_dispatch/fn",
+    "ram_record_5cf4_initializer/fn",
+    "signed_compare_with_additive_hysteresis/fn",
+    "signed_compare_with_subtractive_hysteresis/fn",
+    "u16_distance_from_25600/fn",
+    "u16_iir_filter_q8_step_up/fn",
+    "u8_hysteresis_below/fn",
+]

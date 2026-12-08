@@ -6,3 +6,115 @@ and P0300..P0306 reporting."""
 specs = ["defs/analysis/diagnostics/JK08A.diagnostics.md"]
 home = "7mfk"
 order = 31
+
+[[subblock]]
+id = "misfire_readiness_gates"
+title = "Misfire OBD readiness & record gates"
+summary = """
+Periodic misfire readiness gate scheduler, countdown tail evaluator, and \
+composite P030 DTC-record readiness predicate."""
+members = [
+    "misfire_dtc_record_readiness_gate/fn",
+    "misfire_readiness_gate_periodic_update/fn",
+    "misfire_readiness_gate_tail_eval/fn",
+]
+
+[[subblock]]
+id = "crank_irregularity_and_timing"
+title = "Crankshaft irregularity, tooth baseline & shift inhibit"
+summary = """
+Crankshaft rotational-irregularity metric, floating-exponent normalization, \
+crank-tooth baseline learning, gear-shift transient inhibit, and SH7059 \
+timing-ratio updates."""
+members = [
+    "crankshaft_rotational_irregularity_metric/fn",
+    "misfire_crank_period_cubed_normalize/fn",
+    "misfire_crank_tooth_baseline_learn/fn",
+    "misfire_five_channel_sample_accumulator/fn",
+    "misfire_five_channel_window_reset/fn",
+    "misfire_floating_exponent_divide/fn",
+    "misfire_gear_delta_inhibit_latch/fn",
+    "misfire_gear_shift_transient_inhibit/fn",
+    "misfire_interval_refresh_sh7059/fn",
+    "misfire_normalized_ratio_to_u8_bias/fn",
+    "misfire_q16_divide_and_shift5/fn",
+    "misfire_s32_floating_normalize/fn",
+    "misfire_shared_event_increment_jk78c/fn",
+    "misfire_timing_correction_update_sh7059/fn",
+    "misfire_timing_ratio_collector_sh7059/fn",
+    "misfire_u32_q15_scale_multiply/fn",
+]
+
+[[subblock]]
+id = "p030_reporting_and_retention"
+title = "P0300-P0306 reporting, retention & window clear"
+summary = """
+P0300-P0306 DTC reporters and selectors, retained-record aging and group \
+cleanup, 200-rev catalyst-damage and 1000-rev emission window clears, and \
+fault-group aggregation."""
+members = [
+    "misfire_1000rev_emission_window_clear/fn",
+    "misfire_200rev_catalyst_damage_clear/fn",
+    "misfire_cylinder_reports_sh7059/fn",
+    "misfire_dtc_flag_reporter/fn",
+    "misfire_group_fault_latch_aggregator/fn",
+    "misfire_p030_pending_flags_clear/fn",
+    "misfire_p030_result_reconciler/fn",
+    "misfire_primary_retention_handler_jk78c/fn",
+    "misfire_result_selector_jk00cd/fn",
+    "misfire_result_selector_jk78c/fn",
+    "misfire_retained_group0_cleanup/fn",
+    "misfire_retained_group2_cleanup/fn",
+    "misfire_retained_record_aging/fn",
+]
+
+[[subblock]]
+id = "detection_core_and_dominance"
+title = "Misfire detection core & cylinder dominance checks"
+summary = """
+Misfire coordinator, fast periodic dispatcher, threshold/bucket detection \
+core, single/paired cylinder dominance checks, per-cylinder flag/peak \
+builders, and 1ND estimator controls."""
+members = [
+    "misfire_active_cyl_bitmask_popcount/fn",
+    "misfire_detection_core/fn",
+    "misfire_estimator_entry_status_update_1nd/fn",
+    "misfire_estimator_selector_control_1nd/fn",
+    "misfire_fast_periodic_dispatcher/fn",
+    "misfire_metric_state_initializer/fn",
+    "misfire_monitor_coordinator/fn",
+    "misfire_monitor_flags_and_mode_init/fn",
+    "misfire_operating_range_bucket_update/fn",
+    "misfire_paired_cyl_dominance_check/fn",
+    "misfire_per_cylinder_flag_builder/fn",
+    "misfire_seven_slot_peak_u8_latch/fn",
+    "misfire_single_cyl_dominance_check/fn",
+]
+
+[[subblock]]
+id = "revolution_window_and_stats"
+title = "Revolution window qualification & statistics accumulators"
+summary = """
+Per-revolution phase dispatcher, speed/window qualification, variance and \
+RPM-weighted statistics accumulators, snapshot matcher, and SH7059/JK00CD \
+window count producers."""
+members = [
+    "misfire_alternate_window_qualifier_sh7059/fn",
+    "misfire_auxiliary_p030_state_service/fn",
+    "misfire_operating_point_snapshot_matcher/fn",
+    "misfire_periodic_decision_jk00cd/fn",
+    "misfire_periodic_decision_sh7059/fn",
+    "misfire_primary_event_bin_update_jk78c/fn",
+    "misfire_repeat_window_qualifier_jk00cd/fn",
+    "misfire_result_bitmap_builder_jk00cd/fn",
+    "misfire_result_bitmap_builder_jk78c/fn",
+    "misfire_rev_event_counter_increment/fn",
+    "misfire_revolution_phase_dispatcher/fn",
+    "misfire_revolution_speed_qualification/fn",
+    "misfire_revolution_window_update/fn",
+    "misfire_variance_sum_sq_accumulator/fn",
+    "misfire_weighted_rpm_stat_accumulator/fn",
+    "misfire_window_count_producer_sh7059/fn",
+    "misfire_window_producer_jk00cd/fn",
+    "misfire_window_task_wrapper_sh7059/fn",
+]

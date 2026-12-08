@@ -7,3 +7,260 @@ the P0133 and P0153 A/F sensor 1 slow-response model."""
 specs = ["defs/analysis/diagnostics/JK08A.diagnostics.md"]
 home = "7mfk"
 order = 33
+
+[[subblock]]
+id = "an1_readiness_and_iat_source"
+title = "AN1-derived readiness & IAT delta source"
+summary = """
+Two-lane AN1 sample filtering, start-latched transfer codes, running-minimum \
+temperature tracking, dwell readiness flags, and 7-sample IAT delta."""
+members = [
+    "an1_filtered_sample_transfer_lookup/fn",
+    "an1_filtered_sample_u8_publisher/fn",
+    "an1_phase_gated_sample_filter/fn",
+    "an1_readiness_adjusted_code_copy/fn",
+    "an1_readiness_completion_flag_latch/fn",
+    "an1_readiness_iat_stability_counter/fn",
+    "an1_readiness_min_temp_one_shot_latch/fn",
+    "an1_readiness_post_crank_dwell_update/fn",
+    "an1_readiness_running_minimum_update/fn",
+    "an1_readiness_source_init_and_refresh/fn",
+    "an1_readiness_source_offset_adjustment/fn",
+    "an1_readiness_source_update/fn",
+    "an1_readiness_vss_dwell_flag_update/fn",
+    "an1_start_capture_one_shot_latch/fn",
+    "an1_transfer_code_pid_byte_scaler/fn",
+    "an1_transfer_code_start_latch_capture/fn",
+    "an1_unfiltered_temperature_code_update/fn",
+    "iat_seven_sample_abs_delta_update/fn",
+]
+
+[[subblock]]
+id = "front_af_sensor_and_heater"
+title = "Front wideband A/F sensor & heater control"
+summary = """
+Dual-bank front wideband A/F heater PI impedance controller, PWM/impedance \
+ADC driver, zero-offset calibration, condensation/airflow gates, and \
+P0031/P0051 heater circuit monitor."""
+members = [
+    "af_heater_bank_monitor_state_reset/fn",
+    "af_heater_circuit_p0031_p0051_monitor/fn",
+    "af_heater_diag_history_buffer_clear/fn",
+    "af_sensor_startup_noop_stub_059aa0/fn",
+    "front_af_diag_prehook_stub_059d96/fn",
+    "front_af_heater_airflow_gate_update/fn",
+    "front_af_heater_condensation_gate_update/fn",
+    "front_af_heater_impedance_pi_controller/fn",
+    "front_af_heater_prehook_stub_05a0aa/fn",
+    "front_af_heater_pwm_and_impedance_adc_driver/fn",
+    "front_af_heater_run_timer_update/fn",
+    "front_af_heater_state_startup_init/fn",
+    "front_af_impedance_history_shift_update/fn",
+    "front_af_impedance_threshold_gate_update/fn",
+    "front_af_sensor_activity_readiness_update/fn",
+    "front_af_sensor_and_heater_coordinator/fn",
+    "front_af_sensor_word_snapshot_copy/fn",
+    "front_af_sensor_zero_offset_calibration/fn",
+]
+
+[[subblock]]
+id = "af_sensor_circuit_and_range_monitors"
+title = "Front A/F circuit, bias, voltage & range monitors"
+summary = """
+Dual-bank front A/F sensor diagnostics covering P0130/P0150 circuit and \
+bias, P0131/P0132/P0151/P0152 voltage, P2A00/P2A03 range/performance, and \
+bank DTC predicates."""
+members = [
+    "af_sensor_and_heater_bank_dtc_predicate/fn",
+    "af_sensor_bank_dtc_group_predicate/fn",
+    "af_sensor_bias_bank_state_reset/fn",
+    "af_sensor_bias_p0130_p0150_coordinator/fn",
+    "af_sensor_bias_p0130_p0150_evaluator/fn",
+    "af_sensor_circuit_bank_reset_trampoline/fn",
+    "af_sensor_circuit_bank_state_reset/fn",
+    "af_sensor_circuit_iumpr_state_clear/fn",
+    "af_sensor_circuit_p0130_p0150_coordinator/fn",
+    "af_sensor_circuit_p0130_p0150_evaluator/fn",
+    "af_sensor_range_p2a00_p2a03_coordinator/fn",
+    "af_sensor_range_p2a00_p2a03_evaluator/fn",
+    "af_sensor_range_p2a00_p2a03_state_reset/fn",
+    "af_sensor_voltage_bank_state_reset/fn",
+    "af_sensor_voltage_iumpr_state_clear/fn",
+    "af_sensor_voltage_p0131_p0152_coordinator/fn",
+    "af_sensor_voltage_p0131_p0152_evaluator/fn",
+]
+
+[[subblock]]
+id = "af_slow_response_and_closed_loop_mon"
+title = "A/F slow-response & closed-loop function monitors"
+summary = """
+Dual-bank A/F sensor slow-response model (P0133/P0153) and closed-loop \
+control function readiness/fault monitors (P1148/P1168)."""
+members = [
+    "af_sensor_slow_response_model_step/fn",
+    "af_slow_response_exceedance_evaluator/fn",
+    "af_slow_response_filter_step_helper/fn",
+    "af_slow_response_model_driver/fn",
+    "af_slow_response_monitor_coordinator/fn",
+    "af_slow_response_p0133_p0153_reporter/fn",
+    "af_slow_response_precondition_update/fn",
+    "af_slow_response_state_reset/fn",
+    "closed_loop_function_monitor_enable_test/fn",
+    "closed_loop_p1148_bank_timers_reset/fn",
+    "closed_loop_p1148_iumpr_counter_latch/fn",
+    "closed_loop_p1148_p1168_bank_monitor/fn",
+    "closed_loop_p1148_p1168_coordinator/fn",
+]
+
+[[subblock]]
+id = "rear_o2_adc_and_heater_control"
+title = "Rear O2 ADC scaling & heater PWM/circuit control"
+summary = """
+Rear O2 raw ADC sampling, Q15 reference trim, 5-sample delta/extrema \
+tracking, and dual-bank rear O2 heater PWM duty and circuit diagnostics."""
+members = [
+    "catalyst_and_rear_o2_heater_command_dispatch/fn",
+    "rear_o2_5sample_delta_and_minmax_track/fn",
+    "rear_o2_adc_scaling_dispatch/fn",
+    "rear_o2_bank_adc_trim_and_publish/fn",
+    "rear_o2_dual_bank_trim_dispatch/fn",
+    "rear_o2_heater_b1_histogram_clear/fn",
+    "rear_o2_heater_b2_histogram_clear/fn",
+    "rear_o2_heater_bank_duty_builder/fn",
+    "rear_o2_heater_bank_ready_timer_update/fn",
+    "rear_o2_heater_bank_state_reset/fn",
+    "rear_o2_heater_circuit_coordinator/fn",
+    "rear_o2_heater_circuit_monitor/fn",
+    "rear_o2_heater_command_state_observer/fn",
+    "rear_o2_heater_duty_coordinator/fn",
+    "rear_o2_heater_readiness_flag_update/fn",
+    "rear_o2_raw_adc_word_copy/fn",
+    "rear_o2_sample_publisher_sh7059/fn",
+    "rear_o2_signal_stats_bank_reset_entry/fn",
+]
+
+[[subblock]]
+id = "rear_o2_monitors_and_iumpr"
+title = "Rear O2 response/voltage monitors & IUMPR"
+summary = """
+Downstream O2 primary, complementary, alternate high-voltage, and SH7059 \
+secondary monitors (P0138/P0139/P0158/P0159), OBD readiness aggregation, and \
+IUMPR counters."""
+members = [
+    "rear_o2_alternate_high_voltage_monitor/fn",
+    "rear_o2_alternate_response_reports_sh7059/fn",
+    "rear_o2_complementary_result_dispatcher/fn",
+    "rear_o2_complementary_test_gate/fn",
+    "rear_o2_diag_periodic_coordinator/fn",
+    "rear_o2_iumpr_counter_increment/fn",
+    "rear_o2_iumpr_enable_conditions_check/fn",
+    "rear_o2_iumpr_numerator_bank_monitor/fn",
+    "rear_o2_metric_updater_sh7059/fn",
+    "rear_o2_monitor_bank_reset/fn",
+    "rear_o2_monitor_coordinator/fn",
+    "rear_o2_monitor_coordinator_sh7059/fn",
+    "rear_o2_obd_readiness_flags_aggregate/fn",
+    "rear_o2_peak_voltage_extrema_latch/fn",
+    "rear_o2_primary_fault_dispatcher/fn",
+    "rear_o2_primary_metric_inhibit_publisher_sh7059/fn",
+    "rear_o2_primary_monitor_conditions/fn",
+    "rear_o2_primary_timers_and_flags_reset/fn",
+    "rear_o2_response_voltage_reports_sh7059/fn",
+    "rear_o2_secondary_bank_monitor_sh7059/fn",
+    "rear_o2_secondary_high_voltage_reports_sh7059/fn",
+]
+
+[[subblock]]
+id = "catalyst_preconditions_and_thermal"
+title = "Catalyst thermal warmup, preconditions & status mirrors"
+summary = """
+Catalyst efficiency periodic coordinator, thermal warmup model, \
+operating-zone/closed-loop/upstream-fault preconditions, status bit mirrors, \
+and rear-O2 admission gates."""
+members = [
+    "catalyst_auxiliary_bank_dtc_guard_sh7059/fn",
+    "catalyst_bank_index_and_mask_prepare/fn",
+    "catalyst_closed_loop_stability_timer/fn",
+    "catalyst_diag_workspace_zero_init/fn",
+    "catalyst_entry_conditions_combine/fn",
+    "catalyst_monitor_periodic_coordinator/fn",
+    "catalyst_obd_readiness_bit_latch/fn",
+    "catalyst_operating_zone_window_check/fn",
+    "catalyst_preconditions_pipeline_run/fn",
+    "catalyst_rear_o2_bank_admission_sh7059/fn",
+    "catalyst_rear_o2_bank_dwell_sh7059/fn",
+    "catalyst_rear_o2_readiness_reset_sh7059/fn",
+    "catalyst_secondary_zone_enable_check/fn",
+    "catalyst_status_bits_global_mirror/fn",
+    "catalyst_status_bits_mirror_dispatch/fn",
+    "catalyst_status_bits_per_bank_mirror/fn",
+    "catalyst_thermal_delay_target_select/fn",
+    "catalyst_thermal_ready_flag_update/fn",
+    "catalyst_thermal_warmup_timer_update/fn",
+    "catalyst_upstream_fault_inhibit_check/fn",
+]
+
+[[subblock]]
+id = "catalyst_secondary_monitor"
+title = "Secondary catalyst monitor & SH7059 evaluators"
+summary = """
+Secondary catalyst bank sampling, edge/differential/prerequisite gates, \
+inhibit recovery, and SH7059 secondary P0420/P0430 evaluators."""
+members = [
+    "catalyst_secondary_accumulator_sh7059/fn",
+    "catalyst_secondary_bank_reset_sh7059/fn",
+    "catalyst_secondary_bank_window_reset/fn",
+    "catalyst_secondary_comparator_update_sh7059/fn",
+    "catalyst_secondary_differential_gate_sh7059/fn",
+    "catalyst_secondary_edge_gate_check/fn",
+    "catalyst_secondary_evaluator_sh7059/fn",
+    "catalyst_secondary_inhibit_recovery_sh7059/fn",
+    "catalyst_secondary_operating_gate_sh7059/fn",
+    "catalyst_secondary_override_publisher_sh7059/fn",
+    "catalyst_secondary_prerequisite_a_update_sh7059/fn",
+    "catalyst_secondary_prerequisite_b_update_sh7059/fn",
+    "catalyst_secondary_prerequisite_c_reset_1ek7a/fn",
+    "catalyst_secondary_prerequisite_c_update_sh7059/fn",
+    "catalyst_secondary_ready_publisher_sh7059/fn",
+    "catalyst_secondary_reports_sh7059/fn",
+    "catalyst_secondary_settle_timers_update/fn",
+    "catalyst_secondary_state_sh7059/fn",
+]
+
+[[subblock]]
+id = "catalyst_efficiency_and_iumpr"
+title = "Primary catalyst efficiency, P0420/P0430 & IUMPR"
+summary = """
+Primary bank oxygen-storage/oscillation integrators, crossing detectors, \
+RPM-indexed limit evaluators, P0420/P0430 DTC dispatchers, and catalyst \
+IUMPR counters."""
+members = [
+    "catalyst_32bit_metric_shift_scale/fn",
+    "catalyst_bank_metric_limit_evaluator/fn",
+    "catalyst_bank_osc_direction_latch/fn",
+    "catalyst_efficiency_bank_integrator/fn",
+    "catalyst_efficiency_dtc_dispatcher/fn",
+    "catalyst_fault_snapshot_capture/fn",
+    "catalyst_iumpr_bank_enable_gate/fn",
+    "catalyst_iumpr_denominator_and_clear/fn",
+    "catalyst_iumpr_numerator_integrator/fn",
+    "catalyst_iumpr_operating_window_check/fn",
+    "catalyst_iumpr_settle_timer_update/fn",
+    "catalyst_measurement_settle_gate/fn",
+    "catalyst_metric_dual_limit_compare/fn",
+    "catalyst_metric_limit_by_rpm_lookup/fn",
+    "catalyst_monitor_bank_reset/fn",
+    "catalyst_monitor_coordinator_sh7059/fn",
+    "catalyst_monitor_metric_accumulator/fn",
+    "catalyst_o2_crossing_edge_detector/fn",
+    "catalyst_osc_ratio_threshold_check/fn",
+    "catalyst_p0420_p0430_dtc_and_iumpr/fn",
+    "catalyst_primary_abort_reset_check/fn",
+    "catalyst_primary_accumulators_reset/fn",
+    "catalyst_primary_dual_bank_reset_entry/fn",
+    "catalyst_primary_full_bank_reset/fn",
+    "catalyst_primary_limit_sh7059/fn",
+    "catalyst_primary_metric_sh7059/fn",
+    "catalyst_primary_sample_timers_reload/fn",
+    "catalyst_result_reports_sh7059/fn",
+]

@@ -78,6 +78,7 @@ summary = """
 Fuel-cut recovery enrichment selection/bank flags, injection end-angle/mode \
 state, and catchup timers."""
 members = [
+    "fuel_cut_parameter_pair_builder/fn",
     "fuel_cut_recovery_bank_flag_update/fn",
     "fuel_cut_recovery_enrichment_select/fn",
     "injection_catchup_timer_and_mask_update/fn",

@@ -8,3 +8,145 @@ monitors."""
 specs = ["defs/analysis/diagnostics/JK08A.diagnostics.md"]
 home = "7mfk"
 order = 37
+
+[[subblock]]
+id = "app_and_tps_sensor_monitors"
+title = "APP & TPS sensor range/correlation & critical aggregates"
+summary = """
+Dual-channel APP and dual-bank TPS range/correlation monitors (P0121-P0123, \
+P022x, P2122-P2138), paired-request disagreement, and critical ECM/ETC fault \
+aggregation."""
+members = [
+    "accelerator_pedal_sensor1_range_monitor/fn",
+    "accelerator_pedal_sensor2_range_monitor/fn",
+    "accelerator_pedal_sensor_correlation_monitor/fn",
+    "app_channel_one_reports_sh7059/fn",
+    "app_channel_two_reports_sh7059/fn",
+    "app_sensor_monitors_coordinator/fn",
+    "critical_diagnostic_qualification_counter_update/fn",
+    "critical_ecm_etc_fault_aggregate_update/fn",
+    "paired_request_disagreement_monitor/fn",
+    "throttle_position_sensor1_range_monitor/fn",
+    "throttle_position_sensor2_range_monitor/fn",
+    "throttle_position_sensor_correlation_monitor/fn",
+    "tps_dual_bank_monitors_coordinator/fn",
+    "tps_p0121_p0123_monitor_dispatch/fn",
+    "tps_p0121_p0123_range_circuit_monitor/fn",
+    "tps_p012x_circuit_reports_sh7059/fn",
+    "tps_p022x_circuit_reports_sh7059/fn",
+]
+
+[[subblock]]
+id = "crank_cam_phase_monitors"
+title = "CKP/CMP no-signal, pattern & phase sync monitors"
+summary = """
+Crank and intake-cam no-signal, running pulse-pattern, and phase-sync \
+monitors (P0335/P0340/P0345), JK78C cam-phase qualifiers, and SH7059 phase \
+enable bitmaps."""
+members = [
+    "cam_phase_absence_qualifier_jk78c/fn",
+    "cam_phase_diag_coordinator_jk78c/fn",
+    "cam_phase_event_count_qualifier_jk78c/fn",
+    "cam_phase_state_qualifier_jk78c/fn",
+    "crank_cam_monitor_cranking_gate_update/fn",
+    "crank_cam_no_signal_p0335_p0340_monitor/fn",
+    "crank_cam_no_signal_state_reset/fn",
+    "crank_cam_pattern_p0335_p0340_monitor/fn",
+    "crank_cam_pattern_state_reset/fn",
+    "crank_cam_sync_p0335_p0340_monitor/fn",
+    "crank_cam_sync_state_reset/fn",
+    "pending_phase_record_guard_sh7059/fn",
+    "phase_monitor_bitmap_update_sh7059/fn",
+    "phase_monitor_enable_bitmap_sh7059/fn",
+]
+
+[[subblock]]
+id = "coolant_and_oil_temp_monitors"
+title = "ECT (P0125) & engine oil temperature (P0196) monitors"
+summary = """
+P0125 closed-loop coolant warmup monitor, 1ND coolant circuit/range \
+monitors, and engine oil temperature circuit, stuck-low, and soak-comparison \
+monitors."""
+members = [
+    "coolant_sensor_circuit_monitor_1nd/fn",
+    "coolant_sensor_range_monitor_1nd/fn",
+    "engine_oil_temperature_circuit_monitor/fn",
+    "oil_temperature_soak_comparison_monitor/fn",
+    "oil_temperature_stuck_low_monitor/fn",
+    "p0125_coolant_monitor_accumulator/fn",
+    "p0125_coolant_monitor_coordinator/fn",
+    "p0125_coolant_monitor_enable_gate/fn",
+    "p0125_coolant_monitor_state_reset/fn",
+    "p0125_coolant_threshold_dtc_evaluator/fn",
+    "p0125_start_coolant_min_tracker/fn",
+    "p0125_start_coolant_threshold_lookup/fn",
+]
+
+[[subblock]]
+id = "fuel_level_monitors"
+title = "Fuel-level circuit, range & slosh monitors (P0460-P0463)"
+summary = """
+Fuel-level sensor coordinator, low/high circuit monitor (P0462/P0463), \
+range/performance excursion monitor (P0461), and stationary slosh monitor \
+(P0460)."""
+members = [
+    "fuel_level_p0460_slosh_circuit_monitor/fn",
+    "fuel_level_p0461_delta_min_recorder/fn",
+    "fuel_level_p0461_range_perf_monitor/fn",
+    "fuel_level_p0462_p0463_circuit_monitor/fn",
+    "fuel_level_sensor_monitor_coordinator/fn",
+]
+
+[[subblock]]
+id = "supply_battery_and_ps_monitors"
+title = "5V sensor supply (P0643), battery current & PS pressure"
+summary = """
+5V reference supply monitor (P0643/P0120), battery current sensor monitor \
+(P1550-P1554), and power steering pressure sensor monitor (P0550)."""
+members = [
+    "battery_current_monitor_defaults_init/fn",
+    "battery_current_monitor_dispatch/fn",
+    "battery_current_sensor_monitor/fn",
+    "power_steering_pressure_p0550_monitor/fn",
+    "sensor_5v_supply_p0643_coordinator/fn",
+    "sensor_5v_supply_p0643_p0120_reporter/fn",
+    "sensor_5v_supply_p0643_range_eval/fn",
+    "sensor_5v_supply_p0643_state_reset/fn",
+]
+
+[[subblock]]
+id = "ascd_and_vss_monitors"
+title = "ASCD switch/speed & P0500 vehicle speed bounds"
+summary = """
+ASCD steering switch (P1564), brake switch, and vehicle speed plausibility \
+monitors, plus RPM-indexed load bounds for the P0500 VSS monitor."""
+members = [
+    "ascd_brake_switch_dtc_82_monitor/fn",
+    "ascd_steering_switch_fault_monitor/fn",
+    "ascd_vehicle_speed_plausibility_monitor/fn",
+    "p0500_engine_load_lower_bound_by_rpm_lookup/fn",
+    "p0500_engine_load_upper_bound_by_rpm_lookup/fn",
+]
+
+[[subblock]]
+id = "generic_table_and_drift_monitors"
+title = "Table-driven DTC framework & sensor drift helpers"
+summary = """
+Generic ROM-table-driven DTC monitor evaluator and dispatchers, sensor state \
+coefficient/drift helpers, Q7 threshold monitor, and unused diagnostic \
+stubs."""
+members = [
+    "conditional_blend_factor_publisher/fn",
+    "dtc_table_driven_entry_evaluator/fn",
+    "dual_bank_q7_scaled_threshold_monitor/fn",
+    "sensor_diag_unused_noop_stub_1/fn",
+    "sensor_diag_unused_noop_stub_2/fn",
+    "sensor_diag_unused_noop_stub_3/fn",
+    "sensor_diag_unused_noop_stub_4/fn",
+    "sensor_model_drift_timer_and_delta/fn",
+    "sensor_state_coeff_workspace_clear/fn",
+    "sensor_state_coefficient_and_correction_update/fn",
+    "sensor_table_monitor_config_dispatch/fn",
+    "sensor_table_monitor_dispatch_thunk/fn",
+    "sensor_table_monitor_flag_transition/fn",
+]

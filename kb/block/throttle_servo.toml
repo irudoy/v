@@ -6,3 +6,170 @@ conversion, and ATU-II PWM publication."""
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]
 home = "7mfk"
 order = 29
+
+[[subblock]]
+id = "ctpl_closed_position_learning"
+title = "Closed-throttle position learning (CTPL)"
+summary = """
+Dual-bank CTPL coordinator, closing ramp driver, 5-sample stop averager, \
+stability confirmation, and TPS1/TPS2/aux limit EEPROM commit flags."""
+members = [
+    "etc_ctpl_bank_aux_limit_commit/fn",
+    "etc_ctpl_bank_closing_ramp_driver/fn",
+    "etc_ctpl_bank_commit_flag_update/fn",
+    "etc_ctpl_bank_done_latch_update/fn",
+    "etc_ctpl_bank_learning_gate_update/fn",
+    "etc_ctpl_bank_stability_confirm/fn",
+    "etc_ctpl_bank_stop_averager_and_check/fn",
+    "etc_ctpl_bank_tps1_limit_commit/fn",
+    "etc_ctpl_bank_tps2_limit_commit/fn",
+    "etc_ctpl_both_banks_done_flag_update/fn",
+    "etc_ctpl_both_banks_valid_flag_update/fn",
+    "etc_ctpl_dual_bank_coordinator/fn",
+]
+
+[[subblock]]
+id = "return_spring_p2119_monitor"
+title = "ETC return-spring & default-stop monitor (P2119)"
+summary = """
+Dual-bank key-off return-spring and limp-home default-stop position checks, \
+stuck-open/close gates, P2119 bank 1/2 reporters, and failsafe latch \
+synchronization."""
+members = [
+    "etc_p2119_all_banks_state_reset/fn",
+    "etc_p2119_default_stop_angle_eval/fn",
+    "etc_p2119_default_stop_dtc_reporter/fn",
+    "etc_p2119_default_stop_timer_update/fn",
+    "etc_p2119_failsafe_latch_sync/fn",
+    "etc_p2119_keyoff_return_enable_check/fn",
+    "etc_p2119_test_completion_flag_update/fn",
+    "etc_p2119_tps_supply_inhibit_check/fn",
+    "etc_return_spring_b2_precondition_gate/fn",
+    "etc_return_spring_close_stuck_gate/fn",
+    "etc_return_spring_delta_compute/fn",
+    "etc_return_spring_open_position_check/fn",
+    "etc_return_spring_open_stuck_gate/fn",
+    "etc_return_spring_p2119_b1_reporter/fn",
+    "etc_return_spring_p2119_b2_reporter/fn",
+    "etc_return_spring_p2119_coordinator/fn",
+    "etc_return_spring_stage_a_init/fn",
+    "etc_return_spring_stage_b_init/fn",
+]
+
+[[subblock]]
+id = "closed_pos_relay_and_p2101"
+title = "Closed-position, motor relay & P2101 range monitors"
+summary = """
+Closed-position learning fault monitors (P1225/P1226/P1234/P0120), throttle \
+motor power relay monitor (P1123/P2103), and actuator position tracking \
+range monitor (P2101)."""
+members = [
+    "etc_actuator_range_p2101_coordinator/fn",
+    "etc_actuator_range_p2101_evaluator/fn",
+    "etc_actuator_range_p2101_state_reset/fn",
+    "etc_closed_pos_and_relay_coordinator/fn",
+    "etc_closed_pos_p1225_p1234_monitor/fn",
+    "etc_closed_pos_p1226_p0120_monitor/fn",
+    "etc_closed_pos_relay_timers_reset/fn",
+    "etc_motor_relay_monitor_status_update/fn",
+    "etc_motor_relay_p1123_p2103_monitor/fn",
+]
+
+[[subblock]]
+id = "servo_regulator_and_pwm"
+title = "ETC fixed-point servo regulator, PWM & motor circuit"
+summary = """
+Dual-channel throttle target/feedback selectors, error encoders, fixed-point \
+regulator, ATU-II PWM output publishers, voltage/enable gates, and motor \
+open/short circuit monitors."""
+members = [
+    "atu2_throttle_pwm_publisher/fn",
+    "etc_motor_circuit_fault_coordinator/fn",
+    "etc_motor_open_p2100_p1290_monitor/fn",
+    "etc_motor_short_p2118_p1236_monitor/fn",
+    "etc_servo_dtc_failsafe_inhibit_update/fn",
+    "etc_servo_failsafe_and_enable_dispatch/fn",
+    "throttle_direction_publisher/fn",
+    "throttle_effort_to_duty/fn",
+    "throttle_feedback_error_encoder/fn",
+    "throttle_feedback_fault_selector/fn",
+    "throttle_feedback_plausibility_selector/fn",
+    "throttle_fixed_point_regulator/fn",
+    "throttle_motor_relay_control_thunk/fn",
+    "throttle_pwm_buffer_writer_sh7059/fn",
+    "throttle_regulator_coefficient_selector/fn",
+    "throttle_regulator_coordinator/fn",
+    "throttle_servo_eeprom_limits_loader/fn",
+    "throttle_servo_enable_and_voltage_gate/fn",
+    "throttle_target_error_encoder/fn",
+    "throttle_target_error_scaler/fn",
+    "throttle_target_fault_selector/fn",
+    "throttle_target_scaler/fn",
+]
+
+[[subblock]]
+id = "tracking_envelope_bounds"
+title = "Dual-bank tracking target window & envelope filters"
+summary = """
+11-sample Bank 1/2 target window shifters and min/max builders, Q8 IIR \
+upper/lower envelope followers, tracking margin limits, and tracking startup \
+init."""
+members = [
+    "etc_b1_envelope_bounds_coordinator/fn",
+    "etc_b1_lower_envelope_filter/fn",
+    "etc_b1_lower_tracking_limit_builder/fn",
+    "etc_b1_target_window_max_builder/fn",
+    "etc_b1_target_window_min_builder/fn",
+    "etc_b1_target_window_shift_update/fn",
+    "etc_b1_upper_envelope_filter/fn",
+    "etc_b1_upper_tracking_limit_builder/fn",
+    "etc_b2_envelope_bounds_coordinator/fn",
+    "etc_b2_lower_envelope_filter/fn",
+    "etc_b2_lower_tracking_limit_builder/fn",
+    "etc_b2_target_window_max_builder/fn",
+    "etc_b2_target_window_min_builder/fn",
+    "etc_b2_target_window_shift_update/fn",
+    "etc_b2_upper_envelope_filter/fn",
+    "etc_b2_upper_tracking_limit_builder/fn",
+    "etc_envelope_q8_iir_filter/fn",
+    "etc_tracking_monitor_startup_init/fn",
+    "paired_request_shared_addend_lookup/fn",
+]
+
+[[subblock]]
+id = "tracking_fault_and_failsafe_monitors"
+title = "ETC tracking fault integrators & TPS failsafe monitors"
+summary = """
+Dual-bank over/under-opening leaky integrators, integral and sustained-fault \
+DTC checks, TPS range/rate rationality, relay inhibit, and global ETC \
+failsafe latches."""
+members = [
+    "ecm_etc_safety_window_debounce_update/fn",
+    "etc_actuator_relay_inhibit_monitor/fn",
+    "etc_b1_integral_fault_dtc_check/fn",
+    "etc_b1_monitor_inhibit_flag_update/fn",
+    "etc_b1_over_opening_integrator/fn",
+    "etc_b1_sensor_inhibit_predicate/fn",
+    "etc_b1_sustained_under_open_dtc_check/fn",
+    "etc_b1_tracking_fault_coordinator/fn",
+    "etc_b1_under_opening_integrator/fn",
+    "etc_b2_integral_fault_dtc_check/fn",
+    "etc_b2_monitor_inhibit_flag_update/fn",
+    "etc_b2_over_opening_integrator/fn",
+    "etc_b2_sensor_inhibit_predicate/fn",
+    "etc_b2_sustained_under_open_dtc_check/fn",
+    "etc_b2_tracking_fault_coordinator/fn",
+    "etc_b2_under_opening_integrator/fn",
+    "etc_bank_tps_range_fault_monitor/fn",
+    "etc_brake_switch_dtc_p1805_latch/fn",
+    "etc_failsafe_mode_flag_update/fn",
+    "etc_over_opening_status_flag_update/fn",
+    "etc_tps_failsafe_monitor_dispatch/fn",
+    "etc_tps_rate_change_fault_monitor/fn",
+    "etc_tracking_enable_timer_reload/fn",
+    "etc_tracking_fault_inhibit_check/fn",
+    "etc_tracking_monitor_coordinator/fn",
+    "etc_tracking_ok_status_flag_update/fn",
+    "etc_tracking_startup_inhibit_check/fn",
+    "etc_under_opening_status_flag_update/fn",
+]

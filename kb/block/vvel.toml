@@ -11,3 +11,95 @@ specs = [
 ]
 home = "1me3b"
 order = 48
+
+[[subblock]]
+id = "vvel_mode_state_machine"
+title = "VVEL mode dispatch & state machine"
+summary = """
+Periodic VVEL command tasks, mode input snapshots, entry gates, branch-state \
+transitions, and mode reset across SH7059/JK78C layouts."""
+members = [
+    "vvel_mode_and_command_task_jk78c/fn",
+    "vvel_mode_branch_state_sh7059/fn",
+    "vvel_mode_entry_sh7059/fn",
+    "vvel_mode_input_snapshot_and_reset_jk78c/fn",
+    "vvel_mode_machine_sh7059/fn",
+    "vvel_mode_reset_1ek7a/fn",
+    "vvel_mode_state_one_sh7059/fn",
+    "vvel_mode_target_and_command_task/fn",
+    "vvel_target_task_1me3b/fn",
+    "vvel_target_task_1nd/fn",
+]
+
+[[subblock]]
+id = "vvel_target_candidates_and_selection"
+title = "Duration/phase candidates & mode selection"
+summary = """
+Fifteen-pair duration and intake-phase candidate builders, target resolvers, \
+startup duration ramps, throttled targets, and mode-based lane selection."""
+members = [
+    "vvel_duration_and_intake_phase_candidates/fn",
+    "vvel_duration_phase_candidate_builder_jk78c/fn",
+    "vvel_mode_duration_phase_pair_select_jk78c/fn",
+    "vvel_startup_duration_1me3b/fn",
+    "vvel_startup_duration_1nd/fn",
+    "vvel_startup_duration_blend/fn",
+    "vvel_startup_duration_update_jk78c/fn",
+    "vvel_target_resolver_1me3b/fn",
+    "vvel_target_resolver_1nd/fn",
+    "vvel_target_selection_sh7059/fn",
+    "vvel_throttled_duration_1me3b/fn",
+    "vvel_throttled_target_and_ramp_gate/fn",
+]
+
+[[subblock]]
+id = "vvel_idle_model_and_floors"
+title = "Idle-model surfaces, blend & duration floors"
+summary = """
+VVEL idle-model baseline and high-load duration/phase surfaces, blend \
+curves, and duration floor hold/release timers."""
+members = [
+    "vvel_idle_duration_floor_hold_release/fn",
+    "vvel_idle_model_base_surface_lookup/fn",
+    "vvel_idle_model_duration_floor_1me3b/fn",
+    "vvel_idle_model_duration_floor_1nd/fn",
+    "vvel_idle_model_high_load_blend/fn",
+    "vvel_idle_model_surfaces_1me3b/fn",
+    "vvel_idle_model_surfaces_1nd/fn",
+    "vvel_idle_model_targets_1me3b/fn",
+    "vvel_idle_model_targets_1nd/fn",
+]
+
+[[subblock]]
+id = "vvel_shaft_angle_conversion"
+title = "Shaft-angle & duration characteristic conversion"
+summary = """
+Measured VVEL shaft-angle and duration characteristic curve conversions and \
+bank-pair averaging helpers."""
+members = [
+    "vvel_characteristic_delta_and_gain_update_1ek7a/fn",
+    "vvel_duration_characteristic_lookup_sh7059/fn",
+    "vvel_measured_duration_converter_1me3b/fn",
+    "vvel_measured_shaft_conversion_1me3b/fn",
+    "vvel_measured_shaft_conversion_1nd/fn",
+    "vvel_primary_pair_convert_and_mean/fn",
+    "vvel_secondary_pair_convert_and_mean/fn",
+]
+
+[[subblock]]
+id = "vvel_monitor_floors_and_thresholds"
+title = "Hot-intake thresholds & shaft monitor floors"
+summary = """
+Hot-intake and knock-selected latch thresholds, post-command coordinate \
+gates, and secondary shaft-angle monitor floor lookups."""
+members = [
+    "vvel_hot_intake_threshold_1me3b/fn",
+    "vvel_hot_intake_threshold_1nd/fn",
+    "vvel_post_command_threshold_gate/fn",
+    "vvel_second_floor_a_1me3b/fn",
+    "vvel_second_floor_a_1nd/fn",
+    "vvel_second_floor_b_1me3b/fn",
+    "vvel_second_floor_b_1nd/fn",
+    "vvel_shaft_monitor_floor_a_lookup_copy2/fn",
+    "vvel_shaft_monitor_floor_b_lookup_copy2/fn",
+]

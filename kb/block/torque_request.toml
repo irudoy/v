@@ -188,3 +188,25 @@ members = [
     "vdc_tcs_request_active_gate_eval/fn",
     "vdc_tcs_torque_request_dispatch/fn",
 ]
+
+[[subblock]]
+id = "vq37_request_transition_limits"
+title = "VQ37/8MFK request transition & difference limits"
+summary = """
+SH7059/8MFK request transition dispatch, state hold/offset conditioning, \
+rise steps, and centered difference-limit builders."""
+members = [
+    "request_alternate_difference_limit_builder/fn",
+    "request_alternate_transition_builder/fn",
+    "request_centered_transition_limit_builder/fn",
+    "request_difference_limit_builder/fn",
+    "request_history_floor_builder/fn",
+    "request_mode_selected_coefficient_builder/fn",
+    "request_rise_step_builder/fn",
+    "request_state_hold_builder/fn",
+    "request_state_offset_builder/fn",
+    "request_transition_conditioner/fn",
+    "request_transition_dispatch/fn",
+    "request_transition_hold_qualifier/fn",
+    "request_two_stage_limit_builder/fn",
+]

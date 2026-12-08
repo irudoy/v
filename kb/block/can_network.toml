@@ -9,3 +9,186 @@ specs = [
 ]
 home = "7mfk"
 order = 40
+
+[[subblock]]
+id = "can_isotp_and_diag_mailboxes"
+title = "CAN ISO-TP transport & diagnostic mailboxes (28-30)"
+summary = """
+ISO 15765-2 Single/First/Consecutive/FlowControl framing, mailbox-28 TX \
+submit and SLE1 ISR, RM1 diagnostic RX ISR (mailboxes 29/30), and diagnostic \
+copy/fill helpers."""
+members = [
+    "can_diag_isotp_tx_complete_notify/fn",
+    "can_diag_memcpy/fn",
+    "can_diag_memset/fn",
+    "hcan1_diag_tx_channel_init/fn",
+    "hcan1_mb28_diag_tx_acquire_and_send/fn",
+    "hcan1_mb28_diag_tx_load_and_trigger/fn",
+    "hcan1_rm1_diag_rx_isr/fn",
+    "isotp_flow_control_cts_frame_build/fn",
+    "isotp_periodic_timer_and_cf_scheduler/fn",
+    "isotp_rx_physical_frame_handler/fn",
+    "isotp_transport_state_reset/fn",
+    "isotp_tx_mailbox_busy_wait_flush/fn",
+    "isotp_tx_message_start/fn",
+    "isotp_tx_raw_single_frame_send/fn",
+    "isotp_tx_submit_or_defer_retry/fn",
+    "stock_isr_helper/fn",
+    "stock_sle1_isr/fn",
+]
+
+[[subblock]]
+id = "can_diag_session_and_ring_buffer"
+title = "CAN diagnostic session control & TX ring buffer"
+summary = """
+CAN diagnostic periodic task, SID 0x10 session control and S3/P2 timers, \
+physical/functional channel dispatch, NRC latching, and circular TX ring \
+buffer."""
+members = [
+    "can_diag_active_session_bits_get/fn",
+    "can_diag_channel_finish_and_release/fn",
+    "can_diag_default_session_restore/fn",
+    "can_diag_functional_rx_sf_handler/fn",
+    "can_diag_nrc_latch_if_clear/fn",
+    "can_diag_periodic_task_coordinator/fn",
+    "can_diag_physical_rx_indication/fn",
+    "can_diag_request_service_dispatch/fn",
+    "can_diag_response_send_or_suppress/fn",
+    "can_diag_s3_session_timer_reload/fn",
+    "can_diag_session_and_transport_init/fn",
+    "can_diag_session_mask_apply/fn",
+    "can_diag_sid10_post_tx_session_commit/fn",
+    "can_diag_sid10_session_control_handler/fn",
+    "can_diag_tx_ring_buffer_pop/fn",
+    "can_diag_tx_ring_buffer_push/fn",
+    "can_diag_tx_ring_resume_if_stalled/fn",
+]
+
+[[subblock]]
+id = "hcan_controller_and_selftest"
+title = "HCAN1 controller initialization, bus-off & self-test"
+summary = """
+SH7058 HCAN1 controller/register setup, mailbox RAM pattern and TXPR/slot \
+self-tests, bus-off recovery monitor, MMIO read/write-verify helpers, and \
+wakeup flag clear."""
+members = [
+    "hcan1_bus_off_recovery_monitor/fn",
+    "hcan1_controller_init_and_verify/fn",
+    "hcan1_init/fn",
+    "hcan1_mailbox_cell_address_helper/fn",
+    "hcan1_mailbox_control_selftest_init/fn",
+    "hcan1_mailbox_initializer/fn",
+    "hcan1_mailbox_ram_pattern_selftest/fn",
+    "hcan1_rx_tx_slot_status_selftest/fn",
+    "hcan1_txpr_clear_selftest/fn",
+    "hcan_init_post_hook_noop/fn",
+    "hcan_irr_wakeup_flag_clear/fn",
+    "hcan_mailbox_offset_address/fn",
+    "hcan_reg_byte_read/fn",
+    "hcan_reg_byte_write/fn",
+    "hcan_reg_byte_write_verify/fn",
+    "hcan_rx_post_hook_noop/fn",
+]
+
+[[subblock]]
+id = "hcan_rx_tx_mailbox_driver"
+title = "HCAN0/HCAN1 periodic RX/TX mailbox polling & submit"
+summary = """
+Periodic type-1 RX mailbox polling/copy, type-3 TX mailbox \
+scanning/submission/ACK polling, record age tracking, and SH7059 HCAN0/HCAN1 \
+RX/TX drivers."""
+members = [
+    "hcan1_mailbox_age_increment_task/fn",
+    "hcan1_rx_mailbox_poll_and_copy/fn",
+    "hcan1_rx_record_age_reset/fn",
+    "hcan1_rxpr_mailbox_pending_check/fn",
+    "hcan1_tx_mailbox_ack_or_abort_poll/fn",
+    "hcan1_type1_rx_poll_scan/fn",
+    "hcan1_type3_mailbox_submitter/fn",
+    "hcan1_type3_tx_dispatch/fn",
+    "sh7059_hcan0_type3_tx_dispatch/fn",
+    "sh7059_hcan1_rx_dispatch/fn",
+    "sh7059_hcan1_rx_mailbox/fn",
+    "vvel_hcan0_record_transmitter_sh7059/fn",
+]
+
+[[subblock]]
+id = "can_tx_serializers"
+title = "CAN transmit payload serializers & torque packer"
+summary = """
+Periodic payload serialization coordinator and TX serializers for CAN IDs \
+0x160, 0x180, 0x182, 0x1F9, 0x22B, 0x239, 0x512, 0x551, 0x580, and 0x6E2."""
+members = [
+    "can_160_payload_serializer/fn",
+    "can_180_payload_serializer/fn",
+    "can_182_throttle_status_serializer/fn",
+    "can_1f9_payload_serializer/fn",
+    "can_239_ascd_pedal_serializer/fn",
+    "can_512_conditional_payload_serializer/fn",
+    "can_580_ecm_status_serializer/fn",
+    "can_6e2_dtc_status_serializer/fn",
+    "can_all_mailbox_ages_snapshot_copy/fn",
+    "can_torque_word_packer/fn",
+    "can_torque_word_packer_thunk/fn",
+    "can_tx_record_age_snapshot_copy/fn",
+    "feedback_serializer/fn",
+    "hcan1_payload_serialization_coordinator/fn",
+    "vvel_22b_payload_builder_1me3b/fn",
+]
+
+[[subblock]]
+id = "can_node_and_busoff_monitors"
+title = "CAN node timeout & U1000/U1001/P1568 comm monitors"
+summary = """
+Node timeout evaluation across 30 TX/RX mailboxes, fault-aging decay \
+counters, CAN bus-off U1000/U1001 monitor, and ICC/ASCD P1568 safety-link \
+monitor."""
+members = [
+    "can_comm_bus_off_u1000_u1001_monitor/fn",
+    "can_comm_fault_debounce_and_gate/fn",
+    "can_mailbox_age_timeout_evaluate/fn",
+    "can_node_monitor_counters_clear/fn",
+    "can_node_monitor_decay_counter_step/fn",
+    "can_node_monitor_diag_flags_clear/fn",
+    "can_node_monitor_periodic_coordinator/fn",
+    "can_node_monitor_status_latch/fn",
+    "can_node_monitor_temp_flags_clear/fn",
+    "can_rx_mailbox_timeout_check/fn",
+    "can_rx_monitor_descriptor_lookup/fn",
+    "can_rx_record_age_snapshot_copy/fn",
+    "can_tx_mailbox_timeout_check/fn",
+    "icc_ascd_can_p1568_u1001_p0605_monitor/fn",
+]
+
+[[subblock]]
+id = "can_rx_tcm_and_chassis_decoders"
+title = "CAN receive decoders (TCM, VDC, BCM, IPDM, Meter)"
+summary = """
+HCAN1 receive dispatcher and frame decoders/fallbacks for TCM \
+(0x174/0x176/0x177/0x560), VDC/ABS (0x245/0x284/0x354), ASCD (0x2B0), \
+BCM/IPDM/A/C/Meter."""
+members = [
+    "can_174_invalid_fallback/fn",
+    "can_174_transmission_payload_decoder/fn",
+    "can_176_invalid_fallback/fn",
+    "can_176_tcm_speed_ratio_decoder/fn",
+    "can_177_invalid_fallback/fn",
+    "can_177_transmission_payload_decoder/fn",
+    "can_1a5_chassis_request_decoder/fn",
+    "can_215_chassis_mode_decoder/fn",
+    "can_245_vdc_tcs_torque_decoder/fn",
+    "can_284_vehicle_speed_decoder/fn",
+    "can_2b0_steering_ascd_decoder/fn",
+    "can_300_status_byte_decoder/fn",
+    "can_342_four_byte_payload_decoder/fn",
+    "can_354_vdc_vehicle_speed_decoder/fn",
+    "can_358_bcm_switch_decoder/fn",
+    "can_35d_bcm_body_status_decoder/fn",
+    "can_54c_ac_climate_decoder/fn",
+    "can_560_tcm_diag_frame_decoder/fn",
+    "can_560_tcm_diag_mux_decoder/fn",
+    "can_625_ipdm_status_decoder/fn",
+    "can_meter_payload_decoder/fn",
+    "can_rx_status_flag_bridge_update/fn",
+    "hcan1_receive_payload_dispatch/fn",
+]

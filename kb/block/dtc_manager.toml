@@ -9,3 +9,167 @@ specs = [
 ]
 home = "7mfk"
 order = 38
+
+[[subblock]]
+id = "mil_lamp_and_blink_codes"
+title = "MIL output control, catalyst flash & blink-code FSM"
+summary = """
+MIL steady/flashing request aggregation, catalyst-damaging misfire \
+fast-blink timer, and 4-digit dashboard self-diagnosis blink-code state \
+machine."""
+members = [
+    "mil_blink_code_digits_load_and_shift/fn",
+    "mil_blink_code_fsm_update/fn",
+    "mil_blink_code_high_digit_flash/fn",
+    "mil_blink_code_inter_digit_pause/fn",
+    "mil_blink_code_lead_pause_check/fn",
+    "mil_blink_code_low_digits_flash/fn",
+    "mil_blink_code_next_active_dtc_scanner/fn",
+    "mil_blink_slot_active_mask_predicate/fn",
+    "mil_fast_blink_half_period_timer/fn",
+    "mil_lamp_output_mode_selector/fn",
+    "mil_misfire_catalyst_flash_evaluator/fn",
+    "mil_steady_and_blink_request_aggregator/fn",
+]
+
+[[subblock]]
+id = "obd_freeze_frame_and_reset"
+title = "OBD freeze-frame capture & diagnostic record init"
+summary = """
+Mode 02 freeze-frame telemetry snapshot capture, fuel-trim byte packing, \
+coolant snapshot publisher, runtime record array initialization, and \
+diagnostic state reset."""
+members = [
+    "diagnostic_coolant_snapshot_publisher/fn",
+    "diagnostic_runtime_records_init/fn",
+    "diagnostic_state_reset/fn",
+    "dtc_freeze_frame_priority_mask_clear/fn",
+    "obd_freeze_frame_descriptor_10byte_copy/fn",
+    "obd_freeze_frame_fuel_trim_byte_packer/fn",
+    "obd_freeze_frame_snapshot_capture/fn",
+    "retained_diag_sample_defaults_initializer/fn",
+]
+
+[[subblock]]
+id = "dtc_aging_and_healing_cycles"
+title = "DTC trip aging, warm-up cycles & MIL healing"
+summary = """
+Key-off and drive-cycle DTC aging dispatchers, 80-cycle group-1/group-2 \
+retained record aging, warm-up healing flags, and MIL-off healing counters."""
+members = [
+    "dtc_keyoff_aging_and_qual_dispatch/fn",
+    "dtc_mil_healing_cycle_counter_update/fn",
+    "dtc_runtime_record_aging/fn",
+    "dtc_trip_retained_group1_record_aging/fn",
+    "dtc_trip_retained_group2_record_aging/fn",
+    "dtc_trip_retained_record_aging_dispatch/fn",
+    "dtc_warmup_cycle_all_records_aging_sweep/fn",
+    "dtc_warmup_cycle_group1_counter_aging/fn",
+    "dtc_warmup_cycle_group2_counter_aging/fn",
+    "dtc_warmup_cycle_record_aging_dispatch/fn",
+    "dtc_warmup_healing_flag_update/fn",
+    "keyoff_dtc_aging_and_knock_snapshot/fn",
+]
+
+[[subblock]]
+id = "diagnostic_scheduler_and_readiness"
+title = "Diagnostic periodic dispatch, readiness & IUMPR denom"
+summary = """
+Periodic diagnostic task dispatchers, group summary and status state \
+updates, OBD readiness latches, warm-up cycle tracking, and IUMPR general \
+denominator."""
+members = [
+    "diag_misfire_and_coldstart_dispatch/fn",
+    "diag_monitors_periodic_group_dispatch/fn",
+    "diag_periodic_slot_noop/fn",
+    "diagnostic_group_summary_update/fn",
+    "diagnostic_periodic_dispatcher/fn",
+    "diagnostic_readiness_latches_update/fn",
+    "diagnostic_status_state_update/fn",
+    "obd_diag_status_and_readiness_dispatch/fn",
+    "obd_drive_cycle_warmup_latch_update/fn",
+    "obd_iumpr_general_denominator_update/fn",
+    "obd_iumpr_inhibit_dtc_summary_check/fn",
+    "obd_readiness_and_snapshot_coordinator/fn",
+    "obd_warmup_and_mil_counters_update/fn",
+    "obd_warmup_cycle_latch_update/fn",
+    "sh7059_periodic_diagnostic_task/fn",
+]
+
+[[subblock]]
+id = "dtc_report_and_class_dispatch"
+title = "DTC fault reporting, class handlers & queue ops"
+summary = """
+Common DTC fault-state dispatcher, one-trip/two-trip/critical-ETC class \
+handlers, SH7059/JK78C record marking and queue maintenance, and \
+stored/pending bit setters/clearers."""
+members = [
+    "dtc_attribute_bit5_stored_clear_all/fn",
+    "dtc_class_bit6_register_jk78c/fn",
+    "dtc_class_critical_etc_fault_handler/fn",
+    "dtc_class_one_trip_immediate_mil_handler/fn",
+    "dtc_class_two_trip_group_a_fault_handler/fn",
+    "dtc_class_two_trip_group_b_fault_handler/fn",
+    "dtc_complementary_result_state_update/fn",
+    "dtc_descriptor_class_bit6_handler/fn",
+    "dtc_descriptor_state_report_sh7059/fn",
+    "dtc_fault_state_dispatcher/fn",
+    "dtc_indexed_active_set_sh7059/fn",
+    "dtc_operating_record_clear_sh7059/fn",
+    "dtc_pending_record_scrub_sh7059/fn",
+    "dtc_periodic_status_clear_sh7059/fn",
+    "dtc_queue_maintain_1ek7a/fn",
+    "dtc_queue_maintain_1me3b/fn",
+    "dtc_queue_remove_sh7059/fn",
+    "dtc_record_byte1_bit6_latch_or_clear/fn",
+    "dtc_record_mark_and_descriptor_dispatch/fn",
+    "dtc_report_dispatch_sh7059/fn",
+    "dtc_report_mark_jk78c/fn",
+    "dtc_report_mark_sh7059/fn",
+    "dtc_retained_queue_index_restore_sh7059/fn",
+    "dtc_runtime_bit7_clear_on_key_off/fn",
+    "dtc_runtime_pending_flag_set/fn",
+    "dtc_runtime_record_set_bit4/fn",
+    "dtc_runtime_record_set_bits3_and6/fn",
+    "dtc_runtime_stored_fault_clear/fn",
+    "dtc_runtime_stored_fault_set/fn",
+]
+
+[[subblock]]
+id = "dtc_predicates_and_failsafe_summary"
+title = "DTC record predicates, scanners & failsafe summaries"
+summary = """
+5-phase DTC table scanner, active/stored code rotator, attribute-class fault \
+projections, P0605/APP/TPS failsafe aggregators, and per-subsystem record \
+predicates."""
+members = [
+    "app_pedal_dtc_failsafe_aggregator/fn",
+    "catalyst_auxiliary_common_dtc_guard_sh7059/fn",
+    "crank_cam_dtc_byte2_guard_jk78c/fn",
+    "critical_diagnostic_record_predicate/fn",
+    "diagnostic_operating_enable_sh7059/fn",
+    "diagnostic_record_byte1_bit7_predicate/fn",
+    "diagnostic_record_byte2_fault_predicate/fn",
+    "dtc_active_stored_code_rotator/fn",
+    "dtc_attribute_bit10_stored_fault_projection/fn",
+    "dtc_attribute_bit14_fault_projection/fn",
+    "dtc_attribute_bit8_fault_summary/fn",
+    "dtc_entry_attr_and_active_predicate/fn",
+    "dtc_manager_periodic_coordinator/fn",
+    "dtc_manager_unused_noop_stub/fn",
+    "dtc_record_byte2_bit1_predicate/fn",
+    "dtc_record_byte2_bit3_predicate/fn",
+    "dtc_record_byte2_bit5_predicate/fn",
+    "dtc_stored_fault_poll_by_attribute/fn",
+    "dtc_stored_fault_status_flag_mirror/fn",
+    "dtc_table_5phase_summary_scanner/fn",
+    "ecu_internal_p0605_fault_summary/fn",
+    "ecu_p0605_group1_cross_check_pred/fn",
+    "ecu_p0605_group2_memory_fault_pred/fn",
+    "ecu_p0605_group3_ram_check_pred/fn",
+    "eeprom_dtc_record_byte1_bit7_predicate/fn",
+    "etc_dtc_record_byte1_bit7_predicate/fn",
+    "knock_dtc_record_byte2_bit0_predicate/fn",
+    "phase_record_readiness_update_sh7059/fn",
+    "tps_throttle_dtc_failsafe_aggregator/fn",
+]

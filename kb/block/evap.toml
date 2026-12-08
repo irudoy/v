@@ -5,3 +5,171 @@ Fuel-level conditioning, vent, purge, pressure-sensor, and leak monitors of \
 the EVAP system."""
 home = "7mfk"
 order = 34
+
+[[subblock]]
+id = "purge_control_and_pwm_driver"
+title = "EVAP purge flow controller & solenoid PWM driver"
+summary = """
+Model-based canister purge volume controller, ATU-II PWM \
+period/on-time/off-time/dead-time driver, coil impedance estimation, and \
+SH7059 purge input filtering."""
+members = [
+    "evap_alternate_purge_sample_publisher_sh7059/fn",
+    "evap_live_input_filter_1nd/fn",
+    "evap_purge_atu_pwm_compare_isr/fn",
+    "evap_purge_atu_pwm_output_driver/fn",
+    "evap_purge_coil_impedance_builder/fn",
+    "evap_purge_coil_impedance_filter/fn",
+    "evap_purge_control_dtc_gate_and_dispatch/fn",
+    "evap_purge_control_periodic_update/fn",
+    "evap_purge_controller_state_init/fn",
+    "evap_purge_dead_time_correction/fn",
+    "evap_purge_duration_500_counter/fn",
+    "evap_purge_edge_latch_q7_scaler/fn",
+    "evap_purge_effective_duty_ceiling_builder/fn",
+    "evap_purge_mod10_tick_divider/fn",
+    "evap_purge_on_time_builder/fn",
+    "evap_purge_pair_nonzero_predicate/fn",
+    "evap_purge_pwm_off_time_builder/fn",
+    "evap_purge_pwm_period_builder/fn",
+    "evap_purge_pwm_period_gate_update/fn",
+    "evap_purge_solenoid_adc_read/fn",
+    "evap_purge_solenoid_pwm_coordinator/fn",
+]
+
+[[subblock]]
+id = "pressure_sensor_and_baseline"
+title = "EVAP pressure sensor circuit, performance & baseline"
+summary = """
+Fuel-tank pressure sensor circuit (P0452/P0453) and range/performance \
+monitors, baseline settle/capture and difference scaling, and EVAP \
+fuel-level conditioning."""
+members = [
+    "evap_fuel_level_conditioner/fn",
+    "evap_pressure_baseline_capture_gate/fn",
+    "evap_pressure_baseline_difference_scaler/fn",
+    "evap_pressure_baseline_settle_capture/fn",
+    "evap_pressure_drop_delta_minmax_update/fn",
+    "evap_pressure_p0452_p0453_status_producer/fn",
+    "evap_pressure_sensor_circuit_coordinator/fn",
+    "evap_pressure_sensor_performance_monitor/fn",
+    "fuel_level_p0461_dtc_record_bit5_clear/fn",
+]
+
+[[subblock]]
+id = "negative_pressure_leak_model"
+title = "EVAP negative-pressure leak model & P0442 evaluator"
+summary = """
+Negative-pressure leak coordinator, vapor-compensated decay slopes, baseline \
+pressure transform, Q6 scaling, threshold bounds, and P0442 small-leak \
+result monitor."""
+members = [
+    "evap_leak_baseline_pressure_transform/fn",
+    "evap_neg_pressure_completion_flag_check/fn",
+    "evap_neg_pressure_leak_ratio_compute/fn",
+    "evap_neg_pressure_slope_term_a_compute/fn",
+    "evap_neg_pressure_slope_term_b_compute/fn",
+    "evap_negative_pressure_leak_coordinator/fn",
+    "evap_p0442_small_leak_result_monitor/fn",
+    "evap_q6_base_scaling_lookup/fn",
+    "evap_small_leak_threshold_bounds_update/fn",
+]
+
+[[subblock]]
+id = "purge_flow_and_vent_monitors"
+title = "EVAP purge-flow (P0441/P0443) & vent-control (P0447) monitors"
+summary = """
+EVAP diagnostic coordinator, purge-flow and circuit monitors \
+(P0441/P0443/P0444/P0445), vent-valve control monitor (P0447), canister \
+readiness, and EVAP boot/cycle resets."""
+members = [
+    "evap_canister_purge_monitor_flags_clear/fn",
+    "evap_canister_purge_readiness_monitor/fn",
+    "evap_closed_loop_fuel_trim_enable_gate/fn",
+    "evap_cold_boot_sentinel_ram_init/fn",
+    "evap_diagnostic_coordinator/fn",
+    "evap_diagnostic_full_cycle_reset/fn",
+    "evap_diagnostic_periodic_timer_tick/fn",
+    "evap_p0443_live_word_publisher_sh7059/fn",
+    "evap_phase_elapsed_counters_increment/fn",
+    "evap_purge_alt_report_sh7059/fn",
+    "evap_purge_and_vent_precondition_check/fn",
+    "evap_purge_flow_abort_flags_clear/fn",
+    "evap_purge_flow_full_state_reset/fn",
+    "evap_purge_flow_max_vacuum_decay/fn",
+    "evap_purge_flow_min_vacuum_decay/fn",
+    "evap_purge_flow_monitor/fn",
+    "evap_purge_flow_zero_duty_gate/fn",
+    "evap_purge_p0443_circuit_monitor/fn",
+    "evap_purge_p0444_p0445_status_producer/fn",
+    "evap_purge_reports_sh7059/fn",
+    "evap_retained_monitor_defaults_init/fn",
+    "evap_startup_phase_timers_and_ram_init/fn",
+    "evap_vent_control_monitor/fn",
+    "evap_vent_p0447_status_producer/fn",
+    "evap_vent_test_active_flags_clear/fn",
+]
+
+[[subblock]]
+id = "leak_test_preconditions_and_fsm"
+title = "EVAP leak-test preconditions, inhibits & FSM reset"
+summary = """
+Master leak-test stage dispatcher, global DTC/operating-window inhibits, \
+test-mode hysteresis, Work Support override, stability gates, and leak \
+timer/flag resets."""
+members = [
+    "evap_leak_abort_debounce_timer_reload/fn",
+    "evap_leak_accumulators_and_flags_reset/fn",
+    "evap_leak_global_inhibit_and_dtc_gate/fn",
+    "evap_leak_inhibit_dtc_group_predicate/fn",
+    "evap_leak_inhibit_flags_clear/fn",
+    "evap_leak_inhibit_timers_reload/fn",
+    "evap_leak_monitor_master_preconditions/fn",
+    "evap_leak_monitor_running_conditions_update/fn",
+    "evap_leak_monitor_stage_dispatcher/fn",
+    "evap_leak_phase_debounce_timer_reload/fn",
+    "evap_leak_pressure_sample_stats_reset/fn",
+    "evap_leak_pressure_stability_gate/fn",
+    "evap_leak_stage_timer_flags_clear/fn",
+    "evap_leak_test_abort_and_reset_entry/fn",
+    "evap_leak_test_all_timers_flags_reset/fn",
+    "evap_leak_test_mode_and_hysteresis_fsm/fn",
+    "evap_leak_work_support_mode_update/fn",
+    "evap_monitor_phase_timers_reload/fn",
+]
+
+[[subblock]]
+id = "leak_test_stages_and_evaluators"
+title = "EVAP 0.020/0.040 leak stages, vacuum decay & IUMPR"
+summary = """
+Small (0.020\") and gross (0.040\") leak test phase FSMs, vacuum \
+pulldown/hold/bleed/vapor-rise evaluators, vent seal/recovery checks, SH7059 \
+P0455/P0456 reports, and EVAP IUMPR."""
+members = [
+    "evap_alternate_very_small_leak_sh7059/fn",
+    "evap_gross_leak_040_test_phase_fsm/fn",
+    "evap_gross_vacuum_bleed_abort_check/fn",
+    "evap_iumpr_max_pressure_hold_decay/fn",
+    "evap_iumpr_min_pressure_hold_decay/fn",
+    "evap_iumpr_pressure_window_reset/fn",
+    "evap_iumpr_purge_vacuum_numerator_mon/fn",
+    "evap_leak_final_result_and_iumpr_update/fn",
+    "evap_leak_gross_040_pressure_evaluator/fn",
+    "evap_leak_post_test_vent_recovery_stage/fn",
+    "evap_leak_purge_flow_check_state_reset/fn",
+    "evap_leak_purge_flow_verify_stage/fn",
+    "evap_leak_reference_pressure_delta_check/fn",
+    "evap_leak_reports_sh7059/fn",
+    "evap_leak_small_020_decay_evaluator/fn",
+    "evap_leak_vacuum_bleed_stage_handler/fn",
+    "evap_leak_vacuum_hold_decay_evaluator/fn",
+    "evap_leak_vacuum_pulldown_rate_evaluator/fn",
+    "evap_leak_vapor_generation_flag_reset/fn",
+    "evap_leak_vapor_pressure_rise_evaluator/fn",
+    "evap_leak_vent_close_seal_check/fn",
+    "evap_leak_vent_open_settle_abort_check/fn",
+    "evap_leak_working_word_estimator_sh7059/fn",
+    "evap_small_leak_020_test_phase_fsm/fn",
+    "evap_small_leak_decision_sh7059/fn",
+    "evap_vacuum_pulldown_and_decay_fsm/fn",
+]

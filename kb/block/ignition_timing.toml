@@ -30,6 +30,9 @@ members = [
     "ignition_window_scaled_word_builder/fn",
     "knock_function/fn",
     "periodic_timing_coordinator/fn",
+    "timing_pair_ramp_builder/fn",
+    "timing_paired_difference_correction_builder/fn",
+    "vvel_state_ignition_surface_coordinator/fn",
 ]
 
 [[subblock]]
@@ -66,6 +69,7 @@ members = [
     "timing_retard_difference_producer/fn",
     "timing_state_compositor/fn",
     "timing_state_decay/fn",
+    "timing_vvel_state_compositor/fn",
 ]
 
 [[subblock]]
@@ -109,6 +113,7 @@ members = [
     "ignition_retard_companion_byte_publisher/fn",
     "ignition_retard_request_builder/fn",
     "ignition_retard_request_coordinator/fn",
+    "knock_state_update_continuation/fn",
     "state_selected_limit_correction_update/fn",
 ]
 
@@ -135,6 +140,7 @@ members = [
     "ignition_transition_vehicle_speed_gate_update/fn",
     "shift_timing_gear_speed_window_update/fn",
     "tcm_shift_timing_flag_mirror_update/fn",
+    "timing_transition_delta_gate/fn",
 ]
 
 [[subblock]]
@@ -155,5 +161,38 @@ members = [
     "shift_indicated_torque_efficiency_builder/fn",
     "shift_torque_reduction_request_enable_update/fn",
     "torque_reduction_ratio_builder/fn",
+    "transmission_reduction_state_publisher/fn",
     "transmission_reduction_state_update/fn",
+]
+
+[[subblock]]
+id = "vq37_float_timing_model"
+title = "VQ37 float timing model & ratio branches"
+summary = """
+SH7059/VQ37 floating-point ignition timing producer and consumer tree, \
+cylinder-volume conversion, and bounded ratio/product/multiplier branches."""
+members = [
+    "cylinder_volume_reader/fn",
+    "timing_float_affine_pair_builder/fn",
+    "timing_float_attenuated_product_builder/fn",
+    "timing_float_base_coefficient_reader/fn",
+    "timing_float_bounded_ratio_branch_a/fn",
+    "timing_float_bounded_ratio_branch_b/fn",
+    "timing_float_branch_coefficient_reader/fn",
+    "timing_float_branch_response_builder/fn",
+    "timing_float_conditional_multiplier_reader/fn",
+    "timing_float_correction_builder/fn",
+    "timing_float_difference_product_builder/fn",
+    "timing_float_input_weight_reader/fn",
+    "timing_float_model_builder/fn",
+    "timing_float_multi_product_builder/fn",
+    "timing_float_normalized_multiplier_branch_a/fn",
+    "timing_float_normalized_multiplier_branch_b/fn",
+    "timing_float_product_branch_builder/fn",
+    "timing_float_product_coefficient_reader/fn",
+    "timing_float_protected_ratio_builder/fn",
+    "timing_float_ratio_output_branch_a/fn",
+    "timing_float_ratio_output_branch_b/fn",
+    "timing_float_ratio_response_builder/fn",
+    "timing_float_scale_coefficient_reader/fn",
 ]

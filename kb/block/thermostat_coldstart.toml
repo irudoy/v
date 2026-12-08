@@ -4,3 +4,98 @@ summary = """
 P0128 thermostat model and the cold-start control monitor P1421 and P1422."""
 home = "7mfk"
 order = 35
+
+[[subblock]]
+id = "cold_start_control_monitor"
+title = "Cold-start control monitor (P1421/P1422/P050A-E)"
+summary = """
+Cold-start control window integrator, quotient/reserve and threshold \
+helpers, result router (P1421/P1422), and 1ND/1EK7A cold-start evaluators \
+and reports."""
+members = [
+    "cold_start_control_monitor_evaluator/fn",
+    "cold_start_control_monitor_result_router/fn",
+    "cold_start_control_monitor_state_reset/fn",
+    "cold_start_control_window_integrator/fn",
+    "cold_start_diagnostic_coordinator_1nd/fn",
+    "cold_start_evaluator_1ek7a/fn",
+    "cold_start_reports_1ek7a/fn",
+    "coldstart_quotient_gain_and_reserve_update/fn",
+    "coldstart_scaled_threshold_flag_select/fn",
+]
+
+[[subblock]]
+id = "coolant_and_iat_warmup_monitors"
+title = "Coolant warmup (P0125) & ECT/IAT circuit monitors"
+summary = """
+JK-family ECT/IAT circuit and delayed-range diagnostics plus SH7059/1ND \
+P0125 coolant warmup coordinators, integrators, and threshold reporters."""
+members = [
+    "coolant_circuit_diagnostic_jk/fn",
+    "coolant_closed_loop_diagnostic_jk/fn",
+    "coolant_delayed_range_diagnostic_jk/fn",
+    "coolant_warmup_coordinator_1nd/fn",
+    "coolant_warmup_coordinator_sh7059/fn",
+    "coolant_warmup_integrator_1nd/fn",
+    "coolant_warmup_integrator_sh7059/fn",
+    "coolant_warmup_report_1nd/fn",
+    "coolant_warmup_reports_sh7059/fn",
+    "intake_temperature_diagnostic_jk/fn",
+]
+
+[[subblock]]
+id = "p0128_thermal_balance_model"
+title = "P0128 coolant thermal-balance model"
+summary = """
+Modeled coolant temperature balance integrators (heat input, ambient/speed \
+cooling loss, RPM/airflow curves, inverse-weight terms), peak snapshots, and \
+elapsed counters."""
+members = [
+    "p0128_balance_surface_product_builder/fn",
+    "p0128_model_airflow_divisor_scale/fn",
+    "p0128_model_cooling_loss_integrator/fn",
+    "p0128_model_elapsed_time_scaler/fn",
+    "p0128_model_heat_input_integrator/fn",
+    "p0128_model_mode_rate_byte_select/fn",
+    "p0128_model_operating_window_check/fn",
+    "p0128_model_peak_snapshot_capture/fn",
+    "p0128_model_runtime_state_init/fn",
+    "p0128_model_snapshot_array_clear/fn",
+    "p0128_model_soak_threshold_timer_update/fn",
+    "p0128_model_three_tier_rate_select/fn",
+    "p0128_model_u8_max_store_helper/fn",
+    "p0128_rpm_curve_coordinator/fn",
+    "p0128_signed_balance_scaler/fn",
+    "p0128_state_selected_inverse_weight_term/fn",
+    "p0128_temperature_difference_term_builder/fn",
+    "p0128_vehicle_speed_selected_inverse_weight/fn",
+    "thermostat_elapsed_capture_jk/fn",
+    "thermostat_event_counters_1nd/fn",
+    "thermostat_model_1nd/fn",
+    "thermostat_model_coordinator_jk/fn",
+    "thermostat_p0128_temperature_model_update/fn",
+    "thermostat_primary_model_sh7059/fn",
+]
+
+[[subblock]]
+id = "p0128_monitor_and_decisions"
+title = "P0128 thermostat rationality monitor & DTC dispatch"
+summary = """
+P0128 periodic monitor dispatchers, precondition and inhibit DTC gates, \
+warmup timers, fault evaluators, and SH7059/JK outcome decisions."""
+members = [
+    "thermal_diagnostic_task_1nd/fn",
+    "thermostat_diagnostic_exclusion_1nd/fn",
+    "thermostat_monitor_1nd/fn",
+    "thermostat_outcome_decision_jk/fn",
+    "thermostat_p0128_eval_subflags_reset/fn",
+    "thermostat_p0128_fault_evaluator/fn",
+    "thermostat_p0128_inhibit_dtc_gate/fn",
+    "thermostat_p0128_monitor_dispatcher/fn",
+    "thermostat_p0128_monitor_state_reset/fn",
+    "thermostat_p0128_precondition_gate/fn",
+    "thermostat_p0128_warmup_timer_update/fn",
+    "thermostat_primary_coordinator_sh7059/fn",
+    "thermostat_primary_record_guard_sh7059/fn",
+    "thermostat_secondary_coordinator_1ek7a/fn",
+]

@@ -6,3 +6,268 @@ output-control active tests."""
 specs = ["defs/analysis/diagnostics/JK08A.diagnostics.md"]
 home = "7mfk"
 order = 39
+
+[[subblock]]
+id = "edr_event_data_recorder"
+title = "Event Data Recorder (EDR) & EEPROM storage"
+summary = """
+20-sample pre-trigger telemetry ring buffers, impact/DTC capture triggers, \
+freeze-frame packaging, and EDR EEPROM read/write/erase service."""
+members = [
+    "edr_20sample_pretrigger_ring_recorder/fn",
+    "edr_capture_trigger_and_decay_monitor/fn",
+    "edr_diag_command_range_decoder/fn",
+    "edr_diag_eeprom_read_erase_executor/fn",
+    "edr_diag_response_complete_handshake/fn",
+    "edr_diag_service_periodic_coordinator/fn",
+    "edr_dtc_trigger_priority_rank_update/fn",
+    "edr_eeprom_record_erase_fsm/fn",
+    "edr_eeprom_record_write_and_verify_fsm/fn",
+    "edr_eeprom_timer_word_commit_service/fn",
+    "edr_freeze_frame_snapshot_packager/fn",
+    "edr_pretrigger_12ch_ring_buffer_clear/fn",
+    "edr_pretrigger_9ch_ring_buffer_clear/fn",
+    "edr_recorder_periodic_coordinator/fn",
+    "edr_service_entry_switch_detector/fn",
+    "edr_service_mode_precondition_latch/fn",
+]
+
+[[subblock]]
+id = "security_and_feistel_cipher"
+title = "SecurityAccess seed/key & Feistel cipher"
+summary = """
+Nissan 3-round Feistel cipher rounds, SecurityAccess SID 0x27 key \
+derivation, seed timer sampling, and TransferData block decryption."""
+members = [
+    "nissan_feistel_cipher_halfword_swap/fn",
+    "nissan_feistel_cipher_round_a/fn",
+    "nissan_feistel_cipher_round_b/fn",
+    "nissan_sh7058_security_seed_to_key/fn",
+    "nissan_sh7058_transfer_block_decrypt/fn",
+    "security_access_seed_timer_sampler/fn",
+]
+
+[[subblock]]
+id = "service_30_active_test"
+title = "SID 0x30 Active Test & output control"
+summary = """
+Nissan Service 0x30 IOLID output control, Active Test status flag \
+aggregation, state reset, and VTC output-control driver."""
+members = [
+    "active_test_status_flag_and_vtc_dispatch/fn",
+    "nissan_service_30_output_control/fn",
+    "service_30_output_control_state_reset/fn",
+    "service_30_positive_response_70_sender/fn",
+    "vtc_output_control_active_test/fn",
+]
+
+[[subblock]]
+id = "can_diagnostic_transport"
+title = "CAN diagnostic transport & background services"
+summary = """
+CAN-based UDS/KWP background EEPROM read FSMs, bootloader reprogramming \
+handoff, session monitoring, and SH7059 CAN ISO-TP/Mode-03/07 transport."""
+members = [
+    "can_diag_background_service_coordinator/fn",
+    "can_diag_bootloader_reprog_handoff/fn",
+    "can_diag_eeprom_block_read_fsm/fn",
+    "can_diag_eeprom_table_read_fsm/fn",
+    "can_diag_programming_session_entry_init/fn",
+    "can_diag_session_change_monitor/fn",
+    "can_diag_sid1a_ecu_id_record_lookup/fn",
+    "can_diag_state_reset_on_fault_flag/fn",
+    "diagnostic_can_app_dispatch_sh7059/fn",
+    "diagnostic_can_app_task_sh7059/fn",
+    "diagnostic_can_functional_receive_sh7059/fn",
+    "diagnostic_can_mailbox_submit_sh7059/fn",
+    "diagnostic_can_mode_03_sh7059/fn",
+    "diagnostic_can_mode_07_sh7059/fn",
+    "diagnostic_can_physical_receive_sh7059/fn",
+    "diagnostic_can_response_complete_sh7059/fn",
+    "diagnostic_can_rm1_receive_sh7059/fn",
+    "diagnostic_can_segment_start_sh7059/fn",
+    "diagnostic_can_transport_maintenance_sh7059/fn",
+    "sh7059_indexed_bit_mask/fn",
+    "sh7059_low_rom_hcan1_init/fn",
+]
+
+[[subblock]]
+id = "factory_bench_protocol"
+title = "Factory bench memory & watch-stream protocol"
+summary = """
+Protocol-1/3 factory bench dispatcher, scalar/block memory read-write \
+verification, periodic watch streaming, async requests, and SCI flash kernel \
+download loop."""
+members = [
+    "factory_async_block_read_request_8025/fn",
+    "factory_async_request_completion_poll/fn",
+    "factory_async_write_request_8026/fn",
+    "factory_bench_service_dispatcher/fn",
+    "factory_block_read_exec_service_36/fn",
+    "factory_block_read_setup_service_35/fn",
+    "factory_echo_or_status_service_8031/fn",
+    "factory_ecu_banner_tx_builder_5a/fn",
+    "factory_flash_kernel_ram_download_loop/fn",
+    "factory_mem_write_verify_service_34/fn",
+    "factory_negative_response_7f_sender/fn",
+    "factory_periodic_watch_define_service_a0/fn",
+    "factory_periodic_watch_start_service_a1/fn",
+    "factory_periodic_watch_stream_tick/fn",
+    "factory_ram_clear_status_response_48/fn",
+    "factory_read_ecu_banner_service_1a/fn",
+    "factory_scalar_read_response_58/fn",
+    "factory_scalar_read_service_8018/fn",
+    "factory_scalar_write_service_8019/fn",
+    "factory_single_byte_positive_response/fn",
+    "factory_start_comm_service_81/fn",
+    "factory_tester_present_service_3e/fn",
+    "factory_two_byte_positive_response/fn",
+]
+
+[[subblock]]
+id = "carb_iso9141_transport"
+title = "CARB ISO 9141-2 5-baud transport & OBD framing"
+summary = """
+ISO 9141-2 5-baud handshake, RX/TX byte streaming, frame validation, CARB TX \
+buffer builders, and SH7059 OBD serial framing."""
+members = [
+    "carb_iso9141_5baud_handshake_step/fn",
+    "carb_iso9141_request_reject_reset/fn",
+    "carb_iso9141_rx_error_abort/fn",
+    "carb_iso9141_rx_frame_validator/fn",
+    "carb_iso9141_sci_rx_byte_handler/fn",
+    "carb_iso9141_session_full_reset/fn",
+    "carb_iso9141_state_machine_dispatch/fn",
+    "carb_iso9141_state_vars_clear/fn",
+    "carb_iso9141_tx_byte_stream_step/fn",
+    "carb_tx_buffer_push_byte/fn",
+    "carb_tx_bytes_append/fn",
+    "carb_tx_prefix_and_bytes_append/fn",
+    "carb_tx_zero_bytes_append/fn",
+    "factory_diagnostic_service_mode_dispatch/fn",
+    "obd_response_append_byte_sh7059/fn",
+    "obd_response_finalize_sh7059/fn",
+    "obd_sci1_transmit_byte_sh7059/fn",
+    "obd_service_dispatch_sh7059/fn",
+]
+
+[[subblock]]
+id = "obd_j1979_modes_and_iumpr"
+title = "SAE J1979 OBD-II Modes 01-09 & IUMPR ratios"
+summary = """
+OBD-II Mode 01/02/03/06/07/08/09 handlers, calculated load and O2 PID \
+response builders, and Mode 09 IPT/IUMPR ratio packers."""
+members = [
+    "carb_mode02_ffd_value_or_default_emit/fn",
+    "carb_mode09_ipt_min_ratio_evap_emit/fn",
+    "carb_mode09_ipt_min_ratio_o2_b1_emit/fn",
+    "carb_mode09_ipt_min_ratio_o2_b2_emit/fn",
+    "carb_obd_dtc_frame_zero_padder/fn",
+    "carb_obd_mode02_freeze_frame_handler/fn",
+    "carb_obd_mode03_stored_dtc_handler/fn",
+    "carb_obd_mode06_test_results_handler/fn",
+    "carb_obd_mode06_tid_record_emitter/fn",
+    "carb_obd_mode07_pending_dtc_handler/fn",
+    "carb_obd_mode08_evap_control_handler/fn",
+    "carb_obd_mode09_vehicle_info_handler/fn",
+    "obd_calculated_load_byte_builder/fn",
+    "obd_calculated_load_divisor_lookup/fn",
+    "obd_iumpr_ratio_u16_divider/fn",
+    "obd_mode01_fuel_system_status_encode/fn",
+    "obd_mode01_live_snapshots_coordinator/fn",
+    "obd_mode01_pid_dispatcher/fn",
+    "obd_mode02_kwp_unsupported_stub/fn",
+    "obd_mode03_dtc_reports_sh7059/fn",
+    "obd_mode06_kwp_unsupported_stub/fn",
+    "obd_mode07_dtc_reports_sh7059/fn",
+    "obd_mode09_ipt_min_ratio_evap_pack/fn",
+    "obd_mode09_ipt_min_ratio_o2_b1_pack/fn",
+    "obd_mode09_ipt_min_ratio_o2_b2_pack/fn",
+    "obd_mode09_vehicle_info_service_09/fn",
+    "obd_oxygen_sensor_pid_response_builder/fn",
+]
+
+[[subblock]]
+id = "kwp_and_nissan_services"
+title = "KWP2000 & Nissan SID application services"
+summary = """
+Nissan diagnostic service dispatcher, SID \
+0x11/0x12/0x14/0x1A/0x21/0x22/0x27/0x31-0x37/0x3E/0x81-0x82/0xA0/0xA3/0xA4/0xBF \
+handlers, NRC 0x78/0x7F, and kernel checksum."""
+members = [
+    "dtc_table_realtime_readout_bit0_clear/fn",
+    "kwp_clear_diagnostic_info_service_14/fn",
+    "kwp_ecu_reset_service_11/fn",
+    "kwp_kernel_execute_handoff_service_bf/fn",
+    "kwp_negative_response_7f_sender/fn",
+    "kwp_read_ecu_identification_service_1a/fn",
+    "kwp_read_freeze_frame_service_12/fn",
+    "kwp_request_download_repro_service_34/fn",
+    "kwp_request_routine_results_service_33/fn",
+    "kwp_request_transfer_exit_service_37/fn",
+    "kwp_response_pending_nrc78_scheduler/fn",
+    "kwp_security_access_service_27/fn",
+    "kwp_start_communication_service_81/fn",
+    "kwp_stop_communication_service_82/fn",
+    "kwp_stop_routine_service_32/fn",
+    "kwp_tester_present_service_3e/fn",
+    "kwp_transfer_data_kernel_service_36/fn",
+    "nissan_diagnostic_service_dispatcher/fn",
+    "nissan_dynamic_define_local_identifier/fn",
+    "nissan_factory_eeprom_service_a0/fn",
+    "nissan_read_data_by_local_identifier/fn",
+    "nissan_read_dtc_status_service_a3/fn",
+    "nissan_read_memory_by_addr_service_a4/fn",
+    "nissan_routine_control_request/fn",
+    "nissan_sid22_read_data_by_identifier/fn",
+    "reprogramming_kernel_checksum_verifier/fn",
+    "sh7059_sid22_response_publisher/fn",
+]
+
+[[subblock]]
+id = "kline_sci_transport"
+title = "K-Line SCI UART driver, framing & status DIDs"
+summary = """
+K-Line fast/5-baud init detection, SCI RX/TX ISRs, KWP RX/TX frame assembly, \
+session timers, status DID packers, and recovery/watchdog helpers."""
+members = [
+    "diag_ram_minmax_peak_recorder/fn",
+    "diagnostic_dids_130a_130b_1311_pack/fn",
+    "diagnostic_five_state_gate_update/fn",
+    "diagnostic_mem_copy_to_tx_buffer/fn",
+    "diagnostic_request_be_u32_reader/fn",
+    "diagnostic_rom_id_banner_flag_reset/fn",
+    "diagnostic_rx_buffer_copy_to_mem/fn",
+    "diagnostic_rx_buffer_verify_mem/fn",
+    "diagnostic_rx_frame_checksum_verify/fn",
+    "diagnostic_rx_idle_timer_reload/fn",
+    "diagnostic_sci_baudrate_and_mode_config/fn",
+    "diagnostic_sci_disable_rx_irq/fn",
+    "diagnostic_sci_enable_rx_and_reset/fn",
+    "diagnostic_sci_rx_error_and_break_check/fn",
+    "diagnostic_sci_single_byte_tx_kick/fn",
+    "diagnostic_sci_ssr_rdrf_clear/fn",
+    "diagnostic_sci_switch_to_rx_mode/fn",
+    "diagnostic_sci_tx_complete_isr/fn",
+    "diagnostic_sci_tx_data_empty_isr/fn",
+    "diagnostic_sci_tx_next_byte_step/fn",
+    "diagnostic_sci_tx_start/fn",
+    "diagnostic_session_timeout_flags_update/fn",
+    "diagnostic_status_dids_1302_1306_pack/fn",
+    "diagnostic_status_dids_and_timer_update/fn",
+    "diagnostic_timer_tick_and_stream_update/fn",
+    "diagnostic_transport_state_machine/fn",
+    "diagnostic_transport_state_reset/fn",
+    "diagnostic_tx_buffer_checksum_calc/fn",
+    "diagnostic_tx_header_builder/fn",
+    "diagnostic_watchdog_reset_spinloop/fn",
+    "fuel_level_did_1114_voltage_pack/fn",
+    "kline_diagnostic_periodic_coordinator/fn",
+    "kline_fast_and_5baud_init_detector/fn",
+    "kline_sci_rx_interrupt_handler/fn",
+    "kline_sci_startup_init_dispatch/fn",
+    "kwp_rx_format_byte_and_len_decoder/fn",
+    "kwp_rx_frame_state_machine/fn",
+    "kwp_tx_frame_finalize_and_send/fn",
+    "startup_recovery_ram_init_loop/fn",
+]

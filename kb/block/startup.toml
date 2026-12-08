@@ -10,3 +10,226 @@ specs = [
 ]
 home = "7mfk"
 order = 43
+
+[[subblock]]
+id = "boot_kline_flash_loader"
+title = "Bootloader K-Line SCI1 flash kernel loader"
+summary = """
+Boot-sector ISO 14230 K-Line fast-init wakeup, SCI1 RX/TX frame state \
+machines, checksum verification, protocol timers, and SH7058 FCCS flash \
+loader."""
+members = [
+    "boot_kline_flash_kernel_loader/fn",
+    "boot_protocol_timers_tick/fn",
+    "boot_sci1_kline_fast_init_wakeup_fsm/fn",
+    "boot_sci1_kline_format_byte_decode/fn",
+    "boot_sci1_kline_frame_checksum_verify/fn",
+    "boot_sci1_kline_rx_byte_fsm/fn",
+    "boot_sci1_kline_rx_frame_complete/fn",
+    "boot_sci1_kline_rx_header_advance/fn",
+    "boot_sci1_kline_session_fsm/fn",
+    "boot_sci1_kline_tx_1byte_pos_resp/fn",
+    "boot_sci1_kline_tx_2byte_pos_resp/fn",
+    "boot_sci1_kline_tx_7f_neg_resp/fn",
+    "boot_sci1_kline_tx_buffer_poll_send/fn",
+    "boot_sci1_kline_tx_checksum_compute/fn",
+]
+
+[[subblock]]
+id = "boot_can_isotp_transport"
+title = "Bootloader HCAN1 & ISO-TP reprogramming transport"
+summary = """
+Boot-sector HCAN1 mailbox 28/29 TX/RX drivers, CAN block-sequence reception, \
+reprogramming entry vector, ISO-TP multi-frame state machine, and byte \
+copy/fill helpers."""
+members = [
+    "boot_can_diag_reprog_entry/fn",
+    "boot_can_rx_block_sequence_handler/fn",
+    "boot_hcan1_mb28_tx_frame_load/fn",
+    "boot_hcan1_mb29_rx_frame_read/fn",
+    "boot_hcan1_tx_queue_state_init/fn",
+    "boot_hcan1_tx_slot_acquire_and_send/fn",
+    "boot_hcan1_tx_zero_pad_and_trigger/fn",
+    "boot_isotp_can_tx_submit/fn",
+    "boot_isotp_channel_state_reset/fn",
+    "boot_isotp_flow_control_frame_build/fn",
+    "boot_isotp_nrc78_pending_tx_start/fn",
+    "boot_isotp_periodic_timer_and_tx_fsm/fn",
+    "boot_isotp_ring_buffer_copy_slice/fn",
+    "boot_isotp_rx_frame_handler/fn",
+    "boot_isotp_tx_complete_notify/fn",
+    "boot_isotp_tx_message_start/fn",
+    "boot_memcpy_bytes/fn",
+    "boot_memset_bytes/fn",
+]
+
+[[subblock]]
+id = "boot_kwp_session_and_dispatch"
+title = "Bootloader KWP session control & transport dispatch"
+summary = """
+Boot-sector DiagnosticSessionControl (0x10) state transitions, S3 session \
+timeout, diagnostic workspace/status flags, periodic transport tick, and SID \
+service dispatch."""
+members = [
+    "boot_diag_active_session_bits_read/fn",
+    "boot_diag_flag_bit1_clear/fn",
+    "boot_diag_s3_timeout_default_reset/fn",
+    "boot_diag_s3_timeout_reload/fn",
+    "boot_diag_session_mode_bits_update/fn",
+    "boot_diag_session_workspace_init/fn",
+    "boot_diag_status_byte_store_stub/fn",
+    "boot_diag_transport_periodic_tick/fn",
+    "boot_kwp_channel_tx_done_cleanup/fn",
+    "boot_kwp_rx_request_arm_channel0/fn",
+    "boot_kwp_rx_request_copy_channel1/fn",
+    "boot_kwp_service_request_dispatch/fn",
+    "boot_kwp_session_control_10_commit/fn",
+    "boot_kwp_session_control_10_request/fn",
+    "boot_kwp_session_default_transition/fn",
+    "boot_kwp_session_mode_02_transition/fn",
+    "boot_kwp_session_mode_04_transition/fn",
+    "boot_kwp_session_mode_80_transition/fn",
+    "boot_reprog_session_state_monitor/fn",
+    "boot_session_magic_mismatch_flag/fn",
+]
+
+[[subblock]]
+id = "boot_kwp_download_and_responses"
+title = "Bootloader RequestDownload/TransferData & KWP replies"
+summary = """
+Boot-sector RequestDownload (0x34), TransferData (0x36), block sequence \
+checks, ECU ID header/response packers, and KWP positive/NRC response \
+builders."""
+members = [
+    "boot_ecu_id_record_header_lookup/fn",
+    "boot_kwp_1byte_status_response_send/fn",
+    "boot_kwp_2byte_response_send/fn",
+    "boot_kwp_6byte_id_payload_copy/fn",
+    "boot_kwp_copy_and_nrc22_reply/fn",
+    "boot_kwp_download_or_transfer_dispatch/fn",
+    "boot_kwp_nrc_error_code_latch/fn",
+    "boot_kwp_positive_30_response_send/fn",
+    "boot_kwp_read_id_84_response_pack/fn",
+    "boot_kwp_request_download_34_handler/fn",
+    "boot_kwp_response_channel_send/fn",
+    "boot_kwp_response_finalize_and_queue/fn",
+    "boot_kwp_routine_or_session_start/fn",
+    "boot_kwp_routine_status_reply/fn",
+    "boot_kwp_single_byte_ack_send/fn",
+    "boot_kwp_single_byte_store_send/fn",
+    "boot_kwp_subfunction_flag_service/fn",
+    "boot_kwp_transfer_block_seq_check/fn",
+    "boot_kwp_transfer_data_36_handler/fn",
+    "boot_response_frame_tail_pack/fn",
+]
+
+[[subblock]]
+id = "boot_reset_and_hardware_init"
+title = "Bootloader reset entry & hardware bring-up"
+summary = """
+SH7058 power-on reset entry, bootloader main loop and halt, \
+BSC/INTC/PFC/ATU-II/ADC/SCI/HCAN1 peripheral setup, BSS/data initialization, \
+and boot tick ISR."""
+members = [
+    "boot_adc0_and_atu2_timer_start/fn",
+    "boot_atu2_ch1_ch2_timers_reset/fn",
+    "boot_atu2_ch1b_tick_isr/fn",
+    "boot_atu2_ch1b_timer_init/fn",
+    "boot_callback_wait_until_ready/fn",
+    "boot_fatal_halt_loop/fn",
+    "boot_hardware_init_sequence/fn",
+    "boot_hcan1_controller_regs_init/fn",
+    "boot_hcan1_mailboxes_config_init/fn",
+    "boot_hcan1_peripheral_init_dispatch/fn",
+    "boot_idle_noop_stub/fn",
+    "boot_main_loop_entry/fn",
+    "boot_power_on_reset_entry/fn",
+    "boot_ram_bss_zero_and_data_init/fn",
+    "boot_sci1_kline_uart_init/fn",
+    "boot_sci3_subcpu_link_init_handshake/fn",
+    "boot_sh7058_bsc_bus_control_init/fn",
+    "boot_sh7058_intc_priorities_clear/fn",
+    "boot_sh7058_pfc_and_gpio_init/fn",
+    "boot_signed_div_32_kernel/fn",
+]
+
+[[subblock]]
+id = "sh7058_peripheral_and_wdt_init"
+title = "Application SH7058 peripherals, WDT & exceptions"
+summary = """
+Application-mode SH7058 BSC/INTC/DMAC/PFC/GPIO/SCI/ATU-II/APC \
+initialization, WDT enable and overflow/UBC/default exception handlers, and \
+power-hold relay latch."""
+members = [
+    "apc_popcr_startup_clear/fn",
+    "atu2_all_timers_stop_and_clear/fn",
+    "atu2_prescaler_init/fn",
+    "atu2_timer_channel_initializer/fn",
+    "crank_capture_prescaler_init/fn",
+    "dmac_and_atu2_status_flags_clear/fn",
+    "power_hold_relay_port_l_bit6_latch/fn",
+    "sci3_subcpu_link_init_and_handshake/fn",
+    "sh7058_bsc_bus_control_init/fn",
+    "sh7058_default_exception_reset_trampoline/fn",
+    "sh7058_dmac_global_enable/fn",
+    "sh7058_hardware_peripherals_init_sequence/fn",
+    "sh7058_intc_priority_registers_init/fn",
+    "sh7058_pfc_and_gpio_ports_init/fn",
+    "sh7058_port_c_startup_init/fn",
+    "sh7058_port_c_startup_init_thunk/fn",
+    "sh7058_port_l_startup_init/fn",
+    "sh7058_sci0_and_serial_links_init/fn",
+    "sh7058_ubc_exception_ram_recovery_isr/fn",
+    "sh7058_wdt_iti_overflow_reset_isr/fn",
+    "sh7058_wdt_tcsr_reset_write/fn",
+    "sh7058_wdt_tcsr_startup_enable/fn",
+    "startup_peripherals_and_power_latch_entry/fn",
+    "startup_pfc_apc_and_irq_flags_init/fn",
+]
+
+[[subblock]]
+id = "ram_init_and_kam_recovery"
+title = "Application RAM initialization & KAM recovery"
+summary = """
+Descriptor-driven primary/secondary/SH7059 RAM clearing, retained KAM \
+integrity check and reinitialization, conditional RAM clear, and EEPROM \
+learned-value recovery."""
+members = [
+    "conditional_startup_ram_clear_service/fn",
+    "retained_ram_region_clear/fn",
+    "sh7059_startup_ram_initialization/fn",
+    "startup_eeprom_learned_values_recovery/fn",
+    "startup_init_dispatch_026f4c/fn",
+    "startup_primary_ram_initializer/fn",
+    "startup_ram_and_io_init_callback/fn",
+    "startup_retained_region_integrity_check/fn",
+    "startup_retained_region_reinitializer/fn",
+    "startup_secondary_ram_initializer/fn",
+]
+
+[[subblock]]
+id = "module_defaults_and_shutdown"
+title = "Subsystem default initializers & relay shutdown"
+summary = """
+Normal and retained subsystem default initializers (fuel trims, EVAP, \
+diagnostics, DIDs), run-time counter, and key-off self-test/main-relay \
+release sequence."""
+members = [
+    "airflow_curve_pair_one_shot_initialize/fn",
+    "engine_run_elapsed_time_update/fn",
+    "normal_startup_state_initialize/fn",
+    "power_hold_relay_release_and_shutdown_wait/fn",
+    "retained_module_defaults_initializer/fn",
+    "shutdown_selftest_and_relay_release_seq/fn",
+    "startup_clamped_shift7_byte_init/fn",
+    "startup_closed_loop_and_cat_init_dispatch/fn",
+    "startup_diag_and_state_init_dispatch/fn",
+    "startup_diag_monitors_workspace_init/fn",
+    "startup_did_130d_130e_support_init/fn",
+    "startup_dual_bank_fuel_trim_state_init/fn",
+    "startup_evap_and_diag_defaults_init/fn",
+    "startup_initializer/fn",
+    "startup_initializer_tail_dispatch/fn",
+    "startup_mode_noop_callback/fn",
+    "startup_monitor_debounce_defaults_init/fn",
+]

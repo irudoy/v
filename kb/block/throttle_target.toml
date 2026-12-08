@@ -60,6 +60,7 @@ members = [
     "primary_request_inverse_lookup/fn",
     "primary_throttle_torque_request_builder/fn",
     "request_coordinate_coordinator/fn",
+    "request_coordinate_path_selector/fn",
     "throttle_area_compositor/fn",
     "throttle_area_per_speed_builder/fn",
     "throttle_descending_state_map_limiter/fn",
@@ -120,4 +121,50 @@ members = [
     "validation_throttle_predicted_bfs_builder/fn",
     "validation_throttle_predicted_bfs_coordinator/fn",
     "validation_throttle_predicted_bfs_publisher/fn",
+]
+
+[[subblock]]
+id = "vvel_target_area_model"
+title = "VQ37/VVEL throttle target-area model"
+summary = """
+JK78C VVEL throttle target-area model, fill-ratio and load-window lookups, \
+transient/target inverse area, and flux-to-angle conversion."""
+members = [
+    "throttle_angle_cap_lookup/fn",
+    "throttle_fill_time_lookup/fn",
+    "throttle_flow_from_angle/fn",
+    "throttle_held_flux_lookup/fn",
+    "throttle_model_charge_floor/fn",
+    "throttle_target_angle_lookup/fn",
+    "throttle_target_area_inverse/fn",
+    "throttle_target_area_model/fn",
+    "throttle_target_area_stage/fn",
+    "throttle_target_flux_lookup/fn",
+    "throttle_transient_area_inverse/fn",
+    "vvel_fill_ratio_lookup/fn",
+    "vvel_load_window_a_lookup/fn",
+    "vvel_load_window_b_lookup/fn",
+]
+
+[[subblock]]
+id = "vvel_target_area_validation"
+title = "VQ37/VVEL target-area validation path"
+summary = """
+Redundant validation counterparts for the JK78C VVEL throttle target-area \
+model, fill-ratio/load-window tables, and inverse area lookups."""
+members = [
+    "throttle_angle_cap_lookup_validation/fn",
+    "throttle_fill_time_lookup_validation/fn",
+    "throttle_flow_from_angle_validation/fn",
+    "throttle_held_flux_lookup_validation/fn",
+    "throttle_model_charge_floor_validation/fn",
+    "throttle_target_angle_lookup_validation/fn",
+    "throttle_target_area_inverse_validation/fn",
+    "throttle_target_area_model_validation/fn",
+    "throttle_target_area_stage_validation/fn",
+    "throttle_target_flux_lookup_validation/fn",
+    "throttle_transient_area_inverse_validation/fn",
+    "vvel_fill_ratio_lookup_validation/fn",
+    "vvel_load_window_a_lookup_validation/fn",
+    "vvel_load_window_b_lookup_validation/fn",
 ]
