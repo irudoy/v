@@ -906,6 +906,50 @@ def blocks(model):
         if len(stage) != 1 or not _entity_ref(stage[0], 'stage', model):
             issues.append(Issue('blocks', ';'.join(sorted(entity.sources)), entity.key,
                                 'a block needs exactly one declared stage'))
+        subblocks = entity.props.get('subblock')
+        if subblocks is not None:
+            path = ';'.join(sorted(entity.sources))
+            if not isinstance(subblocks, list) or any(not isinstance(item, dict) for item in subblocks):
+                issues.append(Issue('blocks', path, entity.key, 'subblock must be an array of tables'))
+            else:
+                seen_ids, seen_members = set(), set()
+                by_key = {m.key: m for m in model.meanings if m.name}
+                for index, item in enumerate(subblocks, 1):
+                    sid = item.get('id')
+                    if not isinstance(sid, str) or not vocab.SEMANTIC_NAME.fullmatch(sid):
+                        issues.append(Issue('blocks', path, f'{entity.key}#{index}',
+                                            f'subblock id {sid!r} must be a semantic name'))
+                    elif sid in seen_ids:
+                        issues.append(Issue('blocks', path, f'{entity.key}#{sid}',
+                                            f'duplicate subblock id {sid!r}'))
+                    else:
+                        seen_ids.add(sid)
+                    title = item.get('title')
+                    if not isinstance(title, str) or not title.strip():
+                        issues.append(Issue('blocks', path, f'{entity.key}#{sid or index}',
+                                            'subblock needs a non-empty title'))
+                    summary = item.get('summary')
+                    if summary is not None and not isinstance(summary, str):
+                        issues.append(Issue('blocks', path, f'{entity.key}#{sid or index}',
+                                            'subblock summary must be text'))
+                    members = item.get('members')
+                    if not isinstance(members, list) or not members or any(not isinstance(m, str) for m in members):
+                        issues.append(Issue('blocks', path, f'{entity.key}#{sid or index}',
+                                            'subblock needs a non-empty members array'))
+                        continue
+                    for ref in members:
+                        target = by_key.get(ref)
+                        if target is None or target.kind != 'fn':
+                            issues.append(Issue('blocks', path, f'{entity.key}#{sid or index}',
+                                                f'subblock member {ref!r} is not a declared function meaning'))
+                        elif target.props.get('block') != entity.key:
+                            issues.append(Issue('blocks', path, f'{entity.key}#{sid or index}',
+                                                f'subblock member {ref!r} belongs to {target.props.get("block")!r}, not {entity.key!r}'))
+                        elif ref in seen_members:
+                            issues.append(Issue('blocks', path, f'{entity.key}#{sid or index}',
+                                                f'subblock member {ref!r} appears in more than one subblock'))
+                        else:
+                            seen_members.add(ref)
     for meaning in model.meanings:
         block = meaning.props.get('block')
         if block is not None and (not isinstance(block, str) or block not in declared):

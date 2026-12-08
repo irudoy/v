@@ -93,10 +93,15 @@ class LiveRomvizClusterTest(unittest.TestCase):
         self.assertTrue({"flag_byte", "bus", "struct_base", "shared", "private"}.issubset(roles))
         by_id = {b["id"]: b for b in exported["blocks"]}
         ign = by_id["ignition-timing"]
-        self.assertGreaterEqual(len(ign.get("clusters", [])), 4)
+        self.assertGreaterEqual(len(ign.get("clusters", [])), 6)
+        self.assertTrue(all(cl["curated"] for cl in ign["clusters"]))
         self.assertGreater(len(ign.get("busSignals", [])), 0)
         # Every function member of ignition-timing belongs to exactly one exported cluster.
         fn_members = {idx for idx in ign["members"] if nodes[idx]["kind"] == "function"}
         clustered = [idx for cl in ign["clusters"] for idx in cl["members"]]
         self.assertEqual(len(clustered), len(set(clustered)))
         self.assertEqual(set(clustered), fn_members)
+        # Uncurated large blocks fall back to MAGE auto-clusters.
+        o2 = by_id["o2-catalyst"]
+        self.assertGreaterEqual(len(o2.get("clusters", [])), 4)
+        self.assertTrue(all(not cl["curated"] for cl in o2["clusters"]))

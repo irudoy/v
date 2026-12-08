@@ -8,3 +8,150 @@ correction, and the learned long-term fuel-trim grid of each bank."""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 home = "7mfk"
 order = 13
+
+[[subblock]]
+id = "ltft_learning_grid"
+title = "LTFT learning grid & permits"
+summary = """
+Two-bank LTFT coordinator, learning permits, grid-cell \
+selection/commit/decay, and fault-gated resets."""
+members = [
+    "af_adjustment_latch_update/fn",
+    "fuel_learning_and_af_startup_init/fn",
+    "fuel_trim_init/fn",
+    "ltft_adjustment_builder/fn",
+    "ltft_aux_cell_decay_and_update/fn",
+    "ltft_auxiliary_cell_classification_update/fn",
+    "ltft_bank_average_or_neutral_update/fn",
+    "ltft_bank_permit_and_decay_coordinator/fn",
+    "ltft_fault_gated_grid_reset_update/fn",
+    "ltft_grid_cell_commit_from_aux/fn",
+    "ltft_grid_cell_selector/fn",
+    "ltft_grid_cell_update/fn",
+    "ltft_grid_fill_or_write_cell/fn",
+    "ltft_learning_permit_producer/fn",
+    "ltft_learning_tick_stage/fn",
+    "ltft_neutral_control_pulse/fn",
+    "ltft_operating_window_permit_check/fn",
+    "ltft_permit_latch_and_timer_update/fn",
+    "ltft_raw_word_publisher/fn",
+    "ltft_retained_adjustment_defaults_init/fn",
+    "ltft_rich_lean_limit_latch_update/fn",
+    "ltft_sensor_ready_permit_check/fn",
+    "ltft_stft_open_loop_permit_check/fn",
+    "ltft_two_bank_coordinator/fn",
+]
+
+[[subblock]]
+id = "fuel_trim_fault_monitor"
+title = "P0171/P0175 fuel trim fault monitor"
+summary = """
+Dual-bank lean/rich fuel trim fault monitoring, excursion counters, \
+thresholds, and P0171/P0175 DTC reporting."""
+members = [
+    "fuel_trim_bank_excursion_counter_update/fn",
+    "fuel_trim_bank_timers_and_flags_reset/fn",
+    "fuel_trim_dual_bank_full_state_reset/fn",
+    "fuel_trim_excursion_counters_dispatch/fn",
+    "fuel_trim_fault_stage_dispatch/fn",
+    "fuel_trim_lean_rich_bank_evaluator/fn",
+    "fuel_trim_load_window_pass_checker/fn",
+    "fuel_trim_monitor_bank_preconditions/fn",
+    "fuel_trim_p0171_p0175_dtc_reporter/fn",
+    "fuel_trim_p0171_p0175_monitor_coordinator/fn",
+    "fuel_trim_primary_threshold_check/fn",
+    "fuel_trim_secondary_sustain_check/fn",
+]
+
+[[subblock]]
+id = "rear_o2_sub_feedback"
+title = "Rear O2 sub-feedback & third trim"
+summary = """
+Dual-bank rear O2 sub-feedback trim coordinator, area integrator, dwell \
+timers, permits, dither gates, and third trim."""
+members = [
+    "closed_loop_dual_bank_entry_dispatch/fn",
+    "rear_o2_dither_enable_bank_gate_update/fn",
+    "rear_o2_dither_enable_dual_bank_dispatch/fn",
+    "rear_o2_sub_fb_permit_bank_coordinator/fn",
+    "rear_o2_sub_fb_permit_dual_bank_dispatch/fn",
+    "rear_o2_sub_feedback_area_integrator/fn",
+    "rear_o2_sub_feedback_bank_state_reset/fn",
+    "rear_o2_sub_feedback_dwell_timer_update/fn",
+    "rear_o2_sub_feedback_trim_coordinator/fn",
+    "rear_o2_trim_fault_bank_state_reset/fn",
+    "rear_o2_trim_permit_bank_coordinator/fn",
+    "rear_o2_trim_permit_dual_bank_dispatch/fn",
+    "third_fuel_trim_bank_transition_update/fn",
+    "third_trim_word_update/fn",
+]
+
+[[subblock]]
+id = "af_sensor_conditioning"
+title = "A/F sensor conditioning & comparators"
+summary = """
+Dual-bank front A/F input conversion, IIR filtering, peak/valley and \
+hysteresis comparators, and bank error/step integrators."""
+members = [
+    "af_adjustment_step_integrator/fn",
+    "af_closed_loop_bank_error_and_step_gate/fn",
+    "af_closed_loop_state_workspace_init/fn",
+    "bank1_af_sensor_diagnostic_word/fn",
+    "bank2_af_sensor_diagnostic_word/fn",
+    "closed_loop_af_dtc_gate_and_filter_dispatch/fn",
+    "closed_loop_af_dual_bank_hyst_comparator/fn",
+    "closed_loop_af_dual_bank_iir_and_state_update/fn",
+    "closed_loop_af_dual_bank_peak_valley_detector/fn",
+    "closed_loop_af_hyst_comparator_init/fn",
+    "closed_loop_bfs_rpm_scaled_load_update/fn",
+    "closed_loop_input_coordinate_condition/fn",
+    "closed_loop_paired_input_conversion/fn",
+]
+
+[[subblock]]
+id = "nominal_target_and_catalyst_osc"
+title = "Nominal target & catalyst oscillation bias"
+summary = """
+Closed-loop nominal target coordinator, catalyst oscillation dual-bank bias, \
+signed-pair scalers, and Q12 ramps."""
+members = [
+    "bounded_signed_input_pair_scaler/fn",
+    "catalyst_osc_control_workspace_init/fn",
+    "catalyst_osc_dual_bank_bias_coordinator/fn",
+    "catalyst_osc_output_clamp_and_gate/fn",
+    "closed_loop_nominal_fault_inhibit_gate/fn",
+    "closed_loop_nominal_target_buffer_init/fn",
+    "closed_loop_nominal_target_coordinator/fn",
+    "closed_loop_post_start_state_buffer_init/fn",
+    "raw_q12_ramp_and_output_pair_update/fn",
+    "scaled_quotient_and_zero_state_update/fn",
+    "signed_input_pair_gain_and_bound_update/fn",
+    "signed_pair_gain_and_counter_update/fn",
+    "signed_pair_ratio_scale_coordinator/fn",
+]
+
+[[subblock]]
+id = "stft_feedback_and_ramps"
+title = "STFT feedback, transitions & ramps"
+summary = """
+Primary closed-loop fuel correction, \
+transition/elapsed/neutral/backup/disabled feedback states, and STFT \
+diagnostic publication."""
+members = [
+    "closed_loop_after_start_enable_timer/fn",
+    "closed_loop_baseline_post_start_gate/fn",
+    "closed_loop_feedback_backup/fn",
+    "closed_loop_feedback_baseline_builder/fn",
+    "closed_loop_feedback_disabled/fn",
+    "closed_loop_feedback_elapsed_packet/fn",
+    "closed_loop_feedback_elapsed_ramp/fn",
+    "closed_loop_feedback_elapsed_state/fn",
+    "closed_loop_feedback_neutral_ramp/fn",
+    "closed_loop_feedback_transition/fn",
+    "closed_loop_feedback_transition_init/fn",
+    "closed_loop_feedback_transition_packet/fn",
+    "closed_loop_fuel_correction_calculator/fn",
+    "closed_loop_sign_selected_delta_scaler/fn",
+    "fuel_closed_loop_noop_stub_0597c4/fn",
+    "stft_diagnostic_word_publisher/fn",
+]

@@ -10,3 +10,150 @@ specs = [
 ]
 home = "7mfk"
 order = 15
+
+[[subblock]]
+id = "base_and_surfaces"
+title = "Base angle & timing surfaces"
+summary = """
+Periodic timing coordinator, base ignition angle, cold/hot/high-detonation \
+surface selection, knock state, and load/IAT scalers."""
+members = [
+    "base_ignition_angle_builder/fn",
+    "bounded_mode_state_source/fn",
+    "cold_hot_timing_map_selector/fn",
+    "cold_hot_timing_map_selector_trampoline/fn",
+    "ignition_coordinate_cap_lookup/fn",
+    "ignition_iat_rpm_retard_clamp_update/fn",
+    "ignition_load_delta_scaled_word_builder/fn",
+    "ignition_load_ratio_scaled_word_builder/fn",
+    "ignition_triple_lookup_product_builder/fn",
+    "ignition_window_scaled_word_builder/fn",
+    "knock_function/fn",
+    "periodic_timing_coordinator/fn",
+]
+
+[[subblock]]
+id = "warmup_and_ramp_retard"
+title = "Warmup & post-start retard"
+summary = """
+Coolant-warmup, post-start, and four-factor BFS/coolant window ignition \
+retard ramps and latches."""
+members = [
+    "ignition_bfs_coolant_window_ramp_update/fn",
+    "ignition_bfs_ramp_builder/fn",
+    "ignition_cold_warm_window_gate_update/fn",
+    "ignition_four_factor_correction_builder/fn",
+    "ignition_post_start_mode_stage_update/fn",
+    "ignition_slew_rate_limited_byte_update/fn",
+    "ignition_startup_retard_ramp_update/fn",
+    "ignition_timing_latch_input_builder/fn",
+    "timing_gated_multiplier_and_product_update/fn",
+    "timing_state_latch/fn",
+]
+
+[[subblock]]
+id = "state_compositor_and_cam"
+title = "Timing-state compositor & cam deviation"
+summary = """
+Timing-state composition, intake-cam deviation correction, retard \
+sums/differences, and signed-state decay."""
+members = [
+    "ignition_cam_deviation_correction_builder/fn",
+    "ignition_retard_subtraction_term_builder/fn",
+    "ignition_retard_sum_builder/fn",
+    "selected_timing_state_terms/fn",
+    "signed_timing_state_accumulator/fn",
+    "timing_retard_difference_producer/fn",
+    "timing_state_compositor/fn",
+    "timing_state_decay/fn",
+]
+
+[[subblock]]
+id = "driveline_shuffle_damping"
+title = "Driveline shuffle damping"
+summary = """
+Driveline oscillation damping entry/exit gates, debounce, initial pulse, and \
+alternating phase-1/phase-2 spark corrections."""
+members = [
+    "ignition_shuffle_damping_entry_gate/fn",
+    "ignition_shuffle_damping_permit_update/fn",
+    "ignition_shuffle_damping_state_reset/fn",
+    "ignition_shuffle_edge_debounce_update/fn",
+    "ignition_shuffle_initial_pulse_gate/fn",
+    "ignition_shuffle_phase1_retard_builder/fn",
+    "ignition_shuffle_phase2_osc_damper/fn",
+    "ignition_signed_branch_correction_builder/fn",
+]
+
+[[subblock]]
+id = "event_dispatch_and_final"
+title = "Event dispatch & final timing"
+summary = """
+Engine-event timing dispatch, event correction summation, rate-limited \
+follower, and final timing coordinate publication."""
+members = [
+    "engine_event_timing_dispatch/fn",
+    "event_timing_correction_builder/fn",
+    "final_timing_coordinate_builder/fn",
+    "ignition_timing_rate_limited_byte_update/fn",
+]
+
+[[subblock]]
+id = "event_retard_machine"
+title = "Event retard request & state machine"
+summary = """
+7-state ignition event retard machine, torque-to-spark retard builder, and \
+companion retard byte publisher."""
+members = [
+    "ignition_event_retard_state_machine/fn",
+    "ignition_retard_companion_byte_publisher/fn",
+    "ignition_retard_request_builder/fn",
+    "ignition_retard_request_coordinator/fn",
+    "state_selected_limit_correction_update/fn",
+]
+
+[[subblock]]
+id = "transition_gates_and_windows"
+title = "Transition gates & operating windows"
+summary = """
+CAN/TCM fault counters, gear/vehicle-speed/DFCO operating windows, and \
+mode/source enable flags for ignition transitions."""
+members = [
+    "can_tcm_fault_counter_inhibit_update/fn",
+    "gear_indexed_timing_transition_selector/fn",
+    "ignition_transition_active_delay_flag_update/fn",
+    "ignition_transition_auxiliary_mode_clear/fn",
+    "ignition_transition_dfco_window_update/fn",
+    "ignition_transition_fault_latch_update/fn",
+    "ignition_transition_gate_flags_update/fn",
+    "ignition_transition_mode_offset_byte_update/fn",
+    "ignition_transition_mode_source_flags_update/fn",
+    "ignition_transition_operating_window_update/fn",
+    "ignition_transition_reserved_noop/fn",
+    "ignition_transition_rpm_fault_gate_update/fn",
+    "ignition_transition_shift_mode_bit4_update/fn",
+    "ignition_transition_vehicle_speed_gate_update/fn",
+    "shift_timing_gear_speed_window_update/fn",
+    "tcm_shift_timing_flag_mirror_update/fn",
+]
+
+[[subblock]]
+id = "shift_torque_reduction"
+title = "Shift torque-reduction & nonlinear blend"
+summary = """
+Periodic transition coordinator, transmission torque-reduction state, \
+external CAN reduction ratio, cylinder-cut severity, and nonlinear blend."""
+members = [
+    "can_external_torque_reduction_ratio_builder/fn",
+    "ignition_forward_inverse_blend_builder/fn",
+    "ignition_transition_dtc_speed_gate_update/fn",
+    "ignition_transition_state_coordinator/fn",
+    "ignition_transition_state_nonzero_flag_update/fn",
+    "nonlinear_transition_controller/fn",
+    "reduction_state_decrement_step_builder/fn",
+    "shift_cylinder_cut_mode_gate_update/fn",
+    "shift_indicated_torque_efficiency_builder/fn",
+    "shift_torque_reduction_request_enable_update/fn",
+    "torque_reduction_ratio_builder/fn",
+    "transmission_reduction_state_update/fn",
+]

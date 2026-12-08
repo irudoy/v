@@ -6,3 +6,134 @@ compensation states."""
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]
 home = "7mfk"
 order = 18
+
+[[subblock]]
+id = "load_compensations"
+title = "Accessory & electrical load compensations"
+summary = """
+Idle air compensation pipeline for A/C, A/C pressure, power steering, \
+radiator fans, alternator/electrical, drive, and transient loads."""
+members = [
+    "idle_air_ac_load_comp_builder/fn",
+    "idle_air_ac_pressure_comp_builder/fn",
+    "idle_air_alternator_load_comp_builder/fn",
+    "idle_air_compensation_pipeline_dispatch/fn",
+    "idle_air_drive_load_latch_sum/fn",
+    "idle_air_elec_load_comp_sum/fn",
+    "idle_air_fan_stage_comp_builder/fn",
+    "idle_air_load_transient_comp_sum/fn",
+    "idle_air_ps_load_comp_builder/fn",
+    "idle_air_reserved_noop/fn",
+    "idle_air_slew_and_iir_blend_helper/fn",
+    "idle_air_total_load_comp_blend/fn",
+    "idle_feedback_delta_byte_builder/fn",
+    "idle_threshold_and_air_sums_update/fn",
+]
+
+[[subblock]]
+id = "periodic_curves_and_maps"
+title = "Periodic coordinator & coolant curves"
+summary = """
+Periodic idle air coordinator, coolant curve sums, pair-average builders, \
+and scaled map/addend corrections."""
+members = [
+    "idle_air_gated_blend_and_correction_update/fn",
+    "idle_air_pair_average_scaled_builder/fn",
+    "idle_air_pair_average_trampoline/fn",
+    "idle_air_periodic_coordinator/fn",
+    "idle_air_periodic_map_lookup/fn",
+    "idle_air_piecewise_slope_trampoline/fn",
+    "idle_air_saturating_term_sum/fn",
+    "idle_air_volume_learning_coordinator/fn",
+    "idle_aux_load_enable_flag_update/fn",
+    "idle_coolant_addend_lookup/fn",
+    "idle_coolant_curve_normalized_term_update/fn",
+    "idle_coolant_curve_pair_sat_sum/fn",
+    "idle_implicit_explicit_curve_selector/fn",
+    "idle_low_speed_release_flag_update/fn",
+    "idle_scaled_map_correction_update/fn",
+    "idle_signed_ratio_to_offset_binary_byte/fn",
+]
+
+[[subblock]]
+id = "rpm_feedback_and_opening_area"
+title = "Idle RPM feedback & opening area"
+summary = """
+Idle RPM feedback coordinator, signed corridor/gate controllers, piecewise \
+slope builders, and idle opening area publication."""
+members = [
+    "idle_air_piecewise_slope_builder/fn",
+    "idle_first_nonzero_gate_state_controller/fn",
+    "idle_gate_curve_and_signed_corridor_update/fn",
+    "idle_opening_area_builder/fn",
+    "idle_opening_area_coordinator/fn",
+    "idle_rpm_feedback_coordinator/fn",
+    "idle_rpm_feedback_mode_gate_update/fn",
+    "idle_rpm_feedback_signed_term_combine/fn",
+    "opening_area_upper_builder/fn",
+]
+
+[[subblock]]
+id = "iavl_learning_and_eeprom"
+title = "IAVL volume learning & EEPROM"
+summary = """
+Idle Air Volume Learning (IAVL) work-support state machine, enable gates, \
+integrator, sample commit, and EEPROM load/init."""
+members = [
+    "iavl_work_support_state_machine/fn",
+    "idle_air_learning_enable_gate/fn",
+    "idle_air_volume_eeprom_init_loader/fn",
+    "idle_air_volume_eeprom_loader/fn",
+    "idle_air_volume_learning_completion_update/fn",
+    "idle_air_volume_learning_integrator/fn",
+    "idle_air_volume_learning_sample_commit/fn",
+    "idle_coolant_curve_normalized_gain_update/fn",
+]
+
+[[subblock]]
+id = "target_rpm_and_soak"
+title = "Target idle RPM & soak gates"
+summary = """
+Target idle RPM coolant lookup, floor caps, work-support adjustments, slew \
+limiting, and coolant-soak mode gates."""
+members = [
+    "idle_coolant_soak_mode_flags_update/fn",
+    "idle_curve_latch_and_enable_update/fn",
+    "idle_target_coolant_curve_lookup/fn",
+    "idle_target_floor_and_work_support_adjustment/fn",
+    "idle_target_rpm_floor_cap/fn",
+    "idle_target_rpm_slew_limiter/fn",
+    "idle_third_nonzero_gate_state_controller/fn",
+]
+
+[[subblock]]
+id = "coasting_and_aux_comp"
+title = "Coasting floor & auxiliary compensation"
+summary = """
+Coasting air floor dispatch/apply, fault-gated paired compensation, and \
+auxiliary work-support step/decay compensation."""
+members = [
+    "fault_gated_paired_compensation_update/fn",
+    "idle_air_aux_compensation_coordinator/fn",
+    "idle_air_coasting_term_update/fn",
+    "idle_air_config_offset_builder/fn",
+    "idle_air_decay_counter_update/fn",
+    "idle_air_floor_coasting_dispatch/fn",
+    "idle_air_step_target_slew_update/fn",
+    "idle_air_target_floor_apply/fn",
+    "idle_air_target_floor_lookup/fn",
+    "idle_air_work_support_state_init/fn",
+    "idle_centered_curve_weighted_correction/fn",
+]
+
+[[subblock]]
+id = "idle_speed_fault_monitor"
+title = "P0506/P0507 idle speed fault monitor"
+summary = """
+Idle speed low/high (P0506/P0507) monitor coordinator, fault evaluator, and \
+state reset."""
+members = [
+    "idle_speed_p0506_p0507_coordinator/fn",
+    "idle_speed_p0506_p0507_fault_monitor/fn",
+    "idle_speed_p0506_p0507_state_reset/fn",
+]

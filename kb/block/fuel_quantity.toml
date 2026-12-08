@@ -6,3 +6,112 @@ terms, and the compensated six-channel injection-pulse words 0xFFFF23C8."""
 specs = ["defs/analysis/fuel/JK08A.fuel.md"]
 home = "7mfk"
 order = 12
+
+[[subblock]]
+id = "target_mixture_and_multiplier"
+title = "Target mixture & fuel multiplier"
+summary = """
+Fuel multiplier coordinator/publisher, target mixture stage, commanded \
+mixture ramps, base/composite accumulators, and cranking terms."""
+members = [
+    "alternate_commanded_mixture_writer/fn",
+    "commanded_mixture_ramp_builder/fn",
+    "conditional_cranking_fuel_term/fn",
+    "fuel_base_accumulator/fn",
+    "fuel_centered_cam_factor_and_accumulator_update/fn",
+    "fuel_composite_accumulator_update/fn",
+    "fuel_gated_q8_correction_lookup/fn",
+    "fuel_multiplier_coordinator/fn",
+    "fuel_multiplier_publisher/fn",
+    "fuel_threshold_flags_and_rate_limited_update/fn",
+    "fuel_upper_bound_blend_term_builder/fn",
+    "fuel_upper_bound_blend_update/fn",
+    "target_mixture_stage/fn",
+    "throttle_opening_byte_scaler/fn",
+]
+
+[[subblock]]
+id = "transient_and_fuel_film"
+title = "Transient fuel & wall-wetting film"
+summary = """
+Transient fuel term coordinator, wall-wetting fuel film mass \
+integrator/transfer, cylinder cut reset, and throttle-release corrections."""
+members = [
+    "flow_rate_transient_fuel_correction/fn",
+    "fuel_correction_surface_times_word_curve/fn",
+    "fuel_correction_surface_with_centered_scaling/fn",
+    "fuel_film_cylinder_cut_reset_update/fn",
+    "fuel_film_cylinder_state_update/fn",
+    "fuel_film_mass_integrator_update/fn",
+    "fuel_film_target_mass_update/fn",
+    "fuel_film_transient_transfer_update/fn",
+    "fuel_subtractive_correction_lookup/fn",
+    "fuel_throttle_release_correction_builder/fn",
+    "injection_effective_pulse_scale_builder/fn",
+    "injector_channel_additive_correction_builder/fn",
+    "transient_fuel_additive/fn",
+    "transient_fuel_term_coordinator/fn",
+]
+
+[[subblock]]
+id = "channel_pulse_and_overrides"
+title = "Injection pulse & channel corrections"
+summary = """
+Bank base and per-cylinder injector pulse builders, effective pulse \
+precursor, channel corrections, and fuel output override."""
+members = [
+    "bank_base_pulse_builder/fn",
+    "fuel_channel_correction_maintainer/fn",
+    "fuel_channel_subtractive_accumulator/fn",
+    "fuel_output_override_word/fn",
+    "injection_channel_held_reference_delta/fn",
+    "injection_cylinder_delta_bfs_coeff_select/fn",
+    "injection_pulse_precursor_builder/fn",
+    "injector_channel_pulse_builder/fn",
+    "pulse_affine_floor_transform/fn",
+]
+
+[[subblock]]
+id = "cut_recovery_and_angle_mode"
+title = "Fuel-cut recovery & injection mode"
+summary = """
+Fuel-cut recovery enrichment selection/bank flags, injection end-angle/mode \
+state, and catchup timers."""
+members = [
+    "fuel_cut_recovery_bank_flag_update/fn",
+    "fuel_cut_recovery_enrichment_select/fn",
+    "injection_catchup_timer_and_mask_update/fn",
+    "injection_end_angle_and_mode_state_update/fn",
+    "injection_mode_flag_and_counter_update/fn",
+]
+
+[[subblock]]
+id = "local_compensation_and_gain"
+title = "Local compensation & common gains"
+summary = """
+Fuel compensation coordinator, local correction state seed/updater, gear \
+mode selector, and five-curve/common gain scalers."""
+members = [
+    "fuel_coefficient_product_lookup_scaler/fn",
+    "fuel_common_gain_builder/fn",
+    "fuel_compensation_coordinator/fn",
+    "fuel_compensation_gear_mode_selector/fn",
+    "fuel_scaled_five_curve_outputs_update/fn",
+    "local_correction_state_seed/fn",
+    "local_correction_state_updater/fn",
+]
+
+[[subblock]]
+id = "can_consumption_and_pump_monitor"
+title = "CAN 0x551 consumption & P1220 pump monitor"
+summary = """
+CAN 0x551 fuel consumption accumulator/calculator and P1220 fuel pump \
+step-response monitor."""
+members = [
+    "can_551_fuel_consumption_accumulator/fn",
+    "can_551_fuel_consumption_calculator/fn",
+    "fuel_pump_p1220_8sample_avg_accumulator/fn",
+    "fuel_pump_p1220_minmax_history_reset/fn",
+    "fuel_pump_p1220_state_reset/fn",
+    "fuel_pump_p1220_step_response_monitor/fn",
+]

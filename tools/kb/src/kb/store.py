@@ -216,11 +216,12 @@ STEP = Table(_text("from", "to", "effect", "sign")
 FEED = Table(_plain("key", "name", "format", "minimum", "maximum", "step"))
 DASHBOARD = Table(_plain("label", "digits", "unit", "hexadecimal", "group", "panel",
                          "panel_label", "order", "description") + (("feed", FEED),))
+SUBBLOCK = Table(_text("id", "title", "summary") + (("members", STRINGS),))
 DESIGNED = {
     "stage": Table(_text("title", "lane") + (("order", INTEGER),) + _text("summary")),
     "block": Table(_text("title", "stage", "summary")
                    + (("generic", BOOLEAN), ("specs", STRINGS), ("home", TEXT),
-                      ("order", INTEGER))),
+                      ("order", INTEGER), ("subblock", Array(SUBBLOCK)))),
     "endpoint": Table(_text("title", "direction", "block", "peripheral", "summary")
                       + (("registers", STRINGS), ("functions", STRINGS), ("specs", STRINGS),
                          ("home", TEXT), ("layouts", STRINGS), ("order", INTEGER))),

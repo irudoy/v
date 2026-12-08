@@ -37,7 +37,8 @@ STOPWORDS = frozenset({
 BLOCK_LOOKUP_QUERY = """
 MATCH (b:Kb:Entity {kind: 'block'})
 WHERE b.key = $key OR b.name = $name
-RETURN b.key AS key, b.name AS name, b.title AS title, b.home AS home, b.summary AS summary
+RETURN b.key AS key, b.name AS name, b.title AS title, b.home AS home,
+       b.summary AS summary, b.subblock AS subblocks
 """
 
 BLOCK_FUNCTIONS_QUERY = """
@@ -349,6 +350,7 @@ def block(
     resolution: float | None = None,
     include_flags: bool = False,
     include_bus: bool = False,
+    auto: bool = False,
     carrier_map: dict[int, dict] | None = None,
     root=repo.ROOT,
 ) -> Answer:
@@ -367,7 +369,9 @@ def block(
     layout = repo.layout(layout_id or blk.get("home") or "7mfk", root).id
 
     procedure = LOUVAIN_PROCEDURE if algorithm == "louvain" else LEIDEN_PROCEDURE
-    _check_procedure(graph, procedure)
+    curated_defs = [] if auto else (blk.get("subblocks") or [])
+    if not curated_defs:
+        _check_procedure(graph, procedure)
 
     fn_rows = graph.run(BLOCK_FUNCTIONS_QUERY, block=block_key, layout=layout)
     if not fn_rows:
@@ -446,51 +450,77 @@ def block(
 
     bus_signals.sort(key=lambda item: (-item["block_funcs"], -item["rw_funcs"], item["address"]))
 
-    # Run MAGE community detection over the clean bipartite subgraph.
-    if internal_calls or clean_internal_ram:
-        if algorithm == "louvain":
-            comm_rows = graph.run(
-                LOUVAIN_SUBGRAPH_QUERY,
-                layout=layout,
-                fn_addrs=fn_addrs,
-                ram_addrs=clean_internal_ram,
-                rw=list(carriers.RW_MODES),
-            )
-        else:
-            res_value = 0.05 if resolution is None else float(resolution)
-            comm_rows = graph.run(
-                LEIDEN_SUBGRAPH_QUERY,
-                layout=layout,
-                fn_addrs=fn_addrs,
-                ram_addrs=clean_internal_ram,
-                rw=list(carriers.RW_MODES),
-                resolution=res_value,
-            )
-        raw_comm = {row["address"]: row["community"] for row in comm_rows}
-    else:
-        raw_comm = {}
-
-    grouped: dict[int, list[int]] = defaultdict(list)
-    isolated: list[int] = []
-    for addr in fn_addrs:
-        cid = raw_comm.get(addr, -1)
-        if cid == -1:
-            isolated.append(addr)
-        else:
-            grouped[cid].append(addr)
-
-    # Fold single-member Louvain/Leiden groups into isolated so clusters represent
-    # actual multi-function communities (unless the entire block has <= 1 edge).
+    # Partition functions: prefer curated subblocks unless `--auto` is requested.
+    using_curated = False
+    curated_meta: list[dict] = []
     raw_clusters: list[list[int]] = []
-    for cid, addrs in grouped.items():
-        if len(addrs) == 1:
-            isolated.extend(addrs)
-        else:
-            raw_clusters.append(sorted(addrs))
-    isolated.sort()
+    isolated: list[int] = []
+    if curated_defs:
+        addr_by_meaning = {info["meaning"]: addr for addr, info in fn_by_addr.items()}
+        assigned: set[int] = set()
+        for entry in curated_defs:
+            addrs = [
+                addr_by_meaning[m_key]
+                for m_key in (entry.get("members") or ())
+                if m_key in addr_by_meaning and addr_by_meaning[m_key] not in assigned
+            ]
+            if not addrs:
+                continue
+            assigned.update(addrs)
+            raw_clusters.append(addrs)
+            curated_meta.append({
+                "slug": entry.get("id") or f"subblock_{len(raw_clusters)}",
+                "title": entry.get("title") or entry.get("id") or "",
+                "summary": entry.get("summary") or "",
+            })
+        if raw_clusters:
+            using_curated = True
+            isolated = sorted(addr for addr in fn_addrs if addr not in assigned)
 
-    # Canonical deterministic order: largest first, then lowest function address.
-    raw_clusters.sort(key=lambda addrs: (-len(addrs), addrs[0]))
+    if not using_curated:
+        _check_procedure(graph, procedure)
+        if internal_calls or clean_internal_ram:
+            if algorithm == "louvain":
+                comm_rows = graph.run(
+                    LOUVAIN_SUBGRAPH_QUERY,
+                    layout=layout,
+                    fn_addrs=fn_addrs,
+                    ram_addrs=clean_internal_ram,
+                    rw=list(carriers.RW_MODES),
+                )
+            else:
+                res_value = 0.05 if resolution is None else float(resolution)
+                comm_rows = graph.run(
+                    LEIDEN_SUBGRAPH_QUERY,
+                    layout=layout,
+                    fn_addrs=fn_addrs,
+                    ram_addrs=clean_internal_ram,
+                    rw=list(carriers.RW_MODES),
+                    resolution=res_value,
+                )
+            raw_comm = {row["address"]: row["community"] for row in comm_rows}
+        else:
+            raw_comm = {}
+
+        grouped: dict[int, list[int]] = defaultdict(list)
+        for addr in fn_addrs:
+            cid = raw_comm.get(addr, -1)
+            if cid == -1:
+                isolated.append(addr)
+            else:
+                grouped[cid].append(addr)
+
+        # Fold single-member Louvain/Leiden groups into isolated so clusters represent
+        # actual multi-function communities (unless the entire block has <= 1 edge).
+        for cid, addrs in grouped.items():
+            if len(addrs) == 1:
+                isolated.extend(addrs)
+            else:
+                raw_clusters.append(sorted(addrs))
+        isolated.sort()
+
+        # Canonical deterministic order: largest first, then lowest function address.
+        raw_clusters.sort(key=lambda addrs: (-len(addrs), addrs[0]))
 
     # Map every function address to its cluster id (1..K, or 0 for isolated).
     cluster_of: dict[int, int] = {}
@@ -564,7 +594,15 @@ def block(
         ordered = rank_coordinators(addrs, internal_calls, ram_degree)
         coord_addrs = ordered[:2] if len(ordered) >= 4 else ordered[:1]
         member_names = [fn_by_addr[a]["name"] for a in ordered]
-        label = cluster_label(member_names, fn_by_addr[ordered[0]]["name"], block_name)
+        if using_curated:
+            meta = curated_meta[idx - 1]
+            label = meta["slug"]
+            title = meta["title"]
+            summary = meta["summary"]
+        else:
+            label = cluster_label(member_names, fn_by_addr[ordered[0]]["name"], block_name)
+            title = label
+            summary = ""
         addr_set = set(addrs)
 
         # Attached calibration maps in this cluster.
@@ -596,6 +634,9 @@ def block(
         clusters_out.append({
             "id": idx,
             "label": label,
+            "title": title,
+            "summary": summary,
+            "curated": using_curated,
             "size": len(addrs),
             "coordinators": [
                 {"address": a, "ref": f"{layout}:{a:08x}", "meaning": fn_by_addr[a]["meaning"],
@@ -623,11 +664,18 @@ def block(
     ]
 
     # Build token-budgeted Answer (overview in FACTS/LINKS, full member lists in DETAIL).
-    algo_desc = algorithm if algorithm == "louvain" else f"leiden(res={0.05 if resolution is None else float(resolution):g})"
+    algo_desc = (
+        "curated"
+        if using_curated
+        else algorithm
+        if algorithm == "louvain"
+        else f"leiden(res={0.05 if resolution is None else float(resolution):g})"
+    )
+    kind_noun = "subblocks" if using_curated else "auto-clusters"
     answer = Answer(f"kb cluster {block_slug} --layout {layout} --budget <tokens>")
     answer.section(None, IDENTITY, [
         f"{block_key} ({blk.get('title') or block_slug}) on {layout}: "
-        f"{len(fn_addrs)} functions -> {len(clusters_out)} auto-clusters"
+        f"{len(fn_addrs)} functions -> {len(clusters_out)} {kind_noun}"
         + (f", {len(isolated_out)} isolated" if isolated_out else "")
         + f" [{algo_desc}]"
     ])
@@ -709,13 +757,14 @@ def block(
         )
 
     answer.data = {
-        "producer": "derived",
+        "producer": "claim" if using_curated else "derived",
+        "curated": using_curated,
         "block": block_key,
         "slug": block_slug,
         "title": blk.get("title") or block_slug,
         "layout": layout,
-        "algorithm": algorithm,
-        "procedure": procedure,
+        "algorithm": "curated" if using_curated else algorithm,
+        "procedure": None if using_curated else procedure,
         "resolution": resolution if algorithm == "leiden" else None,
         "include_flags": include_flags,
         "include_bus": include_bus,

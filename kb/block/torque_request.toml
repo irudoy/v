@@ -9,3 +9,182 @@ specs = [
 ]
 home = "7mfk"
 order = 19
+
+[[subblock]]
+id = "driveline_damping_filter"
+title = "Driveline damping IIR filter"
+summary = """
+Request controller dispatch, biquad IIR driveline damping filter, gear-band \
+selection, and torque-limiter feedback scale."""
+members = [
+    "driveline_damping_biquad_coeff_loader/fn",
+    "driveline_damping_biquad_iir_filter/fn",
+    "driveline_damping_filter_input_prep/fn",
+    "driveline_damping_filter_output_scale/fn",
+    "driveline_damping_gear_band_selector/fn",
+    "request_controller_dispatch/fn",
+    "torque_limiter_feedback_state_update/fn",
+    "torque_limiter_signed_state_scale/fn",
+]
+
+[[subblock]]
+id = "driveline_gear_ratio"
+title = "Driveline gear ratio & conditioning"
+summary = """
+Measured and table driveline gear ratio coordination, band clamping, and \
+primary/secondary torque-request surface conditioning."""
+members = [
+    "driveline_gear_ratio_band_clamp/fn",
+    "driveline_gear_ratio_coordinator/fn",
+    "measured_driveline_gear_ratio_builder/fn",
+    "torque_request_primary_surface_conditioner/fn",
+    "torque_request_secondary_surface_conditioner/fn",
+    "transmission_gear_ratio_table_lookup/fn",
+    "validation_driveline_gear_ratio_builder/fn",
+    "validation_torque_req_select_timer_update/fn",
+]
+
+[[subblock]]
+id = "aux_and_tcm_limiters"
+title = "Auxiliary & TCM torque limiters"
+summary = """
+Signed request limit arbiter, TCM mode 9/10/14 and gear-mask limiters, shift \
+engagement limiters, and auxiliary CAN torque requests."""
+members = [
+    "aux_torque_request_arbiter_dispatch/fn",
+    "aux_torque_request_enable_timer/fn",
+    "aux_torque_request_fault_debounce/fn",
+    "aux_torque_request_inhibit_gate/fn",
+    "aux_torque_request_ramp_publisher/fn",
+    "can_aux_torque_request_decoder/fn",
+    "engine_to_wheel_torque_scaler/fn",
+    "external_torque_floor_arbitrator/fn",
+    "request_context_upper_bound_update/fn",
+    "request_gate_and_upper_limit_update/fn",
+    "signed_request_limit_arbiter/fn",
+    "torque_damping_enable_gate_update/fn",
+    "torque_multiplier_pair_product_floor/fn",
+    "torque_request_gear_mask_limiter/fn",
+    "torque_request_limiters_coordinator/fn",
+    "torque_request_limits_init/fn",
+    "torque_request_shift_engagement_limiter/fn",
+    "torque_request_tcm_mode10_limiter/fn",
+    "torque_request_tcm_mode14_limiter/fn",
+    "torque_request_tcm_mode9_limiter/fn",
+]
+
+[[subblock]]
+id = "validation_torque_path"
+title = "Validation torque path & ratios"
+summary = """
+Validation torque request coordinator, wheel-to-engine torque inverse, \
+signed endpoint blending, and validation ratio lookups."""
+members = [
+    "requested_torque_primary_ratio_lookup/fn",
+    "requested_torque_validation_ratio_lookup/fn",
+    "torque_request_signed_endpoint_blend/fn",
+    "torque_request_signed_endpoint_weight_update/fn",
+    "torque_request_signed_surface_endpoints/fn",
+    "validation_blended_torque_selector/fn",
+    "validation_torque_bypass_selector/fn",
+    "validation_torque_offset_and_floor_apply/fn",
+    "validation_torque_periodic_hook_stub/fn",
+    "validation_torque_post_hook_stub/fn",
+    "validation_torque_request_coordinator/fn",
+    "validation_wheel_to_engine_torque_inverse/fn",
+    "validation_wheel_torque_scale_and_blend/fn",
+]
+
+[[subblock]]
+id = "surface_endpoint_blending"
+title = "ROM-gated surface endpoint blending"
+summary = """
+Primary and ROM-gated surface endpoint blending, blend weight ramps, and \
+active blend mode gates."""
+members = [
+    "primary_blended_torque_selector/fn",
+    "primary_torque_blend_active_flag_update/fn",
+    "torque_blend_mode_enable_gate_update/fn",
+    "torque_blend_weight_ramp_update/fn",
+    "torque_request_gated_state_blend/fn",
+    "torque_request_rom_gated_blend_weight_update/fn",
+    "torque_request_rom_gated_endpoint_blend/fn",
+    "torque_request_rom_gated_surface_endpoints/fn",
+    "torque_request_state_blend_step_lookup/fn",
+    "validation_torque_blend_active_flag_update/fn",
+]
+
+[[subblock]]
+id = "slew_and_corrections"
+title = "Slew limiting, mode flags & corrections"
+summary = """
+Torque request slew-rate limiting, centered addends, Q16 multipliers, \
+mode/gear flags, and channel-2 periodic dispatch."""
+members = [
+    "request_centered_correction_update/fn",
+    "torque_blend_external_mode_flag_update/fn",
+    "torque_correction_and_multiplier_dispatch/fn",
+    "torque_gated_centered_addend_lookup/fn",
+    "torque_q16_multiplier_update/fn",
+    "torque_request_channel2_override_update/fn",
+    "torque_request_channel2_periodic_dispatch/fn",
+    "torque_request_gear_mode_flag_update/fn",
+    "torque_request_mode_flags_coordinator/fn",
+    "torque_request_positive_inhibit_clamp/fn",
+    "torque_request_slew_and_addend_dispatch/fn",
+    "torque_request_slew_rate_limiter/fn",
+    "torque_request_slew_target_upper_limit/fn",
+]
+
+[[subblock]]
+id = "boundaries_and_cylinder_cut"
+title = "Request boundaries, speed gate & cut"
+summary = """
+Request boundary dispatch, VDC/TCS bounds ramp, speed-gated pass, and \
+cylinder-cut torque reduction stepping."""
+members = [
+    "request_boundary_dispatch/fn",
+    "request_limit_selector/fn",
+    "signed_request_boundary/fn",
+    "signed_request_secondary_boundary/fn",
+    "torque_request_cylinder_cut_step_update/fn",
+    "torque_request_dynamic_counter_reset/fn",
+    "torque_request_speed_and_cut_dispatch/fn",
+    "torque_request_speed_gated_pass/fn",
+    "validation_torque_request_min_selector/fn",
+    "vdc_tcs_torque_request_bounds_ramp/fn",
+]
+
+[[subblock]]
+id = "external_and_channel_requests"
+title = "External, VDC/TCS & channel 1/2 requests"
+summary = """
+External torque requests coordinator, VDC/TCS request dispatch/decoder, raw \
+channel 1/2 blending, normalization, and final word output."""
+members = [
+    "external_torque_requests_coordinator/fn",
+    "raw_request_channel_1_limit_compositor/fn",
+    "request_conditional_surface_inverse_builder/fn",
+    "request_state_mix_and_normalize/fn",
+    "request_state_mix_and_normalize_thunk/fn",
+    "signed_torque_request_lower_bound_builder/fn",
+    "torque_final_word_and_centered_correction/fn",
+    "torque_override_bounds_and_normalization/fn",
+    "torque_q12_product_and_bound_update/fn",
+    "torque_request_ch1_latch_flag_update/fn",
+    "torque_request_ch1_precondition_dispatch/fn",
+    "torque_request_ch1_rpm_delta_update/fn",
+    "torque_request_channel1_override_update/fn",
+    "torque_request_channel1_periodic_dispatch/fn",
+    "torque_request_channel2_norm_dispatch/fn",
+    "torque_request_lower_bound_prep_dispatch/fn",
+    "torque_request_normalized_boundary_apply/fn",
+    "torque_request_raw_channel1_endpoint_blend/fn",
+    "torque_request_raw_channel2_endpoint_blend/fn",
+    "torque_request_raw_channel_common_weight/fn",
+    "torque_request_scaled_threshold_flag_update/fn",
+    "torque_request_three_coordinate_normalizer/fn",
+    "vdc_tcs_can_torque_request_decoder/fn",
+    "vdc_tcs_request_active_gate_eval/fn",
+    "vdc_tcs_torque_request_dispatch/fn",
+]

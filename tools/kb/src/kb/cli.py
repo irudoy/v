@@ -323,7 +323,8 @@ def command_path(args, root=repo.ROOT):
 def command_cluster(args, root=repo.ROOT):
     return _answer(args, "cluster", lambda g: cluster.block(
         g, args.block, args.layout, algorithm=args.algorithm, resolution=args.resolution,
-        include_flags=args.include_flags, include_bus=args.include_bus, root=root), root)
+        include_flags=args.include_flags, include_bus=args.include_bus, auto=args.auto,
+        root=root), root)
 
 
 def command_find(args, root=repo.ROOT):
@@ -730,6 +731,8 @@ def build_parser():
                          help="include packed flag bytes in the clustering subgraph")
     grouped.add_argument("--include-bus", action="store_true",
                          help="include global broadcast bus signals in the clustering subgraph")
+    grouped.add_argument("--auto", action="store_true",
+                         help="ignore curated subblocks and run MAGE community detection")
     grouped.set_defaults(handler=command_cluster)
     search = reader("find", "entities ranked by name, former name, title, and summary",
                     layout=False)

@@ -1,8 +1,9 @@
+from types import SimpleNamespace
 import unittest
 
 import pytest
 
-from kb import cli, cluster, mcp, reader
+from kb import checks, cli, cluster, mcp, reader
 from kb.repo import KbError
 
 
@@ -125,30 +126,80 @@ class ClusterMockGraphTest(unittest.TestCase):
         self.assertEqual(cl["properties"]["include_flags"]["type"], "boolean")
         self.assertEqual(cl["properties"]["include_bus"]["type"], "boolean")
         self.assertEqual(
-            mcp.argv("cluster", {"block": "ignition-timing", "algorithm": "leiden", "resolution": 0.1}),
-            ["cluster", "ignition-timing", "--algorithm", "leiden", "--resolution", "0.1"],
+            mcp.argv("cluster", {"block": "ignition-timing", "algorithm": "leiden", "resolution": 0.1, "auto": True}),
+            ["cluster", "ignition-timing", "--algorithm", "leiden", "--resolution", "0.1", "--auto"],
         )
+        self.assertEqual(cl["properties"]["auto"]["type"], "boolean")
         self.assertEqual(tools["kb_impact"]["properties"]["include_flags"]["type"], "boolean")
         self.assertEqual(tools["kb_path"]["properties"]["include_flags"]["type"], "boolean")
+
+
+class SubblockCheckTest(unittest.TestCase):
+    def _model(self, subblocks):
+        stage = SimpleNamespace(
+            kind="stage", slug="control", key="control/stage",
+            props={"title": "Control", "lane": "flow", "summary": "Control"},
+            refs={}, sources={"kb/stage/control.toml"},
+        )
+        block = SimpleNamespace(
+            kind="block", slug="demo", key="demo/block",
+            props={"title": "Demo", "summary": "Demo", "subblock": subblocks},
+            refs={"stage": [("stage", "control")]}, sources={"kb/block/demo.toml"},
+        )
+        fn_a = SimpleNamespace(key="fn_a/fn", name="fn_a", kind="fn", props={"block": "demo/block"},
+                               home="7mfk", symbols={}, sources={"kb/fn/fn_a.toml"})
+        fn_b = SimpleNamespace(key="fn_b/fn", name="fn_b", kind="fn", props={"block": "other/block"},
+                               home="7mfk", symbols={}, sources={"kb/fn/fn_b.toml"})
+        other = SimpleNamespace(
+            kind="block", slug="other", key="other/block",
+            props={"title": "Other", "summary": "Other"},
+            refs={"stage": [("stage", "control")]}, sources={"kb/block/other.toml"},
+        )
+        return SimpleNamespace(
+            entities={("stage", "control"): stage, ("block", "demo"): block, ("block", "other"): other},
+            meanings=[fn_a, fn_b],
+            layouts={},
+            symbols={},
+            root=None,
+        )
+
+    def test_valid_and_invalid_subblocks(self):
+        ok = self._model([{"id": "group_a", "title": "Group A", "summary": "A", "members": ["fn_a/fn"]}])
+        self.assertEqual(checks.blocks(ok), [])
+        bad = self._model([
+            {"id": "Bad-ID", "title": "", "members": ["fn_a/fn", "fn_b/fn"]},
+            {"id": "group_dup", "title": "Dup", "members": ["fn_a/fn"]},
+        ])
+        messages = [issue.message for issue in checks.blocks(bad)]
+        self.assertTrue(any("semantic name" in msg for msg in messages))
+        self.assertTrue(any("non-empty title" in msg for msg in messages))
+        self.assertTrue(any("belongs to" in msg for msg in messages))
+        self.assertTrue(any("more than one subblock" in msg for msg in messages))
 
 
 @pytest.mark.graph
 class LiveClusterGraphTest(unittest.TestCase):
     def test_large_blocks_partition_cleanly_and_deterministically(self):
         with reader.graph_session() as g:
-            first = cluster.block(g, "ignition-timing", "7mfk").data
-            second = cluster.block(g, "ignition-timing", "7mfk").data
+            curated = cluster.block(g, "ignition-timing", "7mfk").data
+            auto_first = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
+            auto_second = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
             fcl = cluster.block(g, "fuel-closed-loop", "7mfk").data
-        self.assertEqual(first, second)
-        self.assertGreaterEqual(len(first["clusters"]), 4)
+            o2 = cluster.block(g, "o2-catalyst", "7mfk").data
+        self.assertTrue(curated["curated"])
+        self.assertEqual(curated["isolated"], [])
+        self.assertEqual(sum(c["size"] for c in curated["clusters"]), curated["function_count"])
+        self.assertFalse(auto_first["curated"])
+        self.assertEqual(auto_first, auto_second)
+        self.assertGreaterEqual(len(auto_first["clusters"]), 4)
         self.assertEqual(
-            sum(c["size"] for c in first["clusters"]) + len(first["isolated"]),
-            first["function_count"],
+            sum(c["size"] for c in auto_first["clusters"]) + len(auto_first["isolated"]),
+            auto_first["function_count"],
         )
-        self.assertGreater(first["excluded_carriers"].get("flag_byte", 0), 0)
-        self.assertGreater(first["excluded_carriers"].get("bus", 0), 0)
-        self.assertGreaterEqual(len(fcl["clusters"]), 4)
-        self.assertEqual(
-            sum(c["size"] for c in fcl["clusters"]) + len(fcl["isolated"]),
-            fcl["function_count"],
-        )
+        self.assertGreater(auto_first["excluded_carriers"].get("flag_byte", 0), 0)
+        self.assertGreater(auto_first["excluded_carriers"].get("bus", 0), 0)
+        self.assertTrue(fcl["curated"])
+        self.assertEqual(sum(c["size"] for c in fcl["clusters"]), fcl["function_count"])
+        # Uncurated large block falls back cleanly to deterministic MAGE auto-clusters.
+        self.assertFalse(o2["curated"])
+        self.assertGreaterEqual(len(o2["clusters"]), 4)

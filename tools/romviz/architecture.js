@@ -4988,6 +4988,7 @@
           html("span", {className: "badge", text: `${cl.members.length} functions`}),
           html("span", {className: "badge", text: `${(cl.maps || []).length} maps`}),
         ),
+        cl.summary ? html("p", {className: "detail-copy", text: cl.summary}) : null,
         actions(
           inThisCluster
             ? action("Back to block overview", () => navigate({type: "block", id: blockId}, `block:${blockId}`), true)

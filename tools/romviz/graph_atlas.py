@@ -604,40 +604,79 @@ class LayoutArchitecture(architecture_model.Architecture):
             if architecture_model.EDGE_KINDS[kind_idx] in ('data', 'control'):
                 if found['nodes'][src]['kind'] in ('map', 'axis') and found['nodes'][dst]['kind'] == 'function':
                     maps_by_fn[dst].add(src)
+        block_entities = {
+            identifier(item['key']): item
+            for item in self.knowledge.entities.values()
+            if item.get('kind') == 'block'
+        }
+        calls_by_fn = [
+            (src, dst)
+            for src, dst, kind_idx, _role_idx in found['edges']
+            if architecture_model.EDGE_KINDS[kind_idx] == 'call'
+        ]
         for block_row in found['blocks']:
             raw_clusters = self.knowledge.clusters.get((self.rom, block_row['id']))
-            if not raw_clusters:
-                continue
+            block_entity = block_entities.get(block_row['id']) or {}
+            curated_defs = block_entity.get('subblock') or []
             member_set = set(block_row['members'])
             clusters_out = []
             assigned = set()
-            for entry in raw_clusters['clusters']:
-                members = [
-                    index_by_id[f'function:{addr:08x}']
-                    for addr in entry['members']
-                    if f'function:{addr:08x}' in index_by_id
-                    and index_by_id[f'function:{addr:08x}'] in member_set
-                ]
-                if not members:
-                    continue
-                assigned.update(members)
-                coordinators = [
-                    index_by_id[f'function:{addr:08x}']
-                    for addr in entry['coordinators']
-                    if f'function:{addr:08x}' in index_by_id
-                    and index_by_id[f'function:{addr:08x}'] in member_set
-                ]
-                maps = sorted({mp for fn in members for mp in maps_by_fn.get(fn, ())})
-                clusters_out.append({
-                    'id': entry['id'],
-                    'slug': entry['slug'],
-                    'label': entry['label'],
-                    'curated': bool(entry.get('curated')),
-                    'isolated': False,
-                    'members': members,
-                    'coordinators': coordinators or members[:1],
-                    'maps': maps,
-                })
+            if curated_defs:
+                for idx, entry in enumerate(curated_defs, 1):
+                    members = [
+                        index_by_id[self.by_meaning[m_key]]
+                        for m_key in (entry.get('members') or ())
+                        if m_key in self.by_meaning
+                        and self.by_meaning[m_key] in index_by_id
+                        and index_by_id[self.by_meaning[m_key]] in member_set
+                        and index_by_id[self.by_meaning[m_key]] not in assigned
+                    ]
+                    if not members:
+                        continue
+                    assigned.update(members)
+                    ordered = kb_cluster.rank_coordinators(members, calls_by_fn, {})
+                    coords = ordered[:2] if len(ordered) >= 4 else ordered[:1]
+                    maps = sorted({mp for fn in ordered for mp in maps_by_fn.get(fn, ())})
+                    sub_id = entry.get('id') or f's{idx}'
+                    clusters_out.append({
+                        'id': sub_id,
+                        'slug': sub_id,
+                        'label': entry.get('title') or readable_name(sub_id) or sub_id,
+                        'summary': entry.get('summary') or '',
+                        'curated': True,
+                        'isolated': False,
+                        'members': ordered,
+                        'coordinators': coords,
+                        'maps': maps,
+                    })
+            elif raw_clusters:
+                for entry in raw_clusters['clusters']:
+                    members = [
+                        index_by_id[f'function:{addr:08x}']
+                        for addr in entry['members']
+                        if f'function:{addr:08x}' in index_by_id
+                        and index_by_id[f'function:{addr:08x}'] in member_set
+                    ]
+                    if not members:
+                        continue
+                    assigned.update(members)
+                    coordinators = [
+                        index_by_id[f'function:{addr:08x}']
+                        for addr in entry['coordinators']
+                        if f'function:{addr:08x}' in index_by_id
+                        and index_by_id[f'function:{addr:08x}'] in member_set
+                    ]
+                    maps = sorted({mp for fn in members for mp in maps_by_fn.get(fn, ())})
+                    clusters_out.append({
+                        'id': entry['id'],
+                        'slug': entry['slug'],
+                        'label': entry['label'],
+                        'curated': bool(entry.get('curated')),
+                        'isolated': False,
+                        'members': members,
+                        'coordinators': coordinators or members[:1],
+                        'maps': maps,
+                    })
             standalone = [
                 idx for idx in block_row['members']
                 if found['nodes'][idx]['kind'] == 'function' and idx not in assigned
@@ -656,13 +695,14 @@ class LayoutArchitecture(architecture_model.Architecture):
                 })
             if len(clusters_out) >= 2:
                 block_row['clusters'] = clusters_out
-            bus_indices = [
-                index_by_id[f'signal:{addr:08x}']
-                for addr in raw_clusters.get('bus_signals', ())
-                if f'signal:{addr:08x}' in index_by_id
-            ]
-            if bus_indices:
-                block_row['busSignals'] = bus_indices
+            if raw_clusters:
+                bus_indices = [
+                    index_by_id[f'signal:{addr:08x}']
+                    for addr in raw_clusters.get('bus_signals', ())
+                    if f'signal:{addr:08x}' in index_by_id
+                ]
+                if bus_indices:
+                    block_row['busSignals'] = bus_indices
         found.update({'id': self.view_key, 'layout': self.rom, 'image': self.image,
                       'images': list(self.images),
                       'fingerprint': self.knowledge.fingerprint,

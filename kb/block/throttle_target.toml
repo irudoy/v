@@ -6,3 +6,118 @@ target openings."""
 specs = ["defs/analysis/throttle/JK08A.throttle-control.md"]
 home = "7mfk"
 order = 20
+
+[[subblock]]
+id = "area_and_mode_gates"
+title = "Throttle area, floor & mode/DTC gates"
+summary = """
+Throttle area/mode coordinator, combined area-angle builder, RPM-scaled \
+offsets, hysteresis flags, and DTC inhibit aggregation."""
+members = [
+    "combined_throttle_area_angle_builder/fn",
+    "throttle_area_and_mode_coordinator/fn",
+    "throttle_area_gain_product_builder/fn",
+    "throttle_area_rpm_scaled_offset_byte/fn",
+    "throttle_coolant_hysteresis_flag_update/fn",
+    "throttle_opening_area_floor_apply/fn",
+    "throttle_position_hysteresis_flag_update/fn",
+    "throttle_target_dtc_inhibit_aggregator/fn",
+    "throttle_target_fault_flag_clear/fn",
+    "throttle_target_legacy_flag_mirror/fn",
+    "throttle_target_mode_gate_update/fn",
+]
+
+[[subblock]]
+id = "bank_balance_learning"
+title = "Dual-bank throttle balance learning"
+summary = """
+Bank-to-bank throttle balance learning dispatch, entry gate, error \
+integrator, fast/slow learn commits, EEPROM load, and offset clamps."""
+members = [
+    "throttle_bank_balance_eeprom_init_loader/fn",
+    "throttle_bank_balance_entry_gate_update/fn",
+    "throttle_bank_balance_error_integrator/fn",
+    "throttle_bank_balance_fast_learn_commit/fn",
+    "throttle_bank_balance_flow_scale_update/fn",
+    "throttle_bank_balance_learning_dispatch/fn",
+    "throttle_bank_balance_slow_trim_update/fn",
+    "throttle_bank_balance_symmetric_clamp/fn",
+    "throttle_bank_balance_total_offset_sum/fn",
+    "throttle_bank_offset_sum_limiter/fn",
+]
+
+[[subblock]]
+id = "primary_target_and_request"
+title = "Primary target, area & request"
+summary = """
+Primary throttle target coordinator, area compositor, channel targets, \
+request coordinate conversion, and inverse blend weights."""
+members = [
+    "absolute_throttle_publisher/fn",
+    "alpha_n_flow_coordinate_update/fn",
+    "channel_throttle_target_builder/fn",
+    "common_throttle_target_coordinate/fn",
+    "primary_request_inverse_lookup/fn",
+    "primary_throttle_torque_request_builder/fn",
+    "request_coordinate_coordinator/fn",
+    "throttle_area_compositor/fn",
+    "throttle_area_per_speed_builder/fn",
+    "throttle_descending_state_map_limiter/fn",
+    "throttle_inverse_blend_weight_alt_builder/fn",
+    "throttle_inverse_blend_weight_coordinator/fn",
+    "throttle_opening_monitor_builder/fn",
+    "throttle_target_coordinator/fn",
+    "throttle_threshold_latch_update/fn",
+]
+
+[[subblock]]
+id = "primary_predicted_bfs"
+title = "Primary predicted BFS & inverse flow"
+summary = """
+Primary throttle predicted BFS coordinator, area-per-speed inverse lookup, \
+reference loader, and predicted BFS publication."""
+members = [
+    "airflow_coordinate_u16_product_high_update/fn",
+    "primary_throttle_predicted_bfs_coordinator/fn",
+    "throttle_area_per_speed_inverse_lookup/fn",
+    "throttle_bfs_reference_loader/fn",
+    "throttle_predicted_bfs_publisher/fn",
+]
+
+[[subblock]]
+id = "validation_request_and_bounds"
+title = "Validation request, area & upper bounds"
+summary = """
+Validation throttle request and upper-bound coordinators, area-to-angle \
+conversion, paired lookup bounds, and signed arbitration."""
+members = [
+    "raw_request_signed_term_update/fn",
+    "throttle_lookup_scaled_upper_bound/fn",
+    "throttle_paired_lookup_bounded_sum/fn",
+    "throttle_paired_lookup_bounded_sum_thunk/fn",
+    "throttle_piecewise_output_and_baseline_update/fn",
+    "throttle_reciprocal_pair_lookup_or_bypass/fn",
+    "throttle_target_signed_bound_arbitrate/fn",
+    "validation_throttle_area_compositor/fn",
+    "validation_throttle_area_to_angle/fn",
+    "validation_throttle_flow_coordinate_selector/fn",
+    "validation_throttle_request_coordinator/fn",
+    "validation_throttle_torque_request_builder/fn",
+    "validation_throttle_upper_bound_coordinator/fn",
+    "validation_torque_row_inverse_lookup/fn",
+]
+
+[[subblock]]
+id = "validation_predicted_bfs"
+title = "Validation predicted BFS & inverse factor"
+summary = """
+Validation throttle predicted BFS coordinator, area-per-speed builder, \
+inverse factor, and predicted BFS publisher."""
+members = [
+    "throttle_piecewise_coordinate_lookup/fn",
+    "validation_throttle_area_per_speed_builder/fn",
+    "validation_throttle_inverse_factor_builder/fn",
+    "validation_throttle_predicted_bfs_builder/fn",
+    "validation_throttle_predicted_bfs_coordinator/fn",
+    "validation_throttle_predicted_bfs_publisher/fn",
+]
