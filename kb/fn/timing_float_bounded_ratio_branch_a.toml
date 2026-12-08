@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006666c"
+former = ["opalescent-raven/fn/1ek7a-0006666c"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0006666c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0006666c"
+
+[[symbol]]
 layout = "1me3b"
 address = "0006533c"
 level = "code"

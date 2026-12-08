@@ -34,6 +34,20 @@ sections = ["Data flow"]
 anchor = "FUN_00096CE0"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b7370"
+former = ["competent-caterpillar/fn/1ek7a-000b7370"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000b7370"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b7370"
+
+[[symbol]]
 layout = "1me3b"
 address = "000b2f2c"
 level = "code"

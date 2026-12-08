@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006641a"
+former = ["tremendous-shellfish/fn/1ek7a-0006641a"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0006641a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0006641a"
+
+[[symbol]]
 layout = "1me3b"
 address = "000650ea"
 level = "code"

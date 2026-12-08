@@ -330,16 +330,6 @@ value = "d47702ccde774e0b"
 
 [[link]]
 type = "reader"
-to = "aquamarine-binturong/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00077564"
-
-[[link]]
-type = "reader"
 to = "signed_timing_state_accumulator/fn"
 layouts = ["jk78c"]
 role = "accessor"
@@ -352,8 +342,12 @@ at = "jk78c:00064840"
 [[link]]
 type = "reader"
 to = "timing_state_compositor/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00077564"
 
 [[link.evidence]]
 kind = "l0"

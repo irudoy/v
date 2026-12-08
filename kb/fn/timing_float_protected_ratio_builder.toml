@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006705a"
+former = ["tacky-starfish/fn/1ek7a-0006705a"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0006705a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0006705a"
+
+[[symbol]]
 layout = "1me3b"
 address = "00065d2a"
 level = "code"

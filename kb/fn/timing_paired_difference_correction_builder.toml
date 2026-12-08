@@ -20,6 +20,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00078950"
+former = ["hypnotic-kiwi/fn/1ek7a-00078950"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00078950"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00078950"
+
+[[symbol]]
 layout = "1me3b"
 address = "000772c4"
 level = "code"

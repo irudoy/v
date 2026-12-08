@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000672b4"
+former = ["sloppy-oryx/fn/1ek7a-000672b4"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000672b4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000672b4"
+
+[[symbol]]
 layout = "1me3b"
 address = "00065f84"
 level = "code"

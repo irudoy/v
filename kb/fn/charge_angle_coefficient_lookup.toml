@@ -6,8 +6,36 @@ degrees and times 128, and stores the word times 1.5e-8 at ffff9cc4. \
 charge_target_angle_coefficient_lookup repeats the lookup for \
 charge_target_model."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005a450"
+former = ["indigo-tody/fn/1ek7a-0005a450"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:0005a450"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005a450"
+
+[[symbol]]
+layout = "1me3b"
+address = "00059154"
+level = "code"
+note = """
+Exact 90-byte 45-instruction homologue of 1ek7a:0005a450 and jk78c:0004d4d8 \
+called by charge_model (1me3b:0005786c)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059154"
 
 [[symbol]]
 layout = "jk78c"

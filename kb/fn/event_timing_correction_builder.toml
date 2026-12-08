@@ -238,6 +238,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00079bfc"
+former = ["devout-panda/fn/1ek7a-00079bfc"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00079bfc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00079bfc"
+
+[[symbol]]
 layout = "1me3b"
 address = "00078560"
 level = "code"

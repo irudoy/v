@@ -414,19 +414,13 @@ ROM8[00008968]=0x80 enables the calibration gate."""
 
 [[link]]
 type = "reader"
-to = "devout-panda/fn"
-layouts = ["1ek7a"]
+to = "event_timing_correction_builder/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007a0a8"
-
-[[link]]
-type = "reader"
-to = "event_timing_correction_builder/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

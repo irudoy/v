@@ -665,28 +665,12 @@ at = "1ek7a:00085b60"
 
 [[link]]
 type = "reader"
-to = "crazy-sambar/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00085d6c"
-
-[[link]]
-type = "reader"
 to = "injection_end_angle_and_mode_state_update/fn"
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
-supports = "identity"
-at = "jk78c:000732f4"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0007f9d0"
+at = "1ek7a:00085d6c"
 
 [[link.evidence]]
 kind = "l0"
@@ -696,9 +680,19 @@ at = "1me3b:00084920"
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk00d:00058d0c"
+at = "1nd:0007f9d0"
 
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
 at = "jk00c:00058d10"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00058d0c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000732f4"

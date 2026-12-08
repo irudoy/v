@@ -504,15 +504,6 @@ reverse_supports = "identity"
 
 [[link]]
 type = "reader"
-to = "bulky-serval/fn"
-layouts = ["1ek7a"]
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00080154"
-
-[[link]]
-type = "reader"
 to = "cold_hot_timing_map_selector/fn"
 layouts = ["7mfk"]
 relies = "structure"
@@ -622,9 +613,13 @@ role = "indexed_by"
 [[link]]
 type = "reader"
 to = "transient_fuel_term_coordinator/fn"
-layouts = ["7mfk"]
+layouts = ["1ek7a", "7mfk"]
 relies = "structure"
 supports = "identity"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00080154"
 
 [[link]]
 type = "reader"

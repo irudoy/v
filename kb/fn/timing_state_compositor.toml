@@ -187,6 +187,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000772c8"
+former = ["aquamarine-binturong/fn/1ek7a-000772c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000772c8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000772c8"
+
+[[symbol]]
 layout = "1me3b"
 address = "00075c4c"
 level = "code"

@@ -534,23 +534,17 @@ at = "1ek7a:000b4232"
 
 [[link]]
 type = "reader"
-to = "armored-dragon/fn"
-layouts = ["1ek7a"]
+to = "rotational_speed_request_limiter/fn"
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000b4314"
 
-[[link]]
-type = "reader"
-to = "rotational_speed_request_limiter/fn"
-role = "accessor"
-
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk78c:00095054"
+at = "1me3b:000b0064"
 
 [[link.evidence]]
 kind = "l0"
@@ -560,4 +554,4 @@ at = "1nd:000a91dc"
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "1me3b:000b0064"
+at = "jk78c:00095054"

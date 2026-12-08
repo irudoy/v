@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000674b0"
+former = ["capable-carp/fn/1ek7a-000674b0"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000674b0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000674b0"
+
+[[symbol]]
 layout = "1me3b"
 address = "00066180"
 level = "code"

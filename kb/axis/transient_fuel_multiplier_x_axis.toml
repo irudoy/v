@@ -321,25 +321,21 @@ unresolved."""
 
 [[link]]
 type = "reader"
-to = "bulky-serval/fn"
-layouts = ["1ek7a"]
+to = "transient_fuel_term_coordinator/fn"
+layouts = ["1ek7a", "jk78c", "1nd", "1me3b"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000802b4"
 
-[[link]]
-type = "reader"
-to = "transient_fuel_term_coordinator/fn"
-layouts = ["jk78c", "1nd", "1me3b"]
-role = "accessor"
-
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk78c:0006eb80"
-note = "The literal-pool word contains the complete axis address."
+at = "1me3b:0007f23c"
+note = """
+The literal-pool word contains the complete row-axis address passed by \
+reader 0007f0d0 to 00028e10."""
 
 [[link.evidence]]
 kind = "l0"
@@ -352,7 +348,5 @@ reader 0007a73a to 000284fc."""
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "1me3b:0007f23c"
-note = """
-The literal-pool word contains the complete row-axis address passed by \
-reader 0007f0d0 to 00028e10."""
+at = "jk78c:0006eb80"
+note = "The literal-pool word contains the complete axis address."

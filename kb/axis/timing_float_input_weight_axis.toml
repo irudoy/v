@@ -349,19 +349,13 @@ interpolation contract; no engineering conversion is inferred."""
 
 [[link]]
 type = "reader"
-to = "masterful-spoonbill/fn"
-layouts = ["1ek7a"]
+to = "timing_float_correction_builder/fn"
+layouts = ["1ek7a", "1me3b", "1nd"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00066ee0"
-
-[[link]]
-type = "reader"
-to = "timing_float_correction_builder/fn"
-layouts = ["1me3b", "1nd"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

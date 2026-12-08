@@ -236,6 +236,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000999c0"
+former = ["fluorescent-cuckoo/fn/1ek7a-000999c0"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000999c0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000999c0"
+
+[[symbol]]
 layout = "1me3b"
 address = "00095f8c"
 level = "code"

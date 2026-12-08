@@ -7,6 +7,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000795c8"
+former = ["festive-weasel/fn/1ek7a-000795c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000795c8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000795c8"
+
+[[symbol]]
 layout = "1me3b"
 address = "00077f38"
 level = "code"

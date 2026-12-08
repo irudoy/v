@@ -8,6 +8,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00066c48"
+former = ["masterful-spoonbill/fn/1ek7a-00066c48"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00066c48"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00066c48"
+
+[[symbol]]
 layout = "1me3b"
 address = "00065918"
 level = "code"

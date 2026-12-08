@@ -413,19 +413,13 @@ at = "1ek7a:00075b3a"
 
 [[link]]
 type = "reader"
-to = "scarlet-robin/fn"
-layouts = ["1ek7a"]
+to = "timing_vvel_state_compositor/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00075c74"
-
-[[link]]
-type = "reader"
-to = "timing_vvel_state_compositor/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

@@ -549,19 +549,13 @@ at = "jk78c:00068f8c"
 
 [[link]]
 type = "reader"
-to = "festive-weasel/fn"
-layouts = ["1ek7a"]
+to = "timing_transition_delta_gate/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000797f0"
-
-[[link]]
-type = "reader"
-to = "timing_transition_delta_gate/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

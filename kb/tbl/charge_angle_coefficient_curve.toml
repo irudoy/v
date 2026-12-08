@@ -4,11 +4,38 @@ summary = """
 charge_target_angle_coefficient_lookup. Stock values fall from 30444 at 295 \
 degrees to 0 at 385 degrees."""
 level = "code"
+home = "jk78c"
 role = "table"
 access = "explicit"
 cols = 16
 rows = 1
 storage = "uint16"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00014b92"
+level = "code"
+note = """
+Read by charge_angle_coefficient_lookup (1ek7a:0005a450) with identical \
+0x76ec74bd curve data over timing_float_branch_coefficient_axis."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005a4d2"
+
+[[symbol]]
+layout = "1me3b"
+address = "00014772"
+level = "code"
+note = """
+Read by charge_angle_coefficient_lookup (1me3b:00059154) with identical \
+0x76ec74bd curve data over timing_float_branch_coefficient_axis."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000591d6"
 
 [[symbol]]
 layout = "jk78c"

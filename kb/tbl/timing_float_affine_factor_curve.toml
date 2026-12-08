@@ -417,16 +417,6 @@ at = "1ek7a:000672f6"
 
 [[link]]
 type = "reader"
-to = "masterful-spoonbill/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00066f1c"
-
-[[link]]
-type = "reader"
 to = "timing_float_attenuated_product_builder/fn"
 layouts = ["1me3b", "1nd", "jk78c"]
 role = "accessor"
@@ -449,8 +439,12 @@ at = "jk78c:0005930c"
 [[link]]
 type = "reader"
 to = "timing_float_correction_builder/fn"
-layouts = ["1me3b", "1nd"]
+layouts = ["1ek7a", "1me3b", "1nd"]
 role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00066f1c"
 
 [[link.evidence]]
 kind = "l0"

@@ -415,19 +415,13 @@ at = "1ek7a:000670c4"
 
 [[link]]
 type = "reader"
-to = "tacky-starfish/fn"
-layouts = ["1ek7a"]
+to = "timing_float_protected_ratio_builder/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00067224"
-
-[[link]]
-type = "reader"
-to = "timing_float_protected_ratio_builder/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

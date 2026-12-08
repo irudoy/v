@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00066508"
+former = ["sweet-bullmastiff/fn/1ek7a-00066508"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00066508"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00066508"
+
+[[symbol]]
 layout = "1me3b"
 address = "000651d8"
 level = "code"

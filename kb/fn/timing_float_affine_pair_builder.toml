@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00066192"
+former = ["jolly-squid/fn/1ek7a-00066192"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00066192"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00066192"
+
+[[symbol]]
 layout = "1me3b"
 address = "00064e62"
 level = "code"

@@ -8,6 +8,20 @@ home = "jk78c"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b815c"
+former = ["aquatic-walrus/fn/1ek7a-000b815c"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000b815c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b815c"
+
+[[symbol]]
 layout = "1me3b"
 address = "000b3cfc"
 level = "code"

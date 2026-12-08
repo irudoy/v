@@ -322,18 +322,20 @@ unresolved."""
 [[link]]
 type = "reader"
 to = "fuel_centered_cam_factor_and_accumulator_update/fn"
-layouts = ["jk78c", "1nd", "1me3b"]
+layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
 role = "accessor"
 
 [[link.evidence]]
-kind = "indirect"
+kind = "l0"
+at = "1ek7a:00083d90"
+
+[[link.evidence]]
+kind = "l0"
 supports = "identity"
-at = "jk78c:00071830"
-value = 8
-mode = "base"
+at = "1me3b:00082950"
 note = """
-The literal-pool word supplies the adjacent base and the reviewed reader \
-adds eight bytes to address this axis."""
+The literal-pool word contains the complete row-axis address passed by \
+reader 000826c4 to 00028e10."""
 
 [[link.evidence]]
 kind = "l0"
@@ -344,19 +346,11 @@ The literal-pool word contains the complete row-axis address passed by \
 reader 0007db36 to 000284fc."""
 
 [[link.evidence]]
-kind = "l0"
+kind = "indirect"
 supports = "identity"
-at = "1me3b:00082950"
+at = "jk78c:00071830"
+value = 8
+mode = "base"
 note = """
-The literal-pool word contains the complete row-axis address passed by \
-reader 000826c4 to 00028e10."""
-
-[[link]]
-type = "reader"
-to = "polar-skua/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00083d90"
+The literal-pool word supplies the adjacent base and the reviewed reader \
+adds eight bytes to address this axis."""

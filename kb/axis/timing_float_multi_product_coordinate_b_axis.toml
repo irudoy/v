@@ -353,19 +353,13 @@ interpolation contract; no engineering conversion is inferred."""
 
 [[link]]
 type = "reader"
-to = "rational-earthworm/fn"
-layouts = ["1ek7a"]
+to = "timing_float_multi_product_builder/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00067848"
-
-[[link]]
-type = "reader"
-to = "timing_float_multi_product_builder/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

@@ -170,6 +170,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00079f54"
+former = ["acoustic-mayfly/fn/1ek7a-00079f54"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00079f54"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00079f54"
+
+[[symbol]]
 layout = "1me3b"
 address = "000788d8"
 level = "code"

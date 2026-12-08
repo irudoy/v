@@ -32,6 +32,20 @@ sections = ["Target surfaces and scales"]
 anchor = "FUN_0007448C"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00075b08"
+former = ["scarlet-robin/fn/1ek7a-00075b08"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00075b08"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00075b08"
+
+[[symbol]]
 layout = "1me3b"
 address = "0007448c"
 former = ["spotted-ibex/fn/1me3b-0007448c"]

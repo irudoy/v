@@ -463,16 +463,20 @@ at = "1ek7a:00083c60"
 [[link]]
 type = "reader"
 to = "fuel_centered_cam_factor_and_accumulator_update/fn"
-layouts = ["jk78c", "1nd", "1me3b"]
+layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
+at = "1ek7a:00083d94"
+
+[[link.evidence]]
+kind = "l0"
 supports = "identity"
-at = "jk78c:00071834"
+at = "1me3b:00082954"
 note = """
-The literal-pool word contains the complete surface address passed by this \
-reader."""
+The literal-pool word contains the complete surface address passed by reader \
+000826c4 to 00028e10."""
 
 [[link.evidence]]
 kind = "l0"
@@ -485,17 +489,7 @@ The literal-pool word contains the complete surface address passed by reader \
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "1me3b:00082954"
+at = "jk78c:00071834"
 note = """
-The literal-pool word contains the complete surface address passed by reader \
-000826c4 to 00028e10."""
-
-[[link]]
-type = "reader"
-to = "polar-skua/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00083d94"
+The literal-pool word contains the complete surface address passed by this \
+reader."""

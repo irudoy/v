@@ -9,6 +9,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000752d8"
+former = ["ancient-civet/fn/1ek7a-000752d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:000752d8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000752d8"
+
+[[symbol]]
 layout = "1me3b"
 address = "00073c6a"
 level = "code"

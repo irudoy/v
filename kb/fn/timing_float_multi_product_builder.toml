@@ -6,6 +6,20 @@ home = "jk78c"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00067696"
+former = ["rational-earthworm/fn/1ek7a-00067696"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00067696"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00067696"
+
+[[symbol]]
 layout = "1me3b"
 address = "00066366"
 level = "code"

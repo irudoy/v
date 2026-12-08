@@ -439,23 +439,17 @@ at = "1ek7a:000b778e"
 
 [[link]]
 type = "reader"
-to = "competent-caterpillar/fn"
-layouts = ["1ek7a"]
+to = "request_transition_conditioner/fn"
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000b7844"
 
-[[link]]
-type = "reader"
-to = "request_transition_conditioner/fn"
-role = "accessor"
-
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk78c:00097190"
+at = "1me3b:000b3410"
 
 [[link.evidence]]
 kind = "l0"
@@ -465,4 +459,4 @@ at = "1nd:000ac258"
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "1me3b:000b3410"
+at = "jk78c:00097190"

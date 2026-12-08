@@ -333,19 +333,13 @@ interpolation contract; no engineering conversion is inferred."""
 
 [[link]]
 type = "reader"
-to = "acoustic-mayfly/fn"
-layouts = ["1ek7a"]
+to = "final_timing_coordinate_builder/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007a0c8"
-
-[[link]]
-type = "reader"
-to = "final_timing_coordinate_builder/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

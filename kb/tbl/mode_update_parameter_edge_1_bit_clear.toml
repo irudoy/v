@@ -404,19 +404,13 @@ unresolved."""
 
 [[link]]
 type = "reader"
-to = "fluorescent-cuckoo/fn"
-layouts = ["1ek7a"]
+to = "gear_indexed_timing_transition_selector/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00099c68"
-
-[[link]]
-type = "reader"
-to = "gear_indexed_timing_transition_selector/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

@@ -54,6 +54,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00080148"
+former = ["bulky-serval/fn/1ek7a-00080148"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00080148"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00080148"
+
+[[symbol]]
 layout = "1me3b"
 address = "0007f0d0"
 level = "code"

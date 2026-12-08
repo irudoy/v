@@ -88,6 +88,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00085600"
+former = ["crazy-sambar/fn/1ek7a-00085600"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1ek7a:00085600"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00085600"
+
+[[symbol]]
 layout = "1me3b"
 address = "000841b4"
 level = "code"

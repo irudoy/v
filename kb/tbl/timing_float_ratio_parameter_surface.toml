@@ -451,19 +451,13 @@ at = "1ek7a:0006633e"
 
 [[link]]
 type = "reader"
-to = "mauve-wapiti/fn"
-layouts = ["1ek7a"]
+to = "timing_float_ratio_response_builder/fn"
+layouts = ["1ek7a", "1me3b", "1nd", "jk78c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000665cc"
-
-[[link]]
-type = "reader"
-to = "timing_float_ratio_response_builder/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
-role = "accessor"
 
 [[link.evidence]]
 kind = "l0"

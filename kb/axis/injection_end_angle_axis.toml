@@ -478,33 +478,12 @@ at = "jk00c:00058bd2"
 
 [[link]]
 type = "reader"
-to = "crazy-sambar/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00085b20"
-
-[[link]]
-type = "reader"
 to = "injection_end_angle_and_mode_state_update/fn"
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
-supports = "identity"
-at = "jk78c:000732f8"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:0007351c"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nd:0007f9cc"
+at = "1ek7a:00085b20"
 
 [[link.evidence]]
 kind = "l0"
@@ -519,12 +498,7 @@ at = "1me3b:0008490c"
 [[link.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk00d:00058d10"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk00d:00058e94"
+at = "1nd:0007f9cc"
 
 [[link.evidence]]
 kind = "l0"
@@ -535,3 +509,23 @@ at = "jk00c:00058d14"
 kind = "l0"
 supports = "identity"
 at = "jk00c:00058e98"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00058d10"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk00d:00058e94"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000732f8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0007351c"

@@ -418,8 +418,12 @@ at = "1ek7a:0006643a"
 [[link]]
 type = "reader"
 to = "timing_float_product_coefficient_reader/fn"
-layouts = ["1me3b", "1nd", "jk78c"]
+layouts = ["1me3b", "1nd", "jk78c", "1ek7a"]
 role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+at = "1ek7a:00066614"
 
 [[link.evidence]]
 kind = "l0"
@@ -435,13 +439,3 @@ at = "1nd:000614f8"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000581f8"
-
-[[link]]
-type = "reader"
-to = "tremendous-shellfish/fn"
-layouts = ["1ek7a"]
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-at = "1ek7a:00066614"
