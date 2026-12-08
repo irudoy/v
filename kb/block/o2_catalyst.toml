@@ -110,6 +110,7 @@ members = [
     "closed_loop_p1148_iumpr_counter_latch/fn",
     "closed_loop_p1148_p1168_bank_monitor/fn",
     "closed_loop_p1148_p1168_coordinator/fn",
+    "diagnostic_pair_reload_update/fn",
 ]
 
 [[subblock]]

@@ -4,7 +4,7 @@ Maintain the mode-selected raw parameter and its hysteretic gates. Curve \
 parameter and threshold units remain unresolved."""
 level = "code"
 home = "jk78c"
-block = "unattributed/block"
+block = "ignition_timing/block"
 
 [[symbol]]
 layout = "1ek7a"

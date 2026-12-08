@@ -12,7 +12,7 @@ and trustful maps remain identical. The physical units and multiplier \
 require hardware validation. Result disposition: consumer and inverse \
 coordinate source.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Requested Torque [Nm]"

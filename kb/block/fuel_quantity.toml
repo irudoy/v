@@ -84,6 +84,7 @@ members = [
     "injection_catchup_timer_and_mask_update/fn",
     "injection_end_angle_and_mode_state_update/fn",
     "injection_mode_flag_and_counter_update/fn",
+    "component_hysteresis_gate_update/fn",
 ]
 
 [[subblock]]

@@ -5,3 +5,57 @@ NATS registration and lock handlers and the developer-immobilizer state \
 machine that forms the engine inhibit."""
 home = "7mfk"
 order = 26
+
+[[subblock]]
+id = "nats_auth_and_sci1_protocol"
+title = "NATS challenge-response auth & SCI1 link"
+summary = """
+NATS challenge-response authentication FSM, 3-byte TX command frame builder, \
+RX opcode/retry validator, and SCI1 RX byte interrupt handler."""
+members = [
+    "nats_challenge_response_auth_fsm/fn",
+    "nats_tx_command_frame_builder/fn",
+    "nats_rx_response_validator/fn",
+    "nats_sci1_rx_byte_isr/fn",
+]
+
+[[subblock]]
+id = "developer_immo_state_and_inhibit"
+title = "Developer immobilizer FSM & engine inhibit"
+summary = """
+Developer-immobilizer sequential stage dispatcher, primary state machine, \
+bypass normalizer, engine-inhibit bit updater, and diagnostic monitor."""
+members = [
+    "developer_immobilizer_stage_dispatcher/fn",
+    "developer_immobilizer_state_machine/fn",
+    "developer_immobilizer_state_normalizer/fn",
+    "developer_immobilizer_engine_inhibit_update/fn",
+    "developer_immobilizer_diagnostic_monitor/fn",
+]
+
+[[subblock]]
+id = "nats_lock_and_registration"
+title = "NATS lock state & channel registration"
+summary = """
+NATS lock-mode state handler, lock event flag setter, attempt counter clear, \
+and two-channel registration evaluator/updater."""
+members = [
+    "nats_lock_state_update/fn",
+    "nats_lock_event_flag_set/fn",
+    "nats_lock_attempt_counter_clear/fn",
+    "nats_registration_state_update/fn",
+    "nats_registration_channel_evaluator/fn",
+]
+
+[[subblock]]
+id = "nats_eeprom_and_dtc_reporter"
+title = "NATS EEPROM sync & P1610-P1615 DTC reporter"
+summary = """
+Serial EEPROM startup loader and dirty-word writeback for NATS \
+keys/seeds/lock counters, plus P1610-P1615 DTC reporter and thunk."""
+members = [
+    "nats_eeprom_words_startup_loader/fn",
+    "nats_eeprom_dirty_words_sync/fn",
+    "nats_dtc_fault_code_reporter/fn",
+    "nats_dtc_fault_code_reporter_thunk/fn",
+]

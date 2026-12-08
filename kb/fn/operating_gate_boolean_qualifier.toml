@@ -16,7 +16,7 @@ publication and later-layout counterparts require separate qualification.""",
 ]
 level = "code"
 role = "consumer"
-block = "unattributed/block"
+block = "thermostat_coldstart/block"
 
 [[symbol]]
 layout = "jk78c"

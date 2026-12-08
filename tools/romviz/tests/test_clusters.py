@@ -101,10 +101,10 @@ class LiveRomvizClusterTest(unittest.TestCase):
         clustered = [idx for cl in ign["clusters"] for idx in cl["members"]]
         self.assertEqual(len(clustered), len(set(clustered)))
         self.assertEqual(set(clustered), fn_members)
-        # Every JK08A block with >= 20 functions has a complete curated subblock partition.
+        # Every JK08A block with >= 15 functions has a complete curated subblock partition.
         for blk in exported["blocks"]:
             blk_fns = {idx for idx in blk["members"] if nodes[idx]["kind"] == "function"}
-            if len(blk_fns) < 20 or blk["id"] == "unattributed":
+            if len(blk_fns) < 15:
                 continue
             self.assertTrue(blk.get("clusters"), f"7mfk:{blk['id']} missing curated clusters")
             self.assertTrue(all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),

@@ -10,3 +10,54 @@ specs = [
 ]
 home = "7mfk"
 order = 1
+
+[[subblock]]
+id = "crank_capture_and_intervals"
+title = "Crank ICI0A capture, intervals & APC fallback"
+summary = """
+Crank-tooth ICI0A ISR/dispatcher, wrap-corrected capture interval updater, \
+event-interval snapshots A/B, rotational interval history, and \
+position-fault APC fallback mode."""
+members = [
+    "crank_tooth_ici0a_capture_and_dispatch_isr/fn",
+    "capture_interval_update/fn",
+    "event_interval_snapshot_a/fn",
+    "event_interval_snapshot_b/fn",
+    "rotation_reference_interval_history_update/fn",
+    "position_diagnostic_apc_mode_update/fn",
+]
+
+[[subblock]]
+id = "intake_cam_capture_and_sync"
+title = "Intake cam IMI1E/1F capture & phase sync"
+summary = """
+Bank 1/2 intake-cam GR1F/GR1E capture handlers, IMI1E ISR, edge counters, \
+6-cylinder phase sync state advance, and SH7058/SH7059 IMI1E/IMI1F capture \
+vectors."""
+members = [
+    "bank1_intake_cam_gr1f_capture_handler/fn",
+    "bank2_intake_cam_gr1e_capture_handler/fn",
+    "bank2_intake_cam_imi1e_capture_isr/fn",
+    "bank2_intake_cam_edge_counter_update/fn",
+    "intake_cam_phase_sync_state_advance/fn",
+    "intake_cam_imi1e_sh7058/fn",
+    "intake_cam_imi1f_sh7058/fn",
+    "sh7059_imi1e_cam_capture/fn",
+    "sh7059_imi1f_cam_capture/fn",
+]
+
+[[subblock]]
+id = "exhaust_cam_capture_and_faults"
+title = "Exhaust cam IMI4C/4D capture & fault gates"
+summary = """
+Bank 1/2 exhaust-cam IMI4D/IMI4C capture ISRs and continuation tail, \
+edge-count monitor, crank/cam stored-fault predicate, and SH7059 common \
+diagnostic inhibit."""
+members = [
+    "bank1_exhaust_cam_imi4d_capture_isr/fn",
+    "bank1_exhaust_cam_imi4d_capture_tail/fn",
+    "bank2_exhaust_cam_imi4c_capture_isr/fn",
+    "exhaust_cam_edge_count_monitor/fn",
+    "crank_cam_stored_fault_predicate/fn",
+    "sh7059_common_diagnostic_inhibit_update/fn",
+]

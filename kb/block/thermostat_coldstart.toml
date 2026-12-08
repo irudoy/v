@@ -22,6 +22,15 @@ members = [
     "cold_start_reports_1ek7a/fn",
     "coldstart_quotient_gain_and_reserve_update/fn",
     "coldstart_scaled_threshold_flag_select/fn",
+    "operating_gate_capture_state/fn",
+    "operating_gate_coordinator/fn",
+    "operating_gate_capture_accumulator/fn",
+    "operating_gate_coolant_windows/fn",
+    "operating_gate_fraction_qualifier/fn",
+    "operating_gate_boolean_qualifier/fn",
+    "operating_gate_context_blocker/fn",
+    "operating_gate_conservative_accumulator/fn",
+    "operating_gate_weighted_accumulator/fn",
 ]
 
 [[subblock]]

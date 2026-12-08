@@ -1930,7 +1930,7 @@
       </table>
     </table>
 
-    <!-- 0x10264  16x16 uint16  map [candidate]
+    <!-- 0x10264  16x16 uint16  map [code]
          scaling x-32768 Centered Torque Count [code]; Y Axis 0x13A21 rpm [code]; X Axis 0x15FE6
          load
          All forward consumers subtract 0x8000 from the uint16 result before signed arithmetic.
@@ -1964,7 +1964,7 @@
       </table>
     </table>
 
-    <!-- 0x1A660  16x16 uint16  map [candidate]
+    <!-- 0x1A660  16x16 uint16  map [code]
          scaling x-32768 Centered Torque Count [code]; Y Axis 0x1BA56 rpm [code]; X Axis 0x1BFC6
          load
          Forward consumers subtract 0x8000 from the uint16 result before signed arithmetic. The
@@ -2026,7 +2026,7 @@
       </table>
     </table>
 
-    <!-- 0x1BAB6  32 uint16  map [candidate]
+    <!-- 0x1BAB6  32 uint16  map [code]
          scaling x Stored count; axis 0x1C696 raw [code]
          A one-time call at zero stores the baseline in ffff1caa. The two forward results are
          added with uint16 saturation into ffff1d18; inverse paths divide by two before

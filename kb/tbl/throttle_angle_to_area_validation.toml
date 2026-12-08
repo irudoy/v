@@ -11,7 +11,7 @@ by two before converting through 000190d0. The stored table is \
 byte-identical to primary 00013202, matching the catalog's primary/trustful \
 pair. Physical units and scale require hardware validation.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Throttle Opening Area [cm^2]"

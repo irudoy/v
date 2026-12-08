@@ -12,7 +12,7 @@ the reviewed code.""",
 ]
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "fuel_closed_loop/block"
 
 [[symbol]]
 layout = "jk78c"

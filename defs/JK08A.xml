@@ -1388,7 +1388,7 @@
       </table>
     </table>
 
-    <!-- 0x0E98E  16x16 uint16  map [candidate]; entry 0x262E0 (explicit, core 0x26984)
+    <!-- 0x0E98E  16x16 uint16  map [code]; entry 0x262E0 (explicit, core 0x26984)
          accessor 0x702C6, 0x73948, 0x753D4, 0x75540, 0x7584E, 0x75C48, 0x7A9FC, 0x7AB18; r4
          operand: pool, slice
          scaling x*0.1-3276.8 Requested Torque [Nm] [candidate]; Y Axis 0x11D0C rpm [code]; X
@@ -1417,7 +1417,7 @@
       </table>
     </table>
 
-    <!-- 0x175C8  16x16 uint16  map [candidate]; entry 0x26660 (explicit, core 0x26B84)
+    <!-- 0x175C8  16x16 uint16  map [code]; entry 0x26660 (explicit, core 0x26B84)
          accessor 0x73A44, 0x74728, 0x749BC, 0x7ACB4; r4 operand: pool, slice
          scaling x*0.1-3276.8 Requested Torque [Nm] [candidate]; Y Axis 0x18716 rpm [code]; X
          Axis 0x18AC6 load [candidate]
@@ -1468,7 +1468,7 @@
       </table>
     </table>
 
-    <!-- 0x18766  32 uint16  map [candidate]; entry 0x26714 (explicit, core 0x26B84)
+    <!-- 0x18766  32 uint16  map [code]; entry 0x26714 (explicit, core 0x26B84)
          accessor 0x73040, 0x73824, 0x73A44, 0x7ACB4; r4 operand: pool, slice
          scaling x*0.0008 Throttle Opening Area [cm^2] [candidate]; axis 0x190D0 raw [candidate]
          A one-time call at zero stores the baseline in ffff1caa. The two forward results are

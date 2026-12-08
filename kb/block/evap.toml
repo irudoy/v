@@ -54,6 +54,7 @@ members = [
     "evap_pressure_sensor_circuit_coordinator/fn",
     "evap_pressure_sensor_performance_monitor/fn",
     "fuel_level_p0461_dtc_record_bit5_clear/fn",
+    "dual_curve_word_converter/fn",
 ]
 
 [[subblock]]

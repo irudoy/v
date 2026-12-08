@@ -6,3 +6,61 @@ outputs."""
 specs = ["defs/analysis/ignition/JK08A.ignition-output.md"]
 home = "7mfk"
 order = 28
+
+[[subblock]]
+id = "apc_command_builders"
+title = "APC command & reset-offset builders"
+summary = """
+Primary and secondary APC tooth-angle command builders, reset-offset source \
+clamping, and 1ME3B ignition event command publication."""
+members = [
+    "apc_set_command_builder/fn",
+    "apc_reset_command_builder/fn",
+    "apc_reset_offset_source_builder/fn",
+    "ignition_event_command_1me3b/fn",
+]
+
+[[subblock]]
+id = "apc_compare_schedulers"
+title = "APC compare schedulers & phase normalizer"
+summary = """
+Primary and secondary APC compare schedulers, set-compare continuation, \
+crank-tooth phase normalizer, divide-by-ten reciprocal splitter, and SH7059 \
+secondary compare."""
+members = [
+    "stock_ignition_consumer/fn",
+    "apc_set_compare_continuation/fn",
+    "apc_reset_compare_scheduler/fn",
+    "apc_command_phase_normalizer/fn",
+    "split_u8_by_ten/fn",
+    "sh7059_ignition_secondary_compare/fn",
+]
+
+[[subblock]]
+id = "apc_dwell_and_popcr_isrs"
+title = "Dwell-start & timeout POPCR ISRs"
+summary = """
+ATU-II GR11B dwell-start interrupt handler, dwell-timeout slots A and B \
+ISRs, and their POPCR channel-mask trigger tail helpers."""
+members = [
+    "apc_gr11b_dwell_start_isr/fn",
+    "apc_dwell_timeout_a/fn",
+    "apc_dwell_timeout_a_popcr_trigger/fn",
+    "apc_dwell_timeout_b/fn",
+    "apc_dwell_timeout_b_popcr_trigger/fn",
+]
+
+[[subblock]]
+id = "ign_coil_p0350_monitor"
+title = "Ignition coil P0350 monitor & stubs"
+summary = """
+Six-cylinder primary ignition fault monitor (DTC P0350), inhibit timer \
+reload, state reset, coordinator, and diagnostic dispatch no-op stubs."""
+members = [
+    "ign_coil_p0350_and_immo_coordinator/fn",
+    "ign_coil_p0350_primary_fault_monitor/fn",
+    "ign_coil_p0350_inhibit_timer_reload/fn",
+    "ign_coil_p0350_monitor_state_reset/fn",
+    "diag_monitor_empty_noop_stub/fn",
+    "diag_monitor_noop_thunk_stub/fn",
+]

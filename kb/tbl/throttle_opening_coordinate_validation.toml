@@ -10,7 +10,7 @@ divides it by four before writing ffff35c8. Neither word has a reader, so \
 the percent gradient is inherited from byte-identical primary coordinate \
 table 000155a0 rather than established here.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Throttle Valve Opening [%]"

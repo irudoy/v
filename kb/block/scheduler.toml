@@ -6,3 +6,49 @@ and main-loop snapshot copier."""
 generic = true
 home = "7mfk"
 order = 42
+
+[[subblock]]
+id = "main_loop_and_periodic_dispatch"
+title = "Main loop, periodic tick & coherent snapshot"
+summary = """
+Application main loop, ATU-II channel 3 periodic tick ISR, pending-task \
+dispatcher, coherent RAM snapshot copier, power-mode selector, scheduler \
+task, and empty periodic slots."""
+members = [
+    "application_startup_and_periodic_dispatch_loop/fn",
+    "periodic_tick_isr/fn",
+    "periodic_pending_task_dispatcher/fn",
+    "coherent_snapshot/fn",
+    "scheduler_task/fn",
+    "scheduler_power_mode_state_selector/fn",
+    "scheduler_periodic_slot_noop_a/fn",
+    "scheduler_periodic_slot_noop_b/fn",
+    "scheduler_periodic_slot_noop_c/fn",
+]
+
+[[subblock]]
+id = "engine_event_and_sh7059_tasks"
+title = "Engine-event dispatcher & SH7059 task ticks"
+summary = """
+Engine-event timing-task feeder/dispatcher and SH7059 periodic snapshot, \
+tick, and CAN-RAM state transfer schedulers."""
+members = [
+    "engine_event_task_dispatcher/fn",
+    "canram_enable_commit/fn",
+    "sh7059_periodic_snapshot_1ek7a/fn",
+    "sh7059_scheduler_tick/fn",
+]
+
+[[subblock]]
+id = "etk_daq_raster_sampler"
+title = "ETK/DAQ raster channels & buffer sampler"
+summary = """
+ETK/DAQ startup header initialization, channels 0-2 periodic raster \
+triggers, and scatter-gather measurement buffer sampler."""
+members = [
+    "etk_daq_raster_ch0_periodic_trigger/fn",
+    "etk_daq_raster_ch1_periodic_trigger/fn",
+    "etk_daq_raster_ch2_periodic_trigger/fn",
+    "etk_daq_scatter_gather_buffer_sampler/fn",
+    "etk_daq_raster_snapshot_startup_init/fn",
+]

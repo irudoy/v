@@ -185,7 +185,7 @@ class LiveClusterGraphTest(unittest.TestCase):
             auto_first = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
             auto_second = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
             fcl = cluster.block(g, "fuel-closed-loop", "7mfk").data
-            ign_out = cluster.block(g, "ignition-output", "7mfk").data
+            inj_out = cluster.block(g, "injector-output", "7mfk").data
             jk78c_ign = cluster.block(g, "ignition-timing", "jk78c").data
             jk78c_af = cluster.block(g, "airflow-load", "jk78c").data
             vvel_1nd = cluster.block(g, "vvel", "1nd").data
@@ -210,5 +210,5 @@ class LiveClusterGraphTest(unittest.TestCase):
             self.assertEqual(cross["isolated"], [])
             self.assertEqual(sum(c["size"] for c in cross["clusters"]), cross["function_count"])
         # Small uncurated block falls back cleanly to deterministic MAGE auto-clusters.
-        self.assertFalse(ign_out["curated"])
-        self.assertGreaterEqual(len(ign_out["clusters"]), 4)
+        self.assertFalse(inj_out["curated"])
+        self.assertGreaterEqual(len(inj_out["clusters"]), 3)

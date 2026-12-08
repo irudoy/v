@@ -21,7 +21,7 @@ publication and later-layout counterparts require separate qualification.""",
 level = "code"
 home = "jk78c"
 role = "monitor"
-block = "unattributed/block"
+block = "thermostat_coldstart/block"
 
 [[symbol]]
 layout = "1ek7a"
