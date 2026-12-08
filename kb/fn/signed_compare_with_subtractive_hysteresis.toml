@@ -34,6 +34,13 @@ link_role = "consumer"
 relies = "level"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Selector inputs"]
+anchor = "FUN_0002737C"
+
 [[symbol]]
 layout = "7mfk"
 address = "000259d0"
@@ -149,6 +156,16 @@ at = "jk00d:000264e8"
 to = "7mfk:000259d0"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0002737c"
+former = ["encouraging-cougar/fn/jk78c-0002737c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0002737c"
 
 [[link]]
 type = "depends"

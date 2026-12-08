@@ -1,3 +1,8 @@
+summary = """
+JK78C startup sensor and I/O initialization dispatcher: invokes PL4 \
+run-enable flag setup (0003c348), initial sensor checks, and conditional \
+calibration/startup helpers."""
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
@@ -8,7 +13,7 @@ anchor = "FUN_00029B38"
 [[symbol]]
 layout = "jk78c"
 address = "00029b38"
-name = "gleaming-pig"
+former = ["gleaming-pig/fn/jk78c-00029b38"]
 
 [[symbol.evidence]]
 kind = "l0"

@@ -4,6 +4,13 @@ clears NATS lock counter, initializes 5cf4 record, and releases main relay."""
 role = "dispatch"
 block = "startup/block"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Recovered periodic entries"]
+anchor = "FUN_0002A3D8"
+
 [[symbol]]
 layout = "7mfk"
 address = "00027a38"
@@ -12,3 +19,13 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:00027a38"
+
+[[symbol]]
+layout = "jk78c"
+address = "0002a3d8"
+former = ["able-moth/fn/jk78c-0002a3d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0002a3d8"

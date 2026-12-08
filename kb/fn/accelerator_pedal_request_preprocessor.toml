@@ -51,6 +51,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Data flow"]
+anchor = "FUN_00094AAC"
+
 [[symbol]]
 layout = "7mfk"
 address = "00075590"
@@ -156,3 +163,13 @@ at = "jk00d:00077d70"
 to = "7mfk:000755d0"
 count = 1
 value = 95
+
+[[symbol]]
+layout = "jk78c"
+address = "00094aac"
+former = ["flashy-sawfly/fn/jk78c-00094aac"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00094aac"

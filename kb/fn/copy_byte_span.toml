@@ -14,6 +14,13 @@ order = 53
 fields = ["role", "contract", "contract_conf"]
 contract = [0]
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Producers of the transmit words"]
+anchor = "FUN_000225C0"
+
 [[symbol]]
 layout = "7mfk"
 address = "00022558"
@@ -61,3 +68,13 @@ key = "test_injection_snapshot_registered_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Bounded injection result snapshot"
+
+[[symbol]]
+layout = "jk78c"
+address = "000225c0"
+former = ["didactic-monkey/fn/jk78c-000225c0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000225c0"

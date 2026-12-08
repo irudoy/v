@@ -127,6 +127,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Pressure channel"]
+anchor = "FUN_0002F1A0"
+
 [[symbol]]
 layout = "7mfk"
 address = "0002c254"
@@ -340,6 +347,16 @@ at = "jk00d:0002cf2c"
 to = "7mfk:0002c29c"
 count = 1
 value = 18
+
+[[symbol]]
+layout = "jk78c"
+address = "0002f1a0"
+former = ["daffodil-moth/fn/jk78c-0002f1a0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0002f1a0"
 
 [[link]]
 type = "depends"

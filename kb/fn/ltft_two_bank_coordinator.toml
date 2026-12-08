@@ -53,6 +53,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Producers of the transmit words"]
+anchor = "FUN_000756DC"
+
 [[symbol]]
 layout = "7mfk"
 address = "0005911c"
@@ -171,6 +178,16 @@ at = "jk00d:0005b0be"
 to = "7mfk:000591b0"
 count = 1
 value = 63
+
+[[symbol]]
+layout = "jk78c"
+address = "000756dc"
+former = ["attentive-ocelot/fn/jk78c-000756dc"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000756dc"
 
 [[link]]
 type = "depends"

@@ -98,6 +98,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Data flow"]
+anchor = "FUN_0009ABB0"
+
 [[symbol]]
 layout = "7mfk"
 address = "0007ae80"
@@ -257,6 +264,16 @@ at = "jk00d:0007dd86"
 to = "7mfk:0007aea6"
 count = 1
 value = 22
+
+[[symbol]]
+layout = "jk78c"
+address = "0009abb0"
+former = ["snobbish-millipede/fn/jk78c-0009abb0"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0009abb0"
 
 [[link]]
 type = "depends"

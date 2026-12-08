@@ -472,21 +472,6 @@ at = "1ek7a:0007b0ea"
 
 [[link]]
 type = "reader"
-to = "vivid-weasel/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:0006a074"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:0006a198"
-
-[[link]]
-type = "reader"
 to = "vvel_state_ignition_surface_coordinator/fn"
 role = "accessor"
 
@@ -508,3 +493,13 @@ at = "1nd:00074fc8"
 kind = "l0"
 supports = "identity"
 at = "1nd:000752b4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006a074"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006a198"

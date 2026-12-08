@@ -19,6 +19,13 @@ order = 35
 fields = ["role", "contract", "contract_conf"]
 contract = [0, 1]
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Producers of the transmit words"]
+anchor = "FUN_00022164"
+
 [[symbol]]
 layout = "7mfk"
 address = "00022038"
@@ -41,3 +48,13 @@ key = "sh2-decode"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00022038"
+
+[[symbol]]
+layout = "jk78c"
+address = "00022164"
+former = ["fresh-silkworm/fn/jk78c-00022164"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00022164"

@@ -69,6 +69,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Data flow"]
+anchor = "FUN_0008D710"
+
 [[symbol]]
 layout = "7mfk"
 address = "0006efbc"
@@ -86,6 +93,16 @@ supports = "identity"
 at = "7mfk:0006f0bc"
 value = {named = ["0006efbc", "0008c3fa", "ffff2459", "ffff259c", "ffff417f", "ffff4230"], span = 1}
 key = "reference"
+
+[[symbol]]
+layout = "jk78c"
+address = "0008d710"
+former = ["monumental-zebra/fn/jk78c-0008d710"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0008d710"
 
 [[link]]
 type = "depends"

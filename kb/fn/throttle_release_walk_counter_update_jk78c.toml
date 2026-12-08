@@ -1,3 +1,8 @@
+summary = """
+JK78C periodic sublist entry (00021a40[2]) gated by ROM8[0x8b10].bit3: \
+clears 0xffff11f5 when 0xffff2421.bit4 is set, otherwise increments it with \
+uint8 saturation at 255 for fuel_throttle_release_correction_builder."""
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
@@ -8,7 +13,7 @@ anchor = "FUN_0006D9C2"
 [[symbol]]
 layout = "jk78c"
 address = "0006d9c2"
-name = "important-lobster"
+former = ["important-lobster/fn/jk78c-0006d9c2"]
 
 [[symbol.evidence]]
 kind = "l0"

@@ -76,6 +76,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Recovered periodic entries"]
+anchor = "FUN_00028C44"
+
 [[symbol]]
 layout = "7mfk"
 address = "00026e1c"
@@ -146,6 +153,16 @@ at = "jk00d:00027a20"
 to = "7mfk:00026e1c"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00028c44"
+former = ["monumental-wasp/fn/jk78c-00028c44"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00028c44"
 
 [[link]]
 type = "depends"

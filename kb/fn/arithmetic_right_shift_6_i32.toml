@@ -14,6 +14,13 @@ order = 48
 fields = ["role", "contract", "contract_conf"]
 contract = [0]
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Pressure channel"]
+anchor = "FUN_00022562"
+
 [[symbol]]
 layout = "7mfk"
 address = "000224fa"
@@ -29,3 +36,13 @@ key = "sh2-decode"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000224fa"
+
+[[symbol]]
+layout = "jk78c"
+address = "00022562"
+former = ["pretty-mamba/fn/jk78c-00022562"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00022562"

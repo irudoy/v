@@ -7,6 +7,13 @@ level = "code"
 role = "service"
 block = "diag_services/block"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Calibration boundary"]
+anchor = "FUN_000CC1FE"
+
 [[symbol]]
 layout = "7mfk"
 address = "000a7c6a"
@@ -16,3 +23,13 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000a7c6a"
+
+[[symbol]]
+layout = "jk78c"
+address = "000cc1fe"
+former = ["infrared-tiger/fn/jk78c-000cc1fe"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000cc1fe"

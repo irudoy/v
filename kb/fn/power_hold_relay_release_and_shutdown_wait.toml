@@ -4,6 +4,13 @@ while awaiting PLDR.bit4 drop, and jumps to TRAPA #62 reset vector."""
 role = "init"
 block = "startup/block"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Recovered periodic entries"]
+anchor = "FUN_0002986C"
+
 [[symbol]]
 layout = "7mfk"
 address = "00027998"
@@ -12,3 +19,13 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:00027998"
+
+[[symbol]]
+layout = "jk78c"
+address = "0002986c"
+former = ["dashing-aardwolf/fn/jk78c-0002986c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0002986c"

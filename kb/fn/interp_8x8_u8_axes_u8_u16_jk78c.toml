@@ -1,3 +1,7 @@
+summary = """
+JK78C 8x8 uint8 2D interpolation wrapper with explicit uint8 X and uint16 Y \
+axes over explicit_byte_axis_interp_search_core."""
+
 [interp]
 access = "explicit"
 kernel = "explicit_byte_axis_interp_search_core/fn"
@@ -10,7 +14,7 @@ y_storage = "uint16"
 [[symbol]]
 layout = "jk78c"
 address = "00027f18"
-name = "wandering-turaco"
+former = ["wandering-turaco/fn/jk78c-00027f18"]
 
 [[symbol.evidence]]
 kind = "l0"

@@ -103,6 +103,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Data flow"]
+anchor = "FUN_00031A0C"
+
 [[symbol]]
 layout = "7mfk"
 address = "0002e0d4"
@@ -220,6 +227,16 @@ at = "jk00d:0002ede4"
 to = "7mfk:0002e148"
 count = 1
 value = 58
+
+[[symbol]]
+layout = "jk78c"
+address = "00031a0c"
+former = ["jade-leech/fn/jk78c-00031a0c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00031a0c"
 
 [[link]]
 type = "depends"

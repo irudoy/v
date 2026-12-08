@@ -19,6 +19,13 @@ order = 29
 fields = ["role", "contract", "contract_conf"]
 contract = [0, 1, 2]
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Recovered periodic entries"]
+anchor = "FUN_00021CC4"
+
 [[symbol]]
 layout = "7mfk"
 address = "00021b98"
@@ -45,3 +52,13 @@ relies = "structure"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00021b98"
+
+[[symbol]]
+layout = "jk78c"
+address = "00021cc4"
+former = ["aloof-harrier/fn/jk78c-00021cc4"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00021cc4"

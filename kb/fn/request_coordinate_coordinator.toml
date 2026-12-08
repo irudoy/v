@@ -123,6 +123,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Data flow"]
+anchor = "FUN_00092A80"
+
 [[symbol]]
 layout = "7mfk"
 address = "000730fc"
@@ -224,6 +231,16 @@ at = "jk00d:00075898"
 to = "7mfk:000730fc"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "00092a80"
+former = ["steadfast-rhino/fn/jk78c-00092a80"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00092a80"
 
 [[link]]
 type = "depends"

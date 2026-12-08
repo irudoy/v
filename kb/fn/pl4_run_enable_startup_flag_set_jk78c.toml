@@ -1,16 +1,20 @@
+summary = """
+JK78C startup PL4 run-enable sampler: reads Port L bit 4 (PLDR 0xfffff75e & \
+0x10) and sets bit 7 of 0xffff44e0 when high."""
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"
 sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
 sections = ["Recovered periodic entries"]
-anchor = "FUN_000296D6"
+anchor = "FUN_0003C348"
 
 [[symbol]]
 layout = "jk78c"
-address = "000296d6"
-name = "stirring-macaque"
+address = "0003c348"
+former = ["arrogant-sloth/fn/jk78c-0003c348"]
 
 [[symbol.evidence]]
 kind = "l0"
 supports = "identity"
-at = "jk78c:000296d6"
+at = "jk78c:0003c348"

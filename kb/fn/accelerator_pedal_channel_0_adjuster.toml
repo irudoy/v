@@ -52,6 +52,13 @@ end = "to"
 relies = "structure"
 supports = "identity"
 
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Data flow"]
+anchor = "FUN_00091F68"
+
 [[symbol]]
 layout = "7mfk"
 address = "00072b68"
@@ -169,3 +176,13 @@ at = "jk00d:00074e2e"
 to = "7mfk:00072b8a"
 count = 1
 value = 16
+
+[[symbol]]
+layout = "jk78c"
+address = "00091f68"
+former = ["archetypal-doberman/fn/jk78c-00091f68"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00091f68"

@@ -49,3 +49,18 @@ at = "1nd:00074de6"
 to = "1me3b:00079810"
 count = 1
 value = 14
+
+[[symbol]]
+layout = "jk78c"
+address = "00069ab8"
+former = ["vivid-weasel/fn/jk78c-00069ab8"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00069f46"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00069ab8"
