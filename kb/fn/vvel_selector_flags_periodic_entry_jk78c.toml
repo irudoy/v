@@ -1,0 +1,20 @@
+summary = """
+Periodic-list entry 94 driving the VVEL hot-intake idle (00059c2c) and \
+above-idle (0005a0da) selector flags."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Selector inputs"]
+anchor = "FUN_0005A210"
+
+[[symbol]]
+layout = "jk78c"
+address = "0005a210"
+former = ["curvy-cuttlefish/fn/jk78c-0005a210"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005a210"

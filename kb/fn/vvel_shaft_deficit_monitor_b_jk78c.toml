@@ -1,0 +1,20 @@
+summary = """
+VVEL shaft-angle deficit monitor B comparing measured angle against the \
+maximum of primary floor 0xffff3278 and second-copy floor 0xffff380c."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Target surfaces and scales"]
+anchor = "FUN_000BF122"
+
+[[symbol]]
+layout = "jk78c"
+address = "000bf122"
+former = ["beige-terrier/fn/jk78c-000bf122"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000bf122"

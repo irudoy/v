@@ -1,0 +1,21 @@
+summary = """
+Averages MAP sensor samples in 0xffff3760 / counter 0xffff346c into learned \
+word 0xffff3722 (flag 0xffff453d.bit1) for steady-state 0xffff375e and \
+invokes scaled MAP conversion 00044034."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Pressure channel"]
+anchor = "FUN_00043F60"
+
+[[symbol]]
+layout = "jk78c"
+address = "00043f60"
+former = ["knowing-lionfish/fn/jk78c-00043f60"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00043f60"

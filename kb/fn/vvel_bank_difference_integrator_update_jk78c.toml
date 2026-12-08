@@ -1,0 +1,21 @@
+summary = """
+Integrates 0xffff1a5c into signed word 0xffff5e8e (saturated to \
++/-ROM16[0x8ffe] = 811) while 0xffff23e5.bit0 is set, feeding HCAN0 frame \
+0x22B bytes 2..3."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Producers of the transmit words"]
+anchor = "FUN_00081040"
+
+[[symbol]]
+layout = "jk78c"
+address = "00081040"
+former = ["accelerated-alligator/fn/jk78c-00081040"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00081040"

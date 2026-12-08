@@ -1,0 +1,25 @@
+summary = """
+Reads VVEL HCAN0 RX timing pair 0xffff41ac/0xffff41ae and TX command mirror \
+pair 0xffff423c/0xffff423e, publishing VVEL TIM-B1/B2 to \
+0xffff276e/0xffff2770 (DIDs 0x125D/0x125E)."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = [
+    "Calibration boundary",
+    "Producers of the transmit words",
+    "Transmitted frame 0x22B",
+]
+anchor = "FUN_000EDF62"
+
+[[symbol]]
+layout = "jk78c"
+address = "000edf62"
+former = ["rapid-oryx/fn/jk78c-000edf62"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000edf62"

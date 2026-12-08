@@ -457,17 +457,6 @@ at = "jk78c:000925f0"
 
 [[link]]
 type = "reader"
-to = "translucent-cicada/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "indirect"
-at = "jk78c:000574e8"
-value = 16
-mode = "base"
-
-[[link]]
-type = "reader"
 to = "vvel_idle_model_base_surface_lookup/fn"
 layouts = ["1ek7a"]
 role = "accessor"
@@ -495,3 +484,14 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1nd:0006039c"
+
+[[link]]
+type = "reader"
+to = "vvel_idle_model_surfaces_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "indirect"
+at = "jk78c:000574e8"
+value = 16
+mode = "base"

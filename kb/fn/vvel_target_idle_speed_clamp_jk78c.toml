@@ -1,0 +1,20 @@
+summary = """
+Clamps target idle speed byte 0xffff226c (12.5 RPM/count) to \
+ROM8[0x87af]/ROM8[0x87b5] = 64 (800 RPM) under status gates."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Selector inputs"]
+anchor = "FUN_0005B298"
+
+[[symbol]]
+layout = "jk78c"
+address = "0005b298"
+former = ["denim-swine/fn/jk78c-0005b298"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005b298"

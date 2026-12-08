@@ -1,0 +1,20 @@
+summary = """
+Resolves VVEL mode-machine transitions on the warm-temperature branch when \
+event dispatcher 0005461a defers."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Mode machine"]
+anchor = "FUN_00053D06"
+
+[[symbol]]
+layout = "jk78c"
+address = "00053d06"
+former = ["valiant-sunfish/fn/jk78c-00053d06"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00053d06"

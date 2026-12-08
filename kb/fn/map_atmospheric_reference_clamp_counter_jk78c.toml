@@ -1,0 +1,21 @@
+summary = """
+Counts passes with filtered MAP 0xffff375e >= atmospheric reference \
+0xffff57c4 in 0xffff21bb and invokes map_atmospheric_reference_clamp_jk78c \
+after five passes."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Pressure channel"]
+anchor = "FUN_00043E0E"
+
+[[symbol]]
+layout = "jk78c"
+address = "00043e0e"
+former = ["tricky-cat/fn/jk78c-00043e0e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00043e0e"

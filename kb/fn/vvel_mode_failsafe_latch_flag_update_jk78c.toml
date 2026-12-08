@@ -1,0 +1,20 @@
+summary = """
+Updates VVEL mode-machine fail-safe monitor latch flag 0xffffa22b used by \
+modes 7/8/9 transitions."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Mode machine"]
+anchor = "FUN_00053EEA"
+
+[[symbol]]
+layout = "jk78c"
+address = "00053eea"
+former = ["lime-platypus/fn/jk78c-00053eea"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00053eea"

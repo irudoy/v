@@ -1,0 +1,13 @@
+summary = """
+Interpolates JK78C VVEL idle-model high-load duration, phase, and blend \
+threshold curves."""
+
+[[symbol]]
+layout = "jk78c"
+address = "00057208"
+former = ["stylish-shrew/fn/jk78c-00057208"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00057208"

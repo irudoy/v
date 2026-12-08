@@ -1,0 +1,21 @@
+summary = """
+Evaluates VVEL cold-branch predicate: coolant 0xffffa21a < ROM8[0x84a6] or \
+selected temperature 0xffffa219 < ROM8[0x84a4] (70 degC), excluding previous \
+modes 5/10/12/13."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Selector inputs"]
+anchor = "FUN_00054B2C"
+
+[[symbol]]
+layout = "jk78c"
+address = "00054b2c"
+former = ["unselfish-leopard/fn/jk78c-00054b2c"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00054b2c"

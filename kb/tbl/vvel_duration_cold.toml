@@ -389,7 +389,7 @@ at = "1ek7a:00064522"
 
 [[link]]
 type = "reader"
-to = "dangerous-cow/fn"
+to = "vvel_cold_targets_lookup_jk78c/fn"
 role = "accessor"
 
 [[link.evidence]]

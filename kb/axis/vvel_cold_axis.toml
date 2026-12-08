@@ -475,7 +475,7 @@ path = "defs/analysis/valve-timing/VQ37.cold-axis-scale.md"
 
 [[link]]
 type = "reader"
-to = "dangerous-cow/fn"
+to = "vvel_cold_targets_lookup_jk78c/fn"
 role = "accessor"
 
 [[link.evidence]]

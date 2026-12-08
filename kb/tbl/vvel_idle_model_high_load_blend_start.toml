@@ -372,17 +372,6 @@ at = "1ek7a:00064c68"
 
 [[link]]
 type = "reader"
-to = "stylish-shrew/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "indirect"
-at = "jk78c:000574a4"
-value = 32
-mode = "base"
-
-[[link]]
-type = "reader"
 to = "vvel_idle_model_high_load_blend/fn"
 layouts = ["1ek7a"]
 role = "accessor"
@@ -410,3 +399,14 @@ role = "accessor"
 kind = "l0"
 supports = "identity"
 at = "1nd:0006035c"
+
+[[link]]
+type = "reader"
+to = "vvel_idle_model_targets_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "indirect"
+at = "jk78c:000574a4"
+value = 32
+mode = "base"

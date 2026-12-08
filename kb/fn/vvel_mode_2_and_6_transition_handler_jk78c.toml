@@ -1,0 +1,21 @@
+summary = """
+Handles VVEL mode-machine transitions into mode 2 and mode 6 (event 4: saves \
+previous mode to 0xffffa294 and clears counter 0xffffa21c) and dispatches \
+events 10/11 to 00054c5a."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Mode machine"]
+anchor = "FUN_000542FA"
+
+[[symbol]]
+layout = "jk78c"
+address = "000542fa"
+former = ["angelic-wildebeest/fn/jk78c-000542fa"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000542fa"

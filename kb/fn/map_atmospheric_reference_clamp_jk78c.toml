@@ -1,0 +1,20 @@
+summary = """
+Clamps learned atmospheric reference word 0xffff57c4 to [ROM16[0x9246], \
+ROM16[0x9244]] = [40450, 58461] (3.09..4.46 V)."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Pressure channel"]
+anchor = "FUN_00043C94"
+
+[[symbol]]
+layout = "jk78c"
+address = "00043c94"
+former = ["cerulean-fulmar/fn/jk78c-00043c94"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00043c94"

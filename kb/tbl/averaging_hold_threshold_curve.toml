@@ -93,7 +93,7 @@ table 000135e8."""
 
 [[link]]
 type = "reader"
-to = "pumpkin-armadillo/fn"
+to = "map_atmospheric_reference_update_jk78c/fn"
 layouts = ["jk78c"]
 role = "accessor"
 

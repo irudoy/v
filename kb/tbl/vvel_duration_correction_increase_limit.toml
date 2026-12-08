@@ -95,7 +95,7 @@ at = "jk78c:00056002"
 
 [[link]]
 type = "reader"
-to = "pistachio-crow/fn"
+to = "vvel_duration_increase_limit_lookup_jk78c/fn"
 role = "accessor"
 
 [[link.evidence]]

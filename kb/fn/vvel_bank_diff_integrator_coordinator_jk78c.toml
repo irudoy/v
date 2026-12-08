@@ -1,0 +1,21 @@
+summary = """
+Called from ltft_two_bank_coordinator (entry 67): runs the VVEL \
+bank-difference integrator chain 00080ed6..00081040 while ROM8[0x8957].bit7 \
+is clear, else writes ROM16[0x8c6c] (0) to 0xffff5e8e."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Producers of the transmit words"]
+anchor = "FUN_00081126"
+
+[[symbol]]
+layout = "jk78c"
+address = "00081126"
+former = ["precious-cicada/fn/jk78c-00081126"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00081126"

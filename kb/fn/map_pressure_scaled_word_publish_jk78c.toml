@@ -1,0 +1,20 @@
+summary = """
+Scales a 16-bit MAP voltage word W into 0xffff3314 as min(0xffff, \
+floor(floor(W * ROM8[0x8822] * 10 / 64) / ROM8[0x8ada]) + ROM8[0x8816])."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/valve-timing/JK78C.vvel.md"
+sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
+sections = ["Pressure channel"]
+anchor = "FUN_00044034"
+
+[[symbol]]
+layout = "jk78c"
+address = "00044034"
+former = ["functional-stingray/fn/jk78c-00044034"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00044034"

@@ -1,0 +1,20 @@
+summary = """
+Computes bank difference 0xffff1464 = 0xffff194c - 0xffff194e and scaled \
+integrator step 0xffff1a5c = delta * ROM16[0x8ec2] (0x0106)."""
+
+[[source]]
+layout = "jk78c"
+path = "defs/analysis/can/JK78C.can.md"
+sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
+sections = ["Producers of the transmit words"]
+anchor = "FUN_00080FEC"
+
+[[symbol]]
+layout = "jk78c"
+address = "00080fec"
+former = ["splendid-earwig/fn/jk78c-00080fec"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00080fec"

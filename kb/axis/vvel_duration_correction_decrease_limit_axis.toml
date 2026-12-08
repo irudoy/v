@@ -75,7 +75,7 @@ at = "1nd:0005b998"
 
 [[link]]
 type = "reader"
-to = "mahogany-seahorse/fn"
+to = "vvel_duration_decrease_limit_lookup_jk78c/fn"
 role = "accessor"
 
 [[link.evidence]]

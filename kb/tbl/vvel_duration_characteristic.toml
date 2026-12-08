@@ -409,35 +409,6 @@ at = "jk78c:0004f000"
 
 [[link]]
 type = "reader"
-to = "lumpy-penguin/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:00056084"
-
-[[link]]
-type = "reader"
-to = "mahogany-seahorse/fn"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:00055fa0"
-
-[[link]]
-type = "reader"
-to = "pistachio-crow/fn"
-role = "accessor"
-
-[[link.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jk78c:000562ec"
-
-[[link]]
-type = "reader"
 to = "vvel_characteristic_delta_and_gain_update_1ek7a/fn"
 layouts = ["1ek7a"]
 role = "accessor"
@@ -445,6 +416,16 @@ role = "accessor"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0005c858"
+
+[[link]]
+type = "reader"
+to = "vvel_duration_characteristic_lookup_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00056084"
 
 [[link]]
 type = "reader"
@@ -460,3 +441,22 @@ at = "1me3b:0005b560"
 kind = "l0"
 supports = "identity"
 at = "1nd:000576f0"
+
+[[link]]
+type = "reader"
+to = "vvel_duration_decrease_limit_lookup_jk78c/fn"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00055fa0"
+
+[[link]]
+type = "reader"
+to = "vvel_duration_increase_limit_lookup_jk78c/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000562ec"
