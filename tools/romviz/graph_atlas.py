@@ -10,7 +10,7 @@ from these bindings and the census geometry of its image.
 from collections import defaultdict
 from types import SimpleNamespace
 
-from kb import graph, lock, repo, vocab
+from kb import carriers, cluster as kb_cluster, graph, lock, repo, vocab
 from tools.romviz import architecture as architecture_model
 
 
@@ -109,6 +109,8 @@ class Knowledge:
             table, axis = int(row['map'], 16), int(row['address'], 16)
             self.census_uses[(row['image'], 'tbl', table)].add(axis)
             self.census_uses[(row['image'], 'axis', axis)].add(table)
+        self.carriers = rows.get('carriers', {})
+        self.clusters = rows.get('clusters', {})
         self.models = {}
 
     def binding(self, meaning, layout, image=None):
@@ -287,7 +289,87 @@ def snapshot(root=repo.ROOT):
                     'MATCH (m:Map)-[:AXIS_X|AXIS_Y]->(a:Axis) '
                     'RETURN m.rom AS image, m.addr AS map, a.addr AS address'),
             }
+            # Classify RAM carriers once per layout and derive deterministic MAGE
+            # auto-clusters for large blocks (>= CLUSTER_MIN_FUNCTIONS bound funcs).
+            layout_carriers = {}
+            layout_clusters = {}
+            meanings_by_key = {item['key']: item for item in rows['meanings']}
+            fn_by_layout_block = defaultdict(lambda: defaultdict(dict))
+            sym_info = {}
+            for row in rows['symbols']:
+                props = row['props']
+                sym_info[props['key']] = (props['layout'], props['kind'], props['address'])
+                if props.get('kind') != 'fn':
+                    continue
+                meaning = meanings_by_key.get(row['meaning'], {})
+                blk = meaning.get('block')
+                if blk:
+                    fn_by_layout_block[props['layout']][blk][props['address']] = (
+                        meaning.get('name') or props.get('name') or f'fn_{props["address"]:08x}'
+                    )
+            calls_by_layout = defaultdict(list)
+            for row in rows['calls']:
+                calls_by_layout[row['layout']].append((row['source'], row['target']))
+            rw_modes = set(carriers.RW_MODES)
+            ram_users_by_layout = defaultdict(lambda: defaultdict(set))
+            for row in rows['accesses']:
+                if not (set(row.get('modes') or ()) & rw_modes):
+                    continue
+                src = sym_info.get(row['source'])
+                dst = sym_info.get(row['target'])
+                if src and dst and src[0] == dst[0] and src[1] == 'fn' and dst[1] == 'ram':
+                    ram_users_by_layout[src[0]][dst[2]].add(src[2])
+            has_louvain = bool(session.run(
+                'CALL mg.procedures() YIELD name, is_write '
+                'WHERE name = $name AND NOT is_write RETURN name',
+                name=kb_cluster.LOUVAIN_PROCEDURE,
+            ))
+            for item in rows['layouts']:
+                layout_id = item['key']
+                if not item.get('l0'):
+                    continue
+                by_addr = carriers.classify_layout(session, layout_id)
+                layout_carriers[layout_id] = by_addr
+                if not has_louvain:
+                    continue
+                layout_calls = calls_by_layout.get(layout_id, ())
+                layout_ram_users = ram_users_by_layout.get(layout_id, {})
+                for blk_key, fn_map in sorted(fn_by_layout_block.get(layout_id, {}).items()):
+                    if len(fn_map) < CLUSTER_MIN_FUNCTIONS:
+                        continue
+                    fn_set = set(fn_map)
+                    blk_calls = [(s, t) for s, t in layout_calls if s in fn_set and t in fn_set and s != t]
+                    blk_ram_users = {
+                        r_addr: users & fn_set
+                        for r_addr, users in layout_ram_users.items()
+                        if users & fn_set
+                    }
+                    part = kb_cluster.partition_block(
+                        session, layout_id, blk_key.split('/')[0], fn_map,
+                        blk_calls, blk_ram_users, by_addr,
+                    )
+                    layout_clusters[(layout_id, identifier(blk_key))] = {
+                        'clusters': [
+                            {
+                                'id': entry['id'],
+                                'slug': entry['slug'],
+                                'label': readable_name(entry['slug']) or entry['slug'],
+                                'curated': False,
+                                'isolated': False,
+                                'members': entry['members'],
+                                'coordinators': entry['coordinators'],
+                            }
+                            for entry in part['clusters']
+                        ],
+                        'isolated': part['isolated'],
+                        'bus_signals': part['bus_signals'],
+                    }
+            rows['carriers'] = layout_carriers
+            rows['clusters'] = layout_clusters
     return Knowledge(rows)
+
+
+CLUSTER_MIN_FUNCTIONS = 20
 
 
 ANNOTATION_KINDS = frozenset({'fn', 'tbl', 'axis'})
@@ -335,12 +417,15 @@ class LayoutArchitecture(architecture_model.Architecture):
             kind, address = symbol['kind'], f'{symbol["address"]:08x}'
             node_id = f'{PREFIXES.get(kind, kind)}:{address}'
             editor = props.get('editor') or {}
+            carrier_info = (knowledge.carriers.get(layout, {}).get(symbol['address'])
+                            if kind == 'ram' else None)
             self.nodes[node_id] = architecture_model.Node(
                 node_id, NODE_KINDS[kind], address, node_title(facts, symbol, meaning),
                 text(props.get('summary')), text(props.get('note')),
                 props.get('level', ''), props.get('role', ''), props.get('unit', ''),
                 ', '.join(facts.get('src', [])),
                 meta={'binding': binding, 'kbKind': kind,
+                      'carrierRole': carrier_info['role'] if carrier_info else None,
                       'summaryLayout': layout if 'summary' in symbol else facts.get('home'),
                       'noteLayout': layout if 'note' in symbol else facts.get('home'),
                       'scale': props.get('scale'), 'scaleConfidence': props.get('scale_level'),
@@ -513,6 +598,71 @@ class LayoutArchitecture(architecture_model.Architecture):
 
     def export(self):
         found = super().export()
+        index_by_id = {row['id']: position for position, row in enumerate(found['nodes'])}
+        maps_by_fn = defaultdict(set)
+        for src, dst, kind_idx, _role_idx in found['edges']:
+            if architecture_model.EDGE_KINDS[kind_idx] in ('data', 'control'):
+                if found['nodes'][src]['kind'] in ('map', 'axis') and found['nodes'][dst]['kind'] == 'function':
+                    maps_by_fn[dst].add(src)
+        for block_row in found['blocks']:
+            raw_clusters = self.knowledge.clusters.get((self.rom, block_row['id']))
+            if not raw_clusters:
+                continue
+            member_set = set(block_row['members'])
+            clusters_out = []
+            assigned = set()
+            for entry in raw_clusters['clusters']:
+                members = [
+                    index_by_id[f'function:{addr:08x}']
+                    for addr in entry['members']
+                    if f'function:{addr:08x}' in index_by_id
+                    and index_by_id[f'function:{addr:08x}'] in member_set
+                ]
+                if not members:
+                    continue
+                assigned.update(members)
+                coordinators = [
+                    index_by_id[f'function:{addr:08x}']
+                    for addr in entry['coordinators']
+                    if f'function:{addr:08x}' in index_by_id
+                    and index_by_id[f'function:{addr:08x}'] in member_set
+                ]
+                maps = sorted({mp for fn in members for mp in maps_by_fn.get(fn, ())})
+                clusters_out.append({
+                    'id': entry['id'],
+                    'slug': entry['slug'],
+                    'label': entry['label'],
+                    'curated': bool(entry.get('curated')),
+                    'isolated': False,
+                    'members': members,
+                    'coordinators': coordinators or members[:1],
+                    'maps': maps,
+                })
+            standalone = [
+                idx for idx in block_row['members']
+                if found['nodes'][idx]['kind'] == 'function' and idx not in assigned
+            ]
+            if standalone and clusters_out:
+                maps = sorted({mp for fn in standalone for mp in maps_by_fn.get(fn, ())})
+                clusters_out.append({
+                    'id': 'isolated',
+                    'slug': 'standalone',
+                    'label': 'Standalone functions',
+                    'curated': False,
+                    'isolated': True,
+                    'members': standalone,
+                    'coordinators': standalone[:1],
+                    'maps': maps,
+                })
+            if len(clusters_out) >= 2:
+                block_row['clusters'] = clusters_out
+            bus_indices = [
+                index_by_id[f'signal:{addr:08x}']
+                for addr in raw_clusters.get('bus_signals', ())
+                if f'signal:{addr:08x}' in index_by_id
+            ]
+            if bus_indices:
+                block_row['busSignals'] = bus_indices
         found.update({'id': self.view_key, 'layout': self.rom, 'image': self.image,
                       'images': list(self.images),
                       'fingerprint': self.knowledge.fingerprint,

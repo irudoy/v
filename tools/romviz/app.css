@@ -1464,6 +1464,28 @@ footer p {
   fill: var(--axes);
 }
 
+.arch-box.kind-cluster .arch-box-bar {
+  fill: var(--structure);
+}
+
+.arch-box.kind-cluster .arch-box-frame {
+  stroke: var(--structure);
+  stroke-width: 1.4;
+}
+
+.arch-box.kind-cluster.is-isolated .arch-box-frame {
+  stroke: var(--faint);
+  stroke-dasharray: 4 3;
+}
+
+.arch-box.kind-cluster.is-isolated .arch-box-bar {
+  fill: var(--faint);
+}
+
+.swatch.kind-cluster {
+  background: var(--structure);
+}
+
 .arch-box.kind-signal .arch-box-bar {
   fill: var(--signal);
 }

@@ -94,9 +94,10 @@ WITH collect(f) AS fns
 OPTIONAL MATCH (loc:Kb:Location {layout: $layout, space: 'ram'})
 WHERE loc.address IN $ram_addrs
 WITH fns, collect(loc) AS locs
+UNWIND fns AS x
 MATCH (x)-[r:CALL|ACCESS]->(y)
-WHERE (x IN fns AND y IN fns AND type(r) = 'CALL')
-   OR (x IN fns AND y IN locs AND type(r) = 'ACCESS'
+WHERE (type(r) = 'CALL' AND y IN fns)
+   OR (type(r) = 'ACCESS' AND y IN locs
        AND any(mode IN coalesce(r.modes, []) WHERE mode IN $rw))
 WITH fns + locs AS nodes, collect(DISTINCT r) AS rels
 CALL community_detection.get_subgraph(nodes, rels) YIELD node, community_id
@@ -112,9 +113,10 @@ WITH collect(f) AS fns
 OPTIONAL MATCH (loc:Kb:Location {layout: $layout, space: 'ram'})
 WHERE loc.address IN $ram_addrs
 WITH fns, collect(loc) AS locs
+UNWIND fns AS x
 MATCH (x)-[r:CALL|ACCESS]->(y)
-WHERE (x IN fns AND y IN fns AND type(r) = 'CALL')
-   OR (x IN fns AND y IN locs AND type(r) = 'ACCESS'
+WHERE (type(r) = 'CALL' AND y IN fns)
+   OR (type(r) = 'ACCESS' AND y IN locs
        AND any(mode IN coalesce(r.modes, []) WHERE mode IN $rw))
 WITH fns + locs AS nodes, collect(DISTINCT r) AS rels
 CALL leiden_community_detection.get_subgraph(nodes, rels, 'weight', 1.0, 0.01, $resolution)
@@ -250,6 +252,94 @@ def _block_slug(block_key: str) -> str:
     return block_key[:-6].replace("_", "-") if block_key.endswith("/block") else block_key
 
 
+def partition_block(
+    graph,
+    layout: str,
+    block_name: str,
+    fn_by_addr: dict[int, str],
+    internal_calls: list[tuple[int, int]],
+    ram_users: dict[int, set[int]],
+    carrier_map: dict[int, dict],
+    *,
+    include_flags: bool = False,
+    include_bus: bool = False,
+) -> dict:
+    """Fast MAGE Louvain partition over pre-fetched block calls and RAM users.
+
+    Executes only one MAGE subgraph query per block; intended for bulk callers
+    such as ROM Atlas snapshots that already hold the layout's calls/accesses.
+    """
+    fn_addrs = sorted(fn_by_addr)
+    excluded_roles = _excluded_roles(include_flags, include_bus)
+    clean_internal_ram: list[int] = []
+    clean_ram_degree: Counter[int] = Counter()
+    bus_signals: list[tuple[int, int, int]] = []
+    for r_addr, users in sorted(ram_users.items()):
+        info = carrier_map.get(r_addr)
+        role = info["role"] if info else "private"
+        unannotated_hub = (
+            info is not None
+            and not info["meaning_key"]
+            and info["rw_funcs"] > UNANNOTATED_MAX_RW_FUNCS
+        )
+        if role in excluded_roles or unannotated_hub:
+            if role == "bus" and info:
+                bus_signals.append((-len(users), -info["rw_funcs"], r_addr))
+            continue
+        for f_addr in users:
+            clean_ram_degree[f_addr] += 1
+        if len(users) >= 2:
+            clean_internal_ram.append(r_addr)
+    bus_signals.sort()
+
+    if internal_calls or clean_internal_ram:
+        comm_rows = graph.run(
+            LOUVAIN_SUBGRAPH_QUERY,
+            layout=layout,
+            fn_addrs=fn_addrs,
+            ram_addrs=clean_internal_ram,
+            rw=list(carriers.RW_MODES),
+        )
+        raw_comm = {row["address"]: row["community"] for row in comm_rows}
+    else:
+        raw_comm = {}
+
+    grouped: dict[int, list[int]] = defaultdict(list)
+    isolated: list[int] = []
+    for addr in fn_addrs:
+        cid = raw_comm.get(addr, -1)
+        if cid == -1:
+            isolated.append(addr)
+        else:
+            grouped[cid].append(addr)
+    raw_clusters: list[list[int]] = []
+    for addrs in grouped.values():
+        if len(addrs) == 1:
+            isolated.extend(addrs)
+        else:
+            raw_clusters.append(sorted(addrs))
+    isolated.sort()
+    raw_clusters.sort(key=lambda addrs: (-len(addrs), addrs[0]))
+
+    clusters_out = []
+    for idx, addrs in enumerate(raw_clusters, 1):
+        ordered = rank_coordinators(addrs, internal_calls, clean_ram_degree)
+        coord_addrs = ordered[:2] if len(ordered) >= 4 else ordered[:1]
+        member_names = [fn_by_addr[a] for a in ordered]
+        label = cluster_label(member_names, fn_by_addr[ordered[0]], block_name)
+        clusters_out.append({
+            "id": f"c{idx}",
+            "slug": label,
+            "members": ordered,
+            "coordinators": coord_addrs,
+        })
+    return {
+        "clusters": clusters_out,
+        "isolated": isolated,
+        "bus_signals": [r_addr for _, _, r_addr in bus_signals],
+    }
+
+
 def block(
     graph,
     block_ref: str,
@@ -259,6 +349,7 @@ def block(
     resolution: float | None = None,
     include_flags: bool = False,
     include_bus: bool = False,
+    carrier_map: dict[int, dict] | None = None,
     root=repo.ROOT,
 ) -> Answer:
     """Decompose one architecture block into cohesive MAGE communities."""
@@ -301,7 +392,7 @@ def block(
     call_rows = graph.run(INTERNAL_CALLS_QUERY, layout=layout, addrs=fn_addrs)
     internal_calls = [(row["caller"], row["callee"]) for row in call_rows]
 
-    carrier_map = carriers.classify_layout(graph, layout)
+    carrier_map = carrier_map if carrier_map is not None else carriers.classify_layout(graph, layout)
     excluded_roles = _excluded_roles(include_flags, include_bus)
 
     acc_rows = graph.run(

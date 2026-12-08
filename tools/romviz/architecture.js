@@ -1003,6 +1003,12 @@
       supportOption: document.getElementById("arch-support-option"),
       externals: document.getElementById("arch-externals"),
       externalsOption: document.getElementById("arch-externals-option"),
+      clusters: document.getElementById("arch-clusters"),
+      clustersOption: document.getElementById("arch-clusters-option"),
+      flags: document.getElementById("arch-flags"),
+      flagsOption: document.getElementById("arch-flags-option"),
+      bus: document.getElementById("arch-bus"),
+      busOption: document.getElementById("arch-bus-option"),
       layoutOption: document.getElementById("arch-layout-option"),
       coverage: document.getElementById("arch-coverage"),
       coverageOption: document.getElementById("arch-coverage-option"),
@@ -1047,6 +1053,9 @@
       hoverTarget: null,
       support: false,
       showExternals: true,
+      showClusters: true,
+      showFlags: false,
+      showBus: false,
       coverage: false,
       levels: false,
       layoutDirection: "auto",
@@ -1282,17 +1291,40 @@
     });
 
     function blockBoxKey(itemKey) {
+      if (itemKey.startsWith("cl:")) {
+        return `cluster:${state.route.id}/${itemKey.slice(3)}`;
+      }
       if (itemKey.startsWith("in:") || itemKey.startsWith("out:")) {
         const target = itemKey.replace(/^(in|out):/, "");
         if (target.startsWith("endpoint:")) return target;
+        if (target.startsWith("cluster:")) return `cluster:${state.route.id}/${target.slice(8)}`;
         if (target === "ext:unassigned") return "ext:unassigned";
         return `block:${target.slice(4)}`;
       }
       return `node:${itemKey}`;
     }
 
-    function blockVisibleGraph(block) {
-      const rel = blockRelations(block);
+    function blockCluster(block, clusterId) {
+      return clusterId && (block?.clusters || []).find((entry) => entry.id === clusterId) || null;
+    }
+
+    function isCarrierVisible(index) {
+      const role = node(index)?.meta?.carrierRole;
+      if (!state.showFlags && (role === "flag_byte" || role === "struct_base")) return false;
+      if (!state.showBus && role === "bus") return false;
+      return true;
+    }
+
+    function recordHiddenCarrier(hidden, index) {
+      const role = node(index)?.meta?.carrierRole;
+      if (role === "flag_byte" || role === "struct_base" || role === "bus") {
+        hidden[role].add(index);
+      }
+    }
+
+    function blockVisibleGraph(block, clusterId = null) {
+      const useOverview = !clusterId && state.showClusters && (block.clusters || []).length >= 2;
+      const rel = useOverview ? clusterOverviewRelations(block) : blockRelations(block, clusterId);
       const visibleUpstream = state.showExternals ? rel.upstreamKeys : [];
       const visibleDownstream = state.showExternals ? rel.downstreamKeys : [];
       const visibleLinks = state.showExternals ? rel.links : rel.links.filter((link) => link.kind === "internal");
@@ -1303,9 +1335,25 @@
       const anchors = new Set();
       const edgeKeys = new Set();
       if (!selection) return {anchors, edgeKeys};
-      if (selection.startsWith("node:")) {
+      if (selection.startsWith("cluster:")) {
+        const [, clusterId] = selection.slice(8).split("/");
+        if (graph.mode === "clusters" && clusterId && (graph.clusters || []).some((item) => item.id === clusterId)) {
+          anchors.add(`cl:${clusterId}`);
+        } else {
+          for (const extKey of [...graph.visibleUpstream, ...graph.visibleDownstream]) {
+            if (blockBoxKey(extKey) === selection) anchors.add(extKey);
+          }
+        }
+      } else if (selection.startsWith("node:")) {
         const nodeId = selection.slice(5);
-        if (graph.functions.some((fn) => String(fn) === nodeId)) {
+        if (graph.mode === "clusters") {
+          const targetIdx = Number(nodeId);
+          for (const cluster of graph.clusters || []) {
+            if (cluster.members.includes(targetIdx) || (cluster.maps || []).includes(targetIdx)) {
+              anchors.add(`cl:${cluster.id}`);
+            }
+          }
+        } else if (graph.functions.some((fn) => String(fn) === nodeId)) {
           anchors.add(nodeId);
         } else {
           const targetIdx = Number(nodeId);
@@ -1417,7 +1465,7 @@
       }
 
       if (isGraphBlock) {
-        const graph = blockVisibleGraph(block);
+        const graph = blockVisibleGraph(block, state.route.cluster || null);
         const {anchors, edgeKeys} = blockSelectionAnchors(graph, state.selection);
         const hasAnchor = anchors.size > 0;
         const path = hasAnchor ? directedGraphPath(graph.visibleLinks, anchors, edgeKeys, state.chainTraceMode) : null;
@@ -1556,6 +1604,7 @@
       if (route.type === "system") return "system";
       if (route.type === "trace") return `trace:${route.direction}:${state.model.nodes[route.node].id}`;
       if (route.type === "node") return `node:${state.model.nodes[route.node].id}`;
+      if (route.type === "block" && route.cluster) return `block:${route.id}/${route.cluster}`;
       return `${route.type}:${route.id}`;
     }
 
@@ -1563,7 +1612,14 @@
       if (!text || text === "system") return {type: "system"};
       const [type, ...rest] = text.split(":");
       const value = rest.join(":");
-      if (type === "block" && state.model.blockById.has(value)) return {type, id: value};
+      if (type === "block") {
+        const [blockId, clusterId] = value.split("/");
+        if (state.model.blockById.has(blockId)) {
+          const block = state.model.blockById.get(blockId);
+          if (clusterId && blockCluster(block, clusterId)) return {type, id: blockId, cluster: clusterId};
+          return {type, id: blockId};
+        }
+      }
       if (type === "chain" && state.model.chainById.has(value)) return {type, id: value};
       if (type === "node" && state.model.nodeById.has(value)) {
         return {type, node: state.model.nodeById.get(value)};
@@ -1609,6 +1665,10 @@
         return index === undefined ? null : `node:${index}`;
       }
       if (type === "block" && state.model.blockById.has(value)) return text;
+      if (type === "cluster") {
+        const [blockId, clusterId] = value.split("/");
+        if (state.model.blockById.has(blockId) && blockCluster(state.model.blockById.get(blockId), clusterId)) return text;
+      }
       if (type === "endpoint" && state.model.endpointById.has(value)) return text;
       if (type === "chain" && state.model.chainById.has(value)) return text;
       if (type === "unavailable" && state.model.raw.chainAvailability?.some((chain) => chain.id === value)) return text;
@@ -1725,7 +1785,13 @@
       let block = pending?.block || null;
       if (!pending) {
         if (!previous) return system;
-        if (route.type === "block") return next.blockById.has(route.id) ? {route, selection: null, notice: ""} : system;
+        if (route.type === "block") {
+          if (!next.blockById.has(route.id)) return system;
+          const nextBlock = next.blockById.get(route.id);
+          const carried = route.cluster && blockCluster(nextBlock, route.cluster)
+            ? route : {type: "block", id: route.id};
+          return {route: carried, selection: null, notice: ""};
+        }
         if (route.type === "chain") {
           if (next.chainById.has(route.id)) return {route, selection: null, notice: ""};
           return {...system, selection: `unavailable:${route.id}`};
@@ -1825,7 +1891,13 @@
       if (route.type === "block") {
         const block = state.model.blockById.get(route.id);
         crumbs.push([state.model.stageById.get(block.stage)?.name || block.stage]);
-        crumbs.push([block.name]);
+        const activeCluster = blockCluster(block, route.cluster);
+        if (activeCluster) {
+          crumbs.push([block.name, () => navigate({type: "block", id: block.id}, `block:${block.id}`)]);
+          crumbs.push([activeCluster.label]);
+        } else {
+          crumbs.push([block.name]);
+        }
       } else if (route.type === "chain") {
         crumbs.push(["Calculation chains", (event) => {
           setCatalogOpen(elements.catalog.hidden, false, true, event.currentTarget);
@@ -1869,8 +1941,10 @@
       elements.catalogToggle.title = activeChain ? "" : "Open calculation chains";
       setCatalogOpen(false);
       const system = route.type === "system";
-      const isInventoryBlock = route.type === "block" && Boolean(state.model.blockById.get(route.id)?.inventory);
+      const activeBlock = route.type === "block" ? state.model.blockById.get(route.id) : null;
+      const isInventoryBlock = route.type === "block" && Boolean(activeBlock?.inventory);
       const isGraphBlock = route.type === "block" && !isInventoryBlock;
+      const hasClusters = isGraphBlock && (activeBlock?.clusters || []).length >= 2;
       const layeredRoute = isGraphBlock
         || route.type === "node"
         || route.type === "chain"
@@ -1878,6 +1952,12 @@
       elements.supportOption.hidden = !system;
       elements.externalsOption.hidden = !isGraphBlock;
       elements.externals.checked = state.showExternals;
+      elements.clustersOption.hidden = !hasClusters;
+      elements.clusters.checked = state.showClusters;
+      elements.flagsOption.hidden = !isGraphBlock;
+      elements.flags.checked = state.showFlags;
+      elements.busOption.hidden = !isGraphBlock;
+      elements.bus.checked = state.showBus;
       elements.flowOption.hidden = !system;
       elements.coverageOption.hidden = !system || !bridge.atlas.coverage;
       elements.layoutOption.hidden = !layeredRoute;
@@ -2233,7 +2313,7 @@
         focusable = selection.startsWith("block:") || selection.startsWith("endpoint:");
         focusHint = focusable ? "Keep the selected block and its neighbors" : "Select a block to focus on it";
       } else if (isGraphBlock) {
-        const graph = blockVisibleGraph(blockObj);
+        const graph = blockVisibleGraph(blockObj, state.route.cluster || null);
         focusable = blockSelectionAnchors(graph, selection).anchors.size > 0;
         focusHint = focusable
           ? "Keep only the selected function or neighbor and its connected branch"
@@ -2630,25 +2710,52 @@
       };
     }
 
-    function blockRelations(block) {
-      if (state.blockRelations?.block === block) return state.blockRelations;
+    function blockRelations(block, clusterId = null) {
+      const cache = state.blockRelations;
+      if (cache?.mode === "functions" && cache.block === block && cache.clusterId === (clusterId || null)
+          && cache.showFlags === state.showFlags && cache.showBus === state.showBus) {
+        return cache;
+      }
       const blockId = block.id;
-      const members = new Set(block.members);
-      const functions = block.members.filter((index) => node(index).kind === "function");
+      const activeCluster = blockCluster(block, clusterId);
+      const blockMembers = new Set(block.members);
+      const allFunctions = block.members.filter((index) => node(index).kind === "function");
+      const functions = activeCluster ? activeCluster.members.slice() : allFunctions;
+      const scopeFns = new Set(functions);
+      const clusterByFn = new Map();
+      for (const cl of block.clusters || []) {
+        for (const fn of cl.members) clusterByFn.set(fn, cl.id);
+      }
       const internal = new Map();
       const incoming = new Map();
       const outgoing = new Map();
       const mapsOf = new Map();
+      const hidden = {flag_byte: new Set(), struct_base: new Set(), bus: new Set()};
       const add = (map, key, carrier) => {
         if (!map.has(key)) map.set(key, new Set());
         if (carrier !== null) map.get(key).add(carrier);
       };
       const ownerKey = (index) => {
+        if (activeCluster && blockMembers.has(index) && !scopeFns.has(index)) {
+          const otherCl = clusterByFn.get(index);
+          if (otherCl && otherCl !== activeCluster.id) return `cluster:${otherCl}`;
+        }
         const owner = node(index).block;
         return owner ? `ext:${owner}` : "ext:unassigned";
       };
       for (const fn of functions) {
         const maps = [];
+        for (const entry of state.model.inOther[fn] || []) {
+          if (entry.kind !== "call" || node(entry.node).kind !== "function") continue;
+          if (scopeFns.has(entry.node)) add(internal, `${entry.node}>${fn}`, null);
+          else if (!activeCluster || !blockMembers.has(entry.node) || clusterByFn.get(entry.node)) {
+            add(incoming, `${ownerKey(entry.node)}>${fn}`, null);
+          }
+        }
+        for (const entry of state.model.outOther[fn] || []) {
+          if (entry.kind !== "call" || node(entry.node).kind !== "function") continue;
+          if (!scopeFns.has(entry.node)) add(outgoing, `${fn}>${ownerKey(entry.node)}`, null);
+        }
         for (const entry of state.model.inFlow[fn]) {
           const source = node(entry.node);
           if (source.kind === "map" || source.kind === "axis") {
@@ -2656,8 +2763,12 @@
             continue;
           }
           if (source.kind === "function") {
-            if (members.has(entry.node)) add(internal, `${entry.node}>${fn}`, null);
+            if (scopeFns.has(entry.node)) add(internal, `${entry.node}>${fn}`, null);
             else add(incoming, `${ownerKey(entry.node)}>${fn}`, null);
+            continue;
+          }
+          if (!isCarrierVisible(entry.node)) {
+            recordHiddenCarrier(hidden, entry.node);
             continue;
           }
           const writers = state.model.inFlow[entry.node].filter((writer) => node(writer.node).kind === "function");
@@ -2668,7 +2779,7 @@
           }
           for (const writer of writers) {
             if (writer.node === fn) continue;
-            if (members.has(writer.node)) add(internal, `${writer.node}>${fn}`, entry.node);
+            if (scopeFns.has(writer.node)) add(internal, `${writer.node}>${fn}`, entry.node);
             else add(incoming, `${ownerKey(writer.node)}>${fn}`, entry.node);
           }
         }
@@ -2676,7 +2787,11 @@
         for (const entry of state.model.outFlow[fn]) {
           const target = node(entry.node);
           if (target.kind === "function") {
-            if (!members.has(entry.node)) add(outgoing, `${fn}>${ownerKey(entry.node)}`, null);
+            if (!scopeFns.has(entry.node)) add(outgoing, `${fn}>${ownerKey(entry.node)}`, null);
+            continue;
+          }
+          if (!isCarrierVisible(entry.node)) {
+            recordHiddenCarrier(hidden, entry.node);
             continue;
           }
           const endpoints = state.model.endpointsByNode.get(entry.node) || [];
@@ -2684,7 +2799,7 @@
             if (endpoint.direction !== "input") add(outgoing, `${fn}>endpoint:${endpoint.id}`, entry.node);
           }
           for (const reader of state.model.outFlow[entry.node]) {
-            if (node(reader.node).kind !== "function" || members.has(reader.node)) continue;
+            if (node(reader.node).kind !== "function" || scopeFns.has(reader.node)) continue;
             add(outgoing, `${fn}>${ownerKey(reader.node)}`, entry.node);
           }
         }
@@ -2708,12 +2823,146 @@
         const [from, to] = key.split(">");
         links.push({from, to: `out:${to}`, carriers, kind: "outgoing", key: `edge:${from}>out:${to}`});
       }
-      state.blockRelations = {block, functions, mapsOf, links, upstreamKeys, downstreamKeys,
-        byKey: new Map(links.map((link) => [link.key, link]))};
+      state.blockRelations = {
+        mode: "functions", block, clusterId: activeCluster ? activeCluster.id : null,
+        showFlags: state.showFlags, showBus: state.showBus,
+        functions, mapsOf, links, upstreamKeys, downstreamKeys, hidden,
+        byKey: new Map(links.map((link) => [link.key, link])),
+      };
       return state.blockRelations;
     }
 
-    function blockScene(blockId) {
+    function clusterOverviewRelations(block) {
+      const cache = state.blockRelations;
+      if (cache?.mode === "clusters" && cache.block === block
+          && cache.showFlags === state.showFlags && cache.showBus === state.showBus) {
+        return cache;
+      }
+      const blockId = block.id;
+      const clusters = block.clusters || [];
+      const clusterByFn = new Map();
+      for (const cl of clusters) {
+        for (const fn of cl.members) clusterByFn.set(fn, cl.id);
+      }
+      const members = new Set(block.members);
+      const internal = new Map();
+      const incoming = new Map();
+      const outgoing = new Map();
+      const hidden = {flag_byte: new Set(), struct_base: new Set(), bus: new Set()};
+      const add = (map, key, carrier) => {
+        if (!map.has(key)) map.set(key, new Set());
+        if (carrier !== null) map.get(key).add(carrier);
+      };
+      const ownerKey = (index) => {
+        const owner = node(index).block;
+        return owner ? `ext:${owner}` : "ext:unassigned";
+      };
+      for (const cl of clusters) {
+        const selfKey = `cl:${cl.id}`;
+        for (const fn of cl.members) {
+          for (const entry of state.model.inOther[fn] || []) {
+            if (entry.kind !== "call" || node(entry.node).kind !== "function") continue;
+            const otherCl = clusterByFn.get(entry.node);
+            if (otherCl) {
+              if (otherCl !== cl.id) add(internal, `cl:${otherCl}>${selfKey}`, null);
+            } else {
+              add(incoming, `${ownerKey(entry.node)}>${selfKey}`, null);
+            }
+          }
+          for (const entry of state.model.outOther[fn] || []) {
+            if (entry.kind !== "call" || node(entry.node).kind !== "function") continue;
+            if (!clusterByFn.has(entry.node)) add(outgoing, `${selfKey}>${ownerKey(entry.node)}`, null);
+          }
+          for (const entry of state.model.inFlow[fn]) {
+            const source = node(entry.node);
+            if (source.kind === "map" || source.kind === "axis") continue;
+            if (source.kind === "function") {
+              const otherCl = clusterByFn.get(entry.node);
+              if (otherCl) {
+                if (otherCl !== cl.id) add(internal, `cl:${otherCl}>${selfKey}`, null);
+              } else {
+                add(incoming, `${ownerKey(entry.node)}>${selfKey}`, null);
+              }
+              continue;
+            }
+            if (!isCarrierVisible(entry.node)) {
+              recordHiddenCarrier(hidden, entry.node);
+              continue;
+            }
+            const writers = state.model.inFlow[entry.node].filter((writer) => node(writer.node).kind === "function");
+            if (!writers.length) {
+              const owner = source.block && source.block !== blockId ? `ext:${source.block}` : "ext:unassigned";
+              add(incoming, `${owner}>${selfKey}`, entry.node);
+              continue;
+            }
+            for (const writer of writers) {
+              const otherCl = clusterByFn.get(writer.node);
+              if (otherCl) {
+                if (otherCl !== cl.id) add(internal, `cl:${otherCl}>${selfKey}`, entry.node);
+              } else {
+                add(incoming, `${ownerKey(writer.node)}>${selfKey}`, entry.node);
+              }
+            }
+          }
+          for (const entry of state.model.outFlow[fn]) {
+            const target = node(entry.node);
+            if (target.kind === "function") {
+              if (!members.has(entry.node)) add(outgoing, `${selfKey}>${ownerKey(entry.node)}`, null);
+              continue;
+            }
+            if (!isCarrierVisible(entry.node)) {
+              recordHiddenCarrier(hidden, entry.node);
+              continue;
+            }
+            const endpoints = state.model.endpointsByNode.get(entry.node) || [];
+            for (const endpoint of endpoints) {
+              if (endpoint.direction !== "input") add(outgoing, `${selfKey}>endpoint:${endpoint.id}`, entry.node);
+            }
+            for (const reader of state.model.outFlow[entry.node]) {
+              if (node(reader.node).kind !== "function" || members.has(reader.node)) continue;
+              add(outgoing, `${selfKey}>${ownerKey(reader.node)}`, entry.node);
+            }
+          }
+        }
+      }
+      const external = new Set();
+      for (const key of incoming.keys()) external.add(key.split(">")[0]);
+      const downstream = new Set();
+      for (const key of outgoing.keys()) downstream.add(key.split(">")[1]);
+      const upstreamKeys = [...external].map((key) => `in:${key}`);
+      const downstreamKeys = [...downstream].map((key) => `out:${key}`);
+      const links = [];
+      for (const [key, carriers] of internal) {
+        const [from, to] = key.split(">");
+        links.push({from, to, carriers, kind: "internal", key: `edge:${from}>${to}`});
+      }
+      for (const [key, carriers] of incoming) {
+        const [from, to] = key.split(">");
+        links.push({from: `in:${from}`, to, carriers, kind: "incoming", key: `edge:in:${from}>${to}`});
+      }
+      for (const [key, carriers] of outgoing) {
+        const [from, to] = key.split(">");
+        links.push({from, to: `out:${to}`, carriers, kind: "outgoing", key: `edge:${from}>out:${to}`});
+      }
+      state.blockRelations = {
+        mode: "clusters", block, clusterId: null,
+        showFlags: state.showFlags, showBus: state.showBus,
+        clusters, functions: [], mapsOf: new Map(), links, upstreamKeys, downstreamKeys, hidden,
+        byKey: new Map(links.map((link) => [link.key, link])),
+      };
+      return state.blockRelations;
+    }
+
+    function hiddenCarrierSummary(hidden) {
+      if (!hidden) return "";
+      const parts = [];
+      if (!state.showFlags && hidden.flag_byte.size) parts.push(`${hidden.flag_byte.size} flag bytes`);
+      if (!state.showFlags && hidden.struct_base.size) parts.push(`${hidden.struct_base.size} struct bases`);
+      if (!state.showBus && hidden.bus.size) parts.push(`${hidden.bus.size} bus signals`);
+      return parts.length ? `Filtered ${parts.join(", ")} (Display to toggle).` : "";
+    }
+
+    function blockScene(blockId, clusterId = null) {
       const block = state.model.blockById.get(blockId);
       if (block.inventory) {
         return {
@@ -2722,8 +2971,9 @@
           inventory: block.inventory,
         };
       }
-      const graph = blockVisibleGraph(block);
-      const {functions, mapsOf, visibleUpstream, visibleDownstream, visibleLinks} = graph;
+      const activeCluster = blockCluster(block, clusterId);
+      const graph = blockVisibleGraph(block, activeCluster ? activeCluster.id : null);
+      const {mode, clusters = [], functions, mapsOf, visibleUpstream, visibleDownstream, visibleLinks, hidden} = graph;
       const selected = state.selection || "";
       const {anchors, edgeKeys} = blockSelectionAnchors(graph, selected);
       const path = state.graphPath;
@@ -2731,6 +2981,7 @@
       let activeUpstream = visibleUpstream;
       let activeDownstream = visibleDownstream;
       let activeFunctions = functions;
+      let activeClusters = clusters;
       if (state.focus && anchors.size) {
         let keptKeys;
         let keptLinkKeys;
@@ -2751,22 +3002,31 @@
         activeUpstream = visibleUpstream.filter((key) => keptKeys.has(key));
         activeDownstream = visibleDownstream.filter((key) => keptKeys.has(key));
         activeFunctions = functions.filter((index) => keptKeys.has(String(index)));
+        activeClusters = clusters.filter((cl) => keptKeys.has(`cl:${cl.id}`));
         activeLinks = visibleLinks.filter((link) => keptLinkKeys.has(link.key) && keptKeys.has(link.from) && keptKeys.has(link.to));
       }
+      const clusterById = new Map((block.clusters || []).map((cl) => [cl.id, cl]));
       const items = [
         ...activeUpstream.map((key) => ({key, width: 188, height: 44})),
-        ...activeFunctions.map((index) => {
-          const maps = mapsOf.get(index) || [];
-          const height = nodeHeight(index, 224, 46) + 15 * Math.min(4, maps.length) + (maps.length > 4 ? 15 : 0);
-          return {key: String(index), width: 224, height};
-        }),
+        ...(mode === "clusters"
+          ? activeClusters.map((cl) => {
+              const coords = (cl.coordinators || []).slice(0, 2);
+              const titleLines = wrapSvgLabel(cl.label, 248 - 22, labelWidths["arch-box-title"]).length;
+              const height = Math.max(58, 34 + titleLines * lineHeight) + 15 * coords.length;
+              return {key: `cl:${cl.id}`, width: 248, height};
+            })
+          : activeFunctions.map((index) => {
+              const maps = mapsOf.get(index) || [];
+              const height = nodeHeight(index, 224, 46) + 15 * Math.min(4, maps.length) + (maps.length > 4 ? 15 : 0);
+              return {key: String(index), width: 224, height};
+            })),
         ...activeDownstream.map((key) => ({key, width: 188, height: 44})),
       ];
       const layout = layered(items, activeLinks, {
         first: new Set(activeUpstream),
         last: new Set(activeDownstream),
         maxPerColumn: 12,
-        columnGap: 76,
+        columnGap: 84,
         orientation: state.layoutDirection,
         maxPerRow: 8,
         verticalGap: 72,
@@ -2783,6 +3043,10 @@
       function externalLabel(key) {
         const target = key.replace(/^(in|out):/, "");
         if (target === "ext:unassigned") return ["No reviewed writer", "unassigned or unreviewed code"];
+        if (target.startsWith("cluster:")) {
+          const otherCl = clusterById.get(target.slice(8));
+          return [otherCl ? otherCl.label : target, `${otherCl ? otherCl.members.length : 0} fn · sibling cluster`];
+        }
         if (target.startsWith("endpoint:")) {
           const endpoint = state.model.endpointById.get(target.slice(9));
           return [endpoint.name, endpoint.peripheral];
@@ -2810,13 +3074,14 @@
           else if (path && !state.focus) classes.push("is-dimmed");
           const width = 1 + 3.5 * Math.sqrt((link.carriers.size || 1) / maximum);
           const ends = [link.from, link.to].map(blockEdgeEnd);
-          edgeLayer.append(relationHit(d, link.key, `${referenceEntity(ends[0]).label} -> ${referenceEntity(ends[1]).label}`, Math.max(10, width + 6)));
+          const endLabel = (end) => referenceEntity(end)?.label || end;
+          edgeLayer.append(relationHit(d, link.key, `${endLabel(ends[0])} -> ${endLabel(ends[1])}`, Math.max(10, width + 6)));
           const line = svg("path", {d, class: classes.join(" "), "stroke-width": width.toFixed(2), "marker-end": onPath || touches || selected === link.key ? "url(#arch-arrow-hot)" : "url(#arch-arrow)"});
           edgeLayer.append(line);
           state.flowHoverIndex.push({line, key: link.key, ends});
           state.tips.set(link.key, () => {
             const carriers = [...link.carriers].slice(0, 6).map((carrier) => node(carrier).label);
-            return [link.kind === "internal" ? "Internal data" : link.kind === "incoming" ? "Block input" : "Block output", carriers.length ? carriers.join("; ") : "direct function relation"];
+            return [link.kind === "internal" ? "Internal data" : link.kind === "incoming" ? "Block input" : "Block output", carriers.length ? carriers.join("; ") : "direct call or function relation"];
           });
         }
         for (const item of items) {
@@ -2831,7 +3096,7 @@
             const key = blockBoxKey(item.key);
             drawBox(boxLayer, box, {
               key,
-              kind: `${target.startsWith("endpoint:") ? "endpoint-output" : "external"}${onPath ? " is-chain-path" : ""}`,
+              kind: `${target.startsWith("endpoint:") ? "endpoint-output" : target.startsWith("cluster:") ? "kind-cluster external" : "external"}${onPath ? " is-chain-path" : ""}`,
               title,
               subtitle,
               selected: selected === key,
@@ -2840,6 +3105,28 @@
               label: `${title}, ${item.key.startsWith("in:") ? "upstream" : "downstream"}`,
             });
             state.tips.set(key, () => [title, subtitle]);
+            continue;
+          }
+          if (item.key.startsWith("cl:")) {
+            const cl = clusterById.get(item.key.slice(3));
+            const key = `cluster:${blockId}/${cl.id}`;
+            const coords = (cl.coordinators || []).slice(0, 2);
+            const subtitle = `${cl.members.length} fn · ${(cl.maps || []).length} maps · ${cl.curated ? "curated" : cl.isolated ? "standalone" : "auto-cluster"}`;
+            drawBox(boxLayer, box, {
+              key,
+              kind: `kind-cluster${cl.isolated ? " is-isolated" : ""}${onPath ? " is-chain-path" : ""}`,
+              title: cl.label,
+              subtitle,
+              selected: selected === key,
+              related: onPath || directNeighbor,
+              dimmed: Boolean(path && !state.focus && !onPath),
+              chips: coords.map((fn) => ({key: `node:${fn}`, text: node(fn).label, kind: "function"})),
+              label: `${cl.label}, ${subtitle}`,
+            });
+            state.tips.set(key, () => [cl.label, `${subtitle}. Double-click to open cluster.`]);
+            for (const fn of coords) {
+              state.tips.set(`node:${fn}`, () => nodeTip(fn, nodeSubtitle(fn)));
+            }
             continue;
           }
           const index = Number(item.key);
@@ -2870,20 +3157,44 @@
 
       const counts = state.model.blockCounts.get(blockId) || {};
       const filterNotes = [];
-      if (state.focus && anchors.size) filterNotes.push(`Focused on ${activeFunctions.length} of ${functions.length} functions`);
+      if (state.focus && anchors.size) {
+        filterNotes.push(mode === "clusters"
+          ? `Focused on ${activeClusters.length} of ${clusters.length} clusters`
+          : `Focused on ${activeFunctions.length} of ${functions.length} functions`);
+      }
       if (!state.showExternals) filterNotes.push("external neighbors hidden");
+      const hiddenNote = hiddenCarrierSummary(hidden);
+      if (mode === "clusters") {
+        const totalFn = clusters.reduce((sum, cl) => sum + cl.members.length, 0);
+        return {
+          draw,
+          title: block.name,
+          subtitle: `${filterNotes.length ? filterNotes.join("; ") + ". " : ""}`
+            + `${clusters.length} clusters (${totalFn} functions, ${counts.map || 0} maps); `
+            + `${graph.upstreamKeys.length} clean upstream and ${graph.downstreamKeys.length} clean downstream neighbors. `
+            + `${hiddenNote ? hiddenNote + " " : ""}Double-click a cluster to drill in.`,
+          legend: [
+            ["swatch kind-cluster", "Subsystem cluster (double-click to open)"],
+            ["swatch kind-function", "Coordinator function"],
+            ...(state.showExternals ? [["swatch external", "Clean neighbor block or peripheral"]] : []),
+            ["line", "Clean inter-cluster data or call flow"],
+          ],
+        };
+      }
       return {
         draw,
-        title: block.name,
+        title: activeCluster ? `${block.name} · ${activeCluster.label}` : block.name,
         subtitle: `${filterNotes.length ? filterNotes.join("; ") + ". " : ""}`
-          + `${functions.length} functions, ${counts.map || 0} maps, ${(counts.signal || 0) + (counts.register || 0)} signals; `
-          + `${graph.upstreamKeys.length} upstream and ${graph.downstreamKeys.length} downstream neighbors. Tables are listed inside the functions that read them.`,
+          + `${functions.length} functions${activeCluster ? ` in cluster` : `, ${counts.map || 0} maps, ${(counts.signal || 0) + (counts.register || 0)} signals`}; `
+          + `${graph.upstreamKeys.length} upstream and ${graph.downstreamKeys.length} downstream neighbors. `
+          + `${hiddenNote ? hiddenNote + " " : ""}Tables are listed inside the functions that read them.`,
         legend: [
-          ["swatch kind-function", "Function of this block"],
+          ["swatch kind-function", "Function"],
           ["swatch kind-map", "Table read by the function"],
           ...(hasEditableChip ? [["swatch is-editable", "Table published in the editor definition of this ROM"]] : []),
+          ...(activeCluster && state.showExternals ? [["swatch kind-cluster", "Sibling cluster in this block"]] : []),
           ...(state.showExternals ? [["swatch external", "Neighbor block or peripheral"]] : []),
-          ["line", "Signals written by one side and read by the other"],
+          ["line", "Clean data or call relation"],
         ],
       };
     }
@@ -3236,7 +3547,7 @@
 
     function scene() {
       const route = state.route;
-      if (route.type === "block") return blockScene(route.id);
+      if (route.type === "block") return blockScene(route.id, route.cluster || null);
       if (route.type === "chain") return chainScene(route.id);
       if (route.type === "node") return nodeScene(route.node);
       if (route.type === "trace") return traceScene(route.node, route.direction);
@@ -3765,6 +4076,15 @@
         else select(key);
         return;
       }
+      if (type === "cluster") {
+        const [blockId, clusterId] = value.split("/");
+        if (open || state.selection === key) {
+          navigate({type: "block", id: blockId, cluster: clusterId}, key);
+        } else {
+          select(key);
+        }
+        return;
+      }
       if (type === "block") {
         if (open || state.selection === key) {
           navigate({type: "block", id: value}, key);
@@ -3961,6 +4281,38 @@
     });
     elements.externals.addEventListener("change", () => {
       state.showExternals = elements.externals.checked;
+      state.fitPending = true;
+      updateChainNavigation();
+      renderFilters();
+      scheduleRender();
+      bridge.updateHash();
+    });
+    elements.clusters.addEventListener("change", () => {
+      state.showClusters = elements.clusters.checked;
+      state.blockRelations = null;
+      if (!state.showClusters && state.route.type === "block" && state.route.cluster) {
+        state.route = {type: "block", id: state.route.id};
+      }
+      state.fitPending = true;
+      renderChrome();
+      updateChainNavigation();
+      renderFilters();
+      renderDetails();
+      scheduleRender();
+      bridge.updateHash();
+    });
+    elements.flags.addEventListener("change", () => {
+      state.showFlags = elements.flags.checked;
+      state.blockRelations = null;
+      state.fitPending = true;
+      updateChainNavigation();
+      renderFilters();
+      scheduleRender();
+      bridge.updateHash();
+    });
+    elements.bus.addEventListener("change", () => {
+      state.showBus = elements.bus.checked;
+      state.blockRelations = null;
       state.fitPending = true;
       updateChainNavigation();
       renderFilters();
@@ -4501,6 +4853,16 @@
           state.route.type === "system" ? null : action("Show on system map", () => navigate({type: "system"}, `block:${blockId}`)),
         ),
         coverageSection(blockId),
+        (block.clusters || []).length ? section(
+          `Subsystems / clusters (${block.clusters.length})`,
+          html("div", {className: "arch-link-list"}, ...block.clusters.map((cl) => html("button", {
+            type: "button",
+            className: "arch-node-link kind-cluster",
+            text: `${cl.label} (${cl.members.length} fn, ${(cl.maps || []).length} maps)`,
+            onclick: () => navigate({type: "block", id: blockId, cluster: cl.id}, `cluster:${blockId}/${cl.id}`),
+          })))
+        ) : null,
+        (block.busSignals || []).length ? section(`Global bus signals (${block.busSignals.length})`, linkList(block.busSignals, 15)) : null,
         chains.length ? section("Calculation chains", html("div", {className: "arch-link-list"}, ...chains.map((chain) => html("button", {type: "button", className: "arch-node-link kind-chain", text: chain.name, onclick: () => navigate({type: "chain", id: chain.id}, `chain:${chain.id}`)})))) : null,
         endpoints.length ? section("Peripheral endpoints", html("ul", {className: "arch-reach-list"}, ...endpoints.map((endpoint) => html("li", {}, html("strong", {text: endpoint.name}), ` ${endpoint.direction}, ${endpoint.peripheral}`)))) : null,
         upstream.length ? section(`Receives from (${upstream.length})`, flowList(upstream, "in")) : null,
@@ -4614,9 +4976,35 @@
       ];
     }
 
+    function clusterDetails(value) {
+      const [blockId, clusterId] = value.split("/");
+      const block = state.model.blockById.get(blockId);
+      const cl = blockCluster(block, clusterId);
+      if (!block || !cl) return null;
+      const inThisCluster = state.route.type === "block" && state.route.id === blockId && state.route.cluster === clusterId;
+      return [
+        heading(`${block.name} · ${cl.curated ? "Curated subblock" : cl.isolated ? "Standalone" : "Auto-cluster"}`, cl.label),
+        html("div", {className: "detail-badges"},
+          html("span", {className: "badge", text: `${cl.members.length} functions`}),
+          html("span", {className: "badge", text: `${(cl.maps || []).length} maps`}),
+        ),
+        actions(
+          inThisCluster
+            ? action("Back to block overview", () => navigate({type: "block", id: blockId}, `block:${blockId}`), true)
+            : action("Open cluster", () => navigate({type: "block", id: blockId, cluster: clusterId}, `cluster:${blockId}/${clusterId}`), true),
+          action("Show block details", () => select(`block:${blockId}`)),
+        ),
+        (cl.coordinators || []).length ? section("Coordinators", linkList(cl.coordinators)) : null,
+        (cl.maps || []).length ? section(`Maps (${cl.maps.length})`, linkList(cl.maps)) : null,
+        section(`Functions (${cl.members.length})`, linkList(cl.members)),
+      ];
+    }
+
     function blockEdgeEnd(end) {
       const target = end.replace(/^(in|out):/, "");
       if (target === "ext:unassigned" || target.startsWith("endpoint:")) return target;
+      if (target.startsWith("cl:")) return `cluster:${state.route.id}/${target.slice(3)}`;
+      if (target.startsWith("cluster:")) return `cluster:${state.route.id}/${target.slice(8)}`;
       return target.startsWith("ext:") ? `block:${target.slice(4)}` : `node:${target}`;
     }
 
@@ -4625,7 +5013,7 @@
     function blockEdge(key) {
       if (state.route.type !== "block") return null;
       const block = state.model.blockById.get(state.route.id);
-      return block.inventory ? null : blockRelations(block).byKey.get(key);
+      return block.inventory ? null : blockVisibleGraph(block, state.route.cluster || null).byKey.get(key);
     }
 
     function blockEdgeDetails(key) {
@@ -4651,6 +5039,12 @@
         const item = node(index);
         if (item) return {kind: KIND_LABELS[item.kind] || item.kind, label: item.label, id: item.id,
           address: addressInfo(index).text, source: item.source, binding: item.meta?.binding};
+      }
+      if (type === "cluster") {
+        const [blockId, clusterId] = id.split("/");
+        const block = state.model.blockById.get(blockId);
+        const cl = blockCluster(block, clusterId);
+        if (cl) return {kind: cl.curated ? "Subblock" : "Cluster", label: cl.label, id};
       }
       if (type === "block") {
         const block = state.model.blockById.get(id);
@@ -4808,6 +5202,7 @@
         const value = rest.join(":");
         if (type === "node") content = nodeDetails(Number(value));
         else if (type === "block") content = blockDetails(value);
+        else if (type === "cluster") content = clusterDetails(value);
         else if (type === "endpoint") content = endpointDetails(value);
         else if (type === "flow") content = flowDetails(key);
         else if (type === "chain") content = chainDetails(value);
@@ -4826,7 +5221,7 @@
         else if (type === "ext") content = [heading("Upstream", "No bound writer"), html("p", {className: "detail-copy", text: "These symbols have no writer function bound in this layout's graph. The view does not establish their producer."})];
       }
       elements.details.replaceChildren(...(content || overviewDetails()).filter(Boolean));
-      const kinds = {node:"Node", block:"Block", endpoint:"Endpoint", flow:"Flow", chain:"Chain", unavailable:"Unavailable", step:"Step", edge:"Edge", relation:"Relation"};
+      const kinds = {node:"Node", block:"Block", cluster:"Cluster", endpoint:"Endpoint", flow:"Flow", chain:"Chain", unavailable:"Unavailable", step:"Step", edge:"Edge", relation:"Relation"};
       $("arch-inspector-type").textContent = kinds[key?.split(":")[0]] || (state.route.type === "chain" ? "Chain" : "Architecture");
       elements.copyReference.hidden = key ? !content : !referenceSelectionKey();
       elements.details.scrollTop = 0;
@@ -5004,6 +5399,9 @@
       if (state.stages.size) entries.push(["stages", [...state.stages].join(",")]);
       if (state.focus) entries.push(["focus", "1"]);
       if (state.route.type === "block" && !state.showExternals) entries.push(["ext", "0"]);
+      if (state.route.type === "block" && !state.showClusters) entries.push(["clusters", "0"]);
+      if (state.route.type === "block" && state.showFlags) entries.push(["flags", "1"]);
+      if (state.route.type === "block" && state.showBus) entries.push(["bus", "1"]);
       if (["chain", "block", "trace"].includes(state.route.type) && state.chainTraceMode !== "both") entries.push(["chainTrace", state.chainTraceMode]);
       if (state.layoutDirection !== "auto") entries.push(["dir", state.layoutDirection === "vertical" ? "tb" : "lr"]);
       if (state.coverage) entries.push(["cov", "1"]);
@@ -5048,6 +5446,9 @@
       state.stages = new Set((parameters.get("stages") || "").split(",").filter((id) => state.model.stageById.has(id)));
       state.focus = parameters.get("focus") === "1";
       state.showExternals = parameters.get("ext") !== "0";
+      state.showClusters = parameters.get("clusters") !== "0";
+      state.showFlags = parameters.get("flags") === "1";
+      state.showBus = parameters.get("bus") === "1";
       const chainMode = parameters.get("chainTrace");
       state.chainTraceMode = CHAIN_TRACE_MODES.has(chainMode) ? chainMode : "both";
       const dirParam = parameters.get("dir");
@@ -5060,6 +5461,9 @@
       elements.flowLimitValue.textContent = String(state.flowLimit);
       elements.support.checked = state.support;
       elements.externals.checked = state.showExternals;
+      elements.clusters.checked = state.showClusters;
+      elements.flags.checked = state.showFlags;
+      elements.bus.checked = state.showBus;
       const camera = parameters.get("vp")?.split(",").map(Number);
       state.restoredTransform = camera?.length === 3 && camera.every(Number.isFinite)
         ? {x: camera[0], y: camera[1], k: clamp(camera[2], .12, 3.2)} : null;
