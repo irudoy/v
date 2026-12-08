@@ -318,17 +318,18 @@ def test_catalog_scope_and_map_only_blocks_on_registered_roms(atlas):
             assert all(f'{chain_id.removesuffix("-1me3b")}-1nd' not in ids
                        for chain_id in ids if chain_id.endswith('-1me3b'))
 
-    # JK78C vvel now has bound functions and renders as a graph block, while
-    # 1EK7A limiters and JL20A fuel-closed-loop remain map-only inventory blocks.
-    jk78c_vvel = next(block for block in atlas['architectures']['JK78C']['blocks'] if block['id'] == 'vvel')
-    assert 'inventory' not in jk78c_vvel
-    assert any(atlas['architectures']['JK78C']['nodes'][i]['kind'] == 'function' for i in jk78c_vvel['members'])
-    assert any(atlas['architectures']['JK78C']['nodes'][i]['kind'] == 'map' for i in jk78c_vvel['members'])
-
-    for rom, block_id in [('1EK7A', 'limiters'), ('JL20A', 'fuel-closed-loop')]:
+    # JK78C vvel and 1EK7A limiters have bound functions and render as graph blocks,
+    # while JL20A fuel-closed-loop remains a map-only inventory block.
+    for rom, block_id in [('JK78C', 'vvel'), ('1EK7A', 'limiters')]:
         view = atlas['architectures'][rom]
         block = next(block for block in view['blocks'] if block['id'] == block_id)
-        assert any(view['nodes'][index]['kind'] == 'map' for index in block['inventory'])
+        assert 'inventory' not in block
+        assert any(view['nodes'][i]['kind'] == 'function' for i in block['members'])
+        assert any(view['nodes'][i]['kind'] == 'map' for i in block['members'])
+
+    view = atlas['architectures']['JL20A']
+    block = next(block for block in view['blocks'] if block['id'] == 'fuel-closed-loop')
+    assert any(view['nodes'][index]['kind'] == 'map' for index in block['inventory'])
 
 
 @pytest.mark.parametrize("script", build.SCRIPTS)
