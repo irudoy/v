@@ -1322,6 +1322,17 @@
       }
     }
 
+    function bitmasksOverlap(writerIdx, readerIdx, carrierIdx) {
+      const masks = state.model.raw.bitmasks;
+      if (!masks) return true;
+      const wPair = masks[`${writerIdx}:${carrierIdx}`];
+      const rPair = masks[`${readerIdx}:${carrierIdx}`];
+      if (!wPair && !rPair) return true;
+      const wMask = wPair ? wPair[1] : 0xff;
+      const rMask = rPair ? rPair[0] : 0xff;
+      return (wMask & rMask) !== 0;
+    }
+
     function blockVisibleGraph(block, clusterId = null) {
       const useOverview = !clusterId && state.showClusters && (block.clusters || []).length >= 2;
       const rel = useOverview ? clusterOverviewRelations(block) : blockRelations(block, clusterId);
@@ -2779,6 +2790,7 @@
           }
           for (const writer of writers) {
             if (writer.node === fn) continue;
+            if (!bitmasksOverlap(writer.node, fn, entry.node)) continue;
             if (scopeFns.has(writer.node)) add(internal, `${writer.node}>${fn}`, entry.node);
             else add(incoming, `${ownerKey(writer.node)}>${fn}`, entry.node);
           }
@@ -2800,6 +2812,7 @@
           }
           for (const reader of state.model.outFlow[entry.node]) {
             if (node(reader.node).kind !== "function" || scopeFns.has(reader.node)) continue;
+            if (!bitmasksOverlap(fn, reader.node, entry.node)) continue;
             add(outgoing, `${fn}>${ownerKey(reader.node)}`, entry.node);
           }
         }
@@ -2896,6 +2909,7 @@
               continue;
             }
             for (const writer of writers) {
+              if (!bitmasksOverlap(writer.node, fn, entry.node)) continue;
               const otherCl = clusterByFn.get(writer.node);
               if (otherCl) {
                 if (otherCl !== cl.id) add(internal, `cl:${otherCl}>${selfKey}`, entry.node);
@@ -2920,6 +2934,7 @@
             }
             for (const reader of state.model.outFlow[entry.node]) {
               if (node(reader.node).kind !== "function" || members.has(reader.node)) continue;
+              if (!bitmasksOverlap(fn, reader.node, entry.node)) continue;
               add(outgoing, `${selfKey}>${ownerKey(reader.node)}`, entry.node);
             }
           }

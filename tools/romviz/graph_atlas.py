@@ -278,7 +278,8 @@ def snapshot(root=repo.ROOT):
                     'MATCH (s:Kb:Symbol)-[:AT]->(:Kb:Location)<-[a:ACCESS]-(f:Kb:Function) '
                     'MATCH (g:Kb:Symbol {kind: "fn"})-[:AT]->(f) '
                     'RETURN g.key AS source, s.key AS target, '
-                    'a.modes AS modes, a.producer AS producer'),
+                    'a.modes AS modes, a.producer AS producer, '
+                    'a.read_mask AS read_mask, a.write_mask AS write_mask'),
                 'census_maps': session.run(
                     'MATCH (m:Map) RETURN m.rom AS image, m.addr AS address, '
                     'm.width AS width, m.height AS height, m.storagetype AS storage'),
@@ -405,7 +406,7 @@ class LayoutArchitecture(architecture_model.Architecture):
                         if names else f'Architecture from the bound symbols of layout {layout}.')
         self.ledgers = SimpleNamespace(paths={})
         self.errors, self.nodes, self.edges, self._spec_cache = [], {}, {}, {}
-        self.by_meaning, self.by_symbol = {}, {}
+        self.by_meaning, self.by_symbol, self.access_masks = {}, {}, {}
         for meaning, symbols in sorted(knowledge.symbols.items()):
             if layout not in symbols:
                 continue
@@ -468,6 +469,10 @@ class LayoutArchitecture(architecture_model.Architecture):
             if first is None or second is None:
                 continue
             modes = set(row.get('modes') or [])
+            rm, wm = row.get('read_mask'), row.get('write_mask')
+            if rm is not None or wm is not None:
+                prev_r, prev_w = self.access_masks.get((first, second), (0, 0))
+                self.access_masks[(first, second)] = (prev_r | (rm or 0), prev_w | (wm or 0))
             producer = row.get('producer', 'access')
             origin = 'L0 export' if producer == 'l0' else f'L0 {producer}'
             if modes & set(graph.STORE_MODES):
@@ -703,10 +708,16 @@ class LayoutArchitecture(architecture_model.Architecture):
                 ]
                 if bus_indices:
                     block_row['busSignals'] = bus_indices
+        bitmasks_out = {}
+        for (fn_id, ram_id), (rm, wm) in sorted(self.access_masks.items()):
+            if (0 < rm < 0xFF) or (0 < wm < 0xFF):
+                if fn_id in index_by_id and ram_id in index_by_id:
+                    bitmasks_out[f'{index_by_id[fn_id]}:{index_by_id[ram_id]}'] = [rm, wm]
         found.update({'id': self.view_key, 'layout': self.rom, 'image': self.image,
                       'images': list(self.images),
                       'fingerprint': self.knowledge.fingerprint,
                       'source': 'kb graph', 'chainAvailability': self.chain_availability,
+                      **({'bitmasks': bitmasks_out} if bitmasks_out else {}),
                       'edgeEvidence': [{'from': edge.source, 'to': edge.target,
                                         'kind': edge.kind, 'origins': sorted(edge.origins)}
                                        for edge in sorted(self.edges.values(), key=lambda edge:

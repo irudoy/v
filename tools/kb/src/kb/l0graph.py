@@ -11,7 +11,7 @@ from itertools import combinations
 import re
 import tomllib
 
-from kb import derive, l0, repo, sites
+from kb import bitmasks, derive, l0, repo, sites
 from kb.values import properties
 
 CALL_REFERENCES = ("unconditional_call", "computed_call")
@@ -46,18 +46,31 @@ def shared_ram(functions, locations, accesses):
 
     Duplicate access sites and producers do not increase a pair's weight.
     ROM, peripheral registers, pointer-only literals, and functions outside
-    the layout are excluded.
+    the layout are excluded. When 1-byte RAM accesses carry SH-2E bitmasks,
+    disjoint bit-sets do not form a shared-RAM edge.
     These edges describe structural proximity, without a semantic claim.
     """
     entries = {row['key'] for row in functions}
     ram = {row['key'] for row in locations if row['space'] == 'ram'}
-    users = defaultdict(set)
+    users = defaultdict(dict)
     for access in accesses:
         if (access['from'] in entries and access['to'] in ram
                 and RAM_ACCESS_MODES.intersection(access['props']['modes'])):
-            users[access['to']].add(access['from'])
-    weights = Counter(pair for found in users.values()
-                      for pair in combinations(sorted(found), 2))
+            props = access['props']
+            rm = props.get('read_mask')
+            wm = props.get('write_mask')
+            if rm is None and wm is None:
+                mask = bitmasks.FULL_BYTE
+            else:
+                mask = ((rm or 0) | (wm or 0)) or bitmasks.FULL_BYTE
+            loc_users = users[access['to']]
+            loc_users[access['from']] = loc_users.get(access['from'], 0) | mask
+    weights = Counter(
+        (first, second)
+        for loc_users in users.values()
+        for first, second in combinations(sorted(loc_users), 2)
+        if loc_users[first] & loc_users[second]
+    )
     return [{'from': first, 'to': second, 'props': {
                 'weight': weight, 'producer': 'derived', 'src': 'shared-ram'}}
             for (first, second), weight in sorted(weights.items())]
@@ -160,6 +173,23 @@ def l0_rows(layout, spaces, root=repo.ROOT):
         if pair.indexed:
             site["indexed"] = True
         derived[(pair.func, pair.address)].append(site)
+    byte_ram_sites = defaultdict(list)
+    for found in (direct, derived):
+        for (func, address), site_list in found.items():
+            if space_of(spaces, address) != "ram":
+                continue
+            rw_sites = [
+                (site["site"], site["mode"])
+                for site in site_list
+                if site["mode"] in RAM_ACCESS_MODES and site.get("width") in (None, 1)
+            ]
+            if rw_sites:
+                byte_ram_sites[(func, address)].extend(rw_sites)
+    ram_masks = (
+        bitmasks.extract_layout_bitmasks(layout.id, byte_ram_sites, root)
+        if byte_ram_sites
+        else {}
+    )
     locations = {}
     accesses = []
     for producer, found, origin in (("l0", direct, src["function_references.csv"]),
@@ -173,9 +203,13 @@ def l0_rows(layout, spaces, root=repo.ROOT):
                     "key": key(address), "layout": layout.id, "address": address,
                     "space": space_of(spaces, address), "producer": producer, "src": origin}
             sites = sorted((properties(site) for site in sites), key=lambda s: (s["site"], s["mode"]))
-            accesses.append({"from": key(func), "to": key(address), "props": {
-                "modes": sorted({site["mode"] for site in sites}), "sites": sites,
-                "producer": producer, "src": origin}})
+            modes = sorted({site["mode"] for site in sites})
+            acc_props = {"modes": modes, "sites": sites, "producer": producer, "src": origin}
+            if (func, address) in ram_masks and RAM_ACCESS_MODES.intersection(modes):
+                rm, wm = ram_masks[(func, address)]
+                acc_props["read_mask"] = rm
+                acc_props["write_mask"] = wm
+            accesses.append({"from": key(func), "to": key(address), "props": acc_props})
     location_rows = [locations[address] for address in sorted(locations)]
     return {
         "functions": functions,
