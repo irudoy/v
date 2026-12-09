@@ -2,6 +2,7 @@ summary = """
 JK78C startup sensor and I/O initialization dispatcher: invokes PL4 \
 run-enable flag setup (0003c348), initial sensor checks, and conditional \
 calibration/startup helpers."""
+block = "startup/block"
 
 [[source]]
 layout = "jk78c"

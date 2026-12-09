@@ -1,6 +1,7 @@
 summary = """
 Updates VVEL mode-machine fail-safe monitor latch flag 0xffffa22b used by \
 modes 7/8/9 transitions."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

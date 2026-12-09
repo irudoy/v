@@ -135,6 +135,13 @@ members = [
     "saturating_add_u32/fn",
     "saturating_mul_u32/fn",
     "saturating_scaled_quotient/fn",
+    "map_atmospheric_reference_clamp_counter_jk78c/fn",
+    "map_atmospheric_reference_clamp_jk78c/fn",
+    "map_atmospheric_reference_update_jk78c/fn",
+    "map_pressure_scaled_word_publish_jk78c/fn",
+    "map_sensor_filtered_word_update_jk78c/fn",
+    "map_sensor_steady_average_update_jk78c/fn",
+    "map_throttle_transient_filter_gate_jk78c/fn",
 ]
 
 [[subblock]]

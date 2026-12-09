@@ -1,6 +1,7 @@
 summary = """
 Sets VVEL control mode byte 0xffffa22f to mode 12 (hot-intake idle without \
 high-detonation state)."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

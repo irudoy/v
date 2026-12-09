@@ -2,6 +2,7 @@ summary = """
 Filters AN1 brake booster sensor sample 0xffff3868 << 6 into 0xffff27d0 \
 (latch 0xffff26d2 for P0555) and computes scaled booster pressure 0xffff2764 \
 (latch 0xffff2666)."""
+block = "analog_inputs/block"
 
 [[source]]
 layout = "jk78c"

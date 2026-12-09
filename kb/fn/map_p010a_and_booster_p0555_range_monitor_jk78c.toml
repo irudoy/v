@@ -1,6 +1,7 @@
 summary = """
 Invokes MAP sensor range monitor P010A (000e43b8) and runs brake booster \
 pressure sensor range monitor P0555 on 0xffff26d2 against [1024, 65024]."""
+block = "sensor_monitors/block"
 
 [[source]]
 layout = "jk78c"

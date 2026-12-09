@@ -3,6 +3,7 @@ note = [
 CONSULT active test; param==3 forces injection override 0xFFFEB8FB|2; reads \
 immo DTC 0xFFFED704""",
 ]
+block = "diag_services/block"
 
 [[symbol]]
 layout = "1nd"

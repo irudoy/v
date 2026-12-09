@@ -1,6 +1,7 @@
 summary = """
 Resolves VVEL mode-machine transitions on the warm-temperature branch when \
 event dispatcher 0005461a defers."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

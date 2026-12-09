@@ -29,6 +29,41 @@ members = [
     "vvel_mode_target_and_command_task/fn",
     "vvel_target_task_1me3b/fn",
     "vvel_target_task_1nd/fn",
+    "vvel_above_idle_gate_jk78c/fn",
+    "vvel_booster_vacuum_throttled_mode_gate_jk78c/fn",
+    "vvel_failsafe_fault_handler_jk78c/fn",
+    "vvel_hot_intake_idle_gate_jk78c/fn",
+    "vvel_learning_window_gate_a_jk78c/fn",
+    "vvel_learning_window_gate_b_jk78c/fn",
+    "vvel_mode_0_reset_entry_jk78c/fn",
+    "vvel_mode_12_entry_jk78c/fn",
+    "vvel_mode_13_entry_jk78c/fn",
+    "vvel_mode_15_entry_jk78c/fn",
+    "vvel_mode_1_init_entry_jk78c/fn",
+    "vvel_mode_2_and_11_entry_handler_jk78c/fn",
+    "vvel_mode_2_and_6_transition_handler_jk78c/fn",
+    "vvel_mode_3_entry_jk78c/fn",
+    "vvel_mode_4_entry_jk78c/fn",
+    "vvel_mode_5_or_10_entry_jk78c/fn",
+    "vvel_mode_7_8_9_failsafe_handler_jk78c/fn",
+    "vvel_mode_7_or_8_failsafe_entry_jk78c/fn",
+    "vvel_mode_cold_branch_predicate_jk78c/fn",
+    "vvel_mode_cold_branch_resolver_jk78c/fn",
+    "vvel_mode_entry_event_resolver_jk78c/fn",
+    "vvel_mode_event_dispatch_jk78c/fn",
+    "vvel_mode_failsafe_event_4_10_detector_jk78c/fn",
+    "vvel_mode_failsafe_event_8_detector_jk78c/fn",
+    "vvel_mode_failsafe_event_b_detector_jk78c/fn",
+    "vvel_mode_failsafe_hold_timer_jk78c/fn",
+    "vvel_mode_failsafe_latch_flag_update_jk78c/fn",
+    "vvel_mode_failsafe_recovery_timer_jk78c/fn",
+    "vvel_mode_to_state_code_1me3b/fn",
+    "vvel_mode_to_state_code_1nd/fn",
+    "vvel_mode_to_state_code_jk78c/fn",
+    "vvel_mode_warm_branch_resolver_jk78c/fn",
+    "vvel_previous_state_code_latch_jk78c/fn",
+    "vvel_selector_flags_periodic_entry_jk78c/fn",
+    "vvel_state_crossfade_weight_update_jk78c/fn",
 ]
 
 [[subblock]]
@@ -50,6 +85,7 @@ members = [
     "vvel_target_selection_sh7059/fn",
     "vvel_throttled_duration_1me3b/fn",
     "vvel_throttled_target_and_ramp_gate/fn",
+    "vvel_cold_targets_lookup_jk78c/fn",
 ]
 
 [[subblock]]
@@ -68,6 +104,11 @@ members = [
     "vvel_idle_model_surfaces_1nd/fn",
     "vvel_idle_model_targets_1me3b/fn",
     "vvel_idle_model_targets_1nd/fn",
+    "vvel_idle_model_coordinator_jk78c/fn",
+    "vvel_idle_model_engagement_update_jk78c/fn",
+    "vvel_idle_model_surfaces_jk78c/fn",
+    "vvel_idle_model_targets_jk78c/fn",
+    "vvel_target_idle_speed_clamp_jk78c/fn",
 ]
 
 [[subblock]]
@@ -84,6 +125,15 @@ members = [
     "vvel_measured_shaft_conversion_1nd/fn",
     "vvel_primary_pair_convert_and_mean/fn",
     "vvel_secondary_pair_convert_and_mean/fn",
+    "vvel_actual_duration_filter_jk78c/fn",
+    "vvel_bank_diff_integrator_coordinator_jk78c/fn",
+    "vvel_bank_difference_integrator_update_jk78c/fn",
+    "vvel_bank_difference_scaled_delta_jk78c/fn",
+    "vvel_bank_trim_term_builder_jk78c/fn",
+    "vvel_duration_characteristic_lookup_jk78c/fn",
+    "vvel_duration_decrease_limit_lookup_jk78c/fn",
+    "vvel_duration_increase_limit_lookup_jk78c/fn",
+    "vvel_hcan0_tim_and_command_diag_publisher_jk78c/fn",
 ]
 
 [[subblock]]
@@ -102,4 +152,8 @@ members = [
     "vvel_second_floor_b_1nd/fn",
     "vvel_shaft_monitor_floor_a_lookup_copy2/fn",
     "vvel_shaft_monitor_floor_b_lookup_copy2/fn",
+    "vvel_second_floor_a_jk78c/fn",
+    "vvel_second_floor_b_jk78c/fn",
+    "vvel_shaft_deficit_monitor_a_jk78c/fn",
+    "vvel_shaft_deficit_monitor_b_jk78c/fn",
 ]

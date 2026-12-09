@@ -88,6 +88,10 @@ members = [
     "hcan_reg_byte_write/fn",
     "hcan_reg_byte_write_verify/fn",
     "hcan_rx_post_hook_noop/fn",
+    "hcan0_init/fn",
+    "hcan0_mailbox_configure_jk78c/fn",
+    "hcan1_mailbox_configure_jk78c/fn",
+    "hcan_mailbox_config/fn",
 ]
 
 [[subblock]]
@@ -110,6 +114,12 @@ members = [
     "sh7059_hcan1_rx_dispatch/fn",
     "sh7059_hcan1_rx_mailbox/fn",
     "vvel_hcan0_record_transmitter_sh7059/fn",
+    "hcan0_periodic_rx_dispatch_jk78c/fn",
+    "hcan0_periodic_tx_dispatch_jk78c/fn",
+    "hcan0_rx_dispatch/fn",
+    "hcan1_periodic_rx_dispatch_jk78c/fn",
+    "hcan1_periodic_tx_dispatch_jk78c/fn",
+    "hcan1_rx_dispatch/fn",
 ]
 
 [[subblock]]
@@ -134,6 +144,7 @@ members = [
     "feedback_serializer/fn",
     "hcan1_payload_serialization_coordinator/fn",
     "vvel_22b_payload_builder_1me3b/fn",
+    "hcan0_tx_22b_payload_build_jk78c/fn",
 ]
 
 [[subblock]]
@@ -158,6 +169,8 @@ members = [
     "can_rx_record_age_snapshot_copy/fn",
     "can_tx_mailbox_timeout_check/fn",
     "icc_ascd_can_p1568_u1001_p0605_monitor/fn",
+    "can0_comm_diag/fn",
+    "can1_comm_diag/fn",
 ]
 
 [[subblock]]
@@ -191,4 +204,11 @@ members = [
     "can_meter_payload_decoder/fn",
     "can_rx_status_flag_bridge_update/fn",
     "hcan1_receive_payload_dispatch/fn",
+    "hcan0_rx_22a_decode_jk78c/fn",
+    "hcan0_rx_22c_fault_bits_decode_jk78c/fn",
+    "hcan0_rx_22d_status_bits_decode_jk78c/fn",
+    "hcan0_rx_230_unpack_jk78c/fn",
+    "hcan0_rx_231_unpack_jk78c/fn",
+    "hcan0_rx_232_channel_unpack_jk78c/fn",
+    "hcan1_rx_174_gear_decode_jk78c/fn",
 ]

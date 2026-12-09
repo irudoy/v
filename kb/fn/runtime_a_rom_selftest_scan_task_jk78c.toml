@@ -1,3 +1,5 @@
+block = "memory_integrity/block"
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/can/JK78C.can.md"

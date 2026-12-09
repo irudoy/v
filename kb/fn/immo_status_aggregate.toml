@@ -3,6 +3,7 @@ note = [
 DTC aggregate: writes 0xFFFED704 bit0x10; clears when Lock 0xFFFEB852&2 is \
 valid plus 0xFFFEB8C8&0x40; sets from DTC faults 0xFFFED4F2/F5/0xFFFED32D""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

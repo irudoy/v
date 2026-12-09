@@ -2,6 +2,7 @@ summary = """
 Integrates 0xffff1a5c into signed word 0xffff5e8e (saturated to \
 +/-ROM16[0x8ffe] = 811) while 0xffff23e5.bit0 is set, feeding HCAN0 frame \
 0x22B bytes 2..3."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

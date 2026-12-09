@@ -1,4 +1,5 @@
 home = "jk00c"
+block = "library/block"
 
 [interp]
 access = "explicit"

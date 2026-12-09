@@ -4,6 +4,7 @@ reads immo-present 0xFFFE930E; stages status bytes \
 0xFFFEB3A2-A4/0xFFFEB440/0xFFFEB294 for frame cluster 0x000c8xxx; zero \
 hardware registers""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

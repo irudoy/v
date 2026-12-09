@@ -1,4 +1,5 @@
 title = "immo/DTC fault counters saturating at 0xff"
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

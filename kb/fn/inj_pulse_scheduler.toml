@@ -3,6 +3,7 @@ note = [
 injection pulse-width scheduler; cylinder data 0xFFFE9210; override \
 0xFFFEB8FB&2 (NOT immo)""",
 ]
+block = "injector_output/block"
 
 [[symbol]]
 layout = "1nd"

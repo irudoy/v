@@ -1,6 +1,7 @@
 summary = """
 VVEL fault handler writing fail-safe request bit 0xffff4577.bit0 for the \
 mode machine."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

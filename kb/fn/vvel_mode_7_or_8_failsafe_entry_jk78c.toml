@@ -1,6 +1,7 @@
 summary = """
 Enters VVEL fail-safe mode 8 when 0xffffa217 or 0xffffa218 is set, otherwise \
 enters mode 7."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

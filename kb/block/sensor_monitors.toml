@@ -112,6 +112,8 @@ members = [
     "sensor_5v_supply_p0643_p0120_reporter/fn",
     "sensor_5v_supply_p0643_range_eval/fn",
     "sensor_5v_supply_p0643_state_reset/fn",
+    "map_p010a_and_booster_p0555_range_monitor_jk78c/fn",
+    "map_pressure_p010a_range_check_jk78c/fn",
 ]
 
 [[subblock]]

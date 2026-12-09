@@ -1,4 +1,5 @@
 title = "HCAN0 RX dispatch"
+block = "can_network/block"
 
 [[symbol]]
 layout = "1nd"

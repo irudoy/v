@@ -1,6 +1,7 @@
 summary = """
 VVEL shaft-angle deficit monitor B comparing measured angle against the \
 maximum of primary floor 0xffff3278 and second-copy floor 0xffff380c."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

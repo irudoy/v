@@ -2,6 +2,7 @@ summary = """
 JK78C periodic sublist entry (00021a40[2]) gated by ROM8[0x8b10].bit3: \
 clears 0xffff11f5 when 0xffff2421.bit4 is set, otherwise increments it with \
 uint8 saturation at 255 for fuel_throttle_release_correction_builder."""
+block = "fuel_quantity/block"
 
 [[source]]
 layout = "jk78c"

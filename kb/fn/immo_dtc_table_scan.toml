@@ -1,4 +1,5 @@
 title = "scan of the 331-record DTC table (stride 3) with threshold 0x28"
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

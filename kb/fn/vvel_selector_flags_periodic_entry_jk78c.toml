@@ -1,6 +1,7 @@
 summary = """
 Periodic-list entry 94 driving the VVEL hot-intake idle (00059c2c) and \
 above-idle (0005a0da) selector flags."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

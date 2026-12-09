@@ -1,6 +1,7 @@
 summary = """
 Maintains VVEL learning-window flag 0xffff23e5.bit1 (CONSULT VVEL LEARN) \
 alongside 00080cec."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

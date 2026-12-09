@@ -1,6 +1,7 @@
 summary = """
 Sets VVEL control mode byte 0xffffa22f to mode 15 (warm above-idle normal \
 running)."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

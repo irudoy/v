@@ -101,6 +101,8 @@ members = [
     "fuel_scaled_five_curve_outputs_update/fn",
     "local_correction_state_seed/fn",
     "local_correction_state_updater/fn",
+    "fuel_compensation_mode_channel_weight_update/fn",
+    "throttle_release_walk_counter_update_jk78c/fn",
 ]
 
 [[subblock]]

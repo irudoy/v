@@ -2,6 +2,7 @@ summary = """
 Sets MAP fast-filter flag 0xffff23e4.bit1 and reloads timer 0xffff251b = \
 ROM8[0x89da] (100) while |0xffff1078 - 0xffff10f0| exceeds ROM8[0x8813] or \
 ROM8[0x83aa] (3)."""
+block = "airflow_load/block"
 
 [[source]]
 layout = "jk78c"

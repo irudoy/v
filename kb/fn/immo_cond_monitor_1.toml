@@ -3,6 +3,7 @@ note = [
 immo condition guard (base+0x34/37/38/39/3b) + attempt counters; twin \
 000b955c""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

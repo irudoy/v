@@ -1,6 +1,7 @@
 summary = """
 Raises VVEL mode-machine event 0x0b while monitor byte 0xffffa309 is set, \
 0xffffa22b = 1 or 0xffffa308 is set, and any fail-safe flag is set."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

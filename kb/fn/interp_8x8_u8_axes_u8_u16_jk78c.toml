@@ -1,6 +1,7 @@
 summary = """
 JK78C 8x8 uint8 2D interpolation wrapper with explicit uint8 X and uint16 Y \
 axes over explicit_byte_axis_interp_search_core."""
+block = "library/block"
 
 [interp]
 access = "explicit"

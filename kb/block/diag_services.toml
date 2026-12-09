@@ -59,6 +59,7 @@ members = [
     "service_30_output_control_state_reset/fn",
     "service_30_positive_response_70_sender/fn",
     "vtc_output_control_active_test/fn",
+    "consult_actuator_test/fn",
 ]
 
 [[subblock]]

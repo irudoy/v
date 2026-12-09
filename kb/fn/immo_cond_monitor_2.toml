@@ -1,4 +1,5 @@
 title = "twin of immo_cond_monitor_1 (second channel)"
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

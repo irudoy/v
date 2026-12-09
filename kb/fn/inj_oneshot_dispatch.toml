@@ -1,4 +1,5 @@
 title = "dispatch -> inj_oneshot_pulse_driver; writes cylinder mask 0xFFFEB862"
+block = "injector_output/block"
 
 [[symbol]]
 layout = "1nd"

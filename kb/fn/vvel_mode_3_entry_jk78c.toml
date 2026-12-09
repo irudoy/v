@@ -1,4 +1,5 @@
 summary = "Sets VVEL control mode byte 0xffffa22f to mode 3 (cold running branch)."
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

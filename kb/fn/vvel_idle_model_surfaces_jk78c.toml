@@ -1,6 +1,7 @@
 summary = """
 Interpolates JK78C VVEL idle-model base duration, phase, and reference-phase \
 surfaces."""
+block = "vvel/block"
 
 [[symbol]]
 layout = "jk78c"

@@ -2,6 +2,7 @@ summary = """
 Periodic-list entry 96: updates learned atmospheric reference 0xffff57c4 \
 from filtered MAP 0xffff375e using averaging_hold_threshold_curve (0x135e8) \
 and computes scaled reference 0xffff4ac2."""
+block = "airflow_load/block"
 
 [[source]]
 layout = "jk78c"

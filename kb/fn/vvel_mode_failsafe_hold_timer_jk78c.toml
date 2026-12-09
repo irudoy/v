@@ -1,6 +1,7 @@
 summary = """
 Maintains VVEL mode-machine internal fail-safe hold timer flag 0xffffa28c \
 and counter 0xffffa222."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

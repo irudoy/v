@@ -2,6 +2,7 @@ summary = """
 Averages MAP sensor samples in 0xffff3760 / counter 0xffff346c into learned \
 word 0xffff3722 (flag 0xffff453d.bit1) for steady-state 0xffff375e and \
 invokes scaled MAP conversion 00044034."""
+block = "airflow_load/block"
 
 [[source]]
 layout = "jk78c"

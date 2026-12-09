@@ -2,6 +2,7 @@ summary = """
 Filters raw AN13 MAP word (0xffff2568 << 6) into 0xffff375e under filter \
 order ROM8[0x8b81] while 0xffff23e4.bit1 is set and invokes scaled MAP \
 conversion 00044034."""
+block = "airflow_load/block"
 
 [[source]]
 layout = "jk78c"

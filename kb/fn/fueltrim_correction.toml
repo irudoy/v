@@ -3,6 +3,7 @@ note = [
 fuel-trim correction; sets 0xFFFEB852 bit 0x08 after a counter threshold; \
 reads Lock as RMW rather than a gate""",
 ]
+block = "fuel_closed_loop/block"
 
 [[symbol]]
 layout = "1nd"

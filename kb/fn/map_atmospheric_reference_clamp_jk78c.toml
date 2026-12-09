@@ -1,6 +1,7 @@
 summary = """
 Clamps learned atmospheric reference word 0xffff57c4 to [ROM16[0x9246], \
 ROM16[0x9244]] = [40450, 58461] (3.09..4.46 V)."""
+block = "airflow_load/block"
 
 [[source]]
 layout = "jk78c"

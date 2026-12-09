@@ -3,6 +3,7 @@ note = [
 root of the periodic immo task -> immo_lock_state_machine plus indirect \
 PTR""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

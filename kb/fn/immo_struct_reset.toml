@@ -3,6 +3,7 @@ note = [
 CLEAR Lock 0xFFFEB852&~2 plus condition bits +0x34..+0x3b and large DTC \
 structure 0xFFFED16C; gated by 0xFFFEB8F7&2""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

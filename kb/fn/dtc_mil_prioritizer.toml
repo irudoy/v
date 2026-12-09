@@ -1,4 +1,5 @@
 title = "DTC/MIL priority scan (331 rec x12); not the immo gate"
+block = "dtc_manager/block"
 
 [[symbol]]
 layout = "1nd"

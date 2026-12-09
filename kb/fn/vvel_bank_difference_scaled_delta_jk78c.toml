@@ -1,6 +1,7 @@
 summary = """
 Computes bank difference 0xffff1464 = 0xffff194c - 0xffff194e and scaled \
 integrator step 0xffff1a5c = delta * ROM16[0x8ec2] (0x0106)."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

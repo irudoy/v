@@ -50,6 +50,13 @@ members = [
     "interp_linear_u16_q16_directional/fn",
     "interp_mixed_axis_u8_search/fn",
     "interp_positive_fraction_divide/fn",
+    "interp_16x16_u16_axes_u8_u16_1nd/fn",
+    "interp_16x16_u16_axes_u8_u16_8mfk/fn",
+    "interp_16x16_u16_axes_u8_u16_jk78c/fn",
+    "interp_8x8_u16_axes_u8_u16_8mfk/fn",
+    "interp_8x8_u8_axes_u8_u16_1nd/fn",
+    "interp_8x8_u8_axes_u8_u16_jk78c/fn",
+    "interp_8x8_u8_axes_u8_u16_sh7059/fn",
 ]
 
 [[subblock]]
@@ -76,6 +83,14 @@ members = [
     "interp_2d_u7_or_128/fn",
     "interp_2d_u7_preserve_flag/fn",
     "interp_2d_u8/fn",
+    "interp_16x16_u8_byte_axes_sh7059/fn",
+    "interp_4x4_u8_byte_axes_sh7059/fn",
+    "interp_4x4_u8_x4_first_axis_sh7059/fn",
+    "interp_8x8_u8_byte_axes_1nd/fn",
+    "interp_8x8_u8_byte_axes_jk78c/fn",
+    "interp_8x8_u8_byte_axes_sh7059/fn",
+    "interp_8x8_u8_x4_first_axis_mask7f_sh7059/fn",
+    "interp_8x8_u8_x4_first_axis_sh7059/fn",
 ]
 
 [[subblock]]

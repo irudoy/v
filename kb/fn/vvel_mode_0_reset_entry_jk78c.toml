@@ -1,6 +1,7 @@
 summary = """
 Resets VVEL control mode byte 0xffffa22f to mode 0 during mode-machine \
 reset."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

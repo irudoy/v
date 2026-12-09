@@ -160,4 +160,5 @@ members = [
     "state_window_latch_update/fn",
     "state_window_pair_gate/fn",
     "state_window_qualification_update/fn",
+    "fueltrim_correction/fn",
 ]

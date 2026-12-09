@@ -1,6 +1,7 @@
 summary = """
 Interpolates JK78C VVEL mode-3 cold duration (vvel_duration_cold) and intake \
 CVTC target (intake_cvtc_target_cold) over vvel_cold_axis."""
+block = "vvel/block"
 
 [[symbol]]
 layout = "jk78c"

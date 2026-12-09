@@ -1,6 +1,7 @@
 summary = """
 Transitions VVEL fail-safe modes 7 and 8 to mode 9 on event 8, returns to 7 \
 or 8 on event 6, and exits through 000543ea(7) when 0xffffa30a is clear."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

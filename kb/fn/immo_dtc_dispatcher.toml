@@ -1,4 +1,5 @@
 title = "DTC monitor dispatcher; immo struct base FFFEB81E"
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

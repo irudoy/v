@@ -1,6 +1,7 @@
 summary = """
 JK78C startup PL4 run-enable sampler: reads Port L bit 4 (PLDR 0xfffff75e & \
 0x10) and sets bit 7 of 0xffff44e0 when high."""
+block = "startup/block"
 
 [[source]]
 layout = "jk78c"

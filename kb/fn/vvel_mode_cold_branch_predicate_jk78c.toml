@@ -2,6 +2,7 @@ summary = """
 Evaluates VVEL cold-branch predicate: coolant 0xffffa21a < ROM8[0x84a6] or \
 selected temperature 0xffffa219 < ROM8[0x84a4] (70 degC), excluding previous \
 modes 5/10/12/13."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

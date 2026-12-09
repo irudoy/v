@@ -17,6 +17,7 @@ members = [
     "nats_tx_command_frame_builder/fn",
     "nats_rx_response_validator/fn",
     "nats_sci1_rx_byte_isr/fn",
+    "immo_signal_conditioner/fn",
 ]
 
 [[subblock]]
@@ -31,6 +32,12 @@ members = [
     "developer_immobilizer_state_normalizer/fn",
     "developer_immobilizer_engine_inhibit_update/fn",
     "developer_immobilizer_diagnostic_monitor/fn",
+    "immo_cond_monitor_1/fn",
+    "immo_cond_monitor_2/fn",
+    "immo_present_deriver/fn",
+    "immo_status_aggregate/fn",
+    "immo_status_byte_stager/fn",
+    "immo_struct_reset/fn",
 ]
 
 [[subblock]]
@@ -45,6 +52,11 @@ members = [
     "nats_lock_attempt_counter_clear/fn",
     "nats_registration_state_update/fn",
     "nats_registration_channel_evaluator/fn",
+    "immo_channel_evaluator/fn",
+    "immo_lock_setter/fn",
+    "immo_lock_state_machine/fn",
+    "immo_lock_task/fn",
+    "immo_registration/fn",
 ]
 
 [[subblock]]
@@ -58,4 +70,8 @@ members = [
     "nats_eeprom_dirty_words_sync/fn",
     "nats_dtc_fault_code_reporter/fn",
     "nats_dtc_fault_code_reporter_thunk/fn",
+    "immo_dtc_dispatcher/fn",
+    "immo_dtc_fault_counters/fn",
+    "immo_dtc_status_engine/fn",
+    "immo_dtc_table_scan/fn",
 ]

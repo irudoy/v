@@ -185,6 +185,9 @@ members = [
     "sh7058_wdt_tcsr_startup_enable/fn",
     "startup_peripherals_and_power_latch_entry/fn",
     "startup_pfc_apc_and_irq_flags_init/fn",
+    "atu2_init/fn",
+    "pl4_run_enable_startup_flag_set_jk78c/fn",
+    "startup_run_enable_and_io_init_jk78c/fn",
 ]
 
 [[subblock]]
@@ -205,6 +208,7 @@ members = [
     "startup_retained_region_integrity_check/fn",
     "startup_retained_region_reinitializer/fn",
     "startup_secondary_ram_initializer/fn",
+    "runtime_state_initializer_1ek7a/fn",
 ]
 
 [[subblock]]

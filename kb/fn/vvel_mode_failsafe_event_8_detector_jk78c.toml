@@ -1,6 +1,7 @@
 summary = """
 Raises VVEL mode-machine event 8 (modes 7/8 -> mode 9) from timer \
 0xffffa28c, word 0xffffa222, and monitor bytes 0xffffa308 and 0xffffa309."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

@@ -1,6 +1,7 @@
 summary = """
 JK78C VVEL duration characteristic curve lookup over \
 vvel_duration_characteristic_axis (absent on 1me3b/1nd)."""
+block = "vvel/block"
 
 [[symbol]]
 layout = "jk78c"

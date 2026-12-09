@@ -1,4 +1,5 @@
 title = "HCAN1 RX dispatch: RXPR -> msg-table FFFEAFAB"
+block = "can_network/block"
 
 [[symbol]]
 layout = "1nd"

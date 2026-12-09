@@ -1,6 +1,7 @@
 summary = """
 Coordinates the VVEL mode-5 idle model chain producing duration 0xffffa1b0 \
 and intake-phase targets."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

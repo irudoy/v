@@ -1,4 +1,5 @@
 title = "ATU-II full init (channels 0-11 plus ch8 one-shot DCNT/DSTR/OTR)"
+block = "startup/block"
 
 [[symbol]]
 layout = "1nd"

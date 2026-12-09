@@ -1,3 +1,5 @@
+block = "sensor_monitors/block"
+
 [[source]]
 layout = "jk78c"
 path = "defs/analysis/valve-timing/JK78C.vvel.md"

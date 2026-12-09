@@ -2,6 +2,7 @@ summary = """
 Counts passes with filtered MAP 0xffff375e >= atmospheric reference \
 0xffff57c4 in 0xffff21bb and invokes map_atmospheric_reference_clamp_jk78c \
 after five passes."""
+block = "airflow_load/block"
 
 [[source]]
 layout = "jk78c"

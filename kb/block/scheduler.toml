@@ -24,6 +24,7 @@ members = [
     "scheduler_periodic_slot_noop_a/fn",
     "scheduler_periodic_slot_noop_b/fn",
     "scheduler_periodic_slot_noop_c/fn",
+    "imi3a_periodic_tick_isr_jk78c/fn",
 ]
 
 [[subblock]]
@@ -37,6 +38,7 @@ members = [
     "canram_enable_commit/fn",
     "sh7059_periodic_snapshot_1ek7a/fn",
     "sh7059_scheduler_tick/fn",
+    "crank_event_task_feeder_jk78c/fn",
 ]
 
 [[subblock]]

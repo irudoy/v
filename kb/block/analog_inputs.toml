@@ -71,6 +71,8 @@ members = [
     "maf_battery_adc_trim_coefficient_guard/fn",
     "sh7059_analog_gain_check/fn",
     "sh7059_analog_q15_scale/fn",
+    "an12_did_1116_sample_publish_jk78c/fn",
+    "brake_booster_pressure_filter_and_scale_jk78c/fn",
 ]
 
 [[subblock]]
@@ -94,4 +96,5 @@ members = [
     "sh7059_maf_adc_capture/fn",
     "sh7059_mux_adc_direct_read/fn",
     "sh7059_mux_adc_scan/fn",
+    "adc_multicycle_input_sampler_jk78c/fn",
 ]

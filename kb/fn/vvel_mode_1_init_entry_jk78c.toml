@@ -1,6 +1,7 @@
 summary = """
 Initializes VVEL control mode byte 0xffffa22f to mode 1 (initial post-reset \
 state)."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

@@ -30,6 +30,7 @@ members = [
     "mil_lamp_output_mode_selector/fn",
     "mil_misfire_catalyst_flash_evaluator/fn",
     "mil_steady_and_blink_request_aggregator/fn",
+    "dtc_mil_prioritizer/fn",
 ]
 
 [[subblock]]
@@ -94,6 +95,7 @@ members = [
     "obd_warmup_and_mil_counters_update/fn",
     "obd_warmup_cycle_latch_update/fn",
     "sh7059_periodic_diagnostic_task/fn",
+    "diag_status_eval/fn",
 ]
 
 [[subblock]]

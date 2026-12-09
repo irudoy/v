@@ -2,6 +2,7 @@ summary = """
 Per-bank helper computing saturated uint16 0xffff194c/0xffff194e from \
 0xffff1a48[bank] + 0xffff225a[bank] - 0x6400 for the VVEL CAN 0x22B \
 bank-difference integrator."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

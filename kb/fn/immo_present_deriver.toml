@@ -5,6 +5,7 @@ large periodic CAN-RAM destager 0xFFFEE2xx plus limit arbiter (clamps to \
 0xFFFE930E/0xFFFE92E5; callee cluster 0x00088xxx contains destage/scale \
 substeps over slices of buffer fffee2xx and is NOT an ID comparator""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

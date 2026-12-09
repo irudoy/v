@@ -5,6 +5,7 @@ marriage/registration: latches registered bits 0xFFFEB852&0x01 and \
 writes ID slots into arrays from 0xFFFEC7FA (logged value 0xFFFE880C); calls \
 immo_channel_evaluator""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

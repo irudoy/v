@@ -5,6 +5,7 @@ thresholds -> source bits 0xFFFEA232&1 / 0xFFFEA233&2 (condition met) plus \
 event codes 0xa8..0xab through indirect PTR_000cd830; input to \
 immo_registration; NOT a bytewise cryptographic ID comparison""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

@@ -1,6 +1,7 @@
 summary = """
 Clamps target idle speed byte 0xffff226c (12.5 RPM/count) to \
 ROM8[0x87af]/ROM8[0x87b5] = 64 (800 RPM) under status gates."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

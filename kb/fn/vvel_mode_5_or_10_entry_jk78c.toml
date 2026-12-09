@@ -1,6 +1,7 @@
 summary = """
 Sets VVEL control mode byte 0xffffa22f to mode 5 (idle model) or mode 10 \
 (VVEL learning window open)."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

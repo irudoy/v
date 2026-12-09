@@ -2,6 +2,7 @@ summary = """
 Called from ltft_two_bank_coordinator (entry 67): runs the VVEL \
 bank-difference integrator chain 00080ed6..00081040 while ROM8[0x8957].bit7 \
 is clear, else writes ROM16[0x8c6c] (0) to 0xffff5e8e."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

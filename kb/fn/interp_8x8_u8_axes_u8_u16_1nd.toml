@@ -1,3 +1,5 @@
+block = "library/block"
+
 [interp]
 access = "explicit"
 kernel = "explicit_byte_axis_interp_search_core/fn"

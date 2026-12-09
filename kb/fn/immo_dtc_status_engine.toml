@@ -1,4 +1,5 @@
 title = "DTC status engine (group;bit) -> RAM status FFFED700; immo group 0x0d"
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

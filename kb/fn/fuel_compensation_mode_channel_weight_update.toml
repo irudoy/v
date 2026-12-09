@@ -13,6 +13,7 @@ them by the weight ffff43f0 under a cap of a ROM byte, and the store at \
 this ratio to form vvel_load_coordinate.""",
 ]
 home = "jk78c"
+block = "fuel_quantity/block"
 
 [[source]]
 layout = "jk78c"

@@ -1,4 +1,5 @@
 title = "CAN1 link diagnostics"
+block = "can_network/block"
 
 [[symbol]]
 layout = "1nd"

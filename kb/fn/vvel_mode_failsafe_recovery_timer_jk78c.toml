@@ -1,6 +1,7 @@
 summary = """
 Maintains VVEL mode-machine internal fail-safe recovery timer flag \
 0xffffa274 and counter 0xffffa21e."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

@@ -1,6 +1,7 @@
 summary = """
 Interpolates the second copy of VVEL shaft-angle monitor floor A (0x1b29a) \
 by second-sampler speed word 0xffff11bc into 0xffff380a."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

@@ -21,7 +21,7 @@ fffeb8e0 / 1ME3B fffeba4b are read by 1ND 0008b328 and 000ddf52 / 1ME3B \
 level = "code"
 home = "jk78c"
 role = "table"
-block = "unattributed/block"
+block = "thermostat_coldstart/block"
 access = "direct-indexed"
 cols = 2
 rows = 1

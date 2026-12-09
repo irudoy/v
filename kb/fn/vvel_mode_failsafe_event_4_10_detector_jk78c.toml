@@ -2,6 +2,7 @@ summary = """
 Raises VVEL mode-machine event 10 while any fail-safe flag \
 (0xffffa216..0xffffa218) is set, and event 4 when all fail-safe flags are \
 clear and timer/monitor recovery conditions pass."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

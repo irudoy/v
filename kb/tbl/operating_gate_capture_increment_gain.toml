@@ -20,7 +20,7 @@ run; the accumulator has no other consumer.""",
 level = "code"
 home = "jk78c"
 role = "table"
-block = "unattributed/block"
+block = "thermostat_coldstart/block"
 access = "direct-scalar"
 cols = 1
 rows = 1

@@ -78,6 +78,7 @@ members = [
     "rom_checksum_monitor_cursor_init/fn",
     "rom_checksum_periodic_verifier/fn",
     "rom_checksum_step_size_init/fn",
+    "runtime_a_rom_selftest_scan_task_jk78c/fn",
 ]
 
 [[subblock]]

@@ -3,6 +3,7 @@ note = [
 dispatcher: reset-clear 000bf8e0 -> setter 000bf0ac -> DTC monitors \
 000bf53a/000bf756; controls reset gate 0xFFFEB8F7&2""",
 ]
+block = "immobilizer/block"
 
 [[symbol]]
 layout = "1nd"

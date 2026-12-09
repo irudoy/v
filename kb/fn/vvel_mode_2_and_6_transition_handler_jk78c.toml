@@ -2,6 +2,7 @@ summary = """
 Handles VVEL mode-machine transitions into mode 2 and mode 6 (event 4: saves \
 previous mode to 0xffffa294 and clears counter 0xffffa21c) and dispatches \
 events 10/11 to 00054c5a."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

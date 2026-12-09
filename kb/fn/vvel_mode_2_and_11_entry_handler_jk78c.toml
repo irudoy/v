@@ -1,6 +1,7 @@
 summary = """
 Enters VVEL start-up modes 2 and 11, resetting the cold-path pass counter \
 0xffffa220 and handling mode-9 exit transitions."""
+block = "vvel/block"
 
 [[source]]
 layout = "jk78c"

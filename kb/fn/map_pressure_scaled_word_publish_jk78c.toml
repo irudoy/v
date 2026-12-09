@@ -1,6 +1,7 @@
 summary = """
 Scales a 16-bit MAP voltage word W into 0xffff3314 as min(0xffff, \
 floor(floor(W * ROM8[0x8822] * 10 / 64) / ROM8[0x8ada]) + ROM8[0x8816])."""
+block = "airflow_load/block"
 
 [[source]]
 layout = "jk78c"

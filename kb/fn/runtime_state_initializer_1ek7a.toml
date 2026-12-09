@@ -1,3 +1,5 @@
+block = "startup/block"
+
 [[symbol]]
 layout = "1ek7a"
 address = "000342c0"
