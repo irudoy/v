@@ -26,8 +26,8 @@ ranges.
 `0x2B` is the whole JK08A byte: bit 0 enables the decoder, bit 1 selects the
 ICC ladder, and the other bits carry their JK08A values.
 
-Each definition lists the stock state of its image first, so the TunerPro
-patch keeps the stock byte as its base data: on JK08A the patch applies Not
+Each definition lists the stock state of its image first so the switch defaults
+to the stock byte as its base data: on JK08A the alternate state applies Not
 Installed, and on the other images it applies ICC Switch (5 Buttons).
 
 ## Sites

@@ -678,9 +678,10 @@ Concrete profiles remain local and are not versioned.
 
 ### Editor changes to map slots
 
-RomRaider and TunerPro expose each map's Stationary RPM target and soft width
-in RPM, the Stationary and Rolling trims in degrees, the Rolling integral gain,
-and the timing floor in degrees ATDC. A zero soft width is the hard two-step.
+The ROM editor (`defs/vq-rom-defs.json`) and compatibility RomRaider XML expose
+each map's Stationary RPM target and soft width in RPM, the Stationary and
+Rolling trims in degrees, the Rolling integral gain, and the timing floor in
+degrees ATDC. A zero soft width is the hard two-step.
 The floor display is `floor_command - 110`; a negative ATDC value is before TDC.
 The unsigned stored gain has the runtime's signed-positive limit of 32767. Each
 trim is limited to 0..40 degrees. The efficiency table is hidden from the

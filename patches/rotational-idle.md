@@ -28,8 +28,8 @@ closed on any violated gate:
 
 - **Valid configuration:** `RICF` v2 magic, schema version (`2`), header and
   tail sentinels (`0xA55A`), reserved-zero fields, and all parameter bounds
-  must hold. No internal checksum is embedded so RomRaider and TunerPro can
-  edit parameters directly alongside the whole-ROM checksums.
+  must hold. No internal checksum is embedded so the ROM editor and RomRaider
+  can edit parameters directly alongside the whole-ROM checksums.
 - **Per-map enable:** Active Map Switching slot (`0..4`) must have its bit
   set in `enabled_maps` (`bits 0..4`). `enabled_maps == 0x00` disables
   Rotational Idle globally (`abort_reason = MODE_OFF`).
