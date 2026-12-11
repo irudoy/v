@@ -68,6 +68,19 @@ to = "7mfk:000220f8"
 count = 1
 value = "exact"
 
+[[symbol]]
+layout = "jk78c"
+address = "00022224"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:00022224"
+to = "7mfk:000220f8"
+count = 1
+value = "exact"
+
 [[link]]
 type = "depends"
 to = "memcpy_u32_short_tail_dispatch/fn"

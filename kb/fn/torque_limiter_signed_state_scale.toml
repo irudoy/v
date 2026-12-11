@@ -117,6 +117,19 @@ to = "7mfk:00070d40"
 count = 1
 value = 37
 
+[[symbol]]
+layout = "jk78c"
+address = "0008f5a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:0008f5a4"
+to = "jk00d:00072fcc"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "torque_damping_feedback_scale_term/ram"

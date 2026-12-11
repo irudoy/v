@@ -117,6 +117,19 @@ to = "7mfk:0006f464"
 count = 1
 value = "mnemonic"
 
+[[symbol]]
+layout = "jk78c"
+address = "0008dba8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:0008dba8"
+to = "7mfk:0006f464"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "throttle_area_to_angle_primary_search_axis/axis"

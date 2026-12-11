@@ -17,3 +17,16 @@ former = ["clay-scallop/fn/7mfk-0007764a"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0007764a"
+
+[[symbol]]
+layout = "jk78c"
+address = "00096a9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:00096a9c"
+to = "7mfk:0007764a"
+count = 1
+value = "mnemonic"

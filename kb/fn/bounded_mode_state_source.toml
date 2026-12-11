@@ -185,6 +185,19 @@ to = "7mfk:0004aadc"
 count = 1
 value = 62
 
+[[symbol]]
+layout = "jk78c"
+address = "000643ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000643ac"
+to = "7mfk:0004aad0"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "selector"
 to = "timing_route_and_engine_control_flags_byte/ram"

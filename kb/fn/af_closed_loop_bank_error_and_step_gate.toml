@@ -42,3 +42,16 @@ at = "jk00d:000a5cbc"
 to = "7mfk:000a0a30"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000c4398"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000c4398"
+to = "7mfk:000a0a30"
+count = 1
+value = "mnemonic"

@@ -16,3 +16,16 @@ former = ["beige-turkey/fn/7mfk-00048754"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00048754"
+
+[[symbol]]
+layout = "jk78c"
+address = "00061b16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:00061b16"
+to = "7mfk:00048754"
+count = 1
+value = "mnemonic"

@@ -17,3 +17,16 @@ former = ["knowing-wren/fn/7mfk-00079de4"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00079de4"
+
+[[symbol]]
+layout = "jk78c"
+address = "00099af4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:00099af4"
+to = "7mfk:00079de4"
+count = 1
+value = "mnemonic"

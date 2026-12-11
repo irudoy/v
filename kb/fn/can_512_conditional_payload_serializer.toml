@@ -16,3 +16,16 @@ former = ["sage-sawfish/fn/7mfk-000c509e"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c509e"
+
+[[symbol]]
+layout = "jk78c"
+address = "000ecc56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000ecc56"
+to = "7mfk:000c509e"
+count = 1
+value = "mnemonic"

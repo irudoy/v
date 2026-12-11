@@ -38,3 +38,16 @@ at = "jk00d:00029972"
 to = "7mfk:00028cea"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0002b73c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:0002b73c"
+to = "7mfk:00028cea"
+count = 1
+value = "mnemonic"
