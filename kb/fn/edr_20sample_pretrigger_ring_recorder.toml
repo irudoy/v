@@ -25,6 +25,32 @@ supports = "identity"
 at = "7mfk:000a7c6a"
 
 [[symbol]]
+layout = "jk00c"
+address = "000ad26e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000ad362"
+to = "jk00d:000ad342"
+count = 1
+value = 198
+
+[[symbol]]
+layout = "jk00d"
+address = "000ad24e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000ad342"
+to = "7mfk:000a7d48"
+count = 1
+value = 74
+
+[[symbol]]
 layout = "jk78c"
 address = "000cc1fe"
 former = ["infrared-tiger/fn/jk78c-000cc1fe"]

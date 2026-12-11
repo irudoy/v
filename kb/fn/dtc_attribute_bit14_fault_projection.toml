@@ -16,3 +16,29 @@ former = ["cherry-trout/fn/7mfk-0008c2ae"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0008c2ae"
+
+[[symbol]]
+layout = "jk00c"
+address = "00090f74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00090eb8"
+to = "jk00d:00090eb8"
+count = 1
+value = 171
+
+[[symbol]]
+layout = "jk00d"
+address = "00090f74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00090f52"
+to = "7mfk:0008c28c"
+count = 1
+value = 27

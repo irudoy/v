@@ -16,3 +16,29 @@ former = ["splendid-beaver/fn/7mfk-000718d8"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000718d8"
+
+[[symbol]]
+layout = "jk00c"
+address = "00073b70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00073b44"
+to = "jk00d:00073b44"
+count = 1
+value = 155
+
+[[symbol]]
+layout = "jk00d"
+address = "00073b70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00073bca"
+to = "7mfk:00071932"
+count = 1
+value = 57

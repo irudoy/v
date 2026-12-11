@@ -15,3 +15,29 @@ former = ["private-parrot/fn/7mfk-00085290"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00085290"
+
+[[symbol]]
+layout = "jk00c"
+address = "000899ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00089a1c"
+to = "jk00d:00089a1c"
+count = 1
+value = 147
+
+[[symbol]]
+layout = "jk00d"
+address = "000899ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00089a1e"
+to = "7mfk:00085300"
+count = 1
+value = 55

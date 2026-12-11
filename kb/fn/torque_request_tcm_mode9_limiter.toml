@@ -15,3 +15,29 @@ former = ["grinning-walrus/fn/7mfk-00071a10"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00071a10"
+
+[[symbol]]
+layout = "jk00c"
+address = "00073ca8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00073d7c"
+to = "jk00d:00073d7c"
+count = 1
+value = 150
+
+[[symbol]]
+layout = "jk00d"
+address = "00073ca8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00073db8"
+to = "7mfk:00071b20"
+count = 1
+value = 40

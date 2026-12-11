@@ -443,6 +443,32 @@ supports = "identity"
 to = "closed_loop_p1148_bank_timers_reset/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "0008d6ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0008d624"
+to = "jk00d:0008d624"
+count = 1
+value = 118
+
+[[symbol]]
+layout = "jk00d"
+address = "0008d6ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0008d768"
+to = "7mfk:00088c74"
+count = 1
+value = 54
+
 [[link]]
 type = "depends"
 to = "closed_loop_after_start_coolant_axis/axis"

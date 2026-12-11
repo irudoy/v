@@ -21,3 +21,29 @@ kind = "trace"
 supports = "identity"
 to = "alpha_n_flow_coordinate_update/fn/7mfk"
 relies = "level"
+
+[[symbol]]
+layout = "jk00c"
+address = "000753a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00075268"
+to = "jk00d:00075268"
+count = 1
+value = 187
+
+[[symbol]]
+layout = "jk00d"
+address = "000753a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000752f4"
+to = "7mfk:00072dac"
+count = 1
+value = 107

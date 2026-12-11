@@ -181,6 +181,32 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Upstream fuel pulse calculations"
 
 [[symbol]]
+layout = "jk00c"
+address = "0005761c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000577d4"
+to = "jk00d:000577d0"
+count = 1
+value = 172
+
+[[symbol]]
+layout = "jk00d"
+address = "00057618"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000575fc"
+to = "7mfk:000556d0"
+count = 1
+value = 50
+
+[[symbol]]
 layout = "jk78c"
 address = "00071b9a"
 level = "code"

@@ -16,6 +16,32 @@ supports = "identity"
 at = "7mfk:0006387c"
 
 [[symbol]]
+layout = "jk00c"
+address = "00065afa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000659fc"
+to = "jk00d:000659fc"
+count = 1
+value = 208
+
+[[symbol]]
+layout = "jk00d"
+address = "00065afa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00065aba"
+to = "7mfk:0006383c"
+count = 1
+value = 33
+
+[[symbol]]
 layout = "jk78c"
 address = "00081da6"
 level = "code"

@@ -259,6 +259,32 @@ to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol]]
+layout = "jk00c"
+address = "0003c2cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0003c1a0"
+to = "jk00d:0003c1a0"
+count = 1
+value = 192
+
+[[symbol]]
+layout = "jk00d"
+address = "0003c2cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0003c1e8"
+to = "7mfk:0003b43c"
+count = 1
+value = 156
+
+[[symbol]]
 layout = "jk78c"
 address = "0003fd32"
 former = ["amphibian-zebra/fn/jk78c-0003fd32"]

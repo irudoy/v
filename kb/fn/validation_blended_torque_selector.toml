@@ -16,3 +16,29 @@ former = ["fractal-gerbil/fn/7mfk-00074634"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00074634"
+
+[[symbol]]
+layout = "jk00c"
+address = "00076dd6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00076dd0"
+to = "jk00d:00076dd0"
+count = 1
+value = 88
+
+[[symbol]]
+layout = "jk00d"
+address = "00076dd6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00076dda"
+to = "7mfk:00074638"
+count = 1
+value = 81

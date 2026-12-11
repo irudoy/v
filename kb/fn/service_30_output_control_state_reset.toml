@@ -16,3 +16,29 @@ former = ["cheerful-beluga/fn/7mfk-0002e76e"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0002e76e"
+
+[[symbol]]
+layout = "jk00c"
+address = "0002f422"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0002f432"
+to = "jk00d:0002f432"
+count = 1
+value = 164
+
+[[symbol]]
+layout = "jk00d"
+address = "0002f422"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0002f436"
+to = "7mfk:0002e782"
+count = 1
+value = 68

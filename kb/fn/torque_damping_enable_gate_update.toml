@@ -34,3 +34,29 @@ value = "00008fd8"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0007054a"
+
+[[symbol]]
+layout = "jk00c"
+address = "000727f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0007283a"
+to = "jk00d:0007283a"
+count = 1
+value = 112
+
+[[symbol]]
+layout = "jk00d"
+address = "000727f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000727a4"
+to = "7mfk:000704f8"
+count = 1
+value = 52

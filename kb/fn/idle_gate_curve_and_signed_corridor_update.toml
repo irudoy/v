@@ -314,6 +314,32 @@ to = "explicit_1d_word_axis_byte_16_lookup/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "jk00c"
+address = "000424b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000423c8"
+to = "jk00d:000423c8"
+count = 1
+value = 173
+
+[[symbol]]
+layout = "jk00d"
+address = "000424b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000424b2"
+to = "7mfk:0004174a"
+count = 1
+value = 41
+
+[[symbol]]
 layout = "jk78c"
 address = "0005aa84"
 former = ["dexterous-chamois/fn/jk78c-0005aa84"]

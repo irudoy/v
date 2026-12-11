@@ -308,6 +308,32 @@ value = {named = ["000124f2", "00013798", "00014e22", "00021bbc", "000237b4", "0
 key = "body"
 
 [[symbol]]
+layout = "jk00c"
+address = "0006b654"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0006eb58"
+to = "jk00d:0006eb58"
+count = 1
+value = 208
+
+[[symbol]]
+layout = "jk00d"
+address = "0006b654"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0006ff92"
+to = "7mfk:0006dcd8"
+count = 1
+value = 176
+
+[[symbol]]
 layout = "jk78c"
 address = "00087bd0"
 former = [

@@ -17,3 +17,29 @@ former = ["quantum-anteater/fn/7mfk-00043b54"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00043b54"
+
+[[symbol]]
+layout = "jk00c"
+address = "00044958"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00044958"
+to = "jk00d:00044958"
+count = 1
+value = 149
+
+[[symbol]]
+layout = "jk00d"
+address = "00044958"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00044968"
+to = "7mfk:00043b5e"
+count = 1
+value = 34

@@ -17,3 +17,29 @@ former = ["important-kittiwake/fn/7mfk-000475a2"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000475a2"
+
+[[symbol]]
+layout = "jk00c"
+address = "00048528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0004842a"
+to = "jk00d:0004842e"
+count = 1
+value = 136
+
+[[symbol]]
+layout = "jk00d"
+address = "0004852c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0004849c"
+to = "7mfk:00047512"
+count = 1
+value = 81

@@ -17,3 +17,29 @@ former = ["tacky-crab/fn/7mfk-00043e62"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00043e62"
+
+[[symbol]]
+layout = "jk00c"
+address = "00044c6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00044ba4"
+to = "jk00d:00044ba4"
+count = 1
+value = 158
+
+[[symbol]]
+layout = "jk00d"
+address = "00044c6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00044e86"
+to = "7mfk:0004407e"
+count = 1
+value = 65

@@ -58,6 +58,32 @@ supports = "identity"
 at = "7mfk:00079de4"
 
 [[symbol]]
+layout = "jk00c"
+address = "0007cb2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0007cae4"
+to = "jk00d:0007cae4"
+count = 1
+value = 52
+
+[[symbol]]
+layout = "jk00d"
+address = "0007cb2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0007cae4"
+to = "7mfk:00079d9c"
+count = 1
+value = 40
+
+[[symbol]]
 layout = "jk78c"
 address = "00099af4"
 level = "code"

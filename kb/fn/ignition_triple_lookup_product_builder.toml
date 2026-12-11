@@ -256,6 +256,32 @@ supports = "identity"
 to = "interp_2d_u8/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "0004bcbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0004bd68"
+to = "jk00d:0004bd6c"
+count = 1
+value = 196
+
+[[symbol]]
+layout = "jk00d"
+address = "0004bcc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0004bc20"
+to = "7mfk:0004abd8"
+count = 1
+value = 96
+
 [[link]]
 type = "depends"
 to = "state_product_surfaces_shared_x_axis/tbl"

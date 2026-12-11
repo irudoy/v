@@ -14,3 +14,29 @@ former = ["asparagus-chachalaca/fn/7mfk-00093c40"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00093c40"
+
+[[symbol]]
+layout = "jk00c"
+address = "00098d82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00098eac"
+to = "jk00d:00098e98"
+count = 1
+value = 176
+
+[[symbol]]
+layout = "jk00d"
+address = "00098d6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00098ed0"
+to = "7mfk:00093d9c"
+count = 1
+value = 51

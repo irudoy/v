@@ -247,6 +247,32 @@ at = "7mfk:0007b86e"
 value = {named = ["00008383", "000259d0", "0007b7c0", "ffff10a6", "ffff1393", "ffff2474", "ffff2478"], span = 1}
 key = "reference"
 
+[[symbol]]
+layout = "jk00c"
+address = "0007e698"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0007e904"
+to = "jk00d:0007e904"
+count = 1
+value = 173
+
+[[symbol]]
+layout = "jk00d"
+address = "0007e698"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0007e688"
+to = "7mfk:0007b7b0"
+count = 1
+value = 49
+
 [[link]]
 type = "depends"
 to = "signed_compare_with_subtractive_hysteresis/fn"

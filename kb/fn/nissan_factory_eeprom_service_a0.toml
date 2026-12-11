@@ -17,3 +17,29 @@ former = ["foamy-chowchow/fn/7mfk-000306f8"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000306f8"
+
+[[symbol]]
+layout = "jk00c"
+address = "00031314"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00031314"
+to = "jk00d:00031314"
+count = 1
+value = 173
+
+[[symbol]]
+layout = "jk00d"
+address = "00031314"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00031334"
+to = "7mfk:00030716"
+count = 1
+value = 70

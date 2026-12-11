@@ -16,3 +16,29 @@ former = ["cheerful-hornet/fn/7mfk-00054152"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00054152"
+
+[[symbol]]
+layout = "jk00c"
+address = "00055c7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00055dbc"
+to = "jk00d:00055db8"
+count = 1
+value = 141
+
+[[symbol]]
+layout = "jk00d"
+address = "00055c78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00055cf2"
+to = "7mfk:000541b4"
+count = 1
+value = 29

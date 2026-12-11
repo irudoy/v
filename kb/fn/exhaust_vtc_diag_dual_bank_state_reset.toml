@@ -16,3 +16,29 @@ former = ["cooperative-alligator/fn/7mfk-0008fc6a"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0008fc6a"
+
+[[symbol]]
+layout = "jk00c"
+address = "0009492c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00094a90"
+to = "jk00d:00094a80"
+count = 1
+value = 228
+
+[[symbol]]
+layout = "jk00d"
+address = "0009491e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00094968"
+to = "7mfk:0008fcc0"
+count = 1
+value = 107

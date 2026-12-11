@@ -15,3 +15,29 @@ former = ["ultramarine-booby/fn/7mfk-000a6854"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000a6854"
+
+[[symbol]]
+layout = "jk00c"
+address = "000abe88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000abec0"
+to = "jk00d:000abeac"
+count = 1
+value = 149
+
+[[symbol]]
+layout = "jk00d"
+address = "000abe74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000abfe4"
+to = "7mfk:000a69ca"
+count = 1
+value = 63

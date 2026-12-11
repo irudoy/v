@@ -192,3 +192,29 @@ supports = "identity"
 at = "7mfk:0005ad78"
 value = {named = ["00012522", "00012526", "0005ac54", "ffff40a4"], span = 1}
 key = "body"
+
+[[symbol]]
+layout = "jk00c"
+address = "0005ccf0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0005ccf0"
+to = "jk00d:0005ccec"
+count = 1
+value = 164
+
+[[symbol]]
+layout = "jk00d"
+address = "0005ccec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0005cda4"
+to = "7mfk:0005ad96"
+count = 1
+value = 72

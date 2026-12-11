@@ -16,3 +16,29 @@ former = ["thundering-sambar/fn/7mfk-000a81b4"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000a81b4"
+
+[[symbol]]
+layout = "jk00c"
+address = "000ad7b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000ad808"
+to = "jk00d:000ad7e8"
+count = 1
+value = 193
+
+[[symbol]]
+layout = "jk00d"
+address = "000ad794"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000ad7e8"
+to = "7mfk:000a820a"
+count = 1
+value = 42

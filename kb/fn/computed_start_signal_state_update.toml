@@ -211,6 +211,32 @@ value = {named = ["000123aa", "00012a9a", "00038d44", "ffff1077", "ffff1164", "f
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "00039874"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00039b7a"
+to = "jk00d:00039b7a"
+count = 1
+value = 143
+
+[[symbol]]
+layout = "jk00d"
+address = "00039874"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00039c2a"
+to = "7mfk:000390fa"
+count = 1
+value = 55
+
+[[symbol]]
 layout = "jk78c"
 address = "0003c394"
 former = ["smoky-crane/fn/jk78c-0003c394"]

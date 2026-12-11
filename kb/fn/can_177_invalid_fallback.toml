@@ -53,6 +53,32 @@ at = "7mfk:000c5d2e"
 value = {named = ["00050a60", "ffff2818"], span = 1}
 key = "body"
 
+[[symbol]]
+layout = "jk00c"
+address = "000cd82e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000cd7aa"
+to = "jk00d:000cdee6"
+count = 1
+value = 146
+
+[[symbol]]
+layout = "jk00d"
+address = "000cdf6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000cdf42"
+to = "7mfk:000c5d06"
+count = 1
+value = 25
+
 [[link]]
 type = "depends"
 to = "can_requested_rpm_ceiling_inhibit/fn"

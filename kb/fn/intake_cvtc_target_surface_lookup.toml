@@ -278,6 +278,32 @@ supports = "identity"
 to = "intake_cvtc_bank_dispatch/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "000c35c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000c3634"
+to = "jk00d:000c3638"
+count = 1
+value = 138
+
+[[symbol]]
+layout = "jk00d"
+address = "000c35cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000c368e"
+to = "7mfk:000bdb22"
+count = 1
+value = 39
+
 [[link]]
 type = "depends"
 to = "intake_cvtc_cold_target_bfs_axis/axis"

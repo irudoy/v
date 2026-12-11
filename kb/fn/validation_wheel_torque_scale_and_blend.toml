@@ -17,3 +17,29 @@ former = ["persimmon-binturong/fn/7mfk-00074478"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00074478"
+
+[[symbol]]
+layout = "jk00c"
+address = "00076c18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00076c18"
+to = "jk00d:00076c18"
+count = 1
+value = 92
+
+[[symbol]]
+layout = "jk00d"
+address = "00076c18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00076c18"
+to = "7mfk:00074478"
+count = 1
+value = 39

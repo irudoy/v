@@ -14,3 +14,29 @@ former = ["rainbow-pelican/fn/7mfk-000b15ca"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000b15ca"
+
+[[symbol]]
+layout = "jk00c"
+address = "000b6f34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000b7012"
+to = "jk00d:000b6ff2"
+count = 1
+value = 158
+
+[[symbol]]
+layout = "jk00d"
+address = "000b6f14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000b6eee"
+to = "7mfk:000b15a4"
+count = 1
+value = 25

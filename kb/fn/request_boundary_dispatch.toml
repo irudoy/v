@@ -67,6 +67,32 @@ supports = "identity"
 to = "coherent_snapshot/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "0007cb20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0007cae4"
+to = "jk00d:0007cae4"
+count = 1
+value = 52
+
+[[symbol]]
+layout = "jk00d"
+address = "0007cb20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0007cae4"
+to = "7mfk:00079d9c"
+count = 1
+value = 40
+
 [[link]]
 type = "depends"
 to = "signed_request_boundary/fn"

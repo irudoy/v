@@ -95,6 +95,32 @@ value = {named = ["0006efbc", "0008c3fa", "ffff2459", "ffff259c", "ffff417f", "f
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "00071274"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000712f8"
+to = "jk00d:000712f8"
+count = 1
+value = 110
+
+[[symbol]]
+layout = "jk00d"
+address = "00071274"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00071354"
+to = "7mfk:0006f0a0"
+count = 1
+value = 29
+
+[[symbol]]
 layout = "jk78c"
 address = "0008d710"
 former = ["monumental-zebra/fn/jk78c-0008d710"]

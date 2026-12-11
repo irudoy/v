@@ -16,3 +16,29 @@ former = ["lilac-swine/fn/7mfk-00039be2"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00039be2"
+
+[[symbol]]
+layout = "jk00c"
+address = "0003a7ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0003a7ae"
+to = "jk00d:0003a7ae"
+count = 1
+value = 96
+
+[[symbol]]
+layout = "jk00d"
+address = "0003a7ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0003a7c4"
+to = "7mfk:00039bf8"
+count = 1
+value = 54

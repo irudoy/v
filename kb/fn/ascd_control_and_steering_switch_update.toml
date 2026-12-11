@@ -182,6 +182,32 @@ value = {named = ["000913d0", "000cf020", "ffff2701", "ffff2702", "ffff2703", "f
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "000dad6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000db408"
+to = "jk00d:000dbb44"
+count = 1
+value = 195
+
+[[symbol]]
+layout = "jk00d"
+address = "000db4a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000dbf8e"
+to = "7mfk:000cfb00"
+count = 1
+value = 63
+
+[[symbol]]
 layout = "jk78c"
 address = "000fb9c0"
 level = "code"

@@ -16,3 +16,29 @@ former = ["scarlet-starling/fn/7mfk-000752e4"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000752e4"
+
+[[symbol]]
+layout = "jk00c"
+address = "00077a86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000779d4"
+to = "jk00d:000779d4"
+count = 1
+value = 137
+
+[[symbol]]
+layout = "jk00d"
+address = "00077a86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00077a8a"
+to = "7mfk:000752e8"
+count = 1
+value = 24

@@ -386,6 +386,32 @@ to = "interp_bilinear_u16_core/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "jk00c"
+address = "0004ceb2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0004ce06"
+to = "jk00d:0004ce0a"
+count = 1
+value = 193
+
+[[symbol]]
+layout = "jk00d"
+address = "0004ceb6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0004cf2c"
+to = "7mfk:0004be38"
+count = 1
+value = 48
+
+[[symbol]]
 layout = "jk78c"
 address = "00067122"
 level = "code"

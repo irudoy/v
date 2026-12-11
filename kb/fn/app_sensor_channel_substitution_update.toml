@@ -15,3 +15,29 @@ former = ["garnet-binturong/fn/7mfk-000710fc"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000710fc"
+
+[[symbol]]
+layout = "jk00c"
+address = "000733a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000733a0"
+to = "jk00d:000733a0"
+count = 1
+value = 150
+
+[[symbol]]
+layout = "jk00d"
+address = "000733a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000733e8"
+to = "7mfk:00071148"
+count = 1
+value = 66

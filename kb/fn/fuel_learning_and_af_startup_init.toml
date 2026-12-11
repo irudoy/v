@@ -16,3 +16,29 @@ former = ["cobalt-mayfly/fn/7mfk-00059298"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00059298"
+
+[[symbol]]
+layout = "jk00c"
+address = "0005b1ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0005b1ac"
+to = "jk00d:0005b1a8"
+count = 1
+value = 125
+
+[[symbol]]
+layout = "jk00d"
+address = "0005b1a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0005b24a"
+to = "7mfk:00059304"
+count = 1
+value = 30

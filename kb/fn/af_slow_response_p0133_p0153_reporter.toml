@@ -14,3 +14,29 @@ former = ["helpful-alligator/fn/7mfk-0009609c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0009609c"
+
+[[symbol]]
+layout = "jk00c"
+address = "0009b244"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0009b230"
+to = "jk00d:0009b21c"
+count = 1
+value = 184
+
+[[symbol]]
+layout = "jk00d"
+address = "0009b230"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0009b716"
+to = "7mfk:00096538"
+count = 1
+value = 53

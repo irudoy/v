@@ -16,3 +16,29 @@ former = ["quick-ferret/fn/7mfk-000ac0d4"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000ac0d4"
+
+[[symbol]]
+layout = "jk00c"
+address = "000b1744"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000b1744"
+to = "jk00d:000b1724"
+count = 1
+value = 151
+
+[[symbol]]
+layout = "jk00d"
+address = "000b1724"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000b180c"
+to = "7mfk:000ac1ba"
+count = 1
+value = 35

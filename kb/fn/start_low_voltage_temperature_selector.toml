@@ -143,6 +143,32 @@ at = "7mfk:000396aa"
 value = {named = ["000394b8", "0003967a", "ffff1188", "ffff24be", "ffff4185"], span = 1}
 key = "body"
 
+[[symbol]]
+layout = "jk00c"
+address = "0003a1aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0003a144"
+to = "jk00d:0003a144"
+count = 1
+value = 77
+
+[[symbol]]
+layout = "jk00d"
+address = "0003a1aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0003a148"
+to = "7mfk:00039618"
+count = 1
+value = 57
+
 [[link]]
 type = "depends"
 to = "selected_temperature_pair_update/fn"

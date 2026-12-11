@@ -17,3 +17,29 @@ former = ["zealous-buffalo/fn/7mfk-000ccb7c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000ccb7c"
+
+[[symbol]]
+layout = "jk00c"
+address = "000d87ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000d87ec"
+to = "jk00d:000d8f28"
+count = 1
+value = 159
+
+[[symbol]]
+layout = "jk00d"
+address = "000d8f28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000d8fda"
+to = "7mfk:000ccc2e"
+count = 1
+value = 30

@@ -17,3 +17,29 @@ former = ["asparagus-parrot/fn/7mfk-000774c4"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000774c4"
+
+[[symbol]]
+layout = "jk00c"
+address = "00079ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00079f18"
+to = "jk00d:00079f18"
+count = 1
+value = 152
+
+[[symbol]]
+layout = "jk00d"
+address = "00079ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00079f18"
+to = "7mfk:0007753e"
+count = 1
+value = 82

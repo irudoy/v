@@ -15,3 +15,29 @@ former = ["garnet-squid/fn/7mfk-000c2ed2"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c2ed2"
+
+[[symbol]]
+layout = "jk00c"
+address = "000c8bc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000c8bbc"
+to = "jk00d:000c92f8"
+count = 1
+value = 33
+
+[[symbol]]
+layout = "jk00d"
+address = "000c92fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000c92f8"
+to = "7mfk:000c2ecc"
+count = 1
+value = 33

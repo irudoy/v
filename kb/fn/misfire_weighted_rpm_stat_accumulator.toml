@@ -15,3 +15,29 @@ former = ["important-potoo/fn/7mfk-000857a2"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000857a2"
+
+[[symbol]]
+layout = "jk00c"
+address = "00089eba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00089e74"
+to = "jk00d:00089e74"
+count = 1
+value = 156
+
+[[symbol]]
+layout = "jk00d"
+address = "00089eba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00089ef2"
+to = "7mfk:000857d8"
+count = 1
+value = 29

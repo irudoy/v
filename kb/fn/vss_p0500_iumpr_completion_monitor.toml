@@ -15,3 +15,29 @@ former = ["exuberant-wombat/fn/7mfk-000a6aa0"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000a6aa0"
+
+[[symbol]]
+layout = "jk00c"
+address = "000ac0d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000ac0d0"
+to = "jk00d:000ac0bc"
+count = 1
+value = 156
+
+[[symbol]]
+layout = "jk00d"
+address = "000ac0bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000ac204"
+to = "7mfk:000a6bec"
+count = 1
+value = 74

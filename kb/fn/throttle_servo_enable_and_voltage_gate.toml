@@ -16,3 +16,29 @@ former = ["hypnotic-hummingbird/fn/7mfk-000cc94e"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000cc94e"
+
+[[symbol]]
+layout = "jk00c"
+address = "000d85be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000d859e"
+to = "jk00d:000d8cda"
+count = 1
+value = 95
+
+[[symbol]]
+layout = "jk00d"
+address = "000d8cfa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000d8dc4"
+to = "7mfk:000cca24"
+count = 1
+value = 27

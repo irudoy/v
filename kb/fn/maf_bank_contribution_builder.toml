@@ -121,6 +121,32 @@ value = {named = ["0003a904", "0003af42", "0003b252", "ffff1df0", "ffff1df2", "f
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "0003bcf6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0003bed8"
+to = "jk00d:0003bed8"
+count = 1
+value = 292
+
+[[symbol]]
+layout = "jk00d"
+address = "0003bcf6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0003bc0c"
+to = "7mfk:0003ae58"
+count = 1
+value = 142
+
+[[symbol]]
 layout = "jk78c"
 address = "0003f6ae"
 former = ["righteous-tarantula/fn/jk78c-0003f6ae"]

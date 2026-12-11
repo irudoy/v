@@ -14,3 +14,29 @@ former = ["spicy-anteater/fn/7mfk-0009426e"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0009426e"
+
+[[symbol]]
+layout = "jk00c"
+address = "00099420"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0009a448"
+to = "jk00d:0009a434"
+count = 1
+value = 210
+
+[[symbol]]
+layout = "jk00d"
+address = "0009940c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00099640"
+to = "7mfk:000944a8"
+count = 1
+value = 131

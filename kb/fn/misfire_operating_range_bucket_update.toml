@@ -160,6 +160,32 @@ at = "7mfk:00086e84"
 value = {named = ["00085a70", "00086d2a", "ffff11eb", "ffff36f0", "ffff395c", "ffff395d", "ffff395e", "ffff395f", "ffff3960", "ffff3961", "ffff413e", "ffff41d2"], span = 1}
 key = "body"
 
+[[symbol]]
+layout = "jk00c"
+address = "0008b526"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0008b3e0"
+to = "jk00d:0008b3e0"
+count = 1
+value = 196
+
+[[symbol]]
+layout = "jk00d"
+address = "0008b526"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0008b56a"
+to = "7mfk:00086d6a"
+count = 1
+value = 66
+
 [[link]]
 type = "depends"
 to = "misfire_detection_core/fn"

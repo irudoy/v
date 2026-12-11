@@ -103,6 +103,32 @@ value = {named = ["000128d8", "000420b8", "000464de", "ffff1693", "ffff1716", "f
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "00047466"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000474c4"
+to = "jk00d:000474c8"
+count = 1
+value = 157
+
+[[symbol]]
+layout = "jk00d"
+address = "0004746a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00047402"
+to = "7mfk:00046476"
+count = 1
+value = 71
+
+[[symbol]]
 layout = "jk78c"
 address = "0005f710"
 former = ["primitive-lemming/fn/jk78c-0005f710"]

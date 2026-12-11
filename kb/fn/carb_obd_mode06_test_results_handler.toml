@@ -16,3 +16,29 @@ former = ["whispering-uakari/fn/7mfk-000362d2"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000362d2"
+
+[[symbol]]
+layout = "jk00c"
+address = "00036d42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00036cd4"
+to = "jk00d:00036cd4"
+count = 1
+value = 275
+
+[[symbol]]
+layout = "jk00d"
+address = "00036d42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00036f58"
+to = "7mfk:000364dc"
+count = 1
+value = 165

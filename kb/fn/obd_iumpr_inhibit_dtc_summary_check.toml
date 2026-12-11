@@ -12,3 +12,29 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:0009a984"
+
+[[symbol]]
+layout = "jk00c"
+address = "0009fbe8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0009fe40"
+to = "jk00d:0009fe2c"
+count = 1
+value = 541
+
+[[symbol]]
+layout = "jk00d"
+address = "0009fbd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0009fe4a"
+to = "7mfk:0009abfe"
+count = 1
+value = 112

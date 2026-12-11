@@ -17,3 +17,29 @@ former = ["lyrical-uakari/fn/7mfk-0008c65c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0008c65c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00091320"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0009144e"
+to = "jk00d:0009144e"
+count = 1
+value = 171
+
+[[symbol]]
+layout = "jk00d"
+address = "00091320"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00091320"
+to = "7mfk:0008c65c"
+count = 1
+value = 144

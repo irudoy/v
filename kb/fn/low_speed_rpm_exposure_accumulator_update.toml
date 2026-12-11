@@ -71,6 +71,32 @@ value = {named = ["0004ed88", "ffff110e", "ffff11ae", "ffff1932"], span = 1}
 key = "body"
 
 [[symbol]]
+layout = "jk00c"
+address = "00051164"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0005129c"
+to = "jk00d:00051298"
+count = 1
+value = 139
+
+[[symbol]]
+layout = "jk00d"
+address = "00051160"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00051152"
+to = "7mfk:0004f7d2"
+count = 1
+value = 39
+
+[[symbol]]
 layout = "jk78c"
 address = "0006b472"
 level = "code"

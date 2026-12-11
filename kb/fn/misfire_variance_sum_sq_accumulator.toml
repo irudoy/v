@@ -15,3 +15,29 @@ former = ["flying-impala/fn/7mfk-0008533a"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0008533a"
+
+[[symbol]]
+layout = "jk00c"
+address = "00089a58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00089e74"
+to = "jk00d:00089e74"
+count = 1
+value = 156
+
+[[symbol]]
+layout = "jk00d"
+address = "00089a58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00089aa4"
+to = "7mfk:00085386"
+count = 1
+value = 79

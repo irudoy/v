@@ -14,3 +14,29 @@ former = ["bizarre-orca/fn/7mfk-00070cd6"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00070cd6"
+
+[[symbol]]
+layout = "jk00c"
+address = "00072f82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00072e8e"
+to = "jk00d:00072e8e"
+count = 1
+value = 137
+
+[[symbol]]
+layout = "jk00d"
+address = "00072f82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00072e8e"
+to = "7mfk:00070be2"
+count = 1
+value = 134

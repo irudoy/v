@@ -161,6 +161,32 @@ supports = "identity"
 to = "explicit_1d_word_32_lookup/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "00075344"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00075268"
+to = "jk00d:00075268"
+count = 1
+value = 187
+
+[[symbol]]
+layout = "jk00d"
+address = "00075344"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000752f4"
+to = "7mfk:00072dac"
+count = 1
+value = 107
+
 [[link]]
 type = "depends"
 to = "airflow_coordinate_u16_product_high_update/fn"

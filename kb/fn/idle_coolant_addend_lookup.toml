@@ -132,6 +132,32 @@ value = {named = ["000122e2", "0002c626", "00043e62", "000468b0", "00047120", "0
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "0002d28c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:0002d15c"
+to = "jk00d:0002d15c"
+count = 1
+value = 171
+
+[[symbol]]
+layout = "jk00d"
+address = "0002d28c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:0002d25a"
+to = "7mfk:0002c5f4"
+count = 1
+value = 26
+
+[[symbol]]
 layout = "jk78c"
 address = "0002f572"
 former = ["free-marten/fn/jk78c-0002f572"]

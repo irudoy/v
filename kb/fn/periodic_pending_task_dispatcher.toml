@@ -477,6 +477,32 @@ to = "copy_byte_span/fn/7mfk"
 relies = "contract"
 
 [[symbol]]
+layout = "jk00c"
+address = "00020a06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:00020caa"
+to = "jk00d:00020caa"
+count = 1
+value = 189
+
+[[symbol]]
+layout = "jk00d"
+address = "00020a06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00020946"
+to = "7mfk:00020918"
+count = 1
+value = 123
+
+[[symbol]]
 layout = "jk78c"
 address = "00020a3c"
 former = ["fiery-cicada/fn/jk78c-00020a3c"]

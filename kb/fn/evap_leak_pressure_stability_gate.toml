@@ -14,3 +14,29 @@ former = ["remarkable-uakari/fn/7mfk-000b0362"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000b0362"
+
+[[symbol]]
+layout = "jk00c"
+address = "000b5c02"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000b5bc8"
+to = "jk00d:000b5ba8"
+count = 1
+value = 189
+
+[[symbol]]
+layout = "jk00d"
+address = "000b5be2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000b5cc0"
+to = "7mfk:000b0444"
+count = 1
+value = 30
