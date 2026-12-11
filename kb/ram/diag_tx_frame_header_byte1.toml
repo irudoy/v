@@ -1,0 +1,15 @@
+summary = """
+Second byte of the K-line/KWP diagnostic TX frame buffer (extended length or \
+target address 0xfd/0xfc) written by diagnostic_tx_header_builder (0002f3a4) \
+and factory response builders."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff810b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f3a4"

@@ -2880,7 +2880,24 @@ functions = [
     "000ca8a0",
 ]
 maps = []
-signals = ["ffff3346", "ffff5692"]
+signals = [
+    "ffff3346",
+    "ffff5692",
+    "ffff8000",
+    "ffff8004",
+    "ffff8008",
+    "ffff8018",
+    "ffff8105",
+    "ffff810a",
+    "ffff810b",
+    "ffff820e",
+    "ffff8220",
+    "ffff82e0",
+    "ffff82e2",
+    "ffff82e3",
+    "ffff848e",
+    "ffff848f",
+]
 
 [[block]]
 id = "can-network"
@@ -3005,7 +3022,7 @@ functions = [
     "000c7a42",
 ]
 maps = []
-signals = ["ffff3d0d", "ffff3d0e"]
+signals = ["ffff3d0d", "ffff3d0e", "ffffa314"]
 
 [[block]]
 id = "work-support"

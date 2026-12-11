@@ -1,0 +1,16 @@
+summary = """
+Offset +4 byte/word of the shared diagnostic RX frame buffer (service ID / \
+payload byte verified by diagnostic_rx_frame_checksum_verify and \
+factory_bench_service_dispatcher), overlaid with bootloader ISO-TP RX \
+workspace (0000120c)."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8004"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0000120c"

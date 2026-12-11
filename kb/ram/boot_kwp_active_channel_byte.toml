@@ -1,0 +1,16 @@
+summary = """
+Active bootloader KWP diagnostic channel selector byte written by \
+boot_kwp_service_request_dispatch (000036ae) and read by \
+boot_kwp_2byte_response_send, boot_kwp_subfunction_flag_service, and \
+boot_kwp_transfer_data_36_handler."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8018"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000036ae"

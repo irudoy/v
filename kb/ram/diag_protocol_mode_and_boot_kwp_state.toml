@@ -1,0 +1,16 @@
+summary = """
+Diagnostic protocol mode word (0=K-line Consult, nonzero=KWP2000; read at \
+0002ee62 in kwp_rx_format_byte_and_len_decoder and \
+diagnostic_transport_state_machine), overlaid with bootloader KWP channel \
+state in boot_kwp_service_request_dispatch (000035c8)."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8220"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000035c8"

@@ -1,0 +1,15 @@
+summary = """
+Offset +8 word inside the shared diagnostic RX buffer and bootloader ISO-TP \
+TX state block (cleared in boot_isotp_channel_state_reset 00002da0 and read \
+by boot_isotp_tx_message_start and nissan_factory_eeprom_service_a0)."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8008"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00002da0"

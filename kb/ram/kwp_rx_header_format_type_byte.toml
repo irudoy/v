@@ -1,0 +1,16 @@
+summary = """
+KWP/K-line RX header format type byte (1=1-byte header, 2=2-byte extended \
+length, 3=3-byte addressed header) written by \
+kwp_rx_format_byte_and_len_decoder (0002ee7c) and read by \
+diagnostic_transport_state_machine and kwp_rx_frame_state_machine."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8105"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ee7c"

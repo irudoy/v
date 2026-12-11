@@ -1,0 +1,15 @@
+summary = """
+Base byte of the KWP/K-line diagnostic RX frame buffer (format byte read by \
+kwp_rx_format_byte_and_len_decoder 0002ee72), overlaid with bootloader \
+ISO-TP channel status flags in boot_isotp_channel_state_reset (00002d76)."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff8000"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ee72"

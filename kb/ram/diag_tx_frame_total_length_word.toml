@@ -1,0 +1,15 @@
+summary = """
+Unsigned 16-bit K-line/KWP TX frame total byte count (payload plus checksum) \
+written by kwp_tx_frame_finalize_and_send (0002ecb6) and read by \
+diagnostic_sci_tx_next_byte_step and diagnostic_sci_tx_data_empty_isr."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff820e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ecb6"

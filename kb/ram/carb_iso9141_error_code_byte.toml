@@ -1,0 +1,15 @@
+summary = """
+CARB ISO 9141-2 error/abort status byte (set to 0xff on invalid state in \
+carb_iso9141_state_machine_dispatch and cleared by \
+diagnostic_transport_state_reset 0002f6f4)."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff848f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f6f4"

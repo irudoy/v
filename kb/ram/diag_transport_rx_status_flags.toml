@@ -1,0 +1,16 @@
+summary = """
+K-line/KWP transport RX and session status flag byte (bit 0=TX wait, bit \
+2=frame received, bit 4=RX restart, bit 5=session active) maintained by \
+diagnostic_transport_state_machine (0002ea24) and \
+diagnostic_session_timeout_flags_update."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff82e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002ea24"

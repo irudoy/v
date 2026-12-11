@@ -1,0 +1,16 @@
+summary = """
+Base byte of the K-line/KWP diagnostic TX frame buffer (42 functions): \
+diagnostic_tx_header_builder (0002f392) writes header byte 0, \
+kwp_tx_frame_finalize_and_send appends checksum, and \
+diagnostic_sci_tx_data_empty_isr transmits it."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff810a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002f392"

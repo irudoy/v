@@ -1,0 +1,15 @@
+summary = """
+Application CAN ISO-TP TX state flag byte (bits 4..5 set to 0x30 on TX \
+defer/retry by isotp_tx_submit_or_defer_retry, initialized by \
+startup_primary_ram_initializer 00027b04)."""
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffa314"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027b04"
