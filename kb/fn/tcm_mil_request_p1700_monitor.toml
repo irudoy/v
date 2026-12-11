@@ -17,12 +17,22 @@ at = "7mfk:00090f24"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:00090f24"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-The dispatcher position of JK08A 00090f24 holds 000aaaf4, a per-bank \
-dispatcher of different structure, and no input of the meaning has a jk78c \
-symbol."""
+JK78C carries no P1700 (CVT C/U FUNCT) descriptor anywhere in its 304-record \
+DTC table (0x01b7ac..0x01c5ec); slot 99 (0x01bc50) holds P0605 and \
+automatic-transmission MIL request uses P0700 (idx 152, 0x01becc)."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0001bc50"
+value = "220500000000060500000000"
+note = """
+DTC index 99 (0x63) holds P0605 instead of JK08A P1700, and no record in \
+0x01b7ac..0x01c5ec encodes P1700."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0001becc"
+value = "2f0300000000070000000000"
+note = "JK78C encodes AT TCM MIL request as P0700 at index 152 (0x98)."

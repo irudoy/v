@@ -18,12 +18,56 @@ established correspondence to the JK78C selector ffff45c7.bit2 or \
 ffff23ff.bit3, so no target curve has a one-to-one role.""",
 ]
 level = "code"
+home = "jk78c"
 role = "table"
 block = "idle_air/block"
 access = "explicit"
 cols = 16
 rows = 1
 storage = "uint8"
+
+[[symbol]]
+layout = "1me3b"
+address = "000140e8"
+level = "code"
+note = """
+Selected by idle_air_target_floor_lookup (0006ea7c) when both ASCD flag \
+fffeba67.bit6 and DFCO cut-request flag fffe9495.bit6 are clear, matching \
+JK78C 00013dfe."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006ee1a"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0006ee1a"
+to = "jk78c:00013dfe"
+note = "Clear-branch base floor curve keyed by homologous ASCD | DFCO flags."
+
+[[symbol]]
+layout = "1nd"
+address = "0001428c"
+level = "code"
+note = """
+Selected by idle_air_target_floor_lookup (0006a738) when ASCD flag \
+fffeb8f9.bit6 is clear, matching JK78C 00013dfe."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006aa22"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0006aa22"
+to = "jk78c:00013dfe"
+note = """
+Clear-branch base floor curve keyed by homologous ASCD operating flag \
+(fffeb8f9.bit6 <-> ffff45c7.bit2)."""
 
 [[symbol]]
 layout = "jk78c"
@@ -43,43 +87,6 @@ weighted*w)/0x8000 with w = uint16[ffff447e], divided with truncation toward \
 zero, limited to 0..255 and stored at ffff172a. JK08A FUN_00046938 selects \
 one curve, 0x12908 or 0x12918, at this position. Physical quantity and \
 conversion remain unresolved."""
-
-[[status]]
-layout = "1me3b"
-state = "unresolved"
-method = "l0"
-target = "jk78c:00013dfe"
-count = 2
-l0 = "1f1f1c5a3daf77fd"
-note = """
-Target reader 0006ea7c corresponds to JK78C reader 0005fb58 and blends one \
-of two curve pairs over the bound floor-pair axis. It selects 000140b8 with \
-000140c8 while fffeba67.bit6 or fffe9495.bit6 is set and 000140e8 with \
-000140f8 while both are clear. JK78C selects 00013dce with 00013dde (pair a) \
-while ffff45c7.bit2 or ffff23ff.bit3 is set and 00013dfe with 00013e0e (pair \
-b) while both are clear. On all three layouts a set selector reads the pair \
-at the lower address, and 1me3b tests two flags as JK78C does, but no \
-correspondence of the flags is stated. The two base curves and the two \
-weighted curves have equal stock bytes on every image. No target absence is \
-asserted."""
-
-[[status]]
-layout = "1nd"
-state = "unresolved"
-method = "l0"
-target = "jk78c:00013dfe"
-count = 2
-l0 = "555f780bc4fc0f82"
-note = """
-Target reader 0006a738 corresponds to JK78C reader 0005fb58 and blends one \
-of two curve pairs over the bound floor-pair axis. It selects 0001425c with \
-0001426c while fffeb8f9.bit6 is set and 0001428c with 0001429c while it is \
-clear. JK78C selects 00013dce with 00013dde (pair a) while ffff45c7.bit2 or \
-ffff23ff.bit3 is set and 00013dfe with 00013e0e (pair b) while both are \
-clear. On all three layouts a set selector reads the pair at the lower \
-address, and 1nd tests one flag against two on JK78C, but no correspondence \
-of the flags is stated. The two base curves and the two weighted curves have \
-equal stock bytes on every image. No target absence is asserted."""
 
 [[link]]
 type = "axis"

@@ -247,6 +247,30 @@ supports = "identity"
 to = "interp_linear_u16_q16_directional/fn/7mfk"
 relies = "contract"
 
+[[symbol]]
+layout = "jk78c"
+address = "0006b980"
+level = "code"
+note = """
+JK78C edge-sensitive DFCO cut-request evaluator called by \
+fuel_cut_coordinator (0006a9b0) at 0006aa42; sets/clears ffff23ff.bit3 at \
+0006ba98/0006baa2 identically to 1ME3B 0007bb36 setting/clearing \
+fffe9495.bit6 at 0007bc3e/0007bc4e."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006b980"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:0006ba98"
+to = "1me3b:0007bc3e"
+note = """
+Identical DFCO cut-request flag update inside fuel_cut_coordinator callee \
+(ffff23ff.bit3 <-> fffe9495.bit6)."""
+
 [[link]]
 type = "depends"
 to = "fuel_output_inhibit_coordinator/fn"

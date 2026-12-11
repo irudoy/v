@@ -181,14 +181,25 @@ value = 30
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:00090e5e"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-The dispatcher positions of JK08A 00090e5e hold 000cb5f4 and 000cbecc, both \
-of different structure, and no input of the meaning has a jk78c symbol."""
+VQ37VHR removes exhaust camshaft timing control and all exhaust VTC \
+diagnostic descriptors (P0014, P0024, P0078, P0084, P1078, P1084, P1080, \
+P1086); no exhaust cam reference monitor exists on JK78C."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0001c0d0"
+value = "370200000000002100000000380306000000045200000000"
+note = """
+Group 0x37 ends with intake P0021 and group 0x38 follows immediately; the \
+304-record JK78C DTC table (0x01b7ac..0x01c5ec) contains zero exhaust VTC \
+descriptors."""
+
+[[status.evidence]]
+kind = "spec"
+path = "defs/analysis/can/JK78C.can.md"
+key = "Exhaust camshaft control removal"
 
 [[link]]
 type = "selector"

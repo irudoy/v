@@ -58,6 +58,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00016434"
+level = "code"
+note = """
+First corridor pair upper bound in \
+idle_gate_curve_and_signed_corridor_update (00067f5c): loaded over axis \
+000176c6 at 000684b0, stored to fffe8fe4, and applied as signed upper clamp \
+at 00068590..00068594 on the GBR+0x1d.bit7 (fffe9457.bit7) branch matching \
+JK78C 0005af8e..0005afae (ffff23c5.bit7, 00015e72)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000684b0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:000684b0"
+to = "jk78c:0005af02"
+note = """
+Upper-bound lookup feeding the GBR+0x1d.bit7 corridor clamp (fffe8fe4 at \
+00068590 <-> ffff1f82 at jk78c:0005af96)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00016490"
+level = "code"
+note = """
+First corridor pair upper bound in \
+idle_gate_curve_and_signed_corridor_update (00063964): loaded over axis \
+00017602 at 00063efc, stored to fffe9022, and applied as signed upper clamp \
+at 00063fd4..00063fd8 on the GBR+0x1d.bit7 (fffe9487.bit7) branch matching \
+JK78C 0005af8e..0005afae (ffff23c5.bit7, 00015e72)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00063efc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:00063efc"
+to = "jk78c:0005af02"
+note = """
+Upper-bound lookup feeding the GBR+0x1d.bit7 corridor clamp (fffe9022 at \
+00063fd4 <-> ffff1f82 at jk78c:0005af96)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00014caa"
 former = ["umber-fossa/tbl/7mfk-00014caa"]
@@ -148,37 +198,6 @@ loaded at 0x5AF02. Stock values differ from JK08A 0x14CAA."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0005af02"
-
-[[status]]
-layout = "1me3b"
-state = "unresolved"
-method = "l0"
-target = "jk78c:00015e72"
-count = 4
-l0 = "1f1f1c5a3daf77fd"
-note = """
-JK78C reader 0005aa84 reads 0001605a and 00015e72 over the single axis table \
-00016ff4. Target reader 00067f5c reads 0001663c and 00016434 over axis \
-000176c6 and 0001662c and 00016424 over axis 00017696. Assigning the JK78C \
-pair needs the correspondence of the output words; no target absence is \
-asserted."""
-
-[[status]]
-layout = "1nd"
-state = "unresolved"
-method = "l0"
-target = "jk78c:00015e72"
-count = 4
-l0 = "555f780bc4fc0f82"
-note = """
-JK78C reader 0005aa84 reads 0001605a and 00015e72 over the single axis table \
-00016ff4. Target reader 00063964 reads 00016658 and 00016490 over axis \
-00017602 and 00016648 and 00016480 over axis 000175d2. On 1ND3B the pair \
-over 00017602 is all zero, as both JK78C curves are, and the pair over \
-000175d2 equals 1ND0A; 1nd loads 00016658 before 00016490 as JK78C loads \
-0001605a before 00015e72. A zero curve can mean a disabled correction, so \
-this does not establish the assignment. Assigning the JK78C pair needs the \
-correspondence of the output words; no target absence is asserted."""
 
 [[link]]
 type = "reader"

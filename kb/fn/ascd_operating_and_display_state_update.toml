@@ -270,3 +270,28 @@ at = "jk00d:000dafd6"
 to = "7mfk:000cec3e"
 count = 1
 value = 49
+
+[[symbol]]
+layout = "jk78c"
+address = "000fb478"
+level = "code"
+note = """
+JK78C ASCD operating and display state updater immediately preceding \
+ascd_control_and_steering_switch_update (000fb9c0); its epilogue at \
+000fb984..000fb994 sets/clears ffff45c7.bit2 identically to 1ND \
+00127ac8..00127ad8 (fffeb8f9.bit6) and 1ME3B 00134e9c..00134eac \
+(fffeba67.bit6)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000fb478"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:000fb994"
+to = "1nd:00127ad8"
+note = """
+Identical epilogue flag update before stack/GBR/MACL/PR restore \
+(ffff45c7.bit2 <-> fffeb8f9.bit6)."""
