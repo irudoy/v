@@ -18,19 +18,11 @@ to = "exhaust_cvtc_magnet_driver_status_bytes/ram"
 effect = "converts"
 sign = "none"
 via = ["output_driver_diagnostic_status_decoder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 1
-step_sha256 = "b0edffbeb847ccf1aedc03885542c2125e723c4ac9fae2f1562f86041a33e564"
-original = """
-{\"effect\":\"converts\",\"from\":\"divergent-koala/ram\",\"note\":\"Device-1 \
-word (identifier 0x4000) received by 00040e6c; channel 2 gets (word >> 6) & \
-3, and a rejected word zeroes the channel \
-bytes.\",\"sign\":\"none\",\"to\":\"excellent-toucan/ram\",\"via\":[\"brawny-sheep/fn\"]}"""
+note = """
+W = uint16(ffff1eb2); id = 1 - min(1, abs((W >> 12) - 6)); nz = min(1, W & \
+0xfff); en = 1 - ((RAM8[0xffff24be] >> 4) & 1); v = id * nz * en; ffff111e = \
+v * ((W >> 6) & 3); ffff111f = v * ((W >> 4) & 3); ffff1120 = v * ((W >> 10) \
+& 3); ffff1121 = v * ((W >> 8) & 3)"""
 
 [[step]]
 from = "exhaust_cvtc_magnet_driver_status_bytes/ram"
@@ -38,19 +30,9 @@ to = "exhaust_cvtc_magnet_driver_status_snapshot/ram"
 effect = "copies"
 sign = "positive"
 via = ["coherent_snapshot/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 2
-step_sha256 = "2a8f9bcc60e3524f012429ca7e48db86dab66b56d1d4c51b44454ecf1cee8e04"
-original = """
-{\"effect\":\"copies\",\"from\":\"excellent-toucan/ram\",\"note\":\"Scheduler \
-block copy ffff1114..ffff1193 -> ffff1094..ffff1113 at 0x20F56; ffff109e and \
-ffff109f are the bank-1 status \
-bytes.\",\"sign\":\"positive\",\"to\":\"mauve-guillemot/ram\",\"via\":[\"coherent_snapshot/fn\"]}"""
+note = """
+ffff109e = uint8(ffff111e); ffff109f = uint8(ffff111f); ffff10a0 = \
+uint8(ffff1120); ffff10a1 = uint8(ffff1121)"""
 
 [[step]]
 from = "exhaust_cvtc_magnet_driver_status_snapshot/ram"
@@ -58,19 +40,11 @@ to = "exhaust_cvtc_magnet_status_1_streaks/ram"
 effect = "integrates"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 3
-step_sha256 = "c5e032027fd71e406d6b53e02d3c36a278727e106d6d3f677687425d3b32c68e"
-original = """
-{\"effect\":\"integrates\",\"from\":\"mauve-guillemot/ram\",\"note\":\"The \
-counter increments with saturation on each evaluating pass with a bank \
-status byte equal to 1 and returns to zero \
-otherwise.\",\"sign\":\"none\",\"to\":\"magenta-nightingale/ram\",\"via\":[\"cherubic-goose/fn\"]}"""
+note = """
+b = uint8(x); s0 = 1 - min(1, abs(RAM8[0xffff109e + 2*b] - 1)); s1 = 1 - \
+min(1, abs(RAM8[0xffff109f + 2*b] - 1)); hit = max(s0, s1); run = \
+(RAM8[0xffff28f0] >> b) & 1; prev = RAM8[0xffff3596 + b]; to = run * hit * \
+min(255, prev + 1)"""
 
 [[step]]
 from = "exhaust_cvtc_duty_b1_word/ram"
@@ -78,19 +52,9 @@ to = "exhaust_cvtc_magnet_status_1_streaks/ram"
 effect = "gates"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 4
-step_sha256 = "0d8cc73ccbd3b1481e62ba79748c9b1b190d0fb82965efc93a7dfd82d95e20f3"
-original = """
-{\"effect\":\"gates\",\"from\":\"exhaust_cvtc_duty_b1_word/ram\",\"note\":\"Evaluation \
-needs duty word ffff1aac + 2b at zero, so the pair judges the de-energized \
-output; a non-zero duty zeroes the \
-counter.\",\"sign\":\"none\",\"to\":\"magenta-nightingale/ram\",\"via\":[\"cherubic-goose/fn\"]}"""
+note = """
+b = uint8(x); d0 = 1 - min(1, RAM16[0xffff1aac + 2*b]); to = d0 * \
+RAM8[0xffff3596 + b]"""
 
 [[step]]
 from = "battery_voltage_snapshot/ram"
@@ -101,19 +65,11 @@ via = [
     "exhaust_vtc_diagnostic_coordinator/fn",
     "exhaust_vtc_magnet_retarder_circuit_monitor/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 5
-step_sha256 = "3af88f4d2a300b82bb4cd79a933c36d4d15cc1c1354fd5ff4221e15c707749c4"
-original = """
-{\"effect\":\"gates\",\"from\":\"private-groundhog/ram\",\"note\":\"The \
-0008f168 enable needs ffff1108 above 0x89 and at most 0xC8, ffff41c8 bit 7 \
-clear, and ROM8[0x186DE] bit 1 for bank \
-1.\",\"sign\":\"none\",\"to\":\"magenta-nightingale/ram\",\"via\":[\"paper-hippo/fn\",\"cherubic-goose/fn\"]}"""
+note = """
+b = uint8(x); v = uint8(ffff1108); lo = min(1, max(0, v - 0x89)); hi = \
+min(1, max(0, 0xc8 - v + 1)); f = 1 - ((RAM8[0xffff41c8] >> 7) & 1); cfg = \
+(ROM8[0x000186de] >> (1 - b)) & 1; en = lo * hi * f * cfg; to = en * \
+RAM8[0xffff3596 + b]"""
 
 [[step]]
 from = "exhaust_cvtc_magnet_status_1_streaks/ram"
@@ -121,18 +77,9 @@ to = "exhaust_cvtc_magnet_circuit_fault_flags/ram"
 effect = "compares"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 6
-step_sha256 = "46e7721af65e6e7696c325a697bdd7ad9f0843ee5acaa4f5724b0aa1408b01da"
-original = """
-{\"effect\":\"compares\",\"from\":\"magenta-nightingale/ram\",\"note\":\"A \
-count of ROM8[0x8B00] = 10 sets result bit b of \
-ffff358d.\",\"sign\":\"none\",\"to\":\"spiffy-pronghorn/ram\",\"via\":[\"cherubic-goose/fn\"]}"""
+note = """
+b = uint8(x); c = RAM8[0xffff3596 + b]; hit = min(1, max(0, c - \
+ROM8[0x00008b00] + 1)); ffff358d = uint8(ffff358d) | (hit << b)"""
 
 [[step]]
 from = "exhaust_cvtc_magnet_status_1_streaks/ram"
@@ -140,19 +87,9 @@ to = "exhaust_cvtc_magnet_circuit_judged_flags/ram"
 effect = "compares"
 sign = "none"
 via = ["exhaust_vtc_magnet_retarder_circuit_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 7
-step_sha256 = "1f05b875d1de112978a31fdbcba2e7555c0229d504bcdb0d5c06da091be20070"
-original = """
-{\"effect\":\"compares\",\"from\":\"magenta-nightingale/ram\",\"note\":\"A \
-count of ROM8[0x8B02] = 100 sets judged latch bit b; evaluation stops while \
-the latch bit is \
-set.\",\"sign\":\"none\",\"to\":\"heretic-aardwark/ram\",\"via\":[\"cherubic-goose/fn\"]}"""
+note = """
+b = uint8(x); c = RAM8[0xffff3596 + b]; done = min(1, max(0, c - \
+ROM8[0x00008b02] + 1)); ffff3584 = uint8(ffff3584) | (done << b)"""
 
 [[step]]
 from = "exhaust_cvtc_magnet_circuit_fault_flags/ram"
@@ -163,19 +100,10 @@ via = [
     "exhaust_vtc_diagnostic_coordinator/fn",
     "dtc_runtime_stored_fault_set/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 8
-step_sha256 = "e783f36eb9a44d2e7882ff4ad9b1c01686628b92ce65a6ebeeb7e58547682c73"
-original = """
-{\"effect\":\"stores\",\"from\":\"spiffy-pronghorn/ram\",\"note\":\"The \
-0008f168 routing calls 0008c2d2: byte 1 bit 7 of ffff5718 + 3*0x43 (P0078) \
-or 0x44 (P0084), bit 4 on a fresh \
-fault.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"paper-hippo/fn\",\"prehistoric-skua/fn\"]}"""
+note = """
+b = uint8(x); f = (uint8(ffff358d) >> b) & 1; rec = RAM8[0xffff5718 + \
+3*(0x43 + b) + 1]; fresh = 1 - ((rec >> 7) & 1); to = rec | (f * (0x80 | \
+(fresh * 0x10)))"""
 
 [[step]]
 from = "exhaust_cvtc_magnet_circuit_judged_flags/ram"
@@ -186,19 +114,9 @@ via = [
     "exhaust_vtc_diagnostic_coordinator/fn",
     "dtc_fault_state_dispatcher/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 9
-step_sha256 = "e797384be4fe801b1227ca130d9602d0b2a692c9098b28f0bac97ba08127576c"
-original = """
-{\"effect\":\"stores\",\"from\":\"heretic-aardwark/ram\",\"note\":\"0008f168 \
-calls dispatcher 0007d8b8 with index 0x43 or 0x44 while the judged latch bit \
-is \
-set.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"paper-hippo/fn\",\"naughty-oxpecker/fn\"]}"""
+note = """
+b = uint8(x); j = (uint8(ffff3584) >> b) & 1; idx = 0x43 + b; rec2 = \
+RAM8[0xffff5718 + 3*idx + 2]; to = rec2 | (j * 0x04)"""
 
 [[step]]
 from = "dtc_runtime_record_array/ram"
@@ -209,36 +127,18 @@ via = [
     "diagnostic_record_byte1_bit7_predicate/fn",
     "exhaust_vtc_enable_hysteresis_update/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 10
-step_sha256 = "b6666ee36273fc4601c3aa6ccdabf24d4a43b60938b7d049e39bbe430e3bf289"
-original = """
-{\"effect\":\"gates\",\"from\":\"hallowed-malkoha/ram\",\"note\":\"A stored \
-fault of 0x43 or 0x44 (00025e20, byte 1 bit 7) clears exhaust-VTC electrical \
-enable ffff248b bit 0 in \
-000bf630.\",\"sign\":\"none\",\"to\":\"onyx-jerboa/ram\",\"via\":[\"diagnostic_record_byte1_bit7_predicate/fn\",\"boisterous-cuttlefish/fn\"]}"""
+note = """
+f43 = (RAM8[0xffff5718 + 3*0x43 + 1] >> 7) & 1; f44 = (RAM8[0xffff5718 + \
+3*0x44 + 1] >> 7) & 1; fault = max(f43, f44); ffff248b = uint8(ffff248b) & \
+(0xff - fault)"""
 
 [[step]]
 from = "dtc_runtime_record_array/ram"
 to = "carb_obd_mode03_stored_dtc_handler/fn"
 effect = "transmits"
 sign = "none"
+note = """
+idx = 0x43 + uint8(x); rec2 = RAM8[0xffff5718 + 3*idx + 2]; attr = \
+(ROM16[ROM32[0x0001a14c + 4*idx]] >> 7) & 1; to = attr * min(1, rec2 & \
+0x0c)"""
 specs = ["defs/README.md"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc_magnet_circuit.toml"
-source_sha256 = "527f21efcc8948f53d5bd39b611677b7e807a87d89cbcf05b526395e2f69bc23"
-order = 11
-step_sha256 = "ccbee716a6d320c5babe03a3c4c335bd8a5e103529fc39ffd9f016063d94c8dc"
-original = """
-{\"effect\":\"transmits\",\"from\":\"hallowed-malkoha/ram\",\"note\":\"0003614c \
-and 00036e2c publish the code while attribute bit 7 is set (0x00a0 for \
-P0078/P0084) and record byte 2 has bit 2 or \
-3.\",\"sign\":\"none\",\"specs\":[\"defs/README.md\"],\"to\":\"khaki-narwhal/fn\"}"""
