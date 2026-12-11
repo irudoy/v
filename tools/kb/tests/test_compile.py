@@ -629,7 +629,7 @@ class ProfileAdapterTest(unittest.TestCase):
         byte = m.meaning_of(SymbolKey("1me3b", "tbl", 0x8A7D))
         self.assertEqual(byte.key, "ignition_coordinator_config_byte/tbl")
         self.assertEqual({layout: symbol.address for layout, symbol in byte.symbols.items()},
-                         {"1ek7a": 0x8AF5, "1me3b": 0x8A7D})
+                         {"1ek7a": 0x8AF5, "1me3b": 0x8A7D, "1nd": 0x8A2C})
         self.assertFalse([issue for issue in m.issues if "refused join" in issue.message])
 
     def test_every_layout_writes_the_data_register_of_mailbox_26(self):
