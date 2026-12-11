@@ -1,3 +1,4 @@
+home = "jk78c"
 block = "vvel/block"
 
 [[source]]
@@ -6,6 +7,45 @@ path = "defs/analysis/valve-timing/JK78C.vvel.md"
 sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
 sections = ["Target surfaces and scales"]
 anchor = "FUN_000468C6"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000515aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000515aa"
+to = "1me3b:000502b6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000502b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000501b4"
+to = "1nd:0004c35c"
+count = 1
+value = 4
+
+[[symbol]]
+layout = "1nd"
+address = "0004c45e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0004c35c"
+to = "jk78c:0004681a"
+count = 1
+value = 4
 
 [[symbol]]
 layout = "jk78c"

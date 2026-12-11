@@ -9,6 +9,45 @@ role = "service"
 block = "fuel_cut/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007c4ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0007c530"
+to = "1me3b:0007ae4c"
+count = 1
+value = 109
+
+[[symbol]]
+layout = "1me3b"
+address = "0007adce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0007ae4c"
+to = "1nd:00076794"
+count = 1
+value = 20
+
+[[symbol]]
+layout = "1nd"
+address = "00076730"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000767d2"
+to = "jk78c:0006abc0"
+count = 1
+value = 17
+
+[[symbol]]
 layout = "7mfk"
 address = "0004ee9e"
 level = "code"

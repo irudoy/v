@@ -14,6 +14,45 @@ role = "accessor"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0008764c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00086f62"
+to = "1me3b:0008547a"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1me3b"
+address = "00085b64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0008547a"
+to = "1nd:00080b4a"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "00081230"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00080b4a"
+to = "jk78c:0007406e"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "00058092"
 level = "code"

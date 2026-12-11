@@ -5,6 +5,45 @@ role = "kernel"
 block = "library/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00028894"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:000808ac"
+to = "1me3b:0007f836"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1me3b"
+address = "00027e4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00095944"
+to = "1nd:0008fd9a"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "00027a20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0010e764"
+to = "jk78c:000e5e92"
+count = 1
+value = 7
+
+[[symbol]]
 layout = "7mfk"
 address = "00025998"
 level = "code"

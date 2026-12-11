@@ -5,6 +5,32 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0002c1c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0002c1c4"
+to = "1nd:00029474"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00029474"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00029474"
+to = "jk78c:00028d74"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0002848c"
 level = "code"

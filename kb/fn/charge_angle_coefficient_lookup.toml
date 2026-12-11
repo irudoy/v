@@ -38,6 +38,19 @@ supports = "identity"
 at = "1me3b:00059154"
 
 [[symbol]]
+layout = "1nd"
+address = "000552ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000552ec"
+to = "1me3b:00059154"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "jk78c"
 address = "0004d4d8"
 

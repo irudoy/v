@@ -9,6 +9,45 @@ role = "service"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000ba00c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000b9fb0"
+to = "1me3b:000b5adc"
+count = 1
+value = 104
+
+[[symbol]]
+layout = "1me3b"
+address = "000b5b38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000b7296"
+to = "1nd:000afde8"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "000ae77a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000afde8"
+to = "jk78c:00099afe"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "00078a86"
 level = "code"

@@ -56,3 +56,16 @@ note = "Clears readiness before dwell reload."
 kind = "rom-bytes"
 at = "1me3b:0000833f"
 value = "03"
+
+[[symbol]]
+layout = "1nd"
+address = "000e75fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000e9e44"
+to = "1me3b:000f66da"
+count = 1
+value = 15

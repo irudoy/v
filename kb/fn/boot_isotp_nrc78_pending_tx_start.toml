@@ -5,6 +5,19 @@ role = "service"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00002cea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00002d16"
+to = "1me3b:00002ec8"
+count = 1
+value = 22
+
+[[symbol]]
 layout = "1me3b"
 address = "00002e98"
 level = "code"

@@ -9,6 +9,32 @@ role = "service"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004ce88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0004d048"
+to = "1nd:000496ec"
+count = 1
+value = 282
+
+[[symbol]]
+layout = "1nd"
+address = "0004952c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00049cfe"
+to = "jk78c:00044e62"
+count = 1
+value = 15
+
+[[symbol]]
 layout = "7mfk"
 address = "0003f37c"
 level = "code"

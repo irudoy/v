@@ -56,6 +56,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009d5ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0009d5ac"
+to = "1me3b:000998f0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000998f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0009a85a"
+to = "1nd:000949e0"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "00093aec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000949e0"
+to = "jk78c:00085ff4"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "00066bd0"
 former = ["paper-viper/fn/7mfk-00066bd0"]

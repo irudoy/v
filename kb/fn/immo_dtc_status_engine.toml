@@ -1,5 +1,32 @@
 title = "DTC status engine (group;bit) -> RAM status FFFED700; immo group 0x0d"
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000c5b9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000c6166"
+to = "1nd:000b89ac"
+count = 1
+value = 13
+
+[[symbol]]
+layout = "1me3b"
+address = "000c1316"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000c263e"
+to = "1nd:000b8a80"
+count = 1
+value = 14
 
 [[symbol]]
 layout = "1nd"

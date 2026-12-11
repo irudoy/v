@@ -5,6 +5,45 @@ role = "service"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "001307d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:001307c4"
+to = "1me3b:00116178"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1me3b"
+address = "00116184"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00116178"
+to = "1nd:0010a444"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "0010a450"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0010a444"
+to = "7mfk:000ba8f4"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "000ba900"
 level = "code"

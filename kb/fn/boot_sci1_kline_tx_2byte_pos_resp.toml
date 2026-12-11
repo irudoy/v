@@ -5,6 +5,19 @@ role = "service"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00004876"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00000fda"
+to = "1me3b:000010f0"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "1me3b"
 address = "00004af6"
 level = "code"

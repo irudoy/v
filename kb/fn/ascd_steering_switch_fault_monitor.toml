@@ -102,6 +102,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e6528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000e65f2"
+to = "1me3b:000dc05a"
+count = 1
+value = 39
+
+[[symbol]]
+layout = "1me3b"
+address = "000dbf8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000dc05a"
+to = "1nd:000d1a86"
+count = 1
+value = 43
+
+[[symbol]]
+layout = "1nd"
+address = "000d19c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d1cb4"
+to = "jk78c:000b1cb4"
+count = 1
+value = 14
+
+[[symbol]]
 layout = "7mfk"
 address = "000913d0"
 former = ["alluring-unicorn/fn/7mfk-000913d0"]

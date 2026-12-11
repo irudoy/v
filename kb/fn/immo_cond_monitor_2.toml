@@ -1,5 +1,32 @@
 title = "twin of immo_cond_monitor_1 (second channel)"
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000c723c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000c7408"
+to = "1me3b:000c3370"
+count = 1
+value = 61
+
+[[symbol]]
+layout = "1me3b"
+address = "000c31b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000c34ae"
+to = "1nd:000b9ac6"
+count = 1
+value = 17
 
 [[symbol]]
 layout = "1nd"

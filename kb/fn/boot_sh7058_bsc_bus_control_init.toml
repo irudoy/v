@@ -5,6 +5,19 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000275a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:000029ec"
+to = "1me3b:00002b8c"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "1me3b"
 address = "00002908"
 level = "code"

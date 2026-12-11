@@ -8,6 +8,45 @@ role = "monitor"
 block = "thermostat_coldstart/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00074f4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000752c4"
+to = "1me3b:00073c56"
+count = 1
+value = 33
+
+[[symbol]]
+layout = "1me3b"
+address = "00073898"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00073840"
+to = "1nd:0006fa04"
+count = 1
+value = 63
+
+[[symbol]]
+layout = "1nd"
+address = "0006fa5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0006fdae"
+to = "jk78c:000dfa20"
+count = 1
+value = 18
+
+[[symbol]]
 layout = "jk00c"
 address = "000bc8a2"
 level = "code"

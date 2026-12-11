@@ -5,6 +5,45 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00002598"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:000029e8"
+to = "1me3b:00002b88"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1me3b"
+address = "00002724"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00002b88"
+to = "1nd:00002b88"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "00002724"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00002b88"
+to = "7mfk:00002b90"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0000272c"
 level = "code"

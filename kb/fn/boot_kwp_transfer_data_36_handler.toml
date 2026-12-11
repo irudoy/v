@@ -5,6 +5,32 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00001da8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000022cc"
+to = "1nd:000022cc"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1nd"
+address = "00001da8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000022cc"
+to = "jk78c:00001d84"
+count = 1
+value = 2
+
+[[symbol]]
 layout = "7mfk"
 address = "000016fc"
 level = "code"

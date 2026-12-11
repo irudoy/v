@@ -5,6 +5,32 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000022b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000022b0"
+to = "1nd:000022b0"
+count = 1
+value = 20
+
+[[symbol]]
+layout = "1nd"
+address = "000022b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000022b0"
+to = "7mfk:00001d68"
+count = 1
+value = 20
+
+[[symbol]]
 layout = "7mfk"
 address = "00001d66"
 level = "code"

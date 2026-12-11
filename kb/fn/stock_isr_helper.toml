@@ -6,6 +6,45 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00146c7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:001480e0"
+to = "1me3b:0012796c"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1me3b"
+address = "00126528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0012796c"
+to = "1nd:0011b390"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "00119f58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0011b390"
+to = "jk78c:000f0468"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "000c6b68"
 level = "code"

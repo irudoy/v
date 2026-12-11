@@ -7,6 +7,45 @@ role = "init"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00081ba2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00081ba2"
+to = "1nd:0007c05c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00080b30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0002c1d2"
+to = "1nd:00029482"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "0007c05c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00029482"
+to = "jk78c:00028d82"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "00053fc0"
 level = "code"

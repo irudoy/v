@@ -6,6 +6,45 @@ role = "service"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006d588"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0006d588"
+to = "1me3b:0006c298"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0006c298"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00068bb2"
+to = "1nd:000645de"
+count = 1
+value = 3
+
+[[symbol]]
+layout = "1nd"
+address = "00067fbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000645de"
+to = "jk78c:0005b206"
+count = 1
+value = 3
+
+[[symbol]]
 layout = "7mfk"
 address = "000444d0"
 level = "code"

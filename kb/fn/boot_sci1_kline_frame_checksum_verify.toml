@@ -5,6 +5,19 @@ role = "monitor"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000046a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00000eb4"
+to = "jk78c:00000f9c"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0000492c"
 level = "code"

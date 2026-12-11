@@ -8,6 +8,19 @@ role = "dispatch"
 block = "vehicle_speed/block"
 
 [[symbol]]
+layout = "1nd"
+address = "000411f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0004134e"
+to = "7mfk:00039e42"
+count = 1
+value = 14
+
+[[symbol]]
 layout = "7mfk"
 address = "00039d50"
 level = "code"

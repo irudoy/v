@@ -176,6 +176,32 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bcf9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000bd098"
+to = "1me3b:000b8a8c"
+count = 1
+value = 143
+
+[[symbol]]
+layout = "1me3b"
+address = "000b8990"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000b8a64"
+to = "1nd:000b1146"
+count = 1
+value = 18
+
+[[symbol]]
 layout = "1nd"
 address = "000b10ac"
 level = "code"

@@ -5,6 +5,45 @@ role = "driver"
 block = "nonvolatile/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009f792"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0009cee2"
+to = "1me3b:00099226"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1me3b"
+address = "0009bac2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00099226"
+to = "1nd:00093448"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "00095b12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00093448"
+to = "jk78c:00084ca2"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "00068952"
 level = "code"

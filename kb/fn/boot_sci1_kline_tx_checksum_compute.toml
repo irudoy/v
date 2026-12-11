@@ -3,6 +3,19 @@ role = "kernel"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000483e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00000fc8"
+to = "1me3b:000010de"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "1me3b"
 address = "00004ab6"
 level = "code"

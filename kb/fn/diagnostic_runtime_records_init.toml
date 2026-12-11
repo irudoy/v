@@ -56,6 +56,19 @@ count = 1
 value = 14
 
 [[symbol]]
+layout = "1nd"
+address = "000ad954"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000ada42"
+to = "1me3b:000b4dc8"
+count = 1
+value = 16
+
+[[symbol]]
 layout = "7mfk"
 address = "0007ebec"
 

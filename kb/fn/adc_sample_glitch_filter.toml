@@ -15,6 +15,45 @@ sections = ["Pressure channel"]
 anchor = "FUN_0003E050"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000463e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0004adfc"
+to = "1me3b:00049acc"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1me3b"
+address = "000452c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00049acc"
+to = "1nd:00046440"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "00041dd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000406a0"
+to = "jk78c:0003cecc"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0003a5e0"
 level = "code"

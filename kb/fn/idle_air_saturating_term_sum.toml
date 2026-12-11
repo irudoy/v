@@ -109,6 +109,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nd"
+address = "0006a6a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0006460e"
+to = "jk78c:0005b236"
+count = 1
+value = 11
+
+[[symbol]]
 layout = "7mfk"
 address = "000468b0"
 former = ["thick-lionfish/fn/7mfk-000468b0"]

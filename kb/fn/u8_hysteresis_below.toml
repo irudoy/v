@@ -41,6 +41,45 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000288a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:001390ea"
+to = "1me3b:0011a65c"
+count = 1
+value = 7
+
+[[symbol]]
+layout = "1me3b"
+address = "00027e5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0007a7ca"
+to = "1nd:00076156"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "00027a2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0010e71e"
+to = "jk78c:000e5de6"
+count = 1
+value = 6
+
+[[symbol]]
 layout = "7mfk"
 address = "000259aa"
 

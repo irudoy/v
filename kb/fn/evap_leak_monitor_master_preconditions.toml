@@ -8,6 +8,45 @@ role = "monitor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "001187d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0011891a"
+to = "1me3b:001048fa"
+count = 1
+value = 117
+
+[[symbol]]
+layout = "1me3b"
+address = "001047b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:001048d0"
+to = "1nd:000f89d8"
+count = 1
+value = 138
+
+[[symbol]]
+layout = "1nd"
+address = "000f88b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000f8e2a"
+to = "7mfk:000aeb42"
+count = 1
+value = 16
+
+[[symbol]]
 layout = "7mfk"
 address = "000ae5a4"
 former = ["brown-ocelot/fn/7mfk-000ae5a4"]

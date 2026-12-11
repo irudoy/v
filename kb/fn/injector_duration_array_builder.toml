@@ -136,6 +136,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0008366e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0003076a"
+to = "1me3b:0002fa46"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1me3b"
+address = "00082232"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00032bc8"
+to = "jk78c:0002edb6"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "0007d72e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0007d72e"
+to = "1me3b:00082232"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00054d3e"
 former = ["bulky-hound/fn/7mfk-00054d3e"]

@@ -8,6 +8,32 @@ role = "service"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00094ea8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00095176"
+to = "7mfk:0006319c"
+count = 1
+value = 16
+
+[[symbol]]
+layout = "1nd"
+address = "0008f2dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0008f34e"
+to = "1me3b:00094f1a"
+count = 1
+value = 52
+
+[[symbol]]
 layout = "7mfk"
 address = "00062fa4"
 level = "code"

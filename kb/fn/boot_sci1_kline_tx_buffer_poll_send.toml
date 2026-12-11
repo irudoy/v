@@ -5,6 +5,19 @@ role = "driver"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000047d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00001180"
+to = "1me3b:000012cc"
+count = 1
+value = 8
+
+[[symbol]]
 layout = "1me3b"
 address = "00004a4c"
 level = "code"

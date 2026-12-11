@@ -7,6 +7,45 @@ role = "service"
 block = "library/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000288b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0009941c"
+to = "1me3b:000959ec"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1me3b"
+address = "00027e6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000959ec"
+to = "1nd:0008fe48"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1nd"
+address = "00027a3e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0008fe48"
+to = "jk78c:000820c2"
+count = 1
+value = 2
+
+[[symbol]]
 layout = "7mfk"
 address = "000259be"
 former = ["lime-kittiwake/fn/7mfk-000259be"]

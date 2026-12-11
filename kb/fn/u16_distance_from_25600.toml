@@ -25,6 +25,45 @@ fields = ["role", "contract", "contract_conf"]
 contract = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00022a50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0011d614"
+to = "1me3b:001095c0"
+count = 1
+value = 4
+
+[[symbol]]
+layout = "1me3b"
+address = "000229bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0004aafe"
+to = "1nd:000475f2"
+count = 1
+value = 3
+
+[[symbol]]
+layout = "1nd"
+address = "00022940"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0007df14"
+to = "jk78c:000718e2"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "00022590"
 level = "code"

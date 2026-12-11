@@ -214,6 +214,19 @@ at = "1me3b:00032a98"
 value = "c410"
 
 [[symbol]]
+layout = "1nd"
+address = "0002f754"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0002fb4e"
+to = "1me3b:00032896"
+count = 1
+value = 136
+
+[[symbol]]
 layout = "7mfk"
 address = "0002b768"
 

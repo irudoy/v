@@ -5,6 +5,19 @@ role = "kernel"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000058ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000058ac"
+to = "1me3b:00005b94"
+count = 1
+value = 21
+
+[[symbol]]
 layout = "1me3b"
 address = "00005b94"
 level = "code"

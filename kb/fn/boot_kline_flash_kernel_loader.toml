@@ -5,6 +5,19 @@ role = "driver"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00000f80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000010e4"
+to = "1me3b:0000122c"
+count = 1
+value = 16
+
+[[symbol]]
 layout = "1me3b"
 address = "00001082"
 level = "code"

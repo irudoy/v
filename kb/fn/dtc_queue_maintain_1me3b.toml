@@ -3,8 +3,22 @@ summary = """
 Filters queued slots by an exact ROM index-exclusion list and runtime \
 status, sets queue readiness flags, and removes records with both flags \
 set."""
+home = "1me3b"
 role = "handler"
 block = "dtc_manager/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00104ce8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:000c6b32"
+to = "1me3b:000c29ee"
+count = 1
+value = 0
 
 [[symbol]]
 layout = "1me3b"

@@ -99,6 +99,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000342a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0006e256"
+to = "1me3b:0006cf40"
+count = 1
+value = 8
+
+[[symbol]]
+layout = "1me3b"
+address = "0003355c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0006cf40"
+to = "1nd:00068e9a"
+count = 1
+value = 8
+
+[[symbol]]
+layout = "1nd"
+address = "000307f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00068e9a"
+to = "jk78c:0005e7ec"
+count = 1
+value = 8
+
+[[symbol]]
 layout = "7mfk"
 address = "0002c626"
 former = ["able-crow/fn/7mfk-0002c626"]

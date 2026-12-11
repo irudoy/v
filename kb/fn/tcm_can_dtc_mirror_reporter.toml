@@ -6,6 +6,45 @@ role = "monitor"
 block = "transmission/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00131544"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0013156e"
+to = "1me3b:00116f10"
+count = 1
+value = 45
+
+[[symbol]]
+layout = "1me3b"
+address = "00116ef8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00116ef8"
+to = "1nd:0010b1c4"
+count = 1
+value = 251
+
+[[symbol]]
+layout = "1nd"
+address = "0010b1c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0010b1fe"
+to = "jk78c:000e3720"
+count = 1
+value = 14
+
+[[symbol]]
 layout = "7mfk"
 address = "000baba0"
 level = "code"

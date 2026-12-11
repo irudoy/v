@@ -5,6 +5,45 @@ role = "wrapper"
 block = "nonvolatile/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009dc0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:001104a6"
+to = "jk78c:000ccdec"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1me3b"
+address = "00099f50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00099f50"
+to = "1nd:0009414c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "0009414c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0009414c"
+to = "1ek7a:0009dc0c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00066ba2"
 level = "code"
