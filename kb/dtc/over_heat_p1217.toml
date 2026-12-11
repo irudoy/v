@@ -5,6 +5,57 @@ group = "coolant_temp"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001c9b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001c9b0"
+value = "010000000000121700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 2)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001da44"
+value = "000185ac"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001bf70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001bf70"
+value = "010000000000121700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 2)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cf08"
+value = "00017b86"
+
+[[symbol]]
+layout = "1nd"
+address = "0001be18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001be18"
+value = "010000000000121700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 2)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cd8c"
+value = "00017ac0"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019378"
 level = "code"

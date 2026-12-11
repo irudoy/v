@@ -11,6 +11,23 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1nd"
+address = "0001c790"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c790"
+value = "390709000000045610000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 204)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0b4"
+value = "000179fc"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019d80"
 former = ["colossal-axolotl/dtc/7mfk-00019d80"]

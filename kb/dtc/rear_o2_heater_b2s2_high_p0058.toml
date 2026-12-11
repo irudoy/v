@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d19c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d19c"
+value = "330604000000005800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 171)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dce8"
+value = "000185d4"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c750"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c750"
+value = "330604000000005800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 170)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d1a8"
+value = "00017bae"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c5ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c5ec"
+value = "330604000000005800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 169)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d028"
+value = "00017ae8"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019ba0"
 former = ["enthusiastic-wildebeest/dtc/7mfk-00019ba0"]

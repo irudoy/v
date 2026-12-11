@@ -5,6 +5,57 @@ group = "af_sensor"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001c9d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001c9d4"
+value = "020000000000116820000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 5)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001da50"
+value = "00018582"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001bf94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001bf94"
+value = "020000000000116820000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 5)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cf14"
+value = "00017b5c"
+
+[[symbol]]
+layout = "1nd"
+address = "0001be3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001be3c"
+value = "020000000000116820000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 5)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cd98"
+value = "00017a96"
+
+[[symbol]]
 layout = "7mfk"
 address = "0001939c"
 level = "code"

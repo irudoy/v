@@ -5,6 +5,57 @@ group = "obd_diagnostic"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d358"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d358"
+value = "39040a000000144210000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 208)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd7c"
+value = "000184d2"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c918"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c918"
+value = "39040a000000144210000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 208)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d240"
+value = "00017abc"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c7b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c7b4"
+value = "39040a000000144210000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 207)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0c0"
+value = "000179f8"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019da4"
 level = "code"

@@ -5,6 +5,57 @@ group = "transmission"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cc98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cc98"
+value = "150100000000174000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 64)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001db3c"
+value = "0001853a"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c24c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c24c"
+value = "150100000000174000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 63)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cffc"
+value = "00017b1c"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c100"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c100"
+value = "150100000000174000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 64)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001ce84"
+value = "00017a5a"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019654"
 level = "code"

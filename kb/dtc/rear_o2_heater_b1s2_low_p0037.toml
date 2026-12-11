@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d1a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d1a8"
+value = "330503000000003700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 172)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dcec"
+value = "000185d6"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c75c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c75c"
+value = "330503000000003700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 171)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d1ac"
+value = "00017bb0"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c5f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c5f8"
+value = "330503000000003700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 170)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d02c"
+value = "00017aea"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019bac"
 former = ["sexy-skua/dtc/7mfk-00019bac"]

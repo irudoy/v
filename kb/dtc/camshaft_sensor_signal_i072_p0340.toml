@@ -5,6 +5,23 @@ group = "crank_cam"
 disabled = "0000"
 
 [[symbol]]
+layout = "1nd"
+address = "0001c130"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c130"
+value = "180400000000034000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 68)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001ce94"
+value = "000179b2"
+
+[[symbol]]
 layout = "7mfk"
 address = "000196c0"
 level = "code"

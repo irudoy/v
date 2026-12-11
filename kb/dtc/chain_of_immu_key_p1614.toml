@@ -5,6 +5,57 @@ group = "nats"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cbc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cbc0"
+value = "0d0100000000161400000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 46)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001daf4"
+value = "00018524"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c174"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c174"
+value = "0d0100000000161400000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 45)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cfb4"
+value = "00017b08"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c028"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c028"
+value = "0d0100000000161400000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 46)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001ce3c"
+value = "00017a46"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019570"
 level = "code"

@@ -5,6 +5,57 @@ group = "pedal"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d3a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d3a0"
+value = "3a0500000000212800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 214)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd94"
+value = "0001840a"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c960"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c960"
+value = "3a0500000000212800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 214)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d258"
+value = "000179fe"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c7fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c7fc"
+value = "3a0500000000212800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 213)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0d8"
+value = "0001793a"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019dec"
 level = "code"

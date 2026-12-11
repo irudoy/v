@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cb90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cb90"
+value = "0d0500000000161000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 42)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dae4"
+value = "00018536"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c144"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c144"
+value = "0d0500000000161000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 41)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cfa4"
+value = "00017b1a"
+
+[[symbol]]
+layout = "1nd"
+address = "0001bff8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001bff8"
+value = "0d0500000000161000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 42)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001ce2c"
+value = "00017a58"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019540"
 former = ["tasteful-coucal/dtc/7mfk-00019540"]

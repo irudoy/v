@@ -5,6 +5,57 @@ group = "idle_air"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d124"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d124"
+value = "310000000000050700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 161)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dcc0"
+value = "0001851e"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c6d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c6d8"
+value = "310000000000050700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 160)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d180"
+value = "00017b02"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c574"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c574"
+value = "310000000000050700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 159)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d000"
+value = "00017a40"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019b28"
 level = "code"

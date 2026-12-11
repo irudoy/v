@@ -5,6 +5,57 @@ group = "cruise"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cf98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cf98"
+value = "280200000000156800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 128)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dc3c"
+value = "0001839a"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c54c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c54c"
+value = "280200000000156800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 127)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d0fc"
+value = "000179a2"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c400"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c400"
+value = "280200000000156800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 128)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cf84"
+value = "000178de"
+
+[[symbol]]
 layout = "7mfk"
 address = "0001996c"
 level = "code"

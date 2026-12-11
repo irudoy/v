@@ -5,6 +5,57 @@ group = "ecm_integrity"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cf38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cf38"
+value = "250100000000060500000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 120)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dc1c"
+value = "000184ba"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c4ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c4ec"
+value = "250100000000060500000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 119)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d0dc"
+value = "00017aa4"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c3a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c3a0"
+value = "250100000000060500000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 120)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cf64"
+value = "000179e0"
+
+[[symbol]]
 layout = "7mfk"
 address = "0001990c"
 level = "code"

@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d328"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d328"
+value = "380006000000044700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 204)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd6c"
+value = "0001845c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c8e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c8e8"
+value = "380006000000044700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 204)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d230"
+value = "00017a4e"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c784"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c784"
+value = "380006000000044700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 203)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0b0"
+value = "0001798a"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019d74"
 former = ["encouraging-mussel/dtc/7mfk-00019d74"]

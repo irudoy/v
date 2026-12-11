@@ -5,6 +5,57 @@ group = "knock"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d1e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d1e4"
+value = "330000000000033300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 177)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd00"
+value = "0001852c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c798"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c798"
+value = "330000000000033300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 176)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d1c0"
+value = "00017b10"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c634"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c634"
+value = "330000000000033300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 175)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d040"
+value = "00017a4e"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019be8"
 level = "code"

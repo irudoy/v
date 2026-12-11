@@ -61,6 +61,23 @@ kind = "rom-bytes"
 at = "1me3b:000e58b0"
 value = "d212420be446"
 
+[[symbol]]
+layout = "1nd"
+address = "0001c154"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c154"
+value = "180100000000033500000000"
+note = "Unique exact12 DTC descriptor match from 1me3b (index 71)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cea0"
+value = "000179be"
+
 [[link]]
 type = "depends"
 to = "crank_phase_state_p0335_status_sh7059/ram"

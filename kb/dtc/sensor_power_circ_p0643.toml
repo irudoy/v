@@ -5,6 +5,57 @@ group = "sensor_supply"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d3dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d3dc"
+value = "3a0000000000064300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 219)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dda8"
+value = "0001842c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c99c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c99c"
+value = "3a0000000000064300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 219)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d26c"
+value = "00017a1e"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c838"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c838"
+value = "3a0000000000064300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 218)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0ec"
+value = "0001795a"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019e1c"
 level = "code"

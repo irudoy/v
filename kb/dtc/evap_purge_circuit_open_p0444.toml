@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d298"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d298"
+value = "360206000000044400000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 192)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd3c"
+value = "000184c0"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c858"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c858"
+value = "360206000000044400000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 192)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d200"
+value = "00017aaa"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c6f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c6f4"
+value = "360206000000044400000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 191)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d080"
+value = "000179e6"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019ccc"
 former = ["daft-malkoha/dtc/7mfk-00019ccc"]

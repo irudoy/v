@@ -5,6 +5,57 @@ group = "vehicle_speed"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001c9e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001c9e0"
+value = "030400000000121200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 6)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001da54"
+value = "0001868c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001bfa0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001bfa0"
+value = "030400000000121200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 6)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cf18"
+value = "00017c66"
+
+[[symbol]]
+layout = "1nd"
+address = "0001be48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001be48"
+value = "030400000000121200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 6)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cd9c"
+value = "00017b9c"
+
+[[symbol]]
 layout = "7mfk"
 address = "000193a8"
 level = "code"

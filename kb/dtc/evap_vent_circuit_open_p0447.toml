@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cbfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cbfc"
+value = "100708000000044700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 51)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001db08"
+value = "0001845a"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c1b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c1b0"
+value = "100708000000044700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 50)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cfc8"
+value = "00017a4c"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c064"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c064"
+value = "100708000000044700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 51)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001ce50"
+value = "00017988"
+
+[[symbol]]
 layout = "7mfk"
 address = "000195ac"
 former = ["utopian-prawn/dtc/7mfk-000195ac"]

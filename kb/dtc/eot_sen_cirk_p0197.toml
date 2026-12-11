@@ -5,6 +5,57 @@ group = "oil_temp"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d370"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d370"
+value = "390100000000019700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 210)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd84"
+value = "00018654"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c930"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c930"
+value = "390100000000019700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 210)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d248"
+value = "00017c2e"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c7cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c7cc"
+value = "390100000000019700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 209)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0c8"
+value = "00017b64"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019dbc"
 level = "code"

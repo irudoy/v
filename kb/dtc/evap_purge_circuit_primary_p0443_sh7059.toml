@@ -42,6 +42,23 @@ at = "1me3b:00017aa6"
 value = "00a0"
 note = "Stock attribute selected by the per-index pointer."
 
+[[symbol]]
+layout = "1nd"
+address = "0001c040"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c040"
+value = "0f0206000000044300000000"
+note = "Unique head8 DTC descriptor match from 1me3b (index 48)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001ce44"
+value = "000179e2"
+
 [[link]]
 type = "monitor"
 to = "evap_purge_reports_sh7059/fn"

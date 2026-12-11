@@ -5,6 +5,57 @@ group = "fuel_trim"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d2e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d2e0"
+value = "37040f000000017480000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 198)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd54"
+value = "00018572"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c8a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c8a0"
+value = "37040f000000017480000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 198)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d218"
+value = "00017b4c"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c73c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c73c"
+value = "37040f000000017480000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 197)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d098"
+value = "00017a86"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019d14"
 level = "code"

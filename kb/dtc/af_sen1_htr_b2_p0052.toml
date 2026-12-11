@@ -5,6 +5,57 @@ group = "af_heater"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d4e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d4e4"
+value = "3d0000000000005200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 241)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001de00"
+value = "000183b4"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001caa4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001caa4"
+value = "3d0000000000005200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 241)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d2c4"
+value = "000179b4"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c940"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c940"
+value = "3d0000000000005200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 240)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d144"
+value = "000178f0"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019f24"
 level = "code"

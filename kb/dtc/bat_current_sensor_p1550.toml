@@ -5,6 +5,57 @@ group = "charging"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d61c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d61c"
+value = "420000000000155000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 267)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001de68"
+value = "00018434"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001cbdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001cbdc"
+value = "420000000000155000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 267)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d32c"
+value = "00017a26"
+
+[[symbol]]
+layout = "1nd"
+address = "0001ca78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001ca78"
+value = "420000000000155000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 266)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d1ac"
+value = "00017962"
+
+[[symbol]]
 layout = "7mfk"
 address = "0001a0bc"
 level = "code"

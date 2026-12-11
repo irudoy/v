@@ -5,6 +5,57 @@ group = "pnp_switch"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001caac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001caac"
+value = "090500000000085000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 23)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001da98"
+value = "0001857e"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c06c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c06c"
+value = "090500000000085000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 23)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cf5c"
+value = "00017b58"
+
+[[symbol]]
+layout = "1nd"
+address = "0001bf14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001bf14"
+value = "090500000000085000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 23)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cde0"
+value = "00017a92"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019474"
 level = "code"

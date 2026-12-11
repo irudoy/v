@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d304"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d304"
+value = "380306000000045200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 201)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd60"
+value = "000184b8"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c8c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c8c4"
+value = "380306000000045200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 201)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d224"
+value = "00017aa2"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c760"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c760"
+value = "380306000000045200000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 200)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0a4"
+value = "000179de"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019d50"
 former = ["versed-starling/dtc/7mfk-00019d50"]

@@ -5,6 +5,57 @@ group = "can_network"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cd64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cd64"
+value = "1b0000000000d00000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 81)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001db80"
+value = "0001844c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c318"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c318"
+value = "1b0000000000d00000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 80)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d040"
+value = "00017a3e"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c1cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c1cc"
+value = "1b0000000000d00000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 81)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cec8"
+value = "0001797a"
+
+[[symbol]]
 layout = "7mfk"
 address = "0001975c"
 level = "code"

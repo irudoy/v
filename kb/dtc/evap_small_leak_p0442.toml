@@ -11,6 +11,23 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1nd"
+address = "0001c7a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c7a8"
+value = "390509000000044210000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 206)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0bc"
+value = "000179f6"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019d98"
 former = ["hidden-shark/dtc/7mfk-00019d98"]

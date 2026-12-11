@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d1b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d1b4"
+value = "330404000000005700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 173)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dcf0"
+value = "000185d8"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c768"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c768"
+value = "330404000000005700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 172)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d1b0"
+value = "00017bb2"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c604"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c604"
+value = "330404000000005700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 171)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d030"
+value = "00017aec"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019bb8"
 former = ["humongous-vole/dtc/7mfk-00019bb8"]

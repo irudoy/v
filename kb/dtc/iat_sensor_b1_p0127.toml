@@ -5,6 +5,57 @@ group = "intake_air_temp"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d244"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d244"
+value = "350100000000012700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 185)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd20"
+value = "0001862c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c804"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c804"
+value = "350100000000012700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 185)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d1e4"
+value = "00017c06"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c6a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c6a0"
+value = "350100000000012700000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 184)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d064"
+value = "00017b3c"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019c78"
 level = "code"

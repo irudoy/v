@@ -5,6 +5,57 @@ group = "etc_throttle"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d67c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d67c"
+value = "460500000000123800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 275)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001de88"
+value = "00018656"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001cc3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001cc3c"
+value = "460500000000123800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 275)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d34c"
+value = "00017c30"
+
+[[symbol]]
+layout = "1nd"
+address = "0001cad8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001cad8"
+value = "460500000000123800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 274)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d1cc"
+value = "00017b66"
+
+[[symbol]]
 layout = "7mfk"
 address = "0001a104"
 level = "code"

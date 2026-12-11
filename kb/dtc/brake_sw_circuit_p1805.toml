@@ -5,6 +5,57 @@ group = "brake_switch"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001ce90"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001ce90"
+value = "230500000000180500000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 106)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dbe4"
+value = "0001843e"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c444"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c444"
+value = "230500000000180500000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 105)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d0a4"
+value = "00017a30"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c2f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c2f8"
+value = "230500000000180500000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 106)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001cf2c"
+value = "0001796c"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019888"
 level = "code"

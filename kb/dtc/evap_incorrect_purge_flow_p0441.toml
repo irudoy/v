@@ -11,6 +11,23 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1nd"
+address = "0001c778"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c778"
+value = "380107000000044100000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 202)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0ac"
+value = "000179ee"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019d68"
 former = ["malachite-pony/dtc/7mfk-00019d68"]

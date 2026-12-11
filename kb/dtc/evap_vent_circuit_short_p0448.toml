@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001cbe4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001cbe4"
+value = "0f0106000000044810000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 49)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001db00"
+value = "00018458"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c198"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c198"
+value = "0f0106000000044810000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 48)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001cfc0"
+value = "00017a4a"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c04c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c04c"
+value = "0f0106000000044810000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 49)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001ce48"
+value = "00017986"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019594"
 former = ["hypnotic-skunk/dtc/7mfk-00019594"]

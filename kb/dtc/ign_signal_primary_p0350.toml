@@ -5,6 +5,57 @@ group = "ignition"
 disabled = "0000"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d208"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d208"
+value = "340000000000035000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 180)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd0c"
+value = "0001850c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c7c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c7c8"
+value = "340000000000035000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 180)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d1d0"
+value = "00017af0"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c664"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c664"
+value = "340000000000035000000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 179)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d050"
+value = "00017a2e"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019c3c"
 level = "code"

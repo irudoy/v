@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d190"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d190"
+value = "330703000000003800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 170)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dce4"
+value = "000185d2"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c744"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c744"
+value = "330703000000003800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 169)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d1a4"
+value = "00017bac"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c5e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c5e0"
+value = "330703000000003800000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 168)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d024"
+value = "00017ae6"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019b94"
 former = ["pygmy-ocelot/dtc/7mfk-00019b94"]

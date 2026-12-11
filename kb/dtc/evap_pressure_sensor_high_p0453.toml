@@ -11,6 +11,57 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001d310"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0001d310"
+value = "380206000000045300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 202)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001dd64"
+value = "000184b6"
+
+[[symbol]]
+layout = "1me3b"
+address = "0001c8d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0001c8d0"
+value = "380206000000045300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 202)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0001d228"
+value = "00017aa0"
+
+[[symbol]]
+layout = "1nd"
+address = "0001c76c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c76c"
+value = "380206000000045300000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 201)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d0a8"
+value = "000179dc"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019d5c"
 former = ["statuesque-avocet/dtc/7mfk-00019d5c"]

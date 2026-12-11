@@ -39,6 +39,23 @@ at = "1me3b:00017c02"
 value = "00a0"
 
 [[symbol]]
+layout = "1nd"
+address = "0001c694"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c694"
+value = "350200000000011300000000"
+note = "Unique exact12 DTC descriptor match from 1me3b (index 183)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d060"
+value = "00017b38"
+
+[[symbol]]
 layout = "jk00c"
 address = "0001cdc8"
 level = "code"

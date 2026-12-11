@@ -11,6 +11,23 @@ fields = ["dtc", "disabled_attribute", "group", "confidence", "note"]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1nd"
+address = "0001c5bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0001c5bc"
+value = "320204000000015710000000"
+note = "Unique exact12 DTC descriptor match from 7mfk (index 165)."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0001d018"
+value = "00017ab8"
+
+[[symbol]]
 layout = "7mfk"
 address = "00019b70"
 former = ["placid-flounder/dtc/7mfk-00019b70"]
