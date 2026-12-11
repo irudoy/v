@@ -19,19 +19,7 @@ to = "exhaust_cvtc_main_target/ram"
 effect = "indexes"
 sign = "none"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 1
-step_sha256 = "6d7aae30f9654544fd7f403f65f019275e6c2441a19db43c7d929c51215bd39f"
-original = """
-{\"effect\":\"indexes\",\"from\":\"tough-earwig/ram\",\"note\":\"RPM/50 \
-snapshot is the row key of 0xB33A, 0xB2FA, and 0xAB4A; the sign follows the \
-surface \
-shape.\",\"sign\":\"none\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
+note = "ffff1c5d = interpolate(0000b33a, uint8(ffff11ae), uint8(ffff102c))"
 
 [[step]]
 from = "normalized_load/ram"
@@ -39,18 +27,9 @@ to = "exhaust_cvtc_main_target/ram"
 effect = "indexes"
 sign = "none"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 2
-step_sha256 = "d842365805ae1826cfbbb83e57430c7666ac40217cf06ba7807b25973c464b21"
-original = """
-{\"effect\":\"indexes\",\"from\":\"normalized_load/ram\",\"note\":\"Normalized \
-BFS min(255, ffff1026*128/0x6A5A) is the column key of the three exhaust \
-surfaces.\",\"sign\":\"none\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
+note = """
+ffff102c = min(255, floor(uint16(ffff1026) * 128 / ROM16[00009534])); \
+ffff1c5d = interpolate(0000b33a, uint8(ffff11ae), uint8(ffff102c))"""
 
 [[step]]
 from = "exhaust_cvtc_target/tbl"
@@ -58,18 +37,7 @@ to = "exhaust_cvtc_main_target/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 3
-step_sha256 = "eb2a319216d4fb0ef639069db81c18d3c611cd2b121f2d8215fe7cb7aa0cd5ae"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"exhaust_cvtc_target/tbl\",\"note\":\"base_main \
-= interpolate_u8(0xB33A, rpm50, load); 16x16, (raw-128)*0.5 degCA, retard \
-positive.\",\"sign\":\"positive\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
+note = "ffff1c5d = interpolate(0000b33a, uint8(ffff11ae), uint8(ffff102c))"
 
 [[step]]
 from = "exhaust_cvtc_main_target_subtractive_correction/tbl"
@@ -77,19 +45,11 @@ to = "exhaust_cvtc_main_target/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 4
-step_sha256 = "ff19cf043ab206bdc812c2201c2532cde3cc96157aa0614450ac3c43b542945f"
-original = """
-{\"effect\":\"subtracts\",\"from\":\"righteous-sparrow/tbl\",\"note\":\"With \
-ffff2466 bit 6 set, main = clamp_u8(base_main - correction + 128); otherwise \
-main = \
-base_main.\",\"sign\":\"negative\",\"to\":\"illegal-husky/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
+note = """
+en = (uint8(ffff2466) >> 6) & 1; base = interpolate(0000b33a, \
+uint8(ffff11ae), uint8(ffff102c)); corr = interpolate(0000ab4a, \
+uint8(ffff11ae), uint8(ffff102c)); ffff1c5d = en * clamp(base - corr + 128, \
+0, 255) + (1 - en) * base"""
 
 [[step]]
 from = "exhaust_cvtc_secondary_target_surface/tbl"
@@ -97,18 +57,7 @@ to = "exhaust_cvtc_secondary_target/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["exhaust_cvtc_target_surface_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 5
-step_sha256 = "69073fe8ed77ec2b9c9708a23050f7c85d01c458278ebfca6d1c49299de8466f"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"meaty-guillemot/tbl\",\"note\":\"cold = \
-interpolate_u8(0xB2FA, rpm50, load); stock 0xB2FA is neutral 128 \
-throughout.\",\"sign\":\"positive\",\"to\":\"cornflower-millipede/ram\",\"via\":[\"divergent-mongrel/fn\"]}"""
+note = "ffff1c5f = interpolate(0000b2fa, uint8(ffff11ae), uint8(ffff102c))"
 
 [[step]]
 from = "exhaust_cvtc_main_target/ram"
@@ -116,19 +65,12 @@ to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "selects"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 6
-step_sha256 = "89211fafbdb1cc1d02861cc6d7524af67155144790e432f41f55fb6d5457ae6c"
-original = """
-{\"effect\":\"selects\",\"from\":\"illegal-husky/ram\",\"note\":\"Raw \
-coolant > 131 selects main; 106..131 blends cold + \
-trunc0((c-106)*(main-cold)/25); the override stage passes it \
-otherwise.\",\"sign\":\"positive\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\"]}"""
+note = """
+c = uint8(ffff1071); lo = min(1, max(0, ROM8[00008d2e] - c + 1)); hi = \
+min(1, max(0, c - ROM8[00008d2d])); mid = (1 - lo) * (1 - hi); cold = \
+uint8(ffff1c5f); main = uint8(ffff1c5d); ffff137e = lo * cold + hi * main + \
+mid * (cold + trunc0((c - ROM8[00008d2e]) * (main - cold) / max(1, \
+ROM8[00008d2d] - ROM8[00008d2e])))"""
 
 [[step]]
 from = "exhaust_cvtc_secondary_target/ram"
@@ -136,19 +78,12 @@ to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "selects"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 7
-step_sha256 = "81efc5e6ac2c62ece1a215e7ff40b3a38676f781a2f6c9e644aeeedef4cd4f10"
-original = """
-{\"effect\":\"selects\",\"from\":\"cornflower-millipede/ram\",\"note\":\"Raw \
-coolant <= 106 selects cold/fallback; the weight of cold falls from 1 to 0 \
-across \
-106..131.\",\"sign\":\"positive\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\"]}"""
+note = """
+c = uint8(ffff1071); lo = min(1, max(0, ROM8[00008d2e] - c + 1)); hi = \
+min(1, max(0, c - ROM8[00008d2d])); mid = (1 - lo) * (1 - hi); cold = \
+uint8(ffff1c5f); main = uint8(ffff1c5d); ffff137e = lo * cold + hi * main + \
+mid * (cold + trunc0((c - ROM8[00008d2e]) * (main - cold) / max(1, \
+ROM8[00008d2d] - ROM8[00008d2e])))"""
 
 [[step]]
 from = "coolant_raw_scheduler_snapshot/ram"
@@ -156,18 +91,12 @@ to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "selects"
 sign = "none"
 via = ["exhaust_cvtc_target_coordinator/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 8
-step_sha256 = "d5bfcb1cb30fbfe10896cdeceedb213f7d4da2667451311d260bfc31400041c5"
-original = """
-{\"effect\":\"selects\",\"from\":\"raspberry-dragon/ram\",\"note\":\"Raw \
-coolant snapshot chooses cold, blend, or main; the sign follows main - \
-cold.\",\"sign\":\"none\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\"]}"""
+note = """
+c = uint8(ffff1071); lo = min(1, max(0, ROM8[00008d2e] - c + 1)); hi = \
+min(1, max(0, c - ROM8[00008d2d])); mid = (1 - lo) * (1 - hi); cold = \
+uint8(ffff1c5f); main = uint8(ffff1c5d); ffff137e = lo * cold + hi * main + \
+mid * (cold + trunc0((c - ROM8[00008d2e]) * (main - cold) / max(1, \
+ROM8[00008d2d] - ROM8[00008d2e])))"""
 
 [[step]]
 from = "exhaust_cvtc_standstill_override_target/tbl"
@@ -175,19 +104,10 @@ to = "exhaust_cvtc_target_after_standstill_override/ram"
 effect = "overrides"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 9
-step_sha256 = "f680a52b0b6bfa3514ca10c0d224979bc0a93622d9aa6ce76ba333a16b1c4914"
-original = """
-{\"effect\":\"overrides\",\"from\":\"umber-bull/tbl\",\"note\":\"With \
-ffff246c bit 1 set and latch ffff2478 bit 4 clear, byte = \
-clamp_u8(ROM8[0x8E36] + 128) = 168 (+20 \
-degCA).\",\"sign\":\"positive\",\"to\":\"lovely-hyrax/ram\",\"via\":[\"wild-taipan/fn\"]}"""
+note = """
+ov = ((uint8(ffff246c) >> 1) & 1) * (1 - ((uint8(ffff2478) >> 4) & 1)); \
+ffff137e = ov * clamp(ROM8[00008e36] + 128, 0, 255) + (1 - ov) * \
+uint8(ffff137e)"""
 
 [[step]]
 from = "exhaust_cvtc_target_after_standstill_override/ram"
@@ -195,19 +115,10 @@ to = "exhaust_cvtc_coolant_selected_target_byte/ram"
 effect = "limits"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 10
-step_sha256 = "9c5c5b91542e7cc9bc358b60bc2a120f0c26d9b0f98e6c380aa1e30ce42ed92b"
-original = """
-{\"effect\":\"limits\",\"from\":\"lovely-hyrax/ram\",\"note\":\"Limiter for \
-bytes >= ROM8[0x8DE4] = 190 (counter ffff1954), then slew: rise over \
-previous ffff1c90 <= 4 or 20 * ffff11c0; store \
-0xC055C.\",\"sign\":\"positive\",\"to\":\"voracious-cougar/ram\",\"via\":[\"wild-taipan/fn\"]}"""
+note = """
+up = (uint8(ffff2482) >> 1) & 1; step = (up * ROM8[0000830a] + (1 - up) * \
+ROM8[000084f3]) * uint8(ffff11c0); ffff1c90 = min(uint8(ffff137e), \
+uint8(prev) + step)"""
 
 [[step]]
 from = "exhaust_cvtc_coolant_selected_target_byte/ram"
@@ -215,19 +126,13 @@ to = "exhaust_cvtc_target/ram"
 effect = "gates"
 sign = "positive"
 via = ["exhaust_cvtc_target_coordinator/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 11
-step_sha256 = "1b5669de5d9800bf807a290c3cff52e45418af4c603400479dd21b6b67db1f8d"
-original = """
-{\"effect\":\"gates\",\"from\":\"voracious-cougar/ram\",\"note\":\"Demand \
-bit ffff24a7.3 sets at ffff1c90 >= 142, holds to 140; set: the byte \
-continues to 0xC0CEE; clear: 140 while ffff1246 has a bank bit, then \
-128.\",\"sign\":\"positive\",\"to\":\"exhaust_cvtc_target/ram\",\"via\":[\"wild-taipan/fn\"]}"""
+note = """
+entry = clamp(ROM8[00008dcb] + 128, 0, 255); hold = ((uint8(ffff24a7) >> 3) \
+& 1) * ROM8[000086f4]; dem = min(1, max(0, uint8(ffff1c90) + hold - entry + \
+1)); any_b = min(1, uint8(ffff1246) & 3); plat = clamp(ROM8[00008dcb] - \
+ROM8[000086f4] + 128, 0, 255); neut = clamp(ROM8[00008e38] + 128, 0, 255); \
+ffff2327 = dem * uint8(ffff1c90) + (1 - dem) * (any_b * plat + (1 - any_b) * \
+neut)"""
 
 [[step]]
 from = "atu2_gr4d/reg"
@@ -238,19 +143,11 @@ via = [
     "bank1_exhaust_cam_imi4d_capture_isr/fn",
     "bank1_exhaust_cam_imi4d_capture_tail/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 12
-step_sha256 = "73cd8f5f9003b85a33f5819035d46f0ad06f735776fc7de0eab93bf4e4b99dd0"
-original = """
-{\"effect\":\"converts\",\"from\":\"almond-manul/reg\",\"note\":\"IMI4D: \
-phase = 20*segment + floor(20*(GR4D - ffff158a)/ffff22bc), stored at 0xC2E60 \
-for cylinders 1, 3, 5; 0.5 \
-degCA.\",\"sign\":\"positive\",\"to\":\"smooth-chicken/ram\",\"via\":[\"complex-mongrel/fn\",\"clay-wasp/fn\"]}"""
+note = """
+s = uint8(ffff13b2); gt7 = min(1, max(0, s - 7)); eq7 = 1 - min(1, abs(s - \
+7)); seg = gt7 * (s - 5) + (1 - gt7) * (1 - eq7) * (s + 5); iv = \
+(uint16(fffff4c8) - uint16(ffff158a)) & 0xffff; ffff1200 = 20 * seg + \
+floor(20 * iv / max(1, uint16(ffff22bc)))"""
 
 [[step]]
 from = "exhaust_cam_edge_phase_b1/ram"
@@ -258,19 +155,13 @@ to = "exhaust_cvtc_actual_b1/ram"
 effect = "filters"
 sign = "positive"
 via = ["coherent_snapshot/fn", "exhaust_cam_actual_timing_publisher/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 13
-step_sha256 = "30f923dba34f68b8c84ebdaf2d16a6c204e5fc9eddba4b3c5f054d8f80b82e4c"
-original = """
-{\"effect\":\"filters\",\"from\":\"smooth-chicken/ram\",\"note\":\"Snapshot \
-ffff11c8; out = 128 + filtered mean deviation of three edges from rest edge \
-ffff479b, curve 0x12F7E; DID \
-0x1164.\",\"sign\":\"positive\",\"to\":\"exhaust_cvtc_actual_b1/ram\",\"via\":[\"coherent_snapshot/fn\",\"black-vulture/fn\"]}"""
+note = """
+r = uint8(ffff479b); d0 = clamp(uint8(ffff11c8) - r + 128, 0, 255); d1 = \
+clamp(uint8(ffff11ca) - r + 128, 0, 255); d2 = clamp(uint8(ffff11cc) - r + \
+128, 0, 255); avg = (ROM8[00008615] >> 1) & 1; calc = avg * floor((d0 + d1 + \
+d2) / 3) + (1 - avg) * d0; k = interpolate(00012f7e, 00012f6e, \
+uint8(ffff11ae)); ffff2324 = clamp(128 + floor((k * (calc - 128) + (256 - k) \
+* (uint8(ffff232a) - 128) + 128) / 256), 0, 255)"""
 
 [[step]]
 from = "atu2_gr4c/reg"
@@ -278,19 +169,11 @@ to = "exhaust_cam_edge_phase_b2/ram"
 effect = "converts"
 sign = "positive"
 via = ["bank2_exhaust_cam_imi4c_capture_isr/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 14
-step_sha256 = "cef063955a383aa680345bf57ab6bc253ec096385af335e52a0209578b443cce"
-original = """
-{\"effect\":\"converts\",\"from\":\"calculating-donkey/reg\",\"note\":\"IMI4C \
-forms the bank-2 phase from GR4C with the same arithmetic, stored at 0xC2D2C \
-for cylinders 2, 4, \
-6.\",\"sign\":\"positive\",\"to\":\"invaluable-taipan/ram\",\"via\":[\"perky-gopher/fn\"]}"""
+note = """
+s = uint8(ffff13b2); gt7 = min(1, max(0, s - 7)); eq7 = 1 - min(1, abs(s - \
+7)); seg = gt7 * (s - 5) + (1 - gt7) * (1 - eq7) * (s + 5); iv = \
+(uint16(fffff4c6) - uint16(ffff158a)) & 0xffff; ffff1201 = 20 * seg + \
+floor(20 * iv / max(1, uint16(ffff22bc)))"""
 
 [[step]]
 from = "exhaust_cam_edge_phase_b2/ram"
@@ -298,18 +181,13 @@ to = "exhaust_cvtc_actual_b2/ram"
 effect = "filters"
 sign = "positive"
 via = ["coherent_snapshot/fn", "exhaust_cam_actual_timing_publisher/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 15
-step_sha256 = "18fcf7abda8c5f5e3abdba4e0b701cfa9361092e205a1ca09e7869644235d2cb"
-original = """
-{\"effect\":\"filters\",\"from\":\"invaluable-taipan/ram\",\"note\":\"Snapshot \
-ffff11c9 passes the same filter against learned rest edge ffff479c; DID \
-0x1165.\",\"sign\":\"positive\",\"to\":\"exhaust_cvtc_actual_b2/ram\",\"via\":[\"coherent_snapshot/fn\",\"black-vulture/fn\"]}"""
+note = """
+r = uint8(ffff479c); d0 = clamp(uint8(ffff11c9) - r + 128, 0, 255); d1 = \
+clamp(uint8(ffff11cb) - r + 128, 0, 255); d2 = clamp(uint8(ffff11cd) - r + \
+128, 0, 255); avg = (ROM8[00008615] >> 1) & 1; calc = avg * floor((d0 + d1 + \
+d2) / 3) + (1 - avg) * d0; k = interpolate(00012f7e, 00012f6e, \
+uint8(ffff11ae)); ffff2325 = clamp(128 + floor((k * (calc - 128) + (256 - k) \
+* (uint8(ffff232b) - 128) + 128) / 256), 0, 255)"""
 
 [[step]]
 from = "exhaust_cvtc_target/ram"
@@ -317,19 +195,7 @@ to = "exhaust_cvtc_position_error_bytes/ram"
 effect = "compares"
 sign = "positive"
 via = ["exhaust_vtc_phase_error_and_rate_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 16
-step_sha256 = "512a95258ca413c97beb5a3e3f7d8c8ca419c18e9565bd78f41d64cbde20e500"
-original = """
-{\"effect\":\"compares\",\"from\":\"exhaust_cvtc_target/ram\",\"note\":\"Bank-1 \
-error ffff1240 = clamp_u8(ffff2327 - ffff2324 + 128) at 0xC0D62; bank 2 \
-writes ffff1241 from \
-ffff2325.\",\"sign\":\"positive\",\"to\":\"benign-aardwolf/ram\",\"via\":[\"neon-beaver/fn\"]}"""
+note = "ffff1240 = clamp(uint8(ffff2327) - uint8(ffff2324) + 128, 0, 255)"
 
 [[step]]
 from = "exhaust_cvtc_actual_b1/ram"
@@ -337,19 +203,10 @@ to = "exhaust_cvtc_position_error_bytes/ram"
 effect = "subtracts"
 sign = "negative"
 via = ["exhaust_vtc_phase_error_and_rate_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 17
-step_sha256 = "a616da34613d2f1a1dc0b6e1ffba26bd9bb85744e6b6b3a8eebd6427f2a9e8f7"
-original = """
-{\"effect\":\"subtracts\",\"from\":\"exhaust_cvtc_actual_b1/ram\",\"note\":\"The \
-actual position enters the error negatively; an error outside 128 +/- 6 also \
-reloads settle countdown \
-ffff25e7.\",\"sign\":\"negative\",\"to\":\"benign-aardwolf/ram\",\"via\":[\"neon-beaver/fn\"]}"""
+note = """
+err = clamp(uint8(ffff2327) - uint8(ffff2324) + 128, 0, 255); ffff1240 = \
+err; out_b = min(1, max(0, abs(err - 128) - ROM8[00008e16])); ffff25e7 = \
+out_b * ROM8[00008cbf] + (1 - out_b) * uint8(ffff25e7)"""
 
 [[step]]
 from = "exhaust_cvtc_position_error_bytes/ram"
@@ -357,19 +214,10 @@ to = "exhaust_cvtc_combined_error_b1_word/ram"
 effect = "feeds"
 sign = "none"
 via = ["exhaust_vtc_position_error_integrator/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 18
-step_sha256 = "e5f4d020f2dbf48547057c5548ac70ac8c789cf7f13ab98d858a55001ee1823a"
-original = """
-{\"effect\":\"feeds\",\"from\":\"benign-aardwolf/ram\",\"note\":\"Error word \
-= 0..65535 clamp of saturating sum 0x265C4, written only while ffff1246 bit \
-0 is set; the sum operands are not \
-stated.\",\"sign\":\"none\",\"to\":\"aquatic-guillemot/ram\",\"via\":[\"nice-chihuahua/fn\"]}"""
+note = """
+en = uint8(ffff1246) & 1; s = clamp((uint32(ffff1ad0) - 0x80000000) + \
+(uint32(ffff1ae0) - 0x80000000), 0, 65535); ffff1b18 = en * s + (1 - en) * \
+uint16(ffff1b18)"""
 
 [[step]]
 from = "exhaust_cvtc_combined_error_b1_word/ram"
@@ -377,19 +225,9 @@ to = "exhaust_cvtc_controller_state_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["exhaust_vtc_bank_control_mode_update/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 19
-step_sha256 = "b70ae16e58a446feb9bd7dcab3c5c361010d790e33f0fea38fa7745db85ee537"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"aquatic-guillemot/ram\",\"note\":\"P = \
-floor(floor(u16*ROM16[0x9212])*gain*2/625), K = 8866, clamped to \
-0..0x04000000; control mode 0 forces P = \
-0.\",\"sign\":\"positive\",\"to\":\"neon-fennec/ram\",\"via\":[\"orange-hamster/fn\"]}"""
+note = """
+on = min(1, uint8(ffff1b1c)); p = min(0x04000000, floor(uint16(ffff1b18) * \
+ROM16[00009212] * uint8(ffff143a) * 2 / 625)); ffff1aa4 = on * p"""
 
 [[step]]
 from = "exhaust_cvtc_controller_state_gain/tbl"
@@ -397,19 +235,10 @@ to = "exhaust_cvtc_controller_state_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["exhaust_vtc_bank_control_mode_update/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 20
-step_sha256 = "74282dd4b722e6b08ef96f84b8640a3e3531f32f33c3ce7fe843fda0610e80e4"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"outgoing-cuttlefish/tbl\",\"note\":\"Gain \
-ffff143a = curve 0x1205A over axis 0x12850 by oil-temperature snapshot \
-ffff2772, stock 102..128; P scales with \
-it.\",\"sign\":\"positive\",\"to\":\"neon-fennec/ram\",\"via\":[\"orange-hamster/fn\"]}"""
+note = """
+g = interpolate(0001205a, 00012850, uint8(ffff2772)); ffff143a = g; on = \
+min(1, uint8(ffff1b1c)); ffff1aa4 = on * min(0x04000000, \
+floor(uint16(ffff1b18) * ROM16[00009212] * g * 2 / 625))"""
 
 [[step]]
 from = "exhaust_cvtc_controller_state_b1/ram"
@@ -417,19 +246,13 @@ to = "exhaust_cvtc_duty_b1_word/ram"
 effect = "scales"
 sign = "positive"
 via = ["exhaust_vtc_battery_comp_duty_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 21
-step_sha256 = "6fb78f7f03272c007ad990964921db2e488ba0e6361364aebe219f3596715c46"
-original = """
-{\"effect\":\"scales\",\"from\":\"neon-fennec/ram\",\"note\":\"req = \
-floor((P>>16)*150/batt) + rounded low byte, min 1024; mode 1 publishes req, \
-mode 2 ramps down; stored at \
-0xC213E.\",\"sign\":\"positive\",\"to\":\"exhaust_cvtc_duty_b1_word/ram\",\"via\":[\"grinning-fulmar/fn\"]}"""
+note = """
+p = uint32(ffff1aa4); batt = max(1, uint8(ffff1108)); req = min(1024, \
+floor((p >> 16) * 150 / batt) + ((floor(((p >> 8) & 0xff) * 150 / batt) + \
+128) >> 8)); m = uint8(ffff1b1c); m1 = 1 - min(1, abs(m - 1)); m2 = 1 - \
+min(1, abs(m - 2)); en = uint8(ffff1246) & 1; ramp = max(0, uint16(ffff1aac) \
+- ((uint16(ffff1ab4) * ROM8[00008de1]) >> 8)); ffff1aac = min(1024, m1 * req \
++ m2 * (en * req + (1 - en) * ramp))"""
 
 [[step]]
 from = "battery_voltage_snapshot/ram"
@@ -437,19 +260,13 @@ to = "exhaust_cvtc_duty_b1_word/ram"
 effect = "scales"
 sign = "negative"
 via = ["exhaust_vtc_battery_comp_duty_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 22
-step_sha256 = "0c9949c60d12f71eff956d8d6e2cf0e2745db9d5ebeea253217a56f35397283b"
-original = """
-{\"effect\":\"scales\",\"from\":\"private-groundhog/ram\",\"note\":\"Battery-voltage \
-snapshot ffff1108 divides the request: req = floor((P>>16)*150/batt) plus \
-the rounded low-byte \
-term.\",\"sign\":\"negative\",\"to\":\"exhaust_cvtc_duty_b1_word/ram\",\"via\":[\"grinning-fulmar/fn\"]}"""
+note = """
+p = uint32(ffff1aa4); batt = max(1, uint8(ffff1108)); req = min(1024, \
+floor((p >> 16) * 150 / batt) + ((floor(((p >> 8) & 0xff) * 150 / batt) + \
+128) >> 8)); m = uint8(ffff1b1c); m1 = 1 - min(1, abs(m - 1)); m2 = 1 - \
+min(1, abs(m - 2)); en = uint8(ffff1246) & 1; ramp = max(0, uint16(ffff1aac) \
+- ((uint16(ffff1ab4) * ROM8[00008de1]) >> 8)); ffff1aac = min(1024, m1 * req \
++ m2 * (en * req + (1 - en) * ramp))"""
 
 [[step]]
 from = "exhaust_cvtc_actual_b2/ram"
@@ -462,19 +279,15 @@ via = [
     "exhaust_vtc_bank_control_mode_update/fn",
     "exhaust_vtc_battery_comp_duty_builder/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 23
-step_sha256 = "edd5f94e9c10d206c13b9daec6402c3bfef9aa176ed24aea152e358e67fa5ded"
-original = """
-{\"effect\":\"feeds\",\"from\":\"exhaust_cvtc_actual_b2/ram\",\"note\":\"Bank \
-2 (b = 1) repeats the loop: error ffff1241, error word ffff1b1a, P ffff1aa8, \
-duty ffff1aae; the error-word operands are not \
-stated.\",\"sign\":\"none\",\"to\":\"exhaust_cvtc_duty_b2_word/ram\",\"via\":[\"neon-beaver/fn\",\"nice-chihuahua/fn\",\"orange-hamster/fn\",\"grinning-fulmar/fn\"]}"""
+note = """
+ffff1241 = clamp(uint8(ffff2327) - uint8(ffff2325) + 128, 0, 255); en = \
+(uint8(ffff1246) >> 1) & 1; ffff1b1a = en * clamp((uint32(ffff1ad4) - \
+0x80000000) + (uint32(ffff1ae4) - 0x80000000), 0, 65535) + (1 - en) * \
+uint16(ffff1b1a); on = min(1, uint8(ffff1b1d)); ffff1aa8 = on * \
+min(0x04000000, floor(uint16(ffff1b1a) * ROM16[00009214] * uint8(ffff143a) * \
+2 / 625)); batt = max(1, uint8(ffff1108)); req = min(1024, \
+floor((uint32(ffff1aa8) >> 16) * 150 / batt) + ((floor(((uint32(ffff1aa8) >> \
+8) & 0xff) * 150 / batt) + 128) >> 8)); ffff1aae = on * req"""
 
 [[step]]
 from = "exhaust_cvtc_duty_b1_word/ram"
@@ -482,19 +295,10 @@ to = "atu2_bfr7d/reg"
 effect = "converts"
 sign = "positive"
 via = ["exhaust_vtc_atu_pwm_output_driver/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 24
-step_sha256 = "327cfdb395dbf868ed33dac7ecc0c3c3b9d922ae977f7e44e6ce6ddd25c88e03"
-original = """
-{\"effect\":\"converts\",\"from\":\"exhaust_cvtc_duty_b1_word/ram\",\"note\":\"BFR7D \
-= u16*ROM8[0x8DFD]*125/1024, duty = raw/1024 of CYLR7D; ffff4251 bit 0 \
-forces 1250 (50 \
-percent).\",\"sign\":\"positive\",\"to\":\"fanatic-kingfisher/reg\",\"via\":[\"precise-angelfish/fn\"]}"""
+note = """
+tst = uint8(ffff4251) & 1; nz = min(1, uint16(ffff11bc)); fffff596 = tst * \
+nz * 1250 + (1 - tst) * floor(uint16(ffff1aac) * ROM8[00008dfd] * 125 / \
+1024)"""
 
 [[step]]
 from = "exhaust_cvtc_duty_b2_word/ram"
@@ -502,18 +306,10 @@ to = "atu2_bfr7c/reg"
 effect = "converts"
 sign = "positive"
 via = ["exhaust_vtc_atu_pwm_output_driver/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 25
-step_sha256 = "81bfa452a1c4d2a04a2a519864b2fbaff284f2db91e12f98ca8dfcc352fefdec"
-original = """
-{\"effect\":\"converts\",\"from\":\"exhaust_cvtc_duty_b2_word/ram\",\"note\":\"BFR7C \
-= u16*ROM8[0x8DFD]*125/1024; ffff4251 bit 0 forces 1500 (60 \
-percent).\",\"sign\":\"positive\",\"to\":\"glossy-squid/reg\",\"via\":[\"precise-angelfish/fn\"]}"""
+note = """
+tst = uint8(ffff4251) & 1; nz = min(1, uint16(ffff11bc)); fffff594 = tst * \
+nz * 1500 + (1 - tst) * floor(uint16(ffff1aae) * ROM8[00008dfd] * 125 / \
+1024)"""
 
 [[step]]
 from = "exhaust_cvtc_pwm_period_scalar/tbl"
@@ -521,18 +317,7 @@ to = "atu2_cylr7d/reg"
 effect = "scales"
 sign = "positive"
 via = ["exhaust_vtc_duty_and_checksum_reset/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 26
-step_sha256 = "b816000fd9baa7ae9f5ae52c1877c8ced21505f5f7f72308dbd6b0585feb6a4e"
-original = """
-{\"effect\":\"scales\",\"from\":\"imported-caracara/tbl\",\"note\":\"CYLR7D \
-= 125 * ROM8[0x8DFD] = 2500 counts, the exhaust PWM \
-period.\",\"sign\":\"positive\",\"to\":\"cryptic-potoo/reg\",\"via\":[\"striped-tiger/fn\"]}"""
+note = "fffff58e = 125 * ROM8[00008dfd]"
 
 [[step]]
 from = "exhaust_cvtc_pwm_period_scalar/tbl"
@@ -540,16 +325,4 @@ to = "atu2_cylr7c/reg"
 effect = "scales"
 sign = "positive"
 via = ["exhaust_vtc_duty_and_checksum_reset/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/exhaust_cvtc.toml"
-source_sha256 = "1379e3dbb8577c29f1e5674a55a35c7e77274f21114ac996b90fcdbded09fecd"
-order = 27
-step_sha256 = "62d6d9ce1d740a1c5f423be5179fab95c76bca5a76d5fa102d7e631ef87968f3"
-original = """
-{\"effect\":\"scales\",\"from\":\"imported-caracara/tbl\",\"note\":\"CYLR7C \
-= 125 * ROM8[0x8DFD] = 2500 counts; 000C2152 reprograms both cycle registers \
-under ffff4251 bit \
-0.\",\"sign\":\"positive\",\"to\":\"complex-hummingbird/reg\",\"via\":[\"striped-tiger/fn\"]}"""
+note = "fffff58c = 125 * ROM8[00008dfd]"
