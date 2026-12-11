@@ -1,0 +1,15 @@
+summary = """
+Current catalyst-monitor bank bitmask (1=bank 1, 2=bank 2) computed as (u8 \
+>> 1) + 1 by catalyst_bank_index_and_mask_prepare (000a1954) and read across \
+12 catalyst stability, entry, and inhibit checks."""
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffa238"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a1954"

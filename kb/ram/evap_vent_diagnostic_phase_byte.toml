@@ -1,0 +1,15 @@
+summary = """
+EVAP vent-control diagnostic phase/mode byte written with 0x90 by \
+evap_vent_p0447_status_producer (000aab6a) when ffff41cb.bit2 is clear and \
+reset by evap_diagnostic_full_cycle_reset and evap_diagnostic_coordinator."""
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2ea1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aab6a"

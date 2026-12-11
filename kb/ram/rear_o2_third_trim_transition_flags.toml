@@ -1,0 +1,16 @@
+summary = """
+Dual-bank rear-O2 sub-feedback and third-trim transition flag byte (bit \
+0=bank 1, bit 1=bank 2) updated by third_fuel_trim_bank_transition_update \
+(000599b6) and read by rear_o2_sub_feedback_area_integrator, dwell-timer, \
+and third_trim_word_update."""
+block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff328a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000599b6"

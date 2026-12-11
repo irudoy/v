@@ -1,0 +1,15 @@
+summary = """
+TCM torque-request mode activity flag byte (bit 5=mode 10, bit 4=mode 9, bit \
+3=mode 14) updated by torque_request_tcm_mode{9,10,14}_limiter and \
+initialized by startup_initializer (0002c93e)."""
+block = "torque_request/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2480"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002c93e"

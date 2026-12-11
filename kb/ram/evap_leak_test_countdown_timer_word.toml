@@ -1,0 +1,16 @@
+summary = """
+Unsigned 16-bit EVAP leak-test phase timer word reset by \
+evap_leak_test_all_timers_flags_reset (000aef70) and shared across EVAP \
+small/gross leak FSMs, evap_leak_vacuum_hold_decay_evaluator, and \
+evap_purge_control_periodic_update."""
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff31cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aef70"

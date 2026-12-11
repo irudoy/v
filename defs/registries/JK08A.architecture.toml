@@ -228,7 +228,9 @@ functions = [
 ]
 maps = []
 signals = [
+    "ffff106d",
     "ffff1075",
+    "ffff2432",
     "ffff2756",
     "ffff2758",
     "ffff275e",
@@ -372,6 +374,7 @@ signals = [
     "ffff244e",
     "ffff24b1",
     "ffff2836",
+    "ffff2985",
     "ffff3852",
     "ffff413e",
     "ffff4246",
@@ -460,7 +463,7 @@ functions = [
     "000a6c9a",
 ]
 maps = []
-signals = ["ffff110e", "ffff5604", "ffff560c"]
+signals = ["ffff10bc", "ffff110e", "ffff5604", "ffff560c"]
 
 [[block]]
 id = "pedal"
@@ -509,6 +512,7 @@ functions = [
 maps = []
 signals = [
     "ffff246d",
+    "ffff24b9",
     "ffff266e",
     "ffff2672",
     "ffff269e",
@@ -913,6 +917,7 @@ signals = [
     "ffff322c",
     "ffff322e",
     "ffff326a",
+    "ffff328a",
     "ffff32ce",
     "ffff32cf",
     "ffff334c",
@@ -1465,6 +1470,7 @@ signals = [
     "ffff1162",
     "ffff18ea",
     "ffff245e",
+    "ffff2480",
     "ffff249a",
     "ffff2c7e",
     "ffff2c80",
@@ -1940,7 +1946,7 @@ functions = [
     "000cd6f4",
 ]
 maps = []
-signals = ["ffff2630"]
+signals = ["ffff2630", "ffff2eb8"]
 
 [[block]]
 id = "aux-outputs"
@@ -2264,6 +2270,8 @@ signals = [
     "ffff5290",
     "ffff5292",
     "ffff5506",
+    "ffffa237",
+    "ffffa238",
 ]
 
 [[block]]
@@ -2399,13 +2407,20 @@ signals = [
     "ffff2e96",
     "ffff2e97",
     "ffff2e98",
+    "ffff2ea1",
+    "ffff2eb9",
+    "ffff2ef3",
     "ffff2f71",
+    "ffff31cc",
     "ffff404a",
     "ffff4084",
     "ffff4086",
     "ffff41b0",
     "ffff41b8",
+    "ffff41cb",
     "ffff41e5",
+    "ffff41f6",
+    "ffff41f7",
     "ffff4348",
     "ffff4990",
     "ffff49ac",
@@ -2882,6 +2897,7 @@ functions = [
 maps = []
 signals = [
     "ffff3346",
+    "ffff41c7",
     "ffff5692",
     "ffff8000",
     "ffff8004",

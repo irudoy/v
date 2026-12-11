@@ -1,0 +1,16 @@
+summary = """
+Accelerator-pedal closed-position switch and hysteresis flag byte (bit \
+6=hysteresis state, bit 3=valid closed-position switch) updated by \
+app_closed_position_switch_update and read by \
+injection_channel_duration_builder (00051adc), DFCO, and TCM shift logic."""
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff24b9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00051adc"

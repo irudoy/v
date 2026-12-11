@@ -1,0 +1,15 @@
+summary = """
+Current catalyst-monitor bank index (0=bank 1, 1=bank 2) computed as u8 >> 1 \
+by catalyst_bank_index_and_mask_prepare (000a194c) and read across 12 \
+catalyst operating-zone, stability, and fault-inhibit checks."""
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffffa237"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a194c"

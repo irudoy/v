@@ -1,0 +1,16 @@
+summary = """
+EVAP small/gross leak-test FSM phase state byte cleared by \
+evap_leak_accumulators_and_flags_reset (000abc26) and \
+evap_leak_test_all_timers_flags_reset and shared between EVAP leak-test FSMs \
+and evap_purge_control_periodic_update."""
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2eb9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000abc26"

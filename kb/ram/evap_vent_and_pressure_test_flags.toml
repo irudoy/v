@@ -1,0 +1,16 @@
+summary = """
+EVAP vent-control and pressure-baseline test flag byte (bit 2=test active, \
+bit 3=vent phase latched) maintained by \
+evap_pressure_baseline_settle_capture (000aaab4), \
+evap_vent_p0447_status_producer, and evap_vent_control_monitor."""
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41cb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aaab4"

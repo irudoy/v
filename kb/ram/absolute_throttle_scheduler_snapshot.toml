@@ -1,0 +1,16 @@
+summary = """
+Scheduler snapshot of absolute_throttle/ram (ffff1075) copied by \
+coherent_snapshot (00020dfe) into ffff106a..ffff1071 and read by 12 \
+ignition, closed-loop, and EVAP functions (e.g. \
+ignition_bfs_coolant_window_ramp_update 0004b874)."""
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff106d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0004b874"

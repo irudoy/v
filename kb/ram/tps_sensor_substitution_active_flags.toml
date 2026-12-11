@@ -1,0 +1,16 @@
+summary = """
+Per-bank TPS channel substitution and sensor-inhibit bitmask (bit 0=bank 1, \
+bit 1=bank 2) updated by tps_sensor_channel_substitution_update (000711a8) \
+and read by ETC sensor inhibit predicates and \
+throttle_and_pedal_dtc_limp_aggregator."""
+block = "throttle_sensing/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2432"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000711a8"

@@ -1,0 +1,17 @@
+summary = """
+Scheduler snapshot of can_vehicle_speed/ram (ffff113c, km/h*10) copied by \
+coherent_snapshot (00020dfe) into ffff1094..ffff1113 and read by 11 \
+transmission, torque-request, and cruise functions (e.g. \
+automatic_transmission_request_coordinator 000778f0)."""
+block = "vehicle_speed/block"
+unit = "km/h*10"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff10bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000778f0"

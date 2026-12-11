@@ -1,0 +1,15 @@
+summary = """
+EVAP leak-monitor master precondition and closed-loop fuel-trim enable flag \
+byte updated by evap_leak_monitor_master_preconditions (000aeb64), \
+evap_closed_loop_fuel_trim_enable_gate, and EVAP leak-test FSMs."""
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41f7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000aeb64"

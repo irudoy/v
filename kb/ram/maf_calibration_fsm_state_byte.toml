@@ -1,0 +1,16 @@
+summary = """
+MAF work-support calibration FSM state byte (0=idle, 1=active) advanced by \
+maf_calibration_entry_gate, read by maf_calibration_sample_accumulator and \
+maf_calibration_coefficient_builder, and reset by \
+diagnostic_output_and_work_support_reset (0002e89e)."""
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2985"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e89e"

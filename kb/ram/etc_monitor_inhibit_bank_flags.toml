@@ -1,0 +1,16 @@
+summary = """
+Per-bank ETC tracking and opening-error monitor inhibit bitmask (bit 0=bank \
+1, bit 1=bank 2) written by etc_b1_monitor_inhibit_flag_update (0006f9e8) \
+and etc_b2_monitor_inhibit_flag_update and read by ETC over/under-opening \
+evaluators."""
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff2eb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006f9e8"

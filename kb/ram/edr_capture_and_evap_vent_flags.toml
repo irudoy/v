@@ -1,0 +1,17 @@
+summary = """
+Shared EDR capture-trigger/arming (bit 0=capture trigger, bit 1=capture \
+armed) and EVAP vent-test flag byte updated by \
+edr_capture_trigger_and_decay_monitor (000a7b72), \
+edr_eeprom_record_write_and_verify_fsm, and \
+evap_vent_test_active_flags_clear."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41c7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a7b72"
