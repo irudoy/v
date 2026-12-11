@@ -8,7 +8,7 @@ The join with the upper branch is consistent in code: the lower maximum is \
 45187, and the upper start 2824*16 is 45184. Catalog identity \"Throttle \
 Flow Potential\" and x*0.001525879 are not confirmed.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "opening-area-per-speed counts (A/N)"

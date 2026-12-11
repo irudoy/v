@@ -9,7 +9,7 @@ Paths 00072f1e and 00073a44 confirm the lower branch and the inverse pair \
 with 00018e86; additional accessors use the same raw code. Catalog identity \
 QH0 and x*0.001525879 are not confirmed.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"

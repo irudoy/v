@@ -9,7 +9,7 @@ write; range 2824..53333 becomes 45184..853328. ffff1ce4 has no readers. The \
 live value later participates in arithmetic at 000738f2, but physical units \
 are not exposed.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "opening-area-per-speed counts (A/N)"

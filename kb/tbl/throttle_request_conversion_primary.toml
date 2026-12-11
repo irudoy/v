@@ -411,7 +411,7 @@ Direct stock-binary bin-reader match against 1me3b:000af206 (reader \
 [[symbol]]
 layout = "1pn5a"
 address = "00010264"
-level = "candidate"
+level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:000b43a0 (reader \
 000b4124, pool 000b45b8, 516 masked words)."""

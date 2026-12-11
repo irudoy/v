@@ -56,6 +56,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "00016b66"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -74,6 +75,7 @@ pair by call position. Its 16 stock bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00016ad2"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -147,6 +149,7 @@ key = "reference"
 [[symbol]]
 layout = "jk00c"
 address = "00017768"
+level = "code"
 former = ["free-wasp/tbl/jk00c-00017768"]
 
 [[symbol.evidence]]
@@ -163,6 +166,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "00017788"
+level = "code"
 former = ["mutant-raccoon/tbl/jk00d-00017788"]
 
 [[symbol.evidence]]
@@ -179,6 +183,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "000164c4"
+level = "code"
 former = ["neat-wrasse/tbl/jk78c-000164c4"]
 note = """
 Reader 00095c90 reads 8x1 uint16 at 000164c4. The reviewed operational role \
@@ -200,6 +205,7 @@ physical-conversion confidence is retained."""
 [[symbol]]
 layout = "jl20a"
 address = "00015276"
+level = "code"
 
 [[symbol.evidence]]
 kind = "bin-reader"

@@ -52,6 +52,7 @@ supports = "scale"
 [[symbol]]
 layout = "1me3b"
 address = "00009ee4"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -69,6 +70,7 @@ and pair by call position. Its 16 stock bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00009f70"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -239,6 +241,7 @@ key = "linked"
 [[symbol]]
 layout = "jk78c"
 address = "00009c6a"
+level = "code"
 former = ["blazing-stoat/tbl/jk78c-00009c6a"]
 note = """
 Reader 00099db0 reads 4x4 uint8 at 00009c6a. Q8 new-value mixing weight with \

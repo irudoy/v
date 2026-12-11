@@ -83,6 +83,7 @@ supports = "scale"
 [[symbol]]
 layout = "1me3b"
 address = "000165fc"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -100,6 +101,7 @@ pair by call position. Its 32 stock bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00016618"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -351,6 +353,7 @@ key = "linked"
 [[symbol]]
 layout = "jk78c"
 address = "0001602a"
+level = "code"
 former = ["inquisitive-teal/tbl/jk78c-0001602a"]
 note = """
 Reader 00082ec4 reads 16x1 uint16 at 0001602a. The reviewed operational role \

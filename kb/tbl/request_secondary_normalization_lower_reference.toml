@@ -45,6 +45,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "0001b858"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -62,6 +63,7 @@ and pair by call position. Its 32 stock bytes equal JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "0001b77e"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -161,6 +163,7 @@ key = "linked"
 [[symbol]]
 layout = "jk00c"
 address = "0001be64"
+level = "code"
 former = ["charcoal-harrier/tbl/jk00c-0001be64"]
 
 [[symbol.evidence]]
@@ -177,6 +180,7 @@ interpolation operands"""
 [[symbol]]
 layout = "jk00d"
 address = "0001be86"
+level = "code"
 former = ["rapid-gharial/tbl/jk00d-0001be86"]
 
 [[symbol.evidence]]
@@ -193,6 +197,7 @@ correspondence"""
 [[symbol]]
 layout = "jk78c"
 address = "0001b12a"
+level = "code"
 former = ["misty-parakeet/tbl/jk78c-0001b12a"]
 note = """
 Reader 0009add0 reads 16x1 uint16 at 0001b12a. Lower centered reference \
@@ -216,6 +221,7 @@ retained."""
 [[symbol]]
 layout = "jl20a"
 address = "00018e06"
+level = "code"
 
 [[symbol.evidence]]
 kind = "bin-reader"

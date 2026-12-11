@@ -8,7 +8,7 @@ Paths 00072f1e and 00073a44 independently confirm selection of the upper \
 branch. Downstream operations do not establish a physical unit or nontrivial \
 map scale.""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Q0.16 normalized airflow fraction (0..1 of BFS_ref)"

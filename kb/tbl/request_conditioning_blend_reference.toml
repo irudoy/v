@@ -83,6 +83,7 @@ identity = [
 [[symbol]]
 layout = "1me3b"
 address = "00016464"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -101,6 +102,7 @@ JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "000164c0"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -273,6 +275,7 @@ relies = "contract"
 [[symbol]]
 layout = "jk78c"
 address = "00015ea2"
+level = "code"
 former = ["bizarre-eagle/tbl/jk78c-00015ea2"]
 note = """
 Reader 0009520e reads 16x1 uint16 at 00015ea2. Reference of the \
