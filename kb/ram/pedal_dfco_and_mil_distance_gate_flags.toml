@@ -1,0 +1,17 @@
+summary = """
+Shared gate flag byte adjacent to ffff4246 read by 10 functions including \
+obd_mil_on_distance_accumulator_update (0003a358), \
+accelerator_pedal_opening_scaler, \
+accelerator_pedal_validation_opening_scaler, dfco_upstream_mode_update, and \
+diag_misfire_and_coldstart_dispatch."""
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4245"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a358"

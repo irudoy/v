@@ -1,0 +1,15 @@
+summary = """
+Shared TCM torque-request mode (bits 5..7 mirrored from ffff418f in \
+tcm_request_mode_bounds_publisher 0007771a) and ASCD steering-switch flag \
+byte read by transmission coordinators and ASCD handlers (10 functions)."""
+block = "transmission/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41fd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007771a"

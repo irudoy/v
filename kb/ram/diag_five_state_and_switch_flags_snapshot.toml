@@ -1,0 +1,16 @@
+summary = """
+Scheduler snapshot of ffff4196 copied by coherent_snapshot (00020dfe) inside \
+ffff4194..ffff419f -> ffff4188..ffff4193, with bit 3 also directly \
+maintained by diagnostic_five_state_gate_update (0002755c); read by 27 \
+scheduler, idle, ignition, torque, and cruise functions."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff418a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002755c"

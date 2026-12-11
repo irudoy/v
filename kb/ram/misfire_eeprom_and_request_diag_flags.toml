@@ -1,0 +1,16 @@
+summary = """
+Multipurpose status flag byte updated by signed_request_boundary (00079044), \
+misfire_1000rev_emission_window_clear, \
+eeprom_complement_pair_p0605_0x7a_test, and \
+thermostat_p0128_temperature_model_update (12 functions)."""
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41bb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00079044"

@@ -1,0 +1,17 @@
+summary = """
+Live multipurpose status byte updated by diagnostic_five_state_gate_update \
+(00027558, bit 3), discrete_switch_input_state_builder, \
+can_comm_bus_off_u1000_u1001_monitor, and \
+ascd_engagement_and_cancel_arbiter; snapshotted to ffff418a by \
+coherent_snapshot."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4196"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00027558"

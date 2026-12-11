@@ -1,0 +1,17 @@
+summary = """
+Multipurpose status flag byte updated by \
+upshift_transition_enable_gate_update (00066020), \
+misfire_1000rev_emission_window_clear, rear_o2_heater_circuit_coordinator, \
+evap_leak_vapor_pressure_rise_evaluator, and \
+exhaust_vtc_thermal_filter_update (10 functions)."""
+block = "torque_model/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00066020"

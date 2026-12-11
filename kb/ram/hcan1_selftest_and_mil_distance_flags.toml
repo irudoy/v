@@ -1,0 +1,17 @@
+summary = """
+Shared HCAN1 mailbox/TXPR selftest, OBD MIL-on distance accumulator, and APP \
+closed-position learn flag byte updated by \
+obd_mil_on_distance_accumulator_update (0003a354), \
+can_comm_bus_off_u1000_u1001_monitor, and HCAN1 selftest routines (10 \
+functions)."""
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff422b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003a354"

@@ -1,0 +1,15 @@
+summary = """
+HCAN1 bus-off U1000/U1001, mailbox selftest, and CAN chassis/BCM decoder \
+status flag byte updated by can_comm_bus_off_u1000_u1001_monitor (00092914), \
+HCAN1 selftests, and CAN RX decoders (11 functions)."""
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4222"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00092914"

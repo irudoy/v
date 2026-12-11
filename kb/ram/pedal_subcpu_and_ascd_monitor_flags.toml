@@ -1,0 +1,16 @@
+summary = """
+Multipurpose pedal-history, front A/F heater condensation gate, \
+throttle-threshold latch, sub-CPU heartbeat P0605/53, and ASCD/CAN monitor \
+flag byte updated by pedal_ten_sample_history_shift_update (0003d03e) and 14 \
+other functions."""
+block = "pedal/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff421e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0003d03e"

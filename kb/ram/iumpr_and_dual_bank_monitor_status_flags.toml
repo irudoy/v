@@ -1,0 +1,17 @@
+summary = """
+Multipurpose IUMPR and dual-bank monitor status flag byte updated by \
+alternate_transmission_request_coordinator (00077e0c), \
+obd_iumpr_general_denominator_update, and evap_leak_inhibit_flags_clear and \
+read across closed-loop, VTC IUMPR, and A/F circuit monitors (12 \
+functions)."""
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41e3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00077e0c"

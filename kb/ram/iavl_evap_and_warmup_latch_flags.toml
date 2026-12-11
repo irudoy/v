@@ -1,0 +1,17 @@
+summary = """
+Multipurpose IAVL, EVAP purge/leak monitor, OBD drive-cycle warmup latch, \
+and ASCD steering-switch flag byte updated by \
+idle_air_volume_learning_integrator (00043e98), EVAP diagnostic coordinators \
+(bit 6 cleared on leak-test pass), and obd_drive_cycle_warmup_latch_update \
+(23 functions)."""
+block = "evap/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff424d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00043e98"

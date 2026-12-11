@@ -1,0 +1,17 @@
+summary = """
+Multipurpose closed-loop P1148/P1168, IUMPR denominator, EVAP \
+pressure-monitor, and ASCD flag byte updated by \
+closed_loop_p1148_p1168_coordinator (00088ba8), \
+obd_iumpr_general_denominator_update, and \
+catalyst_iumpr_denominator_and_clear (11 functions)."""
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00088ba8"

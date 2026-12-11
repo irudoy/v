@@ -1,0 +1,16 @@
+summary = """
+Multipurpose diagnostic readiness and throttle-balance enable flag byte \
+updated by fuel_learning_and_af_startup_init (000592d6), \
+diagnostic_readiness_latches_update, and diagnostic_state_reset and read by \
+18 throttle-balance, DTC-aging, and monitor functions."""
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000592d6"

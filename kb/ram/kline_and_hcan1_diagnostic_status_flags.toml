@@ -1,0 +1,16 @@
+summary = """
+Shared K-line diagnostic periodic/clear/factory-mode and HCAN1 mailbox \
+selftest flag byte updated by kline_diagnostic_periodic_coordinator \
+(0002e94a, clears bit 0), kwp_clear_diagnostic_info_service_14, and HCAN1 \
+selftest routines (12 functions)."""
+block = "diag_services/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff422c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0002e94a"

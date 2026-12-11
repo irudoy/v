@@ -1,0 +1,16 @@
+summary = """
+Multipurpose diagnostic status flag byte updated by \
+misfire_monitor_coordinator (00083eba), \
+eeprom_complement_pair_p0605_0x7a_test, fuel_level_p0461_range_perf_monitor, \
+and evap_pressure_sensor_circuit_coordinator (10 functions)."""
+block = "misfire/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00083eba"

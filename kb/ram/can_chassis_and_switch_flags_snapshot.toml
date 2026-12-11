@@ -1,0 +1,16 @@
+summary = """
+Scheduler snapshot of can_chassis_and_switch_status_flags/ram (ffff4197) \
+copied by coherent_snapshot (00020dfe) inside ffff4194..ffff419f -> \
+ffff4188..ffff4193 and read by 11 idle, TCM, VDC/TCS, and auxiliary torque \
+functions (e.g. idle_centered_curve_weighted_correction 00046cb2)."""
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff418b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00046cb2"

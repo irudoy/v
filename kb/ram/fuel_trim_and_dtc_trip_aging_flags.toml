@@ -1,0 +1,16 @@
+summary = """
+Multipurpose fuel-trim monitor and DTC trip/warmup aging flag byte updated \
+by idle_air_periodic_map_lookup (00044a10), \
+fuel_trim_load_window_pass_checker, fuel_trim_p0171_p0175_dtc_reporter, and \
+dtc_active_stored_code_rotator (10 functions)."""
+block = "dtc_manager/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41eb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00044a10"

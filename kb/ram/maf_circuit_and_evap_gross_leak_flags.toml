@@ -1,0 +1,16 @@
+summary = """
+Shared dual-bank MAF circuit monitor (P0102/P0103/P010C/P010D) and EVAP \
+gross-leak status flag byte updated by maf_b1_circuit_high_p0103_monitor \
+(0008109c), bank 1/2 MAF circuit monitors, and \
+evap_gross_leak_040_test_phase_fsm (10 functions)."""
+block = "maf_monitors/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff41f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0008109c"

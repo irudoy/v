@@ -1,0 +1,16 @@
+summary = """
+Scheduler snapshot of hcan1_state/ram (ffff4195) copied by coherent_snapshot \
+(00020dfe) inside block ffff4194..ffff419f -> ffff4188..ffff4193 and read by \
+11 CAN torque/RPM-ceiling/fuel functions (e.g. \
+can_requested_rpm_ceiling_inhibit 00050a8a)."""
+block = "can_network/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4189"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00050a8a"

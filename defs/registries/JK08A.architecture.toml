@@ -518,6 +518,8 @@ signals = [
     "ffff269e",
     "ffff26a2",
     "ffff279c",
+    "ffff421e",
+    "ffff4245",
     "ffff55c0",
     "ffff55c2",
 ]
@@ -557,7 +559,7 @@ functions = [
     "00066228",
 ]
 maps = []
-signals = ["ffff1818", "ffff1838", "ffff18d8", "ffff196e"]
+signals = ["ffff1818", "ffff1838", "ffff18d8", "ffff196e", "ffff41d8"]
 
 [[block]]
 id = "knock"
@@ -1553,7 +1555,14 @@ functions = [
     "0007acb4",
 ]
 maps = []
-signals = ["ffff1d08", "ffff1d10", "ffff1d18", "ffff23a6", "ffff35fe"]
+signals = [
+    "ffff1d08",
+    "ffff1d10",
+    "ffff1d18",
+    "ffff23a6",
+    "ffff35fe",
+    "ffff41dc",
+]
 
 [[block]]
 id = "transmission"
@@ -1595,7 +1604,7 @@ functions = [
     "000baba0",
 ]
 maps = []
-signals = ["ffff10e6", "ffff1152", "ffff1156"]
+signals = ["ffff10e6", "ffff1152", "ffff1156", "ffff41fd"]
 
 [[block]]
 id = "cruise"
@@ -1946,7 +1955,7 @@ functions = [
     "000cd6f4",
 ]
 maps = []
-signals = ["ffff2630", "ffff2eb8"]
+signals = ["ffff2630", "ffff2eb8", "ffff4207"]
 
 [[block]]
 id = "aux-outputs"
@@ -2055,7 +2064,9 @@ signals = [
     "ffff3101",
     "ffff3102",
     "ffff3104",
+    "ffff41bb",
     "ffff41c8",
+    "ffff41ca",
     "ffff55a2",
 ]
 
@@ -2082,7 +2093,7 @@ functions = [
     "0008286a",
 ]
 maps = []
-signals = []
+signals = ["ffff41f8"]
 
 [[block]]
 id = "o2-catalyst"
@@ -2264,6 +2275,7 @@ signals = [
     "ffff414f",
     "ffff4150",
     "ffff4151",
+    "ffff41e6",
     "ffff480e",
     "ffff4810",
     "ffff4996",
@@ -2421,6 +2433,7 @@ signals = [
     "ffff41e5",
     "ffff41f6",
     "ffff41f7",
+    "ffff424d",
     "ffff4348",
     "ffff4990",
     "ffff49ac",
@@ -2704,6 +2717,8 @@ signals = [
     "ffff16d4",
     "ffff2bda",
     "ffff41da",
+    "ffff41e3",
+    "ffff41eb",
     "ffff48a0",
     "ffff48a2",
     "ffff493e",
@@ -2897,7 +2912,10 @@ functions = [
 maps = []
 signals = [
     "ffff3346",
+    "ffff418a",
+    "ffff4196",
     "ffff41c7",
+    "ffff422c",
     "ffff5692",
     "ffff8000",
     "ffff8004",
@@ -3038,7 +3056,15 @@ functions = [
     "000c7a42",
 ]
 maps = []
-signals = ["ffff3d0d", "ffff3d0e", "ffffa314"]
+signals = [
+    "ffff3d0d",
+    "ffff3d0e",
+    "ffff4189",
+    "ffff418b",
+    "ffff4222",
+    "ffff422b",
+    "ffffa314",
+]
 
 [[block]]
 id = "work-support"

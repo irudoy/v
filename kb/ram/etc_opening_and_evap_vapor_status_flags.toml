@@ -1,0 +1,16 @@
+summary = """
+Shared ETC over/under-opening/tracking status and EVAP vapor-pressure-rise \
+monitor flag byte updated by etc_over_opening_status_flag_update (0006faac), \
+etc_under_opening_status_flag_update, etc_safety_p0605_57_*, and EVAP leak \
+evaluators (10 functions)."""
+block = "throttle_servo/block"
+
+[[symbol]]
+layout = "7mfk"
+address = "ffff4207"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0006faac"
