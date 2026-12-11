@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022e98"
+name = "green-wrasse"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022e98"
+value = "fffec46c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c560"
+value = "00022d78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022e04"
+name = "industrious-squirrel"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022e04"
+value = "fffec024"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5d0"
+value = "00022ce4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022d90"
+name = "blazing-labrador"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022d90"
+value = "fffebed4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385c0"
+value = "00022c70"
+
+[[symbol]]
+layout = "7mfk"
+address = "000229bc"
+name = "huge-armadillo"

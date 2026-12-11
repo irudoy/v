@@ -87,6 +87,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe8158"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b517e"
+note = "Live L0 access for SID 0x22 DID 0x121a RAM target 1ek7a:fffe8158."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022de0"
+value = "fffe8158"
+note = "SID 0x22 DID 0x121a table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe8134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ac85c"
+note = "Live L0 access for SID 0x22 DID 0x121a RAM target 1me3b:fffe8134."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022d4c"
+value = "fffe8134"
+note = "SID 0x22 DID 0x121a table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe8146"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a62a4"
+note = "Live L0 access for SID 0x22 DID 0x121a RAM target 1nd:fffe8146."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022cd8"
+value = "fffe8146"
+note = "SID 0x22 DID 0x121a table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff1152"
 former = ["primitive-cassowary/ram/7mfk-ffff1152"]

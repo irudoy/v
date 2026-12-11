@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00023144"
+name = "large-bullfinch"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00023144"
+value = "fffed68f"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c280"
+value = "000230e4"
+
+[[symbol]]
+layout = "1me3b"
+address = "000230b0"
+name = "righteous-barracuda"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:000230b0"
+value = "fffed0ff"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f0"
+value = "00023050"
+
+[[symbol]]
+layout = "1nd"
+address = "0002303c"
+name = "russet-sturgeon"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:0002303c"
+value = "fffecffe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e0"
+value = "00022fdc"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022c10"
+name = "enigmatic-guan"

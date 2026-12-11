@@ -60,6 +60,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffed854"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009f2a6"
+note = "Live L0 access for SID 0x22 DID 0x1174 RAM target 1ek7a:fffed854."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022d48"
+value = "fffed854"
+note = "SID 0x22 DID 0x1174 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffed290"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0009b5d6"
+note = "Live L0 access for SID 0x22 DID 0x1174 RAM target 1me3b:fffed290."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022cb4"
+value = "fffed290"
+note = "SID 0x22 DID 0x1174 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffed14c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00095628"
+note = "Live L0 access for SID 0x22 DID 0x1174 RAM target 1nd:fffed14c."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022c40"
+value = "fffed14c"
+note = "SID 0x22 DID 0x1174 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff56ba"
 former = ["nippy-wolf/ram/7mfk-ffff56ba"]

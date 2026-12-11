@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022fdc"
+name = "beryl-beluga"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022fdc"
+value = "fffed8c4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c284"
+value = "00022f9c"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022f48"
+name = "subtle-saluki"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022f48"
+value = "fffed2fe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f4"
+value = "00022f08"
+
+[[symbol]]
+layout = "1nd"
+address = "00022ed4"
+name = "olivine-tuatara"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022ed4"
+value = "fffed1b2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e4"
+value = "00022e94"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022ac8"
+name = "classic-hoatzin"

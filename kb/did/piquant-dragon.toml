@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "000230a0"
+name = "ultraviolet-seahorse"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:000230a0"
+value = "fffebc97 00013771"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c264"
+value = "00023020"
+
+[[symbol]]
+layout = "1me3b"
+address = "0002300c"
+name = "analytic-dalmatian"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:0002300c"
+value = "fffeb90f 000132f9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2d4"
+value = "00022f8c"
+
+[[symbol]]
+layout = "1nd"
+address = "00022f98"
+name = "smiling-parakeet"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022f98"
+value = "fffeb7af 000135cd"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382c4"
+value = "00022f18"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022b8c"
+name = "piquant-dragon"

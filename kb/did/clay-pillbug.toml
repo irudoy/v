@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022fb4"
+name = "serious-parrot"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022fb4"
+value = "fffed8c9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c284"
+value = "00022f9c"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022f20"
+name = "optimistic-bug"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022f20"
+value = "fffed303"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f4"
+value = "00022f08"
+
+[[symbol]]
+layout = "1nd"
+address = "00022eac"
+name = "smiling-macaque"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022eac"
+value = "fffed1b7"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e4"
+value = "00022e94"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022aa0"
+name = "clay-pillbug"

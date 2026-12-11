@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022f3c"
+name = "quartz-whippet"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022f3c"
+value = "fffea13c 00013722"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c548"
+value = "00022ef4"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022ea8"
+name = "happy-pronghorn"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022ea8"
+value = "fffea004 000132ba"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5b8"
+value = "00022e60"
+
+[[symbol]]
+layout = "1nd"
+address = "00022e34"
+name = "agile-corgi"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022e34"
+value = "fffe9f57 0001358e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385a8"
+value = "00022dec"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022a28"
+name = "sceptical-vulture"

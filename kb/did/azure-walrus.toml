@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "000230a8"
+name = "sophisticated-cougar"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:000230a8"
+value = "fffebc9b 00013775"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c264"
+value = "00023020"
+
+[[symbol]]
+layout = "1me3b"
+address = "00023014"
+name = "eggplant-tapir"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00023014"
+value = "fffeb913 000132fd"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2d4"
+value = "00022f8c"
+
+[[symbol]]
+layout = "1nd"
+address = "00022fa0"
+name = "viridian-sawfly"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022fa0"
+value = "fffeb7b3 000135d1"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382c4"
+value = "00022f18"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022b94"
+name = "azure-walrus"

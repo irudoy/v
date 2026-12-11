@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022e4c"
+name = "analytic-serval"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022e4c"
+value = "fffec4aa"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c560"
+value = "00022d78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022db8"
+name = "hairy-viper"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022db8"
+value = "fffec050"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5d0"
+value = "00022ce4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022d44"
+name = "terrestrial-woodlouse"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022d44"
+value = "fffebf08"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385c0"
+value = "00022c70"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022970"
+name = "green-mule"

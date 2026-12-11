@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022f1c"
+name = "pearl-junglefowl"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022f1c"
+value = "fffeaa9f 00013b3c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c548"
+value = "00022ef4"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022e88"
+name = "incredible-gorilla"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022e88"
+value = "fffea7e7 0001368c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5b8"
+value = "00022e60"
+
+[[symbol]]
+layout = "1nd"
+address = "00022e14"
+name = "energetic-toucan"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022e14"
+value = "fffea6fb 00013908"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385a8"
+value = "00022dec"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022a08"
+name = "vermilion-rabbit"

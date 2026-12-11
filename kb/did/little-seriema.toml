@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00023088"
+name = "ludicrous-aardwark"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00023088"
+value = "fffebc91 0001376b"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c264"
+value = "00023020"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022ff4"
+name = "foamy-cassowary"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022ff4"
+value = "fffeb909 000132f3"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2d4"
+value = "00022f8c"
+
+[[symbol]]
+layout = "1nd"
+address = "00022f80"
+name = "rose-rook"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022f80"
+value = "fffeb7a9 000135c7"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382c4"
+value = "00022f18"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022b74"
+name = "little-seriema"

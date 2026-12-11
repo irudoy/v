@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022c70"
+name = "romantic-earthworm"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022c70"
+value = "fffe9962"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c574"
+value = "00022b78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022bdc"
+name = "hulking-newt"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022bdc"
+value = "fffe9918"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5e4"
+value = "00022ae4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022b68"
+name = "elated-bobcat"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022b68"
+value = "fffe989a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385d4"
+value = "00022a70"
+
+[[symbol]]
+layout = "7mfk"
+address = "000227a4"
+name = "pretty-unicorn"

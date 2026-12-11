@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "000230b0"
+name = "clever-turkey"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:000230b0"
+value = "fffebc9c 00013776"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c264"
+value = "00023020"
+
+[[symbol]]
+layout = "1me3b"
+address = "0002301c"
+name = "porcelain-mustang"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:0002301c"
+value = "fffeb914 000132fe"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2d4"
+value = "00022f8c"
+
+[[symbol]]
+layout = "1nd"
+address = "00022fa8"
+name = "defiant-smilodon"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022fa8"
+value = "fffeb7b4 000135d2"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382c4"
+value = "00022f18"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022b9c"
+name = "pearl-emu"

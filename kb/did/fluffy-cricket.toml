@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022ddc"
+name = "outgoing-auk"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022ddc"
+value = "fffe815c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c560"
+value = "00022d78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022d48"
+name = "wild-finch"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022d48"
+value = "fffe8138"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5d0"
+value = "00022ce4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022cd4"
+name = "unselfish-antelope"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022cd4"
+value = "fffe814a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385c0"
+value = "00022c70"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022900"
+name = "fluffy-cricket"

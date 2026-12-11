@@ -1,4 +1,38 @@
 [[symbol]]
+layout = "1me3b"
+address = "fffe9328"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0012c658"
+note = "Live L0 access for SID 0x22 DID 0x1110 RAM target 1me3b:fffe9328."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022b24"
+value = "fffe9328"
+note = "SID 0x22 DID 0x1110 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9358"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0011fbce"
+note = "Live L0 access for SID 0x22 DID 0x1110 RAM target 1nd:fffe9358."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022ab0"
+value = "fffe9358"
+note = "SID 0x22 DID 0x1110 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff235a"
 level = "code"

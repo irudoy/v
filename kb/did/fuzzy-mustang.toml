@@ -1,0 +1,38 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022bc4"
+name = "rare-sambar"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022bc4"
+value = "fffe8e79"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c574"
+value = "00022b78"
+
+[[symbol]]
+layout = "1nd"
+address = "00022abc"
+name = "tungsten-parakeet"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022abc"
+value = "fffe812c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385d4"
+value = "00022a70"
+
+[[symbol]]
+layout = "7mfk"
+address = "000226f8"
+name = "fuzzy-mustang"

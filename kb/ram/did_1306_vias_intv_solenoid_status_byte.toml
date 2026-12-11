@@ -7,6 +7,57 @@ block = "aux_outputs/block"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffea139"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00037226"
+note = "Live L0 access for SID 0x22 DID 0x1306 RAM target 1ek7a:fffea139."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f24"
+value = "fffea139"
+note = "SID 0x22 DID 0x1306 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffea001"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000362fa"
+note = "Live L0 access for SID 0x22 DID 0x1306 RAM target 1me3b:fffea001."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022e90"
+value = "fffea001"
+note = "SID 0x22 DID 0x1306 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9f54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00033298"
+note = "Live L0 access for SID 0x22 DID 0x1306 RAM target 1nd:fffe9f54."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022e1c"
+value = "fffe9f54"
+note = "SID 0x22 DID 0x1306 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2c52"
 level = "code"

@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022fb8"
+name = "imperial-nautilus"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022fb8"
+value = "fffed8a4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c284"
+value = "00022f9c"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022f24"
+name = "fanatic-bandicoot"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022f24"
+value = "fffed2de"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f4"
+value = "00022f08"
+
+[[symbol]]
+layout = "1nd"
+address = "00022eb0"
+name = "ethereal-tapir"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022eb0"
+value = "fffed196"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e4"
+value = "00022e94"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022aa4"
+name = "chubby-hog"

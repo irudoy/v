@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022fcc"
+name = "elastic-kakapo"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022fcc"
+value = "fffed8b5"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c284"
+value = "00022f9c"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022f38"
+name = "rational-mandrill"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022f38"
+value = "fffed2ef"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f4"
+value = "00022f08"
+
+[[symbol]]
+layout = "1nd"
+address = "00022ec4"
+name = "judicious-otter"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022ec4"
+value = "fffed1a3"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e4"
+value = "00022e94"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022ab8"
+name = "enlightened-puffin"

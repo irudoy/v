@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022dc8"
+name = "truthful-narwhal"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022dc8"
+value = "fffeaf38"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c560"
+value = "00022d78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022d34"
+name = "transparent-crow"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022d34"
+value = "fffeac08"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5d0"
+value = "00022ce4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022cc0"
+name = "curly-dove"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022cc0"
+value = "fffeaac8"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385c0"
+value = "00022c70"
+
+[[symbol]]
+layout = "7mfk"
+address = "000228ec"
+name = "puzzling-snail"

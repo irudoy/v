@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022bc0"
+name = "opalescent-mouflon"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022bc0"
+value = "fffed669"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c574"
+value = "00022b78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022b2c"
+name = "radical-chachalaca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022b2c"
+value = "fffed0e1"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5e4"
+value = "00022ae4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022ab8"
+name = "solemn-copperhead"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022ab8"
+value = "fffecfe1"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385d4"
+value = "00022a70"
+
+[[symbol]]
+layout = "7mfk"
+address = "000226f4"
+name = "radiant-malkoha"

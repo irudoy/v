@@ -196,6 +196,57 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffea13e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0003730c"
+note = "Live L0 access for SID 0x22 DID 0x130b RAM target 1ek7a:fffea13e."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f4c"
+value = "fffea13e"
+note = "SID 0x22 DID 0x130b table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffea006"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000363a0"
+note = "Live L0 access for SID 0x22 DID 0x130b RAM target 1me3b:fffea006."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022eb8"
+value = "fffea006"
+note = "SID 0x22 DID 0x130b table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9f59"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000333bc"
+note = "Live L0 access for SID 0x22 DID 0x130b RAM target 1nd:fffe9f59."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022e44"
+value = "fffe9f59"
+note = "SID 0x22 DID 0x130b table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2c57"
 former = ["pretty-caracal/ram/7mfk-ffff2c57"]

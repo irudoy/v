@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022d00"
+name = "vivid-bandicoot"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022d00"
+value = "fffe8fca"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c574"
+value = "00022b78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022c6c"
+name = "proficient-polecat"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022c6c"
+value = "fffe8fce"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5e4"
+value = "00022ae4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022bf8"
+name = "ultraviolet-muskox"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022bf8"
+value = "fffe900e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385d4"
+value = "00022a70"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022834"
+name = "cooperative-eagle"

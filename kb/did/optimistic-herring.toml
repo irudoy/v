@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00023170"
+name = "succinct-goshawk"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00023170"
+value = "fffed68c"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c280"
+value = "000230e4"
+
+[[symbol]]
+layout = "1me3b"
+address = "000230dc"
+name = "turquoise-frigatebird"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:000230dc"
+value = "fffed0fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f0"
+value = "00023050"
+
+[[symbol]]
+layout = "1nd"
+address = "00023068"
+name = "carmine-woodpecker"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00023068"
+value = "fffecffb"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e0"
+value = "00022fdc"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022c3c"
+name = "optimistic-herring"

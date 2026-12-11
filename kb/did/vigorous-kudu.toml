@@ -1,0 +1,21 @@
+[[symbol]]
+layout = "1nd"
+address = "00022ad8"
+name = "marigold-coucal"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022ad8"
+value = "fffe8180"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385d4"
+value = "00022a70"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022714"
+name = "vigorous-kudu"

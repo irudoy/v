@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00023050"
+name = "curvy-unicorn"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00023050"
+value = "fffebc93 0001376d"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c264"
+value = "00023020"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022fbc"
+name = "lovely-dalmatian"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022fbc"
+value = "fffeb90b 000132f5"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2d4"
+value = "00022f8c"
+
+[[symbol]]
+layout = "1nd"
+address = "00022f48"
+name = "turquoise-toucanet"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022f48"
+value = "fffeb7ab 000135c9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382c4"
+value = "00022f18"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022b3c"
+name = "zippy-skylark"

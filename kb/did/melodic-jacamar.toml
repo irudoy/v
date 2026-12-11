@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022bd8"
+name = "peculiar-lorikeet"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022bd8"
+value = "fffe8208"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c574"
+value = "00022b78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022b44"
+name = "hungry-axolotl"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022b44"
+value = "fffe81e4"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5e4"
+value = "00022ae4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022ad0"
+name = "optimistic-caracal"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022ad0"
+value = "fffe81fc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385d4"
+value = "00022a70"
+
+[[symbol]]
+layout = "7mfk"
+address = "0002270c"
+name = "melodic-jacamar"

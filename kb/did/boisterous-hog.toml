@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022dfc"
+name = "mustard-binturong"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022dfc"
+value = "0000966e"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c560"
+value = "00022d78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022d68"
+name = "lilac-lobster"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022d68"
+value = "00009518"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5d0"
+value = "00022ce4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022cf4"
+name = "agate-bird"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022cf4"
+value = "00009452"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385c0"
+value = "00022c70"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022920"
+name = "boisterous-hog"

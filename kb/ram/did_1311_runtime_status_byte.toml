@@ -35,6 +35,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffea13f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00037310"
+note = "Live L0 access for SID 0x22 DID 0x1311 RAM target 1ek7a:fffea13f."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f7c"
+value = "fffea13f"
+note = "SID 0x22 DID 0x1311 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffea007"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000363a4"
+note = "Live L0 access for SID 0x22 DID 0x1311 RAM target 1me3b:fffea007."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022ee8"
+value = "fffea007"
+note = "SID 0x22 DID 0x1311 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9f5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000333c0"
+note = "Live L0 access for SID 0x22 DID 0x1311 RAM target 1nd:fffe9f5a."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022e74"
+value = "fffe9f5a"
+note = "SID 0x22 DID 0x1311 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2c58"
 former = ["slim-mouse/ram/7mfk-ffff2c58"]

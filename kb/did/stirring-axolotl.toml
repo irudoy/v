@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022c1c"
+name = "charming-pelican"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022c1c"
+value = "fffec190"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c574"
+value = "00022b78"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022b88"
+name = "raspberry-ibis"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022b88"
+value = "fffebdcc"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5e4"
+value = "00022ae4"
+
+[[symbol]]
+layout = "1nd"
+address = "00022b14"
+name = "mellow-caterpillar"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022b14"
+value = "fffebc54"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385d4"
+value = "00022a70"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022750"
+name = "stirring-axolotl"

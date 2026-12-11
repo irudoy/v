@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022f44"
+name = "flawless-beagle"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022f44"
+value = "fffea13d 00013723"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c548"
+value = "00022ef4"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022eb0"
+name = "hypnotic-magpie"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022eb0"
+value = "fffea005 000132bb"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5b8"
+value = "00022e60"
+
+[[symbol]]
+layout = "1nd"
+address = "00022e3c"
+name = "cyber-woodlouse"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022e3c"
+value = "fffe9f58 0001358f"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385a8"
+value = "00022dec"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022a30"
+name = "viridian-wildebeest"

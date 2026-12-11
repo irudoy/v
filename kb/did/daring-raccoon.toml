@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00023164"
+name = "lovely-falcon"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00023164"
+value = "00013aa9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c280"
+value = "000230e4"
+
+[[symbol]]
+layout = "1me3b"
+address = "000230d0"
+name = "cute-poodle"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:000230d0"
+value = "000135e9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f0"
+value = "00023050"
+
+[[symbol]]
+layout = "1nd"
+address = "0002305c"
+name = "mellow-raccoon"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:0002305c"
+value = "00013875"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e0"
+value = "00022fdc"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022c30"
+name = "daring-raccoon"

@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "000230fc"
+name = "zealous-earthworm"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:000230fc"
+value = "fffed690"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c280"
+value = "000230e4"
+
+[[symbol]]
+layout = "1me3b"
+address = "00023068"
+name = "chocolate-crow"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00023068"
+value = "fffed100"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f0"
+value = "00023050"
+
+[[symbol]]
+layout = "1nd"
+address = "00022ff4"
+name = "hopeful-marmot"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022ff4"
+value = "fffecfff"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e0"
+value = "00022fdc"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022bc8"
+name = "laughing-trout"

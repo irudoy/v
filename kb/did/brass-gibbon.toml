@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "000231e0"
+name = "visionary-fulmar"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:000231e0"
+value = "000230e3"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c280"
+value = "000230e4"
+
+[[symbol]]
+layout = "1me3b"
+address = "0002314c"
+name = "pragmatic-orca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:0002314c"
+value = "0002304f"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f0"
+value = "00023050"
+
+[[symbol]]
+layout = "1nd"
+address = "000230d8"
+name = "heretic-numbat"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:000230d8"
+value = "00022fdb"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e0"
+value = "00022fdc"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022cac"
+name = "brass-gibbon"

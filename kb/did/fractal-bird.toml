@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022ff8"
+name = "cautious-prawn"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022ff8"
+value = "fffecd7f"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c284"
+value = "00022f9c"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022f64"
+name = "ninja-lynx"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022f64"
+value = "fffec8c9"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b2f4"
+value = "00022f08"
+
+[[symbol]]
+layout = "1nd"
+address = "00022ef0"
+name = "dazzling-mackerel"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022ef0"
+value = "fffec777"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000382e4"
+value = "00022e94"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022ae4"
+name = "fractal-bird"

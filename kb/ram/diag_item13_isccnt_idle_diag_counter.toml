@@ -7,6 +7,57 @@ block = "sensor_monitors/block"
 unit = "count"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffec56a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010ac08"
+note = "Live L0 access for SID 0x22 DID 0x1241 RAM target 1ek7a:fffec56a."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022e7c"
+value = "fffec56a"
+note = "SID 0x22 DID 0x1241 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffec0d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f6f02"
+note = "Live L0 access for SID 0x22 DID 0x1241 RAM target 1me3b:fffec0d0."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022de8"
+value = "fffec0d0"
+note = "SID 0x22 DID 0x1241 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffebf88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ea6ea"
+note = "Live L0 access for SID 0x22 DID 0x1241 RAM target 1nd:fffebf88."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022d74"
+value = "fffebf88"
+note = "SID 0x22 DID 0x1241 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff4956"
 level = "code"

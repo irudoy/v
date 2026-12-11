@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022f0c"
+name = "tunneling-spaniel"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022f0c"
+value = "fffeaa9d 00013b3a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c548"
+value = "00022ef4"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022e78"
+name = "magnificent-dingo"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022e78"
+value = "fffea7e5 0001368a"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5b8"
+value = "00022e60"
+
+[[symbol]]
+layout = "1nd"
+address = "00022e04"
+name = "mighty-booby"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022e04"
+value = "fffea6f9 00013906"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385a8"
+value = "00022dec"
+
+[[symbol]]
+layout = "7mfk"
+address = "000229f8"
+name = "impartial-toad"

@@ -1,4 +1,21 @@
 [[symbol]]
+layout = "1nd"
+address = "fffe8180"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00045afe"
+note = "Live L0 access for SID 0x22 DID 0x111a RAM target 1nd:fffe8180."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022ad8"
+value = "fffe8180"
+note = "SID 0x22 DID 0x111a table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff118c"
 level = "code"

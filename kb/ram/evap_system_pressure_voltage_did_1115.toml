@@ -7,6 +7,40 @@ block = "evap/block"
 unit = "V"
 
 [[symbol]]
+layout = "1me3b"
+address = "fffe8128"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004a842"
+note = "Live L0 access for SID 0x22 DID 0x1115 RAM target 1me3b:fffe8128."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022b38"
+value = "fffe8128"
+note = "SID 0x22 DID 0x1115 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe8138"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00047338"
+note = "Live L0 access for SID 0x22 DID 0x1115 RAM target 1nd:fffe8138."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022ac4"
+value = "fffe8138"
+note = "SID 0x22 DID 0x1115 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff1144"
 level = "code"

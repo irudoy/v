@@ -1,0 +1,55 @@
+[[symbol]]
+layout = "1ek7a"
+address = "00022f7c"
+name = "placid-whippet"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1ek7a:00022f7c"
+value = "fffea13f 00013725"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0003c548"
+value = "00022ef4"
+
+[[symbol]]
+layout = "1me3b"
+address = "00022ee8"
+name = "messy-jaguarundi"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1me3b:00022ee8"
+value = "fffea007 000132bd"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0003b5b8"
+value = "00022e60"
+
+[[symbol]]
+layout = "1nd"
+address = "00022e74"
+name = "loutish-toucan"
+level = "code"
+
+[[symbol.evidence]]
+kind = "did-table"
+supports = "identity"
+at = "1nd:00022e74"
+value = "fffe9f5a 00013591"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000385a8"
+value = "00022dec"
+
+[[symbol]]
+layout = "7mfk"
+address = "00022a68"
+name = "independent-partridge"

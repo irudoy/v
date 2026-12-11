@@ -6,6 +6,57 @@ block = "can_network/block"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffeb6b9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e846c"
+note = "Live L0 access for SID 0x22 DID 0x130f RAM target 1ek7a:fffeb6b9."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f6c"
+value = "fffeb6b9"
+note = "SID 0x22 DID 0x130f table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeb383"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000dded6"
+note = "Live L0 access for SID 0x22 DID 0x130f RAM target 1me3b:fffeb383."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022ed8"
+value = "fffeb383"
+note = "SID 0x22 DID 0x130f table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb23f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d38ac"
+note = "Live L0 access for SID 0x22 DID 0x130f RAM target 1nd:fffeb23f."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022e64"
+value = "fffeb23f"
+note = "SID 0x22 DID 0x130f table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff3d0d"
 level = "code"

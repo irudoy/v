@@ -6,6 +6,57 @@ block = "o2_catalyst/block"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffebc96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000eab5e"
+note = "Live L0 access for SID 0x22 DID 0x150f RAM target 1ek7a:fffebc96."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00023098"
+value = "fffebc96"
+note = "SID 0x22 DID 0x150f table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeb90e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e0606"
+note = "Live L0 access for SID 0x22 DID 0x150f RAM target 1me3b:fffeb90e."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00023004"
+value = "fffeb90e"
+note = "SID 0x22 DID 0x150f table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb7ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d5ed2"
+note = "Live L0 access for SID 0x22 DID 0x150f RAM target 1nd:fffeb7ae."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022f90"
+value = "fffeb7ae"
+note = "SID 0x22 DID 0x150f table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff414a"
 level = "code"

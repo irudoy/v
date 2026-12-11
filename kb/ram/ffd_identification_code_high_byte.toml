@@ -1,4 +1,55 @@
 [[symbol]]
+layout = "1ek7a"
+address = "fffed892"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ca340"
+note = "Live L0 access for SID 0x22 DID 0x141c RAM target 1ek7a:fffed892."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0002300c"
+value = "fffed892"
+note = "SID 0x22 DID 0x141c table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffed2cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000c5326"
+note = "Live L0 access for SID 0x22 DID 0x141c RAM target 1me3b:fffed2cc."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022f78"
+value = "fffed2cc"
+note = "SID 0x22 DID 0x141c table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffed184"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000bba82"
+note = "Live L0 access for SID 0x22 DID 0x141c RAM target 1nd:fffed184."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022f04"
+value = "fffed184"
+note = "SID 0x22 DID 0x141c table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff56dc"
 level = "code"

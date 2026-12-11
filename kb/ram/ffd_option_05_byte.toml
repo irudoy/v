@@ -6,6 +6,57 @@ block = "dtc_manager/block"
 unit = "raw"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffecd7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ce780"
+note = "Live L0 access for SID 0x22 DID 0x1416 RAM target 1ek7a:fffecd7e."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022ff4"
+value = "fffecd7e"
+note = "SID 0x22 DID 0x1416 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffec8c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000c95d2"
+note = "Live L0 access for SID 0x22 DID 0x1416 RAM target 1me3b:fffec8c8."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022f60"
+value = "fffec8c8"
+note = "SID 0x22 DID 0x1416 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffec776"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000bfa82"
+note = "Live L0 access for SID 0x22 DID 0x1416 RAM target 1nd:fffec776."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022eec"
+value = "fffec776"
+note = "SID 0x22 DID 0x1416 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff513e"
 level = "code"

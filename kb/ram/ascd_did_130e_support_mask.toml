@@ -29,6 +29,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe9c22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:001588be"
+note = "Live L0 access for SID 0x22 DID 0x130e RAM target 1ek7a:fffe9c22."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f68"
+value = "fffe9c22"
+note = "SID 0x22 DID 0x130e table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe9b8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00137078"
+note = "Live L0 access for SID 0x22 DID 0x130e RAM target 1me3b:fffe9b8c."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022ed4"
+value = "fffe9b8c"
+note = "SID 0x22 DID 0x130e table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9ad0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00129c5e"
+note = "Live L0 access for SID 0x22 DID 0x130e RAM target 1nd:fffe9ad0."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022e60"
+value = "fffe9ad0"
+note = "SID 0x22 DID 0x130e table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2a82"
 former = ["tiny-spider/ram/7mfk-ffff2a82"]

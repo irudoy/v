@@ -91,6 +91,57 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffea13d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000372c8"
+note = "Live L0 access for SID 0x22 DID 0x130a RAM target 1ek7a:fffea13d."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f44"
+value = "fffea13d"
+note = "SID 0x22 DID 0x130a table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffea005"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003635c"
+note = "Live L0 access for SID 0x22 DID 0x130a RAM target 1me3b:fffea005."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022eb0"
+value = "fffea005"
+note = "SID 0x22 DID 0x130a table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9f58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00033378"
+note = "Live L0 access for SID 0x22 DID 0x130a RAM target 1nd:fffe9f58."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022e3c"
+value = "fffe9f58"
+note = "SID 0x22 DID 0x130a table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2c56"
 former = ["nano-axolotl/ram/7mfk-ffff2c56"]

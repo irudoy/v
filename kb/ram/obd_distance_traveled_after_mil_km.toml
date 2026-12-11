@@ -6,6 +6,57 @@ block = "vehicle_speed/block"
 unit = "km"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffed5e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00045b8a"
+note = "Live L0 access for SID 0x22 DID 0x1203 RAM target 1ek7a:fffed5e8."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022d84"
+value = "fffed5e8"
+note = "SID 0x22 DID 0x1203 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffed090"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00044a72"
+note = "Live L0 access for SID 0x22 DID 0x1203 RAM target 1me3b:fffed090."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022cf0"
+value = "fffed090"
+note = "SID 0x22 DID 0x1203 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffecf94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000418d0"
+note = "Live L0 access for SID 0x22 DID 0x1203 RAM target 1nd:fffecf94."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022c7c"
+value = "fffecf94"
+note = "SID 0x22 DID 0x1203 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff5604"
 level = "code"

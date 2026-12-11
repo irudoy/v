@@ -44,6 +44,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe9c8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00119be8"
+note = "Live L0 access for SID 0x22 DID 0x1149 RAM target 1ek7a:fffe9c8e."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022c9c"
+value = "fffe9c8e"
+note = "SID 0x22 DID 0x1149 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe9bbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00105bb0"
+note = "Live L0 access for SID 0x22 DID 0x1149 RAM target 1me3b:fffe9bbe."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022c08"
+value = "fffe9bbe"
+note = "SID 0x22 DID 0x1149 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9b06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f9cc0"
+note = "Live L0 access for SID 0x22 DID 0x1149 RAM target 1nd:fffe9b06."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022b94"
+value = "fffe9b06"
+note = "SID 0x22 DID 0x1149 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2abc"
 former = ["utopian-bug/ram/7mfk-ffff2abc"]

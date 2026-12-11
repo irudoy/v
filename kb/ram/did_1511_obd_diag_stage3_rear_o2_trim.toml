@@ -6,6 +6,23 @@ block = "o2_catalyst/block"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffebc9b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:001351ee"
+note = "Live L0 access for SID 0x22 DID 0x1511 RAM target 1ek7a:fffebc9b."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000230a8"
+value = "fffebc9b"
+note = "SID 0x22 DID 0x1511 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff414f"
 level = "code"

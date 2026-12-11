@@ -43,6 +43,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffeaa9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00037042"
+note = "Live L0 access for SID 0x22 DID 0x1302 RAM target 1ek7a:fffeaa9c."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f04"
+value = "fffeaa9c"
+note = "SID 0x22 DID 0x1302 table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffea7e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00036176"
+note = "Live L0 access for SID 0x22 DID 0x1302 RAM target 1me3b:fffea7e4."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022e70"
+value = "fffea7e4"
+note = "SID 0x22 DID 0x1302 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffea6f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0003313a"
+note = "Live L0 access for SID 0x22 DID 0x1302 RAM target 1nd:fffea6f8."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022dfc"
+value = "fffea6f8"
+note = "SID 0x22 DID 0x1302 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff3342"
 former = ["organic-cow/ram/7mfk-ffff3342"]

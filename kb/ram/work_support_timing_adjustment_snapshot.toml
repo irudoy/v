@@ -135,6 +135,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffed670"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00079f98"
+note = "Live L0 access for SID 0x22 DID 0x112d RAM target 1ek7a:fffed670."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022c2c"
+value = "fffed670"
+note = "SID 0x22 DID 0x112d table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffed0e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000789b6"
+note = "Live L0 access for SID 0x22 DID 0x112d RAM target 1me3b:fffed0e8."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022b98"
+value = "fffed0e8"
+note = "SID 0x22 DID 0x112d table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffecfe8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00074576"
+note = "Live L0 access for SID 0x22 DID 0x112d RAM target 1nd:fffecfe8."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022b24"
+value = "fffecfe8"
+note = "SID 0x22 DID 0x112d table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff564c"
 former = ["cryptic-honeybee/ram/7mfk-ffff564c"]

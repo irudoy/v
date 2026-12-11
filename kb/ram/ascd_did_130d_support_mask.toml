@@ -29,6 +29,57 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe9c21"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0015883e"
+note = "Live L0 access for SID 0x22 DID 0x130d RAM target 1ek7a:fffe9c21."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022f60"
+value = "fffe9c21"
+note = "SID 0x22 DID 0x130d table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe9b8b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00137042"
+note = "Live L0 access for SID 0x22 DID 0x130d RAM target 1me3b:fffe9b8b."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022ecc"
+value = "fffe9b8b"
+note = "SID 0x22 DID 0x130d table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9acf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00129c28"
+note = "Live L0 access for SID 0x22 DID 0x130d RAM target 1nd:fffe9acf."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022e58"
+value = "fffe9acf"
+note = "SID 0x22 DID 0x130d table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2a81"
 former = ["peach-asp/ram/7mfk-ffff2a81"]

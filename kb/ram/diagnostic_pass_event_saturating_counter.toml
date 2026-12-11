@@ -18,6 +18,57 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffed174"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00126310"
+note = "Live L0 access for SID 0x22 DID 0x123e RAM target 1ek7a:fffed174."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022e70"
+value = "fffed174"
+note = "SID 0x22 DID 0x123e table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffecc80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00111008"
+note = "Live L0 access for SID 0x22 DID 0x123e RAM target 1me3b:fffecc80."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022ddc"
+value = "fffecc80"
+note = "SID 0x22 DID 0x123e table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffecb34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:001053d8"
+note = "Live L0 access for SID 0x22 DID 0x123e RAM target 1nd:fffecb34."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022d68"
+value = "fffecb34"
+note = "SID 0x22 DID 0x123e table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff54ea"
 former = ["steadfast-chicken/ram/7mfk-ffff54ea"]

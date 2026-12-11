@@ -66,6 +66,40 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "fffe81e5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0012c22e"
+note = "Live L0 access for SID 0x22 DID 0x1119 RAM target 1me3b:fffe81e5."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022b48"
+value = "fffe81e5"
+note = "SID 0x22 DID 0x1119 table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe81fd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0011f7a6"
+note = "Live L0 access for SID 0x22 DID 0x1119 RAM target 1nd:fffe81fd."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022ad4"
+value = "fffe81fd"
+note = "SID 0x22 DID 0x1119 table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff22c5"
 former = ["attentive-tarantula/ram/7mfk-ffff22c5"]

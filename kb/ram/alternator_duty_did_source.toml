@@ -2,6 +2,57 @@ level = "code"
 block = "alternator_charging/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe92fd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:001438a0"
+note = "Live L0 access for SID 0x22 DID 0x117b RAM target 1ek7a:fffe92fd."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022d64"
+value = "fffe92fd"
+note = "SID 0x22 DID 0x117b table entry pointer."
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe9301"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00123224"
+note = "Live L0 access for SID 0x22 DID 0x117b RAM target 1me3b:fffe9301."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022cd0"
+value = "fffe9301"
+note = "SID 0x22 DID 0x117b table entry pointer."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9332"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00116e0c"
+note = "Live L0 access for SID 0x22 DID 0x117b RAM target 1nd:fffe9332."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022c5c"
+value = "fffe9332"
+note = "SID 0x22 DID 0x117b table entry pointer."
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2332"
 level = "code"
