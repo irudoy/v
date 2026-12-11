@@ -4,6 +4,19 @@ rpm_div_12p5_selected_word ffff114a in 00041750."""
 unit = "RPM/12.5"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001800e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006954c"
+to = "1me3b:000681fc"
+count = 1
+value = 53
+
+[[symbol]]
 layout = "1me3b"
 address = "00017616"
 level = "code"

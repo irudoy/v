@@ -98,6 +98,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000145c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000a7658"
+to = "1me3b:000a3b28"
+count = 1
+value = 87
+
+[[symbol]]
 layout = "1me3b"
 address = "00014154"
 former = ["quick-gaur/tbl/1me3b-00014154"]

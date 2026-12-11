@@ -8,6 +8,19 @@ it.""",
 ]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001387c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00083978"
+to = "1me3b:0008253c"
+count = 1
+value = 60
+
+[[symbol]]
 layout = "1me3b"
 address = "00013404"
 level = "code"

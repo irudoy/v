@@ -47,6 +47,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013db6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006fe78"
+to = "1me3b:0006eb62"
+count = 1
+value = 26
+
+[[symbol]]
 layout = "1me3b"
 address = "000138f6"
 former = ["tiny-mayfly/tbl/1me3b-000138f6"]

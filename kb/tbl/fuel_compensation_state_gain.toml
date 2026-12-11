@@ -31,6 +31,18 @@ storage = "uint8"
 emit = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013e6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ek7a:00013e6e"
+to = "1me3b:000139ae"
+sha256 = "3912446edf778b106873d5d1a0a3c12a433b34a6f91730c7c1d3d6511480be7c"
+
+[[symbol]]
 layout = "1me3b"
 address = "000139ae"
 level = "code"

@@ -24,6 +24,19 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 [[symbol]]
+layout = "1ek7a"
+address = "000146ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00138e12"
+to = "1me3b:0011a394"
+count = 1
+value = 3
+
+[[symbol]]
 layout = "1me3b"
 address = "00014272"
 level = "code"

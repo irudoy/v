@@ -9,6 +9,19 @@ scale = "x"
 to_raw = "x"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013958"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00047e82"
+to = "1me3b:00046ba0"
+count = 1
+value = 28
+
+[[symbol]]
 layout = "1me3b"
 address = "00013478"
 former = ["burgundy-corgi/axis/1me3b-00013478"]

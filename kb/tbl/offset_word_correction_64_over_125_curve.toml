@@ -96,6 +96,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013cb6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000a60a2"
+to = "1me3b:000a256a"
+count = 1
+value = 120
+
+[[symbol]]
 layout = "1me3b"
 address = "00013806"
 former = ["airborne-agouti/tbl/1me3b-00013806"]

@@ -53,6 +53,19 @@ to_raw = "x*50"
 scale_level = "candidate"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00017bfe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005b430"
+to = "1me3b:0005a13c"
+count = 1
+value = 318
+
+[[symbol]]
 layout = "1me3b"
 address = "00017196"
 level = "code"

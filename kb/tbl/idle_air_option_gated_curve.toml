@@ -25,6 +25,18 @@ rows = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001472a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ek7a:0001472a"
+to = "1me3b:000142aa"
+sha256 = "346d47804e7841060720471c6788572471a2411158226718bfadf884308c26a1"
+
+[[symbol]]
 layout = "1me3b"
 address = "000142aa"
 

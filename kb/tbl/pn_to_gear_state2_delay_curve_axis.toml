@@ -4,6 +4,19 @@ switch_state_2_aux_lookup_voltage_gate_curve (00012ae2) in \
 discrete_switch_input_state_builder (00038618)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001474a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00043a9e"
+to = "1me3b:00042aae"
+count = 1
+value = 19
+
+[[symbol]]
 layout = "1me3b"
 address = "000142da"
 former = ["bulky-tamarin/tbl/1me3b-000142da"]

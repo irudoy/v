@@ -2,12 +2,26 @@ title = "MAF range computation admission byte"
 summary = """
 Stock 0x0f. The coordinator runs its MAF range calculation and classifier \
 when bit 2 is set."""
+home = "1me3b"
 role = "threshold"
 block = "maf_monitors/block"
 access = "compare"
 cols = 1
 rows = 1
 storage = "uint8"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0001ba0f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000cfba4"
+to = "1me3b:000ca6cc"
+count = 1
+value = 256
 
 [[symbol]]
 layout = "1me3b"

@@ -53,6 +53,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001405e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000786e6"
+to = "1me3b:00077064"
+count = 1
+value = 12
+
+[[symbol]]
 layout = "1me3b"
 address = "00013bb6"
 former = ["wise-lemur/tbl/1me3b-00013bb6"]

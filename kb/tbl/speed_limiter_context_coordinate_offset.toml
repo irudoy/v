@@ -21,6 +21,19 @@ storage = "int8"
 emit = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000823b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000b4188"
+to = "1me3b:000afee6"
+count = 1
+value = 49
+
+[[symbol]]
 layout = "1me3b"
 address = "00008230"
 level = "code"

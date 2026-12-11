@@ -81,6 +81,19 @@ identity = [
 ]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00016bec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000b45e8"
+to = "1me3b:000b0364"
+count = 1
+value = 188
+
+[[symbol]]
 layout = "1me3b"
 address = "00016464"
 level = "code"

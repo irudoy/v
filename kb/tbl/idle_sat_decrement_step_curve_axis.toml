@@ -4,6 +4,19 @@ idle_saturating_decrement_step_curve (0001200e) in \
 idle_target_floor_and_work_support_adjustment (000420b8)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013ece"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006a2b4"
+to = "1me3b:00068f62"
+count = 1
+value = 20
+
+[[symbol]]
 layout = "1me3b"
 address = "00013a0e"
 former = ["victorious-manatee/tbl/1me3b-00013a0e"]

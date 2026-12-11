@@ -106,6 +106,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013fce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000692ba"
+to = "1me3b:00067f76"
+count = 1
+value = 108
+
+[[symbol]]
 layout = "1me3b"
 address = "00013b1e"
 former = ["purple-pogona/tbl/1me3b-00013b1e"]

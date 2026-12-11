@@ -98,6 +98,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013fde"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000342a0"
+to = "1me3b:0003355c"
+count = 1
+value = 14
+
+[[symbol]]
 layout = "1me3b"
 address = "00013b2e"
 former = ["satisfied-orangutan/tbl/1me3b-00013b2e"]

@@ -11,6 +11,19 @@ scale = "x"
 to_raw = "x"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00008324"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000492dc"
+to = "1me3b:00047fac"
+count = 1
+value = 51
+
+[[symbol]]
 layout = "1me3b"
 address = "00008311"
 

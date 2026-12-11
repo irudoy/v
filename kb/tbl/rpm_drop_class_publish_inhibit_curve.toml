@@ -115,6 +115,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013d62"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0004c7e4"
+to = "1me3b:0004b19c"
+count = 1
+value = 143
+
+[[symbol]]
 layout = "1me3b"
 address = "000138a2"
 former = ["brilliant-bug/tbl/1me3b-000138a2"]

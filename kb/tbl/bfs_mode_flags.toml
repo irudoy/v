@@ -21,6 +21,19 @@ storage = "uint8"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00008cbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00048b28"
+to = "1me3b:00047814"
+count = 1
+value = 341
+
+[[symbol]]
 layout = "1me3b"
 address = "00008c46"
 

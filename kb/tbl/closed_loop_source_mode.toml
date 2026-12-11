@@ -12,6 +12,19 @@ block = "fuel_closed_loop/block"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000891c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00093df0"
+to = "1me3b:00092608"
+count = 1
+value = 223
+
+[[symbol]]
 layout = "1me3b"
 address = "000088b3"
 

@@ -76,6 +76,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014428"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00068fb8"
+to = "1me3b:00067c74"
+count = 1
+value = 289
+
+[[symbol]]
 layout = "1me3b"
 address = "00013fa8"
 former = ["bold-gecko/tbl/1me3b-00013fa8"]

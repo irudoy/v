@@ -9,6 +9,19 @@ scale = "x"
 to_raw = "x"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013928"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00047f80"
+to = "1me3b:00046c62"
+count = 1
+value = 78
+
+[[symbol]]
 layout = "1me3b"
 address = "00013468"
 former = ["mottled-rattlesnake/axis/1me3b-00013468"]

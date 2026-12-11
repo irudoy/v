@@ -18,6 +18,19 @@ fields = ["kind", "units", "scale_expr", "to_byte"]
 notes = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001bd46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000b088a"
+to = "1me3b:000ac952"
+count = 1
+value = 78
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b308"
 level = "code"

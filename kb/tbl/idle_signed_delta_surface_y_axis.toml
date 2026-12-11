@@ -4,6 +4,19 @@ summary = """
 idle_scaled_map_correction_update (00044500)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "000180ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006d5b8"
+to = "1me3b:0006c2c8"
+count = 1
+value = 86
+
+[[symbol]]
 layout = "1me3b"
 address = "000176b6"
 former = ["merry-bird/tbl/1me3b-000176b6"]

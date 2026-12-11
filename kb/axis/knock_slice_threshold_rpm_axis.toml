@@ -5,6 +5,19 @@ to_raw = "x/12.5"
 scale_level = "code"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001767e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00073d6e"
+to = "1me3b:00072786"
+count = 1
+value = 17
+
+[[symbol]]
 layout = "1me3b"
 address = "00016c46"
 former = ["fiery-urchin/axis/1me3b-00016c46"]

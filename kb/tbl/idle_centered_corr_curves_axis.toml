@@ -5,6 +5,19 @@ idle_correction_reset_gate_curve (00012c1a) in \
 idle_centered_curve_weighted_correction (00046c70)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013a19"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00070614"
+to = "1me3b:0006f288"
+count = 1
+value = 12
+
+[[symbol]]
 layout = "1me3b"
 address = "00013559"
 former = ["slim-jaybird/tbl/1me3b-00013559"]

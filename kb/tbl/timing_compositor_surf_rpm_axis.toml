@@ -10,6 +10,19 @@ to_raw = "x/12.5"
 scale_level = "code"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000165bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000774fc"
+to = "1me3b:00075e80"
+count = 1
+value = 33
+
+[[symbol]]
 layout = "1me3b"
 address = "00015e94"
 former = ["gleaming-woodlouse/tbl/1me3b-00015e94"]

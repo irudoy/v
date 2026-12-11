@@ -39,6 +39,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014e72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000a57a4"
+to = "1me3b:000a1c6c"
+count = 1
+value = 313
+
+[[symbol]]
 layout = "1me3b"
 address = "00014a42"
 former = ["daffy-lorikeet/tbl/1me3b-00014a42"]

@@ -24,6 +24,19 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001423e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00069460"
+to = "1me3b:00068110"
+count = 1
+value = 59
+
+[[symbol]]
 layout = "1me3b"
 address = "00013db6"
 former = ["hidden-rat/tbl/1me3b-00013db6"]

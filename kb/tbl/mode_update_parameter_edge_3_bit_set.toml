@@ -29,6 +29,19 @@ rows = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000147de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00099ab8"
+to = "1me3b:0009603a"
+count = 1
+value = 70
+
+[[symbol]]
 layout = "1me3b"
 address = "0001436e"
 note = """

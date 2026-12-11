@@ -51,6 +51,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014732"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00043a9e"
+to = "1me3b:00042aae"
+count = 1
+value = 19
+
+[[symbol]]
 layout = "1me3b"
 address = "000142ba"
 former = ["asparagus-angelfish/tbl/1me3b-000142ba"]

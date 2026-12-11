@@ -79,6 +79,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013ed6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00034b18"
+to = "1me3b:00033dbe"
+count = 1
+value = 28
+
+[[symbol]]
 layout = "1me3b"
 address = "00013a16"
 former = ["fancy-hyena/tbl/1me3b-00013a16"]

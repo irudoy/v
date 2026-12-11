@@ -5,6 +5,19 @@ idle_gate_curve_and_signed_corridor_update (00041750)."""
 level = "code"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000180be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000696c8"
+to = "1me3b:00068378"
+count = 1
+value = 215
+
+[[symbol]]
 layout = "1me3b"
 address = "000176c6"
 level = "code"

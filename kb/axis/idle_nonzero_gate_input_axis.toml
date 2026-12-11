@@ -18,6 +18,19 @@ fields = ["kind", "units", "scale_expr", "to_byte"]
 notes = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00016c6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000692ba"
+to = "1me3b:00067f76"
+count = 1
+value = 108
+
+[[symbol]]
 layout = "1me3b"
 address = "000164c4"
 former = ["silver-elephant/axis/1me3b-000164c4"]

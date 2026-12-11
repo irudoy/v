@@ -26,6 +26,18 @@ storage = "uint16"
 emit = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "000159b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ek7a:000159b6"
+to = "1me3b:00015356"
+sha256 = "c10c4b2df8cba7ee162ee82dc5efbb9402acc03f2f4bf482395b1fdd3bffa850"
+
+[[symbol]]
 layout = "1me3b"
 address = "00015356"
 level = "code"

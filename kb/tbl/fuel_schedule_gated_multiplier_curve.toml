@@ -17,11 +17,25 @@ moves fffed096 toward uint16(sample << 6) with gain min(ROM8[0000830e], \
 ROM16[0000957a] (stock 56000) instead. The physical quantity of fffe8d2a, \
 and so of the curve input, is unresolved.""",
 ]
+home = "1me3b"
 role = "table"
 access = "explicit"
 cols = 16
 rows = 1
 storage = "uint8"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00013c76"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00085404"
+to = "1me3b:00083fb8"
+count = 1
+value = 227
 
 [[symbol]]
 layout = "1me3b"

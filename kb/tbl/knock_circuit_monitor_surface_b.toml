@@ -225,6 +225,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000a9ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0010c7ea"
+to = "1me3b:000f8ac8"
+count = 1
+value = 22
+
+[[symbol]]
 layout = "1me3b"
 address = "0000a904"
 

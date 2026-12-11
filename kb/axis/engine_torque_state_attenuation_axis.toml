@@ -1,4 +1,17 @@
 [[symbol]]
+layout = "1ek7a"
+address = "00013740"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0009b648"
+to = "1me3b:00097b5c"
+count = 1
+value = 114
+
+[[symbol]]
 layout = "1me3b"
 address = "000132d8"
 level = "code"

@@ -24,6 +24,19 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 
 [[symbol]]
+layout = "1ek7a"
+address = "000144e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000a693c"
+to = "1me3b:000a2e04"
+count = 1
+value = 309
+
+[[symbol]]
 layout = "1me3b"
 address = "00014058"
 former = ["stimulating-mackerel/tbl/1me3b-00014058"]

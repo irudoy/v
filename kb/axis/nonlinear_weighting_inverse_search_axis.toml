@@ -18,6 +18,19 @@ fields = ["kind", "units", "scale_expr", "to_byte"]
 notes = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013a31"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0009b7c0"
+to = "1me3b:00097cd4"
+count = 1
+value = 241
+
+[[symbol]]
 layout = "1me3b"
 address = "00013571"
 former = ["skilled-skylark/axis/1me3b-00013571"]

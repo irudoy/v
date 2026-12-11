@@ -11,6 +11,19 @@ to_raw = "(x+40)/0.625"
 scale_level = "code"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013900"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00138e12"
+to = "1me3b:0011a394"
+count = 1
+value = 3
+
+[[symbol]]
 layout = "1me3b"
 address = "00013448"
 level = "code"

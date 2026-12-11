@@ -8,6 +8,19 @@ scale = "x-50"
 to_raw = "x+50"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013908"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0008595c"
+to = "1me3b:0008450e"
+count = 1
+value = 3
+
+[[symbol]]
 layout = "1me3b"
 address = "00013450"
 level = "code"

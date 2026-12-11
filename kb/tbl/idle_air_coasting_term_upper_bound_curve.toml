@@ -64,6 +64,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013d32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00070e18"
+to = "1me3b:0006f496"
+count = 1
+value = 27
+
+[[symbol]]
 layout = "1me3b"
 address = "00013872"
 former = ["fine-panda/tbl/1me3b-00013872"]

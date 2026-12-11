@@ -10,6 +10,18 @@ points = 16
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000139fd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ek7a:000139fd"
+to = "1me3b:0001352d"
+sha256 = "a1e6c8d7476a7045b59d202532a97734220c86c08c0556c08c0b929c922ea763"
+
+[[symbol]]
 layout = "1me3b"
 address = "0001352d"
 level = "code"

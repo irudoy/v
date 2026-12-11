@@ -23,6 +23,19 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014066"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00043dbc"
+to = "1me3b:00042dcc"
+count = 1
+value = 48
+
+[[symbol]]
 layout = "1me3b"
 address = "00013bbe"
 former = ["white-jackrabbit/tbl/1me3b-00013bbe"]

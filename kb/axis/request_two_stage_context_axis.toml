@@ -14,6 +14,19 @@ points = 16
 storage = "uint16"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00017c9e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:000af25e"
+to = "1me3b:000ab332"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "1me3b"
 address = "00017236"
 

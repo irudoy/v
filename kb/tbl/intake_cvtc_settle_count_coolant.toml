@@ -28,6 +28,19 @@ fine = 1
 coarse = 10
 
 [[symbol]]
+layout = "1ek7a"
+address = "000149da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0013b6d8"
+to = "1me3b:0011cafc"
+count = 1
+value = 51
+
+[[symbol]]
 layout = "1me3b"
 address = "00014572"
 level = "code"

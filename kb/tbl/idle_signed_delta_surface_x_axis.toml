@@ -4,6 +4,19 @@ indexing signed_delta_before_percentage_gain_surface (0000d80e) in \
 idle_scaled_map_correction_update (00044500)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001807e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006d5b8"
+to = "1me3b:0006c2c8"
+count = 1
+value = 86
+
+[[symbol]]
 layout = "1me3b"
 address = "00017686"
 former = ["glossy-butterfly/tbl/1me3b-00017686"]

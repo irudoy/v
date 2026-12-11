@@ -10,6 +10,19 @@ to_raw = "(x+40)/0.625"
 scale_level = "code"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013bee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000774c8"
+to = "1me3b:00075e4c"
+count = 1
+value = 16
+
+[[symbol]]
 layout = "1me3b"
 address = "0001373e"
 former = ["poised-quokka/tbl/1me3b-0001373e"]

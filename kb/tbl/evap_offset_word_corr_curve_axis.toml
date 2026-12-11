@@ -4,6 +4,19 @@ offset_word_correction_64_over_125_curve (00011f3a) in \
 evap_purge_control_periodic_update (00069374)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013804"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000a60a2"
+to = "1me3b:000a256a"
+count = 1
+value = 120
+
+[[symbol]]
 layout = "1me3b"
 address = "0001338c"
 former = ["rampant-galago/tbl/1me3b-0001338c"]

@@ -73,6 +73,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000146da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00080848"
+to = "1me3b:0007f7d8"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "1me3b"
 address = "00014262"
 level = "code"

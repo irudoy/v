@@ -90,6 +90,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014438"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006e350"
+to = "1me3b:0006d03c"
+count = 1
+value = 207
+
+[[symbol]]
 layout = "1me3b"
 address = "00013fb8"
 former = ["gifted-koala/tbl/1me3b-00013fb8"]

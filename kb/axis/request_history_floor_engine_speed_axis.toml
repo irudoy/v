@@ -15,6 +15,19 @@ points = 8
 storage = "uint16"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001760e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000ac3b4"
+to = "1me3b:000a8480"
+count = 1
+value = 249
+
+[[symbol]]
 layout = "1me3b"
 address = "00016bd6"
 

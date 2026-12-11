@@ -13,6 +13,19 @@ points = 8
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013968"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0013b6d8"
+to = "1me3b:0011cafc"
+count = 1
+value = 51
+
+[[symbol]]
 layout = "1me3b"
 address = "00013488"
 level = "code"

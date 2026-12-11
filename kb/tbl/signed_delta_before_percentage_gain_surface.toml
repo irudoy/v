@@ -81,6 +81,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000eae4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006d5b8"
+to = "1me3b:0006c2c8"
+count = 1
+value = 86
+
+[[symbol]]
 layout = "1me3b"
 address = "0000e5fc"
 former = ["godlike-agama/tbl/1me3b-0000e5fc"]

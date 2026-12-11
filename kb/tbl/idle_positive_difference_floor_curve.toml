@@ -72,6 +72,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001458c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0006e1e4"
+to = "1me3b:0006cece"
+count = 1
+value = 7
+
+[[symbol]]
 layout = "1me3b"
 address = "0001411c"
 former = ["lush-coucal/tbl/1me3b-0001411c"]
