@@ -5,6 +5,32 @@ role = "kernel"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00005980"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00005980"
+to = "1nd:00005980"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00005980"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00005980"
+to = "jk78c:00005974"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00005974"
 level = "code"

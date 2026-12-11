@@ -1,5 +1,32 @@
 title = "dispatch -> inj_oneshot_pulse_driver; writes cylinder mask 0xFFFEB862"
+home = "1nd"
 block = "injector_output/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0007f450"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007f450"
+to = "1me3b:0007e3dc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007e3dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0007e3dc"
+to = "1nd:000799d4"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

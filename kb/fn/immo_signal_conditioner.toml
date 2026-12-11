@@ -6,7 +6,21 @@ PTR_FUN=00022310/00022318; scale/offset/clamp from ROM calibrations \
 quality/saturation bits 0xFFFE8808-8816; input to immo_channel_evaluator; \
 NOT bytewise CAN ID reception""",
 ]
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007ce84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0007ce84"
+to = "1nd:00078450"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

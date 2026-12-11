@@ -3,7 +3,21 @@ note = [
 diagnostic status (misfire/rationality) -> 0xFFFE94xx bits; Lock is one \
 input; does not touch actuators""",
 ]
+home = "1nd"
 block = "dtc_manager/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "0006bfaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0006bfaa"
+to = "1nd:00067cce"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

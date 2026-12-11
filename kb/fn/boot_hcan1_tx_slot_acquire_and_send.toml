@@ -5,6 +5,32 @@ role = "driver"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000042ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000042ce"
+to = "1nd:000042ce"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "000042ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000042ce"
+to = "jk78c:000042d6"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000042d6"
 level = "code"

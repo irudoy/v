@@ -11,6 +11,32 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b724e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000b724e"
+to = "1nd:000afda6"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "000afda6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000afda6"
+to = "jk78c:00099abc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00079dac"
 level = "code"

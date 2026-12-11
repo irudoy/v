@@ -5,6 +5,19 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00003544"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00003544"
+to = "jk78c:0000354c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "0000354c"
 level = "code"

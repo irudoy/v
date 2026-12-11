@@ -1,5 +1,19 @@
 title = "CAN0 link diagnostics"
+home = "1nd"
 block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000e918a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000e918a"
+to = "1nd:000d4596"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

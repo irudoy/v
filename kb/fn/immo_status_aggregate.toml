@@ -3,7 +3,34 @@ note = [
 DTC aggregate: writes 0xFFFED704 bit0x10; clears when Lock 0xFFFEB852&2 is \
 valid plus 0xFFFEB8C8&0x40; sets from DTC faults 0xFFFED4F2/F5/0xFFFED32D""",
 ]
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0004a8ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0004a8ec"
+to = "1me3b:000495bc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000495bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000495bc"
+to = "1nd:00045f30"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

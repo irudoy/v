@@ -9,6 +9,32 @@ role = "dispatch"
 block = "transmission/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b728c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000b728c"
+to = "1nd:000afdde"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "000afdde"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000afdde"
+to = "jk78c:00099af4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00079de4"
 former = ["knowing-wren/fn/7mfk-00079de4"]

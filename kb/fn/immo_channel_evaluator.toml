@@ -5,7 +5,21 @@ thresholds -> source bits 0xFFFEA232&1 / 0xFFFEA233&2 (condition met) plus \
 event codes 0xa8..0xab through indirect PTR_000cd830; input to \
 immo_registration; NOT a bytewise cryptographic ID comparison""",
 ]
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "000d76fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000d76fe"
+to = "1nd:000cd374"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

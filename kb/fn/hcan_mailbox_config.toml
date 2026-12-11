@@ -4,7 +4,21 @@ init-time mailbox-control configuration 0xFFFFD904 (=0x700); called from \
 hcan1_init; NOT a runtime TX serializer (mailbox data at 0xFFFFD900+ is \
 written through a base pointer)""",
 ]
+home = "1nd"
 block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000e8ac4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000e8ac4"
+to = "1nd:000d3ed0"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

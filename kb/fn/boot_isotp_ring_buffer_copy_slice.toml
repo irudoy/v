@@ -5,6 +5,32 @@ role = "service"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000039a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000039a6"
+to = "1nd:000039a6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "000039a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000039a6"
+to = "jk78c:000039ae"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000039ae"
 level = "code"

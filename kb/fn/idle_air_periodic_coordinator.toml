@@ -7,6 +7,32 @@ role = "dispatch"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00068b9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00068b9c"
+to = "1nd:000645c8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "000645c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000645c8"
+to = "jk78c:0005b1f0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00041e84"
 level = "code"

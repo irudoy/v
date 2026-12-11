@@ -5,6 +5,45 @@ role = "monitor"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0012fd94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0012fd94"
+to = "1me3b:00115748"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00115748"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00115748"
+to = "1nd:00109a14"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00109a14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00109a14"
+to = "jk78c:000e1f14"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000b9ec4"
 level = "code"

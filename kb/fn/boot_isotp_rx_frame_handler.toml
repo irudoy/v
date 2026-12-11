@@ -5,6 +5,32 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00002ece"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00002ece"
+to = "1nd:00002ece"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00002ece"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00002ece"
+to = "jk78c:00002ed6"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00002ed6"
 level = "code"

@@ -5,6 +5,32 @@ role = "accessor"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000012fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000012fc"
+to = "1nd:000012fc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "000012fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000012fc"
+to = "jk78c:000012fc"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000012fc"
 level = "code"

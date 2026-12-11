@@ -27,6 +27,32 @@ sections = ["Producers of the transmit words"]
 anchor = "FUN_00022164"
 
 [[symbol]]
+layout = "1me3b"
+address = "00022594"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00022594"
+to = "1nd:00022518"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00022518"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00022518"
+to = "jk78c:00022164"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00022038"
 level = "code"

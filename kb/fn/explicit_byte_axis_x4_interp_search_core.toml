@@ -8,6 +8,19 @@ role = "kernel"
 block = "library/block"
 
 [[symbol]]
+layout = "1nd"
+address = "00028e08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00028e08"
+to = "jk78c:000287ec"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000269c4"
 former = ["literate-hornet/fn/7mfk-000269c4"]

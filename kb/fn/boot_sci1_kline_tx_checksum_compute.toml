@@ -3,6 +3,32 @@ role = "kernel"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00004ab6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00004ab6"
+to = "1nd:00004ab6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00004ab6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00004ab6"
+to = "jk78c:00004abe"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00004abe"
 level = "code"
