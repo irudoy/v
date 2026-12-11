@@ -8,6 +8,19 @@ width = 8
 signed = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffebe0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000d5140"
+to = "1nd:000c6560"
+count = 1
+value = 18
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb8fa"
 level = "code"

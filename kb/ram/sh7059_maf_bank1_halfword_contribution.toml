@@ -37,6 +37,19 @@ kind = "rom-bytes"
 at = "1me3b:00047160"
 value = "85516151"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe804e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00042f50"
+to = "1me3b:0004656a"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "copy"
 to = "sh7059_maf_bank1_transfer_output/ram"

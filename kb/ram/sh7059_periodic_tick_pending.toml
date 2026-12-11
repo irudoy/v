@@ -211,6 +211,19 @@ at = "1me3b:0002c8e8"
 value = "e701607380e4"
 note = "Writes PSCR1 selector 1."
 
+[[symbol]]
+layout = "1nd"
+address = "ffff8024"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00020732"
+to = "1me3b:00020734"
+count = 1
+value = 45
+
 [[link]]
 type = "reader"
 to = "canram_enable_commit/fn"

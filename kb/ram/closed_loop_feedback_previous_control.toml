@@ -10,6 +10,32 @@ reachability.""",
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "fffef7be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0008dc92"
+to = "7mfk:0005e228"
+count = 1
+value = 14
+
+[[symbol]]
+layout = "1nd"
+address = "fffef7ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00089346"
+to = "1me3b:0008dc2a"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff88cd"
 level = "code"

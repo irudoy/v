@@ -35,6 +35,19 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "ffff821c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00003544"
+to = "7mfk:0000354c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff821c"
 former = ["abiding-malkoha/ram/7mfk-ffff821c"]

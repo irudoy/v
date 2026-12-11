@@ -1,8 +1,35 @@
 title = "1ND estimator operating status"
 summary = "Bit 6 gates the timing-ratio collector."
+home = "1nd"
 block = "misfire/block"
 width = 8
 signed = false
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffe9457"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000b5314"
+to = "1nd:000aa078"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe944b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000b1068"
+to = "1nd:000aa078"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

@@ -65,6 +65,19 @@ at = "1me3b:00021278"
 value = "84ec1f1180eb84e3d1b280ec"
 note = "Copy old pending byte and reload it from the template."
 
+[[symbol]]
+layout = "1nd"
+address = "ffff8023"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000c8dc4"
+to = "1ek7a:000d7ae4"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "copy"
 to = "sh7059_periodic_tick_pending/ram"

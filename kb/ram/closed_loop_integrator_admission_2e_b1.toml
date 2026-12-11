@@ -9,6 +9,32 @@ source producers, permission, cadence or engine reachability.""",
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "fffee9ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000f0a8c"
+to = "7mfk:000a168c"
+count = 1
+value = 17
+
+[[symbol]]
+layout = "1nd"
+address = "fffee9c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e51b8"
+to = "1me3b:000f0368"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff97aa"
 level = "code"

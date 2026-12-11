@@ -32,6 +32,19 @@ storage = "uint16"
 emit = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "00009002"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000f3e6c"
+to = "1nd:000de120"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00008f30"
 level = "code"

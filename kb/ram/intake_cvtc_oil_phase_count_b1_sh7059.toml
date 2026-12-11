@@ -28,3 +28,16 @@ kind = "rom-bytes"
 at = "1me3b:000db90c"
 value = """
 d6446043026c622c32178b3dc419620c22588b1dd13e6610626c225889602448d2408907e40144187437420b1f41d23ea00754f1e40144187436420b1f4254f2d239420b000965f0c4d9205b"""
+
+[[symbol]]
+layout = "1nd"
+address = "fffe89ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d0a24"
+to = "1me3b:000dafb8"
+count = 1
+value = 199

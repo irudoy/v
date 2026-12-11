@@ -25,6 +25,19 @@ level = "code"
 kind = "l0"
 at = "1me3b:000daa46"
 
+[[symbol]]
+layout = "1nd"
+address = "fffeb8a3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d0462"
+to = "1me3b:000da9fe"
+count = 1
+value = 30
+
 [[link]]
 type = "writer"
 to = "intake_cvtc_diag_coordinator_sh7059/fn"

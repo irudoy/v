@@ -27,6 +27,32 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "fffeb992"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000b7ebc"
+to = "1nd:000b0934"
+count = 1
+value = 51
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb82f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000f8e2a"
+to = "7mfk:000aeb42"
+count = 1
+value = 16
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff41b7"
 former = ["tangible-puffin/ram/7mfk-ffff41b7"]

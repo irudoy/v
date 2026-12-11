@@ -29,6 +29,19 @@ at = "1me3b:000db476"
 value = """
 207bc0006060c8808d0c2f70d1466043021c662ce2ff7601622c36278b00662360430164d640d243"""
 
+[[symbol]]
+layout = "1nd"
+address = "fffe89fd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d0a24"
+to = "1me3b:000dafb8"
+count = 1
+value = 199
+
 [[link]]
 type = "reader"
 to = "intake_cvtc_timing_qualifier_sh7059/fn"

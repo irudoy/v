@@ -63,6 +63,19 @@ note = """
 The positive completion path stores the response SID at the start of the \
 PDU."""
 
+[[symbol]]
+layout = "1nd"
+address = "ffff0624"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0011989e"
+to = "1ek7a:001465c2"
+count = 1
+value = "exact"
+
 [[link]]
 type = "writer"
 to = "diagnostic_can_app_dispatch_sh7059/fn"

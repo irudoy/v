@@ -310,6 +310,19 @@ value = "fffe83bc"
 note = "Resolves the identified-cylinder address for the reset store."
 
 [[symbol]]
+layout = "1nd"
+address = "fffe83f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0002fb4e"
+to = "1me3b:00032896"
+count = 1
+value = 136
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff13c8"
 former = ["silky-dugong/ram/7mfk-ffff13c8"]

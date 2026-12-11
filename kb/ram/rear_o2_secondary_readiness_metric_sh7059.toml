@@ -42,6 +42,19 @@ at = "1me3b:000d474c"
 value = "d680611cd2806013066c652036528b33e006"
 note = "Loads the selected byte and performs the readiness comparison."
 
+[[symbol]]
+layout = "1nd"
+address = "fffe8100"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000cb4d4"
+to = "1ek7a:000da7b0"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "catalyst_secondary_comparator_update_sh7059/fn"

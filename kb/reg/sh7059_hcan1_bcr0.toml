@@ -100,6 +100,19 @@ at = "1me3b:0000257a"
 value = "f220"
 note = "Low-ROM bit timing word 0xf220."
 
+[[symbol]]
+layout = "1nd"
+address = "ffffd806"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00002478"
+to = "1me3b:00002478"
+count = 1
+value = "exact"
+
 [[link]]
 type = "writer"
 to = "hcan1_init/fn"

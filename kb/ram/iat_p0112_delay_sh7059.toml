@@ -24,6 +24,19 @@ level = "code"
 kind = "l0"
 at = "1me3b:000f7a52"
 
+[[symbol]]
+layout = "1nd"
+address = "fffeba4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000eb242"
+to = "1me3b:000f7a70"
+count = 1
+value = 14
+
 [[link]]
 type = "reader"
 to = "iat_circuit_reports_sh7059/fn"

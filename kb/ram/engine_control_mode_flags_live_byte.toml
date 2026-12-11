@@ -168,6 +168,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe93ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0004fb58"
+to = "7mfk:0003e75a"
+count = 1
+value = 13
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe93e1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000d4652"
+to = "1ek7a:000da7b0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9413"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000cb4d4"
+to = "1ek7a:000da7b0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2459"
 former = ["wisteria-sheep/ram/7mfk-ffff2459"]

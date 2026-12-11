@@ -32,6 +32,19 @@ at = "1me3b:000098d4"
 value = """
 3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"""
 
+[[symbol]]
+layout = "1nd"
+address = "000097f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d073a"
+to = "1ek7a:000e523c"
+count = 1
+value = 31
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_timing_coolant_axis_sh7059/axis"

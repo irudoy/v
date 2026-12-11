@@ -54,3 +54,16 @@ kind = "rom-bytes"
 at = "1me3b:00020924"
 value = "fffeba74"
 note = "Base of the 0x8b-byte countdown range."
+
+[[symbol]]
+layout = "1nd"
+address = "fffeb932"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000cb4d4"
+to = "1ek7a:000da7b0"
+count = 1
+value = "mnemonic"

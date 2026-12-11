@@ -2,10 +2,37 @@ title = "Secondary catalyst ROM persistence threshold"
 summary = """
 The secondary result handler compares the working byte against this shared \
 unsigned limit while the bank persistence bit is set."""
+home = "1nd"
 block = "o2_catalyst/block"
 width = 8
 count = 1
 storage = "uint8"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000083b1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00108e8a"
+to = "1me3b:000f5184"
+count = 1
+value = 15
+
+[[symbol]]
+layout = "1me3b"
+address = "0000839c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000f5146"
+to = "1nd:000e890a"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

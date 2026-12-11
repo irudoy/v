@@ -65,6 +65,19 @@ at = "1me3b:00030c08"
 value = "d979e2012920"
 note = "Stock capture or acquisition path stores the byte."
 
+[[symbol]]
+layout = "1nd"
+address = "fffeb61c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0008b328"
+to = "1me3b:0008fc00"
+count = 1
+value = "exact"
+
 [[link]]
 type = "reader"
 to = "cam_phase_absence_qualifier_jk78c/fn"

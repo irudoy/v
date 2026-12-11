@@ -65,6 +65,19 @@ at = "1me3b:001205e8"
 value = "d16ae6d0621246187620422984f426216712c90f7602400826714008"
 note = "Loads the request mask and writes the split TXPR pair."
 
+[[symbol]]
+layout = "1nd"
+address = "fffeea28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:001146fc"
+to = "1ek7a:00140a80"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "sh7059_hcan0_type3_tx_dispatch/fn"

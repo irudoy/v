@@ -3,6 +3,32 @@ width = 8
 signed = false
 
 [[symbol]]
+layout = "1me3b"
+address = "fffff401"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00002ac0"
+to = "7mfk:00002ac8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "fffff401"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00002ac0"
+to = "7mfk:00002ac8"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "fffff401"
 level = "code"

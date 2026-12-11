@@ -6,6 +6,32 @@ boot_kwp_transfer_data_36_handler."""
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "ffff8018"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00003544"
+to = "7mfk:0000354c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "ffff8018"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000019c8"
+to = "7mfk:000019c8"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff8018"
 level = "code"

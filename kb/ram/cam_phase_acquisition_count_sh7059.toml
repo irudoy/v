@@ -53,6 +53,19 @@ at = "1me3b:000302a0"
 value = "e2ff6023c046"
 note = "Stock capture or acquisition path stores the byte."
 
+[[symbol]]
+layout = "1nd"
+address = "fffe83f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0002d440"
+to = "1me3b:00030278"
+count = 1
+value = 128
+
 [[link]]
 type = "reader"
 to = "cam_phase_event_count_qualifier_jk78c/fn"

@@ -3,9 +3,23 @@ summary = """
 Bit 4 carries diagnostic readiness. Bits 7 and 6 hold the qualified high and \
 low ratio conditions. Bits 3 and 2 request P0101 and P010B after raw \
 bank-voltage discrepancy classification."""
+home = "1me3b"
 block = "maf_monitors/block"
 width = 8
 signed = false
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffebd0f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00106696"
+to = "1me3b:000f2bc2"
+count = 1
+value = 18
 
 [[symbol]]
 layout = "1me3b"

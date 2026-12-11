@@ -38,6 +38,19 @@ kind = "rom-bytes"
 at = "1me3b:0011b0a8"
 value = "cb083e838d0280cd"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9499"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000c7bc4"
+to = "1me3b:000d0ddc"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "intake_cvtc_phase_reference_update_sh7059/fn"

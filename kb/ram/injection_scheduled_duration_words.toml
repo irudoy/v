@@ -81,6 +81,19 @@ supports = "identity"
 at = "1me3b:0008214c"
 
 [[symbol]]
+layout = "1nd"
+address = "fffe923e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0002fe14"
+to = "1ek7a:00033880"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff224e"
 former = ["portable-gecko/ram/7mfk-ffff224e"]

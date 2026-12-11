@@ -2,6 +2,7 @@ summary = """
 Packed pair of CVTC duty words copied by the scheduler. The live-byte writer \
 selects either halfword by its channel index."""
 level = "code"
+home = "1ek7a"
 block = "cvtc_intake/block"
 width = 32
 signed = false
@@ -19,6 +20,32 @@ at = "1ek7a:00021484"
 kind = "l0"
 supports = "identity"
 at = "1ek7a:0013955a"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe966a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00119b00"
+to = "1ek7a:00138542"
+count = 1
+value = 24
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9694"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d08fe"
+to = "1me3b:000dae7a"
+count = 1
+value = 35
 
 [[link]]
 type = "reader"

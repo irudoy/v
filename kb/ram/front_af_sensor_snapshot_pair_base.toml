@@ -4,6 +4,45 @@ by front_af_sensor_word_snapshot_copy (0005ac2c) and differenced against \
 ffff4020 in closed_loop_sign_selected_delta_scaler (0005ac54)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe99e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0008a836"
+to = "1me3b:00088db0"
+count = 1
+value = 82
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe9994"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00088d90"
+to = "7mfk:0005ac34"
+count = 1
+value = 25
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9910"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0008447c"
+to = "1me3b:00088d88"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff288c"
 former = ["neon-groundhog/ram/7mfk-ffff288c"]

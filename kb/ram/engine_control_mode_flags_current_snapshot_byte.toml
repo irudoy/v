@@ -121,6 +121,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe9456"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000b58c0"
+to = "1me3b:000b160c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe944a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00082c44"
+to = "7mfk:00055678"
+count = 1
+value = 12
+
+[[symbol]]
+layout = "1nd"
+address = "fffe947a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0006b860"
+to = "1ek7a:00071224"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff2458"
 former = ["asparagus-cockle/ram/7mfk-ffff2458"]

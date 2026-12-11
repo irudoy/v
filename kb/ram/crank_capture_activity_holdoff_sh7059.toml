@@ -47,6 +47,19 @@ kind = "rom-bytes"
 at = "1me3b:00008827"
 value = "28"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe95d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000dae3a"
+to = "1ek7a:000effd8"
+count = 1
+value = 119
+
 [[link]]
 type = "reader"
 to = "cam_phase_state_qualifier_jk78c/fn"

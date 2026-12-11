@@ -15,6 +15,45 @@ storage = "uint8"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000088ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00107ecc"
+to = "1me3b:000f4214"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00008885"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00104d14"
+to = "7mfk:000aeb48"
+count = 1
+value = 13
+
+[[symbol]]
+layout = "1nd"
+address = "00008861"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e79e4"
+to = "1ek7a:00107ecc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0000893d"
 level = "code"

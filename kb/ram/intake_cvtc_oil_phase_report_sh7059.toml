@@ -27,6 +27,19 @@ kind = "rom-bytes"
 at = "1me3b:000db95a"
 value = "c0d9"
 
+[[symbol]]
+layout = "1nd"
+address = "fffeaaad"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d0a24"
+to = "1me3b:000dafb8"
+count = 1
+value = 199
+
 [[link]]
 type = "writer"
 to = "intake_cvtc_diag_coordinator_sh7059/fn"

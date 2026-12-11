@@ -41,6 +41,19 @@ at = "1me3b:000d43e8"
 value = "000089f0fffe97b2"
 note = "Resolves the comparison threshold and bank-pair base."
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9786"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000caebc"
+to = "1me3b:000d4056"
+count = 1
+value = 75
+
 [[link]]
 type = "reader"
 to = "rear_o2_response_voltage_reports_sh7059/fn"

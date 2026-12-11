@@ -2,9 +2,36 @@ title = "1ND estimator correction control"
 summary = """
 Bit 4 requests unity reset and bit 5 inhibits collection and correction. The \
 updater consumes and clears the reset request."""
+home = "1nd"
 block = "misfire/block"
 width = 8
 signed = false
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffebdf1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0003033c"
+to = "1me3b:0002f618"
+count = 1
+value = 274
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeba4d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000cf8fc"
+to = "1nd:000c6560"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

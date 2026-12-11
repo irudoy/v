@@ -23,6 +23,19 @@ level = "code"
 kind = "l0"
 at = "1me3b:000db5f8"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe994a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d0a24"
+to = "1me3b:000dafb8"
+count = 1
+value = 199
+
 [[link]]
 type = "writer"
 to = "intake_cvtc_circuit_qualifier_sh7059/fn"

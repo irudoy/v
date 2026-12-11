@@ -34,6 +34,19 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:0009a08a"
 
+[[symbol]]
+layout = "1nd"
+address = "fffebfa8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000942a0"
+to = "1ek7a:0009dd60"
+count = 1
+value = "exact"
+
 [[link]]
 type = "reader"
 to = "sh7059_analog_q15_scale/fn"

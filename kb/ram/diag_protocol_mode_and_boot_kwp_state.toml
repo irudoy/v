@@ -6,6 +6,32 @@ state in boot_kwp_service_request_dispatch (000035c8)."""
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "ffff8220"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00003544"
+to = "7mfk:0000354c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "ffff8220"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00003e92"
+to = "7mfk:00003e9a"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff8220"
 level = "code"

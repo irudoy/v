@@ -36,6 +36,19 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:0010a154"
 
+[[symbol]]
+layout = "1nd"
+address = "fffea2f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000fd008"
+to = "1ek7a:0011cf78"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "evap_leak_reports_sh7059/fn"

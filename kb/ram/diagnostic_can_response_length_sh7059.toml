@@ -67,6 +67,19 @@ at = "1me3b:00126e68"
 value = "ffff0904"
 note = "Resolves the length load target."
 
+[[symbol]]
+layout = "1nd"
+address = "ffff0830"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0011ab86"
+to = "1me3b:00127162"
+count = 1
+value = "exact"
+
 [[link]]
 type = "reader"
 to = "diagnostic_can_app_task_sh7059/fn"

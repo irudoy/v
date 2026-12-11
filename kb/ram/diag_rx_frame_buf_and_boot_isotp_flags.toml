@@ -5,6 +5,45 @@ ISO-TP channel status flags in boot_isotp_channel_state_reset (00002d76)."""
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "ffff8000"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0012ff18"
+to = "7mfk:000ba048"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "ffff8000"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:001158cc"
+to = "7mfk:000ba048"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "ffff8000"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00109b98"
+to = "7mfk:000ba048"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff8000"
 level = "code"

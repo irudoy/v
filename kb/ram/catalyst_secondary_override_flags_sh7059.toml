@@ -38,6 +38,19 @@ kind = "l0"
 supports = "identity"
 at = "1me3b:000f5164"
 
+[[symbol]]
+layout = "1nd"
+address = "fffea8dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e8d1e"
+to = "1ek7a:001092a0"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "catalyst_secondary_reports_sh7059/fn"

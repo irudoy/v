@@ -40,6 +40,19 @@ at = "1me3b:000467c2"
 value = """
 c602d5476203c6036651320cc519666d320c326c42118900e2006023c2104f174f164f26a4b66ef6"""
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9368"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00042f50"
+to = "1me3b:0004656a"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "sh7059_dual_bank_maf_transfer/fn"

@@ -25,6 +25,19 @@ level = "code"
 kind = "l0"
 at = "1me3b:000db60e"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9736"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000d1132"
+to = "1ek7a:000e5bdc"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "copy"
 to = "intake_cvtc_solenoid_feedback_live_1me3b/ram"

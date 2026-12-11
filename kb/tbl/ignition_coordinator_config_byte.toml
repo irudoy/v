@@ -43,3 +43,16 @@ at = "1me3b:00033c66"
 note = """
 Stock value 0x1c sets bit 3 and the ignition coordinator 0x797cc selects \
 every surface by the state code alone"""
+
+[[symbol]]
+layout = "1nd"
+address = "00008a2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00071310"
+to = "1me3b:00075352"
+count = 1
+value = 105

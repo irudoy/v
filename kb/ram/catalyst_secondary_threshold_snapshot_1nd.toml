@@ -3,9 +3,36 @@ summary = """
 Base of one unsigned threshold snapshot byte per bank. The result handler \
 copies the runtime threshold here. The bank reset seeds the snapshot from \
 the stock knots."""
+home = "1nd"
 block = "o2_catalyst/block"
 width = 8
 signed = false
+
+[[symbol]]
+layout = "1ek7a"
+address = "fffed94e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00109f68"
+to = "1nd:000e99b4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffed374"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000f5146"
+to = "1nd:000e890a"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

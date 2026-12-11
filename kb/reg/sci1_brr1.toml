@@ -3,6 +3,45 @@ width = 8
 signed = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffff009"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00002776"
+to = "1me3b:00002924"
+count = 1
+value = 41
+
+[[symbol]]
+layout = "1me3b"
+address = "fffff009"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0000291c"
+to = "7mfk:00002924"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "fffff009"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0000291c"
+to = "7mfk:00002924"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "fffff009"
 level = "code"

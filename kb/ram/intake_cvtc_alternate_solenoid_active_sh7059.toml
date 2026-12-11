@@ -23,6 +23,19 @@ level = "code"
 kind = "l0"
 at = "1me3b:000db708"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe994b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000d1132"
+to = "1ek7a:000e5bdc"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "writer"
 to = "intake_cvtc_circuit_alternate_sh7059/fn"

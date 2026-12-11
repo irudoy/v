@@ -6,6 +6,45 @@ workspace (0000120c)."""
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "ffff8004"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00002df8"
+to = "1me3b:000031ba"
+count = 1
+value = 30
+
+[[symbol]]
+layout = "1me3b"
+address = "ffff8004"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00002ece"
+to = "7mfk:00002ed6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "ffff8004"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00002ece"
+to = "7mfk:00002ed6"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff8004"
 level = "code"

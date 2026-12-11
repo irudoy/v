@@ -28,6 +28,19 @@ kind = "rom-bytes"
 at = "1me3b:000daf16"
 value = "d62050f5d220066c642036428b15d5177001620384546650202b262b8054a00c2560d217"
 
+[[symbol]]
+layout = "1nd"
+address = "fffeaa01"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000d0c6a"
+to = "1me3b:000db1fe"
+count = 1
+value = 100
+
 [[link]]
 type = "reader"
 to = "intake_cvtc_timing_qualifier_sh7059/fn"

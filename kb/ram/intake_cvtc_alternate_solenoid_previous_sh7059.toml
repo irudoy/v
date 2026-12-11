@@ -27,6 +27,19 @@ kind = "rom-bytes"
 at = "1me3b:000214a2"
 value = "572d582e145414d714e9149a141b14bc147d"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9973"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000d1132"
+to = "1ek7a:000e5bdc"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "copy"
 to = "intake_cvtc_alternate_solenoid_active_sh7059/ram"

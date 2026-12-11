@@ -93,6 +93,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffea846"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000b7a38"
+to = "1me3b:000b35d8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffea614"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000b35d8"
+to = "7mfk:00051a98"
+count = 1
+value = 14
+
+[[symbol]]
+layout = "1nd"
+address = "fffea544"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000ac4ec"
+to = "1me3b:000b3830"
+count = 1
+value = 301
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff245c"
 former = ["wonderful-teal/ram/7mfk-ffff245c"]

@@ -1,4 +1,30 @@
 [[symbol]]
+layout = "1me3b"
+address = "fffff430"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000053e2"
+to = "7mfk:000053d6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "fffff430"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000053e2"
+to = "7mfk:000053d6"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "fffff430"
 former = ["ingenious-kagu/reg/7mfk-fffff430"]

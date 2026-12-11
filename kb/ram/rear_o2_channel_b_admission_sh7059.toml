@@ -33,6 +33,19 @@ at = "1me3b:000d34a6"
 kind = "l0"
 at = "1me3b:000f3eae"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9b96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e72ac"
+to = "1ek7a:0010778c"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "catalyst_monitor_coordinator_sh7059/fn"

@@ -2,6 +2,7 @@ title = "MAF range load coordinate snapshot"
 summary = """
 Unsigned default load coordinate read under the stock setting of the \
 coordinate selector."""
+home = "1ek7a"
 block = "maf_monitors/block"
 width = 8
 signed = false
@@ -18,6 +19,19 @@ at = "1ek7a:00105bbe"
 [[symbol.evidence]]
 kind = "l0"
 at = "1ek7a:00105dee"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe80dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0007ee5c"
+to = "1ek7a:0007fed4"
+count = 1
+value = "exact"
 
 [[link]]
 type = "reader"

@@ -47,6 +47,19 @@ kind = "rom-bytes"
 at = "1me3b:0011b0d4"
 value = "84c4c8208b01a1540009e03d"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9490"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000a936e"
+to = "1ek7a:000b45b4"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "copy"
 to = "intake_cvtc_reference_live_mode_sh7059/ram"

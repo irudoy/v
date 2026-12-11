@@ -7,6 +7,45 @@ block = "airflow_load/block"
 unit = "raw_u8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe8e74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00048b28"
+to = "1me3b:00047814"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffe8e78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0004878c"
+to = "jk78c:00040b56"
+count = 1
+value = 16
+
+[[symbol]]
+layout = "1nd"
+address = "fffe8ed1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000441ec"
+to = "1ek7a:00048b28"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff1ee1"
 level = "code"

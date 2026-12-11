@@ -41,3 +41,16 @@ kind = "rom-bytes"
 at = "1me3b:000d3558"
 value = "fffe976ffffe9771"
 note = "Diagnostic response pair bases."
+
+[[symbol]]
+layout = "1nd"
+address = "fffe9749"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000caebc"
+to = "1me3b:000d4056"
+count = 1
+value = 75

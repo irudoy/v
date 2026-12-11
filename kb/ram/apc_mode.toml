@@ -59,6 +59,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe94c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000323c6"
+to = "1nd:0002e956"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe94b6"
 

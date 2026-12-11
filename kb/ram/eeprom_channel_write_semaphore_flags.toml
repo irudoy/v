@@ -4,6 +4,45 @@ handshakes (bits 4..5 used by 00068040; polled by 00067358, 000a9eb6, and \
 ecm_main_relay_self_shutoff_fsm 00027838)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffeff21"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00110308"
+to = "1me3b:000fc21e"
+count = 1
+value = 167
+
+[[symbol]]
+layout = "1me3b"
+address = "fffef8b1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000fc22c"
+to = "7mfk:000a846a"
+count = 1
+value = 19
+
+[[symbol]]
+layout = "1nd"
+address = "fffef8b1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0009447e"
+to = "1me3b:0009a2d6"
+count = 1
+value = 276
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff9a65"
 former = ["magnetic-mantis/ram/7mfk-ffff9a65"]

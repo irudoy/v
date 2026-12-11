@@ -4,6 +4,45 @@ Third byte of the diagnostic request parameter buffer (CONTROL for Service \
 bootloader ISO-TP RX/FC workspace."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "ffff8007"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00002bb0"
+to = "1me3b:00002d56"
+count = 1
+value = 22
+
+[[symbol]]
+layout = "1me3b"
+address = "ffff8007"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00002ece"
+to = "7mfk:00002ed6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "ffff8007"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00002ece"
+to = "7mfk:00002ed6"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff8007"
 former = ["flat-mink/ram/7mfk-ffff8007"]
