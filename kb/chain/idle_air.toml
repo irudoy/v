@@ -19,19 +19,10 @@ to = "idle_opening_area_base/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_opening_area_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 1
-step_sha256 = "8b0defc1f249c96d4af7e10016da8021d137d486a37189966f7a07717a4ead4e"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"neat-dalmatian/tbl\",\"note\":\"base = \
-lookup(0x1465a, ffff106f << 8), stored in ffff1e74; ffff1340 = \
-min(sat_u16(base + correction), \
-ffff133e).\",\"sign\":\"positive\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
+note = """
+ffff1e74 = lookup(0001465a, uint8(ffff106f) << 8); ffff12fa = \
+sat_u16(ffff1e74 + uint16(ffff12fc)); ffff1340 = min(ffff12fa, \
+uint16(ffff133e))"""
 
 [[step]]
 from = "coolant_index_scheduler_snapshot/ram"
@@ -39,19 +30,9 @@ to = "idle_opening_area_base/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_opening_area_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 2
-step_sha256 = "680775f9f51f672340e5f2b2fc96d9eec73c1eb69df8e8a89bf24f2a0989e136"
-original = """
-{\"effect\":\"indexes\",\"from\":\"hasty-eel/ram\",\"note\":\"Previous-cycle \
-coolant index ffff106f (0..240 = -40..110 deg C) indexes 0x1465a; the sign \
-follows the table \
-shape.\",\"sign\":\"none\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
+note = """
+ffff1e74 = lookup(0001465a, uint8(ffff106f) << 8); ffff1340 = \
+min(sat_u16(ffff1e74 + uint16(ffff12fc)), uint16(ffff133e))"""
 
 [[step]]
 from = "idle_opening_area_rpm_addend_curve/tbl"
@@ -59,19 +40,10 @@ to = "idle_opening_area_base/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_opening_area_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 3
-step_sha256 = "5c97fed1e30e8881f0a72fec3fb460221fed87b61150bc657924b46a0a5bf6a6"
-original = """
-{\"effect\":\"adds\",\"from\":\"fierce-tamarin/tbl\",\"note\":\"correction = \
-lookup(0x1469a, ffff11bc), stored in ffff12fc, adds to the base with uint16 \
-saturation into \
-ffff12fa.\",\"sign\":\"positive\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
+note = """
+ffff12fc = lookup(0001469a, uint16(ffff11bc)); ffff12fa = \
+sat_u16(uint16(ffff1e74) + ffff12fc); ffff1340 = min(ffff12fa, \
+uint16(ffff133e))"""
 
 [[step]]
 from = "rpm/ram"
@@ -79,18 +51,9 @@ to = "idle_opening_area_base/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_opening_area_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 4
-step_sha256 = "7d7999461f6d575f9775785d07625604e027d602705f4b8467c087e75ae3d446"
-original = """
-{\"effect\":\"indexes\",\"from\":\"rpm/ram\",\"note\":\"Engine-speed word \
-ffff11bc (RPM/12.5) indexes correction 0x1469a; the sign follows the table \
-shape.\",\"sign\":\"none\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
+note = """
+ffff12fc = lookup(0001469a, uint16(ffff11bc)); ffff1340 = \
+min(sat_u16(uint16(ffff1e74) + ffff12fc), uint16(ffff133e))"""
 
 [[step]]
 from = "idle_set_rpm_target_byte/ram"
@@ -98,19 +61,10 @@ to = "idle_selected_curve_term_times_4/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_implicit_explicit_curve_selector/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 5
-step_sha256 = "8557407c7af5926579d2332c02d354c0a83edb265d477b2bfbd82ebf99b430e9"
-original = """
-{\"effect\":\"indexes\",\"from\":\"saffron-manul/ram\",\"note\":\"uint8 \
-ffff22e4 indexes curves A and B over explicit axis 0x12778 while \
-ROM8[0x8710].bit3 is set; the sign follows the curve \
-shape.\",\"sign\":\"none\",\"to\":\"silky-parakeet/ram\",\"via\":[\"vivid-peacock/fn\"]}"""
+note = """
+sel = (uint8(ffff244f) >> 1) & 1; a = interpolate(000127a8, 00012778, \
+uint8(ffff22e4)); b = interpolate(000127e8, 00012778, uint8(ffff22e4)); \
+ffff1752 = 4 * ((1 - sel) * a + sel * b)"""
 
 [[step]]
 from = "idle_selected_term_first_explicit_curve/tbl"
@@ -118,18 +72,10 @@ to = "idle_selected_curve_term_times_4/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_implicit_explicit_curve_selector/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 6
-step_sha256 = "2ce22a175f6f49fbedcae3503dbdbcf6bf4a531b2cc0d48d702366b29f99e7ac"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"garrulous-civet/tbl\",\"note\":\"Curve A \
-while ffff244f.bit1 is clear: ffff1752 = 4 * lookup(0x127a8, \
-ffff22e4).\",\"sign\":\"positive\",\"to\":\"silky-parakeet/ram\",\"via\":[\"vivid-peacock/fn\"]}"""
+note = """
+sel = (uint8(ffff244f) >> 1) & 1; a = interpolate(000127a8, 00012778, \
+uint8(ffff22e4)); b = interpolate(000127e8, 00012778, uint8(ffff22e4)); \
+ffff1752 = 4 * ((1 - sel) * a + sel * b)"""
 
 [[step]]
 from = "idle_selected_term_second_explicit_curve/tbl"
@@ -137,18 +83,10 @@ to = "idle_selected_curve_term_times_4/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_implicit_explicit_curve_selector/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 7
-step_sha256 = "1e6669cceab93d82de062a71d5073182232bbd912056ba4c7d66b90abfe2e3cc"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"complex-condor/tbl\",\"note\":\"Curve B \
-while ffff244f.bit1 is set: ffff1752 = 4 * lookup(0x127e8, \
-ffff22e4).\",\"sign\":\"positive\",\"to\":\"silky-parakeet/ram\",\"via\":[\"vivid-peacock/fn\"]}"""
+note = """
+sel = (uint8(ffff244f) >> 1) & 1; a = interpolate(000127a8, 00012778, \
+uint8(ffff22e4)); b = interpolate(000127e8, 00012778, uint8(ffff22e4)); \
+ffff1752 = 4 * ((1 - sel) * a + sel * b)"""
 
 [[step]]
 from = "idle_selected_curve_term_times_4/ram"
@@ -156,19 +94,10 @@ to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_air_saturating_term_sum/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 8
-step_sha256 = "737705d0d09cbe144e2cb732daa71ba1ab94f3c8aebe1ef3b0d3e688c3867291"
-original = """
-{\"effect\":\"adds\",\"from\":\"silky-parakeet/ram\",\"note\":\"S = ffff1752 \
-+ 4*ffff1765 + ffff1748 + s16 ffff1230 + ffff15ac + ffff13f7 + s16 ffff170a; \
-ffff173a = clamp(S, 0, \
-65535).\",\"sign\":\"positive\",\"to\":\"mindful-mamba/ram\",\"via\":[\"thick-lionfish/fn\"]}"""
+note = """
+s = uint16(ffff1752) + 4 * uint8(ffff1765) + uint16(ffff1748) + \
+int16(ffff1230) + uint16(ffff15ac) + uint8(ffff13f7) + int16(ffff170a); \
+ffff173a = clamp(s, 0, 65535)"""
 
 [[step]]
 from = "idle_coolant_normalizable_gain_curve/tbl"
@@ -176,19 +105,10 @@ to = "idle_coolant_normalized_term_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_coolant_curve_normalized_term_update/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 9
-step_sha256 = "bbd1bfe4ae9cbabf7f471ab69aa6388cb3e63648d46b5335c2886d134f2345ff"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"scrupulous-yak/tbl\",\"note\":\"lookup(0x1296c, \
-ffff106f), conditionally multiplied by ffff22e4 and divided by nonzero \
-ffff16b1, is saturated at 255 into \
-ffff1765.\",\"sign\":\"positive\",\"to\":\"eminent-rottweiler/ram\",\"via\":[\"burrowing-peccary/fn\"]}"""
+note = """
+v = lookup(0001296c, uint8(ffff106f)); d = uint8(ffff16b1); nz = min(1, d); \
+ffff1765 = min(255, nz * floor(v * uint8(ffff22e4) / max(1, d)) + (1 - nz) * \
+v)"""
 
 [[step]]
 from = "coolant_index_scheduler_snapshot/ram"
@@ -196,18 +116,10 @@ to = "idle_coolant_normalized_term_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_coolant_curve_normalized_term_update/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 10
-step_sha256 = "472b22cfacdec49c1541cb0256fc4decdbd0b7d1a921c5a1fb488bcbd4cb4724"
-original = """
-{\"effect\":\"indexes\",\"from\":\"hasty-eel/ram\",\"note\":\"Coolant index \
-ffff106f indexes 0x1296c; the sign follows the table \
-shape.\",\"sign\":\"none\",\"to\":\"eminent-rottweiler/ram\",\"via\":[\"burrowing-peccary/fn\"]}"""
+note = """
+v = lookup(0001296c, uint8(ffff106f)); d = uint8(ffff16b1); nz = min(1, d); \
+ffff1765 = min(255, nz * floor(v * uint8(ffff22e4) / max(1, d)) + (1 - nz) * \
+v)"""
 
 [[step]]
 from = "idle_coolant_normalized_term_byte/ram"
@@ -215,18 +127,10 @@ to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_air_saturating_term_sum/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 11
-step_sha256 = "c6d9bc701c43cefbacfdb10d16f3eccf8c715622f91b3846cfca7a925937679a"
-original = """
-{\"effect\":\"adds\",\"from\":\"eminent-rottweiler/ram\",\"note\":\"4 * u8 \
-ffff1765 is a term of saturating aggregate \
-ffff173a.\",\"sign\":\"positive\",\"to\":\"mindful-mamba/ram\",\"via\":[\"thick-lionfish/fn\"]}"""
+note = """
+s = uint16(ffff1752) + 4 * uint8(ffff1765) + uint16(ffff1748) + \
+int16(ffff1230) + uint16(ffff15ac) + uint8(ffff13f7) + int16(ffff170a); \
+ffff173a = clamp(s, 0, 65535)"""
 
 [[step]]
 from = "idle_coolant_addend_curve/tbl"
@@ -234,18 +138,7 @@ to = "idle_coolant_addend_word/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_coolant_addend_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 12
-step_sha256 = "67586aa85a13db9b9a2c935fe21413a1730f8beb57b303ed93fc4167eb0dc761"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"kind-mouse/tbl\",\"note\":\"lookup(0x122e2, \
-ffff1077) is extended to uint16 in \
-ffff1230.\",\"sign\":\"positive\",\"to\":\"mahogany-otter/ram\",\"via\":[\"able-crow/fn\"]}"""
+note = "ffff1230 = uint16(lookup(000122e2, uint8(ffff1077)))"
 
 [[step]]
 from = "coolant_index/ram"
@@ -253,18 +146,7 @@ to = "idle_coolant_addend_word/ram"
 effect = "indexes"
 sign = "none"
 via = ["idle_coolant_addend_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 13
-step_sha256 = "1304eea0bfc95b562e5aa5a76ab9a11cd125cf5d0238a740e06ec97d95add2c1"
-original = """
-{\"effect\":\"indexes\",\"from\":\"coolant_index/ram\",\"note\":\"Current \
-coolant index ffff1077 indexes 0x122e2; the sign follows the table \
-shape.\",\"sign\":\"none\",\"to\":\"mahogany-otter/ram\",\"via\":[\"able-crow/fn\"]}"""
+note = "ffff1230 = uint16(lookup(000122e2, uint8(ffff1077)))"
 
 [[step]]
 from = "idle_coolant_addend_word/ram"
@@ -272,18 +154,10 @@ to = "idle_opening_area_aggregate/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_air_saturating_term_sum/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 14
-step_sha256 = "6d1a2aaa82d0781b8b5404974525624de4590874e23ed07ecc51247309fc9e68"
-original = """
-{\"effect\":\"adds\",\"from\":\"mahogany-otter/ram\",\"note\":\"s16 ffff1230 \
-is a term of saturating aggregate \
-ffff173a.\",\"sign\":\"positive\",\"to\":\"mindful-mamba/ram\",\"via\":[\"thick-lionfish/fn\"]}"""
+note = """
+s = uint16(ffff1752) + 4 * uint8(ffff1765) + uint16(ffff1748) + \
+int16(ffff1230) + uint16(ffff15ac) + uint8(ffff13f7) + int16(ffff170a); \
+ffff173a = clamp(s, 0, 65535)"""
 
 [[step]]
 from = "idle_opening_area_aggregate/ram"
@@ -291,19 +165,13 @@ to = "idle_opening_area_upper_bound_input/ram"
 effect = "converts"
 sign = "none"
 via = ["idle_air_target_floor_apply/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 15
-step_sha256 = "789c6512b56358149c304248c80b1cf03fac3e96e2769d8af57d5e383af8a48b"
-original = """
-{\"effect\":\"converts\",\"from\":\"mindful-mamba/ram\",\"note\":\"000474a4 \
-uses ffff173a in the ffff122a calculation before the ffff171a floor. Sign \
-none: the ledger does not state this \
-formula.\",\"sign\":\"none\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"astonishing-macaw/fn\"]}"""
+note = """
+u = clamp(uint16(ffff173a) + (uint16(ffff175e) >> 7) - (uint16(ffff13ea) >> \
+7) - int16(ffff17dc), 0, 65535); v = max(u, uint8(ffff171a) << 3); w = \
+clamp(v - 4 * ROM8[00008a17] + int16(ffff4960) + 2 * uint8(ffff15b1), 0, \
+65535); p = ((((w * uint8(ffff2fc0) * uint8(ffff2fc1)) >> 8) * \
+uint8(ffff1a20)) >> 13) + ((uint8(ffff99d0) >> 2) & 1) * int16(ffff9988); \
+ffff122a = clamp(p, 0, ROM8[00008a1c] << 3)"""
 
 [[step]]
 from = "idle_air_alternate_scale8_floor_curve/tbl"
@@ -311,19 +179,9 @@ to = "idle_air_target_floor_curve_output_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["idle_air_target_floor_lookup/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 16
-step_sha256 = "88f08ef77ca56c87b608dfb9864b7cf8d8a91f875d2583aa01fd2afeff0a56bd"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"manipulative-moose/tbl\",\"note\":\"Floor \
-curve 0x12908, or byte-identical 0x12918 while ffff4250.bit3 is clear, is \
-written to \
-ffff171a.\",\"sign\":\"positive\",\"to\":\"urban-ammonite/ram\",\"via\":[\"dramatic-roadrunner/fn\"]}"""
+note = """
+sel = (uint8(ffff4250) >> 3) & 1; ffff171a = sel * lookup(00012908, \
+uint8(ffff106f)) + (1 - sel) * lookup(00012918, uint8(ffff106f))"""
 
 [[step]]
 from = "idle_air_target_floor_curve_output_byte/ram"
@@ -331,18 +189,11 @@ to = "idle_opening_area_upper_bound_input/ram"
 effect = "limits"
 sign = "positive"
 via = ["idle_air_target_floor_apply/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 17
-step_sha256 = "709f1de8e5c5050c3031b651fd5f2baf0742e42526921e71fca7fbdf06fafe67"
-original = """
-{\"effect\":\"limits\",\"from\":\"urban-ammonite/ram\",\"note\":\"000474a4 \
-applies lower bound max(uVar4, ffff171a << 3) in the ffff122a \
-calculation.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"astonishing-macaw/fn\"]}"""
+note = """
+ffff23fa = max(uint16(ffff1708), uint8(ffff171a) << 3); w = clamp(ffff23fa - \
+4 * ROM8[00008a17] + int16(ffff4960) + 2 * uint8(ffff15b1), 0, 65535); \
+ffff122a = clamp(((((w * uint8(ffff2fc0) * uint8(ffff2fc1)) >> 8) * \
+uint8(ffff1a20)) >> 13), 0, ROM8[00008a1c] << 3)"""
 
 [[step]]
 from = "idle_coolant_sum_second_addend_curve/tbl"
@@ -350,19 +201,12 @@ to = "idle_opening_area_upper_bound_input/ram"
 effect = "adds"
 sign = "positive"
 via = ["idle_coolant_curve_pair_sat_sum/fn", "idle_air_target_floor_apply/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 18
-step_sha256 = "ac0051a4140f95f3bc5a997ba6f7eaf464a1d5e84a72815b9878aa8617a4ea8e"
-original = """
-{\"effect\":\"adds\",\"from\":\"quaint-lion/tbl\",\"note\":\"ffff15b1 = high \
-byte of sat_u16((0x1234a << 8) + (0x12342 << 8)) by ffff1070; 000474a4 adds \
-2 * ffff15b1 before \
-saturation.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"sceptical-dingo/fn\",\"astonishing-macaw/fn\"]}"""
+note = """
+ffff15b1 = sat_u16((lookup(0001234a, uint8(ffff1070)) << 8) + \
+(lookup(00012342, uint8(ffff1070)) << 8)) >> 8; w = clamp(uint16(ffff23fa) - \
+4 * ROM8[00008a17] + int16(ffff4960) + 2 * ffff15b1, 0, 65535); ffff122a = \
+clamp(((((w * uint8(ffff2fc0) * uint8(ffff2fc1)) >> 8) * uint8(ffff1a20)) >> \
+13), 0, ROM8[00008a1c] << 3)"""
 
 [[step]]
 from = "shared_compensation_first_gain_curve/tbl"
@@ -373,19 +217,11 @@ via = [
     "fault_gated_paired_compensation_update/fn",
     "idle_air_target_floor_apply/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 19
-step_sha256 = "4ab4c9d85e58079fc7bd9dbfa608d883e528371c6c0576c532fc6ce01c9d162e"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"archetypal-herring/tbl\",\"note\":\"000473ac \
-writes lookup 0x1233a, or neutral 0x80 while ffff41d0.bit3 is set, to \
-ffff2fc0, a factor of the 000474a4 \
-product.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"evasive-ibis/fn\",\"astonishing-macaw/fn\"]}"""
+note = """
+ok = (1 - ((uint8(ffff41d0) >> 3) & 1)) * min(1, max(0, uint16(ffff4524) - \
+ROM16[0000938a])); ffff2fc0 = ok * interpolate(0001233a, 0001223a, \
+uint16(ffff4524) >> 8) + (1 - ok) * 0x80; ffff122a = clamp(((((x * ffff2fc0 \
+* uint8(ffff2fc1)) >> 8) * uint8(ffff1a20)) >> 13), 0, ROM8[00008a1c] << 3)"""
 
 [[step]]
 from = "shared_compensation_second_gain_curve/tbl"
@@ -396,19 +232,11 @@ via = [
     "fault_gated_paired_compensation_update/fn",
     "idle_air_target_floor_apply/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 20
-step_sha256 = "60efa116f7f9970c5f3ce9d7ad8782bdd5f641571da0e57a6455adbf83a192dc"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"rugged-turkey/tbl\",\"note\":\"000473ac \
-writes lookup(0x12352, ffff10f4) to ffff2fc1, which multiplies with ffff2fc0 \
-in the 000474a4 \
-product.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"evasive-ibis/fn\",\"astonishing-macaw/fn\"]}"""
+note = """
+ok = 1 - ((uint8(ffff41d0) >> 2) & 1); ffff2fc1 = ok * lookup(00012352, \
+uint8(ffff10f4)) + (1 - ok) * ROM8[00008b54]; ffff122a = clamp(((((x * \
+uint8(ffff2fc0) * ffff2fc1) >> 8) * uint8(ffff1a20)) >> 13), 0, \
+ROM8[00008a1c] << 3)"""
 
 [[step]]
 from = "compound_correction_third_multiplier_curve/tbl"
@@ -416,19 +244,10 @@ to = "idle_opening_area_upper_bound_input/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["idle_air_target_floor_apply/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 21
-step_sha256 = "24dce5dac0395c33f9f107bad5c099501490de0535a9b562ac6e03c03e004f80"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"solid-peccary/tbl\",\"note\":\"Correction \
-multiplier 0x12dd2 scales the 000474a4 intermediate with ffff2fc0 and \
-ffff2fc1 before limiting into \
-ffff122a.\",\"sign\":\"positive\",\"to\":\"maroon-aardwolf/ram\",\"via\":[\"astonishing-macaw/fn\"]}"""
+note = """
+ffff1a20 = lookup(00012dd2, uint8(ffff106f)); ffff122a = clamp(((((x * \
+uint8(ffff2fc0) * uint8(ffff2fc1)) >> 8) * ffff1a20) >> 13), 0, \
+ROM8[00008a1c] << 3)"""
 
 [[step]]
 from = "idle_opening_area_upper_bound_input/ram"
@@ -436,18 +255,7 @@ to = "idle_opening_area_upper_bound/ram"
 effect = "scales"
 sign = "positive"
 via = ["opening_area_upper_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 22
-step_sha256 = "7f2fe069e0bdefb627ec4d869837b417db97105d38f68fd614d7fc210054aac6"
-original = """
-{\"effect\":\"scales\",\"from\":\"maroon-aardwolf/ram\",\"note\":\"ffff133e \
-= sat_u16(ffff122a * ROM16[0x92fc] >> 13) with stock 0x92fc = \
-0x235f.\",\"sign\":\"positive\",\"to\":\"attractive-sambar/ram\",\"via\":[\"opening_area_upper_builder/fn\"]}"""
+note = "ffff133e = sat_u16((uint16(ffff122a) * ROM16[000092fc]) >> 13)"
 
 [[step]]
 from = "idle_opening_area_upper_bound/ram"
@@ -455,18 +263,7 @@ to = "idle_opening_area_base/ram"
 effect = "limits"
 sign = "positive"
 via = ["idle_opening_area_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 23
-step_sha256 = "c5a64959f93759e5d3994b79ed2515ffb574a317bb84a4d1542829577d4addff"
-original = """
-{\"effect\":\"limits\",\"from\":\"attractive-sambar/ram\",\"note\":\"ffff133e \
-is the upper bound: ffff1340 = min(ffff12fa, \
-ffff133e).\",\"sign\":\"positive\",\"to\":\"analytic-mole/ram\",\"via\":[\"idle_opening_area_builder/fn\"]}"""
+note = "ffff1340 = min(uint16(ffff12fa), uint16(ffff133e))"
 
 [[step]]
 from = "idle_opening_area_base/ram"
@@ -474,16 +271,6 @@ to = "throttle_target_shared/ram"
 effect = "adds"
 sign = "positive"
 via = ["throttle_area_compositor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/idle_air.toml"
-source_sha256 = "9f4819d6caac1924ea7bcaabd1e7b4dc8efaa4b849ee20ac0647027f98a55930"
-order = 24
-step_sha256 = "bd09869ed61c786db4ccf0fc00d5a70edbbdc52a5f6f3fc4d0288d5a1b96d5e4"
-original = """
-{\"effect\":\"adds\",\"from\":\"analytic-mole/ram\",\"note\":\"Normal \
-composition ffff19b2 = clamp_u16(ffff183e + ffff1340 - (ffff120e >> 2)) \
-carries the base into the throttle target \
-area.\",\"sign\":\"positive\",\"to\":\"throttle_target_shared/ram\",\"via\":[\"throttle_area_compositor/fn\"]}"""
+note = """
+ffff19b2 = clamp(uint16(ffff183e) + uint16(ffff1340) - (uint16(ffff120e) >> \
+2), 0, 65535)"""
