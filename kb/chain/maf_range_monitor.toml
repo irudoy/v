@@ -23,18 +23,7 @@ to = "maf_range_rpm_factor_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 1
-step_sha256 = "ae931faa0691120cf6ba8be3e901936ecb78e9fc75182348ec4de957a44047cd"
-original = """
-{\"effect\":\"indexes\",\"from\":\"tough-earwig/ram\",\"note\":\"RPM/50 byte \
-ffff11ae indexes axis 0x1238A = 8..128, exactly 400..6400 \
-RPM.\",\"sign\":\"none\",\"to\":\"elegant-guan/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = "ffff15be = interpolate(0001236a, 0001238a, uint8(ffff11ae))"
 
 [[step]]
 from = "maf_range_rpm_factor_curve/tbl"
@@ -42,18 +31,7 @@ to = "maf_range_rpm_factor_byte/ram"
 effect = "looks-up"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 2
-step_sha256 = "1a6e099b3975d1a78952d79dab995c78deca398e1bda2d328e867a80a6890d03"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"golden-goose/tbl\",\"note\":\"M = \
-interp(0x1236A, 0x1238A, ffff11ae), raw 74..125, shared by P0101 and \
-P010B.\",\"sign\":\"positive\",\"to\":\"elegant-guan/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = "M = interpolate(0001236a, 0001238a, uint8(ffff11ae)); ffff15be = M"
 
 [[step]]
 from = "maf_range_rpm_factor_byte/ram"
@@ -61,18 +39,9 @@ to = "maf_range_combined_factor_byte/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 3
-step_sha256 = "f41819ba1c23f59b7667703b94c8f72bf99769630439156af2a12cee19114b77"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"elegant-guan/ram\",\"note\":\"C = \
-min(255, \
-floor(M*A*B/16384)).\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[step]]
 from = "maf_range_runtime_byte_factor_curve/tbl"
@@ -80,18 +49,9 @@ to = "maf_range_combined_factor_byte/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 4
-step_sha256 = "f3a4a5b41180f9bcca7e463aca78065c1517ace55141156c9f06ed271c43275e"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"persimmon-crow/tbl\",\"note\":\"A = \
-lookup_u8_1d8(0x12AC2, ffff10f5), raw \
-108..154.\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[step]]
 from = "maf_range_runtime_factor_index_byte/ram"
@@ -99,18 +59,9 @@ to = "maf_range_combined_factor_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 5
-step_sha256 = "ceb41267092d0c53c2a92e741531694d1fde0d431144de097229c2d1d01d1bb9"
-original = """
-{\"effect\":\"indexes\",\"from\":\"feathered-boobook/ram\",\"note\":\"Runtime \
-byte ffff10f5 indexes factor A; the ledgers do not identify the \
-byte.\",\"sign\":\"none\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[step]]
 from = "maf_range_high_byte_factor_curve/tbl"
@@ -118,18 +69,9 @@ to = "maf_range_combined_factor_byte/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 6
-step_sha256 = "e72ee6a5d073080a513e43a5aa708868fc5d34255ae2859adcea6adec9aae26f"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"smiling-piculet/tbl\",\"note\":\"B = \
-lookup_u8_1d8(0x12868, high8(ffff517c)), raw \
-56..148.\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[step]]
 from = "injection_gain_model_base_word/ram"
@@ -137,19 +79,9 @@ to = "maf_range_combined_factor_byte/ram"
 effect = "indexes"
 sign = "none"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 7
-step_sha256 = "ac0a0b4b6b240d348d753dd93a016f72707393d5dfb9f55606fbfcc8f2e241cf"
-original = """
-{\"effect\":\"indexes\",\"from\":\"wondrous-bumblebee/ram\",\"note\":\"The \
-pressure word high byte indexes factor B; stock slope ROM8[0x89FE] = 0 holds \
-the word at 51865, so B is constant in \
-stock.\",\"sign\":\"none\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[step]]
 from = "maf_range_combined_factor_byte/ram"
@@ -157,19 +89,11 @@ to = "maf_range_weighted_threshold_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 8
-step_sha256 = "a79ccb1c474e5e8a7ce8aa2bfab7088af6d008722f4d27236de87893b275749a"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"idealistic-wren/ram\",\"note\":\"G = \
-floor(ffff1733*C/256); R0 = min(255, floor(W0*G/(W0+W1))); Q0 = \
-floor(ROM8[0x82BA]*R0/256) with stock \
-128.\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+G = floor(uint8(ffff1733) * uint8(from) / 256); W0 = uint16(ffff2a8c); W1 = \
+uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - Z) * 255 + Z * min(255, \
+floor(W0 * G / max(1, W0 + W1))); ffff12eb = floor(ROM8[000082ba] * R0 / \
+256)"""
 
 [[step]]
 from = "maf_range_monitor_work_byte/ram"
@@ -177,18 +101,11 @@ to = "maf_range_weighted_threshold_b1/ram"
 effect = "multiplies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 9
-step_sha256 = "46379b48d94ba5700b4ad46ed3045c8105ba82da1f633adccf7867cbb0f5d393"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"provocative-axolotl/ram\",\"note\":\"Byte \
-ffff1733 scales C into G = \
-floor(ffff1733*C/256).\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+G = floor(uint8(ffff1733) * uint8(x) / 256); W0 = uint16(ffff2a8c); W1 = \
+uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - Z) * 255 + Z * min(255, \
+floor(W0 * G / max(1, W0 + W1))); ffff12eb = floor(ROM8[000082ba] * R0 / \
+256)"""
 
 [[step]]
 from = "maf_range_monitor_work_word_a/ram"
@@ -196,19 +113,10 @@ to = "maf_range_weighted_threshold_b1/ram"
 effect = "scales"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 10
-step_sha256 = "2dec9f0fea88cfd3f037a37e4c18a7acb2d4336375e313f305b0771394fce66f"
-original = """
-{\"effect\":\"scales\",\"from\":\"glittering-ostrich/ram\",\"note\":\"First-bank \
-weight W0: R0 = min(255, floor(W0*G/(W0+W1))); R0 is 255 when W0 and W1 are \
-both \
-zero.\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+W0 = uint16(ffff2a8c); W1 = uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - \
+Z) * 255 + Z * min(255, floor(W0 * x / max(1, W0 + W1))); ffff12eb = \
+floor(ROM8[000082ba] * R0 / 256)"""
 
 [[step]]
 from = "maf_range_monitor_work_word_b/ram"
@@ -216,19 +124,10 @@ to = "maf_range_weighted_threshold_b1/ram"
 effect = "scales"
 sign = "negative"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 11
-step_sha256 = "33a7c1b0d6114022de10ca47130c15e3fca89bf180543f719190a674e7789f80"
-original = """
-{\"effect\":\"scales\",\"from\":\"teal-gibbon/ram\",\"note\":\"Second-bank \
-weight W1 enters only the denominator of R0 = W0*G/(W0+W1), so a larger W1 \
-lowers \
-Q0.\",\"sign\":\"negative\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+W0 = uint16(ffff2a8c); W1 = uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - \
+Z) * 255 + Z * min(255, floor(W0 * x / max(1, W0 + W1))); ffff12eb = \
+floor(ROM8[000082ba] * R0 / 256)"""
 
 [[step]]
 from = "maf_scaling_factor/tbl"
@@ -236,19 +135,13 @@ to = "maf_range_comparison_model_bytes/ram"
 effect = "feeds"
 sign = "none"
 via = ["maf_range_model_byte_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 12
-step_sha256 = "e465be07fec425f0de341362fdbe50a43556697e4cdc72a536f82a7b7140d69e"
-original = """
-{\"effect\":\"feeds\",\"from\":\"spectral-corgi/tbl\",\"note\":\"00082604 \
-combines ffff1956, bank state, MAF Factor 0x8A27, K-Value 0x9284, reference \
-0x9534, ROM8[0x88FB], and ffff10e0; conversion \
-unresolved.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_range_model_byte_builder/fn\"]}"""
+note = """
+X = uint16(ffff1956); R = ROM16[00009534]; F = ROM8[000088fb]; E = \
+uint8(ffff10e0); S = uint16(ffff103c); K = ROM16[00009284]; M = \
+ROM8[00008a27]; W = min(65535, 458 * F); D1 = min(1, X) * min(1, R) * min(1, \
+F); D2 = min(1, E) * min(1, S) * min(1, K) * min(1, M); U = floor((S * K) / \
+max(1, X * W)); V = min(255, floor((U * M * E) / max(1, R))); ffff15bc = (1 \
+- D1) * 255 + D1 * D2 * V"""
 
 [[step]]
 from = "maf_fuel_k_value/tbl"
@@ -256,19 +149,13 @@ to = "maf_range_comparison_model_bytes/ram"
 effect = "feeds"
 sign = "none"
 via = ["maf_range_model_byte_builder/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 13
-step_sha256 = "5762c64b2cf9f5eb564f0a2cc4beade4b07027e1e8b99130b6e361abaa130212"
-original = """
-{\"effect\":\"feeds\",\"from\":\"active-caracal/tbl\",\"note\":\"The Base \
-Fuel Schedule K-Value enters model bytes ffff15bc (P0101) and ffff15bd \
-(P010B); the formula is not \
-stated.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_range_model_byte_builder/fn\"]}"""
+note = """
+X = uint16(ffff1956); R = ROM16[00009534]; F = ROM8[000088fb]; E = \
+uint8(ffff10e0); S = uint16(ffff103c); K = ROM16[00009284]; M = \
+ROM8[00008a27]; W = min(65535, 458 * F); D1 = min(1, X) * min(1, R) * min(1, \
+F); D2 = min(1, E) * min(1, S) * min(1, K) * min(1, M); U = floor((S * K) / \
+max(1, X * W)); V = min(255, floor((U * M * E) / max(1, R))); ffff15bc = (1 \
+- D1) * 255 + D1 * D2 * V"""
 
 [[step]]
 from = "maf_range_weighted_threshold_b1/ram"
@@ -276,18 +163,7 @@ to = "maf_b1_p0101_event_context_byte/ram"
 effect = "copies"
 sign = "positive"
 via = ["maf_range_performance_bank_1_monitor/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 14
-step_sha256 = "f1fc6176b77cf4536e6c588f1e17f96dee4bfeb5f654226251715b0a14f59e61"
-original = """
-{\"effect\":\"copies\",\"from\":\"clay-dugong/ram\",\"note\":\"Event-snapshot \
-copy at 0x81C62, the stock terminal consumer of Q0; the model byte goes to \
-ffff4564.\",\"sign\":\"positive\",\"to\":\"muscular-turaco/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = "ffff4566 = uint8(ffff12eb); ffff4564 = uint8(ffff15bc)"
 
 [[step]]
 from = "maf_range_weighted_threshold_b1/ram"
@@ -298,19 +174,10 @@ via = [
     "maf_range_performance_bank_1_monitor/fn",
     "dual_bank_maf_diagnostic_dispatch/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 15
-step_sha256 = "20b3b1dab9ad44926ec8d8d580d2ccd3a7a7d5d39c51a3a9635f21f11d0d005c"
-original = """
-{\"effect\":\"compares\",\"from\":\"clay-dugong/ram\",\"note\":\"Candidate \
-ffff15bc < Q0 runs only with ROM8[0x8D92].bit5 clear (compare at 0x81942); \
-stock 0x7A bypasses \
-it.\",\"sign\":\"none\",\"to\":\"naughty-oxpecker/fn\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\",\"dual_bank_maf_diagnostic_dispatch/fn\"]}"""
+note = """
+sel = 1 - ((ROM8[00008d92] >> 5) & 1); hi_load = min(1, max(0, \
+uint16(ffff2746) - (ROM16[00008f92] >> 2) + 1)); cand = sel * hi_load * \
+min(1, max(0, uint8(ffff12eb) - uint8(ffff15bc))); to = cand"""
 
 [[step]]
 from = "maf_range_comparison_model_bytes/ram"
@@ -321,19 +188,13 @@ via = [
     "maf_range_performance_bank_1_monitor/fn",
     "dual_bank_maf_diagnostic_dispatch/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 16
-step_sha256 = "e2dc005e30cb4079c052e62284e13db524ea7633bef8be7d7593c97d31e964f7"
-original = """
-{\"effect\":\"compares\",\"from\":\"friendly-poodle/ram\",\"note\":\"A true \
-return of 0008152a makes 00080f82 call 0007d8b8 with record 0xBA (P0101); \
-the stock direct-condition branch is not \
-described.\",\"sign\":\"none\",\"to\":\"naughty-oxpecker/fn\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\",\"dual_bank_maf_diagnostic_dispatch/fn\"]}"""
+note = """
+sel = (ROM8[00008d92] >> 5) & 1; rpm_lo = min(1, max(0, ROM8[00008a52] - \
+uint8(ffff11b2))); bfs_lo = min(1, max(0, (ROM8[00008bcd] << 2) - \
+uint16(ffff1100))); v_hi = min(1, max(0, uint16(ffff1010) - ROM16[00009588] \
++ 1)); direct_hi = rpm_lo * bfs_lo * v_hi; alt_lo = (1 - sel) * min(1, \
+max(0, uint8(ffff12eb) - uint8(ffff15bc))); to = max(sel * direct_hi, \
+alt_lo)"""
 
 [[step]]
 from = "dtc_fault_state_dispatcher/fn"
@@ -341,20 +202,8 @@ to = "dtc_runtime_record_array/ram"
 effect = "stores"
 sign = "none"
 via = ["dtc_runtime_stored_fault_set/fn"]
+note = "ffff5947 = uint8(ffff5947) | (min(1, from) << 7)"
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 17
-step_sha256 = "6053e1f43560ecac88ffe111551f8bb7dbd5a7cb66288ad0d5ccd499a18f0fba"
-original = """
-{\"effect\":\"stores\",\"from\":\"naughty-oxpecker/fn\",\"note\":\"0007d8b8 \
-calls 0008c2d2 first for every index, which sets byte 1 bit 7 (stored fault) \
-of ffff5718 + \
-3*0xBA.\",\"sign\":\"none\",\"specs\":[\"defs/JK08A.cvtc.md\"],\"to\":\"hallowed-malkoha/ram\",\"via\":[\"prehistoric-skua/fn\"]}"""
 
 [[step]]
 from = "dtc_fault_state_dispatcher/fn"
@@ -362,20 +211,8 @@ to = "dtc_attribute_bit10_event_latch/ram"
 effect = "stores"
 sign = "none"
 via = ["dtc_runtime_stored_fault_set/fn"]
+note = "ffff48e0 = max(uint8(ffff48e0), min(1, from))"
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 18
-step_sha256 = "5def00e9d9f0ffe270ffe95e820067c04841dbc908451ad1d1e29338e59c5619"
-original = """
-{\"effect\":\"stores\",\"from\":\"naughty-oxpecker/fn\",\"note\":\"0008c2d2 \
-sets event byte ffff48e0 for records with attribute bit 10, which the six \
-MAF records \
-carry.\",\"sign\":\"none\",\"specs\":[\"defs/JK08A.cvtc.md\"],\"to\":\"succinct-worm/ram\",\"via\":[\"prehistoric-skua/fn\"]}"""
 
 [[step]]
 from = "dtc_runtime_record_array/ram"
@@ -383,19 +220,11 @@ to = "dtc_maf_aggregate_record/ram"
 effect = "detects"
 sign = "none"
 via = ["diagnostic_group_summary_update/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 19
-step_sha256 = "cffa76dea2c960e22e2a0e35096e8f3a9196a82c095e2dc3c10db75b268772ce"
-original = """
-{\"effect\":\"detects\",\"from\":\"hallowed-malkoha/ram\",\"note\":\"Record \
-0x129 bytes 1 and 2 are the OR over records 0xBA, 0x07, 0xBB, 0x08, 0xBC, \
-and 0x09 (P0101..P0103, \
-P010B..P010D).\",\"sign\":\"none\",\"to\":\"tourmaline-jackal/ram\",\"via\":[\"diagnostic_group_summary_update/fn\"]}"""
+note = """
+ffff5a94 = uint8(ffff5947) | uint8(ffff572e) | uint8(ffff594a) | \
+uint8(ffff5731) | uint8(ffff594d) | uint8(ffff5734); ffff5a95 = \
+uint8(ffff5948) | uint8(ffff572f) | uint8(ffff594b) | uint8(ffff5732) | \
+uint8(ffff594e) | uint8(ffff5735)"""
 
 [[step]]
 from = "dtc_maf_aggregate_record/ram"
@@ -407,19 +236,11 @@ via = [
     "dual_bank_maf_fault_rpm_inhibit/fn",
     "fuel_output_inhibit_coordinator/fn",
 ]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 20
-step_sha256 = "58ebbadf8047ab05ea20499ee241e971e9e047b0e2dffa3344811833b0e32280"
-original = """
-{\"effect\":\"masks\",\"from\":\"tourmaline-jackal/ram\",\"note\":\"0003c3ac \
-copies byte 1 bit 7 to ffff2449 bit 7 (snapshot ffff2448); 0004f736 then \
-requests the full fuel-inhibit mask at >= 2400 \
-RPM.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"dual_bank_maf_diagnostic_coordinator/fn\",\"dual_bank_maf_fault_rpm_inhibit/fn\",\"fuel_output_inhibit_coordinator/fn\"]}"""
+note = """
+flt = (RAM8[ffff5718 + 3 * 0x129 + 1] >> 7) & 1; ffff2449 = (uint8(ffff2449) \
+& 0x7f) | (flt << 7); hi_rpm = min(1, max(0, uint8(ffff11b2) - 0xc0 + 1)); \
+req = ((uint8(ffff2448) >> 7) & 1) * hi_rpm; ffff247c = uint8(ffff247c) | \
+(req * 0x3f)"""
 
 [[step]]
 from = "dtc_attribute_bit10_event_latch/ram"
@@ -427,18 +248,9 @@ to = "dtc_attribute_bit10_shared_fault_summary_flags/ram"
 effect = "copies"
 sign = "none"
 via = ["dtc_attribute_bit10_stored_fault_projection/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 21
-step_sha256 = "6f28255b93245891cd57d6054fd4e82cb63ef33f2826ebb5ca64336ccbd5828b"
-original = """
-{\"effect\":\"copies\",\"from\":\"succinct-worm/ram\",\"note\":\"0008c272 \
-sets ffff41d1 bits 7, 2, and 0 while ffff48e0 is nonzero and clears them \
-otherwise.\",\"sign\":\"none\",\"to\":\"merciful-bobcat/ram\",\"via\":[\"famous-platypus/fn\"]}"""
+note = """
+nz = min(1, uint8(ffff48e0)); ffff41d1 = (uint8(ffff41d1) & 0x7a) | (nz * \
+0x85)"""
 
 [[step]]
 from = "dtc_attribute_bit10_shared_fault_summary_flags/ram"
@@ -446,15 +258,6 @@ to = "cvtc_shared_electrical_operating_flags/ram"
 effect = "gates"
 sign = "none"
 via = ["exhaust_vtc_enable_hysteresis_update/fn"]
-
-[step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 22
-step_sha256 = "6724c10b58abdfb2bf9a9e319fc66e4fa20f38f19695c1d60e6459bd3048a05c"
-original = """
-{\"effect\":\"gates\",\"from\":\"merciful-bobcat/ram\",\"note\":\"A set bit \
-7 blocks exhaust-VTC operating enable ffff248b bit 2 in \
-000bf630.\",\"sign\":\"none\",\"to\":\"onyx-jerboa/ram\",\"via\":[\"boisterous-cuttlefish/fn\"]}"""
+note = """
+blk = (uint8(ffff41d1) >> 7) & 1; ffff248b = uint8(ffff248b) & (0xff - (blk \
+<< 2))"""

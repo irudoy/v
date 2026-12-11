@@ -9482,19 +9482,7 @@ to = "ffff1dac"
 effect = "subtracts"
 sign = "none"
 via = ["00028ea2"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 1
-step_sha256 = "1f24fbe7a1f5a5b337a832e75914b238fd873314889898ad271a8fe35594b587"
-original = """
-{\"effect\":\"subtracts\",\"from\":\"abstract-pudu/reg\",\"note\":\"Tooth 9: \
-ffff1dac = abs(ICR0A - ffff84d4), the capture interval over 120 crank \
-degrees, spanning 50..170 degrees after TDC of index c - \
-2.\",\"sign\":\"none\",\"to\":\"capable-ape/ram\",\"via\":[\"pastel-yak/fn\"]}"""
+note = "ffff1dac = abs(int32(uint32(fffff434) - uint32(ffff84d4)))"
 
 [[chain.step]]
 from = "ffff1dac"
@@ -9502,19 +9490,9 @@ to = "ffff3816"
 effect = "filters"
 sign = "none"
 via = ["0003cf24", "00086b0c"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 2
-step_sha256 = "126cd4a6b48f4c91ad7f5a4a48dc799f8a5ac3e08fcf8623f5bc55ec0b0606d4"
-original = """
-{\"effect\":\"filters\",\"from\":\"capable-ape/ram\",\"note\":\"0003cf24 \
-shifts the 14-longword history; ffff3816 = 6*T[n-7] - 5*T[n-8] - T[n-2], \
-offset-binary with 0x80 \
-neutral.\",\"sign\":\"none\",\"to\":\"meek-griffin/ram\",\"via\":[\"fat-buzzard/fn\",\"lovely-koala/fn\"]}"""
+note = """
+d = 6 * uint32(RAM32[ffff1dac + 28]) - 5 * uint32(RAM32[ffff1dac + 32]) - \
+uint32(RAM32[ffff1dac + 8]); ffff3816 = clamp(128 + d, 0, 255)"""
 
 [[chain.step]]
 from = "ffff1dac"
@@ -9522,19 +9500,9 @@ to = "ffff3820"
 effect = "filters"
 sign = "none"
 via = ["0003cf24", "00086b0c"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 3
-step_sha256 = "fc09bf1ae5208ccec9b42cde495135047934824f09ad6faf5c74ff0b6d40630f"
-original = """
-{\"effect\":\"filters\",\"from\":\"capable-ape/ram\",\"note\":\"Group \
-ffff3820..3826 from the same history, e.g. ffff3822 = 3*(2*T[n-6] - T[n-12] \
-- T[n]); 00086b0c runs only with ffff55a2 at 0x8000 +/- \
-1%.\",\"sign\":\"none\",\"to\":\"sexy-flounder/ram\",\"via\":[\"fat-buzzard/fn\",\"lovely-koala/fn\"]}"""
+note = """
+d = 3 * (2 * uint32(RAM32[ffff1dac + 24]) - uint32(RAM32[ffff1dac + 48]) - \
+uint32(ffff1dac)); ffff3822 = clamp(128 + d, 0, 255)"""
 
 [[chain.step]]
 from = "0000b81a"
@@ -9542,19 +9510,7 @@ to = "ffff314a"
 effect = "looks-up"
 sign = "positive"
 via = ["00082c8a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 4
-step_sha256 = "2ed160adfc70af9174c95296faffed2474009a893903eea46ddf168ee7801ade"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"vermilion-panda/tbl\",\"note\":\"16x16 \
-surface on RPM axis 0x11B6B and BFS axis 0x11B8B; its output 33..63 never \
-equals sentinel 0x80, so the != 0x80 predicate is always \
-true.\",\"sign\":\"positive\",\"to\":\"cryptic-kudu/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
+note = "ffff314a = interpolate(0000b81a, uint8(ffff11ae), uint16(ffff1024) >> 8)"
 
 [[chain.step]]
 from = "0000b61a"
@@ -9562,19 +9518,10 @@ to = "ffff314b"
 effect = "looks-up"
 sign = "positive"
 via = ["00082c8a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 5
-step_sha256 = "a8d69fa3393e61211183885d70322af9e940bbd1af871b921f8d04c32930cae9"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"primitive-sawfish/tbl\",\"note\":\"Selected \
-while ffff4217 bit 0 is clear; uint8 interpolation 40..128 written \
-unconverted; raw 0x80 is the blocking \
-sentinel.\",\"sign\":\"positive\",\"to\":\"obedient-dingo/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
+note = """
+sel = uint8(ffff4217) & 1; v0 = interpolate(0000b61a, uint8(ffff11ae), \
+uint16(ffff1024) >> 8); v1 = interpolate(0000b71a, uint8(ffff11ae), \
+uint16(ffff1024) >> 8); ffff314b = (1 - sel) * v0 + sel * v1"""
 
 [[chain.step]]
 from = "0000b71a"
@@ -9582,18 +9529,10 @@ to = "ffff314b"
 effect = "looks-up"
 sign = "positive"
 via = ["00082c8a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 6
-step_sha256 = "c09cefb31fe3b2048e7fac74309b5b06b38d5d254b2148050e059ff159c692ab"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"sceptical-galago/tbl\",\"note\":\"Selected \
-while ffff4217 bit 0 is set; same axes, output 34..128, raw 0x80 blocks its \
-conjunct.\",\"sign\":\"positive\",\"to\":\"obedient-dingo/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
+note = """
+sel = uint8(ffff4217) & 1; v0 = interpolate(0000b61a, uint8(ffff11ae), \
+uint16(ffff1024) >> 8); v1 = interpolate(0000b71a, uint8(ffff11ae), \
+uint16(ffff1024) >> 8); ffff314b = (1 - sel) * v0 + sel * v1"""
 
 [[chain.step]]
 from = "ffff11ae"
@@ -9601,19 +9540,7 @@ to = "ffff314a"
 effect = "indexes"
 sign = "none"
 via = ["00082c8a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 7
-step_sha256 = "859d4ec2ac1253bc278356136273998aaaf3ac2a83cfe5dcf1e27f8941bc90e9"
-original = """
-{\"effect\":\"indexes\",\"from\":\"tough-earwig/ram\",\"note\":\"RPM/50 byte \
-ffff11ae indexes axis 0x11B6B of all three surfaces; the high byte of BFS \
-ffff1024 indexes axis \
-0x11B8B.\",\"sign\":\"none\",\"to\":\"cryptic-kudu/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
+note = "ffff314a = interpolate(0000b81a, uint8(ffff11ae), uint16(ffff1024) >> 8)"
 
 [[chain.step]]
 from = "ffff314a"
@@ -9621,19 +9548,14 @@ to = "ffff3100"
 effect = "scales"
 sign = "none"
 via = ["00085a70", "000224f8"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 8
-step_sha256 = "7b46aea55b231461e5df967b7ef5539dc18b8642fb7aed0819ed85aa320fb82f"
-original = """
-{\"effect\":\"scales\",\"from\":\"cryptic-kudu/ram\",\"note\":\"Threshold \
-array ffff3100..3105 is built from ffff314a and ffff314b through shift \
-helper 000224f8; the build formula is not \
-stated.\",\"sign\":\"none\",\"to\":\"amazing-pegasus/ram\",\"via\":[\"dashing-coucal/fn\",\"truthful-nightingale/fn\"]}"""
+note = """
+q = uint8(ffff314a); ffff3100 = 128 + min(127, (q * ROM8[000087c1]) >> 7); \
+d1 = 1 - min(1, abs(ROM8[000087c2] - 255)); ffff3101 = d1 * 255 + (1 - d1) * \
+(128 + min(127, (q * ROM8[000087c2]) >> 7)); ffff3102 = 128 + min(127, (q * \
+ROM8[000087c3]) >> 7); ffff3103 = 128 + min(127, (q * ROM8[000087c4]) >> 7); \
+d4 = 1 - min(1, abs(ROM8[000087c5] - 255)); ffff3104 = d4 * 255 + (1 - d4) * \
+(128 + min(127, (q * ROM8[000087c5]) >> 7)); ffff306d = 128 - min(128, (q * \
+ROM8[000087bb]) >> 7)"""
 
 [[chain.step]]
 from = "ffff314b"
@@ -9641,19 +9563,10 @@ to = "ffff3100"
 effect = "scales"
 sign = "none"
 via = ["00085a70", "000224f8"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 9
-step_sha256 = "704b13ab7d0e57910089b902486b68fef6bf149e40e95a7590636700c3ae559d"
-original = """
-{\"effect\":\"scales\",\"from\":\"obedient-dingo/ram\",\"note\":\"Second \
-surface input of the build; channel bytes 0x87C1..C6 = 60 ff 40 40 ff 60, \
-where 0xff disables a \
-channel.\",\"sign\":\"none\",\"to\":\"amazing-pegasus/ram\",\"via\":[\"dashing-coucal/fn\",\"truthful-nightingale/fn\"]}"""
+note = """
+q = uint8(ffff314b); ffff306e = 128 - min(128, (q * ROM8[000087bd]) >> 7); \
+ffff306f = 128 + min(127, (q * ROM8[000087be]) >> 7); ffff3070 = 128 + \
+min(127, (q * ROM8[000087bf]) >> 7)"""
 
 [[chain.step]]
 from = "ffff3100"
@@ -9661,19 +9574,12 @@ to = "ffff3806"
 effect = "compares"
 sign = "none"
 via = ["00085a70"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 10
-step_sha256 = "0c769e98c4693f3018bbf73297ce27d321a76784f64855efaf24d5b5d323e93a"
-original = """
-{\"effect\":\"compares\",\"from\":\"amazing-pegasus/ram\",\"note\":\"Threshold \
-windows ffff3100..3105 and ffff306e..3070 bound the metric comparisons of \
-detection core \
-00085a70.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
+note = """
+en = min(1, abs(uint8(ffff314a) - 0x80)) * min(1, uint8(ffff41c3) & 0x60); \
+in_w = en * min(1, max(0, uint8(ffff3820) - uint8(ffff3100) + 1)) * min(1, \
+max(0, uint8(ffff3101) - uint8(ffff3820))); hit = min(1, max(0, \
+uint8(ffff3816) - uint8(ffff306f) + 1)) * min(1, max(0, uint8(ffff3070) - \
+uint8(ffff3816))); to = uint16(ffff3806) + max(in_w, hit)"""
 
 [[chain.step]]
 from = "ffff3816"
@@ -9681,19 +9587,10 @@ to = "ffff3806"
 effect = "integrates"
 sign = "none"
 via = ["00085a70"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 11
-step_sha256 = "e69b195ac13eae693202685e97be265302fbb05e8e9b6239da4d58bd84f23c72"
-original = """
-{\"effect\":\"integrates\",\"from\":\"meek-griffin/ram\",\"note\":\"A metric \
-hit inside the threshold windows is a detected event; it increments element \
-ffff4038 and total element \
-0.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
+note = """
+hit = min(1, max(0, uint8(ffff3816) - uint8(ffff306f) + 1)) * min(1, max(0, \
+uint8(ffff3070) - uint8(ffff3816))); c = uint8(ffff4038); ffff3806 = \
+uint16(ffff3806) + hit; to = RAM16[ffff3806 + 2 * c] + hit"""
 
 [[chain.step]]
 from = "ffff3820"
@@ -9701,19 +9598,10 @@ to = "ffff3806"
 effect = "integrates"
 sign = "none"
 via = ["00085a70"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 12
-step_sha256 = "57afcae3b9d2e9e36a9cbad2a28938142f0d8eb49b36b4c24e1001ae44ee926c"
-original = """
-{\"effect\":\"integrates\",\"from\":\"sexy-flounder/ram\",\"note\":\"Second \
-metric group of the window comparison; ffff3102 <= ffff3820 with ffff314a != \
-0x80 also shifts a bit into window \
-ffff36f4.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
+note = """
+en = min(1, abs(uint8(ffff314a) - 0x80)) * min(1, uint8(ffff41c3) & 0x60); b \
+= en * min(1, max(0, uint8(ffff3820) - uint8(ffff3102) + 1)); ffff36f4 = \
+((uint16(ffff36f4) << 1) | b) & 0x0fff"""
 
 [[chain.step]]
 from = "ffff11de"
@@ -9721,19 +9609,7 @@ to = "ffff4038"
 effect = "looks-up"
 sign = "none"
 via = ["00028ea2"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 13
-step_sha256 = "8cad6dfeecbb7dbab435b9a0f6a90664069dd92959e912db9540b8b501156007"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"knock_channel_primary/ram\",\"note\":\"ffff4038 \
-= ROM8[0x2265C + ffff11de] = c + 3 mod 6 on tooth 9: the cylinder whose \
-expansion stroke fills tested interval \
-T[n-7].\",\"sign\":\"none\",\"to\":\"gorgeous-sawfish/ram\",\"via\":[\"pastel-yak/fn\"]}"""
+note = "ffff4038 = ROM8[0002265c + uint8(ffff11de)]"
 
 [[chain.step]]
 from = "ffff4038"
@@ -9741,19 +9617,7 @@ to = "ffff3806"
 effect = "indexes"
 sign = "none"
 via = ["00085a70"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 14
-step_sha256 = "989289e3bcd2db43b2f65c617e655c20ab7a5f01718add715d89edb9ed00deb2"
-original = """
-{\"effect\":\"indexes\",\"from\":\"gorgeous-sawfish/ram\",\"note\":\"Cylinder \
-1..6 selects the element at byte offset 2*ffff4038 in ffff3806, ffff37f8, \
-and ffff37dc; element 1 reports \
-P0301.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
+note = "c = uint8(ffff4038); to = RAM16[ffff3806 + 2 * c] + min(1, x)"
 
 [[chain.step]]
 from = "ffff4251"
@@ -9761,19 +9625,12 @@ to = "ffff3806"
 effect = "gates"
 sign = "none"
 via = ["00085a70"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 15
-step_sha256 = "a7dd3aec35d6a371688d142abd1fc8b106c00eff79da83776ce35955ba1a334c"
-original = """
-{\"effect\":\"gates\",\"from\":\"shaggy-nyala/ram\",\"note\":\"Bit 7 (sole \
-writer 00082c8a) needs 300 <= RPM < 7600 (6 <= ffff11ae < 0x98), ffff1108 >= \
-0x89, ffff4096 >= 1, and ffff436f == \
-0.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
+note = """
+rpm_ok = min(1, max(0, uint8(ffff11ae) - 6 + 1)) * min(1, max(0, 0x98 - \
+uint8(ffff11ae))); vb_ok = min(1, max(0, uint8(ffff1108) - 0x89 + 1)); \
+cnt_ok = min(1, uint8(ffff4096)); clr_ok = 1 - min(1, uint8(ffff436f)); en = \
+rpm_ok * vb_ok * cnt_ok * clr_ok; ffff4251 = (uint8(ffff4251) & 0x7f) | (en \
+<< 7)"""
 
 [[chain.step]]
 from = "ffff41d2"
@@ -9781,19 +9638,11 @@ to = "ffff3806"
 effect = "gates"
 sign = "none"
 via = ["00085a70"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 16
-step_sha256 = "58ec2f99bc4f4e65fa0bea51fab6b0f70b8aabe1f819c2e346cbe4bac1cd035b"
-original = """
-{\"effect\":\"gates\",\"from\":\"loutish-puma/ram\",\"note\":\"Bits 0 and 1 \
-must be set; bit 0 needs coolant ffff1071 < 150 and >= lookup(0x12DE2), \
-ffff106e >= 40, and ffff2736 >= \
-40.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\",\"via\":[\"dashing-coucal/fn\"]}"""
+note = """
+ect_ok = min(1, max(0, 150 - uint8(ffff1071))) * min(1, max(0, \
+uint8(ffff1071) - lookup(00012de2, uint8(ffff106f)) + 1)); en = ect_ok * \
+min(1, max(0, uint8(ffff106e) - 40 + 1)) * min(1, max(0, uint8(ffff2736) - \
+40 + 1)); g = (uint8(from) & 1) * ((uint8(from) >> 1) & 1); to = g * en"""
 
 [[chain.step]]
 from = "0001497a"
@@ -9801,37 +9650,18 @@ to = "ffff2b90"
 effect = "looks-up"
 sign = "positive"
 via = ["00082c8a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 17
-step_sha256 = "c98126e768d5c22e97593021813dcdef81e14dad6fd880203fc7b0db101ecb7d"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"stylish-bandicoot/tbl\",\"note\":\"1D-4 \
-uint16 event-count threshold, stock constant 33; the findings trace indexes \
-it from \
-ffff106f.\",\"sign\":\"positive\",\"to\":\"finicky-gazelle/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
+note = "ffff2b90 = lookup(0001497a, uint8(ffff106f))"
 
 [[chain.step]]
 from = "ffff2b90"
 to = "ffff3806"
 effect = "compares"
 sign = "none"
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 18
-step_sha256 = "8d44f8559246f8fe1f4edf2fdacec397ae8953b7eefa6d94552741e74344a3fc"
-original = """
-{\"effect\":\"compares\",\"from\":\"finicky-gazelle/ram\",\"note\":\"Total \
-element 0 is compared with ffff2b90; the ledgers do not state the outcome of \
-the comparison.\",\"sign\":\"none\",\"to\":\"clay-lizard/ram\"}"""
+note = """
+tot = uint16(ffff3806); hit = min(1, max(0, tot - uint16(ffff2b90) + 1)); m \
+= max(max(max(uint16(ffff3808), uint16(ffff380a)), max(uint16(ffff380c), \
+uint16(ffff380e))), max(uint16(ffff3810), uint16(ffff3812))); ffff4a48 = hit \
+* trunc0(100 * m / max(1, tot)) + (1 - hit) * uint8(ffff4a48)"""
 
 [[chain.step]]
 from = "ffff3806"
@@ -9839,19 +9669,12 @@ to = "ffff41ff"
 effect = "compares"
 sign = "none"
 via = ["00085a70", "00082c8a", "00084aa4"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 19
-step_sha256 = "ae8f8745dd2f3211e015034cf170053273e380c3cd135da2b6d5d0a21b3540b3"
-original = """
-{\"effect\":\"compares\",\"from\":\"clay-lizard/ram\",\"note\":\"00084aa4 \
-compares elements 1..5 (from ffff3808) with ROM8[0x8863] = 6 and sets \
-ffff41ff bits 4..0 for \
-P0301..P0305.\",\"sign\":\"none\",\"to\":\"charming-lynx/ram\",\"via\":[\"dashing-coucal/fn\",\"marvellous-malamute/fn\",\"cornflower-wolverine/fn\"]}"""
+note = """
+th = ROM8[00008863]; b4 = min(1, max(0, uint16(ffff3808) - th + 1)); b3 = \
+min(1, max(0, uint16(ffff380a) - th + 1)); b2 = min(1, max(0, \
+uint16(ffff380c) - th + 1)); b1 = min(1, max(0, uint16(ffff380e) - th + 1)); \
+b0 = min(1, max(0, uint16(ffff3810) - th + 1)); ffff41ff = (uint8(ffff41ff) \
+& 0xe0) | (b4 << 4) | (b3 << 3) | (b2 << 2) | (b1 << 1) | b0"""
 
 [[chain.step]]
 from = "ffff3806"
@@ -9859,19 +9682,13 @@ to = "ffff4200"
 effect = "compares"
 sign = "none"
 via = ["00085a70", "00082c8a", "00084aa4"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 20
-step_sha256 = "90ece4ae0c27bc7c76ac910603e6c6caaceab0cc2f0be2e8925278cb1cfd0069"
-original = """
-{\"effect\":\"compares\",\"from\":\"clay-lizard/ram\",\"note\":\"Element 6 \
-at the threshold sets ffff4200 bit 7 (P0306); two or more qualifying \
-elements set bit 6 \
-(P0300).\",\"sign\":\"none\",\"to\":\"tricky-basilisk/ram\",\"via\":[\"dashing-coucal/fn\",\"marvellous-malamute/fn\",\"cornflower-wolverine/fn\"]}"""
+note = """
+th = ROM8[00008863]; c1 = min(1, max(0, uint16(ffff3808) - th + 1)); c2 = \
+min(1, max(0, uint16(ffff380a) - th + 1)); c3 = min(1, max(0, \
+uint16(ffff380c) - th + 1)); c4 = min(1, max(0, uint16(ffff380e) - th + 1)); \
+c5 = min(1, max(0, uint16(ffff3810) - th + 1)); c6 = min(1, max(0, \
+uint16(ffff3812) - th + 1)); multi = min(1, max(0, c1 + c2 + c3 + c4 + c5 + \
+c6 - 1)); ffff4200 = (uint8(ffff4200) & 0x3f) | (c6 << 7) | (multi << 6)"""
 
 [[chain.step]]
 from = "ffff41ff"
@@ -9879,19 +9696,11 @@ to = "ffff5718"
 effect = "stores"
 sign = "none"
 via = ["00084cd0", "0007d8b8", "0007dc32"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 21
-step_sha256 = "822ffb1ae04206ef3178c48f8988d72091051e37c9d52c825113964080aa1a8f"
-original = """
-{\"effect\":\"stores\",\"from\":\"charming-lynx/ram\",\"note\":\"00084cd0 \
-maps bits 4..0 to records 0x0f..0x0b; descriptor byte 8 = 0x40 routes \
-0007d8b8 to 0007dc32, which sets third-byte bits 0 and \
-1.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"berserk-sturgeon/fn\",\"naughty-oxpecker/fn\",\"ultraviolet-mushroom/fn\"]}"""
+note = """
+m = uint8(ffff41ff); ffff5747 = uint8(ffff5747) | (((m >> 4) & 1) * 0x03); \
+ffff5744 = uint8(ffff5744) | (((m >> 3) & 1) * 0x03); ffff5741 = \
+uint8(ffff5741) | (((m >> 2) & 1) * 0x03); ffff573e = uint8(ffff573e) | (((m \
+>> 1) & 1) * 0x03); ffff573b = uint8(ffff573b) | ((m & 1) * 0x03)"""
 
 [[chain.step]]
 from = "ffff4200"
@@ -9899,19 +9708,9 @@ to = "ffff5718"
 effect = "stores"
 sign = "none"
 via = ["00084cd0", "0007d8b8", "0007dc32"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 22
-step_sha256 = "f2f2b60dfc5b0fabc4fe5814da388d35ca7601200c9210c246f530bcc7e44cf8"
-original = """
-{\"effect\":\"stores\",\"from\":\"tricky-basilisk/ram\",\"note\":\"Bit 7 \
-reports record 0x0a (P0306); bit 6 or the no-cylinder fallback reports 0x10 \
-(P0300) on the same 0007dc32 \
-route.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"berserk-sturgeon/fn\",\"naughty-oxpecker/fn\",\"ultraviolet-mushroom/fn\"]}"""
+note = """
+m = uint8(ffff4200); b7 = (m >> 7) & 1; b6 = (m >> 6) & 1; ffff5738 = \
+uint8(ffff5738) | (b7 * 0x03); ffff574a = uint8(ffff574a) | (b6 * 0x03)"""
 
 [[chain.step]]
 from = "ffff4241"
@@ -9919,19 +9718,10 @@ to = "ffff5b2b"
 effect = "selects"
 sign = "none"
 via = ["00082c8a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 23
-step_sha256 = "7f45dd7678eec3a76dd9c863a5eecac683dbb7ef38079b2a8a2a113d965986ac"
-original = """
-{\"effect\":\"selects\",\"from\":\"clever-dragon/ram\",\"note\":\"000872d0 \
-sets bits 5, 7, 6 at 200, 1000, 200 revolutions; 00082c8a then sets ffff5b2b \
-bit 6, 5, or 4 before even reporter \
-calls.\",\"sign\":\"none\",\"to\":\"jumping-carp/ram\",\"via\":[\"marvellous-malamute/fn\"]}"""
+note = """
+w1 = (uint8(ffff4241) >> 5) & 1; w2 = (uint8(ffff4241) >> 7) & 1; w3 = \
+(uint8(ffff4241) >> 6) & 1; ffff5b2b = uint8(ffff5b2b) | (w1 << 6) | (w2 << \
+5) | (w3 << 4)"""
 
 [[chain.step]]
 from = "ffff5b2b"
@@ -9939,19 +9729,9 @@ to = "ffff5718"
 effect = "selects"
 sign = "none"
 via = ["0007dc32", "0008c942", "0008c968"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 24
-step_sha256 = "2ddcaf4f5bdbb589a3bbbced85ed2e3a64200c552072e8777205656b7274740a"
-original = """
-{\"effect\":\"selects\",\"from\":\"jumping-carp/ram\",\"note\":\"Selector \
-bits 4..6 set: 0008c942 sets third-byte bits 3 and 6; all clear: bit 5, \
-0008c968 bit 4, and ffff5b2c bit \
-3.\",\"sign\":\"none\",\"to\":\"hallowed-malkoha/ram\",\"via\":[\"ultraviolet-mushroom/fn\",\"provocative-vulture/fn\",\"cherry-wildcat/fn\"]}"""
+note = """
+sel = min(1, uint8(ffff5b2b) & 0x70); to = RAM8[ffff5718 + 3 * x + 2] | (sel \
+* 0x48) | ((1 - sel) * 0x30); ffff5b2c = uint8(ffff5b2c) | ((1 - sel) << 3)"""
 
 [[chain.step]]
 from = "ffff5718"
@@ -9959,19 +9739,10 @@ to = "ffff2461"
 effect = "detects"
 sign = "none"
 via = ["0008042c"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/misfire_detection.toml"
-source_sha256 = "fb43d0100d5d95d6308de232f3311a6c82d764c557d8c950b77e0ec5951ea431"
-order = 25
-step_sha256 = "7fb3a779f2d15c0cf392ca43be99ede8abb1dff1b6dcfd67ef425afad75afa12"
-original = """
-{\"effect\":\"detects\",\"from\":\"hallowed-malkoha/ram\",\"note\":\"0008042c \
-scans P0306..P0300 and sets ffff2461 bit 3 at the first record with \
-third-byte bit 5 or 6; its presentation is \
-unresolved.\",\"sign\":\"none\",\"to\":\"satisfied-bulldog/ram\",\"via\":[\"scarlet-nautilus/fn\"]}"""
+note = """
+any = min(1, (uint8(ffff5738) | uint8(ffff573b) | uint8(ffff573e) | \
+uint8(ffff5741) | uint8(ffff5744) | uint8(ffff5747) | uint8(ffff574a)) & \
+0x60); ffff2461 = (uint8(ffff2461) & 0xf7) | (any << 3)"""
 
 [[chain]]
 id = "maf-range-monitor"
@@ -9998,18 +9769,7 @@ to = "ffff15be"
 effect = "indexes"
 sign = "none"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 1
-step_sha256 = "ae931faa0691120cf6ba8be3e901936ecb78e9fc75182348ec4de957a44047cd"
-original = """
-{\"effect\":\"indexes\",\"from\":\"tough-earwig/ram\",\"note\":\"RPM/50 byte \
-ffff11ae indexes axis 0x1238A = 8..128, exactly 400..6400 \
-RPM.\",\"sign\":\"none\",\"to\":\"elegant-guan/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = "ffff15be = interpolate(0001236a, 0001238a, uint8(ffff11ae))"
 
 [[chain.step]]
 from = "0001236a"
@@ -10017,18 +9777,7 @@ to = "ffff15be"
 effect = "looks-up"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 2
-step_sha256 = "1a6e099b3975d1a78952d79dab995c78deca398e1bda2d328e867a80a6890d03"
-original = """
-{\"effect\":\"looks-up\",\"from\":\"golden-goose/tbl\",\"note\":\"M = \
-interp(0x1236A, 0x1238A, ffff11ae), raw 74..125, shared by P0101 and \
-P010B.\",\"sign\":\"positive\",\"to\":\"elegant-guan/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = "M = interpolate(0001236a, 0001238a, uint8(ffff11ae)); ffff15be = M"
 
 [[chain.step]]
 from = "ffff15be"
@@ -10036,18 +9785,9 @@ to = "ffff15c6"
 effect = "multiplies"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 3
-step_sha256 = "f41819ba1c23f59b7667703b94c8f72bf99769630439156af2a12cee19114b77"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"elegant-guan/ram\",\"note\":\"C = \
-min(255, \
-floor(M*A*B/16384)).\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[chain.step]]
 from = "00012ac2"
@@ -10055,18 +9795,9 @@ to = "ffff15c6"
 effect = "multiplies"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 4
-step_sha256 = "f3a4a5b41180f9bcca7e463aca78065c1517ace55141156c9f06ed271c43275e"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"persimmon-crow/tbl\",\"note\":\"A = \
-lookup_u8_1d8(0x12AC2, ffff10f5), raw \
-108..154.\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[chain.step]]
 from = "ffff10f5"
@@ -10074,18 +9805,9 @@ to = "ffff15c6"
 effect = "indexes"
 sign = "none"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 5
-step_sha256 = "ceb41267092d0c53c2a92e741531694d1fde0d431144de097229c2d1d01d1bb9"
-original = """
-{\"effect\":\"indexes\",\"from\":\"feathered-boobook/ram\",\"note\":\"Runtime \
-byte ffff10f5 indexes factor A; the ledgers do not identify the \
-byte.\",\"sign\":\"none\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[chain.step]]
 from = "00012868"
@@ -10093,18 +9815,9 @@ to = "ffff15c6"
 effect = "multiplies"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 6
-step_sha256 = "e72ee6a5d073080a513e43a5aa708868fc5d34255ae2859adcea6adec9aae26f"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"smiling-piculet/tbl\",\"note\":\"B = \
-lookup_u8_1d8(0x12868, high8(ffff517c)), raw \
-56..148.\",\"sign\":\"positive\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[chain.step]]
 from = "ffff517c"
@@ -10112,19 +9825,9 @@ to = "ffff15c6"
 effect = "indexes"
 sign = "none"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 7
-step_sha256 = "ac0a0b4b6b240d348d753dd93a016f72707393d5dfb9f55606fbfcc8f2e241cf"
-original = """
-{\"effect\":\"indexes\",\"from\":\"wondrous-bumblebee/ram\",\"note\":\"The \
-pressure word high byte indexes factor B; stock slope ROM8[0x89FE] = 0 holds \
-the word at 51865, so B is constant in \
-stock.\",\"sign\":\"none\",\"to\":\"idealistic-wren/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+A = lookup(00012ac2, uint8(ffff10f5)); B = lookup(00012868, uint16(ffff517c) \
+>> 8); to = min(255, floor(uint8(ffff15be) * A * B / 16384))"""
 
 [[chain.step]]
 from = "ffff15c6"
@@ -10132,19 +9835,11 @@ to = "ffff12eb"
 effect = "multiplies"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 8
-step_sha256 = "a79ccb1c474e5e8a7ce8aa2bfab7088af6d008722f4d27236de87893b275749a"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"idealistic-wren/ram\",\"note\":\"G = \
-floor(ffff1733*C/256); R0 = min(255, floor(W0*G/(W0+W1))); Q0 = \
-floor(ROM8[0x82BA]*R0/256) with stock \
-128.\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+G = floor(uint8(ffff1733) * uint8(from) / 256); W0 = uint16(ffff2a8c); W1 = \
+uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - Z) * 255 + Z * min(255, \
+floor(W0 * G / max(1, W0 + W1))); ffff12eb = floor(ROM8[000082ba] * R0 / \
+256)"""
 
 [[chain.step]]
 from = "ffff1733"
@@ -10152,18 +9847,11 @@ to = "ffff12eb"
 effect = "multiplies"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 9
-step_sha256 = "46379b48d94ba5700b4ad46ed3045c8105ba82da1f633adccf7867cbb0f5d393"
-original = """
-{\"effect\":\"multiplies\",\"from\":\"provocative-axolotl/ram\",\"note\":\"Byte \
-ffff1733 scales C into G = \
-floor(ffff1733*C/256).\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+G = floor(uint8(ffff1733) * uint8(x) / 256); W0 = uint16(ffff2a8c); W1 = \
+uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - Z) * 255 + Z * min(255, \
+floor(W0 * G / max(1, W0 + W1))); ffff12eb = floor(ROM8[000082ba] * R0 / \
+256)"""
 
 [[chain.step]]
 from = "ffff2a8c"
@@ -10171,19 +9859,10 @@ to = "ffff12eb"
 effect = "scales"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 10
-step_sha256 = "2dec9f0fea88cfd3f037a37e4c18a7acb2d4336375e313f305b0771394fce66f"
-original = """
-{\"effect\":\"scales\",\"from\":\"glittering-ostrich/ram\",\"note\":\"First-bank \
-weight W0: R0 = min(255, floor(W0*G/(W0+W1))); R0 is 255 when W0 and W1 are \
-both \
-zero.\",\"sign\":\"positive\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+W0 = uint16(ffff2a8c); W1 = uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - \
+Z) * 255 + Z * min(255, floor(W0 * x / max(1, W0 + W1))); ffff12eb = \
+floor(ROM8[000082ba] * R0 / 256)"""
 
 [[chain.step]]
 from = "ffff2a8e"
@@ -10191,19 +9870,10 @@ to = "ffff12eb"
 effect = "scales"
 sign = "negative"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 11
-step_sha256 = "33a7c1b0d6114022de10ca47130c15e3fca89bf180543f719190a674e7789f80"
-original = """
-{\"effect\":\"scales\",\"from\":\"teal-gibbon/ram\",\"note\":\"Second-bank \
-weight W1 enters only the denominator of R0 = W0*G/(W0+W1), so a larger W1 \
-lowers \
-Q0.\",\"sign\":\"negative\",\"to\":\"clay-dugong/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = """
+W0 = uint16(ffff2a8c); W1 = uint16(ffff2a8e); Z = min(1, W0 + W1); R0 = (1 - \
+Z) * 255 + Z * min(255, floor(W0 * x / max(1, W0 + W1))); ffff12eb = \
+floor(ROM8[000082ba] * R0 / 256)"""
 
 [[chain.step]]
 from = "00008a27"
@@ -10211,19 +9881,13 @@ to = "ffff15bc"
 effect = "feeds"
 sign = "none"
 via = ["00082604"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 12
-step_sha256 = "e465be07fec425f0de341362fdbe50a43556697e4cdc72a536f82a7b7140d69e"
-original = """
-{\"effect\":\"feeds\",\"from\":\"spectral-corgi/tbl\",\"note\":\"00082604 \
-combines ffff1956, bank state, MAF Factor 0x8A27, K-Value 0x9284, reference \
-0x9534, ROM8[0x88FB], and ffff10e0; conversion \
-unresolved.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_range_model_byte_builder/fn\"]}"""
+note = """
+X = uint16(ffff1956); R = ROM16[00009534]; F = ROM8[000088fb]; E = \
+uint8(ffff10e0); S = uint16(ffff103c); K = ROM16[00009284]; M = \
+ROM8[00008a27]; W = min(65535, 458 * F); D1 = min(1, X) * min(1, R) * min(1, \
+F); D2 = min(1, E) * min(1, S) * min(1, K) * min(1, M); U = floor((S * K) / \
+max(1, X * W)); V = min(255, floor((U * M * E) / max(1, R))); ffff15bc = (1 \
+- D1) * 255 + D1 * D2 * V"""
 
 [[chain.step]]
 from = "00009284"
@@ -10231,19 +9895,13 @@ to = "ffff15bc"
 effect = "feeds"
 sign = "none"
 via = ["00082604"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 13
-step_sha256 = "5762c64b2cf9f5eb564f0a2cc4beade4b07027e1e8b99130b6e361abaa130212"
-original = """
-{\"effect\":\"feeds\",\"from\":\"active-caracal/tbl\",\"note\":\"The Base \
-Fuel Schedule K-Value enters model bytes ffff15bc (P0101) and ffff15bd \
-(P010B); the formula is not \
-stated.\",\"sign\":\"none\",\"to\":\"friendly-poodle/ram\",\"via\":[\"maf_range_model_byte_builder/fn\"]}"""
+note = """
+X = uint16(ffff1956); R = ROM16[00009534]; F = ROM8[000088fb]; E = \
+uint8(ffff10e0); S = uint16(ffff103c); K = ROM16[00009284]; M = \
+ROM8[00008a27]; W = min(65535, 458 * F); D1 = min(1, X) * min(1, R) * min(1, \
+F); D2 = min(1, E) * min(1, S) * min(1, K) * min(1, M); U = floor((S * K) / \
+max(1, X * W)); V = min(255, floor((U * M * E) / max(1, R))); ffff15bc = (1 \
+- D1) * 255 + D1 * D2 * V"""
 
 [[chain.step]]
 from = "ffff12eb"
@@ -10251,18 +9909,7 @@ to = "ffff4566"
 effect = "copies"
 sign = "positive"
 via = ["0008152a"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 14
-step_sha256 = "f1fc6176b77cf4536e6c588f1e17f96dee4bfeb5f654226251715b0a14f59e61"
-original = """
-{\"effect\":\"copies\",\"from\":\"clay-dugong/ram\",\"note\":\"Event-snapshot \
-copy at 0x81C62, the stock terminal consumer of Q0; the model byte goes to \
-ffff4564.\",\"sign\":\"positive\",\"to\":\"muscular-turaco/ram\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\"]}"""
+note = "ffff4566 = uint8(ffff12eb); ffff4564 = uint8(ffff15bc)"
 
 [[chain.step]]
 from = "ffff12eb"
@@ -10270,19 +9917,10 @@ to = "0007d8b8"
 effect = "compares"
 sign = "none"
 via = ["0008152a", "00080f82"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 15
-step_sha256 = "20b3b1dab9ad44926ec8d8d580d2ccd3a7a7d5d39c51a3a9635f21f11d0d005c"
-original = """
-{\"effect\":\"compares\",\"from\":\"clay-dugong/ram\",\"note\":\"Candidate \
-ffff15bc < Q0 runs only with ROM8[0x8D92].bit5 clear (compare at 0x81942); \
-stock 0x7A bypasses \
-it.\",\"sign\":\"none\",\"to\":\"naughty-oxpecker/fn\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\",\"dual_bank_maf_diagnostic_dispatch/fn\"]}"""
+note = """
+sel = 1 - ((ROM8[00008d92] >> 5) & 1); hi_load = min(1, max(0, \
+uint16(ffff2746) - (ROM16[00008f92] >> 2) + 1)); cand = sel * hi_load * \
+min(1, max(0, uint8(ffff12eb) - uint8(ffff15bc))); to = cand"""
 
 [[chain.step]]
 from = "ffff15bc"
@@ -10290,19 +9928,13 @@ to = "0007d8b8"
 effect = "compares"
 sign = "none"
 via = ["0008152a", "00080f82"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 16
-step_sha256 = "e2dc005e30cb4079c052e62284e13db524ea7633bef8be7d7593c97d31e964f7"
-original = """
-{\"effect\":\"compares\",\"from\":\"friendly-poodle/ram\",\"note\":\"A true \
-return of 0008152a makes 00080f82 call 0007d8b8 with record 0xBA (P0101); \
-the stock direct-condition branch is not \
-described.\",\"sign\":\"none\",\"to\":\"naughty-oxpecker/fn\",\"via\":[\"maf_range_performance_bank_1_monitor/fn\",\"dual_bank_maf_diagnostic_dispatch/fn\"]}"""
+note = """
+sel = (ROM8[00008d92] >> 5) & 1; rpm_lo = min(1, max(0, ROM8[00008a52] - \
+uint8(ffff11b2))); bfs_lo = min(1, max(0, (ROM8[00008bcd] << 2) - \
+uint16(ffff1100))); v_hi = min(1, max(0, uint16(ffff1010) - ROM16[00009588] \
++ 1)); direct_hi = rpm_lo * bfs_lo * v_hi; alt_lo = (1 - sel) * min(1, \
+max(0, uint8(ffff12eb) - uint8(ffff15bc))); to = max(sel * direct_hi, \
+alt_lo)"""
 
 [[chain.step]]
 from = "0007d8b8"
@@ -10310,20 +9942,8 @@ to = "ffff5718"
 effect = "stores"
 sign = "none"
 via = ["0008c2d2"]
+note = "ffff5947 = uint8(ffff5947) | (min(1, from) << 7)"
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 17
-step_sha256 = "6053e1f43560ecac88ffe111551f8bb7dbd5a7cb66288ad0d5ccd499a18f0fba"
-original = """
-{\"effect\":\"stores\",\"from\":\"naughty-oxpecker/fn\",\"note\":\"0007d8b8 \
-calls 0008c2d2 first for every index, which sets byte 1 bit 7 (stored fault) \
-of ffff5718 + \
-3*0xBA.\",\"sign\":\"none\",\"specs\":[\"defs/JK08A.cvtc.md\"],\"to\":\"hallowed-malkoha/ram\",\"via\":[\"prehistoric-skua/fn\"]}"""
 
 [[chain.step]]
 from = "0007d8b8"
@@ -10331,20 +9951,8 @@ to = "ffff48e0"
 effect = "stores"
 sign = "none"
 via = ["0008c2d2"]
+note = "ffff48e0 = max(uint8(ffff48e0), min(1, from))"
 specs = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 18
-step_sha256 = "5def00e9d9f0ffe270ffe95e820067c04841dbc908451ad1d1e29338e59c5619"
-original = """
-{\"effect\":\"stores\",\"from\":\"naughty-oxpecker/fn\",\"note\":\"0008c2d2 \
-sets event byte ffff48e0 for records with attribute bit 10, which the six \
-MAF records \
-carry.\",\"sign\":\"none\",\"specs\":[\"defs/JK08A.cvtc.md\"],\"to\":\"succinct-worm/ram\",\"via\":[\"prehistoric-skua/fn\"]}"""
 
 [[chain.step]]
 from = "ffff5718"
@@ -10352,19 +9960,11 @@ to = "ffff5a93"
 effect = "detects"
 sign = "none"
 via = ["00097eb4"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 19
-step_sha256 = "cffa76dea2c960e22e2a0e35096e8f3a9196a82c095e2dc3c10db75b268772ce"
-original = """
-{\"effect\":\"detects\",\"from\":\"hallowed-malkoha/ram\",\"note\":\"Record \
-0x129 bytes 1 and 2 are the OR over records 0xBA, 0x07, 0xBB, 0x08, 0xBC, \
-and 0x09 (P0101..P0103, \
-P010B..P010D).\",\"sign\":\"none\",\"to\":\"tourmaline-jackal/ram\",\"via\":[\"diagnostic_group_summary_update/fn\"]}"""
+note = """
+ffff5a94 = uint8(ffff5947) | uint8(ffff572e) | uint8(ffff594a) | \
+uint8(ffff5731) | uint8(ffff594d) | uint8(ffff5734); ffff5a95 = \
+uint8(ffff5948) | uint8(ffff572f) | uint8(ffff594b) | uint8(ffff5732) | \
+uint8(ffff594e) | uint8(ffff5735)"""
 
 [[chain.step]]
 from = "ffff5a93"
@@ -10372,19 +9972,11 @@ to = "ffff22e0"
 effect = "masks"
 sign = "none"
 via = ["0003c3ac", "0004f736", "0004ed88"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 20
-step_sha256 = "58ebbadf8047ab05ea20499ee241e971e9e047b0e2dffa3344811833b0e32280"
-original = """
-{\"effect\":\"masks\",\"from\":\"tourmaline-jackal/ram\",\"note\":\"0003c3ac \
-copies byte 1 bit 7 to ffff2449 bit 7 (snapshot ffff2448); 0004f736 then \
-requests the full fuel-inhibit mask at >= 2400 \
-RPM.\",\"sign\":\"none\",\"to\":\"fuel_inhibit_mask/ram\",\"via\":[\"dual_bank_maf_diagnostic_coordinator/fn\",\"dual_bank_maf_fault_rpm_inhibit/fn\",\"fuel_output_inhibit_coordinator/fn\"]}"""
+note = """
+flt = (RAM8[ffff5718 + 3 * 0x129 + 1] >> 7) & 1; ffff2449 = (uint8(ffff2449) \
+& 0x7f) | (flt << 7); hi_rpm = min(1, max(0, uint8(ffff11b2) - 0xc0 + 1)); \
+req = ((uint8(ffff2448) >> 7) & 1) * hi_rpm; ffff247c = uint8(ffff247c) | \
+(req * 0x3f)"""
 
 [[chain.step]]
 from = "ffff48e0"
@@ -10392,18 +9984,9 @@ to = "ffff41d1"
 effect = "copies"
 sign = "none"
 via = ["0008c272"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 21
-step_sha256 = "6f28255b93245891cd57d6054fd4e82cb63ef33f2826ebb5ca64336ccbd5828b"
-original = """
-{\"effect\":\"copies\",\"from\":\"succinct-worm/ram\",\"note\":\"0008c272 \
-sets ffff41d1 bits 7, 2, and 0 while ffff48e0 is nonzero and clears them \
-otherwise.\",\"sign\":\"none\",\"to\":\"merciful-bobcat/ram\",\"via\":[\"famous-platypus/fn\"]}"""
+note = """
+nz = min(1, uint8(ffff48e0)); ffff41d1 = (uint8(ffff41d1) & 0x7a) | (nz * \
+0x85)"""
 
 [[chain.step]]
 from = "ffff41d1"
@@ -10411,18 +9994,9 @@ to = "ffff248b"
 effect = "gates"
 sign = "none"
 via = ["000bf630"]
-
-[chain.step.research]
-state = "unresolved"
-source_commit = "41573cfbc925e6b41d67e4ff144a32002d4c2d2a"
-source_path = "kb/chain/maf_range_monitor.toml"
-source_sha256 = "5215a597e345104b0bc9b925a1e8ff76a85d6245149843de246744ad0e314a89"
-order = 22
-step_sha256 = "6724c10b58abdfb2bf9a9e319fc66e4fa20f38f19695c1d60e6459bd3048a05c"
-original = """
-{\"effect\":\"gates\",\"from\":\"merciful-bobcat/ram\",\"note\":\"A set bit \
-7 blocks exhaust-VTC operating enable ffff248b bit 2 in \
-000bf630.\",\"sign\":\"none\",\"to\":\"onyx-jerboa/ram\",\"via\":[\"boisterous-cuttlefish/fn\"]}"""
+note = """
+blk = (uint8(ffff41d1) >> 7) & 1; ffff248b = uint8(ffff248b) & (0xff - (blk \
+<< 2))"""
 
 [[chain]]
 id = "exhaust-cvtc-magnet-circuit"
