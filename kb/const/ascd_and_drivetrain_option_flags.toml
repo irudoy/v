@@ -1,0 +1,17 @@
+summary = """
+Drivetrain, CAN TCM, and ASCD/cruise option bitmask (stock 0x44, 50 \
+readers); e.g. ascd_operating_and_display_state_update (000ceb0e, 000cec2c, \
+000cef4a) tests bit 7 alongside 00008b3f."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "0000870c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ceb0e"

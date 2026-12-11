@@ -1,0 +1,19 @@
+summary = """
+Global vehicle and powertrain feature option bitmask (stock 0x18, 79 \
+readers); e.g. TCM mode limiters (0007194a, 00071a82, 00071bf0) test bit 4 \
+to select TC-ratio-scaled vs fixed torque limits, and \
+ascd_operating_and_display_state_update (000ceafe) and \
+transmission_request_dispatch (00077442) test bit 7."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008b3f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ceafe"

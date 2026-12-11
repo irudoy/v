@@ -1,0 +1,17 @@
+summary = """
+EVAP purge/circuit, fuel-level, and thermostat diagnostic enable bitmask at \
+offset +0x36 of table 000186c8 (stock 0x00, 15 readers); e.g. \
+evap_purge_p0444_p0445_status_producer (000ab850) tests bits 2 and 1."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "000186fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000ab850"

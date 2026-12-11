@@ -1,0 +1,18 @@
+summary = """
+Unclamped signed torque-request ceiling word (stock 0x7fff = 32767, 10 \
+readers) loaded by TCM mode limiters (000719b0, 00071b2a, 00071c60) and \
+torque_request_gear_mask_limiter when limiting is inactive or ramping back \
+to full authority."""
+width = 2
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008f18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000719b0"

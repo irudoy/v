@@ -1,0 +1,17 @@
+summary = """
+ASCD cruise and torque-control option bitmask (stock 0x2b, 30 readers); e.g. \
+ascd_operating_and_display_state_update (000cead4, 000cef62) tests bits 0 \
+and 1."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008b28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000cead4"

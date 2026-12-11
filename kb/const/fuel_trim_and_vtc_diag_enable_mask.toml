@@ -1,0 +1,18 @@
+summary = """
+Dual-bank fuel-trim (P0171/P0175) and VTC/crank-cam diagnostic enable \
+bitmask at offset +0x37 of table 000186c8 (stock 0xff, 10 readers); e.g. \
+fuel_trim_p0171_p0175_monitor_coordinator (00087cec, 00087d0c) tests bits \
+7/5 for bank 1 and bits 6/4 for bank 2."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "000186ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00087cec"

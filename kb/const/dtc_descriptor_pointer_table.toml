@@ -1,0 +1,17 @@
+summary = """
+ROM uint32 pointer array mapping runtime DTC record index (idx * 4) to each \
+DTC descriptor struct (13 readers, including \
+critical_diagnostic_record_predicate 0007c3de, dtc_fault_state_dispatcher, \
+and edr_dtc_trigger_priority_rank_update)."""
+width = 4
+storage = "uint32"
+
+[[symbol]]
+layout = "7mfk"
+address = "0001a14c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:0007c3de"

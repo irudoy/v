@@ -1,0 +1,17 @@
+summary = """
+EVAP leak-monitor fallback threshold word (stock 0x0064 = 100, 10 readers) \
+loaded by evap_q6_base_scaling_lookup (000b1e84) when pressure drop is below \
+ROM8[00008638] << 8 and ffff41e5.bit2 is clear."""
+width = 2
+count = 1
+storage = "uint16"
+
+[[symbol]]
+layout = "7mfk"
+address = "00009082"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b1e84"

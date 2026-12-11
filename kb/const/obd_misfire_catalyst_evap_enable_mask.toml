@@ -1,0 +1,17 @@
+summary = """
+Diagnostic monitor enable bitmask at offset +0x06 of table 000186c8 (stock \
+0x80, 12 readers); e.g. misfire_revolution_window_update (000872d8) gates \
+misfire revolution window counters on bit 7."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "000186ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000872d8"

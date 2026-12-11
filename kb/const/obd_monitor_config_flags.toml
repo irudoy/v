@@ -1,0 +1,18 @@
+summary = """
+OBD diagnostic monitor configuration bitmask shared across thermostat, EVAP, \
+misfire, and Mode 09 IPT routines (stock 0x28, 36 readers); e.g. \
+thermostat_p0128_monitor_state_reset (000b5aea) gates retained counter clear \
+on bit 0."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008afc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b5aea"

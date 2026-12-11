@@ -1,0 +1,17 @@
+summary = """
+Dual-bank rear-O2, catalyst, and misfire option bitmask (stock 0x09, 25 \
+readers); e.g. catalyst_iumpr_bank_enable_gate (000a321e) tests bit 2 to \
+mirror bank-1 enable into bank-2."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008b2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000a321e"

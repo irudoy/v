@@ -1,0 +1,18 @@
+summary = """
+Drivetrain, transmission, and torque-request option bitmask (stock 0x2c, 24 \
+readers); e.g. transmission_request_dispatch (000773c2) and \
+vdc_tcs_torque_request_bounds_ramp (00078d2c) test bit 0, and bit 1 gates \
+alternate centered surface 0000c98e."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "000083c1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00078d2c"

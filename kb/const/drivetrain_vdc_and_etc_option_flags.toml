@@ -1,0 +1,16 @@
+summary = """
+Drivetrain, VDC/TCS torque, and ETC safety option bitmask (stock 0x63, 21 \
+readers); e.g. vdc_tcs_torque_request_bounds_ramp (00078d18) tests bit 5."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008b38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00078d18"

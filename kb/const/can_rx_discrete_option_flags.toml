@@ -1,0 +1,17 @@
+summary = """
+Vehicle CAN RX, vehicle-speed, and BCM discrete-switch option bitmask (stock \
+0x3b, 21 readers); e.g. can_625_ipdm_status_decoder (000c4334) gates on bits \
+1 and 5 and can_358_bcm_switch_decoder (000c4414) gates on bits 0 and 4."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008349"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000c4334"

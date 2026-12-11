@@ -1,0 +1,17 @@
+summary = """
+Torque-request and ASCD primary option bitmask (stock 0x40, 17 readers); \
+e.g. torque_request_primary_surface_conditioner (00071016) tests bit 0 and \
+ascd_operating_and_display_state_update (000ced46) tests bit 5."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "000089fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:00071016"

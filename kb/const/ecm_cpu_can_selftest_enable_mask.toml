@@ -1,0 +1,17 @@
+summary = """
+ECM CPU and HCAN1 selftest (P0605) enable bitmask at offset +0x1b of table \
+000186c8 (stock 0xff, 12 readers); e.g. ecm_selftest_enable_mask_update \
+(000b99d0, 000b99f6) gates on bit 6."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "000186e3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000b99d0"

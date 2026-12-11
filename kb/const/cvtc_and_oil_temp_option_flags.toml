@@ -1,0 +1,18 @@
+summary = """
+CVTC and oil-temperature option bitmask adjacent to 00008615 (stock 0x01, 12 \
+readers); e.g. intake_cvtc_idle_source_builder (000bdbec) tests bit 0 to \
+select oil-temperature vs coolant-temperature reload curve \
+00012efe/00012f06."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "7mfk"
+address = "00008616"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "7mfk:000bdbec"
