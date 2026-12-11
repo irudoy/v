@@ -93,6 +93,19 @@ to = "7mfk:00079d9c"
 count = 1
 value = 40
 
+[[symbol]]
+layout = "jk78c"
+address = "00099ae8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:00099aac"
+to = "7mfk:00079d9c"
+count = 1
+value = 48
+
 [[link]]
 type = "depends"
 to = "signed_request_boundary/fn"

@@ -214,6 +214,19 @@ to = "7mfk:0002e81a"
 count = 1
 value = "mnemonic"
 
+[[symbol]]
+layout = "jk78c"
+address = "000320c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000320c2"
+to = "7mfk:0002e816"
+count = 1
+value = 40
+
 [[link]]
 type = "depends"
 to = "can_diag_state_reset_on_fault_flag/fn"

@@ -117,6 +117,19 @@ kind = "spec"
 path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
 key = "Vehicle-speed fuel-cut state"
 
+[[symbol]]
+layout = "jk78c"
+address = "0006ae46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:0006ae08"
+to = "7mfk:0004f15e"
+count = 1
+value = 35
+
 [[link]]
 type = "depends"
 to = "fuel_output_inhibit_coordinator/fn"

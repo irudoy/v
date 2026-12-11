@@ -94,6 +94,19 @@ to = "7mfk:0006edbc"
 count = 1
 value = "mnemonic"
 
+[[symbol]]
+layout = "jk78c"
+address = "0008d4e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:0008d500"
+to = "7mfk:0006eddc"
+count = 1
+value = 35
+
 [[link]]
 type = "depends"
 to = "unsigned_divide/fn"

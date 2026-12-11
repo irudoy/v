@@ -41,3 +41,16 @@ at = "jk00d:000a7ba8"
 to = "7mfk:000a2886"
 count = 1
 value = 57
+
+[[symbol]]
+layout = "jk78c"
+address = "000c65fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000c685e"
+to = "jk00d:000a7d2e"
+count = 1
+value = 44
