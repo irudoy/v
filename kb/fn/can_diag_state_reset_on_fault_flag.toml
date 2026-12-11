@@ -15,3 +15,29 @@ former = ["peach-guan/fn/7mfk-000ca69c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000ca69c"
+
+[[symbol]]
+layout = "jk00c"
+address = "000d229c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000d229c"
+to = "jk00d:000d29d8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000d29d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000d29d8"
+to = "7mfk:000ca69c"
+count = 1
+value = "mnemonic"

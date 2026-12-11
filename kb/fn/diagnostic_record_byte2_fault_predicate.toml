@@ -141,6 +141,32 @@ git:archive/stock-proofs-2026-10-26:tools/kb/tests/test_airflow_bfs_rate.py"""
 key = """
 test_bfs_rate_sum_difference_latch_timers_correction_blend_and_query_match_stock"""
 
+[[symbol]]
+layout = "jk00c"
+address = "000264fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000264fc"
+to = "jk00d:000264fc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000264fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000264fc"
+to = "7mfk:000259e4"
+count = 1
+value = "exact"
+
 [[link]]
 type = "depends"
 to = "misfire_dtc_record_readiness_gate/fn"

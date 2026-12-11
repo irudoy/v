@@ -68,6 +68,32 @@ at = "7mfk:0006eedc"
 value = {named = ["00008fd0", "00008fd8", "00008fda", "ffff421f", "ffff4245"], span = 1}
 key = "reference"
 
+[[symbol]]
+layout = "jk00c"
+address = "00071074"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00071074"
+to = "jk00d:00071074"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00071074"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00071074"
+to = "7mfk:0006edbc"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "unsigned_divide/fn"

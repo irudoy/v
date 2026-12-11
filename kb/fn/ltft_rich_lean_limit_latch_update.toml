@@ -16,3 +16,29 @@ former = ["stalwart-swallow/fn/7mfk-000584ca"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000584ca"
+
+[[symbol]]
+layout = "jk00c"
+address = "0005a3ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0005a3ea"
+to = "jk00d:0005a3e6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0005a3e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0005a3e6"
+to = "7mfk:000584ca"
+count = 1
+value = "exact"

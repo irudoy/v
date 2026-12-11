@@ -21,6 +21,32 @@ kind = "l0"
 at = "7mfk:00027998"
 
 [[symbol]]
+layout = "jk00c"
+address = "00028604"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00028604"
+to = "jk00d:00028604"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00028604"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00028604"
+to = "7mfk:00027998"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "jk78c"
 address = "0002986c"
 level = "code"

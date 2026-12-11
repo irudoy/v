@@ -122,6 +122,32 @@ supports = "identity"
 to = "coherent_snapshot/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "00072548"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00072548"
+to = "jk00d:00072548"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00072548"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00072548"
+to = "7mfk:000702a0"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "driveline_damping_biquad_coeff_loader/fn"

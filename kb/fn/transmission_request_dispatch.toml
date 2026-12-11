@@ -185,6 +185,32 @@ at = "7mfk:00077386"
 value = {named = ["000083c1", "0000870c", "00077352", "00077394", "000774c4", "0007764a", "0007770a", "000777fa", "00077892", "00077dec", "000789d6"], span = 1}
 key = "reference"
 
+[[symbol]]
+layout = "jk00c"
+address = "00079d2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00079d2e"
+to = "jk00d:00079d2e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00079d2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00079d2e"
+to = "7mfk:00077352"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "alternate_transmission_request_coordinator/fn"

@@ -18,3 +18,29 @@ former = ["simple-narwhal/fn/7mfk-0004928c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0004928c"
+
+[[symbol]]
+layout = "jk00c"
+address = "0004a2d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004a2d0"
+to = "jk00d:0004a2d4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004a2d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004a2d4"
+to = "7mfk:0004928c"
+count = 1
+value = "exact"

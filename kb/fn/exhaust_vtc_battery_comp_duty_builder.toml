@@ -17,3 +17,16 @@ former = ["grinning-fulmar/fn/7mfk-000c2040"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c2040"
+
+[[symbol]]
+layout = "jk00c"
+address = "000c7d10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000c7d10"
+to = "7mfk:000c2040"
+count = 1
+value = "mnemonic"

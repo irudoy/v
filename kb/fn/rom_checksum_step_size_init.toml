@@ -47,3 +47,29 @@ relies = "contract"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00021654"
+
+[[symbol]]
+layout = "jk00c"
+address = "000216d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000216d0"
+to = "jk00d:000216d0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000216d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000216d0"
+to = "7mfk:00021654"
+count = 1
+value = "exact"

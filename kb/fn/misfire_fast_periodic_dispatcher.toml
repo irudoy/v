@@ -73,6 +73,32 @@ supports = "identity"
 to = "periodic_pending_task_dispatcher/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "0007f2ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0007f2ec"
+to = "jk00d:0007f2ec"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0007f2ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0007f2ec"
+to = "7mfk:0007c400"
+count = 1
+value = "exact"
+
 [[link]]
 type = "depends"
 to = "misfire_detection_core/fn"

@@ -15,3 +15,29 @@ former = ["mini-wren/fn/7mfk-0005444c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0005444c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00056040"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00056040"
+to = "jk00d:0005603c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0005603c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0005603c"
+to = "7mfk:0005444c"
+count = 1
+value = "mnemonic"

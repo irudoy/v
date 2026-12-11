@@ -15,3 +15,29 @@ former = ["khaki-dodo/fn/7mfk-00044448"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00044448"
+
+[[symbol]]
+layout = "jk00c"
+address = "0004523c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004523c"
+to = "jk00d:0004523c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004523c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004523c"
+to = "7mfk:00044448"
+count = 1
+value = "mnemonic"

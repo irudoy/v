@@ -15,3 +15,29 @@ former = ["defiant-galago/fn/7mfk-000a5530"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000a5530"
+
+[[symbol]]
+layout = "jk00c"
+address = "000aa75c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000aa75c"
+to = "jk00d:000aa748"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000aa748"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000aa748"
+to = "7mfk:000a5530"
+count = 1
+value = "mnemonic"

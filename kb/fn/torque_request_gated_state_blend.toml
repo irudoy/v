@@ -156,6 +156,32 @@ value = {named = ["00074c08", "000752e4", "ffff18e6", "ffff18e8", "ffff18f4", "f
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "000773ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000773ac"
+to = "jk00d:000773ac"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000773ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000773ac"
+to = "7mfk:00074c08"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "jk78c"
 address = "0009411c"
 level = "code"

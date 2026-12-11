@@ -17,3 +17,29 @@ former = ["fine-sawfly/fn/7mfk-00053574"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00053574"
+
+[[symbol]]
+layout = "jk00c"
+address = "0005501c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0005501c"
+to = "jk00d:00055018"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "00055018"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00055018"
+to = "7mfk:00053574"
+count = 1
+value = "mnemonic"

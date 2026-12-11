@@ -16,3 +16,29 @@ former = ["cobalt-fossa/fn/7mfk-0006e442"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0006e442"
+
+[[symbol]]
+layout = "jk00c"
+address = "000706fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000706fa"
+to = "jk00d:000706fa"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000706fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000706fa"
+to = "7mfk:0006e442"
+count = 1
+value = "mnemonic"

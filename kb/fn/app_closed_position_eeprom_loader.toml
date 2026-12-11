@@ -17,3 +17,29 @@ former = ["pastel-swine/fn/7mfk-0006e798"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0006e798"
+
+[[symbol]]
+layout = "jk00c"
+address = "00070a50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00070a50"
+to = "jk00d:00070a50"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00070a50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00070a50"
+to = "7mfk:0006e798"
+count = 1
+value = "mnemonic"

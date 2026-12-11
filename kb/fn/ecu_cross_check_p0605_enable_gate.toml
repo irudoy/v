@@ -15,3 +15,29 @@ former = ["versed-marmot/fn/7mfk-0008c9fe"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0008c9fe"
+
+[[symbol]]
+layout = "jk00c"
+address = "000916c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000916c6"
+to = "jk00d:000916c6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000916c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000916c6"
+to = "7mfk:0008c9fe"
+count = 1
+value = "mnemonic"

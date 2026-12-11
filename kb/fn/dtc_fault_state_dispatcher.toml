@@ -108,3 +108,29 @@ kind = "trace"
 supports = "identity"
 to = "dtc_descriptor_class_bit6_handler/fn/7mfk"
 relies = "level"
+
+[[symbol]]
+layout = "jk00c"
+address = "000808e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000808e0"
+to = "jk00d:000808e0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000808e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000808e0"
+to = "7mfk:0007d8b8"
+count = 1
+value = "mnemonic"

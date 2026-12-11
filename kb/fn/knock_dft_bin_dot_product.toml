@@ -15,3 +15,29 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000490f0"
+
+[[symbol]]
+layout = "jk00c"
+address = "0004a134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004a134"
+to = "jk00d:0004a138"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004a138"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004a138"
+to = "7mfk:000490f0"
+count = 1
+value = "exact"

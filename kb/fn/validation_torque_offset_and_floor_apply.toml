@@ -17,3 +17,29 @@ former = ["fascinating-oarfish/fn/7mfk-000747da"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000747da"
+
+[[symbol]]
+layout = "jk00c"
+address = "00076f7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00076f7c"
+to = "jk00d:00076f7c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "00076f7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00076f7c"
+to = "7mfk:000747da"
+count = 1
+value = "mnemonic"

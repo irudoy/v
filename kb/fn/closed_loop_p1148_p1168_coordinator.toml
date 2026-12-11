@@ -16,3 +16,29 @@ former = ["invaluable-hamster/fn/7mfk-00088b30"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00088b30"
+
+[[symbol]]
+layout = "jk00c"
+address = "0008d624"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0008d624"
+to = "jk00d:0008d624"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0008d624"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0008d624"
+to = "7mfk:00088b30"
+count = 1
+value = "mnemonic"

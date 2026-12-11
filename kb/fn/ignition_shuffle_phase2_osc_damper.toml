@@ -16,3 +16,29 @@ former = ["origami-guillemot/fn/7mfk-0004c9d2"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0004c9d2"
+
+[[symbol]]
+layout = "jk00c"
+address = "0004daaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004daaa"
+to = "jk00d:0004daae"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004daae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004daae"
+to = "7mfk:0004c9d2"
+count = 1
+value = "mnemonic"

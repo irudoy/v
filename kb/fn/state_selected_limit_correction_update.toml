@@ -98,6 +98,32 @@ at = "7mfk:00062db2"
 value = {named = ["00062c68", "ffff2465", "ffff24c2"], span = 1}
 key = "body"
 
+[[symbol]]
+layout = "jk00c"
+address = "00064ed8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00064ed8"
+to = "jk00d:00064ed4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00064ed4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00064ed4"
+to = "7mfk:00062c68"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "selector"
 to = "event_interval_source_status_flags/ram"

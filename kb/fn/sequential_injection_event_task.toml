@@ -669,6 +669,32 @@ kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
 
+[[symbol]]
+layout = "jk00c"
+address = "00056978"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00056978"
+to = "jk00d:00056974"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00056974"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00056974"
+to = "7mfk:00054a44"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "injector_delayed_start_compare_programmer/fn"

@@ -14,3 +14,29 @@ former = ["sexy-agouti/fn/7mfk-00091278"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00091278"
+
+[[symbol]]
+layout = "jk00c"
+address = "00095f34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00095f34"
+to = "jk00d:00095f20"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00095f20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00095f20"
+to = "7mfk:00091278"
+count = 1
+value = "mnemonic"

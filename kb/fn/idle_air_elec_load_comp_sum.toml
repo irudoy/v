@@ -15,3 +15,29 @@ former = ["invaluable-toucan/fn/7mfk-00045e30"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00045e30"
+
+[[symbol]]
+layout = "jk00c"
+address = "00046db0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00046db0"
+to = "jk00d:00046db4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00046db4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00046db4"
+to = "7mfk:00045e30"
+count = 1
+value = "mnemonic"

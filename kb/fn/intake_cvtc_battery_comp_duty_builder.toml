@@ -17,3 +17,29 @@ former = ["ludicrous-albatross/fn/7mfk-000be814"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000be814"
+
+[[symbol]]
+layout = "jk00c"
+address = "000c4390"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000c4390"
+to = "jk00d:000c439c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "000c439c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000c439c"
+to = "7mfk:000be814"
+count = 1
+value = "mnemonic"

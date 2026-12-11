@@ -68,6 +68,32 @@ value = {named = ["ffff1086", "ffff1087"], span = 1}
 key = "body"
 
 [[symbol]]
+layout = "jk00c"
+address = "000cd7b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000cd7b2"
+to = "jk00d:000cdeee"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000cdeee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000cdeee"
+to = "7mfk:000c5cb2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "jk78c"
 address = "000edb00"
 former = ["capable-toucanet/fn/jk78c-000edb00"]

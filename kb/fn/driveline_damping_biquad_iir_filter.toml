@@ -16,3 +16,29 @@ former = ["sparkling-sidewinder/fn/7mfk-00070812"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00070812"
+
+[[symbol]]
+layout = "jk00c"
+address = "00072abe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00072abe"
+to = "jk00d:00072abe"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00072abe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00072abe"
+to = "7mfk:00070812"
+count = 1
+value = "mnemonic"

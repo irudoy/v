@@ -17,3 +17,29 @@ former = ["cocky-jacamar/fn/7mfk-0007295c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0007295c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00074bfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00074bfc"
+to = "jk00d:00074bfc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00074bfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00074bfc"
+to = "7mfk:0007295c"
+count = 1
+value = "mnemonic"

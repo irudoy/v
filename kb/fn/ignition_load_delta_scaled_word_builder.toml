@@ -16,3 +16,29 @@ former = ["tuscan-jerboa/fn/7mfk-0004ab94"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0004ab94"
+
+[[symbol]]
+layout = "jk00c"
+address = "0004bbd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004bbd8"
+to = "jk00d:0004bbdc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004bbdc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004bbdc"
+to = "7mfk:0004ab94"
+count = 1
+value = "exact"

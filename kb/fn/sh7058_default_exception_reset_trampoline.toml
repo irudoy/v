@@ -54,6 +54,32 @@ supports = "identity"
 at = "7mfk:00021b98"
 
 [[symbol]]
+layout = "jk00c"
+address = "00021c24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00021c24"
+to = "jk00d:00021c24"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00021c24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00021c24"
+to = "7mfk:00021b98"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "jk78c"
 address = "00021cc4"
 level = "code"

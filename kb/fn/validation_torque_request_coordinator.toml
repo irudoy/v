@@ -19,3 +19,29 @@ former = ["jade-hornet/fn/7mfk-0007455c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0007455c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00076d00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00076d00"
+to = "jk00d:00076d00"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "00076d00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00076d00"
+to = "7mfk:0007455c"
+count = 1
+value = "mnemonic"

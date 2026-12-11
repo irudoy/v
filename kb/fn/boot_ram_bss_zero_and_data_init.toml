@@ -14,3 +14,29 @@ former = ["futuristic-elephant/fn/7mfk-0000284e"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0000284e"
+
+[[symbol]]
+layout = "jk00c"
+address = "0000284e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0000284e"
+to = "jk00d:0000284e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0000284e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0000284e"
+to = "7mfk:0000284e"
+count = 1
+value = "exact"

@@ -15,3 +15,29 @@ former = ["vegan-mouse/fn/7mfk-000c2efa"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c2efa"
+
+[[symbol]]
+layout = "jk00c"
+address = "000c8bea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000c8bea"
+to = "jk00d:000c9326"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000c9326"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000c9326"
+to = "7mfk:000c2efa"
+count = 1
+value = "exact"

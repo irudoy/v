@@ -16,3 +16,29 @@ former = ["certain-finch/fn/7mfk-0008d10a"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0008d10a"
+
+[[symbol]]
+layout = "jk00c"
+address = "00091dd2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00091dd2"
+to = "jk00d:00091dd2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00091dd2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00091dd2"
+to = "7mfk:0008d10a"
+count = 1
+value = "mnemonic"

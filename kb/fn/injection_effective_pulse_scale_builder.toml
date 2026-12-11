@@ -17,3 +17,29 @@ former = ["angelic-ermine/fn/7mfk-0004e59c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0004e59c"
+
+[[symbol]]
+layout = "jk00c"
+address = "0004fef4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004fef4"
+to = "jk00d:0004fef0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004fef0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004fef0"
+to = "7mfk:0004e59c"
+count = 1
+value = "exact"

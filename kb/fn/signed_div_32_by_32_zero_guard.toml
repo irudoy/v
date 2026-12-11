@@ -64,3 +64,29 @@ key = "test_injection_start_delay_registered_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Bounded injection start-delay publication"
+
+[[symbol]]
+layout = "jk00c"
+address = "00021ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00021ea0"
+to = "jk00d:00021ea0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00021ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00021ea0"
+to = "7mfk:00021e14"
+count = 1
+value = "exact"

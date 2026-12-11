@@ -14,3 +14,29 @@ former = ["unselfish-hawk/fn/7mfk-0007f30c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0007f30c"
+
+[[symbol]]
+layout = "jk00c"
+address = "0008370c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0008370c"
+to = "jk00d:0008370c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "0008370c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0008370c"
+to = "7mfk:0007f30c"
+count = 1
+value = "mnemonic"

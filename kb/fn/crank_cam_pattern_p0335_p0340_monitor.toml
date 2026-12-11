@@ -14,3 +14,29 @@ former = ["carrot-dragon/fn/7mfk-00098e48"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00098e48"
+
+[[symbol]]
+layout = "jk00c"
+address = "0009e0f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0009e0f8"
+to = "jk00d:0009e0e4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0009e0e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0009e0e4"
+to = "7mfk:00098e48"
+count = 1
+value = "mnemonic"

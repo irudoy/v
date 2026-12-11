@@ -16,3 +16,16 @@ former = ["burrowing-grebe/fn/7mfk-000771f4"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000771f4"
+
+[[symbol]]
+layout = "jk00c"
+address = "00079bc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00079bc4"
+to = "7mfk:000771f4"
+count = 1
+value = "mnemonic"

@@ -104,6 +104,32 @@ at = "7mfk:0004af36"
 value = {named = ["0000884d", "00008b6c", "0004ae6c", "0004bdc2", "00063f30", "ffff11bc", "ffff14dc", "ffff1630", "ffff17b8", "ffff23f1"], span = 1}
 key = "reference"
 
+[[symbol]]
+layout = "jk00c"
+address = "0004beb0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004beb0"
+to = "jk00d:0004beb4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004beb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004beb4"
+to = "7mfk:0004ae6c"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "nonlinear_transition_controller/fn"

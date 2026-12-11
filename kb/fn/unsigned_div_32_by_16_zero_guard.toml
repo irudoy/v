@@ -47,6 +47,32 @@ kind = "l0"
 supports = "identity"
 at = "7mfk:00021f40"
 
+[[symbol]]
+layout = "jk00c"
+address = "00021fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00021fcc"
+to = "jk00d:00021fcc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00021fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00021fcc"
+to = "7mfk:00021f40"
+count = 1
+value = "exact"
+
 [[link]]
 type = "depends"
 to = "unsigned_divide/fn"

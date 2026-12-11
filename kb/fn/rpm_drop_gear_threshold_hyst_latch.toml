@@ -16,3 +16,29 @@ former = ["saffron-squirrel/fn/7mfk-0003ece8"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003ece8"
+
+[[symbol]]
+layout = "jk00c"
+address = "0003fa44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0003fa44"
+to = "jk00d:0003fa44"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0003fa44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0003fa44"
+to = "7mfk:0003ece8"
+count = 1
+value = "mnemonic"

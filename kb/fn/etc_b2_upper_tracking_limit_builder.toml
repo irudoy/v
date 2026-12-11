@@ -16,3 +16,29 @@ former = ["mature-toad/fn/7mfk-0006fe6e"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0006fe6e"
+
+[[symbol]]
+layout = "jk00c"
+address = "00072122"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00072122"
+to = "jk00d:00072122"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00072122"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00072122"
+to = "7mfk:0006fe6e"
+count = 1
+value = "exact"

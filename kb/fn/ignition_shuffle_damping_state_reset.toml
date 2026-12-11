@@ -16,3 +16,29 @@ former = ["elated-hamster/fn/7mfk-0004c4cc"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0004c4cc"
+
+[[symbol]]
+layout = "jk00c"
+address = "0004d5ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0004d5ce"
+to = "jk00d:0004d5d2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "0004d5d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0004d5d2"
+to = "7mfk:0004c4cc"
+count = 1
+value = "mnemonic"

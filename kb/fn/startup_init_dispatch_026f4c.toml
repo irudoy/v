@@ -14,3 +14,29 @@ former = ["stoic-goshawk/fn/7mfk-00026f4c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00026f4c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00027b50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00027b50"
+to = "jk00d:00027b50"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00027b50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00027b50"
+to = "7mfk:00026f4c"
+count = 1
+value = "exact"

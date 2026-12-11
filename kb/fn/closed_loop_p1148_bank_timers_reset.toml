@@ -15,3 +15,29 @@ former = ["kickass-rattlesnake/fn/7mfk-00088edc"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00088edc"
+
+[[symbol]]
+layout = "jk00c"
+address = "0008d9cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0008d9cc"
+to = "jk00d:0008d9cc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0008d9cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0008d9cc"
+to = "7mfk:00088edc"
+count = 1
+value = "exact"

@@ -15,3 +15,29 @@ former = ["wondrous-hyena/fn/7mfk-0003d7da"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003d7da"
+
+[[symbol]]
+layout = "jk00c"
+address = "0003e4e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0003e4e4"
+to = "jk00d:0003e4e4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0003e4e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0003e4e4"
+to = "7mfk:0003d7da"
+count = 1
+value = "mnemonic"

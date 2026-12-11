@@ -14,3 +14,29 @@ former = ["ginger-quoll/fn/7mfk-0003eb2a"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003eb2a"
+
+[[symbol]]
+layout = "jk00c"
+address = "0003f882"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0003f882"
+to = "jk00d:0003f882"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0003f882"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0003f882"
+to = "7mfk:0003eb2a"
+count = 1
+value = "mnemonic"

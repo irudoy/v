@@ -16,3 +16,29 @@ former = ["sly-silkworm/fn/7mfk-0006f1fa"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0006f1fa"
+
+[[symbol]]
+layout = "jk00c"
+address = "000714ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000714ae"
+to = "jk00d:000714ae"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000714ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000714ae"
+to = "7mfk:0006f1fa"
+count = 1
+value = "mnemonic"

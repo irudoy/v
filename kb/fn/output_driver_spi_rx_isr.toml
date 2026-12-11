@@ -17,3 +17,29 @@ former = ["valiant-raccoon/fn/7mfk-00040e6c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00040e6c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00041bc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00041bc0"
+to = "jk00d:00041bc0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00041bc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00041bc0"
+to = "7mfk:00040e6c"
+count = 1
+value = "mnemonic"

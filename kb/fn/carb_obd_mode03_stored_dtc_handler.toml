@@ -16,3 +16,29 @@ former = ["khaki-narwhal/fn/7mfk-0003614c"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003614c"
+
+[[symbol]]
+layout = "jk00c"
+address = "00036bbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00036bbc"
+to = "jk00d:00036bbc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00036bbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00036bbc"
+to = "7mfk:0003614c"
+count = 1
+value = "exact"

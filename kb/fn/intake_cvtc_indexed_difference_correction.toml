@@ -62,3 +62,29 @@ supports = "identity"
 at = "7mfk:000be3f6"
 value = {named = ["00008615", "00008616", "000123ea", "00012412", "000be32a"], span = 1}
 key = "reference"
+
+[[symbol]]
+layout = "jk00c"
+address = "000c3ea6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000c3ea6"
+to = "jk00d:000c3eb2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "000c3eb2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000c3eb2"
+to = "7mfk:000be32a"
+count = 1
+value = "mnemonic"

@@ -15,3 +15,29 @@ former = ["congenial-ladybug/fn/7mfk-00025d02"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00025d02"
+
+[[symbol]]
+layout = "jk00c"
+address = "0002681a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0002681a"
+to = "jk00d:0002681a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0002681a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0002681a"
+to = "7mfk:00025d02"
+count = 1
+value = "exact"

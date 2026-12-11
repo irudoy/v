@@ -100,6 +100,32 @@ supports = "identity"
 to = "bank1_exhaust_cam_imi4d_capture_tail/fn/7mfk"
 relies = "structure"
 
+[[symbol]]
+layout = "jk00c"
+address = "000c8a66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000c8a66"
+to = "jk00d:000c91a2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000c91a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000c91a2"
+to = "7mfk:000c2d76"
+count = 1
+value = "exact"
+
 [[link]]
 type = "depends"
 to = "bank2_exhaust_cam_imi4c_capture_isr/fn"

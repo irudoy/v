@@ -16,3 +16,29 @@ former = ["smoky-mantis/fn/7mfk-0006e490"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0006e490"
+
+[[symbol]]
+layout = "jk00c"
+address = "00070748"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00070748"
+to = "jk00d:00070748"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00070748"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00070748"
+to = "7mfk:0006e490"
+count = 1
+value = "exact"

@@ -472,6 +472,32 @@ to = "interp_linear_u16_q16_directional/fn/7mfk"
 relies = "contract"
 
 [[symbol]]
+layout = "jk00c"
+address = "00058992"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00058992"
+to = "jk00d:0005898e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0005898e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0005898e"
+to = "7mfk:00056a7a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "jk78c"
 address = "00072f5c"
 level = "code"

@@ -15,3 +15,29 @@ former = ["cherubic-narwhal/fn/7mfk-000a5284"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000a5284"
+
+[[symbol]]
+layout = "jk00c"
+address = "000aa4b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000aa4b0"
+to = "jk00d:000aa49c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000aa49c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000aa49c"
+to = "7mfk:000a5284"
+count = 1
+value = "mnemonic"

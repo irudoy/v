@@ -24,6 +24,32 @@ supports = "identity"
 at = "7mfk:000c4a50"
 
 [[symbol]]
+layout = "jk00c"
+address = "000cb50c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000cb50c"
+to = "jk00d:000cbc48"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000cbc48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000cbc48"
+to = "7mfk:000c4a50"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "jk78c"
 address = "000ec5e8"
 former = ["accurate-wombat/fn/jk78c-000ec5e8"]

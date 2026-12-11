@@ -117,6 +117,32 @@ at = "7mfk:000a7544"
 value = {named = ["0000954e", "00009550", "0007d8b8", "000a7418", "000a755e", "000a7560", "ffff2756", "ffff2758"], span = 1}
 key = "reference"
 
+[[symbol]]
+layout = "jk00c"
+address = "000aca3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000aca3c"
+to = "jk00d:000aca28"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000aca28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000aca28"
+to = "7mfk:000a7418"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "depends"
 to = "dtc_fault_state_dispatcher/fn"

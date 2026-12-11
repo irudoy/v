@@ -17,3 +17,16 @@ former = ["lush-degu/fn/7mfk-000532ae"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000532ae"
+
+[[symbol]]
+layout = "jk00c"
+address = "00054d56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00054d56"
+to = "7mfk:000532ae"
+count = 1
+value = "mnemonic"

@@ -106,6 +106,32 @@ kind = "spec"
 path = "defs/analysis/ignition/JK08A.knock-detection.md"
 key = "Bounded knock reference learning"
 
+[[symbol]]
+layout = "jk00c"
+address = "00026938"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00026938"
+to = "jk00d:00026938"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00026938"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00026938"
+to = "7mfk:00025e20"
+count = 1
+value = "exact"
+
 [[link]]
 type = "depends"
 to = "etc_actuator_fault_inhibit_mask/fn"

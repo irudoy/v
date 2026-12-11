@@ -29,3 +29,29 @@ key = "sh2-decode"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0002251c"
+
+[[symbol]]
+layout = "jk00c"
+address = "000225a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000225a8"
+to = "jk00d:000225a8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000225a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000225a8"
+to = "7mfk:0002251c"
+count = 1
+value = "exact"

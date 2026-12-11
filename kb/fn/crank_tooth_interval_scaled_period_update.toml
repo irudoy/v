@@ -14,3 +14,29 @@ former = ["delightful-inchworm/fn/7mfk-0003e04e"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003e04e"
+
+[[symbol]]
+layout = "jk00c"
+address = "0003eda6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0003eda6"
+to = "jk00d:0003eda6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "0003eda6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0003eda6"
+to = "7mfk:0003e04e"
+count = 1
+value = "mnemonic"

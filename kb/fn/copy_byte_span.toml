@@ -70,6 +70,32 @@ path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Bounded injection result snapshot"
 
 [[symbol]]
+layout = "jk00c"
+address = "000225e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000225e4"
+to = "jk00d:000225e4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "000225e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000225e4"
+to = "7mfk:00022558"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "jk78c"
 address = "000225c0"
 level = "code"

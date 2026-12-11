@@ -24,6 +24,32 @@ supports = "identity"
 at = "7mfk:0008c470"
 
 [[symbol]]
+layout = "jk00c"
+address = "00091134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00091134"
+to = "jk00d:00091134"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00091134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00091134"
+to = "7mfk:0008c470"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "jk78c"
 address = "000ae65e"
 former = ["fiery-rhino/fn/jk78c-000ae65e"]

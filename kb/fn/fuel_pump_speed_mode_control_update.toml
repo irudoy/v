@@ -21,3 +21,29 @@ former = ["closed_loop_load_open_loop_gate_update/fn/7mfk-00057020"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:00057020"
+
+[[symbol]]
+layout = "jk00c"
+address = "00058f40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00058f40"
+to = "jk00d:00058f3c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "00058f3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00058f3c"
+to = "7mfk:00057020"
+count = 1
+value = "mnemonic"

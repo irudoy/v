@@ -17,3 +17,29 @@ former = ["nifty-scorpion/fn/7mfk-000746d8"]
 kind = "l0"
 supports = "identity"
 at = "7mfk:000746d8"
+
+[[symbol]]
+layout = "jk00c"
+address = "00076e7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00076e7a"
+to = "jk00d:00076e7a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "00076e7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00076e7a"
+to = "7mfk:000746d8"
+count = 1
+value = "mnemonic"

@@ -41,6 +41,32 @@ kind = "l0"
 supports = "identity"
 at = "7mfk:00022104"
 
+[[symbol]]
+layout = "jk00c"
+address = "00022190"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00022190"
+to = "jk00d:00022190"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk00d"
+address = "00022190"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00022190"
+to = "7mfk:00022104"
+count = 1
+value = "exact"
+
 [[link]]
 type = "depends"
 to = "memcpy_u32_short_jump_dispatch/fn"
