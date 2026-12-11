@@ -8,6 +8,19 @@ role = "driver"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00030fa6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00030f9c"
+to = "jk78c:000f04be"
+count = 1
+value = 29
+
+[[symbol]]
 layout = "7mfk"
 address = "000c7990"
 level = "code"

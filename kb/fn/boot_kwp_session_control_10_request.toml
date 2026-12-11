@@ -5,6 +5,19 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00003cca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00003cd8"
+to = "7mfk:00003fd0"
+count = 1
+value = 33
+
+[[symbol]]
 layout = "7mfk"
 address = "00003fba"
 level = "code"

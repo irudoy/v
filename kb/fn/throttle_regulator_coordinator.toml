@@ -121,6 +121,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000e791a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000e791a"
+to = "7mfk:000cc720"
+count = 1
+value = 67
+
+[[symbol]]
 layout = "7mfk"
 address = "000cc720"
 

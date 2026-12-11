@@ -48,6 +48,19 @@ count = 1
 value = 30
 
 [[symbol]]
+layout = "1nh0c"
+address = "00033098"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00033714"
+to = "7mfk:00031e5c"
+count = 1
+value = 32
+
+[[symbol]]
 layout = "7mfk"
 address = "00031718"
 level = "code"

@@ -40,6 +40,19 @@ count = 1
 value = 39
 
 [[symbol]]
+layout = "1nh0c"
+address = "00021e2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00021eba"
+to = "7mfk:00021fe0"
+count = 1
+value = 39
+
+[[symbol]]
 layout = "7mfk"
 address = "00021f40"
 level = "code"

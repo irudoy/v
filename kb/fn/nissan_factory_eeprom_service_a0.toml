@@ -48,6 +48,19 @@ count = 1
 value = 64
 
 [[symbol]]
+layout = "1nh0c"
+address = "000322f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00032316"
+to = "7mfk:00030718"
+count = 1
+value = 63
+
+[[symbol]]
 layout = "7mfk"
 address = "000306f8"
 former = ["foamy-chowchow/fn/7mfk-000306f8"]

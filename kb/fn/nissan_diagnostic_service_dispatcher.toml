@@ -88,6 +88,19 @@ count = 1
 value = 25
 
 [[symbol]]
+layout = "1nh0c"
+address = "0003162c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00031782"
+to = "7mfk:0002fa9a"
+count = 1
+value = 33
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f928"
 former = ["ultra-gecko/fn/7mfk-0002f928"]

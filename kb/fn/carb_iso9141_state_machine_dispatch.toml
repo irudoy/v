@@ -8,6 +8,19 @@ role = "dispatch"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000364a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000364d8"
+to = "7mfk:00035370"
+count = 1
+value = 26
+
+[[symbol]]
 layout = "7mfk"
 address = "00035338"
 level = "code"

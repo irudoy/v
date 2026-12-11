@@ -44,6 +44,19 @@ count = 1
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00002d1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00002df8"
+to = "7mfk:000031c2"
+count = 1
+value = 30
+
+[[symbol]]
 layout = "7mfk"
 address = "00002ed6"
 level = "code"

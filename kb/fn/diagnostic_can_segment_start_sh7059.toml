@@ -111,6 +111,19 @@ count = 1
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000dd63c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000dd6cc"
+to = "jk78c:000ef0ca"
+count = 1
+value = 32
+
+[[symbol]]
 layout = "jk00c"
 address = "000ce014"
 level = "code"

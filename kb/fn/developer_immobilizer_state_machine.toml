@@ -118,6 +118,19 @@ count = 1
 value = 24
 
 [[symbol]]
+layout = "1nh0c"
+address = "000cf830"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000cf9f6"
+to = "7mfk:000bbf2c"
+count = 1
+value = 24
+
+[[symbol]]
 layout = "7mfk"
 address = "000bbc88"
 former = ["pink-buzzard/fn/7mfk-000bbc88"]

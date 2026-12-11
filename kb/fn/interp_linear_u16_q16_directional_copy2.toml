@@ -41,6 +41,19 @@ count = 4
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00028074"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:0002803c"
+to = "jk78c:000288e8"
+count = 1
+value = 51
+
+[[symbol]]
 layout = "7mfk"
 address = "00026af8"
 former = ["defiant-tapir/fn/7mfk-00026af8"]

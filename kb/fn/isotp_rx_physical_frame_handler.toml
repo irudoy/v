@@ -8,6 +8,19 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000dd742"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000dd822"
+to = "jk78c:000ef402"
+count = 1
+value = 30
+
+[[symbol]]
 layout = "7mfk"
 address = "000c661e"
 level = "code"

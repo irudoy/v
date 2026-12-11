@@ -1,3 +1,4 @@
+home = "jk78c"
 block = "scheduler/block"
 
 [[source]]
@@ -13,6 +14,19 @@ path = "defs/analysis/valve-timing/JK78C.vvel.md"
 sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
 sections = ["Pressure channel"]
 anchor = "FUN_0002040C"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0002040c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:0002084e"
+to = "jk78c:0002091c"
+count = 1
+value = 32
 
 [[symbol]]
 layout = "jk78c"

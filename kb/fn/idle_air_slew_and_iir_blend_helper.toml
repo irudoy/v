@@ -6,6 +6,19 @@ role = "kernel"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000461e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00046264"
+to = "7mfk:00045864"
+count = 1
+value = 32
+
+[[symbol]]
 layout = "7mfk"
 address = "000457d8"
 level = "code"

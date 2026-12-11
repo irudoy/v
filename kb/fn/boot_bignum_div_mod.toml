@@ -31,6 +31,19 @@ count = 1
 value = 169
 
 [[symbol]]
+layout = "1nh0c"
+address = "000056d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000056d8"
+to = "jk78c:000059b4"
+count = 1
+value = 169
+
+[[symbol]]
 layout = "7mfk"
 address = "000059fe"
 level = "code"

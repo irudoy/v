@@ -118,6 +118,19 @@ count = 1
 value = 16
 
 [[symbol]]
+layout = "1nh0c"
+address = "00028696"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000288d0"
+to = "jk78c:0002925c"
+count = 1
+value = 24
+
+[[symbol]]
 layout = "7mfk"
 address = "0002718a"
 former = ["just-pelican/fn/7mfk-0002718a"]

@@ -8,6 +8,19 @@ role = "dispatch"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0005977e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00059784"
+to = "7mfk:00059b50"
+count = 1
+value = 40
+
+[[symbol]]
 layout = "7mfk"
 address = "00059b48"
 level = "code"

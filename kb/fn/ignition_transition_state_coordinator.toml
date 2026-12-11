@@ -28,6 +28,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000660ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000661a8"
+to = "7mfk:000654e0"
+count = 1
+value = 39
+
+[[symbol]]
 layout = "7mfk"
 address = "00065434"
 former = ["friendly-magpie/fn/7mfk-00065434"]

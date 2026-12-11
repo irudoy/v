@@ -5,6 +5,19 @@ role = "monitor"
 block = "dtc_manager/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000a3134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000a3202"
+to = "7mfk:0009aa38"
+count = 1
+value = 28
+
+[[symbol]]
 layout = "7mfk"
 address = "0009a984"
 level = "code"

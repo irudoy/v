@@ -7,6 +7,19 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00030c72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:00030c34"
+to = "jk78c:000326da"
+count = 1
+value = 34
+
+[[symbol]]
 layout = "7mfk"
 address = "0002edea"
 level = "code"

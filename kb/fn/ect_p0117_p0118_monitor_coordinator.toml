@@ -7,6 +7,19 @@ role = "dispatch"
 block = "temperatures/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000b0842"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:000b083e"
+to = "7mfk:000a67d0"
+count = 1
+value = 24
+
+[[symbol]]
 layout = "7mfk"
 address = "000a67d4"
 level = "code"
