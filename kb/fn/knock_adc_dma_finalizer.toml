@@ -20,6 +20,75 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[symbol]]
+layout = "1ek7a"
+address = "000745a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000745c8"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072fb8 via \
+knock_slice_evaluator/fn, knock_channel_alternate/ram, \
+knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000745a8"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072fb8 via \
+knock_slice_evaluator/fn, knock_channel_alternate/ram, \
+knock_selector_config/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00072fb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00072fe0"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000641aa via \
+knock_slice_evaluator/fn, knock_channel_alternate/ram, \
+knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00072fc0"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000641aa via \
+knock_slice_evaluator/fn, knock_channel_alternate/ram, \
+knock_selector_config/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006f0ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006f0d4"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072fb8 via \
+knock_slice_evaluator/fn, knock_channel_alternate/ram, \
+knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006f0b6"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072fb8 via \
+knock_slice_evaluator/fn, knock_channel_alternate/ram, \
+knock_selector_config/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0004a8d4"
 former = ["meteoric-raptor/fn/7mfk-0004a8d4"]

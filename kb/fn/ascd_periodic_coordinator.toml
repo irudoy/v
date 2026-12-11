@@ -12,6 +12,42 @@ role = "dispatch"
 block = "cruise/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00134454"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00134454"
+to = "1nd:001270e4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "001270e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0012712a"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 7mfk:000ce854 via \
+ascd_steering_switch_fault_monitor/fn, selector_function/fn, \
+ascd_state/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00127100"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 7mfk:000ce854 via \
+ascd_steering_switch_fault_monitor/fn, selector_function/fn, \
+ascd_state/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000ce854"
 level = "code"

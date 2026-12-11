@@ -24,8 +24,72 @@ times the Q7-compensated quarter-BFS word. No L0 access reloads ffff1dc0, \
 which JK08A reloads from a diagnostic fault predicate.""",
 ]
 level = "code"
+home = "jk78c"
 role = "service"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000492dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00049318"
+note = """
+Unique accessor homology to 1me3b:00047fac via bfs_alpha_latch_clear/tbl, \
+bfs_alpha_latch_set/tbl, bfs_correction_gain/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00049330"
+note = """
+Unique accessor homology to 1me3b:00047fac via bfs_alpha_latch_clear/tbl, \
+bfs_alpha_latch_set/tbl, bfs_correction_gain/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00047fac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00047fe8"
+note = """
+Unique accessor homology to jk78c:000403a2 via bfs_alpha_latch_clear/tbl, \
+bfs_alpha_latch_set/tbl, bfs_correction_gain/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00048000"
+note = """
+Unique accessor homology to jk78c:000403a2 via bfs_alpha_latch_clear/tbl, \
+bfs_alpha_latch_set/tbl, bfs_correction_gain/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "00044984"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000449c0"
+note = """
+Unique accessor homology to 1me3b:00047fac via bfs_alpha_latch_clear/tbl, \
+bfs_alpha_latch_set/tbl, bfs_correction_gain/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000449d8"
+note = """
+Unique accessor homology to 1me3b:00047fac via bfs_alpha_latch_clear/tbl, \
+bfs_alpha_latch_set/tbl, bfs_correction_gain/tbl."""
 
 [[symbol]]
 layout = "jk78c"

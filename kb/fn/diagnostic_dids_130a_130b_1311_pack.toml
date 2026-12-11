@@ -96,6 +96,81 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003720c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00037222"
+note = """
+Unique accessor homology to 1me3b:000362e0 via \
+did_1306_vias_intv_solenoid_status_byte/ram, \
+did_1307_ac_relay_status_byte/ram, \
+did_1308_fuel_pump_relay_status_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0003723c"
+note = """
+Unique accessor homology to 1me3b:000362e0 via \
+did_1306_vias_intv_solenoid_status_byte/ram, \
+did_1307_ac_relay_status_byte/ram, \
+did_1308_fuel_pump_relay_status_byte/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000362e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000362f6"
+note = """
+Unique accessor homology to 7mfk:0002e2e8 via \
+did_1306_vias_intv_solenoid_status_byte/ram, \
+did_1307_ac_relay_status_byte/ram, \
+did_1308_fuel_pump_relay_status_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00036310"
+note = """
+Unique accessor homology to 7mfk:0002e2e8 via \
+did_1306_vias_intv_solenoid_status_byte/ram, \
+did_1307_ac_relay_status_byte/ram, \
+did_1308_fuel_pump_relay_status_byte/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "0003327e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00033294"
+note = """
+Unique accessor homology to 1me3b:000362e0 via \
+did_1306_vias_intv_solenoid_status_byte/ram, \
+did_1307_ac_relay_status_byte/ram, \
+did_1308_fuel_pump_relay_status_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000332ae"
+note = """
+Unique accessor homology to 1me3b:000362e0 via \
+did_1306_vias_intv_solenoid_status_byte/ram, \
+did_1307_ac_relay_status_byte/ram, \
+did_1308_fuel_pump_relay_status_byte/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002e2e8"
 former = ["jovial-bird/fn/7mfk-0002e2e8"]

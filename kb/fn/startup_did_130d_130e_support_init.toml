@@ -45,6 +45,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "001587fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0015883e"
+note = """
+Unique accessor homology to 1me3b:00137002 via \
+ascd_did_130d_support_mask/ram, ascd_did_130e_support_mask/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:001588be"
+note = """
+Unique accessor homology to 1me3b:00137002 via \
+ascd_did_130d_support_mask/ram, ascd_did_130e_support_mask/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00137002"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00137042"
+note = """
+Unique accessor homology to 7mfk:000d093c via \
+ascd_did_130d_support_mask/ram, ascd_did_130e_support_mask/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00137078"
+note = """
+Unique accessor homology to 7mfk:000d093c via \
+ascd_did_130d_support_mask/ram, ascd_did_130e_support_mask/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00129be8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00129c28"
+note = """
+Unique accessor homology to 1me3b:00137002 via \
+ascd_did_130d_support_mask/ram, ascd_did_130e_support_mask/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00129c5e"
+note = """
+Unique accessor homology to 1me3b:00137002 via \
+ascd_did_130d_support_mask/ram, ascd_did_130e_support_mask/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000d093c"
 former = ["dancing-parrot/fn/7mfk-000d093c"]

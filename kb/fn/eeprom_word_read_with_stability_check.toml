@@ -37,6 +37,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009def4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00104eb6"
+to = "1me3b:000f1f5c"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1me3b"
+address = "0009a234"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0011792a"
+to = "jk78c:000e3f2a"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "00094378"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0010bbf6"
+to = "1me3b:0011792a"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0006727c"
 former = ["notorious-goat/fn/7mfk-0006727c"]

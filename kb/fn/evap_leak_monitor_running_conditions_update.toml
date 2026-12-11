@@ -5,6 +5,65 @@ role = "monitor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0011e264"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011e6d8"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000b3284 via \
+diag_item07_lekcnts_evap_leak_counter/ram, \
+evap_pressure_sample_baseline_word/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011e530"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000b3284 via \
+diag_item07_lekcnts_evap_leak_counter/ram, \
+evap_pressure_sample_baseline_word/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0010a248"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0010a6c4"
+to = "1nd:000fe76e"
+count = 1
+value = 23
+
+[[symbol]]
+layout = "1nd"
+address = "000fe318"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000fe748"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000b3284 via \
+diag_item07_lekcnts_evap_leak_counter/ram, \
+evap_pressure_sample_baseline_word/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000fe5b2"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000b3284 via \
+diag_item07_lekcnts_evap_leak_counter/ram, \
+evap_pressure_sample_baseline_word/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000b3284"
 level = "code"

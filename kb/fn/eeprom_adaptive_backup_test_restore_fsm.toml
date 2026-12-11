@@ -8,6 +8,52 @@ role = "driver"
 block = "nonvolatile/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000fe93c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000feaac"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000ceb8c via \
+eeprom_stock_word_write/fn, sci2_eeprom_word_read/fn, \
+sci2_eeprom_word_write_ext/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000feab4"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000ceb8c via \
+eeprom_stock_word_write/fn, sci2_eeprom_word_read/fn, \
+sci2_eeprom_word_write_ext/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f2b34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f2ca6"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000fe93c via \
+eeprom_stock_word_write/fn, sci2_eeprom_word_read/fn, \
+sci2_eeprom_word_write_ext/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f2cae"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000fe93c via \
+eeprom_stock_word_write/fn, sci2_eeprom_word_read/fn, \
+sci2_eeprom_word_write_ext/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000aa400"
 level = "code"

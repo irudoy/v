@@ -5,6 +5,75 @@ role = "monitor"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000ede04"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000edff6"
+note = """
+Multi-anchor homology (13 shared, J=1.00) to 1me3b:000e3668 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ee11a"
+note = """
+Multi-anchor homology (13 shared, J=1.00) to 1me3b:000e3668 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, battery_voltage_snapshot/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000e3668"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e385a"
+note = """
+Multi-anchor homology (8 shared, J=0.89) to 7mfk:000971a4 via \
+battery_voltage_snapshot/ram, did_150c_obd_diag_stage1_af_sensor_flags/ram, \
+did_150f_obd_diag_stage2_af_sensor_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e3b26"
+note = """
+Multi-anchor homology (8 shared, J=0.89) to 7mfk:000971a4 via \
+battery_voltage_snapshot/ram, did_150c_obd_diag_stage1_af_sensor_flags/ram, \
+did_150f_obd_diag_stage2_af_sensor_flags/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d8d00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d8edc"
+note = """
+Multi-anchor homology (12 shared, J=1.00) to 1me3b:000e3668 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d8ff8"
+note = """
+Multi-anchor homology (12 shared, J=1.00) to 1me3b:000e3668 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, battery_voltage_snapshot/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000971a4"
 level = "code"

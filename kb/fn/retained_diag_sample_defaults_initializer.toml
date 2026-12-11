@@ -37,6 +37,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000cc848"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000cc8bc"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000c7770 via \
+ffd_ltft_b1/ram, ffd_ltft_b2/ram, ffd_stft_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000cc8c0"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000c7770 via \
+ffd_ltft_b1/ram, ffd_ltft_b2/ram, ffd_stft_b1/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000c7770"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000c77e0"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 7mfk:0007f5b0 via \
+ffd_ltft_b1/ram, ffd_ltft_b2/ram, ffd_stft_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000c77e4"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 7mfk:0007f5b0 via \
+ffd_ltft_b1/ram, ffd_ltft_b2/ram, ffd_stft_b1/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000bdeb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000bdf2c"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000c7770 via \
+ffd_ltft_b1/ram, ffd_ltft_b2/ram, ffd_stft_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000bdf30"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000c7770 via \
+ffd_ltft_b1/ram, ffd_ltft_b2/ram, ffd_stft_b1/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007f5b0"
 former = ["arcane-whippet/fn/7mfk-0007f5b0"]

@@ -6,6 +6,69 @@ role = "service"
 block = "vehicle_speed/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00045a86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00045aca"
+note = """
+Unique accessor homology to 1me3b:00044974 via \
+obd_distance_traveled_after_mil_km/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00045b86"
+note = """
+Unique accessor homology to 1me3b:00044974 via \
+obd_distance_traveled_after_mil_km/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00044974"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000449b8"
+note = """
+Unique accessor homology to 7mfk:0003a286 via \
+obd_distance_traveled_after_mil_km/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00044a72"
+note = """
+Unique accessor homology to 7mfk:0003a286 via \
+obd_distance_traveled_after_mil_km/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004182a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004185a"
+note = """
+Unique accessor homology to 1me3b:00044974 via \
+obd_distance_traveled_after_mil_km/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000418d0"
+note = """
+Unique accessor homology to 1me3b:00044974 via \
+obd_distance_traveled_after_mil_km/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003a286"
 level = "code"

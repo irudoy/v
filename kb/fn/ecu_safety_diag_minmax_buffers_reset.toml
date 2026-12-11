@@ -7,6 +7,19 @@ role = "service"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1nd"
+address = "000cf594"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000bdf38"
+to = "7mfk:0007f652"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0008d582"
 level = "code"

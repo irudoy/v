@@ -128,6 +128,42 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004b688"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0004b688"
+to = "1nd:00048174"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "00048174"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000481ec"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:0006e4c8 via \
+explicit_1d_word_32_lookup/fn, throttle_angle_to_area_primary/tbl, \
+throttle_opening_coordinate_primary/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000481ea"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:0006e4c8 via \
+explicit_1d_word_32_lookup/fn, throttle_angle_to_area_primary/tbl, \
+throttle_opening_coordinate_primary/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0006e4c8"
 former = ["bouncy-barracuda/fn/7mfk-0006e4c8"]

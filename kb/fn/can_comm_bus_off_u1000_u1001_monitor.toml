@@ -5,6 +5,75 @@ role = "monitor"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e7ec8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e7f5e"
+note = """
+Unique accessor homology to 1me3b:000dd928 via \
+did_130f_can_node_monitor_status_lo/ram, \
+did_1310_can_node_monitor_status_hi/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e845e"
+note = """
+Unique accessor homology to 1me3b:000dd928 via \
+did_130f_can_node_monitor_status_lo/ram, \
+did_1310_can_node_monitor_status_hi/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000dd928"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000dd9b6"
+note = """
+Unique accessor homology to 7mfk:00092844 via \
+did_130f_can_node_monitor_status_lo/ram, \
+did_1310_can_node_monitor_status_hi/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ddec8"
+note = """
+Unique accessor homology to 7mfk:00092844 via \
+did_130f_can_node_monitor_status_lo/ram, \
+did_1310_can_node_monitor_status_hi/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d3360"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d33f2"
+note = """
+Unique accessor homology to 1me3b:000dd928 via \
+did_130f_can_node_monitor_status_lo/ram, \
+did_1310_can_node_monitor_status_hi/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d389e"
+note = """
+Unique accessor homology to 1me3b:000dd928 via \
+did_130f_can_node_monitor_status_lo/ram, \
+did_1310_can_node_monitor_status_hi/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00092844"
 level = "code"

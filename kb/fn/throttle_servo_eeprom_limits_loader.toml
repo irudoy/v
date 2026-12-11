@@ -9,6 +9,45 @@ role = "init"
 block = "throttle_servo/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00153480"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00153480"
+to = "1nd:001251ec"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00132524"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00033188"
+to = "7mfk:0002c298"
+count = 1
+value = 5
+
+[[symbol]]
+layout = "1nd"
+address = "001251ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0003043a"
+to = "1me3b:00033188"
+count = 1
+value = 5
+
+[[symbol]]
 layout = "7mfk"
 address = "000ccb7c"
 former = ["zealous-buffalo/fn/7mfk-000ccb7c"]

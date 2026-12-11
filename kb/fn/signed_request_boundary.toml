@@ -133,6 +133,48 @@ sections = ["Data flow"]
 anchor = "FUN_00098CA0"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b6090"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b61f8"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00098ca0 via \
+throttle_request_bounded/ram, request_conditioning_mode_flags/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b61c8"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00098ca0 via \
+throttle_request_bounded/ram, request_conditioning_mode_flags/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000aece8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000aee2e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:000b6090 via \
+throttle_request_bounded/ram, request_conditioning_mode_flags/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000aedfe"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:000b6090 via \
+throttle_request_bounded/ram, request_conditioning_mode_flags/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00079030"
 

@@ -2,6 +2,7 @@ summary = """
 Periodic-list entry 96: updates learned atmospheric reference 0xffff57c4 \
 from filtered MAP 0xffff375e using averaging_hold_threshold_curve (0x135e8) \
 and computes scaled reference 0xffff4ac2."""
+home = "jk78c"
 block = "airflow_load/block"
 
 [[source]]
@@ -10,6 +11,48 @@ path = "defs/analysis/valve-timing/JK78C.vvel.md"
 sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
 sections = ["Pressure channel"]
 anchor = "FUN_00043CDE"
+
+[[symbol]]
+layout = "1me3b"
+address = "0004c620"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004c634"
+note = """
+Unique accessor homology to jk78c:00043cde via \
+averaging_hold_threshold_axis/axis, averaging_hold_threshold_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004c636"
+note = """
+Unique accessor homology to jk78c:00043cde via \
+averaging_hold_threshold_axis/axis, averaging_hold_threshold_curve/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "00048c20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00048c34"
+note = """
+Unique accessor homology to 1me3b:0004c620 via \
+averaging_hold_threshold_axis/axis, averaging_hold_threshold_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00048c36"
+note = """
+Unique accessor homology to 1me3b:0004c620 via \
+averaging_hold_threshold_axis/axis, averaging_hold_threshold_curve/tbl."""
 
 [[symbol]]
 layout = "jk78c"

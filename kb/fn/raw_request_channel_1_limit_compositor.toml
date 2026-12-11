@@ -27,6 +27,81 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bdb94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bdbd2"
+note = """
+Unique accessor homology to 1me3b:000b9584 via \
+request_secondary_normalization_reference_axis/axis, \
+request_secondary_normalization_lower_reference/tbl, \
+request_secondary_normalization_upper_reference/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bdd5a"
+note = """
+Unique accessor homology to 1me3b:000b9584 via \
+request_secondary_normalization_reference_axis/axis, \
+request_secondary_normalization_lower_reference/tbl, \
+request_secondary_normalization_upper_reference/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000b9584"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b95c2"
+note = """
+Unique accessor homology to jk78c:0009add0 via \
+request_secondary_normalization_reference_axis/axis, \
+request_secondary_normalization_lower_reference/tbl, \
+request_secondary_normalization_upper_reference/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b95c6"
+note = """
+Unique accessor homology to jk78c:0009add0 via \
+request_secondary_normalization_reference_axis/axis, \
+request_secondary_normalization_lower_reference/tbl, \
+request_secondary_normalization_upper_reference/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000b1b80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b1bbc"
+note = """
+Unique accessor homology to 1me3b:000b9584 via \
+request_secondary_normalization_reference_axis/axis, \
+request_secondary_normalization_lower_reference/tbl, \
+request_secondary_normalization_upper_reference/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b1d42"
+note = """
+Unique accessor homology to 1me3b:000b9584 via \
+request_secondary_normalization_reference_axis/axis, \
+request_secondary_normalization_lower_reference/tbl, \
+request_secondary_normalization_upper_reference/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007b0a0"
 former = ["tomato-mastodon/fn/7mfk-0007b0a0"]

@@ -141,6 +141,29 @@ sections = ["Selector inputs"]
 anchor = "FUN_0005B418"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006a1c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0006b8e2"
+note = """
+Unique accessor homology to 1me3b:00068e74 via \
+coolant_indexed_times10_threshold_curve/tbl, \
+idle_air_option_gated_curve/tbl, idle_sat_decrement_step_curve_axis/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0006b63c"
+note = """
+Unique accessor homology to 1me3b:00068e74 via \
+coolant_indexed_times10_threshold_curve/tbl, \
+idle_air_option_gated_curve/tbl, idle_sat_decrement_step_curve_axis/tbl."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00068e74"
 level = "code"

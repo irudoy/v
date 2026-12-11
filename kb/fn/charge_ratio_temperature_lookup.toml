@@ -8,8 +8,84 @@ result is the reference temperature times the ratio raised to (k - 1) / k. \
 The stock exponent 0.2857 lies above the last x breakpoint 35520 = 0.271, so \
 the lookup holds the edge exponent."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ac44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005ad1a"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:00059954 via \
+timing_float_ratio_response_axis_x/axis, \
+timing_float_ratio_response_axis_y/axis, \
+interp_2d_16x16_explicit_word_axes/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005ad18"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:00059954 via \
+timing_float_ratio_response_axis_x/axis, \
+timing_float_ratio_response_axis_y/axis, \
+interp_2d_16x16_explicit_word_axes/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00059954"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059a2a"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to jk78c:0004dab2 via \
+timing_float_ratio_response_axis_x/axis, \
+timing_float_ratio_response_axis_y/axis, \
+interp_2d_16x16_explicit_word_axes/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059a28"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to jk78c:0004dab2 via \
+timing_float_ratio_response_axis_x/axis, \
+timing_float_ratio_response_axis_y/axis, \
+interp_2d_16x16_explicit_word_axes/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "00055aec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00055bc2"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:00059954 via \
+timing_float_ratio_response_axis_x/axis, \
+timing_float_ratio_response_axis_y/axis, \
+interp_2d_16x16_explicit_word_axes/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00055bc0"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:00059954 via \
+timing_float_ratio_response_axis_x/axis, \
+timing_float_ratio_response_axis_y/axis, \
+interp_2d_16x16_explicit_word_axes/fn."""
 
 [[symbol]]
 layout = "jk78c"

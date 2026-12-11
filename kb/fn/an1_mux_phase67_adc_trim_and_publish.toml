@@ -7,6 +7,48 @@ role = "service"
 block = "analog_inputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000492d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00049304"
+note = """
+Unique accessor homology to 7mfk:0003c80c via \
+an1_mux_phase6_b1_did_voltage/ram, an1_mux_phase7_b2_did_voltage/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00049332"
+note = """
+Unique accessor homology to 7mfk:0003c80c via \
+an1_mux_phase6_b1_did_voltage/ram, an1_mux_phase7_b2_did_voltage/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00045c4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00045c80"
+note = """
+Unique accessor homology to 1me3b:000492d2 via \
+an1_mux_phase6_b1_did_voltage/ram, an1_mux_phase7_b2_did_voltage/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00045cae"
+note = """
+Unique accessor homology to 1me3b:000492d2 via \
+an1_mux_phase6_b1_did_voltage/ram, an1_mux_phase7_b2_did_voltage/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003c80c"
 level = "code"

@@ -74,3 +74,24 @@ kind = "rom-bytes"
 at = "1me3b:000d3118"
 value = "fffe98d5fffe98d7fffe9918fffe9916"
 note = "Live excursion and extrema pair bases."
+
+[[symbol]]
+layout = "1nd"
+address = "000c9f16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000c9f42"
+note = """
+Unique accessor homology to 1me3b:000d2ebc via \
+rear_o2_monitor_b1_aux_metric_113e/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000c9f44"
+note = """
+Unique accessor homology to 1me3b:000d2ebc via \
+rear_o2_monitor_b1_aux_metric_113e/ram."""

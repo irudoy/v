@@ -6,6 +6,40 @@ role = "service"
 block = "analog_inputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00049386"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00049386"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:000415b0 via \
+fuel_compensation_mode_a/tbl, fuel_compensation_mode_b/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00049390"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:000415b0 via \
+fuel_compensation_mode_a/tbl, fuel_compensation_mode_b/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "00045d02"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00045d02"
+to = "1me3b:00049386"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003c8ac"
 level = "code"

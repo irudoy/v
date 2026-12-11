@@ -7,6 +7,65 @@ role = "service"
 block = "throttle_target/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000821b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00082452"
+to = "1me3b:000811c0"
+count = 1
+value = 16
+
+[[symbol]]
+layout = "1me3b"
+address = "00081120"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0008122e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:00054152 via \
+u16_distance_from_25600/fn, etc_airflow_compensation_word_1218/ram, \
+tps_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000812e6"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:00054152 via \
+u16_distance_from_25600/fn, etc_airflow_compensation_word_1218/ram, \
+tps_b1/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007c644"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007c7b0"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:00081120 via \
+u16_distance_from_25600/fn, catalyst_bfs_word_snapshot_sh7059/ram, \
+control_flag_gbr_block_base_sh7059/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007c776"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:00081120 via \
+u16_distance_from_25600/fn, catalyst_bfs_word_snapshot_sh7059/ram, \
+control_flag_gbr_block_base_sh7059/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00054152"
 level = "code"

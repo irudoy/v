@@ -112,6 +112,29 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nd"
+address = "0007f3a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007f3ec"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to jk78c:00072f5c via \
+dfco_lookup/fn, fuel_scaled_output_1926_multiplier_curve/tbl, \
+fuel_scaled_output_1928_multiplier_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007f414"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to jk78c:00072f5c via \
+dfco_lookup/fn, fuel_scaled_output_1926_multiplier_curve/tbl, \
+fuel_scaled_output_1928_multiplier_curve/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00056a7a"
 former = ["shaggy-catfish/fn/7mfk-00056a7a"]

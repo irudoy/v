@@ -41,6 +41,55 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000aa2c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000aa334"
+to = "1nd:000a0660"
+count = 1
+value = 16
+
+[[symbol]]
+layout = "1me3b"
+address = "000a65bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000a65bc"
+to = "1ek7a:000aa2c0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "000a05dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a0684"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to jk78c:0008eb42 via \
+primary_torque_request_rpm_axis/axis, interp_2d_u16_16x16_u8_u16_axes/fn, \
+u16_distance_from_25600/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a0686"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to jk78c:0008eb42 via \
+primary_torque_request_rpm_axis/axis, interp_2d_u16_16x16_u8_u16_axes/fn, \
+u16_distance_from_25600/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000702c6"
 former = ["malachite-fossa/fn/7mfk-000702c6"]

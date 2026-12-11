@@ -98,6 +98,52 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004376e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000437a6"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:0003ce08 via \
+adc_sample_glitch_filter/fn, implicit_1d_u8_32_lookup/fn, \
+shared_thermistor_transfer_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00043796"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:0003ce08 via \
+adc_sample_glitch_filter/fn, implicit_1d_u8_32_lookup/fn, \
+shared_thermistor_transfer_curve/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000405fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00040632"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:0004376e via \
+adc_sample_glitch_filter/fn, implicit_1d_u8_32_lookup/fn, \
+shared_thermistor_transfer_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00040622"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:0004376e via \
+adc_sample_glitch_filter/fn, implicit_1d_u8_32_lookup/fn, \
+shared_thermistor_transfer_curve/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000397e8"
 former = ["hilarious-whippet/fn/7mfk-000397e8"]

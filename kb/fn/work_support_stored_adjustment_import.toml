@@ -95,6 +95,55 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009f4dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0009f4dc"
+to = "1nd:0009585c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0009b80c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0009b80c"
+to = "1nd:0009585c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "0009585c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0009589c"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000686b8 via \
+eeprom_word_read_with_stability_check/fn, \
+work_support_lid_3_maf_correction_value/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0009586c"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000686b8 via \
+eeprom_word_read_with_stability_check/fn, \
+work_support_lid_3_maf_correction_value/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000686b8"
 former = ["melodic-numbat/fn/7mfk-000686b8"]

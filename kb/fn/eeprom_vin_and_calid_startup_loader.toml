@@ -7,6 +7,45 @@ role = "init"
 block = "nonvolatile/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003ef48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003ef48"
+to = "1nd:0003af3c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003df84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00033166"
+to = "7mfk:0002c278"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "0003af3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00030418"
+to = "1me3b:00033166"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "0003527a"
 former = ["thoughtful-saluki/fn/7mfk-0003527a"]

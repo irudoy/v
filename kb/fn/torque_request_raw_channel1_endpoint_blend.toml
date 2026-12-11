@@ -177,6 +177,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bcba8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bcc12"
+note = """
+Unique accessor homology to 1me3b:000b85ac via \
+request_channel_0_crossfade_weight_x_axis/axis, \
+request_channel_0_crossfade_weight_y_axis/axis, \
+request_channel_0_crossfade_weight_q15/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bcc0e"
+note = """
+Unique accessor homology to 1me3b:000b85ac via \
+request_channel_0_crossfade_weight_x_axis/axis, \
+request_channel_0_crossfade_weight_y_axis/axis, \
+request_channel_0_crossfade_weight_q15/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000b85ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b85e6"
+note = """
+Unique accessor homology to 1nd:000b0d38 via \
+request_channel_0_crossfade_weight_x_axis/axis, \
+request_channel_0_crossfade_weight_y_axis/axis, \
+request_channel_0_crossfade_weight_q15/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b85e2"
+note = """
+Unique accessor homology to 1nd:000b0d38 via \
+request_channel_0_crossfade_weight_x_axis/axis, \
+request_channel_0_crossfade_weight_y_axis/axis, \
+request_channel_0_crossfade_weight_q15/tbl."""
+
+[[symbol]]
 layout = "1nd"
 address = "000b0d38"
 level = "code"

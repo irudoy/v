@@ -3,8 +3,58 @@ Looks up cylinder_volume_curve at |360 - x| degrees times 128 for the angle \
 x = min(ffff2ee4 / 128, the event start angle) that 0004d480 stores at \
 ffff9cbc, and stores the volume times 2e-8 at ffff9cc0."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005a400"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005a426"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:0004d49a via \
+cylinder_volume_crank_angle_axis/axis, explicit_1d_word_32_lookup/fn, \
+cylinder_volume_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005a428"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:0004d49a via \
+cylinder_volume_crank_angle_axis/axis, explicit_1d_word_32_lookup/fn, \
+cylinder_volume_curve/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00059104"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00059104"
+to = "1ek7a:0005a400"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "0005529c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005529c"
+to = "1me3b:00059104"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

@@ -120,6 +120,73 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009f00a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009f03e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:0009b336 via \
+eeprom_stock_admission_gate_combined/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_mode_b/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009f032"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:0009b336 via \
+eeprom_stock_admission_gate_combined/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_mode_b/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0009b336"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0009b36a"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000868ce via \
+eeprom_stock_admission_gate_combined/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_mode_b/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0009b35e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000868ce via \
+eeprom_stock_admission_gate_combined/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_mode_b/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0009537e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000953a8"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:0009b336 via \
+fuel_compensation_mode_a/tbl, fuel_compensation_mode_b/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0009539e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:0009b336 via \
+fuel_compensation_mode_a/tbl, fuel_compensation_mode_b/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000682f6"
 former = ["hypersonic-chicken/fn/7mfk-000682f6"]

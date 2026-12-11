@@ -135,6 +135,75 @@ sections = ["Pressure channel"]
 anchor = "FUN_0002F1A0"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00033e64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00033f48"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:00033140 via \
+idle_air_volume_eeprom_init_loader/fn, idle_ignition_lookup/fn, \
+ltft_retained_adjustment_defaults_init/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00033f46"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:00033140 via \
+idle_air_volume_eeprom_init_loader/fn, idle_ignition_lookup/fn, \
+ltft_retained_adjustment_defaults_init/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00033140"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003317c"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:0002f1a0 via \
+idle_air_volume_eeprom_init_loader/fn, idle_ignition_lookup/fn, \
+retained_diag_sample_defaults_initializer/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00033190"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:0002f1a0 via \
+idle_air_volume_eeprom_init_loader/fn, idle_ignition_lookup/fn, \
+retained_diag_sample_defaults_initializer/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "000303f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000304d6"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:00033140 via \
+idle_air_volume_eeprom_init_loader/fn, idle_ignition_lookup/fn, \
+ltft_retained_adjustment_defaults_init/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00030412"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:00033140 via \
+idle_air_volume_eeprom_init_loader/fn, idle_ignition_lookup/fn, \
+ltft_retained_adjustment_defaults_init/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002c254"
 former = ["spry-serval/fn/7mfk-0002c254"]

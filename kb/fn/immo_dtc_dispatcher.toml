@@ -1,5 +1,50 @@
 title = "DTC monitor dispatcher; immo struct base FFFEB81E"
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000c4eb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000c4fc2"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000c061c via \
+dtc_periodic_status_clear_sh7059/fn, immo_dtc_status_engine/fn, \
+ffd_ng_code_high_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000c4ee2"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000c061c via \
+dtc_periodic_status_clear_sh7059/fn, immo_dtc_status_engine/fn, \
+ffd_ng_code_high_byte/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000c061c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000c0716"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1nd:000b6988 via \
+immo_dtc_status_engine/fn, ffd_ng_code_high_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000c063e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1nd:000b6988 via \
+immo_dtc_status_engine/fn, ffd_ng_code_high_byte/ram."""
 
 [[symbol]]
 layout = "1nd"

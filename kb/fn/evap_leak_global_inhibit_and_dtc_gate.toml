@@ -5,6 +5,77 @@ role = "monitor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0011ea58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011edd2"
+note = """
+Multi-anchor homology (10 shared, J=0.91) to 1me3b:0010aa30 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011ee0e"
+note = """
+Multi-anchor homology (10 shared, J=0.91) to 1me3b:0010aa30 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0010aa30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0010adb0"
+note = """
+Multi-anchor homology (5 shared, J=0.71) to jk78c:000d8864 via \
+battery_voltage_snapshot/ram, eeprom_shutdown_request/ram, ltft_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0010b208"
+note = """
+Multi-anchor homology (5 shared, J=0.71) to jk78c:000d8864 via \
+battery_voltage_snapshot/ram, eeprom_shutdown_request/ram, ltft_b1/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000feab4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000fee3c"
+note = """
+Multi-anchor homology (8 shared, J=1.00) to 1me3b:0010aa30 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000feafa"
+note = """
+Multi-anchor homology (8 shared, J=1.00) to 1me3b:0010aa30 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000b3a54"
 level = "code"

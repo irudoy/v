@@ -64,6 +64,77 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bad3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000baadc"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000b685a via \
+dfco_lookup/fn, signed_compare_with_subtractive_hysteresis/fn, \
+intake_cvtc_oil_phase_operating_snapshot_sh7059/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bae68"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000b685a via \
+dfco_lookup/fn, signed_compare_with_subtractive_hysteresis/fn, \
+intake_cvtc_oil_phase_operating_snapshot_sh7059/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000b685a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b66c8"
+note = """
+Unique accessor homology to 7mfk:00079538 via \
+request_counter_duration_coefficient/tbl, \
+request_counter_threshold_floor/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b66fe"
+note = """
+Unique accessor homology to 7mfk:00079538 via \
+request_counter_duration_coefficient/tbl, \
+request_counter_threshold_floor/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000af462"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000af2d4"
+note = """
+Unique accessor homology to 1me3b:000b685a via \
+request_counter_duration_coefficient/tbl, \
+request_counter_threshold_floor/tbl, \
+request_state_byte_threshold_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000af30a"
+note = """
+Unique accessor homology to 1me3b:000b685a via \
+request_counter_duration_coefficient/tbl, \
+request_counter_threshold_floor/tbl, \
+request_state_byte_threshold_curve/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00079538"
 former = ["rousing-narwhal/fn/7mfk-00079538"]

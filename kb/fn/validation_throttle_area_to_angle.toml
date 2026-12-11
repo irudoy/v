@@ -54,6 +54,29 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000ae016"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ae032"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000917ec via \
+explicit_1d_word_32_lookup_copy2/fn, throttle_angle_to_area_validation/tbl, \
+throttle_opening_coordinate_validation/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ae034"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000917ec via \
+explicit_1d_word_32_lookup_copy2/fn, throttle_angle_to_area_validation/tbl, \
+throttle_opening_coordinate_validation/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007240c"
 former = ["radiant-chital/fn/7mfk-0007240c"]

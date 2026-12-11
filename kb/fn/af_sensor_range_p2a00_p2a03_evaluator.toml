@@ -5,6 +5,57 @@ role = "monitor"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000edae0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000edae0"
+to = "1nd:000d8a0e"
+count = 1
+value = 26
+
+[[symbol]]
+layout = "1me3b"
+address = "000e3360"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000e33ae"
+to = "1ek7a:000edb2e"
+count = 1
+value = 52
+
+[[symbol]]
+layout = "1nd"
+address = "000d8a0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d8a7e"
+note = """
+Multi-anchor homology (6 shared, J=0.75) to 7mfk:0009678c via \
+did_1502_obd_diag_stage1_egr_evap_flags/ram, \
+did_1505_obd_diag_stage2_egr_evap_flags/ram, \
+did_1508_obd_diag_stage3_egr_evap_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d8a98"
+note = """
+Multi-anchor homology (6 shared, J=0.75) to 7mfk:0009678c via \
+did_1502_obd_diag_stage1_egr_evap_flags/ram, \
+did_1505_obd_diag_stage2_egr_evap_flags/ram, \
+did_1508_obd_diag_stage3_egr_evap_flags/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0009678c"
 level = "code"

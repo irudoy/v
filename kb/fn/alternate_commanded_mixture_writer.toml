@@ -48,6 +48,75 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00083faa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0008405e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00082b64 via \
+af_state_factor/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_source_mode/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00083faa"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00082b64 via \
+af_state_factor/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_source_mode/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00082b64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00082c12"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00071a56 via \
+af_state_factor/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_source_mode/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00082b64"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00071a56 via \
+af_state_factor/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_source_mode/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007e052"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007e106"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00082b64 via \
+af_state_factor/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_source_mode/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007e052"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00082b64 via \
+af_state_factor/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_source_mode/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00055596"
 former = ["denim-gazelle/fn/7mfk-00055596"]

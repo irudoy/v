@@ -207,6 +207,75 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bd288"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bd33e"
+note = """
+Multi-anchor homology (11 shared, J=1.00) to 1me3b:000b8c7c via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+intake_capture_signed_divide_sh7059/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bd35a"
+note = """
+Multi-anchor homology (11 shared, J=1.00) to 1me3b:000b8c7c via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+intake_capture_signed_divide_sh7059/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000b8c7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b8d32"
+note = """
+Multi-anchor homology (9 shared, J=0.90) to jk78c:0009a728 via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+interp_2d_u16_16x16_u8_u16_axes/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b8cf0"
+note = """
+Multi-anchor homology (9 shared, J=0.90) to jk78c:0009a728 via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+interp_2d_u16_16x16_u8_u16_axes/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "000b12c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b13a2"
+note = """
+Multi-anchor homology (11 shared, J=1.00) to 1me3b:000b8c7c via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+intake_capture_signed_divide_sh7059/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b1304"
+note = """
+Multi-anchor homology (11 shared, J=1.00) to 1me3b:000b8c7c via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+intake_capture_signed_divide_sh7059/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007a9fc"
 former = ["voracious-rhino/fn/7mfk-0007a9fc"]

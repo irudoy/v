@@ -6,6 +6,69 @@ role = "init"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00088cf4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00088d0c"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00087218 via \
+ltft_adjustment_b1/ram, ltft_adjustment_b2/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00088d26"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00087218 via \
+ltft_adjustment_b1/ram, ltft_adjustment_b2/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00087218"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00087230"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00059734 via \
+ltft_adjustment_b1/ram, ltft_adjustment_b2/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0008724a"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00059734 via \
+ltft_adjustment_b1/ram, ltft_adjustment_b2/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00082908"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00082920"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00087218 via \
+ltft_adjustment_b1/ram, ltft_adjustment_b2/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0008293a"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00087218 via \
+ltft_adjustment_b1/ram, ltft_adjustment_b2/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00059734"
 level = "code"

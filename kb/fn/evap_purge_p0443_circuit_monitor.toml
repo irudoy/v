@@ -87,6 +87,75 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "001157e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00115898"
+note = """
+Multi-anchor homology (8 shared, J=1.00) to 1me3b:001017b8 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00115808"
+note = """
+Multi-anchor homology (8 shared, J=1.00) to 1me3b:001017b8 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "001017b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00101870"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 7mfk:000acc54 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001017c4"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 7mfk:000acc54 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f5904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f59b8"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:001017b8 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f5928"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:001017b8 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+battery_voltage_snapshot/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000acc54"
 former = ["devious-zebu/fn/7mfk-000acc54"]

@@ -44,6 +44,55 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000ae042"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ae0ca"
+note = """
+Multi-anchor homology (4 shared, J=0.80) to jk78c:00091878 via \
+explicit_1d_byte_8_lookup/fn, explicit_1d_word_32_lookup_copy2/fn, \
+throttle_angle_to_area_validation/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ae0cc"
+note = """
+Multi-anchor homology (4 shared, J=0.80) to jk78c:00091878 via \
+explicit_1d_byte_8_lookup/fn, explicit_1d_word_32_lookup_copy2/fn, \
+throttle_angle_to_area_validation/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000a9e82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000aa08c"
+to = "1ek7a:000ae280"
+count = 1
+value = 15
+
+[[symbol]]
+layout = "1nd"
+address = "000a39f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000a3c4c"
+to = "1me3b:000aa0dc"
+count = 1
+value = 98
+
+[[symbol]]
 layout = "7mfk"
 address = "0007249e"
 former = ["competent-tiger/fn/7mfk-0007249e"]

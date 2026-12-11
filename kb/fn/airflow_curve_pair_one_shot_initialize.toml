@@ -43,6 +43,52 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "000439da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00043a5a"
+note = """
+Unique accessor homology to jk78c:0003d092 via \
+startup_oneshot_init_writeonly_curve_a/tbl, \
+startup_oneshot_init_writeonly_curve_b/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00043a32"
+note = """
+Unique accessor homology to jk78c:0003d092 via \
+startup_oneshot_init_writeonly_curve_a/tbl, \
+startup_oneshot_init_writeonly_curve_b/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "00040866"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000408e6"
+note = """
+Unique accessor homology to 1me3b:000439da via \
+startup_oneshot_init_writeonly_curve_a/tbl, \
+startup_oneshot_init_writeonly_curve_b/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000408be"
+note = """
+Unique accessor homology to 1me3b:000439da via \
+startup_oneshot_init_writeonly_curve_a/tbl, \
+startup_oneshot_init_writeonly_curve_b/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003995a"
 former = ["charcoal-foxhound/fn/7mfk-0003995a"]

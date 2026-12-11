@@ -110,6 +110,52 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "000ab890"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ab8e6"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000929d4 via \
+explicit_1d_word_32_lookup_copy2/fn, throttle_angle_to_area_validation/tbl, \
+throttle_opening_coordinate_validation/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ab8e2"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000929d4 via \
+explicit_1d_word_32_lookup_copy2/fn, throttle_angle_to_area_validation/tbl, \
+throttle_opening_coordinate_validation/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a53ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a5442"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000ab890 via \
+explicit_1d_word_32_lookup_copy2/fn, throttle_angle_to_area_validation/tbl, \
+throttle_opening_coordinate_validation/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a543e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000ab890 via \
+explicit_1d_word_32_lookup_copy2/fn, throttle_angle_to_area_validation/tbl, \
+throttle_opening_coordinate_validation/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00073040"
 former = ["giga-avocet/fn/7mfk-00073040"]

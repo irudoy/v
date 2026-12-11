@@ -7,6 +7,32 @@ role = "service"
 block = "knock/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000730b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00072d5c"
+to = "jk78c:00063e54"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "0006f1a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0006ee54"
+to = "1me3b:00072d5c"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0004aa1e"
 level = "code"

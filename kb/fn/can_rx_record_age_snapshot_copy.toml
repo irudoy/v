@@ -7,6 +7,63 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00141dbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00141f2c"
+note = """
+Unique accessor homology to 1me3b:0012177a via can_vehicle_speed_age/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00141dbe"
+note = """
+Unique accessor homology to 1me3b:0012177a via can_vehicle_speed_age/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0012177a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001218ec"
+note = """
+Unique accessor homology to jk78c:000eba96 via can_vehicle_speed_age/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0012177a"
+note = """
+Unique accessor homology to jk78c:000eba96 via can_vehicle_speed_age/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00115622"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:001156a4"
+note = """
+Unique accessor homology to 1me3b:0012177a via can_vehicle_speed_age/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00115624"
+note = """
+Unique accessor homology to 1me3b:0012177a via can_vehicle_speed_age/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000c401a"
 level = "code"

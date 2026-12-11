@@ -7,6 +7,61 @@ role = "monitor"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0014627c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:001462b8"
+to = "1me3b:00125b68"
+count = 1
+value = 17
+
+[[symbol]]
+layout = "1me3b"
+address = "00125b2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00125bd0"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000c6244 via \
+hcan1_state/ram, signed_surface_secondary_coordinate_base_word/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00125be4"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000c6244 via \
+hcan1_state/ram, signed_surface_secondary_coordinate_base_word/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "0011955c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00119600"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00125b2c via \
+hcan1_state/ram, signed_surface_secondary_coordinate_base_word/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00119614"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00125b2c via \
+hcan1_state/ram, signed_surface_secondary_coordinate_base_word/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000c6244"
 level = "code"

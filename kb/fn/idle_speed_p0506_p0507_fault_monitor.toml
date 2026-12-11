@@ -8,6 +8,79 @@ role = "monitor"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0010aba4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010ac30"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:000f6ea0 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010abfc"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:000f6ea0 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000f6ea0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f6f2a"
+note = """
+Multi-anchor homology (5 shared, J=0.83) to 7mfk:000a40f4 via \
+hysteresis_threshold_compare_predicate/fn, battery_voltage_snapshot/ram, \
+diag_item13_isccnt_idle_diag_counter/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f6ef6"
+note = """
+Multi-anchor homology (5 shared, J=0.83) to 7mfk:000a40f4 via \
+hysteresis_threshold_compare_predicate/fn, battery_voltage_snapshot/ram, \
+diag_item13_isccnt_idle_diag_counter/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000ea688"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ea712"
+note = """
+Multi-anchor homology (8 shared, J=1.00) to 1me3b:000f6ea0 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ea6de"
+note = """
+Multi-anchor homology (8 shared, J=1.00) to 1me3b:000f6ea0 via \
+catalyst_auxiliary_bank_dtc_guard_sh7059/fn, \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000a40f4"
 level = "code"

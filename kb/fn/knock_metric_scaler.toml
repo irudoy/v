@@ -15,6 +15,75 @@ role = "consumer"
 block = "knock/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00073bea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00073c24"
+note = """
+Unique accessor homology to 1me3b:00072602 via \
+knock_metric_gain_factor_a/tbl, knock_metric_gain_factor_b/tbl, \
+knock_metric_gain_factor_c/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00073c34"
+note = """
+Unique accessor homology to 1me3b:00072602 via \
+knock_metric_gain_factor_a/tbl, knock_metric_gain_factor_b/tbl, \
+knock_metric_gain_factor_c/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00072602"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007264c"
+note = """
+Unique accessor homology to jk78c:00063722 via \
+knock_metric_gain_factor_a/tbl, knock_metric_gain_factor_b/tbl, \
+knock_metric_gain_factor_c/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007263e"
+note = """
+Unique accessor homology to jk78c:00063722 via \
+knock_metric_gain_factor_a/tbl, knock_metric_gain_factor_b/tbl, \
+knock_metric_gain_factor_c/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006e6fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006e734"
+note = """
+Unique accessor homology to 1me3b:00072602 via \
+knock_metric_gain_factor_a/tbl, knock_metric_gain_factor_b/tbl, \
+knock_metric_gain_factor_c/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006e744"
+note = """
+Unique accessor homology to 1me3b:00072602 via \
+knock_metric_gain_factor_a/tbl, knock_metric_gain_factor_b/tbl, \
+knock_metric_gain_factor_c/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00049e96"
 level = "code"

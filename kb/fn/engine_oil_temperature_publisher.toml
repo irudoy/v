@@ -99,6 +99,71 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004d97c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004d9a0"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 1nd:00048938 via \
+adc_sample_glitch_filter/fn, implicit_1d_u8_32_lookup/fn, \
+oil_temperature_did_source/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004d9ca"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 1nd:00048938 via \
+adc_sample_glitch_filter/fn, implicit_1d_u8_32_lookup/fn, \
+oil_temperature_did_source/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0004c338"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004c40c"
+note = """
+Unique accessor homology to 7mfk:0003eb84 via \
+engine_oil_thermistor_transfer_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004c3ac"
+note = """
+Unique accessor homology to 7mfk:0003eb84 via \
+engine_oil_thermistor_transfer_curve/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "00048938"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00048a0c"
+note = """
+Unique accessor homology to 1me3b:0004c338 via \
+engine_oil_thermistor_transfer_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000489ac"
+note = """
+Unique accessor homology to 1me3b:0004c338 via \
+engine_oil_thermistor_transfer_curve/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003eb84"
 former = ["denim-taipan/fn/7mfk-0003eb84"]

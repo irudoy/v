@@ -20,8 +20,68 @@ other input quantities remain unresolved. Curve-output conversions, editor \
 publication and later-layout counterparts require separate qualification.""",
 ]
 level = "code"
+home = "jk78c"
 role = "dispatch"
 block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000f3924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000f3a4e"
+note = """
+Multi-anchor homology (10 shared, J=0.71) to jk78c:000bca1c via \
+operating_gate_capture_accumulator/fn, operating_gate_context_blocker/fn, \
+operating_gate_weighted_accumulator/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000f3a6c"
+note = """
+Multi-anchor homology (10 shared, J=0.71) to jk78c:000bca1c via \
+operating_gate_capture_accumulator/fn, operating_gate_context_blocker/fn, \
+operating_gate_weighted_accumulator/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000e8c68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000e8c68"
+to = "1nd:000ddbe0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "000ddbe0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ddde0"
+note = """
+Multi-anchor homology (14 shared, J=1.00) to 1ek7a:000f3924 via \
+operating_gate_fraction_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_capture_accumulator/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ddd06"
+note = """
+Multi-anchor homology (14 shared, J=1.00) to 1ek7a:000f3924 via \
+operating_gate_fraction_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_capture_accumulator/fn."""
 
 [[symbol]]
 layout = "jk78c"

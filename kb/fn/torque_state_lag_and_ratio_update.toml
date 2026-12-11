@@ -253,6 +253,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009a0fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009a188"
+note = """
+Unique accessor homology to 1me3b:000966da via \
+request_filter_new_sample_weight_q16/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009a116"
+note = """
+Unique accessor homology to 1me3b:000966da via \
+request_filter_new_sample_weight_q16/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000966da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00096722"
+note = """
+Unique accessor homology to jk78c:00082ec4 via \
+request_filter_new_sample_weight_q16/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00096702"
+note = """
+Unique accessor homology to jk78c:00082ec4 via \
+request_filter_new_sample_weight_q16/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "00090b28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00090ba4"
+note = """
+Unique accessor homology to 1me3b:000966da via \
+request_filter_new_sample_weight_q16/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00090b52"
+note = """
+Unique accessor homology to 1me3b:000966da via \
+request_filter_new_sample_weight_q16/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00064a1c"
 former = ["ginger-hedgehog/fn/7mfk-00064a1c"]

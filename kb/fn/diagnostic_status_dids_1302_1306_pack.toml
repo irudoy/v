@@ -111,6 +111,75 @@ sections = ["Data flow"]
 anchor = "FUN_00031A0C"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00036fd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00036fe8"
+note = """
+Multi-anchor homology (9 shared, J=0.90) to 1me3b:0003610c via \
+brake_pn_and_mode_input_flags/ram, control_flag_gbr_block_base_sh7059/ram, \
+did_1301_switch_learning_status_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0003717c"
+note = """
+Multi-anchor homology (9 shared, J=0.90) to 1me3b:0003610c via \
+brake_pn_and_mode_input_flags/ram, control_flag_gbr_block_base_sh7059/ram, \
+did_1301_switch_learning_status_byte/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0003610c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003611c"
+note = """
+Unique accessor homology to 7mfk:0002e0d4 via \
+did_1301_switch_learning_status_byte/ram, did_1302_first_status_byte/ram, \
+did_1303_o2_monitor_status_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000362ac"
+note = """
+Unique accessor homology to 7mfk:0002e0d4 via \
+did_1301_switch_learning_status_byte/ram, did_1302_first_status_byte/ram, \
+did_1303_o2_monitor_status_byte/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000330d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000330e0"
+note = """
+Unique accessor homology to 1me3b:0003610c via \
+did_1301_switch_learning_status_byte/ram, did_1302_first_status_byte/ram, \
+did_1303_o2_monitor_status_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00033218"
+note = """
+Unique accessor homology to 1me3b:0003610c via \
+did_1301_switch_learning_status_byte/ram, did_1302_first_status_byte/ram, \
+did_1303_o2_monitor_status_byte/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002e0d4"
 

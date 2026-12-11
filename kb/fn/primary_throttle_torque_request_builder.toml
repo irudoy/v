@@ -133,6 +133,29 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b26e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b2730"
+note = """
+Multi-anchor homology (10 shared, J=0.77) to 1me3b:000ac3a0 via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+interp_2d_u16_16x16_u8_u16_axes/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b27c4"
+note = """
+Multi-anchor homology (10 shared, J=0.77) to 1me3b:000ac3a0 via \
+primary_torque_request_rpm_axis/axis, explicit_1d_word_32_lookup/fn, \
+interp_2d_u16_16x16_u8_u16_axes/fn."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000ac3a0"
 level = "code"

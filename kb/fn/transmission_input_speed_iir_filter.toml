@@ -8,6 +8,50 @@ role = "consumer"
 block = "transmission/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000ac61c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ac626"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00093354 via \
+rpm_div_3p125_live_word/ram, request_conditioning_mode_flags/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ac61e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00093354 via \
+rpm_div_3p125_live_word/ram, request_conditioning_mode_flags/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a6064"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a6088"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000ac61c via \
+input_pulley_speed_did_source/ram, rpm_div_3p125_live_word/ram, \
+request_conditioning_mode_flags/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a606e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000ac61c via \
+input_pulley_speed_did_source/ram, rpm_div_3p125_live_word/ram, \
+request_conditioning_mode_flags/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00073b40"
 level = "code"

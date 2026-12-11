@@ -125,6 +125,42 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00077d74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00077d74"
+to = "1nd:00073dca"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "00073dca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00073dda"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 7mfk:0003e63c via \
+explicit_1d_word_32_lookup/fn, throttle_angle_to_area_primary/tbl, \
+throttle_opening_coordinate_primary/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00073dde"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 7mfk:0003e63c via \
+explicit_1d_word_32_lookup/fn, throttle_angle_to_area_primary/tbl, \
+throttle_opening_coordinate_primary/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003e63c"
 former = ["weightless-piculet/fn/7mfk-0003e63c"]

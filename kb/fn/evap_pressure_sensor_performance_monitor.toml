@@ -103,6 +103,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00117564"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:001175f2"
+note = """
+Unique accessor homology to 1me3b:00103558 via \
+diag_item08_lsencnt_evap_sen_counter/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011774a"
+note = """
+Unique accessor homology to 1me3b:00103558 via \
+diag_item08_lsencnt_evap_sen_counter/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00103558"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001035e4"
+note = """
+Unique accessor homology to 7mfk:000ae1a8 via \
+diag_item08_lsencnt_evap_sen_counter/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0010373a"
+note = """
+Unique accessor homology to 7mfk:000ae1a8 via \
+diag_item08_lsencnt_evap_sen_counter/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f7660"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f76ec"
+note = """
+Unique accessor homology to 1me3b:00103558 via \
+diag_item08_lsencnt_evap_sen_counter/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f7842"
+note = """
+Unique accessor homology to 1me3b:00103558 via \
+diag_item08_lsencnt_evap_sen_counter/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000ae1a8"
 former = ["sassy-quail/fn/7mfk-000ae1a8"]

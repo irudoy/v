@@ -6,6 +6,32 @@ role = "init"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0008f8f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00035d4c"
+to = "7mfk:0002de6c"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1nd"
+address = "0008b018"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00032d10"
+to = "1me3b:00035d4c"
+count = 1
+value = 2
+
+[[symbol]]
 layout = "7mfk"
 address = "0005f85a"
 level = "code"

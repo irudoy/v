@@ -51,6 +51,44 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000db230"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000db88e"
+note = """
+Multi-anchor homology (8 shared, J=0.89) to 7mfk:0008aa46 via \
+diag_item16_ro2dcnt1_b1_o2_counter/ram, \
+diag_item17_ro2dcnt2_b2_o2_counter/ram, \
+did_1502_obd_diag_stage1_egr_evap_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000db890"
+note = """
+Multi-anchor homology (8 shared, J=0.89) to 7mfk:0008aa46 via \
+diag_item16_ro2dcnt1_b1_o2_counter/ram, \
+diag_item17_ro2dcnt2_b2_o2_counter/ram, \
+did_1502_obd_diag_stage1_egr_evap_flags/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000d4f04"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000d29d8"
+to = "1ek7a:000d84ec"
+count = 1
+value = 3
+
+[[symbol]]
 layout = "7mfk"
 address = "0008aa46"
 former = ["thundering-giraffe/fn/7mfk-0008aa46"]

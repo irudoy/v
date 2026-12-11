@@ -23,6 +23,75 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00074334"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0007437c"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072d4c via \
+knock_channel_alternate/ram, knock_channel_primary/ram, \
+knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0007436e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072d4c via \
+knock_channel_alternate/ram, knock_channel_primary/ram, \
+knock_selector_config/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00072d4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00072d94"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00063e3c via \
+knock_channel_alternate/ram, knock_channel_primary/ram, \
+knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00072d86"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00063e3c via \
+knock_channel_alternate/ram, knock_channel_primary/ram, \
+knock_selector_config/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006ee44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006ee84"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072d4c via \
+knock_channel_alternate/ram, knock_channel_primary/ram, \
+knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006ee5a"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00072d4c via \
+knock_channel_alternate/ram, knock_channel_primary/ram, \
+knock_selector_config/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0004a5ac"
 former = ["bold-hummingbird/fn/7mfk-0004a5ac"]

@@ -5,6 +5,69 @@ role = "monitor"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e8c8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e8d10"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000de6fa via \
+feedback_payload_base/ram, hcan1_state/ram, event_retard_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e8d04"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000de6fa via \
+feedback_payload_base/ram, hcan1_state/ram, event_retard_config/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000de6fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000de780"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:00093292 via \
+feedback_payload_base/ram, hcan1_state/ram, event_retard_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000de774"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:00093292 via \
+feedback_payload_base/ram, hcan1_state/ram, event_retard_config/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d409a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d411c"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000de6fa via \
+feedback_payload_base/ram, hcan1_state/ram, event_retard_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d4110"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000de6fa via \
+feedback_payload_base/ram, hcan1_state/ram, event_retard_config/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00093292"
 level = "code"

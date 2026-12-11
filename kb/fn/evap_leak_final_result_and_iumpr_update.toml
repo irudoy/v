@@ -5,6 +5,75 @@ role = "monitor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0011f722"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011f892"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:0010b70c via \
+evap_pressure_baseline_difference_scaler/fn, \
+intake_capture_signed_divide_sh7059/fn, u16_distance_from_25600/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011f754"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:0010b70c via \
+evap_pressure_baseline_difference_scaler/fn, \
+intake_capture_signed_divide_sh7059/fn, u16_distance_from_25600/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0010b70c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0010b87e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:000b47b6 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+evap_pressure_sample_baseline_word/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0010b88a"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:000b47b6 via \
+evap_pressure_baseline_difference_scaler/fn, u16_distance_from_25600/fn, \
+evap_pressure_sample_baseline_word/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000ff798"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ff906"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:0010b70c via \
+evap_pressure_baseline_difference_scaler/fn, \
+intake_capture_signed_divide_sh7059/fn, u16_distance_from_25600/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ff806"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:0010b70c via \
+evap_pressure_baseline_difference_scaler/fn, \
+intake_capture_signed_divide_sh7059/fn, u16_distance_from_25600/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000b47b6"
 level = "code"

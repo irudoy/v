@@ -29,6 +29,81 @@ notes = [0]
 identity = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b1152"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b11f6"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000ad216 via \
+validation_torque_request_rpm_axis/axis, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn, \
+throttle_request_conversion_validation/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b11f8"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000ad216 via \
+validation_torque_request_rpm_axis/axis, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn, \
+throttle_request_conversion_validation/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000ad216"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ad2ba"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to jk78c:00093ed4 via \
+validation_torque_request_rpm_axis/axis, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn, \
+throttle_request_conversion_validation/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ad2bc"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to jk78c:00093ed4 via \
+validation_torque_request_rpm_axis/axis, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn, \
+throttle_request_conversion_validation/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a6c3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a6cbe"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000ad216 via \
+validation_torque_request_rpm_axis/axis, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn, \
+throttle_request_conversion_validation/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a6cc0"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000ad216 via \
+validation_torque_request_rpm_axis/axis, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn, \
+throttle_request_conversion_validation/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000749bc"
 former = ["agate-turkey/fn/7mfk-000749bc"]

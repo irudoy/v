@@ -7,6 +7,45 @@ role = "service"
 block = "misfire/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000d05d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000d05d2"
+to = "1nd:000c1c12"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000cafc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000cafc2"
+to = "1nd:000c1c12"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "000c1c12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000bdf40"
+to = "jk78c:000a1340"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "7mfk"
 address = "00082c68"
 level = "code"

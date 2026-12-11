@@ -205,6 +205,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b45b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b466a"
+note = """
+Unique accessor homology to 1me3b:000b0330 via \
+request_conditioning_blend_reference/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b464e"
+note = """
+Unique accessor homology to 1me3b:000b0330 via \
+request_conditioning_blend_reference/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000b0330"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b03e6"
+note = """
+Unique accessor homology to jk78c:0009520e via \
+request_conditioning_blend_reference/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b03ca"
+note = """
+Unique accessor homology to jk78c:0009520e via \
+request_conditioning_blend_reference/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a936e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a945e"
+note = """
+Unique accessor homology to 1me3b:000b0330 via \
+request_conditioning_blend_reference/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a9442"
+note = """
+Unique accessor homology to 1me3b:000b0330 via \
+request_conditioning_blend_reference/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00075c48"
 former = ["peach-bullfrog/fn/7mfk-00075c48"]

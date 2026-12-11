@@ -5,6 +5,77 @@ role = "monitor"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e9f7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ea75c"
+note = """
+Multi-anchor homology (19 shared, J=1.00) to 1me3b:000dfa22 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, explicit_1d_word_axis_byte_16_lookup/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ea332"
+note = """
+Multi-anchor homology (19 shared, J=1.00) to 1me3b:000dfa22 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, explicit_1d_word_axis_byte_16_lookup/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000dfa22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e0204"
+note = """
+Multi-anchor homology (11 shared, J=0.79) to 7mfk:0009426e via \
+battery_voltage_snapshot/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+did_1502_obd_diag_stage1_egr_evap_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000dfa86"
+note = """
+Multi-anchor homology (11 shared, J=0.79) to 7mfk:0009426e via \
+battery_voltage_snapshot/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+did_1502_obd_diag_stage1_egr_evap_flags/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d5372"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d58b0"
+note = """
+Multi-anchor homology (17 shared, J=1.00) to 1me3b:000dfa22 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, explicit_1d_word_axis_byte_16_lookup/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d5726"
+note = """
+Multi-anchor homology (17 shared, J=1.00) to 1me3b:000dfa22 via \
+catalyst_auxiliary_common_dtc_guard_sh7059/fn, \
+dtc_report_dispatch_sh7059/fn, explicit_1d_word_axis_byte_16_lookup/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0009426e"
 level = "code"

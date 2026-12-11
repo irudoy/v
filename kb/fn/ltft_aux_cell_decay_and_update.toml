@@ -7,6 +7,69 @@ role = "service"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0008735e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0008736e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00085876 via \
+fuel_learning_permit_a/ram, fuel_learning_permit_b/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00087380"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00085876 via \
+fuel_learning_permit_a/ram, fuel_learning_permit_b/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00085876"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00085886"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00074442 via \
+fuel_learning_permit_a/ram, fuel_learning_permit_b/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00085898"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00074442 via \
+fuel_learning_permit_a/ram, fuel_learning_permit_b/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00080f42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00080f52"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00085876 via \
+fuel_learning_permit_a/ram, fuel_learning_permit_b/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00080f64"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00085876 via \
+fuel_learning_permit_a/ram, fuel_learning_permit_b/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00057eee"
 level = "code"

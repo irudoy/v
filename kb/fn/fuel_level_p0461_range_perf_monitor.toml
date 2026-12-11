@@ -8,6 +8,69 @@ role = "monitor"
 block = "sensor_monitors/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00114a44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00114d2a"
+note = """
+Unique accessor homology to 1me3b:00100a78 via \
+diag_item12_flgcnt_fuel_lvl_counter/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00114ac8"
+note = """
+Unique accessor homology to 1me3b:00100a78 via \
+diag_item12_flgcnt_fuel_lvl_counter/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00100a78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00100d52"
+note = """
+Unique accessor homology to 7mfk:000ac24c via \
+diag_item12_flgcnt_fuel_lvl_counter/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00100c82"
+note = """
+Unique accessor homology to 7mfk:000ac24c via \
+diag_item12_flgcnt_fuel_lvl_counter/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f4bd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f4eae"
+note = """
+Unique accessor homology to 1me3b:00100a78 via \
+diag_item12_flgcnt_fuel_lvl_counter/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f4d4e"
+note = """
+Unique accessor homology to 1me3b:00100a78 via \
+diag_item12_flgcnt_fuel_lvl_counter/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000ac24c"
 level = "code"

@@ -43,6 +43,27 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000cbfd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000cc14e"
+note = """
+Unique accessor homology to 7mfk:0007ebec via \
+rear_o2_monitor_b2_result_byte_1142/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000cc196"
+note = """
+Unique accessor homology to 7mfk:0007ebec via \
+rear_o2_monitor_b2_result_byte_1142/ram."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000b4ce0"
 level = "code"

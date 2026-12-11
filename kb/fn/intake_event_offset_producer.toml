@@ -16,8 +16,30 @@ relative to a reference is a candidate reading; JK08A has no 0x8000-biased \
 word at the same position.""",
 ]
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1nd"
+address = "0010ea78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0010eb06"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:000e6226 via \
+intake_cvtc_duty_b1/ram, knock_channel_primary/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0010ea92"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:000e6226 via \
+intake_cvtc_duty_b1/ram, knock_channel_primary/ram."""
 
 [[symbol]]
 layout = "jk78c"

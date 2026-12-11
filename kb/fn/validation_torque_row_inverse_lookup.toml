@@ -73,6 +73,75 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000afee0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000afef4"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000abfb0 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_16_lookup_copy2/fn, unsigned_divide/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b002c"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000abfb0 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_16_lookup_copy2/fn, unsigned_divide/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000abfb0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000abfc4"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to jk78c:00092e48 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_16_lookup_copy2/fn, unsigned_divide/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ac0fc"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to jk78c:00092e48 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_16_lookup_copy2/fn, unsigned_divide/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a59f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a5a0c"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000abfb0 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_16_lookup_copy2/fn, unsigned_divide/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a5b44"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000abfb0 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_16_lookup_copy2/fn, unsigned_divide/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00073628"
 former = ["strange-angelfish/fn/7mfk-00073628"]

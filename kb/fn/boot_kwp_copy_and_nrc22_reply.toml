@@ -5,6 +5,48 @@ role = "service"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00001720"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00001726"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00001ff8 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000018dc"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00001ff8 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "00001720"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00001726"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00001720 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000018dc"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00001720 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00001ff8"
 level = "code"

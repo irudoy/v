@@ -127,6 +127,48 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "0007e874"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007e98a"
+note = """
+Unique accessor homology to jk78c:0006e248 via \
+fuel_signed_bfs_difference_gain_q6_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007e8ca"
+note = """
+Unique accessor homology to jk78c:0006e248 via \
+fuel_signed_bfs_difference_gain_q6_curve/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "00079e6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00079ecc"
+note = """
+Unique accessor homology to 1me3b:0007e874 via \
+fuel_signed_bfs_difference_gain_q6_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00079f86"
+note = """
+Unique accessor homology to 1me3b:0007e874 via \
+fuel_signed_bfs_difference_gain_q6_curve/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000522c4"
 former = ["tiny-hound/fn/7mfk-000522c4"]

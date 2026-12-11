@@ -94,6 +94,48 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "000adac0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000adb3c"
+note = """
+Unique accessor homology to jk78c:00094690 via \
+request_primary_ratio_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000adb08"
+note = """
+Unique accessor homology to jk78c:00094690 via \
+request_primary_ratio_curve/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a74b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a7532"
+note = """
+Unique accessor homology to 1me3b:000adac0 via \
+request_primary_ratio_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a74fe"
+note = """
+Unique accessor homology to 1me3b:000adac0 via \
+request_primary_ratio_curve/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00075174"
 former = ["striped-kakapo/fn/7mfk-00075174"]

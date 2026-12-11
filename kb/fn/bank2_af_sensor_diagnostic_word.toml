@@ -36,6 +36,75 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00089a9e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00089b8c"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00087fd6 via \
+front_af_sensor_b1_word/ram, front_af_sensor_b2_word/ram, \
+closed_loop_coordinate_midpoint/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00089b90"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00087fd6 via \
+front_af_sensor_b1_word/ram, front_af_sensor_b2_word/ram, \
+closed_loop_coordinate_midpoint/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00087fd6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000880c4"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to jk78c:0007630a via \
+front_af_sensor_b1_word/ram, front_af_sensor_b2_word/ram, \
+closed_loop_coordinate_midpoint/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000880c8"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to jk78c:0007630a via \
+front_af_sensor_b1_word/ram, front_af_sensor_b2_word/ram, \
+closed_loop_coordinate_midpoint/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000836c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000837b4"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00087fd6 via \
+front_af_sensor_b1_word/ram, front_af_sensor_b2_word/ram, \
+closed_loop_coordinate_midpoint/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000837b8"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00087fd6 via \
+front_af_sensor_b1_word/ram, front_af_sensor_b2_word/ram, \
+closed_loop_coordinate_midpoint/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00059e7c"
 former = ["cobalt-turtle/fn/7mfk-00059e7c"]

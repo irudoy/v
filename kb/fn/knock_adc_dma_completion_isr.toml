@@ -21,6 +21,69 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00074698"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000746a6"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00072e0e via \
+knock_channel_alternate/ram, knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0007469e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00072e0e via \
+knock_channel_alternate/ram, knock_selector_config/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00072e0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00072e7e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00063f64 via \
+knock_channel_alternate/ram, knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00072e6a"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00063f64 via \
+knock_channel_alternate/ram, knock_selector_config/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006ef02"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006ef72"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00063f64 via \
+knock_channel_alternate/ram, knock_selector_config/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006ef66"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:00063f64 via \
+knock_channel_alternate/ram, knock_selector_config/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0004a6d4"
 former = ["roaring-toad/fn/7mfk-0004a6d4"]

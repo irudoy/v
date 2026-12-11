@@ -8,6 +8,69 @@ role = "monitor"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000d6d6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000d6dd0"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:000d1238 via \
+calculated_load/ram, final_timing/ram, ltft_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000d6db0"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:000d1238 via \
+calculated_load/ram, final_timing/ram, ltft_b1/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000d1238"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000d129e"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 7mfk:000880c0 via \
+calculated_load/ram, final_timing/ram, ltft_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000d127e"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 7mfk:000880c0 via \
+calculated_load/ram, final_timing/ram, ltft_b1/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000c8020"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000c8086"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:000d1238 via \
+calculated_load/ram, final_timing/ram, ltft_b1/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000c8066"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:000d1238 via \
+calculated_load/ram, final_timing/ram, ltft_b1/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000880c0"
 level = "code"

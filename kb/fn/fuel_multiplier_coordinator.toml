@@ -129,6 +129,56 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00084f14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00084f22"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 7mfk:00057608 via \
+conditional_cranking_fuel_term/fn, \
+fuel_centered_cam_factor_and_accumulator_update/fn, \
+fuel_composite_accumulator_update/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00084f24"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 7mfk:00057608 via \
+conditional_cranking_fuel_term/fn, \
+fuel_centered_cam_factor_and_accumulator_update/fn, \
+fuel_composite_accumulator_update/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "000805f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000805fe"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:00084f14 via \
+conditional_cranking_fuel_term/fn, \
+fuel_centered_cam_factor_and_accumulator_update/fn, \
+fuel_composite_accumulator_update/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00080600"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:00084f14 via \
+conditional_cranking_fuel_term/fn, \
+fuel_centered_cam_factor_and_accumulator_update/fn, \
+fuel_composite_accumulator_update/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00057608"
 

@@ -6,6 +6,45 @@ role = "init"
 block = "vehicle_speed/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000460e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000460e6"
+to = "1me3b:00044fcc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00044fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000331fe"
+to = "7mfk:0002c2fa"
+count = 1
+value = 12
+
+[[symbol]]
+layout = "1nd"
+address = "00041ade"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000304b2"
+to = "1me3b:000331fe"
+count = 1
+value = 12
+
+[[symbol]]
 layout = "7mfk"
 address = "0003a436"
 level = "code"

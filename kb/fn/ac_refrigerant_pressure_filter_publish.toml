@@ -7,6 +7,42 @@ role = "service"
 block = "analog_inputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000493d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0004944a"
+to = "1nd:00045dc6"
+count = 1
+value = 98
+
+[[symbol]]
+layout = "1nd"
+address = "00045d4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00045d74"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:0003c8f4 via \
+ac_pressure_sensor_voltage/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_mode_b/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00045d5c"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:0003c8f4 via \
+ac_pressure_sensor_voltage/ram, fuel_compensation_mode_a/tbl, \
+fuel_compensation_mode_b/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003c8f4"
 level = "code"

@@ -71,6 +71,75 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009b4b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009b4be"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000979cc via \
+engine_torque_base_and_correction_rpm_axis/axis, \
+explicit_1d_word_8_lookup/fn, rpm/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009b4bc"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000979cc via \
+engine_torque_base_and_correction_rpm_axis/axis, \
+explicit_1d_word_8_lookup/fn, rpm/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000979cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000979d2"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to jk78c:00083a4c via \
+engine_torque_base_and_correction_rpm_axis/axis, \
+explicit_1d_word_8_lookup/fn, rpm/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000979d0"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to jk78c:00083a4c via \
+engine_torque_base_and_correction_rpm_axis/axis, \
+explicit_1d_word_8_lookup/fn, rpm/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00091d2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00091d32"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000979cc via \
+engine_torque_base_and_correction_rpm_axis/axis, \
+explicit_1d_word_8_lookup/fn, rpm/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00091d30"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:000979cc via \
+engine_torque_base_and_correction_rpm_axis/axis, \
+explicit_1d_word_8_lookup/fn, rpm/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000658a4"
 former = ["augmented-limpet/fn/7mfk-000658a4"]

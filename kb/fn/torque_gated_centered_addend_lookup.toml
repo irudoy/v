@@ -66,6 +66,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b5314"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b52ce"
+note = """
+Unique accessor homology to 1me3b:000b1068 via \
+request_conditional_signed_byte_offset/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b52e4"
+note = """
+Unique accessor homology to 1me3b:000b1068 via \
+request_conditional_signed_byte_offset/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000b1068"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b1038"
+note = """
+Unique accessor homology to jk78c:00095b1e via \
+request_conditional_signed_byte_offset/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b103c"
+note = """
+Unique accessor homology to jk78c:00095b1e via \
+request_conditional_signed_byte_offset/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000aa078"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000aa032"
+note = """
+Unique accessor homology to 1me3b:000b1068 via \
+request_conditional_signed_byte_offset/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000aa048"
+note = """
+Unique accessor homology to 1me3b:000b1068 via \
+request_conditional_signed_byte_offset/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000763e2"
 former = ["authentic-trout/fn/7mfk-000763e2"]

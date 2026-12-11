@@ -15,6 +15,81 @@ sections = ["Calibration boundary"]
 anchor = "FUN_000CC1FE"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0010f8b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010fc66"
+note = """
+Multi-anchor homology (16 shared, J=1.00) to 1me3b:000fb7c8 via \
+brake_pn_and_mode_input_flags/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+closed_loop_corrected_conversion_output_b2/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010f8c0"
+note = """
+Multi-anchor homology (16 shared, J=1.00) to 1me3b:000fb7c8 via \
+brake_pn_and_mode_input_flags/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+closed_loop_corrected_conversion_output_b2/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000fb7c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fbb7e"
+note = """
+Multi-anchor homology (11 shared, J=1.00) to jk78c:000cc1fe via \
+brake_pn_and_mode_input_flags/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+closed_loop_corrected_conversion_output_b2/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fb7d8"
+note = """
+Multi-anchor homology (11 shared, J=1.00) to jk78c:000cc1fe via \
+brake_pn_and_mode_input_flags/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+closed_loop_corrected_conversion_output_b2/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000ef9a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000efd56"
+note = """
+Multi-anchor homology (14 shared, J=1.00) to 1me3b:000fb7c8 via \
+brake_pn_and_mode_input_flags/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+closed_loop_corrected_conversion_output_b2/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ef9b0"
+note = """
+Multi-anchor homology (14 shared, J=1.00) to 1me3b:000fb7c8 via \
+brake_pn_and_mode_input_flags/ram, \
+closed_loop_corrected_conversion_output_b1/ram, \
+closed_loop_corrected_conversion_output_b2/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000a7c6a"
 level = "code"

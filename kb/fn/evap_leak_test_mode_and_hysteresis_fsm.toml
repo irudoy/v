@@ -7,6 +7,75 @@ role = "monitor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "001192b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00119548"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00105290 via \
+evap_leak_monitor_state_byte_112b/ram, \
+evap_leak_monitor_status_byte_1145/ram, vehicle_speed/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011954c"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00105290 via \
+evap_leak_monitor_state_byte_112b/ram, \
+evap_leak_monitor_status_byte_1145/ram, vehicle_speed/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00105290"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00105524"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:000af076 via \
+evap_leak_monitor_state_byte_112b/ram, \
+evap_leak_monitor_status_byte_1145/ram, vehicle_speed/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00105526"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:000af076 via \
+evap_leak_monitor_state_byte_112b/ram, \
+evap_leak_monitor_status_byte_1145/ram, vehicle_speed/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f939a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f962a"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00105290 via \
+evap_leak_monitor_state_byte_112b/ram, \
+evap_leak_monitor_status_byte_1145/ram, vehicle_speed/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f962e"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00105290 via \
+evap_leak_monitor_state_byte_112b/ram, \
+evap_leak_monitor_status_byte_1145/ram, vehicle_speed/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000af076"
 level = "code"

@@ -5,6 +5,52 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00035d3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00035d40"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:0002de5c via \
+af_closed_loop_state_workspace_init/fn, \
+catalyst_diag_workspace_zero_init/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00035d46"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:0002de5c via \
+af_closed_loop_state_workspace_init/fn, \
+catalyst_diag_workspace_zero_init/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "00032d00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00032d04"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00035d3c via \
+af_closed_loop_state_workspace_init/fn, \
+catalyst_diag_workspace_zero_init/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00032d0a"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00035d3c via \
+af_closed_loop_state_workspace_init/fn, \
+catalyst_diag_workspace_zero_init/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002de5c"
 level = "code"

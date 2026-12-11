@@ -3,7 +3,34 @@ note = [
 root of the periodic immo task -> immo_lock_state_machine plus indirect \
 PTR""",
 ]
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000cd9cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000cd9cc"
+to = "1nd:000bef34"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000c8800"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000c8800"
+to = "1nd:000bef34"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "1nd"

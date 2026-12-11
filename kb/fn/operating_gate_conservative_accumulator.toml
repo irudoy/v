@@ -17,8 +17,78 @@ other input quantities remain unresolved. Curve-output conversions, editor \
 publication and later-layout counterparts require separate qualification.""",
 ]
 level = "code"
+home = "jk78c"
 role = "monitor"
 block = "thermostat_coldstart/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000f3f42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000f408a"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000e927e via \
+operating_gate_override_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_accumulation_threshold/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000f40aa"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000e927e via \
+operating_gate_override_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_accumulation_threshold/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000e927e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e93c6"
+note = """
+Multi-anchor homology (6 shared, J=0.86) to jk78c:000bd0d0 via \
+operating_gate_override_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_accumulation_threshold/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e93e6"
+note = """
+Multi-anchor homology (6 shared, J=0.86) to jk78c:000bd0d0 via \
+operating_gate_override_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_accumulation_threshold/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000de1f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000de33e"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000e927e via \
+operating_gate_override_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_accumulation_threshold/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000de35e"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000e927e via \
+operating_gate_override_coordinate_axis/axis, explicit_1d_word_8_lookup/fn, \
+operating_gate_accumulation_threshold/tbl."""
 
 [[symbol]]
 layout = "jk78c"

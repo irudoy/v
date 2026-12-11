@@ -36,6 +36,53 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00044518"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00044518"
+to = "1nd:0004034c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000434c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000434c8"
+to = "1nd:0004034c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "0004034c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00040354"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00039634 via coolant/ram, \
+coolant_index/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00040396"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00039634 via coolant/ram, \
+coolant_index/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00039634"
 former = ["versatile-lobster/fn/7mfk-00039634"]

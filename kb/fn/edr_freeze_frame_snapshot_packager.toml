@@ -8,6 +8,69 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0010ffc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:001101a2"
+note = """
+Unique accessor homology to 1me3b:000fbeda via \
+throttle_sensor_raw_monitor_byte_1143/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010ffea"
+note = """
+Unique accessor homology to 1me3b:000fbeda via \
+throttle_sensor_raw_monitor_byte_1143/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000fbeda"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fbf02"
+note = """
+Unique accessor homology to 7mfk:000a81b4 via \
+throttle_sensor_raw_monitor_byte_1143/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fbf84"
+note = """
+Unique accessor homology to 7mfk:000a81b4 via \
+throttle_sensor_raw_monitor_byte_1143/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f00b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f00da"
+note = """
+Multi-anchor homology (7 shared, J=1.00) to 1me3b:000fbeda via coolant/ram, \
+etc_airflow_compensation_word_1218/ram, iat/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f015c"
+note = """
+Multi-anchor homology (7 shared, J=1.00) to 1me3b:000fbeda via coolant/ram, \
+etc_airflow_compensation_word_1218/ram, iat/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000a81b4"
 former = ["thundering-sambar/fn/7mfk-000a81b4"]

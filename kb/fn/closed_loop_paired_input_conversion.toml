@@ -185,6 +185,31 @@ at = "1me3b:0004ccc2"
 value = "db46"
 
 [[symbol]]
+layout = "1nd"
+address = "00049138"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000493a8"
+note = """
+Unique accessor homology to 1me3b:0004cb40 via \
+closed_loop_conversion_coordinate_axis/axis, \
+closed_loop_deviation_divisor_input_axis/axis, \
+closed_loop_coefficient_lower_gate/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000491f8"
+note = """
+Unique accessor homology to 1me3b:0004cb40 via \
+closed_loop_conversion_coordinate_axis/axis, \
+closed_loop_deviation_divisor_input_axis/axis, \
+closed_loop_coefficient_lower_gate/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003edb4"
 former = ["enlightened-orangutan/fn/7mfk-0003edb4"]

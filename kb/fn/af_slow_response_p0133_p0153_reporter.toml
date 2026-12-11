@@ -5,6 +5,69 @@ role = "monitor"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000ec5f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ec71e"
+note = """
+Unique accessor homology to 1me3b:000e2082 via \
+did_1513_obd_diag_stage3_af_drift_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ec7b2"
+note = """
+Unique accessor homology to 1me3b:000e2082 via \
+did_1513_obd_diag_stage3_af_drift_flags/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000e2082"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e21ac"
+note = """
+Unique accessor homology to 7mfk:0009609c via \
+did_1513_obd_diag_stage3_af_drift_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e2242"
+note = """
+Unique accessor homology to 7mfk:0009609c via \
+did_1513_obd_diag_stage3_af_drift_flags/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d783c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d7966"
+note = """
+Unique accessor homology to 1me3b:000e2082 via \
+did_1513_obd_diag_stage3_af_drift_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d79fa"
+note = """
+Unique accessor homology to 1me3b:000e2082 via \
+did_1513_obd_diag_stage3_af_drift_flags/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0009609c"
 level = "code"

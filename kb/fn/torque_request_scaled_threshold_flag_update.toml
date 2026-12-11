@@ -46,6 +46,31 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nd"
+address = "000b0f0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b1030"
+note = """
+Unique accessor homology to jk78c:0009a16a via \
+request_state_threshold_surface_x_axis/axis, \
+request_state_threshold_surface_y_axis/axis, \
+request_state_threshold_surface/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000b102e"
+note = """
+Unique accessor homology to jk78c:0009a16a via \
+request_state_threshold_surface_x_axis/axis, \
+request_state_threshold_surface_y_axis/axis, \
+request_state_threshold_surface/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007a43e"
 former = ["whimsical-boar/fn/7mfk-0007a43e"]

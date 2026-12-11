@@ -8,6 +8,45 @@ role = "service"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00119008"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00119c96"
+to = "1me3b:00105c5a"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1me3b"
+address = "00104fe4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00105a3a"
+to = "7mfk:000af63e"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "000f90fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000f9d6c"
+to = "1me3b:00105c5a"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "000aee06"
 former = ["fierce-sidewinder/fn/7mfk-000aee06"]

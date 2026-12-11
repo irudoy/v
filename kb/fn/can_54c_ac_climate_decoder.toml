@@ -7,6 +7,69 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "001431d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00143208"
+note = """
+Unique accessor homology to 1me3b:00122b54 via \
+ac_evaporator_target_temperature/ram, ac_evaporator_temperature/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:001431f2"
+note = """
+Unique accessor homology to 1me3b:00122b54 via \
+ac_evaporator_target_temperature/ram, ac_evaporator_temperature/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00122b54"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00122b88"
+note = """
+Unique accessor homology to 7mfk:000c4e28 via \
+ac_evaporator_target_temperature/ram, ac_evaporator_temperature/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00122b72"
+note = """
+Unique accessor homology to 7mfk:000c4e28 via \
+ac_evaporator_target_temperature/ram, ac_evaporator_temperature/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "001167f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00116828"
+note = """
+Unique accessor homology to 1me3b:00122b54 via \
+ac_evaporator_target_temperature/ram, ac_evaporator_temperature/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00116812"
+note = """
+Unique accessor homology to 1me3b:00122b54 via \
+ac_evaporator_target_temperature/ram, ac_evaporator_temperature/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000c4e28"
 level = "code"

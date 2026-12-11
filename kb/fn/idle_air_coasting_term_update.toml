@@ -256,6 +256,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00070cf6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00070daa"
+note = """
+Unique accessor homology to 1me3b:0006f308 via \
+idle_air_coasting_term_upper_bound_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00070da8"
+note = """
+Unique accessor homology to 1me3b:0006f308 via \
+idle_air_coasting_term_upper_bound_curve/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0006f308"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006f326"
+note = """
+Unique accessor homology to jk78c:00060474 via \
+idle_air_coasting_term_upper_bound_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006f4ac"
+note = """
+Unique accessor homology to jk78c:00060474 via \
+idle_air_coasting_term_upper_bound_curve/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006af08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006af34"
+note = """
+Unique accessor homology to 1me3b:0006f308 via \
+idle_air_coasting_term_upper_bound_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006b028"
+note = """
+Unique accessor homology to 1me3b:0006f308 via \
+idle_air_coasting_term_upper_bound_curve/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00047120"
 former = ["honest-pheasant/fn/7mfk-00047120"]

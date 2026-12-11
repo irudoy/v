@@ -131,6 +131,52 @@ sections = ["Data flow"]
 anchor = "FUN_00092A80"
 
 [[symbol]]
+layout = "1me3b"
+address = "000ab93c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000abbae"
+note = """
+Unique accessor homology to jk78c:00092a80 via \
+request_composite_threshold_base/tbl, \
+request_composite_threshold_gain_uq16/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000abad8"
+note = """
+Unique accessor homology to jk78c:00092a80 via \
+request_composite_threshold_base/tbl, \
+request_composite_threshold_gain_uq16/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a5498"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a54b2"
+note = """
+Unique accessor homology to 1me3b:000ab93c via \
+request_composite_threshold_base/tbl, \
+request_composite_threshold_gain_uq16/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a56de"
+note = """
+Unique accessor homology to 1me3b:000ab93c via \
+request_composite_threshold_base/tbl, \
+request_composite_threshold_gain_uq16/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000730fc"
 

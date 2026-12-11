@@ -38,6 +38,69 @@ role = "consumer"
 block = "knock/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00073a7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00073bca"
+note = """
+Unique accessor homology to 1me3b:00072494 via \
+knock_metric_exclusion_mask/tbl, knock_metric_selection_count/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00073bc4"
+note = """
+Unique accessor homology to 1me3b:00072494 via \
+knock_metric_exclusion_mask/tbl, knock_metric_selection_count/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00072494"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000725dc"
+note = """
+Unique accessor homology to jk78c:00063614 via \
+knock_metric_exclusion_mask/tbl, knock_metric_selection_count/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000725e4"
+note = """
+Unique accessor homology to jk78c:00063614 via \
+knock_metric_exclusion_mask/tbl, knock_metric_selection_count/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006e58c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006e6da"
+note = """
+Unique accessor homology to 1me3b:00072494 via \
+knock_metric_exclusion_mask/tbl, knock_metric_selection_count/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006e6d4"
+note = """
+Unique accessor homology to 1me3b:00072494 via \
+knock_metric_exclusion_mask/tbl, knock_metric_selection_count/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00049d88"
 level = "code"

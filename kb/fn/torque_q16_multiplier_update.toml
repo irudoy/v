@@ -36,6 +36,69 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b58c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b5926"
+note = """
+Unique accessor homology to 1me3b:000b160c via \
+request_self_multiplier_q16/tbl, request_self_multiplier_x_breakpoints/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b56a4"
+note = """
+Unique accessor homology to 1me3b:000b160c via \
+request_self_multiplier_q16/tbl, request_self_multiplier_x_breakpoints/tbl."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000b160c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b1424"
+note = """
+Unique accessor homology to jk78c:00095eb4 via \
+request_self_multiplier_q16/tbl, request_self_multiplier_x_breakpoints/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b1422"
+note = """
+Unique accessor homology to jk78c:00095eb4 via \
+request_self_multiplier_q16/tbl, request_self_multiplier_x_breakpoints/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "000aa624"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000aa68a"
+note = """
+Unique accessor homology to 1me3b:000b160c via \
+request_self_multiplier_q16/tbl, request_self_multiplier_x_breakpoints/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000aa402"
+note = """
+Unique accessor homology to 1me3b:000b160c via \
+request_self_multiplier_q16/tbl, request_self_multiplier_x_breakpoints/tbl."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00076770"
 former = ["pygmy-junglefowl/fn/7mfk-00076770"]

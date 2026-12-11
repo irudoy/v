@@ -5,6 +5,75 @@ role = "monitor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0011be5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011c0fe"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00107e0c via \
+evap_pressure_baseline_difference_scaler/fn, \
+evap_pressure_sample_baseline_word/ram, vehicle_speed/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011c052"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00107e0c via \
+evap_pressure_baseline_difference_scaler/fn, \
+evap_pressure_sample_baseline_word/ram, vehicle_speed/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00107e0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001080a6"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:000b1712 via \
+evap_pressure_baseline_difference_scaler/fn, \
+evap_pressure_sample_baseline_word/ram, vehicle_speed/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00107ffa"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 7mfk:000b1712 via \
+evap_pressure_baseline_difference_scaler/fn, \
+evap_pressure_sample_baseline_word/ram, vehicle_speed/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000fbefa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000fc19a"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00107e0c via \
+evap_pressure_baseline_difference_scaler/fn, \
+evap_pressure_sample_baseline_word/ram, vehicle_speed/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000fc0ee"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:00107e0c via \
+evap_pressure_baseline_difference_scaler/fn, \
+evap_pressure_sample_baseline_word/ram, vehicle_speed/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000b1712"
 level = "code"
