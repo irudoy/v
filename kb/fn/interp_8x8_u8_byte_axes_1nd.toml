@@ -12,6 +12,7 @@ y_storage = "uint8"
 [[symbol]]
 layout = "1nd"
 address = "000285b4"
+level = "code"
 former = ["industrious-aardwark/fn/1nd-000285b4"]
 
 [[symbol.evidence]]

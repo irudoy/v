@@ -56,6 +56,7 @@ at = "7mfk:00021b98"
 [[symbol]]
 layout = "jk78c"
 address = "00021cc4"
+level = "code"
 former = ["aloof-harrier/fn/jk78c-00021cc4"]
 
 [[symbol.evidence]]

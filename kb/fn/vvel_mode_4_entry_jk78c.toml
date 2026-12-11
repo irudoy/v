@@ -13,6 +13,7 @@ anchor = "FUN_00054AC4"
 [[symbol]]
 layout = "jk78c"
 address = "00054ac4"
+level = "code"
 former = ["valiant-wildcat/fn/jk78c-00054ac4"]
 
 [[symbol.evidence]]

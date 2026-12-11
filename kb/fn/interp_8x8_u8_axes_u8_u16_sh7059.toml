@@ -13,6 +13,7 @@ y_storage = "uint16"
 [[symbol]]
 layout = "1ek7a"
 address = "00029b84"
+level = "code"
 former = ["gleaming-ape/fn/1ek7a-00029b84"]
 
 [symbol.interp]
@@ -34,6 +35,7 @@ sha256 = "22e943d708947cc60a89a2718a1f98b4f2f8651c0ed53b46152c720590a61f3e"
 [[symbol]]
 layout = "1me3b"
 address = "00028ff0"
+level = "code"
 former = ["imperial-wolverine/fn/1me3b-00028ff0"]
 
 [[symbol.evidence]]

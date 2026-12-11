@@ -13,6 +13,7 @@ anchor = "FUN_00054A94"
 [[symbol]]
 layout = "jk78c"
 address = "00054a94"
+level = "code"
 former = ["amusing-mouflon/fn/jk78c-00054a94"]
 
 [[symbol.evidence]]

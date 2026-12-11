@@ -13,6 +13,7 @@ anchor = "FUN_00053D06"
 [[symbol]]
 layout = "jk78c"
 address = "00053d06"
+level = "code"
 former = ["valiant-sunfish/fn/jk78c-00053d06"]
 
 [[symbol.evidence]]

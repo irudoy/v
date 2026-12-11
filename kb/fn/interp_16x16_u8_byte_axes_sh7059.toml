@@ -13,6 +13,7 @@ y_storage = "uint8"
 [[symbol]]
 layout = "1ek7a"
 address = "0002a188"
+level = "code"
 former = ["skilled-caracal/fn/1ek7a-0002a188"]
 
 [symbol.interp]
@@ -34,6 +35,7 @@ sha256 = "ffddec44964c186385b0500f15b48255fb32a68d6656ed555fd57d5e70499120"
 [[symbol]]
 layout = "1me3b"
 address = "000295f4"
+level = "code"
 former = ["transparent-nuthatch/fn/1me3b-000295f4"]
 
 [[symbol.evidence]]

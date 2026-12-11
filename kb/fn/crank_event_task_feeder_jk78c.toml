@@ -10,6 +10,7 @@ anchor = "FUN_0002095C"
 [[symbol]]
 layout = "jk78c"
 address = "0002095c"
+level = "code"
 former = ["jasmine-peccary/fn/jk78c-0002095c"]
 
 [[symbol.evidence]]

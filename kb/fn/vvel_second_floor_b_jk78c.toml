@@ -13,6 +13,7 @@ anchor = "FUN_00059B64"
 [[symbol]]
 layout = "jk78c"
 address = "00059b64"
+level = "code"
 former = ["warping-beaver/fn/jk78c-00059b64"]
 
 [[symbol.evidence]]

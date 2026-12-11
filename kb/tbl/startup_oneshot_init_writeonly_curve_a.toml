@@ -50,6 +50,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "000143c2"
+level = "code"
 former = ["gregarious-puma/tbl/1me3b-000143c2"]
 
 [[symbol.evidence]]
@@ -70,6 +71,7 @@ The 16 stock bytes equal those of JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00014536"
+level = "code"
 former = ["busy-rook/tbl/1nd-00014536"]
 
 [[symbol.evidence]]
@@ -130,6 +132,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk78c"
 address = "00014090"
+level = "code"
 former = ["zippy-monkey/tbl/jk78c-00014090"]
 note = """
 First one-time curve of FUN_0003D092, loaded at 0x3D0EC and read through \

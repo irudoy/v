@@ -13,6 +13,7 @@ anchor = "FUN_0005B298"
 [[symbol]]
 layout = "jk78c"
 address = "0005b298"
+level = "code"
 former = ["denim-swine/fn/jk78c-0005b298"]
 
 [[symbol.evidence]]

@@ -10,6 +10,7 @@ anchor = "FUN_0002B8FA"
 [[symbol]]
 layout = "jk78c"
 address = "0002b8fa"
+level = "code"
 former = ["stylish-loon/fn/jk78c-0002b8fa"]
 
 [[symbol.evidence]]

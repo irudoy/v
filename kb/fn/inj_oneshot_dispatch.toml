@@ -4,6 +4,7 @@ block = "injector_output/block"
 [[symbol]]
 layout = "1nd"
 address = "000799d4"
+level = "code"
 
 [symbol.curated]
 order = 14

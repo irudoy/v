@@ -20,6 +20,7 @@ anchor = "FUN_000EB58C"
 [[symbol]]
 layout = "jk78c"
 address = "000eb58c"
+level = "code"
 former = ["berserk-wolverine/fn/jk78c-000eb58c"]
 
 [[symbol.evidence]]

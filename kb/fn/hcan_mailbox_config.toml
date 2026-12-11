@@ -9,6 +9,7 @@ block = "can_network/block"
 [[symbol]]
 layout = "1nd"
 address = "000d3ed0"
+level = "code"
 
 [symbol.curated]
 order = 33

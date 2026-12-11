@@ -9,6 +9,7 @@ block = "can_network/block"
 [[symbol]]
 layout = "1ek7a"
 address = "001438e0"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -19,6 +20,7 @@ note = "The ASCD dispatch word at 00141D28 names the stock feedback serializer."
 [[symbol]]
 layout = "1me3b"
 address = "00123264"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -30,6 +32,7 @@ note = "0x551 dispatcher resolves this serializer"
 [[symbol]]
 layout = "1nd"
 address = "00116e4c"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -52,6 +55,7 @@ at = "7mfk:000c5372"
 [[symbol]]
 layout = "jk00c"
 address = "000ccb32"
+level = "code"
 
 [[symbol.evidence]]
 kind = "literal-pool"
@@ -63,6 +67,7 @@ value = "000ccb32"
 [[symbol]]
 layout = "jk00d"
 address = "000cd26e"
+level = "code"
 
 [[symbol.evidence]]
 kind = "literal-pool"
@@ -74,6 +79,7 @@ value = "000cd26e"
 [[symbol]]
 layout = "jk78c"
 address = "000ed03c"
+level = "code"
 
 [[symbol.evidence]]
 kind = "masked-match"

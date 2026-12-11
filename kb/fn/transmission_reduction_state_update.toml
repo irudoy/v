@@ -117,6 +117,7 @@ at = "7mfk:00064cb2"
 [[symbol]]
 layout = "jk00c"
 address = "00066f86"
+level = "code"
 former = ["huge-squid/fn/jk00c-00066f86"]
 
 [[symbol.evidence]]
@@ -136,6 +137,7 @@ address, and it loads the decrement step ffff1400 at jk00c:0006726a."""
 [[symbol]]
 layout = "jk00d"
 address = "00066f86"
+level = "code"
 former = ["zippy-caiman/fn/jk00d-00066f86"]
 
 [[symbol.evidence]]

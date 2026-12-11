@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "jk78c"
 address = "00057322"
+level = "code"
 former = ["translucent-cicada/fn/jk78c-00057322"]
 
 [[symbol.evidence]]

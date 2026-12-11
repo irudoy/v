@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "jk78c"
 address = "00057208"
+level = "code"
 former = ["stylish-shrew/fn/jk78c-00057208"]
 
 [[symbol.evidence]]

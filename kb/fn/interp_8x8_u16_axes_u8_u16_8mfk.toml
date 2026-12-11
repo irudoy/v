@@ -13,6 +13,7 @@ y_storage = "uint16"
 [[symbol]]
 layout = "1nh0c"
 address = "000276b4"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -29,6 +30,7 @@ key = "00026cfc"
 [[symbol]]
 layout = "jk00c"
 address = "00026cfc"
+level = "code"
 former = ["happy-deer/fn/jk00c-00026cfc"]
 
 [[symbol.evidence]]
@@ -46,6 +48,7 @@ at = "jk00c:00026d16"
 [[symbol]]
 layout = "jk00d"
 address = "00026cfc"
+level = "code"
 former = ["festive-avocet/fn/jk00d-00026cfc"]
 
 [[symbol.evidence]]

@@ -13,6 +13,7 @@ anchor = "FUN_000BDF90"
 [[symbol]]
 layout = "jk78c"
 address = "000bdf90"
+level = "code"
 former = ["groovy-grasshopper/fn/jk78c-000bdf90"]
 
 [[symbol.evidence]]

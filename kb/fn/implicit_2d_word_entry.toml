@@ -21,6 +21,7 @@ storage = "uint16"
 [[symbol]]
 layout = "1ek7a"
 address = "00029560"
+level = "code"
 
 [symbol.interp]
 access = "implicit-2d"
@@ -40,6 +41,7 @@ sha256 = "d1498665b7e3e1ac900e11e9a27e4c8a025845c00572a021fcc7138dda49ab22"
 [[symbol]]
 layout = "1me3b"
 address = "000289cc"
+level = "code"
 
 [symbol.interp]
 access = "implicit-2d"
@@ -70,6 +72,7 @@ jk78c:00027ddc at jk78c:0008ffbc and jk78c:00096ec4."""
 [[symbol]]
 layout = "1nd"
 address = "000283f8"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -86,6 +89,7 @@ key = "00027ddc"
 [[symbol]]
 layout = "1nh0c"
 address = "00027578"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -102,6 +106,7 @@ key = "00026bc0"
 [[symbol]]
 layout = "jk00c"
 address = "00026bc0"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -118,6 +123,7 @@ key = "00027ddc"
 [[symbol]]
 layout = "jk00d"
 address = "00026bc0"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

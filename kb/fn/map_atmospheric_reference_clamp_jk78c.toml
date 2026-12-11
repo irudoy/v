@@ -13,6 +13,7 @@ anchor = "FUN_00043C94"
 [[symbol]]
 layout = "jk78c"
 address = "00043c94"
+level = "code"
 former = ["cerulean-fulmar/fn/jk78c-00043c94"]
 
 [[symbol.evidence]]

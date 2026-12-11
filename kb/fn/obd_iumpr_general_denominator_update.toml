@@ -18,6 +18,7 @@ at = "7mfk:0009a348"
 [[symbol]]
 layout = "jk78c"
 address = "000bb8ac"
+level = "code"
 former = ["functional-swallow/fn/jk78c-000bb8ac"]
 note = """
 Same reset block as JK08A 0009a348, which clears the status bits, zeroes the \

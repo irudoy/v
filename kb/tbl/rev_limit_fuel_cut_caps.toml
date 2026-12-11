@@ -43,6 +43,7 @@ caps from this scalar pair."""
 [[symbol]]
 layout = "1me3b"
 address = "00009266"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -101,6 +102,7 @@ Anchored stock-binary bin-reader match against 1ek7a:0007c89a (reader \
 [[symbol]]
 layout = "1nd"
 address = "000091d2"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -216,6 +218,7 @@ Direct stock-binary bin-reader match against jk78c:0006aecc (reader \
 [[symbol]]
 layout = "jk78c"
 address = "00009040"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

@@ -4,6 +4,7 @@ block = "startup/block"
 [[symbol]]
 layout = "1nd"
 address = "0002975a"
+level = "code"
 
 [symbol.curated]
 order = 15

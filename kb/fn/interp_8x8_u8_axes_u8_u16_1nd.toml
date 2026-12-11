@@ -12,6 +12,7 @@ y_storage = "uint16"
 [[symbol]]
 layout = "1nd"
 address = "00028534"
+level = "code"
 former = ["cherry-ara/fn/1nd-00028534"]
 
 [[symbol.evidence]]

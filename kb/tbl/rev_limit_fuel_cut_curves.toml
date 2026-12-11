@@ -43,6 +43,7 @@ interpolation curves rooted at this base."""
 [[symbol]]
 layout = "1me3b"
 address = "000172b6"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -102,6 +103,7 @@ Anchored stock-binary bin-reader match against 1ek7a:0007c8a4 (reader \
 [[symbol]]
 layout = "1nd"
 address = "00017202"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -218,6 +220,7 @@ Direct stock-binary bin-reader match against jk78c:0006aed8 (reader \
 [[symbol]]
 layout = "jk78c"
 address = "00016bf4"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

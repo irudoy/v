@@ -14,6 +14,7 @@ anchor = "FUN_00045A4C"
 [[symbol]]
 layout = "jk78c"
 address = "00045a4c"
+level = "code"
 former = ["amorphous-barracuda/fn/jk78c-00045a4c"]
 
 [[symbol.evidence]]

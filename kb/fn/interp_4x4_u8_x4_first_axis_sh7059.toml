@@ -13,6 +13,7 @@ y_storage = "uint8"
 [[symbol]]
 layout = "1ek7a"
 address = "00029820"
+level = "code"
 former = ["strange-mole/fn/1ek7a-00029820"]
 
 [symbol.interp]
@@ -34,6 +35,7 @@ sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
 [[symbol]]
 layout = "1me3b"
 address = "00028c8c"
+level = "code"
 former = ["rainbow-dove/fn/1me3b-00028c8c"]
 
 [[symbol.evidence]]

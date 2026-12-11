@@ -10,6 +10,7 @@ anchor = "FUN_000EDE12"
 [[symbol]]
 layout = "jk78c"
 address = "000ede12"
+level = "code"
 former = ["tentacled-alligator/fn/jk78c-000ede12"]
 
 [[symbol.evidence]]

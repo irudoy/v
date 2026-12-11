@@ -17,6 +17,7 @@ anchor = "FUN_0002040C"
 [[symbol]]
 layout = "jk78c"
 address = "0002040c"
+level = "code"
 former = ["aquatic-bumblebee/fn/jk78c-0002040c"]
 
 [[symbol.evidence]]

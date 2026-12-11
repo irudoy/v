@@ -13,6 +13,7 @@ anchor = "FUN_00080FEC"
 [[symbol]]
 layout = "jk78c"
 address = "00080fec"
+level = "code"
 former = ["splendid-earwig/fn/jk78c-00080fec"]
 
 [[symbol.evidence]]

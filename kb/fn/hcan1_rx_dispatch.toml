@@ -4,6 +4,7 @@ block = "can_network/block"
 [[symbol]]
 layout = "1nd"
 address = "00113c7c"
+level = "code"
 
 [symbol.curated]
 order = 2

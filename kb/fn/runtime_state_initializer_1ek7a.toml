@@ -3,6 +3,7 @@ block = "startup/block"
 [[symbol]]
 layout = "1ek7a"
 address = "000342c0"
+level = "code"
 former = ["terrestrial-jacamar/fn/1ek7a-000342c0"]
 
 [[symbol.evidence]]

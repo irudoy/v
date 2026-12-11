@@ -13,6 +13,7 @@ y_storage = "uint8"
 [[symbol]]
 layout = "1ek7a"
 address = "00029d70"
+level = "code"
 former = ["vigilant-bullfinch/fn/1ek7a-00029d70"]
 
 [symbol.interp]
@@ -34,6 +35,7 @@ sha256 = "8bd7167be84282f0a003c09ece33fbed4ae7a2e6cf6b89ec30a89a1b12b7f4e1"
 [[symbol]]
 layout = "1me3b"
 address = "000291dc"
+level = "code"
 former = ["dashing-badger/fn/1me3b-000291dc"]
 
 [[symbol.evidence]]

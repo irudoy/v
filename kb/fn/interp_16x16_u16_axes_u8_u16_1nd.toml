@@ -12,6 +12,7 @@ y_storage = "uint16"
 [[symbol]]
 layout = "1nd"
 address = "00028724"
+level = "code"
 former = ["stereotyped-ferret/fn/1nd-00028724"]
 
 [[symbol.evidence]]

@@ -10,6 +10,7 @@ anchor = "FUN_000214D4"
 [[symbol]]
 layout = "jk78c"
 address = "000214d4"
+level = "code"
 former = ["garrulous-angelfish/fn/jk78c-000214d4"]
 
 [[symbol.evidence]]

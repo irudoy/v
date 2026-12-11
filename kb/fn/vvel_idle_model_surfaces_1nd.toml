@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1nd"
 address = "00060244"
+level = "code"
 former = ["inescapable-bettong/fn/1nd-00060244"]
 
 [[symbol.evidence]]

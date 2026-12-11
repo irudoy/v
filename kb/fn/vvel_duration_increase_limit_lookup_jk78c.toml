@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "jk78c"
 address = "00055ff2"
+level = "code"
 former = ["pistachio-crow/fn/jk78c-00055ff2"]
 
 [[symbol.evidence]]

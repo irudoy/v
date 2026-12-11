@@ -10,6 +10,7 @@ block = "immobilizer/block"
 [[symbol]]
 layout = "1nd"
 address = "000cd374"
+level = "code"
 
 [symbol.curated]
 order = 25

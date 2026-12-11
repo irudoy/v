@@ -13,6 +13,7 @@ anchor = "FUN_00054918"
 [[symbol]]
 layout = "jk78c"
 address = "00054918"
+level = "code"
 former = ["charming-mouse/fn/jk78c-00054918"]
 
 [[symbol.evidence]]

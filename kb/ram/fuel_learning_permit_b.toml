@@ -14,6 +14,7 @@ name = "bank_2_composite_permit"
 [[symbol]]
 layout = "1ek7a"
 address = "fffe846e"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

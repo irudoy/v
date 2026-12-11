@@ -13,6 +13,7 @@ anchor = "FUN_00054CAA"
 [[symbol]]
 layout = "jk78c"
 address = "00054caa"
+level = "code"
 former = ["merry-sambar/fn/jk78c-00054caa"]
 
 [[symbol.evidence]]

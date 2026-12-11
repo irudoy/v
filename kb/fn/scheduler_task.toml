@@ -8,6 +8,7 @@ block = "scheduler/block"
 [[symbol]]
 layout = "1me3b"
 address = "000fd68c"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -19,6 +20,7 @@ note = "The stock task of entry 1 is displaced by the periodic wrapper"
 [[symbol]]
 layout = "1nd"
 address = "000f1880"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -40,6 +42,7 @@ at = "7mfk:000a9554"
 [[symbol]]
 layout = "jk00c"
 address = "000aeb74"
+level = "code"
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -52,6 +55,7 @@ value = 17
 [[symbol]]
 layout = "jk00d"
 address = "000aeb54"
+level = "code"
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -64,6 +68,7 @@ value = 17
 [[symbol]]
 layout = "jk78c"
 address = "000b2294"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

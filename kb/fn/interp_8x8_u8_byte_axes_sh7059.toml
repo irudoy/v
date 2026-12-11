@@ -13,6 +13,7 @@ y_storage = "uint8"
 [[symbol]]
 layout = "1ek7a"
 address = "000299a4"
+level = "code"
 former = ["vigilant-oyster/fn/1ek7a-000299a4"]
 
 [symbol.interp]
@@ -34,6 +35,7 @@ sha256 = "49568206ab59d96a880539c7e42035ac3285701df2497dee9d42beeb3dada9e8"
 [[symbol]]
 layout = "1me3b"
 address = "00028e10"
+level = "code"
 former = ["vague-peacock/fn/1me3b-00028e10"]
 
 [[symbol.evidence]]

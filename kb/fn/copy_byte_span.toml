@@ -72,6 +72,7 @@ key = "Bounded injection result snapshot"
 [[symbol]]
 layout = "jk78c"
 address = "000225c0"
+level = "code"
 former = ["didactic-monkey/fn/jk78c-000225c0"]
 
 [[symbol.evidence]]

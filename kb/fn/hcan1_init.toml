@@ -8,6 +8,7 @@ block = "can_network/block"
 [[symbol]]
 layout = "1ek7a"
 address = "0013f948"
+level = "code"
 
 [[symbol.evidence]]
 kind = "spec"
@@ -27,6 +28,7 @@ at 0x355C8."""
 [[symbol]]
 layout = "1me3b"
 address = "0011f2ec"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -38,6 +40,7 @@ note = "Primary and recovery callers share this initializer"
 [[symbol]]
 layout = "1nd"
 address = "0011363c"
+level = "code"
 
 [symbol.curated]
 order = 0
@@ -68,6 +71,7 @@ at = "7mfk:000c338a"
 [[symbol]]
 layout = "jk00c"
 address = "000c9092"
+level = "code"
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -80,6 +84,7 @@ value = 50
 [[symbol]]
 layout = "jk00d"
 address = "000c97ce"
+level = "code"
 
 [[symbol.evidence]]
 kind = "masked-match"
@@ -92,6 +97,7 @@ value = 50
 [[symbol]]
 layout = "jk78c"
 address = "000ea582"
+level = "code"
 
 [[symbol.evidence]]
 kind = "masked-match"

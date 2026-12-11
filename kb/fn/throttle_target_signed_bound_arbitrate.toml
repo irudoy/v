@@ -1,22 +1,23 @@
 summary = """
-Conditional signed max/min arbitration: gated max updates of ffff3614 \
-precede a direct 000175c8 lookup at row ffff1cca and column 0xffff; the \
-offset-centered lookup limits the state through signed min into ffff1d26. \
-The physical output purpose is unresolved."""
-note = [
-    """
-Identity confidence: candidate. ROM8[0x8b28], ffff418a.bit2, ROM8[0x89fa], \
-and ffff24d2.bit7 select optional state updates. One path uses \
-max(s16(ffff3614),s16(ffff4152)); another uses \
-max(s16(ffff3614),min(s16(ffff1110),s16(ffff10fc))). ffff24ac.bit4 reports a \
-changed state or is cleared on the specified inactive path. Load 00074a7e \
-directly binds map 000175c8 and axes 00018716/00018ac6 to wrapper 00026660. \
-The final signed min and word store 00074aa8 bind the output to ffff1d26. \
-The regression gate executes these regions with low/high row endpoints and \
-fixed final column; fractional scaled-axis interpolation, the upstream state \
-producer, and physical terminal purpose are outside it.""",
-]
-level = "candidate"
+Validation-channel signed torque-request floor arbitration and upper-cap \
+lookup. Conditionally applies external floor ffff4152 or \
+min(ffff1110,ffff10fc) to ffff3614, bounds it by the 000175c8 validation cap \
+at row ffff1cca and column 0xffff, and writes ffff1d26 for P0605 (0x65) \
+cross-check against primary APP request ffff243c (0009131c) and downstream \
+forwarding (0007b3f4)."""
+note = """
+Redundant validation-channel counterpart to external_torque_floor_arbitrator \
+(00075230) and the upper-cap tail of pedal_request_inverse_lookup \
+(00075540), called by validation_torque_request_coordinator (0007455c). \
+ROM8[0x8b28], ffff418a.bit2, ROM8[0x89fa], and ffff24d2.bit7 select optional \
+floor updates on ffff3614 (updating ffff24ac.bit4 on change). Load 00074a7e \
+binds validation surface 000175c8 and axes 00018716/00018ac6 via wrapper \
+00026660; signed min stores the bounded request to ffff1d26 at 00074aa8. \
+ecm_crosscheck_p0605_65_monitor (0009131c) compares |ffff243c - ffff1d26| \
+against 100 for DTC 0x65 (P0605), and \
+torque_final_word_and_centered_correction (0007b3f4) forwards ffff1d26 to \
+ffff35d2."""
+level = "code"
 role = "consumer"
 block = "throttle_target/block"
 

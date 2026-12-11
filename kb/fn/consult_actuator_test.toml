@@ -8,6 +8,7 @@ block = "diag_services/block"
 [[symbol]]
 layout = "1nd"
 address = "0012604c"
+level = "code"
 
 [symbol.curated]
 order = 17

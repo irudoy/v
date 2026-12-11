@@ -7,6 +7,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1nd"
 address = "00062ecc"
+level = "code"
 former = ["singing-wrasse/fn/1nd-00062ecc"]
 
 [[symbol.evidence]]

@@ -10,6 +10,7 @@ anchor = "FUN_000EDC70"
 [[symbol]]
 layout = "jk78c"
 address = "000edc70"
+level = "code"
 former = ["myrtle-jackdaw/fn/jk78c-000edc70"]
 
 [[symbol.evidence]]

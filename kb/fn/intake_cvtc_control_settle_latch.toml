@@ -38,6 +38,7 @@ to = "jk78c:000e7fb4"
 [[symbol]]
 layout = "jk78c"
 address = "000e7fb4"
+level = "code"
 former = ["rugged-stallion/fn/jk78c-000e7fb4"]
 
 [[symbol.evidence]]

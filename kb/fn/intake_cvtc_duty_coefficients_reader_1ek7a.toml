@@ -3,6 +3,7 @@ block = "cvtc_intake/block"
 [[symbol]]
 layout = "1ek7a"
 address = "0013b998"
+level = "code"
 former = ["spiritual-shark/fn/1ek7a-0013b998"]
 
 [[symbol.evidence]]

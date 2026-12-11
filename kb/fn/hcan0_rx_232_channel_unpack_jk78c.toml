@@ -10,6 +10,7 @@ anchor = "FUN_000EE58C"
 [[symbol]]
 layout = "jk78c"
 address = "000ee58c"
+level = "code"
 former = ["impossible-pheasant/fn/jk78c-000ee58c"]
 
 [[symbol.evidence]]

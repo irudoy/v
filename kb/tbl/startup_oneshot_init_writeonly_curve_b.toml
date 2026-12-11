@@ -59,6 +59,7 @@ supports = "identity"
 [[symbol]]
 layout = "1me3b"
 address = "0001393e"
+level = "code"
 former = ["placid-crab/tbl/1me3b-0001393e"]
 
 [[symbol.evidence]]
@@ -79,6 +80,7 @@ The 16 stock bytes equal those of JK78C."""
 [[symbol]]
 layout = "1nd"
 address = "00013b52"
+level = "code"
 former = ["daffodil-lorikeet/tbl/1nd-00013b52"]
 
 [[symbol.evidence]]
@@ -167,6 +169,7 @@ relies = "structure"
 [[symbol]]
 layout = "jk78c"
 address = "00013720"
+level = "code"
 former = ["hopeful-pudu/tbl/jk78c-00013720"]
 note = """
 Second one-time curve of FUN_0003D092, loaded at 0x3D102 and read through \

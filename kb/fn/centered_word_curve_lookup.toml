@@ -1,18 +1,18 @@
 title = "Centered word curve lookup"
 summary = """
-Interpolate the explicit eight-word curve 0001611a on axis 0001589a, \
-subtract 0x8000 from the unsigned result and publish the centered word at \
-ffff4292. The MOV.W at 000dcc1a executes in the RTS delay slot; r0 holds the \
-destination offset 0x067a."""
-note = [
-    """
-The enclosing physical subsystem, engineering conversions and invocation \
-period are unresolved. A 7mfk counterpart is not independently qualified by \
-the reviewed code.""",
-]
+Interpolate the explicit eight-word EVAP monitor curve 0001611a on axis \
+0001589a from ffff2782 (primary output of dual_curve_word_converter \
+00042882), subtract 0x8000 from the unsigned result and publish the centered \
+word at ffff4292. The MOV.W at 000dcc1a executes in the RTS delay slot; r0 \
+holds the destination offset 0x067a."""
+note = """
+Called exclusively by JK78C EVAP monitor routine 000dbbd4 at 000dbc10 with \
+r4=ffff2782 (written by dual_curve_word_converter 00042882 in evap/block); \
+000dbbd4 consumes ffff4292 at 000dbf52. Engineering conversions remain \
+unresolved and no 7mfk counterpart is qualified."""
 level = "code"
 role = "accessor"
-block = "unattributed/block"
+block = "evap/block"
 
 [[symbol]]
 layout = "jk78c"

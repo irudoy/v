@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "jk78c"
 address = "00055e78"
+level = "code"
 former = ["lumpy-penguin/fn/jk78c-00055e78"]
 
 [[symbol.evidence]]

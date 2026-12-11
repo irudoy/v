@@ -8,6 +8,7 @@ block = "ignition_timing/block"
 [[symbol]]
 layout = "1ek7a"
 address = "0007aeb4"
+level = "code"
 former = ["sociable-leopard/fn/1ek7a-0007aeb4"]
 
 [[symbol.evidence]]
@@ -25,6 +26,7 @@ value = 56
 [[symbol]]
 layout = "1me3b"
 address = "000797cc"
+level = "code"
 former = ["accomplished-sponge/fn/1me3b-000797cc"]
 
 [[symbol.evidence]]
@@ -35,6 +37,7 @@ at = "1me3b:0007984a"
 [[symbol]]
 layout = "1nd"
 address = "00074d98"
+level = "code"
 former = ["roaring-bullmastiff/fn/1nd-00074d98"]
 
 [[symbol.evidence]]
@@ -53,6 +56,7 @@ value = 14
 [[symbol]]
 layout = "jk78c"
 address = "00069ab8"
+level = "code"
 former = ["vivid-weasel/fn/jk78c-00069ab8"]
 
 [[symbol.evidence]]

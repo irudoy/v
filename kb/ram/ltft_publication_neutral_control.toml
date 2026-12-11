@@ -12,6 +12,7 @@ name = "neutralize_publication_and_reset_grid"
 [[symbol]]
 layout = "1ek7a"
 address = "fffebd23"
+level = "code"
 
 [[symbol.bit]]
 bit = 5

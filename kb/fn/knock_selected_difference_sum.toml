@@ -108,6 +108,7 @@ value = 284
 [[symbol]]
 layout = "jk78c"
 address = "00063614"
+level = "code"
 
 [[symbol.evidence]]
 kind = "function-match"

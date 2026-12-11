@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "jk78c"
 address = "00055f2c"
+level = "code"
 former = ["mahogany-seahorse/fn/jk78c-00055f2c"]
 
 [[symbol.evidence]]

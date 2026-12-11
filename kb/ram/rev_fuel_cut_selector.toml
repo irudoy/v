@@ -32,6 +32,7 @@ Direct stock-binary bin-reader match against 1me3b:000aff44 (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "fffe8109"
+level = "code"
 width = 8
 
 [[symbol.evidence]]
@@ -41,6 +42,7 @@ at = "1ek7a:0007c8a6"
 [[symbol]]
 layout = "1me3b"
 address = "fffe80e5"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -92,6 +94,7 @@ Direct stock-binary bin-reader match against 1ek7a:000b41e6 (reader \
 [[symbol]]
 layout = "1nd"
 address = "fffe80ed"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -197,6 +200,7 @@ Direct stock-binary bin-reader match against jk78c:0006aed0 (reader \
 [[symbol]]
 layout = "jk78c"
 address = "ffff10e5"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

@@ -13,6 +13,7 @@ anchor = "FUN_000E44CE"
 [[symbol]]
 layout = "jk78c"
 address = "000e44ce"
+level = "code"
 former = ["kickass-giraffe/fn/jk78c-000e44ce"]
 
 [[symbol.evidence]]

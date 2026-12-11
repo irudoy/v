@@ -10,6 +10,7 @@ block = "library/block"
 [[symbol]]
 layout = "1nd"
 address = "00028f04"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -30,6 +31,7 @@ calls it at 1nd:00028404 and 1nd:0002840e."""
 [[symbol]]
 layout = "1nh0c"
 address = "0002803c"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -46,6 +48,7 @@ sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
 [[symbol]]
 layout = "jk00c"
 address = "000276c4"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"
@@ -66,6 +69,7 @@ word jk00c:00026c04 and calls it at jk00c:00026bcc and jk00c:00026bd6."""
 [[symbol]]
 layout = "jk00d"
 address = "000276c4"
+level = "code"
 
 [[symbol.evidence]]
 kind = "l0"

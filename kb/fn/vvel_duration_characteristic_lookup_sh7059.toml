@@ -7,6 +7,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1me3b"
 address = "0005b38e"
+level = "code"
 former = ["illegal-dragon/fn/1me3b-0005b38e"]
 
 [[symbol.evidence]]
@@ -17,6 +18,7 @@ at = "1me3b:0005b38e"
 [[symbol]]
 layout = "1nd"
 address = "0005751e"
+level = "code"
 former = ["clay-galago/fn/1nd-0005751e"]
 
 [[symbol.evidence]]

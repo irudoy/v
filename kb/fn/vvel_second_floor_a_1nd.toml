@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1nd"
 address = "00062774"
+level = "code"
 former = ["peach-fulmar/fn/1nd-00062774"]
 
 [[symbol.evidence]]

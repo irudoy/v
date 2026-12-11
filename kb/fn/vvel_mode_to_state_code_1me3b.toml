@@ -10,6 +10,7 @@ anchor = "FUN_00050310"
 [[symbol]]
 layout = "1me3b"
 address = "00050310"
+level = "code"
 former = ["deft-chowchow/fn/1me3b-00050310"]
 
 [[symbol.evidence]]

@@ -10,6 +10,7 @@ anchor = "FUN_000EE138"
 [[symbol]]
 layout = "jk78c"
 address = "000ee138"
+level = "code"
 former = ["cheerful-bullmastiff/fn/jk78c-000ee138"]
 
 [[symbol.evidence]]

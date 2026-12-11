@@ -37,6 +37,7 @@ to = "jk78c:000e8630"
 [[symbol]]
 layout = "jk78c"
 address = "000e8630"
+level = "code"
 former = ["clay-dachshund/fn/jk78c-000e8630"]
 
 [[symbol.evidence]]

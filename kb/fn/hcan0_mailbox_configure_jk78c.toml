@@ -10,6 +10,7 @@ anchor = "FUN_000EA6DE"
 [[symbol]]
 layout = "jk78c"
 address = "000ea6de"
+level = "code"
 former = ["fierce-monkey/fn/jk78c-000ea6de"]
 
 [[symbol.evidence]]

@@ -10,6 +10,7 @@ anchor = "FUN_0005461A"
 [[symbol]]
 layout = "jk78c"
 address = "0005461a"
+level = "code"
 former = ["polite-cuckoo/fn/jk78c-0005461a"]
 
 [[symbol.evidence]]

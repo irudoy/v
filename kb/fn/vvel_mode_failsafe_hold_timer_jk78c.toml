@@ -13,6 +13,7 @@ anchor = "FUN_00053E18"
 [[symbol]]
 layout = "jk78c"
 address = "00053e18"
+level = "code"
 former = ["tomato-impala/fn/jk78c-00053e18"]
 
 [[symbol.evidence]]

@@ -69,6 +69,7 @@ value = "exact"
 [[symbol]]
 layout = "jk78c"
 address = "00063722"
+level = "code"
 
 [[symbol.evidence]]
 kind = "function-match"

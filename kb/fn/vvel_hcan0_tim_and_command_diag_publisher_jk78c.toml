@@ -18,6 +18,7 @@ anchor = "FUN_000EDF62"
 [[symbol]]
 layout = "jk78c"
 address = "000edf62"
+level = "code"
 former = ["rapid-oryx/fn/jk78c-000edf62"]
 
 [[symbol.evidence]]

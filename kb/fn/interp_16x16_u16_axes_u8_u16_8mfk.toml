@@ -13,6 +13,7 @@ y_storage = "uint16"
 [[symbol]]
 layout = "jk00c"
 address = "00026ee4"
+level = "code"
 former = ["umber-hyena/fn/jk00c-00026ee4"]
 
 [[symbol.evidence]]
@@ -30,6 +31,7 @@ at = "jk00c:00026efe"
 [[symbol]]
 layout = "jk00d"
 address = "00026ee4"
+level = "code"
 former = ["scarlet-gazelle/fn/jk00d-00026ee4"]
 
 [[symbol.evidence]]

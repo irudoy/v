@@ -23,6 +23,7 @@ at = "7mfk:00027a38"
 [[symbol]]
 layout = "jk78c"
 address = "0002a3d8"
+level = "code"
 former = ["able-moth/fn/jk78c-0002a3d8"]
 
 [[symbol.evidence]]

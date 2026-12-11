@@ -107,6 +107,7 @@ store 0004c3f6 preserve the producer contract."""
 [[symbol]]
 layout = "jk78c"
 address = "0004678c"
+level = "code"
 former = ["carmine-cockatoo/fn/jk78c-0004678c"]
 note = """
 Mapper 0004692a, called at 000467a4, maps VVEL input mode 5 to code 2 and \

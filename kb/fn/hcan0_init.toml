@@ -111,6 +111,7 @@ note = "Recovery tail-call target."
 [[symbol]]
 layout = "1nd"
 address = "00113a3e"
+level = "code"
 
 [symbol.curated]
 order = 1

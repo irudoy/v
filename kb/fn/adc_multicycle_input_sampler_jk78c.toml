@@ -10,6 +10,7 @@ anchor = "FUN_0002AA88"
 [[symbol]]
 layout = "jk78c"
 address = "0002aa88"
+level = "code"
 former = ["crimson-lion/fn/jk78c-0002aa88"]
 
 [[symbol.evidence]]

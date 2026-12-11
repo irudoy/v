@@ -10,6 +10,7 @@ anchor = "FUN_0004C4B8"
 [[symbol]]
 layout = "1nd"
 address = "0004c4b8"
+level = "code"
 former = ["green-rook/fn/1nd-0004c4b8"]
 
 [[symbol.evidence]]

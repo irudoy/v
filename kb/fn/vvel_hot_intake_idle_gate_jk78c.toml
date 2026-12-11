@@ -10,6 +10,7 @@ anchor = "FUN_00059C2C"
 [[symbol]]
 layout = "jk78c"
 address = "00059c2c"
+level = "code"
 former = ["mysterious-pegasus/fn/jk78c-00059c2c"]
 
 [[symbol.evidence]]

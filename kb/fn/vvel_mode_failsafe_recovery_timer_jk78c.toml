@@ -13,6 +13,7 @@ anchor = "FUN_00053BB0"
 [[symbol]]
 layout = "jk78c"
 address = "00053bb0"
+level = "code"
 former = ["powerful-giraffe/fn/jk78c-00053bb0"]
 
 [[symbol.evidence]]

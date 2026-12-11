@@ -37,6 +37,7 @@ to = "jk78c:000e6492"
 [[symbol]]
 layout = "jk78c"
 address = "000e6492"
+level = "code"
 former = ["finicky-booby/fn/jk78c-000e6492"]
 
 [[symbol.evidence]]

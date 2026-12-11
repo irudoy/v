@@ -6,6 +6,7 @@ block = "vvel/block"
 [[symbol]]
 layout = "1nd"
 address = "0005514a"
+level = "code"
 former = ["lurking-wolverine/fn/1nd-0005514a"]
 
 [[symbol.evidence]]

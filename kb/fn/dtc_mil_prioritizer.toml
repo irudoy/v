@@ -4,6 +4,7 @@ block = "dtc_manager/block"
 [[symbol]]
 layout = "1nd"
 address = "00116ad6"
+level = "code"
 
 [symbol.curated]
 order = 8

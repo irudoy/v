@@ -14,6 +14,7 @@ anchor = "FUN_000542FA"
 [[symbol]]
 layout = "jk78c"
 address = "000542fa"
+level = "code"
 former = ["angelic-wildebeest/fn/jk78c-000542fa"]
 
 [[symbol.evidence]]

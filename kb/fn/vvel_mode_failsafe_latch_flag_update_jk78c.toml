@@ -13,6 +13,7 @@ anchor = "FUN_00053EEA"
 [[symbol]]
 layout = "jk78c"
 address = "00053eea"
+level = "code"
 former = ["lime-platypus/fn/jk78c-00053eea"]
 
 [[symbol.evidence]]

@@ -19,6 +19,7 @@ at = "7mfk:000c6b68"
 [[symbol]]
 layout = "jk00c"
 address = "000ce646"
+level = "code"
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -31,6 +32,7 @@ value = 0
 [[symbol]]
 layout = "jk00d"
 address = "000ced82"
+level = "code"
 
 [[symbol.evidence]]
 kind = "call-ordinal"

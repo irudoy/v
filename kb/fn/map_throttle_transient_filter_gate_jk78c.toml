@@ -14,6 +14,7 @@ anchor = "FUN_00043E90"
 [[symbol]]
 layout = "jk78c"
 address = "00043e90"
+level = "code"
 former = ["miniature-mandrill/fn/jk78c-00043e90"]
 
 [[symbol.evidence]]
