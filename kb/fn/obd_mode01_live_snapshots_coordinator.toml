@@ -7,6 +7,19 @@ role = "dispatch"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000888ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000888ae"
+to = "7mfk:00080954"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00080954"
 level = "code"

@@ -7,6 +7,19 @@ role = "dispatch"
 block = "dtc_manager/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0008836c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0008836c"
+to = "7mfk:000803f4"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000803f4"
 level = "code"

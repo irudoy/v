@@ -5,6 +5,19 @@ role = "dispatch"
 block = "dtc_manager/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00082880"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00082880"
+to = "7mfk:0007c53c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0007c53c"
 level = "code"

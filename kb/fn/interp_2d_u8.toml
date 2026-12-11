@@ -44,6 +44,19 @@ count = 1
 value = 43
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027cec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00027cec"
+to = "7mfk:00026770"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026770"
 former = ["careful-terrier/fn/7mfk-00026770"]

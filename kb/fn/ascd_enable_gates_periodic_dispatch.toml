@@ -8,6 +8,19 @@ role = "dispatch"
 block = "cruise/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000ed314"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000ed314"
+to = "7mfk:000d1d7a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000d1d7a"
 level = "code"

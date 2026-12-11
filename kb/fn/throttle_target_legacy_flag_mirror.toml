@@ -6,6 +6,19 @@ role = "handler"
 block = "throttle_target/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00073cbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00073cbc"
+to = "7mfk:0006e700"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0006e700"
 level = "code"

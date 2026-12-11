@@ -53,6 +53,19 @@ count = 1
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00021f08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00021f08"
+to = "jk78c:00022164"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00022038"
 level = "code"

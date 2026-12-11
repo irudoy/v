@@ -5,6 +5,19 @@ role = "dispatch"
 block = "throttle_servo/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000c9686"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000c9686"
+to = "7mfk:000b82b4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000b82b4"
 level = "code"

@@ -84,6 +84,19 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000b4ec4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000b4ec4"
+to = "7mfk:000abb84"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000abb84"
 former = ["lilac-rattlesnake/fn/7mfk-000abb84"]

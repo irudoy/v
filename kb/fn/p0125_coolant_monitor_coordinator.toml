@@ -7,6 +7,19 @@ role = "dispatch"
 block = "sensor_monitors/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000b0714"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000b0714"
+to = "7mfk:000a66e8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000a66e8"
 level = "code"

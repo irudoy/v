@@ -7,6 +7,19 @@ role = "dispatch"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0005ac00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0005ac00"
+to = "7mfk:0005b10c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0005b10c"
 level = "code"

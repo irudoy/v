@@ -35,6 +35,19 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0007d4f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0007d4f2"
+to = "7mfk:00079de4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00079de4"
 former = ["knowing-wren/fn/7mfk-00079de4"]

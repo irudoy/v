@@ -7,6 +7,19 @@ role = "dispatch"
 block = "throttle_sensing/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00071464"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00071464"
+to = "7mfk:0006f144"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0006f144"
 level = "code"

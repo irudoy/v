@@ -5,6 +5,19 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002848c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0002848c"
+to = "7mfk:00026f5a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026f5a"
 level = "code"

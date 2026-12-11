@@ -5,6 +5,19 @@ role = "dispatch"
 block = "vehicle_speed/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0009aa64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0009aa64"
+to = "7mfk:0009206a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0009206a"
 level = "code"

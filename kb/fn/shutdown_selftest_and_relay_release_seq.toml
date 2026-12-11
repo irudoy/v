@@ -12,6 +12,19 @@ sections = ["Recovered periodic entries"]
 anchor = "FUN_0002A3D8"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00029924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00029924"
+to = "jk78c:0002a3d8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00027a38"
 level = "code"

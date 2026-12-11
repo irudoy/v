@@ -21,6 +21,19 @@ count = 1
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027f40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00027f40"
+to = "7mfk:000269c4"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000269c4"
 former = ["literate-hornet/fn/7mfk-000269c4"]

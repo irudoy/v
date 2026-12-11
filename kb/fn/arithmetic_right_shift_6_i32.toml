@@ -22,6 +22,19 @@ sections = ["Pressure channel"]
 anchor = "FUN_00022562"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00022306"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00022306"
+to = "7mfk:000224fa"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000224fa"
 level = "code"

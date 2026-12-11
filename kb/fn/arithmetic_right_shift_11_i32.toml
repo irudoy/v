@@ -15,6 +15,19 @@ fields = ["role", "contract", "contract_conf"]
 contract = [0]
 
 [[symbol]]
+layout = "1nh0c"
+address = "00022328"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00022328"
+to = "7mfk:0002251c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002251c"
 level = "code"

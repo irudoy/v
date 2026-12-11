@@ -105,6 +105,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0003e5c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0003e5c6"
+to = "jk78c:0004256c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003d832"
 former = ["romantic-caiman/fn/7mfk-0003d832"]

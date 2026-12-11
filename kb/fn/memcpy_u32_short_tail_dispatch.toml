@@ -26,6 +26,19 @@ relies = "contract"
 supports = "contract"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00021fd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00021fd4"
+to = "7mfk:00022104"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00022104"
 level = "code"

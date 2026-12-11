@@ -6,6 +6,19 @@ role = "init"
 block = "aux_outputs/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000418d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000418d0"
+to = "7mfk:00040c30"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00040c30"
 level = "code"

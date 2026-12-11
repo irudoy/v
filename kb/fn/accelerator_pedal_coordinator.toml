@@ -15,6 +15,19 @@ sections = ["Data flow"]
 anchor = "FUN_0008D004"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00070cd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00070cd4"
+to = "7mfk:0006e8ec"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0006e8ec"
 level = "code"

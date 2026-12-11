@@ -36,6 +36,19 @@ count = 1
 value = 58
 
 [[symbol]]
+layout = "1nh0c"
+address = "00027d48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00027d48"
+to = "7mfk:000267cc"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000267cc"
 former = ["lime-clam/fn/7mfk-000267cc"]
