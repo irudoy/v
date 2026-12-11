@@ -37,7 +37,8 @@ COMMANDS = {'new': ('kind', 'symbol', 'slug', 'name', 'evidence', 'level', 'note
  'rename': ('meaning', 'name'),
  'move': ('symbol', 'to', 'evidence', 'from', 'level', 'note'),
  'retire': ('ref', 'withdraw_ledger'),
- 'rebase-reviews': ('layout', 'from_l0', 'reasons_reviewed')}
+ 'rebase-reviews': ('layout', 'from_l0', 'reasons_reviewed'),
+ 'resolve-step': ('chain', 'order', 'note', 'step_sha256')}
 REQUIRED = {'new': ('kind',),
  'set': ('ref',),
  'bind': ('meaning', 'symbol'),
@@ -51,7 +52,8 @@ REQUIRED = {'new': ('kind',),
  'rename': ('meaning', 'name'),
  'move': ('symbol', 'to'),
  'retire': ('ref',),
- 'rebase-reviews': ('layout', 'from_l0')}
+ 'rebase-reviews': ('layout', 'from_l0'),
+ 'resolve-step': ('chain', 'order', 'note')}
 SEARCH = ("method", "target", "count")
 # The interpolation registries of the last batch that `registries` planned.
 REGISTRIES = repo.STATE / "cache" / "registries.json"
@@ -595,6 +597,7 @@ class Change:
         # model stays intact until the complete rendered change is checked.
         self.new_meanings = {}
         self.bound_meanings = {}
+        self.resolved_steps = set()
         self.expected = []
         self._taken = self._domain = None
         self._store_paths = None
@@ -731,6 +734,41 @@ class Change:
         if text is not None:
             self.review_text = text
         self.lines.extend(lines)
+
+    def resolve_step(self, op):
+        from kb import arithmetic
+
+        ref = str(op["chain"]).strip()
+        found = MEANING_REF.fullmatch(ref)
+        if not found or found.group("kind") != "chain":
+            raise KbError(f"resolve-step takes a chain ref <slug>/chain, not {ref!r}", code=2)
+        slug = found.group("name")
+        if ("chain", slug) not in self.model.entities:
+            raise KbError(f"no chain {slug}/chain", code=5)
+        order = op["order"]
+        if type(order) is not int or order < 1:
+            raise KbError(f"order {order!r} must be a positive integer", code=2)
+        note = op["note"]
+        if not isinstance(note, str) or not note.strip():
+            raise KbError("resolve-step needs a non-empty arithmetic note", code=2)
+        failure = arithmetic.Grammar(self.model.config).validate(note)
+        if failure:
+            raise KbError(f"{slug}/chain step {order}: invalid arithmetic note: {failure}", code=2)
+        _, document = self.designed("chain", slug)
+        steps = document.get("step") or []
+        if order > len(steps):
+            raise KbError(f"{slug}/chain has {len(steps)} steps, not {order}", code=2)
+        step = steps[order - 1]
+        held = step.get("research")
+        if not isinstance(held, dict):
+            raise KbError(f"{slug}/chain step {order} has no unresolved research record", code=3)
+        expected_sha = op.get("step_sha256")
+        if expected_sha is not None and held.get("step_sha256") != expected_sha:
+            raise KbError(f"{slug}/chain step {order}: step_sha256 mismatch", code=3)
+        step.pop("research")
+        step["note"] = note
+        self.resolved_steps.add((f"{slug}/chain", order))
+        self.lines.append(f"resolve-step {slug}/chain step {order}")
 
     def run(self, op, number=None):
         """Apply one operation; errors name its position in a batch."""
@@ -2493,7 +2531,7 @@ def plan(ops, base, resolve, root=repo.ROOT, census=True, *, strict=False):
     unmet = [message for expected in change.expected for message in [expected(result)]
              if message]
     from kb import research, retirement
-    unmet += research.preservation(base, result)
+    unmet += research.preservation(base, result, resolved=change.resolved_steps)
     unmet += retirement.preserved(base, result)
     if refused or unmet:
         parts = [f"adds {len(refused)} issues"] if refused else []

@@ -154,8 +154,9 @@ def historical_source(root,commit,path):
     return result.stdout
 
 
-def preservation(before,after):
-    """Existing unresolved records cannot disappear or change in a batch."""
+def preservation(before,after,*,resolved=frozenset()):
+    """Existing unresolved records cannot disappear or change in a batch
+    unless explicitly resolved to verified chain arithmetic."""
     failures=[]
     for key,entity in before.entities.items():
         if entity.kind!='chain':
@@ -165,12 +166,27 @@ def preservation(before,after):
             held=step.get('research')
             if held is None:
                 continue
-            current=replacement.steps[index].get('research') if replacement and index<len(replacement.steps) else None
+            target=replacement.steps[index] if replacement and index<len(replacement.steps) else None
+            if (entity.key,index+1) in resolved:
+                if (target is None or 'research' in target
+                        or not isinstance(target.get('note'),str) or not target['note'].strip()):
+                    failures.append(f'{entity.key} step {index+1}: resolved step must drop research and provide a verified arithmetic note')
+                    continue
+                if any(target.get(field)!=step.get(field) for field in ('effect','sign','specs')):
+                    failures.append(f'{entity.key} step {index+1}: resolving research cannot change effect, sign, or specs')
+                    continue
+                original_binding = step_binding(before, step, getattr(entity, 'props', {}).get('home', '7mfk'))
+                replacement_binding = step_binding(after, target,
+                    getattr(replacement, 'props', {}).get('home', '7mfk'))
+                if original_binding is None or original_binding != replacement_binding:
+                    failures.append(f'{entity.key} step {index+1}: resolving research cannot change its owned SymbolKey bindings')
+                continue
+            current=target.get('research') if target is not None else None
             if current!=held:
                 failures.append(f'{entity.key} step {index+1}: an unresolved source record cannot be removed or changed')
                 continue
             original_binding = step_binding(before, step, getattr(entity, 'props', {}).get('home', '7mfk'))
-            replacement_binding = step_binding(after, replacement.steps[index],
+            replacement_binding = step_binding(after, target,
                 getattr(replacement, 'props', {}).get('home', '7mfk'))
             if original_binding is None or original_binding != replacement_binding:
                 failures.append(f'{entity.key} step {index+1}: an unresolved source record cannot change its owned SymbolKey bindings')

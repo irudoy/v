@@ -215,3 +215,90 @@ def test_unchanged_names_cannot_hide_moved_owned_symbols(field, index):
     assert after.entities[('chain', 'probe')].steps[0] == current
     assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=after) is None
     assert 'owned SymbolKey bindings' in '\n'.join(research.preservation(before, after))
+
+
+def test_explicitly_resolved_step_passes_preservation_while_unlisted_steps_stay_protected():
+    record, current = packet()
+    second = deepcopy(current)
+    before = alias_model()
+    before.entities = {('chain', 'probe'): SimpleNamespace(
+        kind='chain', key='probe/chain', props={'home': '7mfk'}, steps=[current, second])}
+    after = deepcopy(before)
+    resolved_step = after.entities[('chain', 'probe')].steps[0]
+    resolved_step.pop('research')
+    resolved_step['note'] = 'to = from'
+
+    # Unlisted removal is still refused.
+    assert research.preservation(before, after)
+    # Explicitly listing step 1 accepts step 1 while still protecting step 2.
+    assert research.preservation(before, after, resolved={('probe/chain', 1)}) == []
+    # Dropping step 2 as well without listing it is refused.
+    after.entities[('chain', 'probe')].steps[1].pop('research')
+    after.entities[('chain', 'probe')].steps[1]['note'] = 'to = from'
+    failures = research.preservation(before, after, resolved={('probe/chain', 1)})
+    assert len(failures) == 1 and 'step 2' in failures[0]
+
+
+def test_resolved_step_cannot_drop_note_or_change_metadata_or_bindings():
+    _, current = packet()
+    before = alias_model()
+    before.entities = {('chain', 'probe'): SimpleNamespace(
+        kind='chain', key='probe/chain', props={'home': '7mfk'}, steps=[current])}
+
+    missing_note = deepcopy(before)
+    missing_note.entities[('chain', 'probe')].steps[0].pop('research')
+    assert research.preservation(before, missing_note, resolved={('probe/chain', 1)})
+
+    changed_sign = deepcopy(before)
+    step = changed_sign.entities[('chain', 'probe')].steps[0]
+    step.pop('research')
+    step['note'] = 'to = from'
+    step['sign'] = 'positive'
+    assert research.preservation(before, changed_sign, resolved={('probe/chain', 1)})
+
+    changed_binding = deepcopy(before)
+    step = changed_binding.entities[('chain', 'probe')].steps[0]
+    step.pop('research')
+    step['note'] = 'to = from'
+    step['to'] = 'renamed_input/ram'
+    assert research.preservation(before, changed_binding, resolved={('probe/chain', 1)})
+
+
+def test_write_resolve_step_validates_arithmetic_and_step_sha256():
+    from kb import repo, write
+
+    record, current = packet()
+    doc = {'title': 'Probe', 'summary': 'Probe.', 'quantity': 'raw',
+           'output': 'output/ram', 'home': '7mfk', 'order': 1, 'step': [current]}
+    model = alias_model()
+    model.entities = {('chain', 'probe'): SimpleNamespace(
+        kind='chain', key='probe/chain', props={'home': '7mfk'}, steps=[current])}
+    model.names = ()
+    model.config = repo.config()
+    model.overlay = {}
+
+    change = write.Change(model, lambda ref: (_ for _ in ()).throw(AssertionError(ref)))
+    change.documents[repo.Path('kb/chain/probe.toml')] = deepcopy(doc)
+
+    # Prose note is rejected by arithmetic grammar.
+    with pytest.raises(repo.KbError, match='invalid arithmetic note'):
+        change.run({'cmd': 'resolve-step', 'chain': 'probe/chain', 'order': 1,
+                    'note': 'The alternate source is selected while bit 3 is set.'})
+
+    # Wrong step_sha256 is rejected.
+    with pytest.raises(repo.KbError, match='step_sha256 mismatch'):
+        change.run({'cmd': 'resolve-step', 'chain': 'probe/chain', 'order': 1,
+                    'note': 'to = from', 'step_sha256': '0' * 64})
+
+    # Valid arithmetic note with exact step_sha256 resolves cleanly.
+    change.run({'cmd': 'resolve-step', 'chain': 'probe/chain', 'order': 1,
+                'note': 'to = uint16(from)', 'step_sha256': record['step_sha256']})
+    updated = change.documents[repo.Path('kb/chain/probe.toml')]['step'][0]
+    assert 'research' not in updated
+    assert updated['note'] == 'to = uint16(from)'
+    assert ('probe/chain', 1) in change.resolved_steps
+
+    # Resolving an already-resolved step is rejected.
+    with pytest.raises(repo.KbError, match='no unresolved research record'):
+        change.run({'cmd': 'resolve-step', 'chain': 'probe/chain', 'order': 1,
+                    'note': 'to = uint16(from)'})
