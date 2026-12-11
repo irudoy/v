@@ -1,44 +1,36 @@
 summary = """
-The interpolated uint16 output is written to ffff19a2 and used as a \
-zero-protected divisor for call 00021bbc in the seven shown consumers."""
+Torque-converter torque-ratio 16x1 uint16 curve (Q10, x/1024; stock \
+1884..1024 = 1.840..1.000) indexed by speed ratio in \
+requested_torque_primary_ratio_lookup (00075174), published to ffff19a2, \
+multiplied in engine-to-wheel torque scalers (00074b04, 0007654c), and \
+divided in inverse pedal/ASCD scalers (00075306, 000ceabc) and TCM mode \
+limiters (000718d8, 00071a10, 00071b7e)."""
 note = [
     """
-Range 1024..1884, monotonic decrease toward 1024, an implicit normalized \
-axis, and use of the result as a divisor are consistent with two catalog \
-variants of Torque Converter Torque Ratio Table. Code proves the full chain \
-to arithmetic consumption but does not identify the physical input ratio or \
-consumer quantities, so the claim and scale remain candidate. The artifact \
-has no separately addressable axis. Blocking condition: The trace stops at \
-00021bbc: consumers 00074b04, 00075306, 000718d8, 00071a10, 00071b7e, \
-0007654c, and 000ceabc prove use of ffff19a2 as a zero-protected divisor, \
-but the artifact does not link the numerators or division results to torque \
-and torque-converter speeds. Physical semantics and multiplier 0.000976563 \
-are confirmed only by the catalog. Promotion rejected: Attribution is \
-supported by the machine chain: 000751f6 loads address 00015770 into r4, \
-000751fc calls table wrapper 000263f4, 00075200 copies return value r0, and \
-00075204 writes a word to ffff19a2. The table-wrapper call and reads of \
-adjacent uint16 cells at 00026aa0 and 00026aa2 confirm role=table. \
-Disposition=consumer is supported by the structural set of seven ffff19a2 \
-readers. The promoted semantics and its code evidence are disproven: the \
-kernel listing ends immediately after reading two cells and does not show \
-interpolation arithmetic through r0, while machine listings for the seven \
-consumers are absent. Because of the nonstandard register contract, the \
-shown C pseudocode does not reconstruct arguments to 00021bbc by itself. In \
-five pseudocode listings, ffff19a2 appears only in a zero test, while in \
-00074b04 and 0007654c it appears in neither pseudocode nor expression \
-tables. Those two functions show 000224fa before 00021bbc, so the artifact \
-does not establish whether the divisor is the raw output, its shifted \
-derivative, or another quantity. A complete machine trace for all seven \
-consumers is absent. No separate scale or scale evidence is claimed. Result \
-disposition: consumer.""",
+SH-2E machine-listing trace closes all seven ffff19a2 consumers and proves \
+both identity and Q10 (x/1024) scale from code. Producer 00075174 computes \
+speed-ratio coordinate floor(61440 * min(ffff10d6, ffff1582) / floor(25 * \
+ffff1702 / 8)), scales by ROM16[0x920e] >> 15 into ffff16b2, and \
+interpolates 00015770 (16 uint16 entries, 0x075c..0x0400 = 1884..1024) \
+through wrapper 000263f4 -> 00026a64 -> linear interpolator 00026740, \
+clamping >= 0xf000 to terminal entry 0x0400 (1024 = 1.0) and storing \
+ffff19a2. Forward consumers 00074b04 and 0007654c multiply ffff19a2 by \
+driveline ratio (ffff23fc / ffff1770) >> 6 (000224fa) then multiply torque \
+and divide by ROM16[0x944e] via 00021bbc. Inverse consumers 00075306 and \
+000ceabc perform the exact algebraic inverse: (wheel_req * ROM16[0x944e]) / \
+ffff19a2 via 00021bbc, then << 6 / ffff23fc. TCM mode limiters 000718d8, \
+00071a10, and 00071b7e compute ((ROM16[0x8f1e|0x8f22|0x8f26] * ffff19a4) / \
+ffff19a2) >> 4, where Q14 unity in ffff19a4 (floor 0x4000 = 2^14) divided by \
+Q10 unity in ffff19a2 (terminal 0x0400 = 2^10) and shifted >> 4 (2^4) yields \
+exact unity (2^14 / 2^10 / 2^4 = 1).""",
 ]
-level = "candidate"
+level = "code"
 role = "table"
 access = "explicit"
 unit = "Torque Ratio"
 scale = "x*0.000976563"
 to_raw = "x/0.000976563"
-scale_level = "candidate"
+scale_level = "code"
 
 [editor]
 name = "Protected Division Denominator - catalog torque-ratio scale (0x15770)"
@@ -62,8 +54,8 @@ fields = [
     "scale_conf",
 ]
 notes = [0]
-identity = [0, 1, 2, 3, 4, 5, 6, 7, 8]
-scale = [9, 10]
+identity = [0, 1]
+scale = [2, 3, 4]
 
 [[ledger.dependency]]
 role = "consumer"
@@ -161,70 +153,29 @@ address = "00015770"
 former = ["vigilant-rat/tbl/7mfk-00015770"]
 
 [[symbol.evidence]]
-kind = "unverified-site"
-supports = "identity"
-at = "7mfk:00026aa0"
-
-[[symbol.evidence]]
-kind = "unverified-site"
-supports = "identity"
-at = "7mfk:00026aa2"
-
-[[symbol.evidence]]
-kind = "l0-context"
+kind = "l0"
 supports = "identity"
 at = "7mfk:000751f6"
-value = {named = ["00015770", "00021bbc", "000224fa", "000263f4", "000718d8", "00071a10", "00071b7e", "00074b04", "00075306", "0007654c", "000ceabc"], span = 1}
-key = "reference"
 
 [[symbol.evidence]]
-kind = "l0-context"
+kind = "l0"
 supports = "identity"
 at = "7mfk:000751fc"
-value = {named = ["00015770", "00021bbc", "000224fa", "000263f4", "000718d8", "00071a10", "00071b7e", "00074b04", "00075306", "0007654c", "000ceabc"], span = 1}
-key = "reference"
 
 [[symbol.evidence]]
-kind = "l0-context"
-supports = "identity"
-at = "7mfk:00075200"
-value = {named = ["00015770", "00021bbc", "000224fa", "000263f4", "000718d8", "00071a10", "00071b7e", "00074b04", "00075306", "0007654c", "000ceabc"], span = 1}
-key = "linked"
-
-[[symbol.evidence]]
-kind = "l0-context"
-supports = "identity"
-at = "7mfk:00075204"
-value = {named = ["00015770", "00021bbc", "000224fa", "000263f4", "000718d8", "00071a10", "00071b7e", "00074b04", "00075306", "0007654c", "000ceabc"], span = 1}
-key = "linked"
-
-[[symbol.evidence]]
-kind = "trace"
-supports = "identity"
-to = "signed_divide/fn/7mfk"
-relies = "contract"
-
-[[symbol.evidence]]
-kind = "trace"
-supports = "identity"
-to = "arithmetic_right_shift_6_i32/fn/7mfk"
-relies = "contract"
-
-[[symbol.evidence]]
-kind = "trace"
-supports = "identity"
-to = "implicit_1d_word_16_step_4096_lookup/fn/7mfk"
-relies = "structure"
-
-[[symbol.evidence]]
-kind = "registry"
+kind = "l0"
 supports = "scale"
-value = "Torque Converter Torque Ratio Table 2 scale x*0.000976563"
+at = "7mfk:0007195c"
 
 [[symbol.evidence]]
-kind = "registry"
+kind = "l0"
 supports = "scale"
-value = "Torque Converter Torque Ratio Table scale x*0.000976563"
+at = "7mfk:00071a94"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "scale"
+at = "7mfk:00071c02"
 
 [[symbol]]
 layout = "jk00c"
