@@ -5,6 +5,32 @@ role = "monitor"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00000b60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00000af8"
+to = "1nd:00000af8"
+count = 1
+value = 117
+
+[[symbol]]
+layout = "1nd"
+address = "00000b60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00000af8"
+to = "jk78c:00000af8"
+count = 1
+value = 117
+
+[[symbol]]
 layout = "7mfk"
 address = "00000b7c"
 level = "code"

@@ -5,6 +5,32 @@ role = "kernel"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0000053c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0000049e"
+to = "1nd:0000049e"
+count = 1
+value = 167
+
+[[symbol]]
+layout = "1nd"
+address = "0000053c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0000049e"
+to = "jk78c:0000049e"
+count = 1
+value = 167
+
+[[symbol]]
 layout = "7mfk"
 address = "0000053c"
 level = "code"

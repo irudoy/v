@@ -1,5 +1,32 @@
 title = "HCAN0 RX dispatch"
+home = "1nd"
 block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "001401e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:001401e0"
+to = "1me3b:0011fb7c"
+count = 1
+value = 190
+
+[[symbol]]
+layout = "1me3b"
+address = "0011fb7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0011fc02"
+to = "1nd:00113ee8"
+count = 1
+value = 93
 
 [[symbol]]
 layout = "1nd"

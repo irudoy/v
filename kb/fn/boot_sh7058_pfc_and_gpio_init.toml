@@ -5,6 +5,32 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0000258c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0000258c"
+to = "1nd:0000258c"
+count = 1
+value = 66
+
+[[symbol]]
+layout = "1nd"
+address = "0000258c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000025a4"
+to = "jk78c:000025a4"
+count = 1
+value = 27
+
+[[symbol]]
 layout = "7mfk"
 address = "0000258c"
 level = "code"

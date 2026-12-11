@@ -3,7 +3,34 @@ note = [
 fuel-trim correction; sets 0xFFFEB852 bit 0x08 after a counter threshold; \
 reads Lock as RMW rather than a gate""",
 ]
+home = "1nd"
 block = "fuel_closed_loop/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00082a30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00082e56"
+to = "1nd:0007cf28"
+count = 1
+value = 114
+
+[[symbol]]
+layout = "1me3b"
+address = "000815ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00081a74"
+to = "1nd:0007cf76"
+count = 1
+value = 83
 
 [[symbol]]
 layout = "1nd"

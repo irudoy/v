@@ -27,6 +27,19 @@ relies = "contract"
 supports = "contract"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0002254c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000225da"
+to = "jk78c:0002210c"
+count = 1
+value = 39
+
+[[symbol]]
 layout = "7mfk"
 address = "00021f40"
 level = "code"

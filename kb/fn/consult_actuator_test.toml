@@ -3,7 +3,34 @@ note = [
 CONSULT active test; param==3 forces injection override 0xFFFEB8FB|2; reads \
 immo DTC 0xFFFED704""",
 ]
+home = "1nd"
 block = "diag_services/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00154458"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:001544c6"
+to = "1me3b:0013340a"
+count = 1
+value = 305
+
+[[symbol]]
+layout = "1me3b"
+address = "0013339c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:001333dc"
+to = "1nd:0012608c"
+count = 1
+value = 328
 
 [[symbol]]
 layout = "1nd"

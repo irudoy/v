@@ -9,6 +9,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039fac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00039fac"
+to = "1me3b:00039038"
+count = 1
+value = 77
+
+[[symbol]]
+layout = "1me3b"
+address = "00039038"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00039038"
+to = "1nd:00036028"
+count = 1
+value = 95
+
+[[symbol]]
+layout = "1nd"
+address = "00036028"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00036042"
+to = "7mfk:00030716"
+count = 1
+value = 64
+
+[[symbol]]
 layout = "7mfk"
 address = "000306f8"
 former = ["foamy-chowchow/fn/7mfk-000306f8"]

@@ -9,6 +9,19 @@ home = "1nd"
 block = "immobilizer/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000dd9da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000dda88"
+to = "1me3b:000d77ac"
+count = 1
+value = 28
+
+[[symbol]]
 layout = "1me3b"
 address = "000d76fe"
 level = "code"

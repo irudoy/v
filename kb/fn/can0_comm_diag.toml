@@ -16,6 +16,19 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "1me3b"
+address = "000dec1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000debd8"
+to = "1nd:000d4554"
+count = 1
+value = 58
+
+[[symbol]]
 layout = "1nd"
 address = "000d4596"
 level = "code"

@@ -234,6 +234,32 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003f82e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0003f9d0"
+to = "1me3b:0003e9e8"
+count = 1
+value = 225
+
+[[symbol]]
+layout = "1me3b"
+address = "0003e846"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0003e9e8"
+to = "1nd:0003b99c"
+count = 1
+value = 225
+
+[[symbol]]
 layout = "1nd"
 address = "0003b7fa"
 level = "code"

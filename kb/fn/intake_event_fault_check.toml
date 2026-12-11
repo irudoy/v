@@ -37,6 +37,19 @@ at = "1ek7a:00028cdc"
 value = "d683"
 
 [[symbol]]
+layout = "1me3b"
+address = "0002828c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000282a0"
+to = "1nd:00027e6c"
+count = 1
+value = 46
+
+[[symbol]]
 layout = "1nd"
 address = "00027e68"
 level = "code"

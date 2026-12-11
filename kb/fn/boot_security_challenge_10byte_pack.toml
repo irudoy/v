@@ -5,6 +5,32 @@ role = "service"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000055ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000055ea"
+to = "1nd:000055ea"
+count = 1
+value = 77
+
+[[symbol]]
+layout = "1nd"
+address = "000055ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000055ea"
+to = "jk78c:000055de"
+count = 1
+value = 77
+
+[[symbol]]
 layout = "7mfk"
 address = "00005600"
 level = "code"

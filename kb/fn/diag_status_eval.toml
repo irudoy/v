@@ -7,6 +7,19 @@ home = "1nd"
 block = "dtc_manager/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006d288"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006d2ac"
+to = "1me3b:0006bfce"
+count = 1
+value = 37
+
+[[symbol]]
 layout = "1me3b"
 address = "0006bfaa"
 level = "code"

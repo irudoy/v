@@ -1,5 +1,32 @@
 title = "immo/DTC fault counters saturating at 0xff"
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000ce168"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000ce168"
+to = "1me3b:000c8ff0"
+count = 1
+value = 134
+
+[[symbol]]
+layout = "1me3b"
+address = "000c8ff0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000c9082"
+to = "1nd:000bf628"
+count = 1
+value = 53
 
 [[symbol]]
 layout = "1nd"

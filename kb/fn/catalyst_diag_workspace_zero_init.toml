@@ -6,6 +6,32 @@ role = "service"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000f0bae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000f0a74"
+to = "1nd:000e58c4"
+count = 1
+value = 183
+
+[[symbol]]
+layout = "1nd"
+address = "000e59fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000e5a02"
+to = "jk78c:000c516c"
+count = 1
+value = 24
+
+[[symbol]]
 layout = "7mfk"
 address = "000a17dc"
 level = "code"

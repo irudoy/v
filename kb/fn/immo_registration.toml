@@ -5,7 +5,21 @@ marriage/registration: latches registered bits 0xFFFEB852&0x01 and \
 writes ID slots into arrays from 0xFFFEC7FA (logged value 0xFFFE880C); calls \
 immo_channel_evaluator""",
 ]
+home = "1nd"
 block = "immobilizer/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "000d72e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000d736e"
+to = "1nd:000ccf9c"
+count = 1
+value = 29
 
 [[symbol]]
 layout = "1nd"
