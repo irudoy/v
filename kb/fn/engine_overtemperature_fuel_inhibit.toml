@@ -128,6 +128,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007cad2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0007cad2"
+note = """
+Callee slot 4 of fuel_cut_coordinator checking coolant range 3..0xf1 with \
+debounce counters and dtc_report_dispatch_sh7059 (matching 1me3b:0007b3d8)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0007b3d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007b3d8"
+note = """
+Callee slot 4 of fuel_cut_coordinator checking coolant range 3..0xf1 with \
+debounce counters and dtc_report_dispatch_sh7059."""
+
+[[symbol]]
+layout = "1nd"
+address = "00076d08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00076d08"
+note = """
+Callee slot 4 of fuel_cut_coordinator checking coolant range 3..0xf1 with \
+debounce counters and dtc_report_dispatch_sh7059 (matching 1me3b:0007b3d8)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0004f494"
 

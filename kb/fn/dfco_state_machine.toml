@@ -193,6 +193,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007ddea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0007ddea"
+to = "1me3b:0007c4ce"
+count = 1
+value = 12
+
+[[symbol]]
+layout = "1me3b"
+address = "0007c4ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007c4ce"
+note = """
+Callee slot 17 of fuel_cut_coordinator executing the deceleration fuel-cut \
+state machine."""
+
+[[symbol]]
+layout = "1nd"
+address = "00077b76"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00077b76"
+note = """
+Callee slot 17 of fuel_cut_coordinator executing the deceleration fuel-cut \
+state machine (matching 1me3b:0007c4ce)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000503e0"
 

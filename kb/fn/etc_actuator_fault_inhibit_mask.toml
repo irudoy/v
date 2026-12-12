@@ -197,6 +197,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007e45a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007e45a"
+to = "1me3b:0007cab4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007cab4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007cab4"
+note = """
+Callee slot 18 of fuel_cut_coordinator producing progressive 6-cylinder cut \
+mask 0..0x3f on ETC fault."""
+
+[[symbol]]
+layout = "1nd"
+address = "00078080"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00078080"
+to = "1me3b:0007cab4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0005096c"
 

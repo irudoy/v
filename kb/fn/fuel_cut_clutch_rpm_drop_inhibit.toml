@@ -1,0 +1,52 @@
+summary = """
+Evaluates gear/clutch operating conditions and scaled speed-RPM ratio via \
+u16_distance_from_25600 for fuel-cut inhibit."""
+home = "jk78c"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0007d0a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0007d0a6"
+note = "Callee slot 13 of fuel_cut_coordinator (matching 1me3b:0007b99a)."
+
+[[symbol]]
+layout = "1me3b"
+address = "0007b99a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007b99a"
+note = "Callee slot 13 of fuel_cut_coordinator (matching jk78c:0006b7c6)."
+
+[[symbol]]
+layout = "1nd"
+address = "000772d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000772d0"
+to = "1me3b:0007b99a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0006b7c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006b7c6"
+note = "Callee slot 13 of fuel_cut_coordinator."

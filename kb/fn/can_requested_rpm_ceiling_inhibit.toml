@@ -70,6 +70,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007e5ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007e5ce"
+to = "1me3b:0007cbe2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007cbe2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007cbe2"
+note = """
+Callee slot 11 of fuel_cut_coordinator enforcing CAN-requested RPM ceiling \
+with hysteresis."""
+
+[[symbol]]
+layout = "1nd"
+address = "000781f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000781f0"
+to = "1me3b:0007cbe2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00050a60"
 

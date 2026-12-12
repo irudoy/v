@@ -1,0 +1,54 @@
+summary = """
+Evaluates secondary RPM/status threshold flags and hysteresis bit 0x02 \
+inside fuel_cut_coordinator."""
+home = "jk78c"
+role = "service"
+block = "fuel_cut/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0007e668"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007e668"
+to = "1me3b:0007cc7c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007cc7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007cc7c"
+note = "Callee slot 12 of fuel_cut_coordinator (matching jk78c:0006cb4e)."
+
+[[symbol]]
+layout = "1nd"
+address = "0007828a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00078280"
+to = "1me3b:0007cc72"
+count = 1
+value = 24
+
+[[symbol]]
+layout = "jk78c"
+address = "0006cb4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006cb4e"
+note = "Callee slot 12 of fuel_cut_coordinator."

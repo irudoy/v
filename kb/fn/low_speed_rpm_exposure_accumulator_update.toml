@@ -60,6 +60,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007cdda"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007cdda"
+to = "1me3b:0007b6d2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007b6d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007b6d2"
+note = """
+Callee slot 9 of fuel_cut_coordinator updating 16-bit low-speed RPM exposure \
+accumulator."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007701e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0007701e"
+to = "1me3b:0007b6d2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0004f7e0"
 
