@@ -7,6 +7,32 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0002ec56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0002f112"
+to = "1me3b:0002e40a"
+count = 1
+value = 4
+
+[[symbol]]
+layout = "1me3b"
+address = "0002df4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0002e40a"
+to = "1nd:0002b616"
+count = 1
+value = 4
+
+[[symbol]]
 layout = "1nd"
 address = "0002b176"
 level = "code"

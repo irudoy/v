@@ -4,6 +4,45 @@ ffff8005, followed by ffff8006/ffff8007) read by big-endian word reader, \
 checksum verifier, SID 0x3b, and SID 0xA0 handlers."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffee1d1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003df1c"
+to = "1me3b:0003cf7c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffedb21"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00038ea6"
+to = "7mfk:00030586"
+count = 1
+value = 16
+
+[[symbol]]
+layout = "1nd"
+address = "fffed989"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00039f30"
+to = "1ek7a:0003df1c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff8005"
 former = ["airborne-leech/ram/7mfk-ffff8005"]

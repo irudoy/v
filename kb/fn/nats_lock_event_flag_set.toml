@@ -7,6 +7,19 @@ role = "service"
 block = "immobilizer/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e3ece"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0002ec5a"
+to = "1me3b:0002df52"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "1me3b"
 address = "000d9b6e"
 level = "code"

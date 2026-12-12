@@ -3,9 +3,49 @@ Converts the percent coordinate of vvel_load_coordinate_publisher_validation \
 times 655.36, clamped to 0..65535, and looks up vvel_load_surface_validation \
 by second speed word ffff11bc and that coordinate."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
 former = ["vvel_load_surface_lookup_ch2"]
+
+[[symbol]]
+layout = "1ek7a"
+address = "00052f1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00052f1a"
+to = "1me3b:00051c26"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00051c26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00051b58"
+to = "jk78c:00047bae"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "0004ddce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0004dd00"
+to = "1me3b:00051b58"
+count = 1
+value = 1
 
 [[symbol]]
 layout = "jk78c"

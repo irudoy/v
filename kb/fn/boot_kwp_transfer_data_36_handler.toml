@@ -5,6 +5,27 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000015cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000015f8"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:000016fc via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00001734"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to jk78c:000016fc via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00001da8"
 level = "code"

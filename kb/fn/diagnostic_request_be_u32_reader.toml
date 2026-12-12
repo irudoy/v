@@ -42,6 +42,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00038a7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00039ac8"
+to = "1me3b:00038b4c"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1me3b"
+address = "00037afe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00038b4c"
+to = "jk78c:00033b10"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "00034aee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00035b3c"
+to = "1me3b:00038b4c"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f2d4"
 former = ["lively-muskox/fn/7mfk-0002f2d4"]

@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00038904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00038908"
+note = """
+Unique caller of homologous factory_periodic_watch_stream_tick/fn (site \
+1ek7a:00038908), matching 1me3b:00037988."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00037988"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003798c"
+note = """
+Unique caller of homologous factory_periodic_watch_stream_tick/fn (site \
+1me3b:0003798c), matching jk78c:00032b5c."""
+
+[[symbol]]
+layout = "1nd"
+address = "00034978"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0003497c"
+note = """
+Unique caller of homologous factory_periodic_watch_stream_tick/fn (site \
+1nd:0003497c), matching 1me3b:00037988."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f1d8"
 level = "code"

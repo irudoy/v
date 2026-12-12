@@ -7,6 +7,45 @@ role = "kernel"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00038970"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00039a30"
+to = "1me3b:00038ab4"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1me3b"
+address = "000379f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00038a16"
+to = "jk78c:00033a58"
+count = 1
+value = 1
+
+[[symbol]]
+layout = "1nd"
+address = "000349e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00035aa4"
+to = "1me3b:00038ab4"
+count = 1
+value = 2
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f258"
 level = "code"

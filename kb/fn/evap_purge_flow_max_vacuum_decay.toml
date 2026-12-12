@@ -7,6 +7,45 @@ role = "service"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00116b6a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:001170ba"
+to = "1me3b:001030a4"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1me3b"
+address = "00102b46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:001030a4"
+to = "jk78c:000d2434"
+count = 1
+value = 2
+
+[[symbol]]
+layout = "1nd"
+address = "000f6c98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000f6c98"
+to = "1me3b:00102b46"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000ad73e"
 level = "code"

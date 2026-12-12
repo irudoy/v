@@ -5,9 +5,49 @@ percent coordinate, and returns the fraction times \
 vvel_load_speed_curve_validation at second speed word ffff11bc times 1e-7, \
 capped at 0.0025."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
 former = ["vvel_load_speed_product_ch2"]
+
+[[symbol]]
+layout = "1ek7a"
+address = "00052ea6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00052ea6"
+to = "1me3b:00051bb2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00051bb2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00051b04"
+to = "jk78c:00047b76"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "0004dd5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0004dcac"
+to = "1me3b:00051b04"
+count = 1
+value = 0
 
 [[symbol]]
 layout = "jk78c"

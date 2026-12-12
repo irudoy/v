@@ -5,6 +5,71 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00001924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000019b8"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00001504 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000019c2"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00001504 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000020e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0000217e"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1ek7a:00001924 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00002188"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1ek7a:00001924 via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "000020e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00002178"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000020e8 via \
+boot_ecu_id_record_header_lookup/fn, boot_kwp_nrc_error_code_latch/fn, \
+boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00002124"
+note = """
+Multi-anchor homology (6 shared, J=1.00) to 1me3b:000020e8 via \
+boot_ecu_id_record_header_lookup/fn, boot_kwp_nrc_error_code_latch/fn, \
+boot_kwp_response_finalize_and_queue/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00001504"
 level = "code"

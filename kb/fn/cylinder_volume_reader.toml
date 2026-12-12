@@ -3,7 +3,54 @@ Converts the crank-angle argument of the float model root into the cylinder \
 volume: it looks up cylinder_volume_curve at |360 - fr4| degrees, capped at \
 360, and stores the result times 2e-8 at ffffa370. 1ND and 1ME3B perform \
 this lookup inline in the root."""
+home = "jk78c"
 block = "ignition_timing/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005f4f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005f500"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00057d3a via \
+cylinder_volume_crank_angle_axis/axis, explicit_1d_word_32_lookup/fn, \
+cylinder_volume_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005f502"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00057d3a via \
+cylinder_volume_crank_angle_axis/axis, explicit_1d_word_32_lookup/fn, \
+cylinder_volume_curve/tbl."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005b67c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005b684"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00057d3a via \
+cylinder_volume_crank_angle_axis/axis, explicit_1d_word_32_lookup/fn, \
+cylinder_volume_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005b686"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:00057d3a via \
+cylinder_volume_crank_angle_axis/axis, explicit_1d_word_32_lookup/fn, \
+cylinder_volume_curve/tbl."""
 
 [[symbol]]
 layout = "jk78c"

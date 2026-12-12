@@ -5,6 +5,19 @@ role = "kernel"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00001490"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00001604"
+to = "jk78c:00001732"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "1me3b"
 address = "000015cc"
 level = "code"

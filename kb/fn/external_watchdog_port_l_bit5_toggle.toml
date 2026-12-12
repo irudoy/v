@@ -12,6 +12,48 @@ sections = ["Recovered periodic entries"]
 anchor = "FUN_000296D6"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0002d9e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0002d9e0"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+factory_flash_kernel_ram_download_loop/fn at 1ek7a:000396b4, matching \
+jk78c:000296d6."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0002ce40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002ce40"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+factory_flash_kernel_ram_download_loop/fn at 1me3b:00038738, matching \
+jk78c:000296d6."""
+
+[[symbol]]
+layout = "1nd"
+address = "0002a0ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002a0ec"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+factory_flash_kernel_ram_download_loop/fn at 1nd:00035728, matching \
+jk78c:000296d6."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00027802"
 level = "code"

@@ -5,6 +5,45 @@ kwp_response_pending_nrc78_scheduler)."""
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffee4af"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003dcfc"
+to = "1me3b:0003cd60"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeddff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00038ea6"
+to = "7mfk:00030586"
+count = 1
+value = 16
+
+[[symbol]]
+layout = "1nd"
+address = "fffedc67"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00039d10"
+to = "1ek7a:0003dcfc"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff82e3"
 level = "code"

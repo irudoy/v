@@ -7,6 +7,48 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039d24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00039d24"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+factory_flash_kernel_ram_download_loop/fn at 1ek7a:0003969c, matching \
+jk78c:00033cfc."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00038da8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00038da8"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+factory_flash_kernel_ram_download_loop/fn at 1me3b:00038720, matching \
+jk78c:00033cfc."""
+
+[[symbol]]
+layout = "1nd"
+address = "00035d98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00035d98"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+factory_flash_kernel_ram_download_loop/fn at 1nd:00035710, matching \
+jk78c:00033cfc."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00030484"
 level = "code"

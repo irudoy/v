@@ -7,6 +7,48 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039cf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00039cf8"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+factory_periodic_watch_define_service_a0/fn at 1ek7a:000397e4, matching \
+jk78c:00033ccc."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00038d7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00038d7c"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+factory_periodic_watch_define_service_a0/fn at 1me3b:00038868, matching \
+jk78c:00033ccc."""
+
+[[symbol]]
+layout = "1nd"
+address = "00035d6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00035d6c"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+factory_periodic_watch_define_service_a0/fn at 1nd:00035858, matching \
+jk78c:00033ccc."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00030454"
 level = "code"
