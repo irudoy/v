@@ -76,16 +76,17 @@ supports = "identity"
 
 [[symbol]]
 layout = "1ek7a"
-address = "000970e6"
+address = "00084f80"
 level = "code"
+former = ["transient_hysteresis_state_update/fn/1ek7a-000970e6"]
 
 [[symbol.evidence]]
 kind = "masked-match"
 supports = "homology"
-at = "1ek7a:000970e6"
+at = "1ek7a:00084f80"
 to = "1me3b:00083b34"
 count = 1
-value = 13
+value = 19
 
 [[symbol]]
 layout = "1me3b"

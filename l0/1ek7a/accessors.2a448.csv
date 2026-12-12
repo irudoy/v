@@ -1,6 +1,6 @@
 kernel,wrapper,slot,accessor,callsite,func,bt_r4,bt_r5,bt_r6,df_r4,df_r5,df_r6,df_r7,k4,k5,k6,k7,verdict,branch
 0002a448,0002a448,,000342c0,00034a46,orig,0000a2ac,0001418e,,0000a2ac,0001418e,000141ae,,pool,pool,slice,dyn,df_only,
-0002a448,0002a448,,00049894,00049d40,recovered,0000a2ac,,,0000a2ac,0001418e,000141ae,,pool,slice,slice,dyn,df_only,
+0002a448,0002a448,,00049894,00049d40,orig,0000a2ac,,,0000a2ac,0001418e,000141ae,,pool,slice,slice,dyn,df_only,
 0002a448,0002a448,,00075b08,00075bf2,orig,0000ab2c,,00013bc6,0000ab2c,00013bd6,00013bc6,,pool,slice,pool,dyn,df_only,
 0002a448,0002a448,,00075b08,00075d24,orig,0000ae2c,,00013bc6,0000ae2c,00013bd6,00013bc6,,pool,slice,pool,dyn,df_only,
 0002a448,0002a448,,00075b08,00075f7a,orig,0000aa2c,,,0000aa2c,00013bd6,00013bc6,,pool,slice,slice,dyn,df_only,
@@ -22,7 +22,7 @@ kernel,wrapper,slot,accessor,callsite,func,bt_r4,bt_r5,bt_r6,df_r4,df_r5,df_r6,d
 0002a448,0002a448,,00075b08,00076f6c,orig,0000b62c,,,0000b62c,00013bd6,00013bc6,,pool,pool,pool,dyn,df_only,
 0002a448,0002a448,,00075b08,00076f7e,orig,0000b52c,,,0000b52c,00013bd6,00013bc6,,pool,pool,pool,dyn,df_only,
 0002a448,0002a448,00034c1c,000342c0,00034a24,orig,0000a1ac,0001418e,,0000a1ac,0001418e,000141ae,,pool,pool,pool,dyn,df_only,
-0002a448,0002a448,00049ea8,00049894,00049d1e,recovered,0000a1ac,,,0000a1ac,0001418e,000141ae,,pool,pool,pool,dyn,df_only,
+0002a448,0002a448,00049ea8,00049894,00049d1e,orig,0000a1ac,,,0000a1ac,0001418e,000141ae,,pool,pool,pool,dyn,df_only,
 0002a448,0002a448,00075c98,00075b08,00075ba0,orig,0000aa2c,,00013bc6,0000aa2c,00013bd6,00013bc6,,pool,slice,pool,dyn,df_only,
 0002a448,0002a448,00075c98,00075b08,00075bb4,orig,0000ab2c,,00013bc6,0000ab2c,00013bd6,00013bc6,,pool,slice,pool,dyn,df_only,
 0002a448,0002a448,00075c98,00075b08,00075bd8,orig,0000aa2c,,00013bc6,0000aa2c,00013bd6,00013bc6,,pool,slice,pool,dyn,df_only,
