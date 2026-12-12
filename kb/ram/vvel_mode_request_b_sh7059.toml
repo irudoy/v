@@ -24,6 +24,20 @@ level = "code"
 kind = "l0"
 at = "1me3b:00061f4c"
 
+[[symbol]]
+layout = "1nd"
+address = "fffef5aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0005df2e"
+note = """
+Intra-function aligned load (7-word block) inside homologous \
+vvel_mode_entry_sh7059/fn (1nd:0005deaa), matching 1me3b:fffef54a at \
+1me3b:00061b64."""
+
 [[link]]
 type = "reader"
 to = "vvel_mode_branch_state_sh7059/fn"

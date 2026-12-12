@@ -27,6 +27,20 @@ kind = "rom-bytes"
 at = "1me3b:000dad18"
 value = "d113d5146e102520652c67ec3577d7128924a0282760"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe83d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d07a2"
+note = """
+Intra-function aligned literal (16-word block) inside homologous \
+intake_cvtc_diag_coordinator_sh7059/fn (1nd:000d0308), matching \
+1me3b:fffe839f at 1me3b:000dad26."""
+
 [[link]]
 type = "reader"
 to = "intake_cvtc_timing_qualifier_sh7059/fn"

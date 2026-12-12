@@ -3,6 +3,33 @@ width = 16
 signed = false
 
 [[symbol]]
+layout = "1me3b"
+address = "fffff720"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0000258c"
+note = """
+Intra-function aligned literal (11-word block) inside homologous \
+boot_sh7058_pfc_and_gpio_init/fn (1me3b:0000258c), matching 7mfk:fffff720 at \
+7mfk:0000258c."""
+
+[[symbol]]
+layout = "1nd"
+address = "fffff720"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0000258c"
+to = "1me3b:0000258c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "fffff720"
 level = "code"

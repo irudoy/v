@@ -3,6 +3,33 @@ width = 8
 signed = false
 
 [[symbol]]
+layout = "1me3b"
+address = "fffff019"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00002778"
+note = """
+Intra-function aligned store (72-word block) inside homologous \
+boot_sci3_subcpu_link_init_handshake/fn (1me3b:00002724), matching \
+7mfk:fffff019 at 7mfk:00002780."""
+
+[[symbol]]
+layout = "1nd"
+address = "fffff019"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00002724"
+to = "1me3b:00002724"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "fffff019"
 level = "code"

@@ -41,6 +41,19 @@ at = "1me3b:000e5a14"
 value = "62602228"
 note = "Exact qualifying load and adjacent operation."
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9bf9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000f00b2"
+to = "1ek7a:0010ffc2"
+count = 1
+value = "mnemonic"
+
 [[link]]
 type = "reader"
 to = "cam_phase_event_count_qualifier_jk78c/fn"

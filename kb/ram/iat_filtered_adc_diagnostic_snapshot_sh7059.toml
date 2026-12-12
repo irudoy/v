@@ -35,6 +35,20 @@ value = "394c74fc8591324c65918121e001740c40182251314c6283470b7066"
 kind = "l0"
 at = "1me3b:000f7a44"
 
+[[symbol]]
+layout = "1nd"
+address = "fffe9792"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000eb264"
+note = """
+Intra-function aligned load (7-word block) inside homologous \
+iat_circuit_reports_sh7059/fn (1nd:000eb16c), matching 1me3b:fffe97be at \
+1me3b:000f7a94."""
+
 [[link]]
 type = "copy"
 to = "sh7059_iat_filtered_adc/ram"

@@ -2,6 +2,20 @@ home = "jk00c"
 width = 8
 
 [[symbol]]
+layout = "1me3b"
+address = "fffeb996"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0013402a"
+note = """
+Intra-function aligned store (6-word block) inside homologous \
+consult_actuator_test/fn (1me3b:0013339c), matching 1nd:fffeb832 at \
+1nd:00126cbe."""
+
+[[symbol]]
 layout = "1nd"
 address = "fffeb832"
 level = "code"

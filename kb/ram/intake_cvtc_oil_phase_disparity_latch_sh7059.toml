@@ -25,6 +25,20 @@ level = "code"
 kind = "l0"
 at = "1me3b:0011bd7a"
 
+[[symbol]]
+layout = "1nd"
+address = "fffeb89c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d0604"
+note = """
+Intra-function aligned load (8-word block) inside homologous \
+intake_cvtc_diag_coordinator_sh7059/fn (1nd:000d0308), matching \
+1me3b:fffeba05 at 1me3b:000dab88."""
+
 [[link]]
 type = "reader"
 to = "intake_cvtc_diag_coordinator_sh7059/fn"

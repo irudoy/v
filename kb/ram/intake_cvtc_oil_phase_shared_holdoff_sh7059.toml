@@ -25,6 +25,20 @@ level = "code"
 kind = "l0"
 at = "1me3b:000daade"
 
+[[symbol]]
+layout = "1nd"
+address = "fffeba76"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d054e"
+note = """
+Intra-function aligned store (6-word block) inside homologous \
+intake_cvtc_diag_coordinator_sh7059/fn (1nd:000d0308), matching \
+1me3b:fffebbf1 at 1me3b:000daade."""
+
 [[link]]
 type = "depends"
 to = "sh7059_scheduler_tick/fn"

@@ -27,6 +27,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffebd27"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011ee52"
+note = """
+Intra-function aligned load (11-word block) inside homologous \
+evap_leak_global_inhibit_and_dtc_gate/fn (1ek7a:0011ea58), matching \
+1nd:fffeb82f at 1nd:000feebc."""
+
+[[symbol]]
 layout = "1me3b"
 address = "fffeb992"
 level = "code"

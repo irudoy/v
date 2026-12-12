@@ -5,6 +5,46 @@ startup_primary_ram_initializer 00027b04)."""
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "ffff1c24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00146c7c"
+to = "1me3b:00126528"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "ffff06dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0012656c"
+note = """
+Intra-function aligned load (8-word block) inside homologous \
+stock_isr_helper/fn (1me3b:00126528), matching 7mfk:ffffa314 at \
+7mfk:000c6b96."""
+
+[[symbol]]
+layout = "1nd"
+address = "ffff0608"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00119f58"
+to = "1ek7a:00146c7c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffffa314"
 level = "code"

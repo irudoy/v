@@ -21,6 +21,19 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1nd"
+address = "fffeb88f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000cf808"
+to = "7mfk:0008d7d6"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff4201"
 former = ["smart-donkey/ram/7mfk-ffff4201"]
