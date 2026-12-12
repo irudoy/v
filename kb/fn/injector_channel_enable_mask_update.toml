@@ -92,6 +92,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007f518"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007f518"
+to = "1me3b:0007e4a4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007e4a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007e4a4"
+note = """
+Lockstep injector channel enable mask callee of \
+injection_duration_pipeline_dispatch (matching jk78c:0006dfb4)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00079a9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00079a9c"
+to = "1me3b:0007e4a4"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00052034"
 former = ["burrowing-muskox/fn/7mfk-00052034"]

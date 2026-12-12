@@ -7,6 +7,45 @@ role = "dispatch"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006e65c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0006e65c"
+to = "1me3b:0006d348"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0006d348"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006d348"
+note = """
+Lockstep callee slot 8 of idle_air_periodic_coordinator (matching \
+jk78c:0005ea58)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00069210"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00069210"
+to = "1me3b:0006d348"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0004626c"
 level = "code"

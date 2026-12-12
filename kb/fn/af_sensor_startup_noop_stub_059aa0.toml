@@ -7,6 +7,45 @@ role = "init"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00089004"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00089004"
+to = "1me3b:00087528"
+count = 1
+value = 107
+
+[[symbol]]
+layout = "1me3b"
+address = "00087528"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00087528"
+note = """
+Lockstep callee slot 0 of normal_startup_state_initialize (matching \
+jk78c:00075f34)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00082c18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00082c18"
+to = "1me3b:00087528"
+count = 1
+value = 107
+
+[[symbol]]
 layout = "7mfk"
 address = "00059aa0"
 level = "code"

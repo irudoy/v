@@ -7,6 +7,32 @@ role = "service"
 block = "fuel_quantity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007fe76"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007fe76"
+to = "1me3b:0007edfe"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007edfe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007edfe"
+note = """
+Lockstep fuel-film mass integrator callee of \
+injection_duration_pipeline_dispatch (matching jk78c:0006e630)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0005262e"
 level = "code"

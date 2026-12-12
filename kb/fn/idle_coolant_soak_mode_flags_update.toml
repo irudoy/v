@@ -80,3 +80,16 @@ at = "jk00d:0004523c"
 to = "7mfk:00044448"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0005d9c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005d9c4"
+note = """
+Lockstep callee slot 2 of idle_air_periodic_coordinator (52 vs 51 insns) \
+(matching 1me3b:0006c218)."""

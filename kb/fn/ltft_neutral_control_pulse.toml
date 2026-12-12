@@ -9,6 +9,45 @@ role = "driver"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00086cf2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00086cf2"
+note = """
+Lockstep callee slot 4 of ltft_two_bank_coordinator (matching \
+1me3b:0008524a)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0008524a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0008524a"
+note = """
+Lockstep callee slot 4 of ltft_two_bank_coordinator (matching \
+jk78c:00073e78)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0008091e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0008091e"
+to = "1me3b:0008524a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00057900"
 

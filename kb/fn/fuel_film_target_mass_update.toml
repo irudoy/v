@@ -7,6 +7,45 @@ role = "service"
 block = "fuel_quantity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007fe28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007fe28"
+to = "1me3b:0007edb0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007edb0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007edb0"
+note = """
+Lockstep fuel-film target mass callee of \
+injection_duration_pipeline_dispatch (matching jk78c:0006e5d0)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007a45c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0007a45c"
+to = "1me3b:0007edb0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000525d8"
 level = "code"

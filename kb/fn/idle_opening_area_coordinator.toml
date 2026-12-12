@@ -6,6 +6,32 @@ role = "dispatch"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0006fc12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006fc12"
+note = """
+Lockstep callee slot 14 of idle_air_periodic_coordinator (matching \
+jk78c:00060b08)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006b80a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0006b80a"
+to = "1me3b:0006fc12"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00047732"
 level = "code"

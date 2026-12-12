@@ -45,6 +45,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000806ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000806ce"
+to = "1me3b:0007f65a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007f65a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007f65a"
+note = """
+Lockstep fuel channel subtractive adjustment callee of \
+injection_duration_pipeline_dispatch (matching jk78c:0006eeca)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007acce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0007acce"
+to = "1me3b:0007f65a"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00052de8"
 former = ["venomous-rook/fn/7mfk-00052de8"]

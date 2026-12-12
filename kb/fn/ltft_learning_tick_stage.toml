@@ -83,3 +83,16 @@ at = "jk00d:00059b94"
 to = "7mfk:00057c78"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "000741c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000741c6"
+note = """
+Lockstep callee slot 9 of ltft_two_bank_coordinator (46 vs 48 insns) \
+(matching 1me3b:000855c0)."""

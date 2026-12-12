@@ -7,6 +7,45 @@ role = "init"
 block = "pedal/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000a88fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000a88fc"
+to = "1me3b:000a4cec"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000a4cec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000a4cec"
+note = """
+Lockstep APP closed-learn startup init callee of \
+normal_startup_state_initialize (matching jk78c:0008da70)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0009ed30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0009ed30"
+to = "1me3b:000a4cec"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0006f330"
 level = "code"

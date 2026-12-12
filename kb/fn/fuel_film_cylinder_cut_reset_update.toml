@@ -7,6 +7,45 @@ role = "service"
 block = "fuel_quantity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00080f9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00080f9c"
+to = "1me3b:0007ff20"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007ff20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007ff20"
+note = """
+Lockstep fuel-film cylinder cut reset callee of \
+injection_duration_pipeline_dispatch (matching jk78c:0006f598)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007b45c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0007b45c"
+to = "1me3b:0007ff20"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000534d0"
 level = "code"

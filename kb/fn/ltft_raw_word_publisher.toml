@@ -344,6 +344,19 @@ kind = "l0"
 supports = "identity"
 at = "jk00d:00059b46"
 
+[[symbol]]
+layout = "jk78c"
+address = "000740e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000740e8"
+note = """
+Lockstep callee slots 6 and 8 of ltft_two_bank_coordinator (74 vs 75 insns) \
+(matching 1me3b:000854f0)."""
+
 [[link]]
 type = "depends"
 to = "nissan_sid22_read_data_by_identifier/fn"

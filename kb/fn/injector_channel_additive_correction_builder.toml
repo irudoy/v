@@ -36,6 +36,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007b5a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0007b5a4"
+to = "1me3b:00079ebc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00079ebc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00079ebc"
+note = """
+Lockstep injector channel additive correction callee of \
+injection_duration_pipeline_dispatch (matching jk78c:0006a24c)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00075844"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00075844"
+to = "1me3b:00079ebc"
+count = 1
+value = 29
+
+[[symbol]]
 layout = "7mfk"
 address = "0004e614"
 former = ["lime-ape/fn/7mfk-0004e614"]

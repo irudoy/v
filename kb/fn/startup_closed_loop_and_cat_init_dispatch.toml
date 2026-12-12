@@ -5,6 +5,19 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00036bb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00036bb8"
+note = """
+Lockstep startup closed-loop and CAN init callee of \
+normal_startup_state_initialize (matching 1me3b:00035d3c)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00035d3c"
 level = "code"

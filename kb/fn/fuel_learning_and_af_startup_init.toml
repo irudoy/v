@@ -7,6 +7,45 @@ role = "init"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00088804"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00088804"
+note = """
+Lockstep fuel learning and A/F startup init callee of \
+normal_startup_state_initialize (matching 1me3b:00086d68)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00086d68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00086d68"
+note = """
+Lockstep fuel learning and A/F startup init callee of \
+normal_startup_state_initialize (matching jk78c:00075868)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00082434"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00082434"
+note = """
+Lockstep fuel learning and A/F startup init callee of \
+normal_startup_state_initialize (matching 1me3b:00086d68)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00059298"
 level = "code"

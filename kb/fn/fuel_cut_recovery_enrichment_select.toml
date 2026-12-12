@@ -7,6 +7,45 @@ role = "service"
 block = "fuel_quantity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0008061a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0008061a"
+to = "1me3b:0007f5a6"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0007f5a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007f5a6"
+note = """
+Lockstep fuel-cut recovery enrichment callee of \
+injection_duration_pipeline_dispatch (matching jk78c:0006edd6)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007ac1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0007ac1a"
+to = "1me3b:0007f5a6"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00052cee"
 level = "code"

@@ -12,8 +12,48 @@ The K-Value takes the multiplier position that it holds in the JK08A primary \
 BFS calculation.""",
 ]
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00048cac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00048cac"
+to = "1me3b:00047998"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00047998"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00047998"
+note = """
+Lockstep fill BFS word producer callee of normal_startup_state_initialize \
+(matching jk78c:0003ff8a)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00044370"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00044370"
+to = "1me3b:00047998"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

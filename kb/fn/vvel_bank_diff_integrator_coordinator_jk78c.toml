@@ -2,6 +2,7 @@ summary = """
 Called from ltft_two_bank_coordinator (entry 67): runs the VVEL \
 bank-difference integrator chain 00080ed6..00081040 while ROM8[0x8957].bit7 \
 is clear, else writes ROM16[0x8c6c] (0) to 0xffff5e8e."""
+home = "jk78c"
 block = "vvel/block"
 
 [[source]]
@@ -10,6 +11,45 @@ path = "defs/analysis/can/JK78C.can.md"
 sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
 sections = ["Producers of the transmit words"]
 anchor = "FUN_00081126"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00094f38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00094f38"
+to = "1me3b:0009366c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0009366c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0009366c"
+note = """
+Lockstep callee slot 24 of ltft_two_bank_coordinator (matching \
+jk78c:00081126)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0008eb68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0008eb68"
+to = "1me3b:0009366c"
+count = 1
+value = 12
 
 [[symbol]]
 layout = "jk78c"

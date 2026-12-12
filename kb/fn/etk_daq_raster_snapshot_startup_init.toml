@@ -5,6 +5,45 @@ role = "init"
 block = "scheduler/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0015b3e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0015b3e4"
+to = "1me3b:00139b08"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00139b08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00139b08"
+note = """
+Lockstep ETK DAQ raster snapshot startup init callee of \
+normal_startup_state_initialize (matching jk78c:000fe8c4)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0012c6d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0012c6d4"
+to = "1me3b:00139b08"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000d1dd4"
 level = "code"

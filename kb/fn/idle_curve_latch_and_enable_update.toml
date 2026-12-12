@@ -57,6 +57,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0006ca1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0006ca1e"
+to = "1me3b:0006b750"
+count = 1
+value = 16
+
+[[symbol]]
+layout = "1me3b"
+address = "0006b750"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0006b750"
+note = """
+Lockstep callee slot 1 of idle_air_periodic_coordinator (matching \
+jk78c:0005d068)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006747a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0006747a"
+note = """
+Lockstep callee slot 1 of idle_air_periodic_coordinator (matching \
+1me3b:0006b750)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00043aee"
 former = ["opalescent-mushroom/fn/7mfk-00043aee"]
