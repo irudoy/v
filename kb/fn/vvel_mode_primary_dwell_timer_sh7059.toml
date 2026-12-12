@@ -1,0 +1,43 @@
+summary = """
+Maintains the saturating 16-bit VVEL active-mode dwell timer gated by state \
+enable and reset flags."""
+home = "1me3b"
+role = "service"
+block = "vvel/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00061f2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00061f2e"
+to = "1me3b:00060c3a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00060c3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00060c3a"
+note = "Callee slot 3 of vvel_mode_machine_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "0005cdbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005cdbe"
+to = "1me3b:00060c3a"
+count = 1
+value = "mnemonic"

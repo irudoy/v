@@ -1,0 +1,30 @@
+summary = """
+Clears active VVEL substate flags (states 1..3) and resets the substate \
+selector bytes on mode exit."""
+home = "1me3b"
+role = "service"
+block = "vvel/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00063002"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00063002"
+to = "1me3b:00061d0e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00061d0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00061d0e"
+note = "Callee slot 9 of vvel_mode_machine_sh7059."

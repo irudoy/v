@@ -1,0 +1,45 @@
+summary = """
+Transfers the active dwell latch into failsafe state and increments the \
+saturating 16-bit failsafe dwell counter."""
+home = "1me3b"
+role = "service"
+block = "vvel/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000621a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000621a0"
+to = "1me3b:00060eac"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00060eac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00060eac"
+note = """
+Inner callee of vvel_mode_failsafe_enter_sh7059 and \
+vvel_mode_failsafe_fsm_sh7059."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005d00e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005d00e"
+to = "1me3b:00060eac"
+count = 1
+value = "mnemonic"

@@ -1,0 +1,43 @@
+summary = """
+Checks dual-bank VVEL lift recovery thresholds and dispatches recovery \
+events 2, 3, or 11."""
+home = "1me3b"
+role = "service"
+block = "vvel/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00061df4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00061df4"
+to = "1me3b:00060b00"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00060b00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00060b00"
+note = "Inner callee of vvel_mode_active_fsm_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "0005cc80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0005cc3a"
+to = "1me3b:00060aba"
+count = 1
+value = 38

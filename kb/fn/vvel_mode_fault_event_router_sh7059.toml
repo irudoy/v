@@ -1,0 +1,43 @@
+summary = """
+Evaluates VVEL fault flags and lift/load thresholds to dispatch transition \
+events 10 or 4 to the active/failsafe FSMs."""
+home = "1me3b"
+role = "service"
+block = "vvel/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00061eae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00061eae"
+to = "1me3b:00060bba"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00060bba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00060bba"
+note = "Callee slot 4 of vvel_mode_machine_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "0005cd3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0005cd34"
+to = "1me3b:00060bb2"
+count = 1
+value = 24
