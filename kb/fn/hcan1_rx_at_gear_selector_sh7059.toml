@@ -1,0 +1,39 @@
+summary = """
+Unpacks two 12-bit drivetrain words (+0x70..+0x72) and AT gear selector \
+range nibble (+0x73) from HCAN1 RX buffer."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00142924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00142924"
+note = "Callee slot 6 of sh7059_hcan1_rx_dispatch (matching 1me3b:001222a4)."
+
+[[symbol]]
+layout = "1me3b"
+address = "001222a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001222a4"
+note = "Callee slot 6 of sh7059_hcan1_rx_dispatch."
+
+[[symbol]]
+layout = "1nd"
+address = "00115fe0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00115fe0"
+note = "Callee slot 6 of sh7059_hcan1_rx_dispatch (matching 1me3b:001222a4)."

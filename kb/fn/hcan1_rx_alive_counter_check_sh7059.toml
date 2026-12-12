@@ -1,0 +1,41 @@
+summary = """
+Validates 2-bit HCAN1 RX alive counter increments (1..4), debounces missing \
+frames, and latches the timeout fault bit."""
+home = "1me3b"
+role = "service"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00142202"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00142202"
+note = "Callee slot 12 of sh7059_hcan1_rx_dispatch (matching 1me3b:00121bc2)."
+
+[[symbol]]
+layout = "1me3b"
+address = "00121bc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00121bc2"
+note = "Callee slot 12 of sh7059_hcan1_rx_dispatch."
+
+[[symbol]]
+layout = "1nd"
+address = "001159c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:001159c0"
+to = "1me3b:00121bc2"
+count = 1
+value = "mnemonic"

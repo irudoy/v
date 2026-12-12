@@ -1,0 +1,30 @@
+summary = """
+Demultiplexes HCAN1 RX payload byte (+0x79) into destination slots selected \
+by mux ID byte (+0x18)."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "00121a08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00121a08"
+note = "Callee slot 9 of sh7059_hcan1_rx_dispatch."
+
+[[symbol]]
+layout = "1nd"
+address = "001157e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:001157e6"
+to = "1me3b:00121a08"
+count = 1
+value = "mnemonic"

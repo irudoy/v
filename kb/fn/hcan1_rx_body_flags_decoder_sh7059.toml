@@ -1,0 +1,43 @@
+summary = """
+Unpacks BCM/body status bitfields from HCAN1 RX buffer offsets +0xca..+0xcb \
+when option bits are enabled."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00142332"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00142332"
+to = "1me3b:00121cec"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00121cec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00121cec"
+note = "Callee slot 1 of sh7059_hcan1_rx_dispatch."
+
+[[symbol]]
+layout = "1nd"
+address = "00115ac0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00115ab2"
+to = "1me3b:00121cde"
+count = 1
+value = 26

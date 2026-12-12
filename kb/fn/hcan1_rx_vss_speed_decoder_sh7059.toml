@@ -1,0 +1,30 @@
+summary = """
+Decodes 16-bit big-endian vehicle speed from HCAN1 RX buffer +0x6a..+0x6b \
+with 0xffff invalid guard and fixed-point scaling."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0014255c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0014255c"
+to = "1me3b:00121ef8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00121ef8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00121ef8"
+note = "Callee slot 2 of sh7059_hcan1_rx_dispatch."

@@ -1,0 +1,41 @@
+summary = """
+Unpacks three 16-bit speed words (+0x34..+0x39), 4-bit rolling counter \
+delta, and 3-bit mode field (+0x3a) from HCAN1 RX buffer."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00142c50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00142c50"
+to = "1me3b:001225fe"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "001225fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001225fe"
+note = "Callee slot 7 of sh7059_hcan1_rx_dispatch."
+
+[[symbol]]
+layout = "1nd"
+address = "001162c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:001162c0"
+note = "Callee slot 7 of sh7059_hcan1_rx_dispatch (matching 1me3b:001225fe)."

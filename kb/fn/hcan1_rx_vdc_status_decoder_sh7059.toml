@@ -1,0 +1,39 @@
+summary = """
+Unpacks VDC/ABS status byte (+0x66) and bitfield flags (+0x67) from HCAN1 RX \
+buffer."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00142cd2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00142cd2"
+note = "Callee slot 8 of sh7059_hcan1_rx_dispatch (matching 1me3b:00122680)."
+
+[[symbol]]
+layout = "1me3b"
+address = "00122680"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00122680"
+note = "Callee slot 8 of sh7059_hcan1_rx_dispatch."
+
+[[symbol]]
+layout = "1nd"
+address = "00116330"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00116330"
+note = "Callee slot 8 of sh7059_hcan1_rx_dispatch (matching 1me3b:00122680)."

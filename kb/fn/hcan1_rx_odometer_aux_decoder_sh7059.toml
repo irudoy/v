@@ -1,0 +1,30 @@
+summary = """
+Unpacks 16-bit word (+0x86..+0x87), status bit 0x20 (+0x88), and auxiliary \
+byte (+0x8a) from HCAN1 RX buffer."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "00122048"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00122048"
+note = "Callee slot 4 of sh7059_hcan1_rx_dispatch."
+
+[[symbol]]
+layout = "1nd"
+address = "00115d74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00115d74"
+to = "1me3b:00122048"
+count = 1
+value = "mnemonic"

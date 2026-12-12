@@ -1,0 +1,30 @@
+summary = """
+Unpacks cruise/chassis control switch request flags (+0x0f..+0x10) from \
+HCAN1 RX buffer when option bits are enabled."""
+home = "1me3b"
+role = "accessor"
+block = "can_network/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "001432b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:001432b8"
+to = "1me3b:00122c3c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00122c3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00122c3c"
+note = "Callee slot 11 of sh7059_hcan1_rx_dispatch."
