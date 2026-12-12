@@ -6,6 +6,32 @@ role = "dispatch"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0007ffb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0007ffb4"
+to = "jk78c:0006f628"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "0007b4f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0007b4f0"
+to = "jk78c:0006f628"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00053560"
 level = "code"

@@ -7,6 +7,42 @@ role = "service"
 block = "analog_inputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004a7d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004a7d8"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:0002205c -> 0004a7d8 (gap=5, \
+insns 114->113, shared_anchors=0) aligned with jk78c:000219e8 -> 0004261c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0002205c"
+value = "0004a7d8"
+
+[[symbol]]
+layout = "1nd"
+address = "000472d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000472d0"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00021fec -> 000472d0 (gap=1, \
+insns 113->112, shared_anchors=2) aligned with 1me3b:0002205c -> 0004a7d8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00021fec"
+value = "000472d0"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003d99c"
 level = "code"

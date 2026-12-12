@@ -67,6 +67,42 @@ sections = ["Data flow"]
 anchor = "FUN_000902E0"
 
 [[symbol]]
+layout = "1me3b"
+address = "000a7fc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000a7fc4"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022134 -> 000a7fc4 (gap=4, \
+insns 20->55, shared_anchors=3) aligned with jk78c:00021ab8 -> 000902e0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022134"
+value = "000a7fc4"
+
+[[symbol]]
+layout = "1nd"
+address = "000a1fd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a1fd4"
+note = """
+Bracketed scheduler pointer-table slot 1nd:000220c8 -> 000a1fd4 (gap=4, \
+insns 20->17, shared_anchors=3) aligned with jk78c:00021ab8 -> 000902e0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000220c8"
+value = "000a1fd4"
+
+[[symbol]]
 layout = "7mfk"
 address = "000710bc"
 

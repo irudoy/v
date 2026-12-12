@@ -6,6 +6,42 @@ role = "service"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0008a544"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0008a544"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:000221cc -> 0008a544 (gap=3, \
+insns 71->54, shared_anchors=0) aligned with 7mfk:00021a4c -> 0005bb90."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000221cc"
+value = "0008a544"
+
+[[symbol]]
+layout = "1nd"
+address = "00085c38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00085c38"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00022160 -> 00085c38 (gap=3, \
+insns 71->54, shared_anchors=0) aligned with 7mfk:00021a4c -> 0005bb90."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022160"
+value = "00085c38"
+
+[[symbol]]
 layout = "7mfk"
 address = "0005bb90"
 level = "code"
@@ -40,3 +76,21 @@ at = "jk00d:0005dc38"
 to = "7mfk:0005bb90"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "000781cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000781cc"
+note = """
+Bracketed scheduler pointer-table slot jk78c:00021b4c -> 000781cc (gap=1, \
+insns 71->60, shared_anchors=0) aligned with 7mfk:00021a4c -> 0005bb90."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00021b4c"
+value = "000781cc"

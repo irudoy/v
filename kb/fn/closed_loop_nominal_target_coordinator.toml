@@ -33,6 +33,24 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00090998"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00090998"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:000221c0 -> 00090998 (gap=2, \
+insns 968->2477, shared_anchors=6) aligned with 1nd:00022154 -> 0008c0d4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000221c0"
+value = "00090998"
+
+[[symbol]]
 layout = "1nd"
 address = "0008c0d4"
 level = "code"

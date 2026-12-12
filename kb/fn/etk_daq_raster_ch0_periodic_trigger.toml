@@ -5,6 +5,42 @@ role = "service"
 block = "scheduler/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00139b2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00139b2a"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022340 -> 00139b2a (gap=6, \
+insns 58->59, shared_anchors=0) aligned with jk78c:00021ca8 -> 000fe8e8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022340"
+value = "00139b2a"
+
+[[symbol]]
+layout = "1nd"
+address = "0012c6f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0012c6f6"
+note = """
+Bracketed scheduler pointer-table slot 1nd:000222c4 -> 0012c6f6 (gap=2, \
+insns 59->59, shared_anchors=0) aligned with 1me3b:00022340 -> 00139b2a."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000222c4"
+value = "0012c6f6"
+
+[[symbol]]
 layout = "7mfk"
 address = "000d1df8"
 level = "code"

@@ -7,6 +7,42 @@ role = "service"
 block = "airflow_load/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00049e10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00049e10"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022138 -> 00049e10 (gap=4, \
+insns 96->74, shared_anchors=1) aligned with jk78c:00021abc -> 00041db0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022138"
+value = "00049e10"
+
+[[symbol]]
+layout = "1nd"
+address = "00046784"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00046784"
+note = """
+Bracketed scheduler pointer-table slot 1nd:000220cc -> 00046784 (gap=2, \
+insns 74->72, shared_anchors=1) aligned with 1me3b:00022138 -> 00049e10."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000220cc"
+value = "00046784"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003d0b4"
 level = "code"

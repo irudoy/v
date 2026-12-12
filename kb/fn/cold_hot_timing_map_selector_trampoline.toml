@@ -6,6 +6,24 @@ role = "kernel"
 block = "ignition_timing/block"
 
 [[symbol]]
+layout = "1nd"
+address = "000757a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000757a2"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00022180 -> 000757a2 (gap=2, \
+insns 2->2, shared_anchors=0) aligned with 7mfk:00021a6c -> 0004e576."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022180"
+value = "000757a2"
+
+[[symbol]]
 layout = "7mfk"
 address = "0004e576"
 level = "code"
@@ -40,3 +58,21 @@ at = "jk00d:0004fe98"
 to = "7mfk:0004e544"
 count = 1
 value = 27
+
+[[symbol]]
+layout = "jk78c"
+address = "0006a18a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0006a18a"
+note = """
+Bracketed scheduler pointer-table slot jk78c:00021b6c -> 0006a18a (gap=2, \
+insns 2->2, shared_anchors=0) aligned with 7mfk:00021a6c -> 0004e576."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00021b6c"
+value = "0006a18a"

@@ -7,6 +7,60 @@ role = "service"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00111590"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00111590"
+note = """
+Bracketed scheduler pointer-table slot 1ek7a:00022004 -> 00111590 (gap=3, \
+insns 21->15, shared_anchors=0) aligned with jk78c:00021908 -> 000cd99a."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00022004"
+value = "00111590"
+
+[[symbol]]
+layout = "1me3b"
+address = "000fd470"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fd470"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00021f78 -> 000fd470 (gap=3, \
+insns 21->15, shared_anchors=0) aligned with jk78c:00021908 -> 000cd99a."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00021f78"
+value = "000fd470"
+
+[[symbol]]
+layout = "1nd"
+address = "000f1664"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f1664"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00021f0c -> 000f1664 (gap=3, \
+insns 21->15, shared_anchors=0) aligned with jk78c:00021908 -> 000cd99a."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00021f0c"
+value = "000f1664"
+
+[[symbol]]
 layout = "7mfk"
 address = "000a92cc"
 level = "code"

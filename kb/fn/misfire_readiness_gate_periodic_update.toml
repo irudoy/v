@@ -5,6 +5,42 @@ role = "monitor"
 block = "misfire/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0002cd1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002cd1c"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00021fdc -> 0002cd1c (gap=9, \
+insns 36->57, shared_anchors=0) aligned with jk78c:0002196c -> 000295be."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00021fdc"
+value = "0002cd1c"
+
+[[symbol]]
+layout = "1nd"
+address = "00029fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00029fcc"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00021f70 -> 00029fcc (gap=8, \
+insns 36->57, shared_anchors=0) aligned with jk78c:0002196c -> 000295be."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00021f70"
+value = "00029fcc"
+
+[[symbol]]
 layout = "7mfk"
 address = "000276ea"
 level = "code"

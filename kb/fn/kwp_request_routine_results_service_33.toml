@@ -7,6 +7,60 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003d10c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0003d10c"
+note = """
+Bracketed factory pointer-table slot 1ek7a:00039244 -> 0003d10c (gap=3, \
+insns 121->121, shared_anchors=0) aligned with 1me3b:000382c8 -> 0003c17c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00039244"
+value = "0003d10c"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003c17c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003c17c"
+note = """
+Bracketed factory pointer-table slot 1me3b:000382c8 -> 0003c17c (gap=3, \
+insns 103->121, shared_anchors=0) aligned with 7mfk:0002fb30 -> 0003348c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000382c8"
+value = "0003c17c"
+
+[[symbol]]
+layout = "1nd"
+address = "0003916c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0003916c"
+note = """
+Bracketed factory pointer-table slot 1nd:000352b8 -> 0003916c (gap=3, insns \
+121->120, shared_anchors=0) aligned with 1me3b:000382c8 -> 0003c17c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000352b8"
+value = "0003916c"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003348c"
 level = "code"
@@ -41,3 +95,21 @@ at = "jk00d:000340cc"
 to = "7mfk:0003348c"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "00036c30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00036c30"
+note = """
+Bracketed factory pointer-table slot jk78c:000333b4 -> 00036c30 (gap=1, \
+insns 103->115, shared_anchors=1) aligned with 7mfk:0002fb30 -> 0003348c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000333b4"
+value = "00036c30"

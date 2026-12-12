@@ -16,3 +16,21 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003f21c"
+
+[[symbol]]
+layout = "jk78c"
+address = "00044548"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00044548"
+note = """
+Bracketed scheduler pointer-table slot jk78c:00021b28 -> 00044548 (gap=1, \
+insns 149->289, shared_anchors=1) aligned with 7mfk:00021a28 -> 0003f21c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00021b28"
+value = "00044548"

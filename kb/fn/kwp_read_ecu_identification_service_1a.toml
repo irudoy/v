@@ -42,3 +42,21 @@ at = "jk00d:00033a08"
 to = "7mfk:00032dc8"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000365d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000365d0"
+note = """
+Bracketed factory pointer-table slot jk78c:00033398 -> 000365d0 (gap=5, \
+insns 296->254, shared_anchors=3) aligned with 7mfk:0002fb14 -> 00032dc8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00033398"
+value = "000365d0"

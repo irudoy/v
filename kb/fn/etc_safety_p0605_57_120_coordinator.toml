@@ -12,3 +12,21 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:000b984e"
+
+[[symbol]]
+layout = "jk78c"
+address = "000e17ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000e17ca"
+note = """
+Bracketed diag2 pointer-table slot jk78c:0009c604 -> 000e17ca (gap=2, insns \
+13->13, shared_anchors=3) aligned with 7mfk:0007c354 -> 000b984e."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0009c604"
+value = "000e17ca"

@@ -43,6 +43,42 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00084a38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00084a38"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022188 -> 00084a38 (gap=1, \
+insns 38->36, shared_anchors=1) aligned with jk78c:00021b08 -> 00073714."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022188"
+value = "00084a38"
+
+[[symbol]]
+layout = "1nd"
+address = "0007fcc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007fcc8"
+note = """
+Bracketed scheduler pointer-table slot 1nd:0002211c -> 0007fcc8 (gap=1, \
+insns 38->36, shared_anchors=1) aligned with jk78c:00021b08 -> 00073714."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002211c"
+value = "0007fcc8"
+
+[[symbol]]
 layout = "7mfk"
 address = "00056fc0"
 note = [

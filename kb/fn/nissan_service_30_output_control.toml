@@ -88,6 +88,24 @@ to = "7mfk:00030d2c"
 count = 1
 value = 183
 
+[[symbol]]
+layout = "jk78c"
+address = "0003447c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0003447c"
+note = """
+Bracketed factory pointer-table slot jk78c:0003339c -> 0003447c (gap=5, \
+insns 1228->1167, shared_anchors=2) aligned with 7mfk:0002fb18 -> 00030c4c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0003339c"
+value = "0003447c"
+
 [[link]]
 type = "depends"
 to = "power_balance_mask_update/fn"

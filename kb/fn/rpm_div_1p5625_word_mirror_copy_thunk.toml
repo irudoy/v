@@ -6,6 +6,42 @@ role = "accessor"
 block = "engine_speed/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004a7c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004a7c6"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00021fc0 -> 0004a7c6 (gap=7, \
+insns 2->5, shared_anchors=0) aligned with jk78c:00021950 -> 00042610."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00021fc0"
+value = "0004a7c6"
+
+[[symbol]]
+layout = "1nd"
+address = "000472be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000472be"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00021f54 -> 000472be (gap=8, \
+insns 2->5, shared_anchors=0) aligned with 7mfk:00021860 -> 0003d990."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00021f54"
+value = "000472be"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003d990"
 level = "code"
@@ -14,3 +50,16 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003d990"
+
+[[symbol]]
+layout = "jk78c"
+address = "00042610"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:00042610"
+to = "7mfk:0003d990"
+count = 1
+value = "exact"

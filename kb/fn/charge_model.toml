@@ -32,6 +32,7 @@ fill_model_fast_task and fill_model_slow_task produces the first three \
 inputs; their physical quantities are candidates there.""",
 ]
 level = "code"
+home = "jk78c"
 role = "driver"
 block = "airflow_load/block"
 
@@ -41,6 +42,44 @@ path = "defs/analysis/can/JK78C.can.md"
 sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
 sections = ["Calibration boundary", "Producers of the transmit words"]
 anchor = "FUN_0004C2B2"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005786c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005786c"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022180 -> 0005786c (gap=2, \
+insns 1149->1696, shared_anchors=4) aligned with jk78c:00021b00 -> \
+0004c2b2."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022180"
+value = "0005786c"
+
+[[symbol]]
+layout = "1nd"
+address = "00053a08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00053a08"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00022114 -> 00053a08 (gap=2, \
+insns 1696->1699, shared_anchors=6) aligned with 1me3b:00022180 -> \
+0005786c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022114"
+value = "00053a08"
 
 [[symbol]]
 layout = "jk78c"

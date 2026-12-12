@@ -8,6 +8,24 @@ role = "dispatch"
 block = "vehicle_speed/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000443c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000443c0"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00021fe0 -> 000443c0 (gap=1, \
+insns 220->419, shared_anchors=4) aligned with 1nd:00021f74 -> 000411f0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00021fe0"
+value = "000443c0"
+
+[[symbol]]
 layout = "1nd"
 address = "000411f0"
 level = "code"

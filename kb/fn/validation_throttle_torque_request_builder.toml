@@ -134,6 +134,42 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "000ac4a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ac4a0"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022110 -> 000ac4a0 (gap=2, \
+insns 90->95, shared_anchors=12) aligned with jk78c:00021a94 -> 0009325c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022110"
+value = "000ac4a0"
+
+[[symbol]]
+layout = "1nd"
+address = "000a5ee8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a5ee8"
+note = """
+Bracketed scheduler pointer-table slot 1nd:000220a4 -> 000a5ee8 (gap=2, \
+insns 90->95, shared_anchors=12) aligned with jk78c:00021a94 -> 0009325c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000220a4"
+value = "000a5ee8"
+
+[[symbol]]
 layout = "7mfk"
 address = "00073a44"
 former = ["cyber-ocelot/fn/7mfk-00073a44"]

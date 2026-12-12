@@ -7,6 +7,42 @@ role = "service"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004cdfc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004cdfc"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:000221b4 -> 0004cdfc (gap=5, \
+insns 59->59, shared_anchors=2) aligned with jk78c:00021b34 -> 000444b8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000221b4"
+value = "0004cdfc"
+
+[[symbol]]
+layout = "1nd"
+address = "000494a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000494a0"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00022148 -> 000494a0 (gap=3, \
+insns 59->59, shared_anchors=2) aligned with jk78c:00021b34 -> 000444b8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00022148"
+value = "000494a0"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003f18c"
 level = "code"

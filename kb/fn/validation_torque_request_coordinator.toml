@@ -10,6 +10,42 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000acdc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000acdc8"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022114 -> 000acdc8 (gap=2, \
+insns 76->71, shared_anchors=2) aligned with jk78c:00021a98 -> 00093a74."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022114"
+value = "000acdc8"
+
+[[symbol]]
+layout = "1nd"
+address = "000a6818"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a6818"
+note = """
+Bracketed scheduler pointer-table slot 1nd:000220a8 -> 000a6818 (gap=2, \
+insns 76->71, shared_anchors=2) aligned with jk78c:00021a98 -> 00093a74."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000220a8"
+value = "000a6818"
+
+[[symbol]]
 layout = "7mfk"
 address = "0007455c"
 level = "code"

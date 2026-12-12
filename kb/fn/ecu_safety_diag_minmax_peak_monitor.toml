@@ -41,3 +41,21 @@ at = "jk00d:000920e4"
 to = "7mfk:0008d424"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "000af508"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000af508"
+note = """
+Bracketed diag2 pointer-table slot jk78c:0009c5c4 -> 000af508 (gap=1, insns \
+162->159, shared_anchors=0) aligned with 7mfk:0007c310 -> 0008d424."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0009c5c4"
+value = "000af508"

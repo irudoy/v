@@ -5,6 +5,24 @@ role = "dispatch"
 block = "dtc_manager/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000c04f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000c04f8"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022074 -> 000c04f8 (gap=6, \
+insns 39->42, shared_anchors=1) aligned with 7mfk:00021918 -> 0007c424."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022074"
+value = "000c04f8"
+
+[[symbol]]
 layout = "7mfk"
 address = "0007c424"
 level = "code"

@@ -6,6 +6,42 @@ role = "accessor"
 block = "analog_inputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004b488"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004b488"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00021fec -> 0004b488 (gap=4, \
+insns 8->8, shared_anchors=0) aligned with jk78c:0002197c -> 000432d0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00021fec"
+value = "0004b488"
+
+[[symbol]]
+layout = "1nd"
+address = "00047f74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00047f74"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00021f80 -> 00047f74 (gap=4, \
+insns 8->8, shared_anchors=0) aligned with jk78c:0002197c -> 000432d0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00021f80"
+value = "00047f74"
+
+[[symbol]]
 layout = "7mfk"
 address = "0003e440"
 level = "code"
@@ -40,3 +76,16 @@ at = "jk00d:0003f198"
 to = "7mfk:0003e440"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000432d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000432d0"
+to = "7mfk:0003e440"
+count = 1
+value = "mnemonic"

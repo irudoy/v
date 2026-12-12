@@ -8,6 +8,42 @@ role = "consumer"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000a7244"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000a7244"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022124 -> 000a7244 (gap=3, \
+insns 45->57, shared_anchors=1) aligned with jk78c:00021aa8 -> 0008f6dc."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022124"
+value = "000a7244"
+
+[[symbol]]
+layout = "1nd"
+address = "000a125a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a125a"
+note = """
+Bracketed scheduler pointer-table slot 1nd:000220b8 -> 000a125a (gap=3, \
+insns 45->57, shared_anchors=1) aligned with jk78c:00021aa8 -> 0008f6dc."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000220b8"
+value = "000a125a"
+
+[[symbol]]
 layout = "7mfk"
 address = "00070dc2"
 level = "code"

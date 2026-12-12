@@ -105,6 +105,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004a60c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004a60c"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00022068 -> 0004a60c (gap=6, \
+insns 83->157, shared_anchors=1) aligned with 7mfk:0002190c -> 0003d832."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00022068"
+value = "0004a60c"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0003e5c6"
 level = "code"

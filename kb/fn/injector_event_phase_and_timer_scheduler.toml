@@ -8,6 +8,42 @@ role = "service"
 block = "injector_output/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00084c64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00084c64"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:0002233c -> 00084c64 (gap=6, \
+insns 187->219, shared_anchors=1) aligned with jk78c:00021ca4 -> 00073908."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0002233c"
+value = "00084c64"
+
+[[symbol]]
+layout = "1nd"
+address = "00080344"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00080344"
+note = """
+Bracketed scheduler pointer-table slot 1nd:000222c0 -> 00080344 (gap=2, \
+insns 219->218, shared_anchors=4) aligned with 1me3b:0002233c -> 00084c64."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000222c0"
+value = "00080344"
+
+[[symbol]]
 layout = "7mfk"
 address = "00057380"
 level = "code"

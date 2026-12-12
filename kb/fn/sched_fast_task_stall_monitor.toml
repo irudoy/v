@@ -7,6 +7,42 @@ role = "monitor"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000fd3f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fd3f6"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:00021f74 -> 000fd3f6 (gap=3, \
+insns 71->61, shared_anchors=2) aligned with jk78c:00021904 -> 000cd90c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00021f74"
+value = "000fd3f6"
+
+[[symbol]]
+layout = "1nd"
+address = "000f15ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f15ea"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00021f08 -> 000f15ea (gap=3, \
+insns 71->61, shared_anchors=2) aligned with jk78c:00021904 -> 000cd90c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00021f08"
+value = "000f15ea"
+
+[[symbol]]
 layout = "7mfk"
 address = "000a923e"
 level = "code"

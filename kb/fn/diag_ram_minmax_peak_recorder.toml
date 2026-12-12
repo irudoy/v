@@ -41,3 +41,21 @@ at = "jk00d:000924d0"
 to = "7mfk:0008d810"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000af8e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000af8e8"
+note = """
+Bracketed scheduler pointer-table slot jk78c:00021c78 -> 000af8e8 (gap=4, \
+insns 259->234, shared_anchors=0) aligned with 7mfk:00021b48 -> 0008d810."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00021c78"
+value = "000af8e8"
