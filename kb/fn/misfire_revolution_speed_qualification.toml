@@ -75,6 +75,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000c4e64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:000c4e06"
+to = "1me3b:000c0576"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1me3b"
+address = "000c05c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000c0576"
+to = "7mfk:0007c496"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "000b6934"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000b68e2"
+to = "1me3b:000c0576"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0007c4e0"
 former = ["efficient-caribou/fn/7mfk-0007c4e0"]

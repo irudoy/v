@@ -8,6 +8,67 @@ role = "monitor"
 block = "nonvolatile/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00112852"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011290a"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 1me3b:000fe312 via \
+eeprom_channel_write_semaphore_flags/ram, \
+eeprom_stock_admission_gate_combined/ram, \
+intake_cvtc_oil_phase_operating_snapshot_sh7059/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00112956"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 1me3b:000fe312 via \
+eeprom_channel_write_semaphore_flags/ram, \
+eeprom_stock_admission_gate_combined/ram, \
+intake_cvtc_oil_phase_operating_snapshot_sh7059/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000fe312"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fe3ca"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000a9eb6 via \
+eeprom_channel_write_semaphore_flags/ram, \
+ltft_publication_neutral_control/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fe6cc"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:000a9eb6 via \
+eeprom_channel_write_semaphore_flags/ram, \
+ltft_publication_neutral_control/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f250a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000f250a"
+to = "1me3b:000fe312"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000a9eb6"
 level = "code"

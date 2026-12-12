@@ -10,8 +10,48 @@ ffff11ba), 0.00167), clamped at 0, and \
 min(charge_duration_time_gain_validation * p4 / 128, 400). It publishes no \
 crank degree time."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005fc6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005fc6c"
+to = "1me3b:0005e978"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005e978"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005c2a4"
+to = "jk78c:0004f93c"
+count = 1
+value = 62
+
+[[symbol]]
+layout = "1nd"
+address = "0005ab00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00058434"
+to = "1me3b:0005c2a4"
+count = 1
+value = 62
 
 [[symbol]]
 layout = "jk78c"

@@ -5,6 +5,52 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000021ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000021c8"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 7mfk:00001c5c via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn, \
+boot_kwp_active_channel_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000021ce"
+note = """
+Multi-anchor homology (3 shared, J=0.75) to 7mfk:00001c5c via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn, \
+boot_kwp_active_channel_byte/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "000021ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000021c8"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000021ac via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn, \
+boot_kwp_active_channel_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000021ce"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to 1me3b:000021ac via \
+boot_kwp_nrc_error_code_latch/fn, boot_kwp_response_finalize_and_queue/fn, \
+boot_kwp_active_channel_byte/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00001c5c"
 level = "code"

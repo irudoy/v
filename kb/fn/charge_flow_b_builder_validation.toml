@@ -8,8 +8,48 @@ charge_flow_gain_validation and 2^-32, and 1 while that bit is clear or -1 \
 while it is set, the sign convention of charge_flow_b_builder. It takes the \
 square root over descriptor 00023b54, whose points are those of 000237dc."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e696"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005e696"
+to = "1me3b:0005d3a2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d3a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005c0f0"
+to = "jk78c:0004f7d2"
+count = 1
+value = 48
+
+[[symbol]]
+layout = "1nd"
+address = "0005952e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00058280"
+to = "1me3b:0005c0f0"
+count = 1
+value = 48
 
 [[symbol]]
 layout = "jk78c"

@@ -5,6 +5,20 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00003c7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00003c7e"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+boot_diag_transport_periodic_tick/fn at 1ek7a:00003562, matching \
+jk78c:00003f84."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00003f84"
 level = "code"

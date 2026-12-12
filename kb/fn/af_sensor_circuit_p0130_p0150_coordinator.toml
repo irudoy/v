@@ -5,6 +5,45 @@ role = "dispatch"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e9b4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e9bfc"
+note = """
+Unique caller of homologous af_sensor_circuit_p0130_p0150_evaluator/fn (site \
+1ek7a:000e9bfc), matching 1me3b:000df5f4."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000df5f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000df6a4"
+note = """
+Unique caller of homologous af_sensor_circuit_p0130_p0150_evaluator/fn (site \
+1me3b:000df6a4), matching 7mfk:00093f34."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d4f70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d500e"
+note = """
+Unique caller of homologous af_sensor_circuit_p0130_p0150_evaluator/fn (site \
+1nd:000d500e), matching 1me3b:000df5f4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00093f34"
 level = "code"

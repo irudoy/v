@@ -91,6 +91,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nd"
+address = "0008c954"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0008c954"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+closed_loop_nominal_target_coordinator/fn at 1nd:0008c544, matching \
+jk78c:0007f0f4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000617ea"
 former = ["tactful-corgi/fn/7mfk-000617ea"]

@@ -12,6 +12,69 @@ fields = ["role", "semantics", "confidence"]
 identity = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b0ea8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000b0ea8"
+to = "1me3b:000acf6c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000acf6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000acfb6"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to jk78c:00093c40 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_32_lookup_copy2/fn, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000acf86"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to jk78c:00093c40 via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_32_lookup_copy2/fn, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a69bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a6a02"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:000acf6c via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_32_lookup_copy2/fn, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a69d2"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:000acf6c via \
+validation_torque_request_rpm_axis/axis, \
+explicit_1d_word_32_lookup_copy2/fn, \
+interp_2d_u16_16x16_u8_u16_axes_copy2/fn."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00074728"
 former = ["spirited-avocet/fn/7mfk-00074728"]

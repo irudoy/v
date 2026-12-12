@@ -123,6 +123,19 @@ at = "1me3b:00022068"
 value = "0004a60c"
 
 [[symbol]]
+layout = "1nd"
+address = "00046f78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00046f78"
+to = "1me3b:0004a60c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0003e5c6"
 level = "code"

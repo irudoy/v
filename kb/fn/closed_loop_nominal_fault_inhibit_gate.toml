@@ -8,6 +8,33 @@ role = "service"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000900dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:0009055a"
+to = "1nd:0008bc8c"
+count = 1
+value = 171
+
+[[symbol]]
+layout = "1nd"
+address = "0008b804"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0008b804"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+closed_loop_nominal_target_coordinator/fn at 1nd:0008c0d6, matching \
+7mfk:00060a58."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00060a58"
 level = "code"

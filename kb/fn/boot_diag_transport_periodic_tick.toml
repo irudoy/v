@@ -5,6 +5,19 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000034b2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000035f4"
+note = """
+Unique caller of homologous boot_isotp_nrc78_pending_tx_start/fn (site \
+1ek7a:000035f4), matching 1me3b:00003852."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00003852"
 level = "code"

@@ -5,6 +5,47 @@ role = "monitor"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0002cd96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0002cd96"
+to = "1me3b:0002c1fc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0002c1fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002c1fc"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+startup_eeprom_learned_values_recovery/fn at 1me3b:0002c1c6, matching \
+7mfk:00026fd0."""
+
+[[symbol]]
+layout = "1nd"
+address = "000294ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000294ac"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+startup_eeprom_learned_values_recovery/fn at 1nd:00029476, matching \
+7mfk:00026fd0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00026fd0"
 level = "code"

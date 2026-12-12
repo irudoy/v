@@ -7,6 +7,45 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00147f58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00147f58"
+note = """
+Bracketed call-gap (len=2) inside homologous hcan1_init/fn at \
+1ek7a:0013fa92, matching 7mfk:000c78a0."""
+
+[[symbol]]
+layout = "1me3b"
+address = "001277e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001277e4"
+note = """
+Bracketed call-gap (len=2) inside homologous hcan1_init/fn at \
+1me3b:0011f436, matching 7mfk:000c78a0."""
+
+[[symbol]]
+layout = "1nd"
+address = "0011b208"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0011b208"
+note = """
+Bracketed call-gap (len=2) inside homologous hcan1_init/fn at 1nd:00113786, \
+matching 7mfk:000c78a0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000c78a0"
 level = "code"

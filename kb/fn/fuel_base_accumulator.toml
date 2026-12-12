@@ -60,6 +60,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00083edc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00083edc"
+to = "1me3b:00082a98"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00082a98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00082a98"
+note = """
+Bracketed call-gap (len=1) inside homologous fuel_multiplier_coordinator/fn \
+at 1me3b:00084f6a, matching 7mfk:000554ae."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007df84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007df84"
+note = """
+Bracketed call-gap (len=1) inside homologous fuel_multiplier_coordinator/fn \
+at 1nd:00080646, matching 7mfk:000554ae."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000554ae"
 note = [

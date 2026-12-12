@@ -80,6 +80,27 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000708e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00070b5e"
+note = """
+Unique accessor homology to 1me3b:0006f7b6 via \
+shared_compensation_second_gain_curve/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00070998"
+note = """
+Unique accessor homology to 1me3b:0006f7b6 via \
+shared_compensation_second_gain_curve/tbl."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0006f7b6"
 level = "code"

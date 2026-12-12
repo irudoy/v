@@ -36,6 +36,7 @@ words 00017638, 000172c6 and 000175f8, the angle margin of 0004fa2c, hold \
 the stock words of fill_capacity, 00008d8e and charge_event_angle_margin.""",
 ]
 level = "code"
+home = "jk78c"
 role = "driver"
 block = "airflow_load/block"
 
@@ -45,6 +46,32 @@ path = "defs/analysis/valve-timing/JK78C.vvel.md"
 sha256 = "c5f2919f02a53141a1aec07cfe5eb380310ab17b220dc06582437c206c0cd074"
 sections = ["Target surfaces and scales"]
 anchor = "FUN_0004F3FE"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005bb04"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005bb2a"
+note = """
+Unique caller of homologous vvel_measured_duration_converter_validation/fn \
+(site 1me3b:0005bb2a), matching jk78c:0004f3fe."""
+
+[[symbol]]
+layout = "1nd"
+address = "00057c94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00057cba"
+note = """
+Unique caller of homologous vvel_measured_duration_converter_validation/fn \
+(site 1nd:00057cba), matching 1me3b:0005bb04."""
 
 [[symbol]]
 layout = "jk78c"

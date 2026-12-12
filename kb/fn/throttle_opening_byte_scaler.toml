@@ -29,6 +29,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00083864"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00083864"
+to = "1me3b:00082428"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00082428"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00082428"
+note = """
+Bracketed call-gap (len=1) inside homologous fuel_multiplier_coordinator/fn \
+at 1me3b:00084f18, matching 7mfk:00054eb8."""
+
+[[symbol]]
+layout = "1nd"
+address = "0007d924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0007d924"
+note = """
+Bracketed call-gap (len=1) inside homologous fuel_multiplier_coordinator/fn \
+at 1nd:000805f4, matching 7mfk:00054eb8."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00054eb8"
 former = ["indigo-starfish/fn/7mfk-00054eb8"]

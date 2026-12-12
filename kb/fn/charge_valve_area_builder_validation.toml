@@ -8,8 +8,48 @@ looks up charge_valve_area_ratio_curve_validation at the lift times 2^21, \
 stores the ratio word times 2^-15 at ffff9f5c and the area \
 (charge_valve_diameter_validation / 2)^2 * 3.1415 * ratio at ffff9f58."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005f4a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005f4a2"
+to = "1me3b:0005e1ac"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005e1ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005c1be"
+to = "jk78c:0004f84c"
+count = 1
+value = 55
+
+[[symbol]]
+layout = "1nd"
+address = "0005a338"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0005834e"
+to = "1me3b:0005c1be"
+count = 1
+value = 55
 
 [[symbol]]
 layout = "jk78c"

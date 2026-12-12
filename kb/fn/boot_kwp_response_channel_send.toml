@@ -5,6 +5,48 @@ role = "service"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00004000"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00004012"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00002434 via \
+boot_kwp_response_finalize_and_queue/fn, boot_kwp_active_channel_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00004024"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00002434 via \
+boot_kwp_response_finalize_and_queue/fn, boot_kwp_active_channel_byte/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00004000"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00004012"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00004000 via \
+boot_kwp_response_finalize_and_queue/fn, boot_kwp_active_channel_byte/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00004024"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 1me3b:00004000 via \
+boot_kwp_response_finalize_and_queue/fn, boot_kwp_active_channel_byte/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00002434"
 level = "code"

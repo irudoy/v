@@ -11,8 +11,48 @@ charge_gas_constant_validation and charge_reference_temperature_validation; \
 0004f3a4 takes the square root over the float curve of descriptor 00023b3c, \
 whose points are those of 000237dc."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005deec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005deec"
+to = "1me3b:0005cbf4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005cbf4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005bc62"
+to = "jk78c:0004f4f2"
+count = 1
+value = 18
+
+[[symbol]]
+layout = "1nd"
+address = "00058d84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00057df4"
+to = "1me3b:0005bc62"
+count = 1
+value = 18
 
 [[symbol]]
 layout = "jk78c"

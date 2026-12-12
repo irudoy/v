@@ -5,8 +5,48 @@ ffff11ba and the duration charge_closing_limit_duration_validation, and sets \
 bit 1 of ffff458a+0x27, and its result flag, while a word argument / 128 \
 minus the correction / 512 exceeds 360 degrees."""
 level = "code"
+home = "jk78c"
 role = "monitor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005efac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005efac"
+to = "1me3b:0005dcb8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005dcb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005bf36"
+to = "jk78c:0004f6d0"
+count = 1
+value = 35
+
+[[symbol]]
+layout = "1nd"
+address = "00059e48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000580c4"
+to = "1me3b:0005bf36"
+count = 1
+value = 35
 
 [[symbol]]
 layout = "jk78c"

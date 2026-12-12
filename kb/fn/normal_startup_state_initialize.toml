@@ -35,6 +35,32 @@ sections = ["Target surfaces and scales"]
 anchor = "FUN_000302D4"
 
 [[symbol]]
+layout = "1me3b"
+address = "00034340"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000347ba"
+note = """
+Unique caller of homologous work_support_stored_adjustment_import/fn (site \
+1me3b:000347ba), matching jk78c:000302d4."""
+
+[[symbol]]
+layout = "1nd"
+address = "0003158c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00031a78"
+note = """
+Unique caller of homologous hcan0_init/fn (site 1nd:00031a78), matching \
+1me3b:00034340."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002d120"
 former = ["magic-rat/fn/7mfk-0002d120"]

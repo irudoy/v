@@ -8,8 +8,48 @@ The stock exponent 0.2857 clamps to 0.28, 36700 counts, which lies above the \
 last x breakpoint 35520 as the unclamped exponent of the primary lookup \
 does, so both hold the edge exponent."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e3f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005e3f0"
+to = "1me3b:0005d0fc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d0fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005bcde"
+to = "jk78c:0004f54c"
+count = 1
+value = 23
+
+[[symbol]]
+layout = "1nd"
+address = "00059284"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00057e70"
+to = "1me3b:0005bcde"
+count = 1
+value = 23
 
 [[symbol]]
 layout = "jk78c"

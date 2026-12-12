@@ -5,6 +5,55 @@ role = "monitor"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e74dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e74f0"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:000dcf44 via \
+dtc_report_dispatch_sh7059/fn, battery_voltage/ram, \
+brake_pn_and_mode_input_flags/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e7598"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:000dcf44 via \
+dtc_report_dispatch_sh7059/fn, battery_voltage/ram, \
+brake_pn_and_mode_input_flags/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000dcf44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000c051e"
+to = "jk78c:0009c706"
+count = 1
+value = 4
+
+[[symbol]]
+layout = "1nd"
+address = "000d2970"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000b688a"
+to = "1me3b:000c051e"
+count = 1
+value = 4
+
+[[symbol]]
 layout = "7mfk"
 address = "00091e1a"
 level = "code"

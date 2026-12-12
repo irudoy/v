@@ -8,6 +8,55 @@ role = "service"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0008bfbe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0008c65e"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:0008a5de via \
+u16_distance_from_25600/fn, af_adjustment_b1/ram, \
+battery_voltage_snapshot/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0008c648"
+note = """
+Multi-anchor homology (9 shared, J=1.00) to 1me3b:0008a5de via \
+u16_distance_from_25600/fn, af_adjustment_b1/ram, \
+battery_voltage_snapshot/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0008a5de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0008a5d6"
+to = "7mfk:0005bc4a"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "00085cd2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00085cca"
+to = "1me3b:0008a5d6"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "0005bc52"
 level = "code"

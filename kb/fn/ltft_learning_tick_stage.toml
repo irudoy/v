@@ -11,6 +11,45 @@ role = "driver"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000870a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000870ee"
+note = """
+Unique caller of homologous ltft_learning_permit_producer/fn (site \
+1ek7a:000870ee), matching 1me3b:000855c0."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000855c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00085606"
+note = """
+Unique caller of homologous ltft_learning_permit_producer/fn (site \
+1me3b:00085606), matching 7mfk:00057c78."""
+
+[[symbol]]
+layout = "1nd"
+address = "00080c8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00080cd4"
+note = """
+Unique caller of homologous ltft_learning_permit_producer/fn (site \
+1nd:00080cd4), matching 1me3b:000855c0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00057c78"
 

@@ -10,6 +10,52 @@ role = "service"
 block = "aux_outputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0002ce78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002cebc"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00027838 via \
+eeprom_channel_write_semaphore_flags/ram, \
+evap_system_pressure_voltage_did_1115/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002cf22"
+note = """
+Multi-anchor homology (2 shared, J=1.00) to 7mfk:00027838 via \
+eeprom_channel_write_semaphore_flags/ram, \
+evap_system_pressure_voltage_did_1115/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "0002a124"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002a168"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:0002ce78 via \
+immo_status_aggregate/fn, eeprom_channel_write_semaphore_flags/ram, \
+eeprom_orderly_shutdown_state/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002a12c"
+note = """
+Multi-anchor homology (4 shared, J=1.00) to 1me3b:0002ce78 via \
+immo_status_aggregate/fn, eeprom_channel_write_semaphore_flags/ram, \
+eeprom_orderly_shutdown_state/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00027838"
 former = ["miniature-carp/fn/7mfk-00027838"]

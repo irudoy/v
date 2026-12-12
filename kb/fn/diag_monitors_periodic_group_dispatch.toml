@@ -23,6 +23,19 @@ at = "1me3b:00022074"
 value = "000c04f8"
 
 [[symbol]]
+layout = "1nd"
+address = "000b6864"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000b6864"
+to = "1me3b:000c04f8"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "0007c424"
 level = "code"

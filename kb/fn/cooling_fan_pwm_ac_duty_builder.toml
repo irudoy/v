@@ -7,6 +7,45 @@ role = "service"
 block = "aux_outputs/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007297a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000729f2"
+to = "1me3b:00071426"
+count = 1
+value = 37
+
+[[symbol]]
+layout = "1me3b"
+address = "000713ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000713b0"
+to = "7mfk:00048b78"
+count = 1
+value = 15
+
+[[symbol]]
+layout = "1nd"
+address = "0006cf8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0006cf8e"
+to = "1me3b:000713ae"
+count = 1
+value = 87
+
+[[symbol]]
 layout = "7mfk"
 address = "00048b78"
 level = "code"

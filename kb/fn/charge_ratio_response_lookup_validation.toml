@@ -4,8 +4,48 @@ charge_ratio_response_curve_validation at the ratio p2 / p1, clamped to \
 0..20 and times 2500, and stores the word times 2e-5 at ffff9f84; 0005177a \
 multiplies it by the volume difference ffff9f80 into ffff9f8c."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005fbf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005fbf8"
+to = "1me3b:0005e904"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005e904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005c2b6"
+to = "jk78c:0004f946"
+count = 1
+value = 63
+
+[[symbol]]
+layout = "1nd"
+address = "0005aa8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00058446"
+to = "1me3b:0005c2b6"
+count = 1
+value = 63
 
 [[symbol]]
 layout = "jk78c"

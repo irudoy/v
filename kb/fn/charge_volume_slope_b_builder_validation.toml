@@ -3,8 +3,48 @@ Second instance of the arithmetic of \
 charge_volume_slope_a_builder_validation for charge_model_validation; it \
 stores the term at ffff9f4c."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005f298"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005f298"
+to = "1me3b:0005dfa2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005dfa2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005bf80"
+to = "jk78c:0004f70c"
+count = 1
+value = 39
+
+[[symbol]]
+layout = "1nd"
+address = "0005a12e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0005810e"
+to = "1me3b:0005bf80"
+count = 1
+value = 39
 
 [[symbol]]
 layout = "jk78c"

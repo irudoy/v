@@ -62,6 +62,29 @@ sections = ["Data flow"]
 anchor = "FUN_000433BC"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000a8cce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000a8cf8"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000433bc via \
+explicit_1d_word_32_lookup/fn, throttle_angle_to_area_primary/tbl, \
+throttle_opening_coordinate_primary/tbl."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000a8cf6"
+note = """
+Multi-anchor homology (3 shared, J=1.00) to jk78c:000433bc via \
+explicit_1d_word_32_lookup/fn, throttle_angle_to_area_primary/tbl, \
+throttle_opening_coordinate_primary/tbl."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0004b5a0"
 level = "code"

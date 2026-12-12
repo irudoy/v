@@ -5,6 +5,48 @@ role = "monitor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0011c358"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011c358"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+evap_leak_monitor_stage_dispatcher/fn at 1ek7a:0011fffa, matching \
+jk78c:000d69b0."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0010830a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0010830a"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+evap_leak_monitor_stage_dispatcher/fn at 1me3b:0010bfc6, matching \
+jk78c:000d69b0."""
+
+[[symbol]]
+layout = "1nd"
+address = "000fc3f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000fc3f6"
+note = """
+Bracketed call-gap (len=3) inside homologous \
+evap_leak_monitor_stage_dispatcher/fn at 1nd:00100058, matching \
+jk78c:000d69b0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000b1d18"
 level = "code"

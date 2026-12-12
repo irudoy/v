@@ -5,6 +5,19 @@ role = "driver"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00004198"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000041b4"
+note = """
+Unique caller of homologous boot_isotp_rx_frame_handler/fn (site \
+1ek7a:000041b4), matching 1me3b:000043c6."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000043c6"
 level = "code"

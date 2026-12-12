@@ -9,6 +9,45 @@ role = "dispatch"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003754e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0003755a"
+note = """
+Unique caller of homologous diagnostic_dids_130a_130b_1311_pack/fn (site \
+1ek7a:0003755a), matching 1me3b:000365e8."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000365e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000365f0"
+note = """
+Unique caller of homologous diagnostic_status_dids_1302_1306_pack/fn (site \
+1me3b:000365f0), matching jk78c:00031ecc."""
+
+[[symbol]]
+layout = "1nd"
+address = "0003360c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00033618"
+note = """
+Unique caller of homologous diagnostic_dids_130a_130b_1311_pack/fn (site \
+1nd:00033618), matching 1me3b:000365e8."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002e628"
 level = "code"

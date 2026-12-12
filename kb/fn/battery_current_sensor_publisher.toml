@@ -7,6 +7,69 @@ role = "service"
 block = "alternator_charging/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00044fb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00044fd0"
+note = """
+Unique accessor homology to 1me3b:00043ecc via \
+battery_current_sensor_did_source/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000451fe"
+note = """
+Unique accessor homology to 1me3b:00043ecc via \
+battery_current_sensor_did_source/ram."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00043ecc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00043ee8"
+note = """
+Unique accessor homology to 7mfk:00039be2 via \
+battery_current_sensor_did_source/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00044116"
+note = """
+Unique accessor homology to 7mfk:00039be2 via \
+battery_current_sensor_did_source/ram."""
+
+[[symbol]]
+layout = "1nd"
+address = "00040d58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00040d74"
+note = """
+Unique accessor homology to 1me3b:00043ecc via \
+battery_current_sensor_did_source/ram."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00040f8a"
+note = """
+Unique accessor homology to 1me3b:00043ecc via \
+battery_current_sensor_did_source/ram."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00039be2"
 level = "code"

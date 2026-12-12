@@ -6,6 +6,45 @@ role = "dispatch"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0011fbae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011fdf6"
+note = """
+Unique caller of homologous evap_gross_leak_040_test_phase_fsm/fn (site \
+1ek7a:0011fdf6), matching 1me3b:0010bb82."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0010bb82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0010bfca"
+note = """
+Unique caller of homologous evap_leak_final_result_and_iumpr_update/fn (site \
+1me3b:0010bfca), matching jk78c:000d9b38."""
+
+[[symbol]]
+layout = "1nd"
+address = "000ffc04"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000ffe4e"
+note = """
+Unique caller of homologous evap_gross_leak_040_test_phase_fsm/fn (site \
+1nd:000ffe4e), matching 1me3b:0010bb82."""
+
+[[symbol]]
 layout = "1nh0c"
 address = "000be544"
 level = "code"

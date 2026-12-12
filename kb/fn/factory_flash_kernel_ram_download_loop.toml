@@ -8,6 +8,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039374"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000394dc"
+to = "1me3b:00038560"
+count = 1
+value = 267
+
+[[symbol]]
+layout = "1me3b"
+address = "000383f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:00038708"
+to = "jk78c:0003376e"
+count = 1
+value = 14
+
+[[symbol]]
+layout = "1nd"
+address = "000353e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00035550"
+to = "1me3b:00038560"
+count = 1
+value = 267
+
+[[symbol]]
 layout = "7mfk"
 address = "0002fd32"
 level = "code"

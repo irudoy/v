@@ -45,6 +45,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bb4a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000bb4a4"
+to = "1nd:000afb68"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000b7010"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000b72d6"
+to = "7mfk:00079e26"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "000afb68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000afe26"
+to = "1me3b:000b72d6"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "00079ba4"
 former = ["brown-inchworm/fn/7mfk-00079ba4"]

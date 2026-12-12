@@ -4,8 +4,48 @@ cylinder_volume_curve_validation at 360 degrees times 2e-8, a float argument \
 and 9.375 * second_period_speed_snapshot ffff11ba / (R * T) of the \
 validation constants, stored at ffff9f30."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ee48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005ef0c"
+to = "1me3b:0005dc18"
+count = 1
+value = 126
+
+[[symbol]]
+layout = "1me3b"
+address = "0005db52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005bec0"
+to = "jk78c:0004f67c"
+count = 1
+value = 32
+
+[[symbol]]
+layout = "1nd"
+address = "00059ce2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0005804e"
+to = "1me3b:0005bec0"
+count = 1
+value = 32
 
 [[symbol]]
 layout = "jk78c"

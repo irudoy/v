@@ -9,6 +9,32 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b723c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000b723c"
+to = "1nd:000afd94"
+count = 1
+value = 34
+
+[[symbol]]
+layout = "1nd"
+address = "000afd94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000afd9c"
+note = """
+Unique caller of homologous torque_request_scaled_threshold_flag_update/fn \
+(site 1nd:000afd9c), matching jk78c:0009a4d8."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007a7ac"
 level = "code"

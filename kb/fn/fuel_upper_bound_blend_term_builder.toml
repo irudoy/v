@@ -8,6 +8,32 @@ role = "service"
 block = "fuel_quantity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00080b36"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00080b36"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+fuel_upper_bound_blend_update/fn at 1ek7a:00080b1a, matching 7mfk:000532ae."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0007fabe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0007fabe"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+fuel_upper_bound_blend_update/fn at 1me3b:0007faa0, matching 7mfk:000532ae."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000532ae"
 level = "code"

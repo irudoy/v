@@ -5,6 +5,45 @@ role = "monitor"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000ec0c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000ec0c0"
+to = "1nd:000d7308"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000e1b58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:000ebf38"
+to = "7mfk:0009c244"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "000d7308"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:000e0d74"
+to = "1me3b:000ebf38"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "00095da8"
 level = "code"

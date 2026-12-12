@@ -80,6 +80,32 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00094d8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00094de0"
+note = """
+Unique caller of homologous parameter_difference_gain_builder/fn (site \
+1me3b:00094de0), matching jk78c:000813be."""
+
+[[symbol]]
+layout = "1nd"
+address = "0008f1c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0008f21c"
+note = """
+Unique caller of homologous parameter_difference_gain_builder/fn (site \
+1nd:0008f21c), matching 1me3b:00094d8c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00062e10"
 former = ["uptight-degu/fn/7mfk-00062e10"]

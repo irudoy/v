@@ -5,8 +5,48 @@ the root / 256 to p2, limited to 1 and times 65535, and stores the word \
 times charge_flow_c_gain_validation, min(p3 / \
 charge_reference_density_validation, 4), p1 and 2^-22 at ffff9f64."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005f66c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005f66c"
+to = "1me3b:0005e378"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005e378"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005c1fa"
+to = "jk78c:0004f876"
+count = 1
+value = 57
+
+[[symbol]]
+layout = "1nd"
+address = "0005a504"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0005838a"
+to = "1me3b:0005c1fa"
+count = 1
+value = 57
 
 [[symbol]]
 layout = "jk78c"

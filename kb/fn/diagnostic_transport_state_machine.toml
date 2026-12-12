@@ -48,6 +48,45 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00037ac0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00037ec4"
+note = """
+Unique caller of homologous nissan_diagnostic_service_dispatcher/fn (site \
+1ek7a:00037ec4), matching 1me3b:00036b44."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00036b44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00036f48"
+note = """
+Unique caller of homologous nissan_diagnostic_service_dispatcher/fn (site \
+1me3b:00036f48), matching jk78c:000322f6."""
+
+[[symbol]]
+layout = "1nd"
+address = "00033b34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00033f38"
+note = """
+Unique caller of homologous nissan_diagnostic_service_dispatcher/fn (site \
+1nd:00033f38), matching 1me3b:00036b44."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002ea0a"
 former = ["refreshing-dinosaur/fn/7mfk-0002ea0a"]

@@ -7,6 +7,32 @@ role = "dispatch"
 block = "transmission/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b72fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1me3b:000b72d4"
+to = "1nd:000afe24"
+count = 1
+value = 20
+
+[[symbol]]
+layout = "1nd"
+address = "000afe4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000afe4a"
+to = "jk78c:00099b58"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "00079e48"
 level = "code"

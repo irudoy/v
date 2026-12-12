@@ -7,8 +7,48 @@ and stores only the ratio of the current code vvel_state_code_validation \
 ffff3802 times 2^-14 at ffff9e94 and that of the previous code \
 vvel_state_code_previous_validation ffff3803 at ffff9e90."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005d80c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005d80c"
+to = "1me3b:0005c514"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005c514"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:0005bbb0"
+to = "jk78c:0004f48c"
+count = 1
+value = 10
+
+[[symbol]]
+layout = "1nd"
+address = "000586a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:00057d42"
+to = "1me3b:0005bbb0"
+count = 1
+value = 10
 
 [[symbol]]
 layout = "jk78c"

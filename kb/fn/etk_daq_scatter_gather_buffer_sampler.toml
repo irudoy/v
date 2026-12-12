@@ -5,6 +5,45 @@ role = "service"
 block = "scheduler/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0015b57c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0015b57c"
+to = "1me3b:00139ca0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00139ca0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1me3b:00139b36"
+to = "jk78c:000fe8f4"
+count = 1
+value = 0
+
+[[symbol]]
+layout = "1nd"
+address = "0012c86c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1nd:0012c702"
+to = "1me3b:00139b36"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "7mfk"
 address = "000d1f70"
 level = "code"

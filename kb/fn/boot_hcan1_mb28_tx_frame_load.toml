@@ -5,6 +5,27 @@ role = "driver"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00003ff0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00003ffa"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:0000423c via \
+boot_memcpy_bytes/fn, hcan1_mb28_ctrl0/reg, hcan1_mb28_ctrl2/reg."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0000400a"
+note = """
+Multi-anchor homology (5 shared, J=1.00) to 1me3b:0000423c via \
+boot_memcpy_bytes/fn, hcan1_mb28_ctrl0/reg, hcan1_mb28_ctrl2/reg."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0000423c"
 level = "code"

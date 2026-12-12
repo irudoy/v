@@ -9,6 +9,32 @@ role = "dispatch"
 block = "evap/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0009c324"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0009c34e"
+note = """
+Unique caller of homologous evap_purge_dead_time_correction/fn (site \
+1me3b:0009c34e), matching jk78c:00087624."""
+
+[[symbol]]
+layout = "1nd"
+address = "00096374"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0009639e"
+note = """
+Unique caller of homologous evap_purge_dead_time_correction/fn (site \
+1nd:0009639e), matching 1me3b:0009c324."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00069064"
 level = "code"

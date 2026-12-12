@@ -7,6 +7,34 @@ role = "service"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e3bae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000e3bae"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+retained_diag_sample_defaults_initializer/fn at 1ek7a:000cc8ce, matching \
+1me3b:000d98ea."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000d98ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000d98ea"
+note = """
+Bracketed call-gap (len=1) inside homologous \
+retained_diag_sample_defaults_initializer/fn at 1me3b:000c77f0, matching \
+1nd:000cf594."""
+
+[[symbol]]
 layout = "1nd"
 address = "000cf594"
 level = "code"

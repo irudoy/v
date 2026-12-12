@@ -8,6 +8,32 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b72d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b72dc"
+note = """
+Unique caller of homologous torque_request_raw_channel2_endpoint_blend/fn \
+(site 1me3b:000b72dc), matching 7mfk:00079e24."""
+
+[[symbol]]
+layout = "1nd"
+address = "000afe24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000afe2c"
+note = """
+Unique caller of homologous torque_request_raw_channel2_endpoint_blend/fn \
+(site 1nd:000afe2c), matching 1me3b:000b72d4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00079e24"
 level = "code"

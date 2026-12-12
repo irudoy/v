@@ -109,6 +109,32 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b184c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b190c"
+note = """
+Unique caller of homologous torque_request_rom_gated_surface_endpoints/fn \
+(site 1me3b:000b190c), matching jk78c:000958ea."""
+
+[[symbol]]
+layout = "1nd"
+address = "000aa864"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000aa932"
+note = """
+Unique caller of homologous torque_gated_centered_addend_lookup/fn (site \
+1nd:000aa932), matching 1me3b:000b184c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00076108"
 former = ["slick-chowchow/fn/7mfk-00076108"]
