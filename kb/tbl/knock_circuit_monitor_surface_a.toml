@@ -225,6 +225,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000a96c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010c7d8"
+note = """
+Census homolog of 1me3b:0000a8c4 (aligned-reference, geometry 8x8:uint8, \
+bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0000a96c"
+value = "1919191919191919"
+
+[[symbol]]
 layout = "1me3b"
 address = "0000a8c4"
 

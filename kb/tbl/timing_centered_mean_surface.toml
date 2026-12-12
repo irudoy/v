@@ -115,6 +115,19 @@ relies = "structure"
 supports = "scale"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00009fcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00074d36"
+to = "1me3b:000736fa"
+count = 1
+value = 11
+
+[[symbol]]
 layout = "1me3b"
 address = "00009e14"
 

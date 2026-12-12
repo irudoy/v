@@ -33,6 +33,19 @@ notes = [0]
 identity = [0, 1, 2]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014594"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0006d7cc"
+to = "1me3b:0006c4dc"
+count = 1
+value = 0
+
+[[symbol]]
 layout = "1me3b"
 address = "00014124"
 former = ["skilled-degu/tbl/1me3b-00014124"]

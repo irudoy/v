@@ -75,6 +75,24 @@ relies = "scale"
 supports = "scale"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001485e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004da04"
+note = """
+Census homolog of 1me3b:000143ee (unique-exact-content, geometry \
+32x1:uint8:step8, bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0001485e"
+value = "ffe2c5aea0958d86"
+
+[[symbol]]
 layout = "1me3b"
 address = "000143ee"
 former = ["cautious-koel/tbl/1me3b-000143ee"]

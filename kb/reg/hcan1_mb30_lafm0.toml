@@ -5,6 +5,19 @@ width = 16
 signed = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "ffffdcd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000023a2"
+note = """
+Identical SH7059 MMIO register address ffffdcd0 confirmed on \
+1me3b:ffffdcd0."""
+
+[[symbol]]
 layout = "1me3b"
 address = "ffffdcd0"
 level = "code"

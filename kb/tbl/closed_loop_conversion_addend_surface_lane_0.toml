@@ -65,6 +65,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0000cae4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004e32c"
+note = """
+Census homolog of 1me3b:0000c97c (unique-exact-content, geometry 8x8:uint16, \
+bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0000cae4"
+value = "8006800680018001"
+
+[[symbol]]
 layout = "1me3b"
 address = "0000c97c"
 former = ["sincere-koala/tbl/1me3b-0000c97c"]

@@ -66,6 +66,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014408"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0006a93a"
+note = """
+Census homolog of 1me3b:00013f88 (unique-exact-content, geometry \
+16x1:uint8:step16, bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00014408"
+value = "747473736a616160"
+
+[[symbol]]
 layout = "1me3b"
 address = "00013f88"
 former = ["quartz-peccary/tbl/1me3b-00013f88"]

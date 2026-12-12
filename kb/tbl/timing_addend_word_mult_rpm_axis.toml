@@ -10,6 +10,19 @@ to_raw = "x/12.5"
 scale_level = "code"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000165ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00074da8"
+to = "1me3b:0007376c"
+count = 1
+value = 13
+
+[[symbol]]
 layout = "1me3b"
 address = "00015e84"
 former = ["quixotic-skink/tbl/1me3b-00015e84"]

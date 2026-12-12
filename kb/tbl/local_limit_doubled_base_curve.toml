@@ -36,6 +36,19 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014578"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0006da66"
+to = "1me3b:0006c774"
+count = 1
+value = 6
+
+[[symbol]]
 layout = "1me3b"
 address = "00014108"
 former = ["fuzzy-owl/tbl/1me3b-00014108"]

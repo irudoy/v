@@ -53,6 +53,24 @@ identity = [
 ]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014006"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00034754"
+note = """
+Census homolog of 1me3b:00013b66 (unique-exact-content, geometry \
+8x1:uint8:step32, bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00014006"
+value = "4050607080a0c8e0"
+
+[[symbol]]
 layout = "1me3b"
 address = "00013b66"
 level = "code"

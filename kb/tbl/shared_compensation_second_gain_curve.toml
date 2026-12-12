@@ -100,6 +100,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00014026"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00070b5e"
+note = """
+Census homolog of 1me3b:00013b86 (unique-exact-content, geometry \
+8x1:uint8:step32, bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00014026"
+value = "808080808189919a"
+
+[[symbol]]
 layout = "1me3b"
 address = "00013b86"
 former = ["discerning-gerbil/tbl/1me3b-00013b86"]

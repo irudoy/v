@@ -88,6 +88,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000143d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:0006d7e8"
+to = "1me3b:0006c4f8"
+count = 1
+value = 2
+
+[[symbol]]
 layout = "1me3b"
 address = "00013f58"
 former = ["provocative-dragon/tbl/1me3b-00013f58"]

@@ -31,6 +31,19 @@ storage = "uint16"
 emit = false
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001685c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:000f3b3c"
+to = "1me3b:000e8e74"
+count = 1
+value = 1
+
+[[symbol]]
 layout = "1me3b"
 address = "000160e4"
 level = "code"

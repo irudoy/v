@@ -25,6 +25,24 @@ notes = [0]
 identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00017194"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000afa08"
+note = """
+Census homolog of 1me3b:0001692c (unique-exact-content, geometry \
+16x1:uint16:step4096, bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00017194"
+value = "fd50fd50fd50fd50"
+
+[[symbol]]
 layout = "1me3b"
 address = "0001692c"
 

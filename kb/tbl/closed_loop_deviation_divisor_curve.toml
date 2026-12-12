@@ -94,6 +94,24 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013fae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004e2ea"
+note = """
+Census homolog of 1me3b:00013aee (unique-exact-content, geometry 16x1:uint8, \
+bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00013fae"
+value = "5354555a61676d73"
+
+[[symbol]]
 layout = "1me3b"
 address = "00013aee"
 former = ["big-magpie/tbl/1me3b-00013aee"]

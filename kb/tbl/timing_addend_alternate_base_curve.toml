@@ -66,6 +66,19 @@ identity = [
 ]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013c4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "call-ordinal"
+supports = "homology"
+at = "1ek7a:00074b58"
+to = "1me3b:00073520"
+count = 1
+value = 7
+
+[[symbol]]
 layout = "1me3b"
 address = "0001379e"
 former = ["statuesque-cassowary/tbl/1me3b-0001379e"]

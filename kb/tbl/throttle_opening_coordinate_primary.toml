@@ -181,6 +181,24 @@ Direct stock-binary bin-reader match against jk00d:00076104 (reader \
 0007a154, pool 0007a21c, 91 masked words)."""
 
 [[symbol]]
+layout = "1ek7a"
+address = "000178ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00048a70"
+note = """
+Census homolog of 1me3b:00016e86 (published-registry, geometry 32x1:uint16, \
+bytes_equal=yes)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000178ae"
+value = "000000080010001c"
+
+[[symbol]]
 layout = "1mb6a"
 address = "0001075c"
 

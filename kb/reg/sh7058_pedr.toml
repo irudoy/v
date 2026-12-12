@@ -73,6 +73,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffff754"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00002420"
+note = """
+Identical SH7059 MMIO register address fffff754 confirmed on \
+1me3b:fffff754."""
+
+[[symbol]]
 layout = "1me3b"
 address = "fffff754"
 level = "code"
