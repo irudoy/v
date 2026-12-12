@@ -1,0 +1,43 @@
+summary = """
+Conditionally resets bank-1 and bank-2 catalyst monitor readiness flags via \
+catalyst_rear_o2_readiness_reset_sh7059."""
+home = "1me3b"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00109d2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00109d0c"
+to = "1me3b:000f5fb6"
+count = 1
+value = 35
+
+[[symbol]]
+layout = "1me3b"
+address = "000f5fd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f5fd8"
+note = "Callee slot 3 of catalyst_monitor_coordinator_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "000e9794"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e9794"
+to = "1me3b:000f5fd8"
+count = 1
+value = "mnemonic"

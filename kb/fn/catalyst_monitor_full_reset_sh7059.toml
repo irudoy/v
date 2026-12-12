@@ -1,0 +1,44 @@
+summary = """
+Resets catalyst monitor bank indices, calls \
+catalyst_rear_o2_readiness_reset_sh7059, and clears monitor completion \
+flags."""
+home = "1me3b"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00109be8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00109be8"
+to = "1me3b:000f5e9a"
+count = 1
+value = 35
+
+[[symbol]]
+layout = "1me3b"
+address = "000f5e9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f5e9a"
+note = "Callee slot 0 of catalyst_monitor_coordinator_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "000e9656"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e9656"
+to = "1me3b:000f5e9a"
+count = 1
+value = "mnemonic"

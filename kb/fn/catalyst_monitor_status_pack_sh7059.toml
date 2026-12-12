@@ -1,0 +1,43 @@
+summary = """
+Packs per-bank catalyst monitor enable, active, and completion status bits \
+(0x04/0x08/0x80) into the bank status byte."""
+home = "1me3b"
+role = "accessor"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00109aee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00109aee"
+to = "1me3b:000f5ddc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000f5ddc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f5ddc"
+note = "Callee slot 18 of catalyst_monitor_coordinator_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "000e9598"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e9598"
+to = "1me3b:000f5ddc"
+count = 1
+value = "mnemonic"

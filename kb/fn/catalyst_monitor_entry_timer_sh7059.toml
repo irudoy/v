@@ -1,0 +1,30 @@
+summary = """
+Maintains the saturating 8-bit catalyst monitor entry dwell counter and \
+asserts readiness bit 0x80 at threshold."""
+home = "1me3b"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0010732a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0010732a"
+to = "1me3b:000f3672"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000f3672"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f3672"
+note = "Callee slot 4 of catalyst_monitor_coordinator_sh7059."

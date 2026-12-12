@@ -1,0 +1,43 @@
+summary = """
+Evaluates per-bank readiness and inhibit conditions to update the catalyst \
+monitor bank-enable bitmask at offset +0x208."""
+home = "1me3b"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "001076b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:001076b0"
+to = "1me3b:000f39fe"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000f39fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f39fe"
+note = "Callee slot 6 of catalyst_monitor_coordinator_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "000e71b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000e71b0"
+to = "1me3b:000f39fe"
+count = 1
+value = "mnemonic"

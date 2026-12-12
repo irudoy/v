@@ -1,0 +1,43 @@
+summary = """
+Increments the saturating 16-bit catalyst monitor denominator counter with \
+half-scaling at 0x7fff and handles clear requests."""
+home = "1me3b"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0010a0a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0010a0a4"
+note = """
+Callee slot 20 of catalyst_monitor_coordinator_sh7059 (matching \
+1me3b:000f63c0)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000f63c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f63c0"
+note = "Callee slot 20 of catalyst_monitor_coordinator_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "000e9b7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000e9b7c"
+note = """
+Callee slot 20 of catalyst_monitor_coordinator_sh7059 (matching \
+1me3b:000f63c0)."""

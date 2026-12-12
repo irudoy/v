@@ -1,0 +1,43 @@
+summary = """
+Evaluates catalyst monitor operating-window bounds across speed, load, \
+temperature, and rear O2 signals to update window bits."""
+home = "1me3b"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00107426"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00107426"
+note = """
+Callee slot 5 of catalyst_monitor_coordinator_sh7059 (matching \
+1me3b:000f376e)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000f376e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f376e"
+note = "Callee slot 5 of catalyst_monitor_coordinator_sh7059."
+
+[[symbol]]
+layout = "1nd"
+address = "000e6fd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000e6fd4"
+note = """
+Callee slot 5 of catalyst_monitor_coordinator_sh7059 (matching \
+1me3b:000f376e)."""

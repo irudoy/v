@@ -1,0 +1,30 @@
+summary = """
+Evaluates rear-O2 readiness flags, operating-window nibble, and sensor \
+threshold bounds to set or clear bank enable bit at +0x164."""
+home = "1me3b"
+role = "service"
+block = "o2_catalyst/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00107ad6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00107ac6"
+to = "1me3b:000f3e16"
+count = 1
+value = 13
+
+[[symbol]]
+layout = "1me3b"
+address = "000f3e26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000f3e26"
+note = "Callee slot 8 of catalyst_monitor_coordinator_sh7059."
