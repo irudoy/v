@@ -1,0 +1,56 @@
+summary = """
+Computes the clamped branch-B intersection angle when the linear inequality \
+holds, otherwise outputs the calibrated default angle."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ba24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005ba24"
+to = "1me3b:0005a72c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005a72c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005a72c"
+note = """
+Call slot 44 of homologous charge_model/fn (site 1me3b:00057fea), matching \
+jk78c:0004e496."""
+
+[[symbol]]
+layout = "1nd"
+address = "000568bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000568bc"
+to = "1me3b:0005a72c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004e496"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004e496"
+note = "Call slot 44 of charge_model/fn (site jk78c:0004c80e)."

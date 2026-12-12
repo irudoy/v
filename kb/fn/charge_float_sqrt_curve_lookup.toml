@@ -1,0 +1,59 @@
+summary = """
+Interpolates the 34-point float32 square-root lookup curve (y = sqrt(x)) \
+used by charge_flow_a_builder, charge_sonic_velocity_sqrt_lookup, and \
+charge_quadratic_root_solver."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00058aec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00058aec"
+note = """
+SH7059 windowed mnemonic match to 1me3b:000577ec (Float sqrt helper of \
+charge_sonic_velocity_sqrt_lookup/fn)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000577ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000577ec"
+note = """
+Float sqrt helper of homologous charge_sonic_velocity_sqrt_lookup/fn (site \
+1me3b:00059922), matching jk78c:0004c258."""
+
+[[symbol]]
+layout = "1nd"
+address = "00053988"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00053988"
+to = "1me3b:000577ec"
+count = 1
+value = 115
+
+[[symbol]]
+layout = "jk78c"
+address = "0004c258"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004c258"
+note = """
+Float sqrt helper of charge_sonic_velocity_sqrt_lookup/fn (site \
+jk78c:0004da80)."""

@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_window_in_range_flag: sets or clears the \
+charge-model window-in-range flag bit when the angle lies within calibrated \
+bounds."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ea5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005ea5a"
+note = """
+SH7059 windowed mnemonic match to 1me3b:0005d75e (Call slot 27 of \
+charge_model_validation/fn)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d75e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d75e"
+note = """
+Call slot 27 of homologous charge_model_validation/fn (site 1me3b:0005bd6e), \
+matching jk78c:000508c4."""
+
+[[symbol]]
+layout = "1nd"
+address = "000598f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000598ec"
+to = "1me3b:0005d758"
+count = 1
+value = 23
+
+[[symbol]]
+layout = "jk78c"
+address = "000508c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000508c4"
+note = "Call slot 27 of charge_model_validation/fn (site jk78c:0004f5a6)."

@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_sonic_velocity_sqrt_lookup: evaluates the \
+quadratic flow-pressure radicand with charge_gas_constant and \
+charge_reference_temperature through the float sqrt curve."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e368"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005e368"
+to = "1me3b:0005d074"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d074"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d074"
+note = """
+Call slot 17 of homologous charge_model_validation/fn (site 1me3b:0005bc54), \
+matching jk78c:00050354."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059200"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0005915c"
+to = "1me3b:0005cfd0"
+count = 1
+value = 83
+
+[[symbol]]
+layout = "jk78c"
+address = "00050354"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050354"
+note = "Call slot 17 of charge_model_validation/fn (site jk78c:0004f4e8)."

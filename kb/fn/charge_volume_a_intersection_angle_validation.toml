@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_volume_a_intersection_angle: computes the \
+clamped branch-A line intersection angle (p2 - p4) / (p3 - p1) with \
+zero-denominator guard."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ed5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005ed5a"
+to = "1me3b:0005da66"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005da66"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005da66"
+note = """
+Call slot 31 of homologous charge_model_validation/fn (site 1me3b:0005be82), \
+matching jk78c:00050a9c."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059bf6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00059bf6"
+to = "1me3b:0005da66"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00050a9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050a9c"
+note = "Call slot 31 of charge_model_validation/fn (site jk78c:0004f612)."

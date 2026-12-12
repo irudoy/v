@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_input_source_selector: selects four \
+charge-model input channels between two candidate words using calibration \
+selector bits."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005db28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005db28"
+to = "1me3b:0005c830"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005c830"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005c830"
+note = """
+Call slot 8 of homologous charge_model_validation/fn (site 1me3b:0005bb84), \
+matching jk78c:0004fd0c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000589c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000589c0"
+to = "1me3b:0005c830"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004fd0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004fd0c"
+note = "Call slot 8 of charge_model_validation/fn (site jk78c:0004f468)."

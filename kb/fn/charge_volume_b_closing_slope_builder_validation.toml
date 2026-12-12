@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_volume_b_closing_slope_builder: computes \
+the bounded branch-B closing slope using charge_volume_slope_angle and \
+stores the intercept and slope triple."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005f1f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005f1f0"
+to = "1me3b:0005defc"
+count = 1
+value = 29
+
+[[symbol]]
+layout = "1me3b"
+address = "0005defc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005defc"
+note = """
+Call slot 40 of homologous charge_model_validation/fn (site 1me3b:0005bf92), \
+matching jk78c:00050e12."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005a088"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005a088"
+to = "1me3b:0005defc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00050e12"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050e12"
+note = "Call slot 40 of charge_model_validation/fn (site jk78c:0004f718)."

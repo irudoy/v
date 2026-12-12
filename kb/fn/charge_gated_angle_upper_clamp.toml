@@ -1,0 +1,56 @@
+summary = """
+Clamps the branch-B angle float to the scaled reference word unless bypassed \
+by flag."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ae14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005ae14"
+to = "1me3b:00059b1c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00059b1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059b1c"
+note = """
+Call slot 56 of homologous charge_model/fn (site 1me3b:00058170), matching \
+jk78c:0004dc1a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00055cb4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00055cb4"
+to = "1me3b:00059b1c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004dc1a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004dc1a"
+note = "Call slot 56 of charge_model/fn (site jk78c:0004c918)."

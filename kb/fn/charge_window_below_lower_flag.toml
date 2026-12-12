@@ -1,0 +1,56 @@
+summary = """
+Sets or clears the charge-model window-low flag bit when the angle is below \
+the calibrated lower threshold."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005b26a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005b26a"
+to = "1me3b:00059f72"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00059f72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059f72"
+note = """
+Call slot 29 of homologous charge_model/fn (site 1me3b:00057d8c), matching \
+jk78c:0004df56."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005610a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005610a"
+to = "1me3b:00059f72"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004df56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004df56"
+note = "Call slot 29 of charge_model/fn (site jk78c:0004c656)."

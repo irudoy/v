@@ -1,0 +1,56 @@
+summary = """
+Forms the intake valve event open/close angle pair around center 16834 + \
+ROM_word/512 - 0.5*intake_event_offset_min."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00059ad6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00059ad6"
+to = "1me3b:000587d2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000587d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000587d2"
+note = """
+Call slot 4 of homologous charge_model/fn (site 1me3b:00057998), matching \
+jk78c:0004cd6c."""
+
+[[symbol]]
+layout = "1nd"
+address = "00054972"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00054972"
+to = "1me3b:000587d2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004cd6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004cd6c"
+note = "Call slot 4 of charge_model/fn (site jk78c:0004c386)."

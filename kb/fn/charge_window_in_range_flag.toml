@@ -1,0 +1,56 @@
+summary = """
+Sets or clears the charge-model window-in-range flag bit when the angle lies \
+within calibrated bounds."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005b2d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005b2d8"
+to = "1me3b:00059fe0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00059fe0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059fe0"
+note = """
+Call slot 30 of homologous charge_model/fn (site 1me3b:00057d9c), matching \
+jk78c:0004df8e."""
+
+[[symbol]]
+layout = "1nd"
+address = "00056178"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00056178"
+to = "1me3b:00059fe0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004df8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004df8e"
+note = "Call slot 30 of charge_model/fn (site jk78c:0004c662)."

@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_closing_negative_slope_builder: computes a \
+non-positive clamped closing slope (p1 - p2) / (offset + scale * p3) for the \
+charge model."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005f08e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005f08e"
+to = "1me3b:0005dd9a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005dd9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005dd9a"
+note = """
+Call slot 37 of homologous charge_model_validation/fn (site 1me3b:0005bf62), \
+matching jk78c:00050ce8."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059f26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00059f26"
+to = "1me3b:0005dd9a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00050ce8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050ce8"
+note = "Call slot 37 of charge_model_validation/fn (site jk78c:0004f6f4)."

@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_fill_quantity_normalizer: normalizes \
+fill_quantity_snapshot against fill_capacity, clamped to 1e-4..3.55, as the \
+divisor of final charge outputs."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005d794"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005d794"
+to = "1me3b:0005c49c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005c49c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005c49c"
+note = """
+Call slot 1 of homologous charge_model_validation/fn (site 1me3b:0005bb1a), \
+matching jk78c:0004fa4a."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005862c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005862c"
+to = "1me3b:0005c49c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004fa4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004fa4a"
+note = "Call slot 1 of charge_model_validation/fn (site jk78c:0004f41e)."

@@ -1,0 +1,56 @@
+summary = """
+Validation-channel twin of charge_angle_upper_clamp: clamps the intake event \
+angle float against scaled charge_angle_reference."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005db5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005db5c"
+to = "1me3b:0005c864"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005c864"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005c864"
+note = """
+Call slot 11 of homologous charge_model_validation/fn (site 1me3b:0005bbe8), \
+matching jk78c:0004fd1c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000589f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000589f4"
+to = "1me3b:0005c864"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004fd1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004fd1c"
+note = "Call slot 11 of charge_model_validation/fn (site jk78c:0004f4aa)."

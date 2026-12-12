@@ -1,0 +1,56 @@
+summary = """
+Expands the intake valve event angle window outward by \
+charge_event_angle_margin."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00059b22"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00059b22"
+to = "1me3b:0005881e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005881e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005881e"
+note = """
+Call slot 5 of homologous charge_model/fn (site 1me3b:000579f0), matching \
+jk78c:0004cda0."""
+
+[[symbol]]
+layout = "1nd"
+address = "000549be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000549be"
+to = "1me3b:0005881e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004cda0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004cda0"
+note = "Call slot 5 of charge_model/fn (site jk78c:0004c3c0)."

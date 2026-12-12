@@ -1,0 +1,56 @@
+summary = """
+Validation-channel twin of charge_gated_angle_upper_clamp: clamps the \
+branch-B angle float to the scaled reference word unless bypassed by flag."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e504"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005e504"
+to = "1me3b:0005d210"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d210"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d210"
+note = """
+Call slot 53 of homologous charge_model_validation/fn (site 1me3b:0005c178), \
+matching jk78c:000504a4."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059398"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0005927e"
+to = "1me3b:0005d0f6"
+count = 1
+value = 179
+
+[[symbol]]
+layout = "jk78c"
+address = "000504a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000504a4"
+note = "Call slot 53 of charge_model_validation/fn (site jk78c:0004f824)."

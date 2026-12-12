@@ -1,0 +1,56 @@
+summary = """
+Scales fill_outflow_snapshot by 1/144000 into float for the charge-model \
+sonic velocity stage."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005abb0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005abb0"
+to = "1me3b:000598b8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000598b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000598b8"
+note = """
+Call slot 19 of homologous charge_model/fn (site 1me3b:00057c7a), matching \
+jk78c:0004da34."""
+
+[[symbol]]
+layout = "1nd"
+address = "00055a50"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00055a50"
+to = "1me3b:000598b8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004da34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004da34"
+note = "Call slot 19 of charge_model/fn (site jk78c:0004c58c)."

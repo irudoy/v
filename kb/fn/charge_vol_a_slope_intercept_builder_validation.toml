@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_vol_a_slope_intercept_builder: computes \
+the bounded branch-A volume slope floored by calibration gain and stores the \
+intercept and slope triple."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005eb62"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005eb62"
+to = "1me3b:0005d86a"
+count = 1
+value = 17
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d86a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d86a"
+note = """
+Call slot 30 of homologous charge_model_validation/fn (site 1me3b:0005bdfa), \
+matching jk78c:0005094c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000599fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000599fe"
+to = "1me3b:0005d86a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0005094c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005094c"
+note = "Call slot 30 of charge_model_validation/fn (site jk78c:0004f5fe)."

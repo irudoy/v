@@ -1,0 +1,56 @@
+summary = """
+Evaluates the quadratic flow-pressure radicand with charge_gas_constant and \
+charge_reference_temperature through the float sqrt curve."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005abc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005aad8"
+to = "1me3b:000597e0"
+count = 1
+value = 119
+
+[[symbol]]
+layout = "1me3b"
+address = "000598cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000598cc"
+note = """
+Call slot 20 of homologous charge_model/fn (site 1me3b:00057c8c), matching \
+jk78c:0004da44."""
+
+[[symbol]]
+layout = "1nd"
+address = "00055a64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00055a64"
+to = "1me3b:000598cc"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004da44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004da44"
+note = "Call slot 20 of charge_model/fn (site jk78c:0004c598)."

@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_event_angle_pair_builder: forms the intake \
+valve event open/close angle pair around center 16834 + ROM_word/512 - \
+0.5*intake_event_offset_min."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005d714"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005d714"
+to = "1me3b:0005c41c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005c41c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005c41c"
+note = """
+Call slot 4 of homologous charge_model_validation/fn (site 1me3b:0005bb42), \
+matching jk78c:0004f9f4."""
+
+[[symbol]]
+layout = "1nd"
+address = "000585ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000585ac"
+to = "1me3b:0005c41c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004f9f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004f9f4"
+note = "Call slot 4 of charge_model_validation/fn (site jk78c:0004f43e)."

@@ -1,0 +1,56 @@
+summary = """
+Sets or clears the charge-model state bit when the event angle is below the \
+scaled reference word."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005a62e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005a4c4"
+to = "1me3b:000591c8"
+count = 1
+value = 195
+
+[[symbol]]
+layout = "1me3b"
+address = "00059332"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059332"
+note = """
+Call slot 18 of homologous charge_model/fn (site 1me3b:00057c4a), matching \
+jk78c:0004d68a."""
+
+[[symbol]]
+layout = "1nd"
+address = "000554ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00055360"
+to = "1me3b:000591c8"
+count = 1
+value = 195
+
+[[symbol]]
+layout = "jk78c"
+address = "0004d68a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004d68a"
+note = "Call slot 18 of charge_model/fn (site jk78c:0004c56a)."

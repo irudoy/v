@@ -1,0 +1,56 @@
+summary = """
+Computes a clamped float slope (p2 - p1) / (ref - p3) with zero-denominator \
+saturation."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005aa1e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005aa1e"
+to = "1me3b:00059726"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00059726"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059726"
+note = """
+Call slot 25 of homologous charge_model/fn (site 1me3b:00057d0e), matching \
+jk78c:0004d938."""
+
+[[symbol]]
+layout = "1nd"
+address = "000558be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000558be"
+to = "1me3b:00059726"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004d938"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004d938"
+note = "Call slot 25 of charge_model/fn (site jk78c:0004c5f4)."

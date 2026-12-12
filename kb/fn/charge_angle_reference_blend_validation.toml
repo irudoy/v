@@ -1,0 +1,56 @@
+summary = """
+Validation-channel twin of charge_angle_reference_blend: blends the intake \
+event angle float toward scaled charge_angle_reference with a fixed weight."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005dc32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005dc32"
+to = "1me3b:0005c93a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005c93a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005c93a"
+note = """
+Call slot 13 of homologous charge_model_validation/fn (site 1me3b:0005bc00), \
+matching jk78c:0004fe0a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00058aca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00058aca"
+to = "1me3b:0005c93a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004fe0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004fe0a"
+note = "Call slot 13 of charge_model_validation/fn (site jk78c:0004f4b8)."

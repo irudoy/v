@@ -1,0 +1,56 @@
+summary = """
+Computes the bounded branch-A volume slope floored by calibration gain and \
+stores the intercept and slope triple."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005b44a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005b44a"
+to = "1me3b:0005a156"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005a156"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005a156"
+note = """
+Call slot 33 of homologous charge_model/fn (site 1me3b:00057dee), matching \
+jk78c:0004e098."""
+
+[[symbol]]
+layout = "1nd"
+address = "000562e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000562e2"
+to = "1me3b:0005a156"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004e098"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004e098"
+note = "Call slot 33 of charge_model/fn (site jk78c:0004c69e)."

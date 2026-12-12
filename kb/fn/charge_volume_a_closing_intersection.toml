@@ -1,0 +1,56 @@
+summary = """
+Computes the clamped branch-A closing intersection angle (p2 - p4) / (p3 - \
+p1) with zero-denominator guard."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005b80c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005b718"
+to = "1me3b:0005a424"
+count = 1
+value = 215
+
+[[symbol]]
+layout = "1me3b"
+address = "0005a518"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005a518"
+note = """
+Call slot 37 of homologous charge_model/fn (site 1me3b:00057f28), matching \
+jk78c:0004e37c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000566a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000565b0"
+to = "1me3b:0005a424"
+count = 1
+value = 218
+
+[[symbol]]
+layout = "jk78c"
+address = "0004e37c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004e37c"
+note = "Call slot 37 of charge_model/fn (site jk78c:0004c704)."

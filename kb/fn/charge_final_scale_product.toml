@@ -1,0 +1,54 @@
+summary = "Multiplies the final two charge-model float scaling terms."
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005c8e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005c8e8"
+to = "1me3b:0005b5f0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005b5f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005b5f0"
+note = """
+Call slot 68 of homologous charge_model/fn (site 1me3b:000583bc), matching \
+jk78c:0004ef9e."""
+
+[[symbol]]
+layout = "1nd"
+address = "00057780"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00057780"
+to = "1me3b:0005b5f0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004ef9e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004ef9e"
+note = "Call slot 68 of charge_model/fn (site jk78c:0004cae0)."

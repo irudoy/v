@@ -1,0 +1,56 @@
+summary = """
+Computes the clamped non-negative ratio p2 / (p1 - p3) in the branch-C \
+charge model."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005beda"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005beda"
+to = "1me3b:0005abe2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005abe2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005abe2"
+note = """
+Call slot 61 of homologous charge_model/fn (site 1me3b:0005828a), matching \
+jk78c:0004e8d8."""
+
+[[symbol]]
+layout = "1nd"
+address = "00056d72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00056d72"
+to = "1me3b:0005abe2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004e8d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004e8d8"
+note = "Call slot 61 of charge_model/fn (site jk78c:0004c980)."

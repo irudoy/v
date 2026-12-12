@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_quadratic_a_coeff_builder: computes the \
+quadratic leading coefficient a = p1 * p2 for the branch-B charge-model root \
+solver."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e856"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005e856"
+to = "1me3b:0005d562"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d562"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d562"
+note = """
+Call slot 49 of homologous charge_model_validation/fn (site 1me3b:0005c102), \
+matching jk78c:0005072c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000596ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000596ee"
+to = "1me3b:0005d562"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0005072c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0005072c"
+note = "Call slot 49 of charge_model_validation/fn (site jk78c:0004f7dc)."

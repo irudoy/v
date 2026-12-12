@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_flow_b_density_ratio_builder: computes the \
+clamped branch-B gas density ratio (p1 * p3 * k1) / (charge_gas_constant * \
+p2 * k2)."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e600"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005e600"
+to = "1me3b:0005d30c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d30c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d30c"
+note = """
+Call slot 46 of homologous charge_model_validation/fn (site 1me3b:0005c0d0), \
+matching jk78c:000504ce."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059498"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00059498"
+to = "1me3b:0005d30c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000504ce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000504ce"
+note = "Call slot 46 of charge_model_validation/fn (site jk78c:0004f7be)."

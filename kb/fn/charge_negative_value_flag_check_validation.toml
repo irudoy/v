@@ -1,0 +1,56 @@
+summary = """
+Validation-channel twin of charge_negative_value_flag_check: sets or clears \
+the charge-model sign flag bit when the float input is negative."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005de32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005de24"
+to = "1me3b:0005cb2c"
+count = 1
+value = 18
+
+[[symbol]]
+layout = "1me3b"
+address = "0005cb3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005cb3a"
+note = """
+Call slot 25 of homologous charge_model_validation/fn (site 1me3b:0005bd14), \
+matching jk78c:0004ff40."""
+
+[[symbol]]
+layout = "1nd"
+address = "00058cca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00058cca"
+note = """
+Call slot 25 of homologous charge_model_validation/fn (site 1nd:00057ea6), \
+matching 1me3b:0005cb3a and jk78c:0004ff40."""
+
+[[symbol]]
+layout = "jk78c"
+address = "0004ff40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004ff40"
+note = "Call slot 25 of charge_model_validation/fn (site jk78c:0004f570)."

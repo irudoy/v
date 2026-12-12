@@ -1,0 +1,56 @@
+summary = """
+Scales the weighted sum of charge flow terms by clamped p5 / \
+(charge_gas_constant * p1)."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005a9bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005a9bc"
+to = "1me3b:000596c4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000596c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000596c4"
+note = """
+Call slot 27 of homologous charge_model/fn (site 1me3b:00057d4a), matching \
+jk78c:0004d8e4."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005585c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005585c"
+to = "1me3b:000596c4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004d8e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004d8e4"
+note = "Call slot 27 of charge_model/fn (site jk78c:0004c61c)."

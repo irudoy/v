@@ -1,0 +1,56 @@
+summary = """
+Validation-channel twin of charge_two_stage_ratio_combiner: evaluates a \
+clamped two-stage ratio combination over branch-C charge-model terms."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005f874"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005f874"
+to = "1me3b:0005e580"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005e580"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005e580"
+note = """
+Call slot 54 of homologous charge_model_validation/fn (site 1me3b:0005c1a6), \
+matching jk78c:00051364."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005a70c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0005a6d0"
+to = "1me3b:0005e544"
+count = 1
+value = 123
+
+[[symbol]]
+layout = "jk78c"
+address = "00051364"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00051364"
+note = "Call slot 54 of charge_model_validation/fn (site jk78c:0004f83e)."

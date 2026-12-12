@@ -1,0 +1,56 @@
+summary = """
+Stores the logical negation (input == 0) of a charge-model boolean stage \
+flag."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005bd72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005bd72"
+to = "1me3b:0005aa7a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005aa7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005aa7a"
+note = """
+Call slot 39 of homologous charge_model/fn (site 1me3b:00057f7a), matching \
+jk78c:0004e740."""
+
+[[symbol]]
+layout = "1nd"
+address = "00056c0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00056c0a"
+to = "1me3b:0005aa7a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004e740"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004e740"
+note = "Call slot 39 of charge_model/fn (site jk78c:0004c7ba)."

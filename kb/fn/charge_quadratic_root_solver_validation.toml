@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_quadratic_root_solver: solves the branch-B \
+charge quadratic (-b - sqrt(b^2 - 4ac)) / (2a) via the float sqrt curve, \
+clamps the root, and flags negative discriminant."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e93c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005e8d8"
+to = "1me3b:0005d5e4"
+count = 1
+value = 114
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d648"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d648"
+note = """
+Call slot 52 of homologous charge_model_validation/fn (site 1me3b:0005c164), \
+matching jk78c:00050786."""
+
+[[symbol]]
+layout = "1nd"
+address = "000597d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00059770"
+to = "1me3b:0005d5e4"
+count = 1
+value = 111
+
+[[symbol]]
+layout = "jk78c"
+address = "00050786"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050786"
+note = "Call slot 52 of charge_model_validation/fn (site jk78c:0004f816)."

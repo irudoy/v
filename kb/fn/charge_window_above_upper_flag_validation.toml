@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_window_above_upper_flag: sets or clears \
+the charge-model window-high flag bit when the angle exceeds the upper \
+bound."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005eaba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005eab4"
+to = "1me3b:0005d7bc"
+count = 1
+value = 15
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d7c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d7c2"
+note = """
+Call slot 28 of homologous charge_model_validation/fn (site 1me3b:0005bd9e), \
+matching jk78c:00050904."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059956"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00059956"
+to = "1me3b:0005d7c2"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "00050904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050904"
+note = "Call slot 28 of charge_model_validation/fn (site jk78c:0004f5c0)."

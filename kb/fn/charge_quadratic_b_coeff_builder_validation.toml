@@ -1,0 +1,56 @@
+summary = """
+Validation-channel twin of charge_quadratic_b_coeff_builder: computes the \
+quadratic linear coefficient b for the branch-B charge-model root solver."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e8d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005e8d8"
+to = "1me3b:0005d5e4"
+count = 1
+value = 114
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d5e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d5e4"
+note = """
+Call slot 50 of homologous charge_model_validation/fn (site 1me3b:0005c120), \
+matching jk78c:00050734."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059770"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00059770"
+to = "1me3b:0005d5e4"
+count = 1
+value = 111
+
+[[symbol]]
+layout = "jk78c"
+address = "00050734"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050734"
+note = "Call slot 50 of charge_model_validation/fn (site jk78c:0004f7ec)."

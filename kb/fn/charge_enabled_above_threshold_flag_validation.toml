@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_enabled_above_threshold_flag: sets or \
+clears the charge-model comparison flag bit when enabled and input exceeds \
+the threshold."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005f90c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005f838"
+to = "1me3b:0005e544"
+count = 1
+value = 126
+
+[[symbol]]
+layout = "1me3b"
+address = "0005e618"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005e618"
+note = """
+Call slot 45 of homologous charge_model_validation/fn (site 1me3b:0005c0a0), \
+matching jk78c:000513d2."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005a7a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0005a6d0"
+to = "1me3b:0005e544"
+count = 1
+value = 123
+
+[[symbol]]
+layout = "jk78c"
+address = "000513d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000513d2"
+note = "Call slot 45 of charge_model_validation/fn (site jk78c:0004f7a2)."

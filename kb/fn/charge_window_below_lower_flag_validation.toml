@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_window_below_lower_flag: sets or clears \
+the charge-model window-low flag bit when the angle is below the calibrated \
+lower threshold."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005e9fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005e9ec"
+to = "1me3b:0005d6f4"
+count = 1
+value = 24
+
+[[symbol]]
+layout = "1me3b"
+address = "0005d704"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005d704"
+note = """
+Call slot 26 of homologous charge_model_validation/fn (site 1me3b:0005bd44), \
+matching jk78c:00050894."""
+
+[[symbol]]
+layout = "1nd"
+address = "00059894"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00059884"
+to = "1me3b:0005d6f4"
+count = 1
+value = 27
+
+[[symbol]]
+layout = "jk78c"
+address = "00050894"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00050894"
+note = "Call slot 26 of charge_model_validation/fn (site jk78c:0004f58c)."

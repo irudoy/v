@@ -1,0 +1,56 @@
+summary = """
+Normalizes fill_quantity_snapshot against fill_capacity, clamped to \
+1e-4..3.55, as the divisor of final charge outputs."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00059bb0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00059bb0"
+to = "1me3b:000588ac"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000588ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000588ac"
+note = """
+Call slot 1 of homologous charge_model/fn (site 1me3b:0005788e), matching \
+jk78c:0004cdbc."""
+
+[[symbol]]
+layout = "1nd"
+address = "00054a4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00054a4c"
+to = "1me3b:000588ac"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004cdbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004cdbc"
+note = "Call slot 1 of charge_model/fn (site jk78c:0004c2da)."

@@ -1,0 +1,56 @@
+summary = """
+Computes the affine linear offset term over event angle using charge \
+calibration constants."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005a524"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005a4c4"
+to = "1me3b:000591c8"
+count = 1
+value = 195
+
+[[symbol]]
+layout = "1me3b"
+address = "00059228"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059228"
+note = """
+Call slot 6 of homologous charge_model/fn (site 1me3b:000579fa), matching \
+jk78c:0004d53c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000553c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000553c0"
+to = "1me3b:00059228"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004d53c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004d53c"
+note = "Call slot 6 of charge_model/fn (site jk78c:0004c3c8)."

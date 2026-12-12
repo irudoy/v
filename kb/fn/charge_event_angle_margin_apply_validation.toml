@@ -1,0 +1,56 @@
+summary = """
+Validation-channel twin of charge_event_angle_margin_apply: expands the \
+intake valve event angle window outward by charge_event_angle_margin."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005d766"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005d766"
+to = "1me3b:0005c46e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005c46e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005c46e"
+note = """
+Call slot 5 of homologous charge_model_validation/fn (site 1me3b:0005bb52), \
+matching jk78c:0004fa2c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000585fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000585fe"
+to = "1me3b:0005c46e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004fa2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004fa2c"
+note = "Call slot 5 of charge_model_validation/fn (site jk78c:0004f448)."

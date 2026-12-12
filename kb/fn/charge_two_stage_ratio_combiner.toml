@@ -1,0 +1,56 @@
+summary = """
+Evaluates a clamped two-stage ratio combination over branch-C charge-model \
+terms."""
+home = "jk78c"
+role = "service"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005c180"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005c000"
+to = "1me3b:0005ad08"
+count = 1
+value = 285
+
+[[symbol]]
+layout = "1me3b"
+address = "0005ae88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005ae88"
+note = """
+Call slot 57 of homologous charge_model/fn (site 1me3b:000581a0), matching \
+jk78c:0004ea56."""
+
+[[symbol]]
+layout = "1nd"
+address = "00057018"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00056e98"
+to = "1me3b:0005ad08"
+count = 1
+value = 285
+
+[[symbol]]
+layout = "jk78c"
+address = "0004ea56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004ea56"
+note = "Call slot 57 of charge_model/fn (site jk78c:0004c934)."

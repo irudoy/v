@@ -1,0 +1,56 @@
+summary = """
+Computes the clamped branch-B gas density ratio (p1 * p3 * k1) / \
+(charge_gas_constant * p2 * k2)."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ae60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005ae60"
+to = "1me3b:00059b68"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00059b68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059b68"
+note = """
+Call slot 49 of homologous charge_model/fn (site 1me3b:000580c8), matching \
+jk78c:0004dc44."""
+
+[[symbol]]
+layout = "1nd"
+address = "00055d00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00055d00"
+to = "1me3b:00059b68"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004dc44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004dc44"
+note = "Call slot 49 of charge_model/fn (site jk78c:0004c8a0)."

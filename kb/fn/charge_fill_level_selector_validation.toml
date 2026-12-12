@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_fill_level_selector: selects raw or \
+filtered fill-level snapshot via calibration bit and scales by 1/256 into \
+float."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005fa0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005fa0a"
+to = "1me3b:0005e716"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005e716"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005e716"
+note = """
+Call slot 9 of homologous charge_model_validation/fn (site 1me3b:0005bb98), \
+matching jk78c:00051454."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005a89e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005a89e"
+to = "1me3b:0005e716"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00051454"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00051454"
+note = "Call slot 9 of charge_model_validation/fn (site jk78c:0004f47c)."

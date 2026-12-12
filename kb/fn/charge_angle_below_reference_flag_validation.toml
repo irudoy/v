@@ -1,0 +1,57 @@
+summary = """
+Validation-channel twin of charge_angle_below_reference_flag: sets or clears \
+the charge-model state bit when the event angle is below the scaled \
+reference word."""
+home = "jk78c"
+role = "accessor"
+block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005ddd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0005dccc"
+to = "1me3b:0005c9d4"
+count = 1
+value = 151
+
+[[symbol]]
+layout = "1me3b"
+address = "0005cae0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005cae0"
+note = """
+Call slot 15 of homologous charge_model_validation/fn (site 1me3b:0005bc1c), \
+matching jk78c:0004ff14."""
+
+[[symbol]]
+layout = "1nd"
+address = "00058c70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00058b64"
+to = "1me3b:0005c9d4"
+count = 1
+value = 148
+
+[[symbol]]
+layout = "jk78c"
+address = "0004ff14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004ff14"
+note = "Call slot 15 of charge_model_validation/fn (site jk78c:0004f4ca)."
