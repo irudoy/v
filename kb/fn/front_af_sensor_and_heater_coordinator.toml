@@ -8,6 +8,32 @@ role = "dispatch"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000875d6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000875d6"
+note = """
+Coordinator sharing bank2_af_sensor_diagnostic_word and \
+front_af_heater_impedance_pi_controller with jk78c:00075fd2."""
+
+[[symbol]]
+layout = "1nd"
+address = "00082cc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00082cc6"
+to = "1me3b:000875d6"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0005977e"
 level = "code"

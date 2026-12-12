@@ -6,8 +6,49 @@ throttle_area_fine_angle_axis_validation, reads ROM word 000175f2, which \
 holds the stock value of ROM word 00008eec, and stores ffff9bcc and \
 ffff9c56."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00058110"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00058110"
+to = "1me3b:00056e10"
+count = 1
+value = 340
+
+[[symbol]]
+layout = "1me3b"
+address = "00056e10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00056e10"
+note = """
+Call slot 7 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:00054fd4), matching jk78c:0004bacc."""
+
+[[symbol]]
+layout = "1nd"
+address = "00052fb0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00052fb0"
+note = """
+Call slot 7 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:00054fd4), matching jk78c:0004bacc. (1nd homolog matching \
+1me3b:00056e10)."""
 
 [[symbol]]
 layout = "jk78c"

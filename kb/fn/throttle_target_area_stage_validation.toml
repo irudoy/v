@@ -13,8 +13,48 @@ and throttle_angle_cap_lookup_validation. It reads ROM word 00017610, which \
 holds the stock value of ROM word 00009082, and stores ffff9c0c, ffff9c10, \
 ffff9c14 and ffff9c54 for the next pass."""
 level = "code"
+home = "jk78c"
 role = "driver"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000561ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000561ec"
+to = "1me3b:00054eec"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00054eec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00054eec"
+note = """
+33-call validation throttle target area stage matching jk78c:0004a364 \
+slot-for-slot."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005108c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005108c"
+to = "1me3b:00054eec"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

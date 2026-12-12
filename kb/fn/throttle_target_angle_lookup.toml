@@ -4,8 +4,48 @@ throttle_target_area_stage: the half area times 1250, clamped to 0..65535, \
 looks up throttle_area_fine_angle_axis over throttle_angle_to_area_primary, \
 and the angle word times 0.00171875 is stored at ffff99c4."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00053b80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00053b80"
+to = "1me3b:00052884"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00052884"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00052884"
+note = """
+Call slot 4 of homologous throttle_target_area_stage/fn (site \
+1me3b:000520ee), matching jk78c:0004863c."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004ea2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004ea2c"
+to = "1me3b:00052884"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

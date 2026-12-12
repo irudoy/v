@@ -9,8 +9,35 @@ ffff11bc and ffff1236. It stores the area output of the stage, clamped to \
 output of 0004beee at ffff9afc, and the output of 0004be02, clamped to \
 0..99.998 and times 655.36, at ffff382e and as a float at ffff9c08."""
 level = "code"
+home = "jk78c"
 role = "driver"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "00054c24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00054c24"
+note = """
+Root caller of homologous throttle_target_area_stage_validation/fn \
+(1me3b:00054eec), matching jk78c:0004a134."""
+
+[[symbol]]
+layout = "1nd"
+address = "00050dc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00050dc8"
+to = "1me3b:00054c24"
+count = 1
+value = 35
 
 [[symbol]]
 layout = "jk78c"

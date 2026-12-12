@@ -3,8 +3,48 @@ Validation counterpart of throttle_target_angle_lookup. It recovers an angle \
 word from throttle_area_fine_angle_axis_validation over \
 throttle_angle_to_area_validation and stores the angle at ffff9b24."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00056b26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00056b26"
+to = "1me3b:00055826"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00055826"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00055826"
+note = """
+Call slot 14 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:00055038), matching jk78c:0004aa66."""
+
+[[symbol]]
+layout = "1nd"
+address = "000519c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000519c6"
+to = "1me3b:00055826"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

@@ -4,8 +4,48 @@ throttle_model_floor_pressure_curve_validation, reads ROM words 000175f0 and \
 0001762a, which hold the stock values of ROM words 00008e98 and 000091d6, \
 and stores ffff9b7c and ffff9b80."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000579f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000579f0"
+to = "1me3b:000566f0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000566f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000566f0"
+note = """
+Call slot 9 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:00054fee), matching jk78c:0004b5d8."""
+
+[[symbol]]
+layout = "1nd"
+address = "00052890"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00052890"
+to = "1me3b:000566f0"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

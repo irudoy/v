@@ -8,8 +8,48 @@ speed ffff11a6 and stores the raised word at ffff3416; otherwise it stores \
 0xffff there and uses 1.0. It stores the word / 65535 times ROM word \
 00009020 / 128, at least 1/128, at ffff99cc."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00053c9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00053c9c"
+to = "1me3b:000529a0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000529a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000529a0"
+note = """
+Call slot 2 of homologous throttle_target_area_stage/fn (site \
+1me3b:000520ce), matching jk78c:000486ae."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004eb48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004eb48"
+to = "1me3b:000529a0"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

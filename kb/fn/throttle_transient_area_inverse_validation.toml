@@ -4,8 +4,48 @@ Validation counterpart of throttle_transient_area_inverse. It reads ROM byte \
 00008c8a, looks up throttle_target_discharge_surface_validation and stores \
 ffff9b30, ffff9b34, ffff9b38 and ffff9c2c."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00056da0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00056da0"
+to = "1me3b:00055aa0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00055aa0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00055aa0"
+note = """
+Call slot 20 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:00055100), matching jk78c:0004ac44."""
+
+[[symbol]]
+layout = "1nd"
+address = "00051c40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00051c40"
+to = "1me3b:00055aa0"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

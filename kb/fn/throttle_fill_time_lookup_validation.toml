@@ -4,8 +4,48 @@ throttle_fill_rise_surface_validation and \
 throttle_fill_fall_surface_validation and stores ffff9b48, ffff9b4c, \
 ffff9b50 and ffff9b54."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000570c2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000570c2"
+to = "1me3b:00055dc2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00055dc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00055dc2"
+note = """
+Call slot 17 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:000550c2), matching jk78c:0004ae9c."""
+
+[[symbol]]
+layout = "1nd"
+address = "00051f62"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00051f62"
+to = "1me3b:00055dc2"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

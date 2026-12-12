@@ -7,8 +7,48 @@ throttle_held_flux_floor_curve at engine speed ffff11a6, stores the raised \
 word at ffff3412 and stores it / 65535 times ROM word 00009020 / 128, at \
 least 1/128, at ffff9a70."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00055744"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00055744"
+to = "1me3b:00054446"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00054446"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00054446"
+note = """
+Call slot 6 of homologous throttle_target_area_stage/fn (site \
+1me3b:00052128), matching jk78c:00049adc."""
+
+[[symbol]]
+layout = "1nd"
+address = "000505ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000505ee"
+to = "1me3b:00054446"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "jk78c"

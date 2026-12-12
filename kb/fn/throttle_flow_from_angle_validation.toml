@@ -6,8 +6,48 @@ throttle_discharge_surface_validation, forms the area fraction with ROM word \
 000172b4, which holds the stock value of ROM word 00008c8a, and stores \
 ffff9b04 and ffff9b08."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005663e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005663e"
+to = "1me3b:0005533e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005533e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005533e"
+note = """
+Call slot 27 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:000551be), matching jk78c:0004a6e6."""
+
+[[symbol]]
+layout = "1nd"
+address = "000514de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000514de"
+to = "1me3b:0005533e"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

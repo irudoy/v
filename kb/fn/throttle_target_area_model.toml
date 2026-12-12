@@ -10,8 +10,35 @@ clamped to 0..327.675 and times 200 at ffff3332 and ffff365a; the output of \
 at ffff9aa8; and an output clamped to 0..0.0065535 and times 1e7 at \
 ffff336c."""
 level = "code"
+home = "jk78c"
 role = "driver"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "00051ccc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00051ccc"
+note = """
+Root caller of homologous throttle_target_area_stage/fn (1me3b:0005203a), \
+matching jk78c:00047ce8."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004de74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004de74"
+note = """
+Root caller of homologous throttle_target_area_stage/fn (1me3b:0005203a), \
+matching jk78c:00047ce8. (1nd homolog matching 1me3b:00051ccc)."""
 
 [[symbol]]
 layout = "jk78c"

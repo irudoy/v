@@ -5,8 +5,48 @@ vvel_load_window_b_lower_curve at engine speed ffff11a6 and stores the \
 bounds at ffff9a30 and ffff9a34 and the position of vvel_load_coordinate \
 ffff238a between them at ffff9a38."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00054fc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00054fc8"
+to = "1me3b:00053ccc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00053ccc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00053ccc"
+note = """
+Call slot 6 of homologous throttle_target_area_stage_slot8 (site \
+1me3b:00053b0a), matching jk78c:000495be."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004fe74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004fe74"
+to = "1me3b:00053ccc"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

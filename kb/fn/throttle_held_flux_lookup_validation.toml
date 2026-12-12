@@ -5,8 +5,48 @@ throttle_held_flux_floor_curve_validation, scales by ROM word 00017608, \
 which holds the stock value of ROM word 00009020, and stores ffff3816, \
 ffff3818 and ffff9bd4."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005842c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005842c"
+to = "1me3b:0005712c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005712c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005712c"
+note = """
+Call slot 18 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:000550cc), matching jk78c:0004bcf6."""
+
+[[symbol]]
+layout = "1nd"
+address = "000532cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000532cc"
+to = "1me3b:0005712c"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "jk78c"

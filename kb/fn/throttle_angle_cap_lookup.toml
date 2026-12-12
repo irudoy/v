@@ -8,8 +8,48 @@ arguments are set, and sets ffff9af6 while engine speed exceeds ROM word \
 0xffff never sets it. 00049824 and 0004988e cap the model angle and area by \
 these values while the flag is set."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00055452"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000552a8"
+to = "1me3b:00053fac"
+count = 1
+value = 217
+
+[[symbol]]
+layout = "1me3b"
+address = "00054156"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00054156"
+note = """
+Call slot 3 of homologous throttle_target_area_stage_slot8 (site \
+1me3b:00053aec), matching jk78c:000498f0."""
+
+[[symbol]]
+layout = "1nd"
+address = "000502fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00050154"
+to = "1me3b:00053fac"
+count = 1
+value = 302
 
 [[symbol]]
 layout = "jk78c"

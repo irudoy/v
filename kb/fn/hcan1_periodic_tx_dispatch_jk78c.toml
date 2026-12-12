@@ -1,3 +1,4 @@
+home = "jk78c"
 block = "can_network/block"
 
 [[source]]
@@ -6,6 +7,19 @@ path = "defs/analysis/can/JK78C.can.md"
 sha256 = "ec49cf0217cf321b577783348969d11a00d4ec7cbc5478cd55d6d460cb9f174e"
 sections = ["HCAN0 scheduling and dispatch"]
 anchor = "FUN_000EB84E"
+
+[[symbol]]
+layout = "1me3b"
+address = "00120f98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00120f98"
+note = """
+Periodic HCAN1 TX dispatcher sharing can_180_payload_serializer and \
+can_1f9_payload_serializer with jk78c:000eb84e."""
 
 [[symbol]]
 layout = "jk78c"

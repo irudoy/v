@@ -43,6 +43,33 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "000b08f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000b08f4"
+note = """
+Multi-callee dispatcher sharing 4 bound callees (including \
+coolant_gated_torque_request_limit_builder and pedal_request_compensator) \
+with jk78c:00095668."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a9968"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:000a9968"
+to = "1me3b:000b08f4"
+count = 1
+value = 13
+
+[[symbol]]
 layout = "7mfk"
 address = "00075e9e"
 

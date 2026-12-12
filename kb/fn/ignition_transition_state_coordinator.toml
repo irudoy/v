@@ -28,6 +28,33 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00096e2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00096e2c"
+note = """
+Multi-callee coordinator sharing 8 bound callees (including \
+gear_indexed_timing_transition_selector and \
+ignition_forward_inverse_blend_builder) with jk78c:000835dc."""
+
+[[symbol]]
+layout = "1nd"
+address = "00091194"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00091194"
+to = "1me3b:00096e2c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1nh0c"
 address = "000660ae"
 level = "code"

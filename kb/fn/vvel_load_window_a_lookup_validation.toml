@@ -4,8 +4,48 @@ vvel_load_window_a_upper_curve_validation and \
 vvel_load_window_a_lower_curve_validation and stores ffff9b88, ffff9b8c and \
 ffff9b90."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00057b5e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00057b5e"
+to = "1me3b:0005685e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005685e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005685e"
+note = """
+Call slot 2 of homologous throttle_target_area_stage_validation/fn (site \
+1me3b:00054f68), matching jk78c:0004b6ba."""
+
+[[symbol]]
+layout = "1nd"
+address = "000529fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000529fe"
+to = "1me3b:0005685e"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"
