@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_ratio_divisor_scale: scales input float by \
+word_param / (floored_rom_word1 * floored_rom_word2) for the charge-floor \
+throttle stage."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00057a9c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00057a9c"
+to = "1me3b:0005679c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005679c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005679c"
+note = """
+throttle_target_area_stage_validation[0] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00054f56), matching \
+jk78c:0004b660."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005293c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005293c"
+to = "1me3b:0005679c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004b660"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004b660"
+note = """
+throttle_target_area_stage_validation[0] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a3c4)."""

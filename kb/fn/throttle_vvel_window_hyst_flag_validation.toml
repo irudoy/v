@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_vvel_window_hyst_flag: evaluates the hysteresis \
+threshold comparator with calibration override bit for the VVEL \
+throttle-window stage."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00058294"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00058294"
+to = "1me3b:00056f94"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00056f94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00056f94"
+note = """
+throttle_target_area_stage_validation[5] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00054fa0), matching \
+jk78c:0004bbd8."""
+
+[[symbol]]
+layout = "1nd"
+address = "00053132"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00053132"
+to = "1me3b:00056f94"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004bbd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004bbd8"
+note = """
+throttle_target_area_stage_validation[5] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a3fe)."""

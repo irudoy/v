@@ -1,0 +1,59 @@
+summary = """
+Computes the float difference param_1 - param_2 for the transient throttle \
+fill-time substage."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00054128"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00054128"
+to = "1me3b:00052e2c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00052e2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00052e2c"
+note = """
+throttle_target_area_stage[7, 0, 0, 1] of homologous \
+throttle_target_area_stage/fn (site 1me3b:00052de6), matching \
+jk78c:00048a8c."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004efd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004efd4"
+to = "1me3b:00052e2c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00048a8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00048a8c"
+note = """
+throttle_target_area_stage[7, 0, 0, 1] of throttle_target_area_stage/fn \
+(site jk78c:00048a56)."""

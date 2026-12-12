@@ -8,8 +8,48 @@ a flow-function word index throttle_target_discharge_surface; it stores the \
 coefficient at ffff99d8 and the area / coefficient minus a word argument \
 times 2e-4 at ffff99d4, and keeps the area at ffff9acc."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00053f2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00053f2c"
+to = "1me3b:00052c30"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00052c30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00052c30"
+note = """
+stage#7[0][1] of homologous throttle_target_area_stage/fn (site \
+1me3b:00052b96), matching jk78c:000488a4."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004edd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004edd8"
+to = "1me3b:00052c30"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

@@ -1,0 +1,58 @@
+summary = """
+Selects between scaled raw u16 angle and explicit 1D 32-entry \
+throttle_angle_to_area_primary lookup via calibration bit 0."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00055e78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00055e78"
+to = "1me3b:00054b6c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00054b6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00054b6c"
+note = """
+throttle_target_area_model[0] of homologous throttle_target_area_model/fn \
+(site 1me3b:00051d72), matching jk78c:0004a0ba."""
+
+[[symbol]]
+layout = "1nd"
+address = "00050d10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00050d10"
+to = "1me3b:00054b6c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004a0ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004a0ba"
+note = """
+throttle_target_area_model[0] of throttle_target_area_model/fn (site \
+jk78c:00047d56)."""

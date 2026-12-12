@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_held_flux_scale_factor: computes the clamped ROM \
+numerator divided by the product of two floored ROM words for the held-flux \
+stage."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005832a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005832a"
+to = "1me3b:0005702a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005702a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005702a"
+note = """
+throttle_target_area_stage_validation[15] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:0005503e), matching \
+jk78c:0004bc80."""
+
+[[symbol]]
+layout = "1nd"
+address = "000531c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000531c8"
+to = "1me3b:0005702a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004bc80"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004bc80"
+note = """
+throttle_target_area_stage_validation[15] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a480)."""

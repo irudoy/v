@@ -1,0 +1,58 @@
+summary = """
+Runs throttle_flow_lag_stage and throttle_clamped_integrator to compute the \
+throttle-stage pressure estimate."""
+home = "jk78c"
+role = "driver"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00053558"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00053558"
+to = "1me3b:0005225c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005225c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005225c"
+note = """
+throttle_target_area_stage[9] of homologous throttle_target_area_stage/fn \
+(site 1me3b:000521de), matching jk78c:00048186."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004e408"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004e408"
+to = "1me3b:0005225c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00048186"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00048186"
+note = """
+throttle_target_area_stage[9] of throttle_target_area_stage/fn (site \
+jk78c:00048114)."""

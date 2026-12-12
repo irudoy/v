@@ -1,0 +1,58 @@
+summary = """
+Multiplies float input by floored scaled word parameter and constant gain \
+into the throttle stage workspace."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00053c5e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00053c5e"
+to = "1me3b:00052962"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00052962"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00052962"
+note = """
+throttle_target_area_stage[1] of homologous throttle_target_area_stage/fn \
+(site 1me3b:000520ba), matching jk78c:0004868a."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004eb0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004eb0a"
+to = "1me3b:00052962"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004868a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004868a"
+note = """
+throttle_target_area_stage[1] of throttle_target_area_stage/fn (site \
+jk78c:00048000)."""

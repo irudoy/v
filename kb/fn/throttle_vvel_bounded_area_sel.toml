@@ -1,0 +1,59 @@
+summary = """
+Selects a bounded throttle area between upper and lower candidates under \
+bypass flags."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005533a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000552a8"
+to = "1me3b:00053fac"
+count = 1
+value = 217
+
+[[symbol]]
+layout = "1me3b"
+address = "0005403e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005403e"
+note = """
+throttle_target_area_stage[8, 10] of homologous \
+throttle_target_area_stage/fn (site 1me3b:00053ba8), matching \
+jk78c:00049824."""
+
+[[symbol]]
+layout = "1nd"
+address = "000501e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000501e6"
+to = "1me3b:0005403e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00049824"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00049824"
+note = """
+throttle_target_area_stage[8, 10] of throttle_target_area_stage/fn (site \
+jk78c:000494fc)."""

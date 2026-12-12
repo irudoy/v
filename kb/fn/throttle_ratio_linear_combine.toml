@@ -1,0 +1,59 @@
+summary = """
+Divides param_3 by param_2 with zero-guard, multiplies by param_1, and adds \
+param_4 into the transient workspace."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00054398"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00054398"
+to = "1me3b:0005309c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005309c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005309c"
+note = """
+throttle_target_area_stage[7, 0, 0, 3] of homologous \
+throttle_target_area_stage/fn (site 1me3b:00052e0e), matching \
+jk78c:00048c02."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004f244"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004f244"
+to = "1me3b:0005309c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00048c02"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00048c02"
+note = """
+throttle_target_area_stage[7, 0, 0, 3] of throttle_target_area_stage/fn \
+(site jk78c:00048a70)."""

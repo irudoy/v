@@ -1,0 +1,58 @@
+summary = """
+Clamps float angle to u16 index and looks up transient throttle area via \
+explicit 1D 32-entry table."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000543e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000543e2"
+to = "1me3b:000530e6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000530e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000530e6"
+note = """
+throttle_target_area_stage[7, 2] of homologous throttle_target_area_stage/fn \
+(site 1me3b:00052b46), matching jk78c:00048c36."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004f28e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004f28e"
+to = "1me3b:000530e6"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00048c36"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00048c36"
+note = """
+throttle_target_area_stage[7, 2] of throttle_target_area_stage/fn (site \
+jk78c:00048852)."""

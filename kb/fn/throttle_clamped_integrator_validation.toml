@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_clamped_integrator: integrates (param_1 - \
+param_3) / param_2 scaled by calibration step with initialization flag and \
+[0, max] clamp."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005657c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005657c"
+to = "1me3b:0005527c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005527c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005527c"
+note = """
+throttle_target_area_stage_validation[29] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00055206), matching \
+jk78c:0004a670."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005141c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005141c"
+to = "1me3b:0005527c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004a670"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004a670"
+note = """
+throttle_target_area_stage_validation[29] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a5ca)."""

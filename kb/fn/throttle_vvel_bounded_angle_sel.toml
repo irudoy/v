@@ -1,0 +1,58 @@
+summary = """
+Selects a bounded throttle angle between upper cap and scaled u16 floor \
+under bypass flags."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000553f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000553f6"
+to = "1me3b:000540fa"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000540fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000540fa"
+note = """
+throttle_target_area_stage[8, 8] of homologous throttle_target_area_stage/fn \
+(site 1me3b:00053b48), matching jk78c:0004988e."""
+
+[[symbol]]
+layout = "1nd"
+address = "000502a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000502a2"
+to = "1me3b:000540fa"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004988e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004988e"
+note = """
+throttle_target_area_stage[8, 8] of throttle_target_area_stage/fn (site \
+jk78c:000494b0)."""

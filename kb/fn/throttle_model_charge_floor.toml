@@ -6,8 +6,48 @@ word times 0.005 by max(ROM word 00008e98 * 0.001, 0.001) times max(ROM word \
 at ffff9a18 and stores at ffff9a1c the larger of it and ffff369a times \
 1e-7."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00054be8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00054be8"
+to = "1me3b:000538ec"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000538ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000538ec"
+note = """
+stage#0[0] of homologous throttle_target_area_stage/fn (site \
+1me3b:00053826), matching jk78c:000492ae."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004fa94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004fa94"
+to = "1me3b:000538ec"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

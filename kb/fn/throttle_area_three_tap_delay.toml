@@ -1,0 +1,59 @@
+summary = """
+Selects a 1..3 sample delayed throttle-area float tap by calibration byte \
+and shifts the 3-tap delay ring."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000538a4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000538a4"
+to = "1me3b:000525a8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000525a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000525a8"
+note = """
+throttle_target_area_stage[12, 0] of homologous \
+throttle_target_area_stage/fn (site 1me3b:00052596), matching \
+jk78c:0004841c."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004e754"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0004e4d0"
+to = "1me3b:00052324"
+count = 1
+value = 324
+
+[[symbol]]
+layout = "jk78c"
+address = "0004841c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004841c"
+note = """
+throttle_target_area_stage[12, 0] of throttle_target_area_stage/fn (site \
+jk78c:0004840c)."""

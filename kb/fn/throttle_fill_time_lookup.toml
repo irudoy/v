@@ -7,8 +7,48 @@ ffff99f0. It stores the selected value at ffff99ec and the value raised to \
 the lower bound ffff99e0 and clamped to 1e-4..2.0 at ffff99e8; 00048c02 \
 divides ffff99dc by ffff99e8."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000542b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000542b4"
+to = "1me3b:00052fb8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00052fb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00052fb8"
+note = """
+stage#7[0][0][2] of homologous throttle_target_area_stage/fn (site \
+1me3b:00052dfa), matching jk78c:00048b5c."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004f160"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004f160"
+to = "1me3b:00052fb8"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

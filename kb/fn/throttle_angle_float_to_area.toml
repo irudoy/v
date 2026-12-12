@@ -1,0 +1,58 @@
+summary = """
+Clamps float throttle angle and looks up effective area through explicit 1D \
+32-entry throttle_angle_to_area table."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000550fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000550fe"
+to = "1me3b:00053e02"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00053e02"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00053e02"
+note = """
+throttle_target_area_stage[8, 2] of homologous throttle_target_area_stage/fn \
+(site 1me3b:00053ac6), matching jk78c:000496cc."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004ffaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004ffaa"
+to = "1me3b:00053e02"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000496cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000496cc"
+note = """
+throttle_target_area_stage[8, 2] of throttle_target_area_stage/fn (site \
+jk78c:0004943c)."""

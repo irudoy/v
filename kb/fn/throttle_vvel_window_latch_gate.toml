@@ -1,0 +1,58 @@
+summary = """
+Maintains the latched VVEL throttle-window boolean gate conditioned by \
+calibration override bits."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00055584"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00055584"
+to = "1me3b:00054286"
+count = 1
+value = 278
+
+[[symbol]]
+layout = "1me3b"
+address = "00054286"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00054286"
+note = """
+throttle_target_area_stage[8, 1] of homologous throttle_target_area_stage/fn \
+(site 1me3b:00053ac0), matching jk78c:00049998."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005042e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005042e"
+to = "1me3b:00054286"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00049998"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00049998"
+note = """
+throttle_target_area_stage[8, 1] of throttle_target_area_stage/fn (site \
+jk78c:00049438)."""

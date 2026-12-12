@@ -7,8 +7,48 @@ throttle_discharge_surface. It stores the coefficient times 1/65535, at \
 least 1/65535, at ffff99ac and (a word argument times 2e-4 + 2 * coefficient \
 * area) * a float argument * 1e-4 at ffff99a8."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000536c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000536c8"
+to = "1me3b:000523cc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000523cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000523cc"
+note = """
+stage#9[0][1] of homologous throttle_target_area_stage/fn (site \
+1me3b:000523b2), matching jk78c:000482a8."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004e578"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004e578"
+to = "1me3b:000523cc"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

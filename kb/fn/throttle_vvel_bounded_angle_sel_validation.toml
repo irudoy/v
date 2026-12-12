@@ -1,0 +1,59 @@
+summary = """
+Validation twin of throttle_vvel_bounded_angle_sel: selects a bounded \
+throttle angle between upper cap and scaled u16 floor under bypass flags."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00058074"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00058074"
+to = "1me3b:00056d74"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00056d74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00056d74"
+note = """
+throttle_target_area_stage_validation[28] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:000551e4), matching \
+jk78c:0004ba88."""
+
+[[symbol]]
+layout = "1nd"
+address = "00052f14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00052f14"
+to = "1me3b:00056d74"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004ba88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004ba88"
+note = """
+throttle_target_area_stage_validation[28] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a5b4)."""

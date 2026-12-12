@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_clamped_ratio_cap: clamps float divisor against \
+ROM limit, computes bounded quotient scaled by word input, and caps at ROM \
+upper bound."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005795c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005795c"
+to = "1me3b:0005665c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005665c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005665c"
+note = """
+throttle_target_area_stage_validation[11] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:0005500e), matching \
+jk78c:0004b570."""
+
+[[symbol]]
+layout = "1nd"
+address = "000527fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000527fc"
+to = "1me3b:0005665c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004b570"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004b570"
+note = """
+throttle_target_area_stage_validation[11] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a458)."""

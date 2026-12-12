@@ -1,0 +1,59 @@
+summary = """
+Applies a first-order lag filter y += (u - y) * dt / tau using calibrated \
+time constant and step words."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000537fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000537fa"
+to = "1me3b:000524fe"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000524fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000524fe"
+note = """
+throttle_target_area_stage[9, 0, 0] of homologous \
+throttle_target_area_stage/fn (site 1me3b:000523a4), matching \
+jk78c:00048394."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004e6aa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004e6aa"
+to = "1me3b:000524fe"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "00048394"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00048394"
+note = """
+throttle_target_area_stage[9, 0, 0] of throttle_target_area_stage/fn (site \
+jk78c:0004824e)."""

@@ -1,0 +1,58 @@
+summary = """
+Computes param_2 * (param_1 / (f1 * f2)) using two floored ROM calibration \
+constants with zero-divisor saturation."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000539ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000539ac"
+to = "1me3b:000526b0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000526b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000526b0"
+note = """
+throttle_target_area_stage[10] of homologous throttle_target_area_stage/fn \
+(site 1me3b:000521f6), matching jk78c:0004846c."""
+
+[[symbol]]
+layout = "1nd"
+address = "0004e858"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0004e858"
+to = "1me3b:000526b0"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004846c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004846c"
+note = """
+throttle_target_area_stage[10] of throttle_target_area_stage/fn (site \
+jk78c:0004812a)."""

@@ -1,0 +1,58 @@
+summary = """
+Divides float input by floored divisor word, scales by second word, and \
+advances the 6-tap throttle area delay line."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000558a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000558a8"
+to = "1me3b:00054598"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00054598"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00054598"
+note = """
+throttle_target_area_model[3] of homologous throttle_target_area_model/fn \
+(site 1me3b:00051f2e), matching jk78c:00049c08."""
+
+[[symbol]]
+layout = "1nd"
+address = "00050740"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00050740"
+to = "1me3b:00054598"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "00049c08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00049c08"
+note = """
+throttle_target_area_model[3] of throttle_target_area_model/fn (site \
+jk78c:00047ebe)."""

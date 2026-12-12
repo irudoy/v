@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_transient_area_model: evaluates the piecewise \
+transient throttle-area model and explicit 1D 32-entry angle-to-area \
+lookup."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000572d2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000572d2"
+to = "1me3b:00055fd2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00055fd2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00055fd2"
+note = """
+throttle_target_area_stage_validation[21] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:0005510a), matching \
+jk78c:0004b02c."""
+
+[[symbol]]
+layout = "1nd"
+address = "00052172"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00052172"
+to = "1me3b:00055fd2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004b02c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004b02c"
+note = """
+throttle_target_area_stage_validation[21] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a4fa)."""

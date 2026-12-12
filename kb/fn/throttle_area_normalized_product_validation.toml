@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_area_normalized_product: computes param_2 * \
+(param_1 / (f1 * f2)) using two floored ROM calibration constants with \
+zero-divisor saturation."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000568da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000568da"
+to = "1me3b:000555da"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000555da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000555da"
+note = """
+throttle_target_area_stage_validation[30] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00055212), matching \
+jk78c:0004a8fc."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005177a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005177a"
+to = "1me3b:000555da"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004a8fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004a8fc"
+note = """
+throttle_target_area_stage_validation[30] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a5d0)."""

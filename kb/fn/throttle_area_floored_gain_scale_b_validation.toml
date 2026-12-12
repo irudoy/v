@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_area_floored_gain_scale_b: multiplies float \
+input by floored scaled word parameter and constant gain into the secondary \
+throttle workspace slot."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00056b96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00056b96"
+to = "1me3b:00055896"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00055896"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00055896"
+note = """
+throttle_target_area_stage_validation[10] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00054ffa), matching \
+jk78c:0004aaae."""
+
+[[symbol]]
+layout = "1nd"
+address = "00051a36"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00051a36"
+to = "1me3b:00055896"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004aaae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004aaae"
+note = """
+throttle_target_area_stage_validation[10] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a446)."""

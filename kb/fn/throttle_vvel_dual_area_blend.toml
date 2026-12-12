@@ -1,0 +1,58 @@
+summary = """
+Converts two float angles through explicit 1D 32-entry \
+throttle_angle_to_area lookup and blends by stage flags."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005516e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00054fc8"
+to = "1me3b:00053ccc"
+count = 1
+value = 328
+
+[[symbol]]
+layout = "1me3b"
+address = "00053e72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00053e72"
+note = """
+throttle_target_area_stage[8, 9] of homologous throttle_target_area_stage/fn \
+(site 1me3b:00053b84), matching jk78c:00049714."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005001a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005001a"
+to = "1me3b:00053e72"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00049714"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00049714"
+note = """
+throttle_target_area_stage[8, 9] of throttle_target_area_stage/fn (site \
+jk78c:000494dc)."""

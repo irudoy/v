@@ -1,0 +1,59 @@
+summary = """
+Validation twin of throttle_vvel_window_latch_gate: maintains the latched \
+VVEL throttle-window boolean gate conditioned by calibration override bits."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00058204"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00058204"
+to = "1me3b:00056f04"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00056f04"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00056f04"
+note = """
+throttle_target_area_stage_validation[4] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00054f8e), matching \
+jk78c:0004bb7c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000530a2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00053096"
+to = "1me3b:00056ef8"
+count = 1
+value = 224
+
+[[symbol]]
+layout = "jk78c"
+address = "0004bb7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004bb7c"
+note = """
+throttle_target_area_stage_validation[4] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a3f2)."""

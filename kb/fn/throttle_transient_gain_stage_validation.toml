@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_transient_gain_stage: computes the clamped \
+reciprocal scaling and transient airflow gain pair from three calibration \
+words."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00056f9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00056f9a"
+to = "1me3b:00055c9a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00055c9a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00055c9a"
+note = """
+throttle_target_area_stage_validation[1] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00054f5e), matching \
+jk78c:0004ade0."""
+
+[[symbol]]
+layout = "1nd"
+address = "00051e3a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00051e3a"
+to = "1me3b:00055c9a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004ade0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004ade0"
+note = """
+throttle_target_area_stage_validation[1] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a3ca)."""

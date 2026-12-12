@@ -1,0 +1,58 @@
+summary = """
+Computes the clamped ROM numerator divided by the product of two floored ROM \
+words for the held-flux stage."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000556a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000556a6"
+to = "1me3b:000543a8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000543a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000543a8"
+note = """
+throttle_target_area_stage[5] of homologous throttle_target_area_stage/fn \
+(site 1me3b:000520f4), matching jk78c:00049a68."""
+
+[[symbol]]
+layout = "1nd"
+address = "00050550"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00050550"
+to = "1me3b:000543a8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "00049a68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00049a68"
+note = """
+throttle_target_area_stage[5] of throttle_target_area_stage/fn (site \
+jk78c:00048032)."""

@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_area_ratio_scale_stage: divides float input by \
+floored divisor word, scales by second word, and advances the 6-tap throttle \
+area delay line."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00058526"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00058526"
+to = "1me3b:00057226"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00057226"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00057226"
+note = """
+throttle_target_area_model_validation[5] of homologous \
+throttle_target_area_model_validation/fn (site 1me3b:00054e14), matching \
+jk78c:0004bdc0."""
+
+[[symbol]]
+layout = "1nd"
+address = "000533c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000533c6"
+to = "1me3b:00057226"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004bdc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004bdc0"
+note = """
+throttle_target_area_model_validation[5] of \
+throttle_target_area_model_validation/fn (site jk78c:0004a2a2)."""

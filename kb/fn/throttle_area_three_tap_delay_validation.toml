@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_area_three_tap_delay: selects a 1..3 sample \
+delayed throttle-area float tap by calibration byte and shifts the 3-tap \
+delay ring."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00056848"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00056848"
+to = "1me3b:00055548"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00055548"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00055548"
+note = """
+throttle_target_area_stage_validation[32] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:00055234), matching \
+jk78c:0004a83e."""
+
+[[symbol]]
+layout = "1nd"
+address = "000516e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000516e8"
+to = "1me3b:00055548"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004a83e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004a83e"
+note = """
+throttle_target_area_stage_validation[32] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a5e8)."""

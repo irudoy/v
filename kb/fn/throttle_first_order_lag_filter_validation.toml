@@ -1,0 +1,60 @@
+summary = """
+Validation twin of throttle_first_order_lag_filter: applies a first-order \
+lag filter y += (u - y) * dt / tau using calibrated time constant and step \
+words."""
+home = "jk78c"
+role = "accessor"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000567b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000567b4"
+to = "1me3b:000554b4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000554b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000554b4"
+note = """
+throttle_target_area_stage_validation[26] of homologous \
+throttle_target_area_stage_validation/fn (site 1me3b:000551a6), matching \
+jk78c:0004a7d8."""
+
+[[symbol]]
+layout = "1nd"
+address = "00051654"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00051654"
+to = "1me3b:000554b4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004a7d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004a7d8"
+note = """
+throttle_target_area_stage_validation[26] of \
+throttle_target_area_stage_validation/fn (site jk78c:0004a572)."""

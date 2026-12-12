@@ -1,0 +1,59 @@
+summary = """
+Validation first-order IIR filter with sample-toggle state tracking and \
+initialization bypass."""
+home = "jk78c"
+role = "service"
+block = "throttle_target/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005864a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005864a"
+to = "1me3b:0005734a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005734a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005734a"
+note = """
+throttle_target_area_model_validation[2] of homologous \
+throttle_target_area_model_validation/fn (site 1me3b:00054d4e), matching \
+jk78c:0004beee."""
+
+[[symbol]]
+layout = "1nd"
+address = "000534ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000534ea"
+to = "1me3b:0005734a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "0004beee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004beee"
+note = """
+throttle_target_area_model_validation[2] of \
+throttle_target_area_model_validation/fn (site jk78c:0004a1fe)."""
