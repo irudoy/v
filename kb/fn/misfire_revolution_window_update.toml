@@ -102,6 +102,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000d5e14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000d5e14"
+to = "1me3b:000d0590"
+count = 1
+value = 22
+
+[[symbol]]
+layout = "1me3b"
+address = "000d0590"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000d0590"
+note = """
+Homologous callee of misfire_revolution_phase_dispatcher at 1me3b:000c057c \
+matching 7mfk:0007c49c (95 vs 103 insns)."""
+
+[[symbol]]
+layout = "1nd"
+address = "000c71ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000c71ac"
+to = "1me3b:000d0590"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000872d0"
 former = ["amethyst-chicken/fn/7mfk-000872d0"]

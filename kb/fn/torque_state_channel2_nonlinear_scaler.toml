@@ -104,6 +104,46 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009b6be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0009b6be"
+to = "1me3b:00097bd2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00097bd2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00097bd2"
+note = """
+Callee slot 7 of engine_torque_model_coordinator (3x \
+explicit_1d_byte_16_lookup + signed divide, 4 shared calibration tables), \
+matching jk78c:00083c3a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00091f30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00091f0a"
+to = "1me3b:00097bac"
+count = 1
+value = 29
+
+[[symbol]]
 layout = "7mfk"
 address = "00065b08"
 former = ["silky-vulture/fn/7mfk-00065b08"]

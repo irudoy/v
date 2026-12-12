@@ -8,6 +8,33 @@ role = "dispatch"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000687be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000687be"
+note = """
+SH7059 idle RPM feedback coordinator calling \
+idle_air_gated_blend_and_correction_update and \
+idle_gate_curve_and_signed_corridor_update, matching jk78c:0005b1b4."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006421e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0006421e"
+to = "1me3b:000687be"
+count = 1
+value = 13
+
+[[symbol]]
 layout = "7mfk"
 address = "00041e40"
 level = "code"

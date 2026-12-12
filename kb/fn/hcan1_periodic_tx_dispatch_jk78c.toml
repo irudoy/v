@@ -22,6 +22,20 @@ Periodic HCAN1 TX dispatcher sharing can_180_payload_serializer and \
 can_1f9_payload_serializer with jk78c:000eb84e."""
 
 [[symbol]]
+layout = "1nd"
+address = "001151d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:001151d8"
+note = """
+SH7059 HCAN1 periodic TX dispatcher calling can_180_payload_serializer, \
+can_1f9_payload_serializer, and feedback_serializer, matching \
+1me3b:00120f98."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000eb84e"
 level = "code"

@@ -6,6 +6,33 @@ role = "dispatch"
 block = "aux_outputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00070770"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00070770"
+note = """
+SH7059 A/C clutch control coordinator calling \
+accelerator_pedal_high_state_comparator and \
+idle_third_nonzero_gate_state_controller, matching jk78c:000615a0."""
+
+[[symbol]]
+layout = "1nd"
+address = "0006c364"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0006c364"
+to = "1me3b:00070770"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "000481f4"
 level = "code"

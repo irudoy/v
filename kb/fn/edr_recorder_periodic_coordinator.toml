@@ -7,6 +7,47 @@ role = "dispatch"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00110b34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00110b34"
+to = "1me3b:000fca3c"
+count = 1
+value = 21
+
+[[symbol]]
+layout = "1me3b"
+address = "000fca3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fca3c"
+note = """
+SH7059 EDR periodic coordinator calling all 3 bound EDR stages \
+(edr_20sample_pretrigger_ring_recorder, \
+edr_eeprom_record_write_and_verify_fsm, edr_freeze_frame_snapshot_packager) \
+matching 7mfk:000a8b50."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f0c24"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f0c24"
+note = """
+SH7059 EDR periodic coordinator calling all 3 bound EDR stages, matching \
+1me3b:000fca3c (362 vs 357 insns)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000a8b50"
 level = "code"

@@ -85,6 +85,45 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000af426"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000af426"
+to = "1me3b:000ab4fa"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000ab4fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ab4fa"
+note = """
+SH7059 throttle piecewise coordinate lookup sharing 4 calibration table/axis \
+reads and 2 explicit_1d_word_32_lookup_copy2 calls with 7mfk:00072f1e."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a505a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000a505a"
+to = "1me3b:000ab4fa"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "00072f1e"
 former = ["vigorous-silkworm/fn/7mfk-00072f1e"]

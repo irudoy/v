@@ -7,6 +7,45 @@ role = "service"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00146ce6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00146ce6"
+to = "1me3b:00126592"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00126592"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00126592"
+note = """
+Homologous callee of hcan1_diag_tx_channel_init at 1me3b:001277f0 matching \
+jk78c:000f03a6 (18 vs 15 insns)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00119fc2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00119fc2"
+to = "1me3b:00126592"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000c6bc2"
 level = "code"

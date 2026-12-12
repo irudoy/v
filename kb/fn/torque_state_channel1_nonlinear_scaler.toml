@@ -95,6 +95,44 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009b0a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0009b0a0"
+to = "1me3b:000975b4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000975b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000975b4"
+note = """
+Sole callee of parallel_net_torque_coordinator (3x \
+explicit_1d_byte_16_lookup + signed divide, 151 insns), matching \
+jk78c:00083744."""
+
+[[symbol]]
+layout = "1nd"
+address = "0009191c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0009191c"
+note = "Sole callee of parallel_net_torque_coordinator matching 1me3b:000975b4."
+
+[[symbol]]
 layout = "7mfk"
 address = "000655b4"
 former = ["vigorous-saluki/fn/7mfk-000655b4"]

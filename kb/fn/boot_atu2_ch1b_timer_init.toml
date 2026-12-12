@@ -5,6 +5,19 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00000cb8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00000cb8"
+note = """
+Homologous callee of boot_hardware_init_sequence at 1ek7a:00002a1c matching \
+1me3b:00002bbc (28 vs 28 insns)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00000dd0"
 level = "code"

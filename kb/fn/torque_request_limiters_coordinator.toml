@@ -7,6 +7,46 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000ad64a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000ad64a"
+note = """
+SH7059 torque request limiters coordinator sharing 4 bound callees with \
+1me3b:000a9574 (434 vs 431 insns)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000a9574"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000a9574"
+note = """
+SH7059 torque request limiters coordinator calling \
+request_context_upper_bound_update and torque_multiplier_pair_product_floor, \
+matching jk78c:0009132c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a3092"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a3092"
+note = """
+SH7059 torque request limiters coordinator sharing 4 bound callees with \
+1me3b:000a9574 (433 vs 431 insns)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00071fbc"
 level = "code"

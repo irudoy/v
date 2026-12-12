@@ -40,6 +40,46 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009b33c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0009b33c"
+to = "1me3b:00097850"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00097850"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00097850"
+note = """
+Callee slot 9 of engine_torque_model_coordinator calling \
+torque_state_channel1_nonlinear_scaler (with builder/filter inlined), \
+matching jk78c:00083a04."""
+
+[[symbol]]
+layout = "1nd"
+address = "00091bcc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00091bcc"
+to = "1me3b:00097850"
+count = 1
+value = 17
+
+[[symbol]]
 layout = "7mfk"
 address = "00065860"
 former = ["adorable-kudu/fn/7mfk-00065860"]

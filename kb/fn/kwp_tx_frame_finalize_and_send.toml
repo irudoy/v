@@ -8,6 +8,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000382f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000382f4"
+to = "1me3b:00037378"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00037378"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00037378"
+note = """
+Homologous callee of kwp_tester_present_service_3e at 1me3b:0003cf6c \
+matching jk78c:000378fa (22 vs 18 insns)."""
+
+[[symbol]]
+layout = "1nd"
+address = "00034368"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00034368"
+to = "1me3b:00037378"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002ec9a"
 former = ["capable-uakari/fn/7mfk-0002ec9a"]
