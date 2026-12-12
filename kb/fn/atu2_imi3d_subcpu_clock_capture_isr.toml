@@ -6,6 +6,42 @@ role = "handler"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00035d94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00035d94"
+note = """
+Hardware exception/interrupt vector slot 124 (VBR+0x1f0 at 1me3b:000201f0) \
+matches 7mfk:0002dea4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000201f0"
+value = "00035d94"
+
+[[symbol]]
+layout = "1nd"
+address = "00032d58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00032d58"
+note = """
+Hardware exception/interrupt vector slot 124 (VBR+0x1f0 at 1nd:000201f0) \
+matches 7mfk:0002dea4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000201f0"
+value = "00032d58"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002dea4"
 level = "code"

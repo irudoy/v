@@ -6,6 +6,42 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0002dd7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002dd7c"
+note = """
+Hardware exception/interrupt vector slot 225 (VBR+0x384 at 1me3b:00020384) \
+matches 7mfk:00027a7c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020384"
+value = "0002dd7c"
+
+[[symbol]]
+layout = "1nd"
+address = "0002afa4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002afa4"
+note = """
+Hardware exception/interrupt vector slot 225 (VBR+0x384 at 1nd:00020384) \
+matches 7mfk:00027a7c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020384"
+value = "0002afa4"
+
+[[symbol]]
 layout = "7mfk"
 address = "00027a7c"
 level = "code"
@@ -39,3 +75,21 @@ at = "jk00d:000286e8"
 to = "7mfk:00027a7c"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0002a434"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0002a434"
+note = """
+Hardware exception/interrupt vector slot 225 (VBR+0x384 at jk78c:00020384) \
+matches 7mfk:00027a7c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00020384"
+value = "0002a434"

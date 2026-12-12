@@ -10,6 +10,42 @@ role = "handler"
 block = "ignition_output/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00032064"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00032064"
+note = """
+Hardware exception/interrupt vector slot 138 (VBR+0x228 at 1me3b:00020228) \
+matches 7mfk:0002b4ec."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020228"
+value = "00032064"
+
+[[symbol]]
+layout = "1nd"
+address = "0002f31c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002f31c"
+note = """
+Hardware exception/interrupt vector slot 138 (VBR+0x228 at 1nd:00020228) \
+matches 7mfk:0002b4ec."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020228"
+value = "0002f31c"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002b4ec"
 

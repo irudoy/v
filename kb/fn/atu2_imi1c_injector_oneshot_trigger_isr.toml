@@ -5,6 +5,42 @@ role = "handler"
 block = "injector_output/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00032dee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00032dee"
+note = """
+Hardware exception/interrupt vector slot 99 (VBR+0x18c at 1me3b:0002018c) \
+matches 7mfk:0002bf9c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0002018c"
+value = "00032dee"
+
+[[symbol]]
+layout = "1nd"
+address = "000300a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000300a6"
+note = """
+Hardware exception/interrupt vector slot 99 (VBR+0x18c at 1nd:0002018c) \
+matches 7mfk:0002bf9c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002018c"
+value = "000300a6"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002bf9c"
 level = "code"

@@ -8,6 +8,42 @@ role = "service"
 block = "aux_outputs/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0004fad8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004fad8"
+note = """
+Hardware exception/interrupt vector slot 213 (VBR+0x354 at 1me3b:00020354) \
+matches 7mfk:00040e6c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020354"
+value = "0004fad8"
+
+[[symbol]]
+layout = "1nd"
+address = "0004bb8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004bb8c"
+note = """
+Hardware exception/interrupt vector slot 213 (VBR+0x354 at 1nd:00020354) \
+matches 7mfk:00040e6c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020354"
+value = "0004bb8c"
+
+[[symbol]]
 layout = "7mfk"
 address = "00040e6c"
 level = "code"

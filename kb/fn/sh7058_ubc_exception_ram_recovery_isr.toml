@@ -5,6 +5,42 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0002e194"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002e194"
+note = """
+Hardware exception/interrupt vector slot 12 (VBR+0x030 at 1me3b:00020030) \
+matches 7mfk:00027d74."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020030"
+value = "0002e194"
+
+[[symbol]]
+layout = "1nd"
+address = "0002b3a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002b3a0"
+note = """
+Hardware exception/interrupt vector slot 12 (VBR+0x030 at 1nd:00020030) \
+matches 7mfk:00027d74."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020030"
+value = "0002b3a0"
+
+[[symbol]]
 layout = "7mfk"
 address = "00027d74"
 level = "code"

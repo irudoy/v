@@ -58,6 +58,42 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00037896"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00037896"
+note = """
+Hardware exception/interrupt vector slot 208 (VBR+0x340 at 1me3b:00020340) \
+matches 7mfk:0002f12c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020340"
+value = "00037896"
+
+[[symbol]]
+layout = "1nd"
+address = "00034886"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00034886"
+note = """
+Hardware exception/interrupt vector slot 208 (VBR+0x340 at 1nd:00020340) \
+matches 7mfk:0002f12c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020340"
+value = "00034886"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f12c"
 former = ["knowing-coyote/fn/7mfk-0002f12c"]

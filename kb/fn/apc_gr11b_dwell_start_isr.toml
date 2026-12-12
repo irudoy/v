@@ -68,6 +68,42 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "00031ab6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00031ab6"
+note = """
+Hardware exception/interrupt vector slot 187 (VBR+0x2ec at 1me3b:000202ec) \
+matches 7mfk:0002af38."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000202ec"
+value = "00031ab6"
+
+[[symbol]]
+layout = "1nd"
+address = "0002ed6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002ed6e"
+note = """
+Hardware exception/interrupt vector slot 187 (VBR+0x2ec at 1nd:000202ec) \
+matches 7mfk:0002af38."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000202ec"
+value = "0002ed6e"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002af38"
 former = ["berserk-stoat/fn/7mfk-0002af38"]

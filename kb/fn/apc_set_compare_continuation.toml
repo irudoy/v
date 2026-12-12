@@ -108,6 +108,42 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1me3b"
+address = "0003153a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003153a"
+note = """
+Hardware exception/interrupt vector slot 185 (VBR+0x2e4 at 1me3b:000202e4) \
+matches 7mfk:0002ab24."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000202e4"
+value = "0003153a"
+
+[[symbol]]
+layout = "1nd"
+address = "0002e7f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002e7f2"
+note = """
+Hardware exception/interrupt vector slot 185 (VBR+0x2e4 at 1nd:000202e4) \
+matches 7mfk:0002ab24."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000202e4"
+value = "0002e7f2"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002ab24"
 

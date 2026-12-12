@@ -7,6 +7,42 @@ role = "driver"
 block = "immobilizer/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00118424"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00118424"
+note = """
+Hardware exception/interrupt vector slot 201 (VBR+0x324 at 1me3b:00020324) \
+matches 7mfk:000bbbe8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020324"
+value = "00118424"
+
+[[symbol]]
+layout = "1nd"
+address = "0010c6c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0010c6c0"
+note = """
+Hardware exception/interrupt vector slot 201 (VBR+0x324 at 1nd:00020324) \
+matches 7mfk:000bbbe8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020324"
+value = "0010c6c0"
+
+[[symbol]]
 layout = "7mfk"
 address = "000bbbe8"
 level = "code"
@@ -41,3 +77,21 @@ at = "jk00d:000c0d00"
 to = "7mfk:000bbbe8"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "000e4520"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000e4520"
+note = """
+Hardware exception/interrupt vector slot 201 (VBR+0x324 at jk78c:00020324) \
+matches 7mfk:000bbbe8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00020324"
+value = "000e4520"

@@ -7,6 +7,42 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00037838"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00037838"
+note = """
+Hardware exception/interrupt vector slot 207 (VBR+0x33c at 1me3b:0002033c) \
+matches 7mfk:0002f0d8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:0002033c"
+value = "00037838"
+
+[[symbol]]
+layout = "1nd"
+address = "00034828"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00034828"
+note = """
+Hardware exception/interrupt vector slot 207 (VBR+0x33c at 1nd:0002033c) \
+matches 7mfk:0002f0d8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:0002033c"
+value = "00034828"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f0d8"
 level = "code"
@@ -41,3 +77,21 @@ at = "jk00d:0002fdec"
 to = "7mfk:0002f0d8"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00032a10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00032a10"
+note = """
+Hardware exception/interrupt vector slot 207 (VBR+0x33c at jk78c:0002033c) \
+matches 7mfk:0002f0d8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0002033c"
+value = "00032a10"

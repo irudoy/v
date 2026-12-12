@@ -27,6 +27,42 @@ sections = ["Recovered periodic entries"]
 anchor = "FUN_00021CC4"
 
 [[symbol]]
+layout = "1me3b"
+address = "00022358"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00022358"
+note = """
+Hardware exception/interrupt vector slot 5 (VBR+0x014 at 1me3b:00020014) \
+matches 7mfk:00021b98."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020014"
+value = "00022358"
+
+[[symbol]]
+layout = "1nd"
+address = "000222dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000222dc"
+note = """
+Hardware exception/interrupt vector slot 5 (VBR+0x014 at 1nd:00020014) \
+matches 7mfk:00021b98."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020014"
+value = "000222dc"
+
+[[symbol]]
 layout = "7mfk"
 address = "00021b98"
 level = "code"

@@ -8,6 +8,42 @@ role = "handler"
 block = "evap/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0009c134"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0009c134"
+note = """
+Hardware exception/interrupt vector slot 122 (VBR+0x1e8 at 1me3b:000201e8) \
+matches 7mfk:00068fb8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000201e8"
+value = "0009c134"
+
+[[symbol]]
+layout = "1nd"
+address = "00096184"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00096184"
+note = """
+Hardware exception/interrupt vector slot 122 (VBR+0x1e8 at 1nd:000201e8) \
+matches 7mfk:00068fb8."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000201e8"
+value = "00096184"
+
+[[symbol]]
 layout = "7mfk"
 address = "00068fb8"
 level = "code"

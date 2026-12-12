@@ -8,6 +8,42 @@ role = "dispatch"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000374a8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000374a8"
+note = """
+Hardware exception/interrupt vector slot 205 (VBR+0x334 at 1me3b:00020334) \
+matches 7mfk:0002ed8c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020334"
+value = "000374a8"
+
+[[symbol]]
+layout = "1nd"
+address = "00034498"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00034498"
+note = """
+Hardware exception/interrupt vector slot 205 (VBR+0x334 at 1nd:00020334) \
+matches 7mfk:0002ed8c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020334"
+value = "00034498"
+
+[[symbol]]
 layout = "1nh0c"
 address = "00030be0"
 level = "code"

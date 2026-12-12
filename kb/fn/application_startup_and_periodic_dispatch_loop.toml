@@ -38,6 +38,60 @@ sections = ["Producers of the transmit words", "Recovered periodic entries"]
 anchor = "FUN_0002A7F4"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0002ef42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0002ef42"
+note = """
+Hardware exception/interrupt vector slot 63 (VBR+0x0fc at 1ek7a:000200fc) \
+matches 7mfk:00027e24."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:000200fc"
+value = "0002ef42"
+
+[[symbol]]
+layout = "1me3b"
+address = "0002e23a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002e23a"
+note = """
+Hardware exception/interrupt vector slot 63 (VBR+0x0fc at 1me3b:000200fc) \
+matches 7mfk:00027e24."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:000200fc"
+value = "0002e23a"
+
+[[symbol]]
+layout = "1nd"
+address = "0002b446"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002b446"
+note = """
+Hardware exception/interrupt vector slot 63 (VBR+0x0fc at 1nd:000200fc) \
+matches 7mfk:00027e24."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:000200fc"
+value = "0002b446"
+
+[[symbol]]
 layout = "7mfk"
 address = "00027e24"
 former = ["devious-mastodon/fn/7mfk-00027e24"]

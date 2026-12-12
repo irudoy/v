@@ -5,6 +5,42 @@ role = "service"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "00116144"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00116144"
+note = """
+Hardware exception/interrupt vector slot 33 (VBR+0x084 at 1me3b:00020084) \
+matches 7mfk:000ba8c0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1me3b:00020084"
+value = "00116144"
+
+[[symbol]]
+layout = "1nd"
+address = "0010a410"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0010a410"
+note = """
+Hardware exception/interrupt vector slot 33 (VBR+0x084 at 1nd:00020084) \
+matches 7mfk:000ba8c0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "1nd:00020084"
+value = "0010a410"
+
+[[symbol]]
 layout = "7mfk"
 address = "000ba8c0"
 level = "code"
@@ -12,3 +48,21 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:000ba8c0"
+
+[[symbol]]
+layout = "jk78c"
+address = "000e2910"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000e2910"
+note = """
+Hardware exception/interrupt vector slot 33 (VBR+0x084 at jk78c:00020084) \
+matches 7mfk:000ba8c0."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+at = "jk78c:00020084"
+value = "000e2910"
