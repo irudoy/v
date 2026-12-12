@@ -55,11 +55,12 @@ Nissan Service 0x30 IOLID output control, Active Test status flag \
 aggregation, state reset, and VTC output-control driver."""
 members = [
     "active_test_status_flag_and_vtc_dispatch/fn",
+    "consult_actuator_test/fn",
+    "diagnostic_active_override_check_sh7059/fn",
     "nissan_service_30_output_control/fn",
     "service_30_output_control_state_reset/fn",
     "service_30_positive_response_70_sender/fn",
     "vtc_output_control_active_test/fn",
-    "consult_actuator_test/fn",
 ]
 
 [[subblock]]
@@ -196,6 +197,7 @@ Nissan diagnostic service dispatcher, SID \
 0x11/0x12/0x14/0x1A/0x21/0x22/0x27/0x31-0x37/0x3E/0x81-0x82/0xA0/0xA3/0xA4/0xBF \
 handlers, NRC 0x78/0x7F, and kernel checksum."""
 members = [
+    "diagnostic_watchdog_reset_halt/fn",
     "dtc_table_realtime_readout_bit0_clear/fn",
     "kwp_clear_diagnostic_info_service_14/fn",
     "kwp_ecu_reset_service_11/fn",
@@ -235,6 +237,7 @@ members = [
     "diag_ram_minmax_peak_recorder/fn",
     "diagnostic_dids_130a_130b_1311_pack/fn",
     "diagnostic_five_state_gate_update/fn",
+    "diagnostic_kline_fast_init_fsm_sh7059/fn",
     "diagnostic_mem_copy_to_tx_buffer/fn",
     "diagnostic_request_be_u32_reader/fn",
     "diagnostic_rom_id_banner_flag_reset/fn",

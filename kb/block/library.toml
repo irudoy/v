@@ -143,6 +143,7 @@ members = [
     "signed_div_32_by_32_zero_guard/fn",
     "signed_divide/fn",
     "signed_fixed_point_multiply/fn",
+    "signed_fixed_point_multiply_abs_sign/fn",
     "unsigned_div_32_by_16_zero_guard/fn",
     "unsigned_div_u16_by_u16_q16/fn",
     "unsigned_divide/fn",

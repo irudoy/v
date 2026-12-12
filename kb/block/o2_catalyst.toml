@@ -148,6 +148,7 @@ Downstream O2 primary, complementary, alternate high-voltage, and SH7059 \
 secondary monitors (P0138/P0139/P0158/P0159), OBD readiness aggregation, and \
 IUMPR counters."""
 members = [
+    "catalyst_rear_o2_window_gate_sh7059/fn",
     "rear_o2_alternate_high_voltage_monitor/fn",
     "rear_o2_alternate_response_reports_sh7059/fn",
     "rear_o2_complementary_result_dispatcher/fn",
@@ -184,7 +185,13 @@ members = [
     "catalyst_closed_loop_stability_timer/fn",
     "catalyst_diag_workspace_zero_init/fn",
     "catalyst_entry_conditions_combine/fn",
+    "catalyst_monitor_bank_enable_sh7059/fn",
+    "catalyst_monitor_cond_reset_sh7059/fn",
+    "catalyst_monitor_entry_timer_sh7059/fn",
+    "catalyst_monitor_full_reset_sh7059/fn",
     "catalyst_monitor_periodic_coordinator/fn",
+    "catalyst_monitor_status_pack_sh7059/fn",
+    "catalyst_monitor_window_check_sh7059/fn",
     "catalyst_obd_readiness_bit_latch/fn",
     "catalyst_operating_zone_window_check/fn",
     "catalyst_preconditions_pipeline_run/fn",
@@ -252,6 +259,7 @@ members = [
     "catalyst_metric_limit_by_rpm_lookup/fn",
     "catalyst_monitor_bank_reset/fn",
     "catalyst_monitor_coordinator_sh7059/fn",
+    "catalyst_monitor_cycle_counter_sh7059/fn",
     "catalyst_monitor_metric_accumulator/fn",
     "catalyst_o2_crossing_edge_detector/fn",
     "catalyst_osc_ratio_threshold_check/fn",

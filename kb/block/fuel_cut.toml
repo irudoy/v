@@ -34,6 +34,7 @@ limiter, vehicle-speed fuel cut with RPM gate, and CAN-requested RPM \
 ceiling."""
 members = [
     "can_requested_rpm_ceiling_inhibit/fn",
+    "fuel_cut_secondary_rpm_limit_inhibit/fn",
     "main_rpm_fuel_cut_state_machine/fn",
     "rev_fuel_cut_state_machine/fn",
     "stationary_rpm_fuel_cut_state_machine/fn",
@@ -64,6 +65,7 @@ summary = """
 Driveline gear-ratio RPM sync check, gear/mode debounce, speed-mode permit \
 flags, high-speed exposure counter, and elapsed countdown snapshot."""
 members = [
+    "fuel_cut_clutch_rpm_drop_inhibit/fn",
     "fuel_cut_elapsed_timer_snapshot/fn",
     "fuel_cut_gear_debounce_update/fn",
     "fuel_cut_gear_ratio_rpm_sync_check/fn",
