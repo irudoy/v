@@ -12,6 +12,19 @@ role = "handler"
 block = "ignition_output/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00032d8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00032d8c"
+to = "1me3b:00031eca"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00031eca"
 level = "code"

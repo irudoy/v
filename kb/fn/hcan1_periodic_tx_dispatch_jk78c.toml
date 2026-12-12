@@ -9,6 +9,19 @@ sections = ["HCAN0 scheduling and dispatch"]
 anchor = "FUN_000EB84E"
 
 [[symbol]]
+layout = "1ek7a"
+address = "001415d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:001415d8"
+to = "1me3b:00120f98"
+count = 1
+value = 14
+
+[[symbol]]
 layout = "1me3b"
 address = "00120f98"
 level = "code"

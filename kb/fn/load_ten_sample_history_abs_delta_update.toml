@@ -7,6 +7,19 @@ role = "service"
 block = "airflow_load/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004b188"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0004b188"
+to = "1me3b:00049e10"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00049e10"
 level = "code"

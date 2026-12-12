@@ -6,6 +6,19 @@ role = "handler"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00036c60"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00036c60"
+to = "1me3b:00035d94"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00035d94"
 level = "code"

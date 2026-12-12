@@ -8,6 +8,19 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bb780"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bb780"
+note = """
+SH7059 torque request channel 2 norm dispatcher sharing 2 bound callees \
+(r=0.82, 7 vs 10 insns) with 1me3b:000b72e6."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000b72e6"
 level = "code"

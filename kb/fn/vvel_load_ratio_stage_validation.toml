@@ -17,6 +17,19 @@ block = "airflow_load/block"
 former = ["vvel_load_ratio_stage_ch2"]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00051b34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00051b34"
+to = "1me3b:00050840"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00050840"
 level = "code"

@@ -105,6 +105,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004ba1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004ba1c"
+note = """
+SH7059 AN1 readiness source updater sharing 4/4 specific bound callees \
+(j=1.00, 179 vs 157 insns) with 1me3b:0004a60c."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0004a60c"
 level = "code"

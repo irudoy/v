@@ -35,6 +35,19 @@ sections = ["Target surfaces and scales"]
 anchor = "FUN_000302D4"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000350a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000350a0"
+note = """
+Call slot 2/3 of homologous startup_diag_and_state_init_dispatch/fn (site \
+1ek7a:0002ec74), matching 1me3b:00034340 (2221 vs 2128 insns)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00034340"
 level = "code"

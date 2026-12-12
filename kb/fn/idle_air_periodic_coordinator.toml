@@ -7,6 +7,19 @@ role = "dispatch"
 block = "idle_air/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00069eec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00069eec"
+to = "1me3b:00068b9c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "1me3b"
 address = "00068b9c"
 level = "code"

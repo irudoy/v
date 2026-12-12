@@ -12,6 +12,19 @@ block = "fuel_closed_loop/block"
 former = ["engine_immo_status_reporter"]
 
 [[symbol]]
+layout = "1ek7a"
+address = "00087716"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00087716"
+note = """
+Call slot 21/25 of homologous ltft_two_bank_coordinator/fn (site \
+1ek7a:00088776), matching 1nd:000812fa (390 vs 431 insns)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00085c2e"
 level = "code"

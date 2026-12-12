@@ -155,6 +155,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004e2ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004e2ac"
+note = """
+SH7059 windowed mnemonic match (r=0.880, shared_callees=4, 310 vs 288 insns) \
+to homologous 1me3b:0004cb40."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0004cb40"
 level = "code"

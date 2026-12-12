@@ -16,6 +16,19 @@ role = "accessor"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004c05e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004c05e"
+note = """
+SH7059 windowed mnemonic match (r=0.969, shared_callees=2, 443 vs 442 insns) \
+to homologous 1me3b:0004aa1a."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0004aa1a"
 level = "code"

@@ -8,6 +8,19 @@ role = "service"
 block = "injector_output/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00086514"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00086514"
+to = "1me3b:00084c64"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00084c64"
 level = "code"

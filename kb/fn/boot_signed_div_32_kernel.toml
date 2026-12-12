@@ -5,6 +5,19 @@ role = "kernel"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000043bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000043bc"
+note = """
+SH7059 bootloader signed 32-bit division kernel matching 1me3b:000045a4 \
+(unique windowed mnemonic match r=0.737, d=-0x1e8)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000045a4"
 level = "code"

@@ -9,6 +9,19 @@ role = "dispatch"
 block = "evap/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000a0014"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000a0014"
+note = """
+SH7059 windowed mnemonic match (r=0.869, shared_callees=2, 53 vs 69 insns) \
+to homologous 1me3b:0009c324."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0009c324"
 level = "code"

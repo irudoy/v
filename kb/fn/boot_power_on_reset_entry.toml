@@ -5,6 +5,19 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00002470"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00002470"
+note = """
+SH7059 bootloader power-on reset entry sharing 2/2 specific bound callees \
+(j=1.00, r=0.84, 65 vs 69 insns) with 1me3b:00002614."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00002614"
 level = "code"

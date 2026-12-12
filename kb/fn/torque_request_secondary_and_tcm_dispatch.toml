@@ -7,6 +7,19 @@ role = "dispatch"
 block = "transmission/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bb78e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000bb78e"
+to = "1me3b:000b72fa"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "1me3b"
 address = "000b72fa"
 level = "code"

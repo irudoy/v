@@ -61,6 +61,19 @@ sections = ["Producers of the transmit words"]
 anchor = "FUN_000756DC"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00088670"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00088670"
+note = """
+SH7059 windowed mnemonic match (r=0.936, shared_callees=7, 158 vs 154 insns) \
+to homologous 1me3b:00086bd4."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00086bd4"
 level = "code"

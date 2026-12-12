@@ -7,6 +7,19 @@ role = "driver"
 block = "immobilizer/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00136de8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00136de8"
+to = "1me3b:00118424"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00118424"
 level = "code"

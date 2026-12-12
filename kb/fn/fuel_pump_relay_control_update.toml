@@ -12,6 +12,19 @@ block = "aux_outputs/block"
 former = ["rear_o2_heater_enable_gate_update"]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0007e830"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0007e830"
+note = """
+SH7059 windowed mnemonic match (r=0.936, shared_callees=0, 149 vs 131 insns) \
+to homologous 1me3b:0007d7e8."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0007d7e8"
 level = "code"

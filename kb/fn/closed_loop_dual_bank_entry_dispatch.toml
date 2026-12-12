@@ -6,6 +6,19 @@ role = "dispatch"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00081030"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00081030"
+to = "1me3b:0007ffb4"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "1me3b"
 address = "0007ffb4"
 level = "code"

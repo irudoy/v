@@ -131,6 +131,19 @@ sections = ["Data flow"]
 anchor = "FUN_00092A80"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000af868"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000af868"
+to = "1me3b:000ab93c"
+count = 1
+value = 16
+
+[[symbol]]
 layout = "1me3b"
 address = "000ab93c"
 level = "code"

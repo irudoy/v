@@ -12,6 +12,19 @@ sections = ["Mode machine"]
 anchor = "FUN_000BDF90"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000f71f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000f71f4"
+note = """
+SH7059 windowed mnemonic match (r=0.958, shared_callees=1, 2017 vs 2004 \
+insns) to homologous 1me3b:000ea0ac."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000ea0ac"
 level = "code"

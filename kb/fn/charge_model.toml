@@ -44,6 +44,19 @@ sections = ["Calibration boundary", "Producers of the transmit words"]
 anchor = "FUN_0004C2B2"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00058b6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00058b6c"
+to = "1nd:00053a08"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "0005786c"
 level = "code"

@@ -7,6 +7,19 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0011136c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011136c"
+note = """
+SH7059 windowed mnemonic match (r=0.891, shared_callees=0, 179 vs 178 insns) \
+to homologous 1me3b:000fd254."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000fd254"
 level = "code"

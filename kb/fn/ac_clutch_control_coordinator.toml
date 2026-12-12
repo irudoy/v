@@ -6,6 +6,19 @@ role = "dispatch"
 block = "aux_outputs/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00071d28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00071d28"
+to = "1me3b:00070770"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "00070770"
 level = "code"

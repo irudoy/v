@@ -5,6 +5,19 @@ role = "dispatch"
 block = "dtc_manager/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000c4e14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000c4e14"
+note = """
+SH7059 windowed mnemonic match (r=0.909, shared_callees=2, 30 vs 25 insns) \
+to homologous 1me3b:000c0584."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000c0584"
 level = "code"

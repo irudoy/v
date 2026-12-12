@@ -6,6 +6,19 @@ role = "handler"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0002ea84"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0002ea84"
+to = "1me3b:0002dd7c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "1me3b"
 address = "0002dd7c"
 level = "code"

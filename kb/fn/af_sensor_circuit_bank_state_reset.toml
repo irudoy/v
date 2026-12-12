@@ -5,6 +5,19 @@ role = "init"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000eb93c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000eb93c"
+to = "1me3b:000e13e4"
+count = 1
+value = 30
+
+[[symbol]]
 layout = "1me3b"
 address = "000e13e4"
 level = "code"

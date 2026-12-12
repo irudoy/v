@@ -2,6 +2,19 @@ home = "1nd"
 block = "nonvolatile/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009ec52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0009ec52"
+to = "1me3b:0009af88"
+count = 1
+value = 19
+
+[[symbol]]
 layout = "1me3b"
 address = "0009af88"
 level = "code"

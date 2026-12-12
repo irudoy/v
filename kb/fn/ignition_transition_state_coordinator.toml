@@ -28,6 +28,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0009a85a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0009a85a"
+note = """
+SH7059 ignition transition coordinator sharing 8/8 specific bound callees \
+(j=1.00, r=0.84, 900 vs 817 insns) with 1me3b:00096e2c."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00096e2c"
 level = "code"

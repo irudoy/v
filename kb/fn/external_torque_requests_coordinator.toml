@@ -11,6 +11,19 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bb6e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bb6e8"
+note = """
+SH7059 windowed mnemonic match (r=0.927, shared_callees=5, 19 vs 22 insns) \
+to homologous 1me3b:000b724e."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000b724e"
 level = "code"

@@ -52,6 +52,19 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bb70e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bb70e"
+note = """
+SH7059 request boundary dispatcher sharing 3/3 specific bound callees \
+(j=1.00, r=1.00, 9 vs 9 insns) with 1me3b:000b727a."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000b727a"
 level = "code"

@@ -8,6 +8,19 @@ role = "service"
 block = "aux_outputs/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00050cd8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00050cd8"
+to = "1me3b:0004fad8"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "0004fad8"
 level = "code"

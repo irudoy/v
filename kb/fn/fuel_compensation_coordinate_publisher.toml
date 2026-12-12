@@ -6,8 +6,22 @@ to floats, multiplies them with exact ROM floating constants at 0004d2d4 and \
 selects 65535 or truncation after multiplication by ROM float 0004d2ec. It \
 stores the result at fffe9446. The remaining model outputs and physical \
 input units are outside this coordinate binding."""
+home = "1nd"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000521dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000521dc"
+to = "1nd:0004d090"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "1nd"

@@ -7,6 +7,19 @@ role = "driver"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00144e20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00144e20"
+note = """
+SH7059 CAN 0x22B VVEL payload builder matching 1me3b:00124764 (unique \
+windowed mnemonic match r=0.843, 366 vs 365 insns)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00124764"
 

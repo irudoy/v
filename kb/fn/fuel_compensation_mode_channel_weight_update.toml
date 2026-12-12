@@ -23,6 +23,19 @@ sections = ["Target surfaces and scales"]
 anchor = "FUN_0004678C"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00051404"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00051404"
+to = "1me3b:00050110"
+count = 1
+value = 41
+
+[[symbol]]
 layout = "1me3b"
 address = "00050110"
 level = "code"

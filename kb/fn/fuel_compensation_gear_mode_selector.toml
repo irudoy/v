@@ -8,6 +8,19 @@ role = "service"
 block = "fuel_quantity/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00081044"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00081044"
+to = "1nd:0007b504"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1nd"
 address = "0007b504"
 level = "code"

@@ -2,8 +2,22 @@ summary = """
 Invokes the primary VVEL conversion pair in both word lookups and updates \
 RAM results for the supplied shaft coordinates."""
 level = "code"
+home = "1me3b"
 role = "accessor"
 block = "vvel/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00067d48"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00067d48"
+to = "1me3b:00066a18"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "1me3b"

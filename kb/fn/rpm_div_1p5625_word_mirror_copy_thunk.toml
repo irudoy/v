@@ -6,6 +6,19 @@ role = "accessor"
 block = "engine_speed/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004bd8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0004bd8e"
+to = "1me3b:0004a7c6"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "1me3b"
 address = "0004a7c6"
 level = "code"

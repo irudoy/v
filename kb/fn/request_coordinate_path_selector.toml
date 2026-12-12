@@ -9,6 +9,19 @@ role = "accessor"
 block = "throttle_target/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000b01b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000b01b0"
+note = """
+SH7059 windowed mnemonic match (r=0.996, shared_callees=2, 117 vs 116 insns) \
+to homologous 1me3b:000ac27c."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000ac27c"
 level = "code"
