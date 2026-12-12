@@ -1,0 +1,43 @@
+summary = """
+Slew-rate limits ASCD target speed using \
+i32_sign_branch_overflow_checked_add during switch hold phases."""
+home = "1me3b"
+role = "service"
+block = "discrete_inputs/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00157ab4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00157ab4"
+to = "1me3b:00136348"
+count = 1
+value = 21
+
+[[symbol]]
+layout = "1me3b"
+address = "00136348"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00136348"
+note = "Callee slot 31 of sh7059_ascd_stable_publish."
+
+[[symbol]]
+layout = "1nd"
+address = "00128f52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00128f52"
+to = "1me3b:00136348"
+count = 1
+value = 24

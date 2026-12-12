@@ -1,0 +1,43 @@
+summary = """
+Handles ASCD RESUME engagement from stored target speed with ramp clamp and \
+bitwise-inverted safety mirror."""
+home = "1me3b"
+role = "service"
+block = "discrete_inputs/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0015838a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:0015837a"
+to = "1me3b:00136bb0"
+count = 1
+value = 14
+
+[[symbol]]
+layout = "1me3b"
+address = "00136bc0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00136bc0"
+note = "Callee slot 3 of sh7059_ascd_stable_publish."
+
+[[symbol]]
+layout = "1nd"
+address = "00129788"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00129776"
+to = "1me3b:00136bae"
+count = 1
+value = 15

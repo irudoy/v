@@ -1,0 +1,39 @@
+summary = """
+Selects ASCD unit/mode parameter table (100 vs 0xa0) by mode bit 1 and runs \
+the three ASCD control sub-stages."""
+home = "1me3b"
+role = "driver"
+block = "discrete_inputs/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0015b2be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0015b2be"
+note = "Callee slot 30 of sh7059_ascd_stable_publish (matching 1me3b:001399f8)."
+
+[[symbol]]
+layout = "1me3b"
+address = "001399f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:001399f8"
+note = "Callee slot 30 of sh7059_ascd_stable_publish."
+
+[[symbol]]
+layout = "1nd"
+address = "0012c5bc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0012c5bc"
+note = "Callee slot 30 of sh7059_ascd_stable_publish (matching 1me3b:001399f8)."

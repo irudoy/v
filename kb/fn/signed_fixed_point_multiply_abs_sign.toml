@@ -1,0 +1,45 @@
+summary = """
+Calls signed_fixed_point_multiply on |param_2| and negates the result when \
+signed 16-bit param_2 is negative."""
+home = "1me3b"
+role = "service"
+block = "library/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0002903c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0002903c"
+to = "1me3b:00028518"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00028518"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00028518"
+note = """
+Signed wrapper around signed_fixed_point_multiply called by \
+sh7059_ascd_stable_publish."""
+
+[[symbol]]
+layout = "1nd"
+address = "000280f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000280f0"
+note = """
+Signed wrapper around signed_fixed_point_multiply called by \
+sh7059_ascd_stable_publish (matching 1me3b:00028518)."""

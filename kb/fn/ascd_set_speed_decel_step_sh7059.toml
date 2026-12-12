@@ -1,0 +1,28 @@
+summary = """
+Clamps ASCD target and actual speeds and steps target set-speed downward \
+during coast/decel switch hold."""
+home = "1me3b"
+role = "service"
+block = "discrete_inputs/block"
+
+[[symbol]]
+layout = "1me3b"
+address = "00136eaa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00136eaa"
+note = "Callee slot 0 of sh7059_ascd_stable_publish."
+
+[[symbol]]
+layout = "1nd"
+address = "00129a98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00129a98"
+note = "Callee slot 0 of sh7059_ascd_stable_publish (matching 1me3b:00136eaa)."
