@@ -1,0 +1,54 @@
+summary = """
+Computes two zero-guarded linear slopes and their combined intercept for the \
+timing float model workspace."""
+home = "jk78c"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "000660ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000660ea"
+to = "1me3b:00064dba"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00064dba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00064dba"
+note = "Callee slot 16 of timing_float_model_builder (matching jk78c:00057c98)."
+
+[[symbol]]
+layout = "1nd"
+address = "00060fce"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00060fce"
+to = "1me3b:00064dba"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00057c98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00057c98"
+note = "Callee slot 16 of timing_float_model_builder."

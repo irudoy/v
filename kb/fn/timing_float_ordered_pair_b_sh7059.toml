@@ -1,0 +1,43 @@
+summary = """
+Compares float input against scaled u16 threshold, updates status bit 0x08, \
+and stores the ordered (max, min) float pair."""
+home = "1me3b"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00066884"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000667ea"
+to = "1me3b:000654ba"
+count = 1
+value = 91
+
+[[symbol]]
+layout = "1me3b"
+address = "00065554"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00065554"
+note = "Callee slot 12 of timing_float_model_builder."
+
+[[symbol]]
+layout = "1nd"
+address = "00061766"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00061704"
+to = "1me3b:000654f2"
+count = 1
+value = 63

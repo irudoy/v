@@ -1,0 +1,45 @@
+summary = """
+Evaluates a clamped piecewise-linear float32 1D lookup curve from a {count, \
+x[], y[]} descriptor (used for sqrt and timing curves)."""
+home = "1me3b"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00065810"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00065810"
+to = "1me3b:000644e0"
+count = 1
+value = 239
+
+[[symbol]]
+layout = "1me3b"
+address = "000644e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000644e0"
+note = """
+Callee slot 6 of timing_float_model_builder and sqrt helper of \
+timing_float_quadratic_root_solver."""
+
+[[symbol]]
+layout = "1nd"
+address = "00060708"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:00060708"
+to = "1me3b:000644e0"
+count = 1
+value = 239

@@ -1,0 +1,54 @@
+summary = """
+Evaluates lower and upper scaled u16 thresholds against float input and \
+updates timing workspace flag bits 0x80 and 0x20."""
+home = "jk78c"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00066a2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00066a2a"
+to = "1me3b:000656fa"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000656fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000656fa"
+note = "Callee slot 15 of timing_float_model_builder (matching jk78c:00058b0e)."
+
+[[symbol]]
+layout = "1nd"
+address = "0006190a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0006190a"
+to = "1me3b:000656fa"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "00058b0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00058b0e"
+note = "Callee slot 15 of timing_float_model_builder."

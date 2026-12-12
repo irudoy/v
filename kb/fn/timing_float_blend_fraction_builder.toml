@@ -1,0 +1,54 @@
+summary = """
+Computes clamped float blend fraction p1 / (p1 + p3 * k) and secondary \
+weighted ratio for timing_float_model_builder."""
+home = "jk78c"
+role = "service"
+block = "ignition_timing/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00066afc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00066afc"
+to = "1me3b:000657cc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000657cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000657cc"
+note = "Callee slot 18 of timing_float_model_builder (matching jk78c:00058cae)."
+
+[[symbol]]
+layout = "1nd"
+address = "000619dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000619dc"
+to = "1me3b:000657cc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00058cae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00058cae"
+note = "Callee slot 18 of timing_float_model_builder."
