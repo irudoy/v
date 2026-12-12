@@ -1,4 +1,18 @@
 [[symbol]]
+layout = "1ek7a"
+address = "0001665c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000adf02"
+note = """
+Intra-function aligned literal (10-word block) inside homologous \
+throttle_paired_lookup_bounded_sum/fn (1ek7a:000adedc), matching \
+1me3b:00015f34 at 1me3b:000a9d6c."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00015f34"
 level = "code"

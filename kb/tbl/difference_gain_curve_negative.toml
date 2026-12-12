@@ -28,6 +28,19 @@ rows = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013e8e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0004915a"
+to = "1nd:00044802"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "000139ce"
 

@@ -40,6 +40,20 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001c196"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000adf04"
+note = """
+Intra-function aligned literal (10-word block) inside homologous \
+throttle_paired_lookup_bounded_sum/fn (1ek7a:000adedc), matching \
+1me3b:0001b758 at 1me3b:000a9d6e."""
+
+[[symbol]]
 layout = "1me3b"
 address = "0001b758"
 

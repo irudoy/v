@@ -6,6 +6,19 @@ state in boot_kwp_service_request_dispatch (000035c8)."""
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffee3ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:00038ec4"
+to = "7mfk:0002f7f8"
+count = 1
+value = 15
+
+[[symbol]]
 layout = "1me3b"
 address = "ffff8220"
 level = "code"

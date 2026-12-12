@@ -10,6 +10,19 @@ indexed_by dependencies.""",
 ]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001c976"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000adad4"
+to = "1me3b:000a99a0"
+count = 1
+value = 34
+
+[[symbol]]
 layout = "1me3b"
 address = "0001bf38"
 level = "code"

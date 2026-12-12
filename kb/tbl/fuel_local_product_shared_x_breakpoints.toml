@@ -17,6 +17,19 @@ scale = "x*50"
 to_raw = "x/50"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000137e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00049894"
+to = "1nd:00044f1c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "0001336c"
 level = "code"

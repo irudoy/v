@@ -2,6 +2,7 @@ title = "Packed diagnostic operating state for rear oxygen"
 summary = """
 The layout-specific operating enable bit qualifies the rear oxygen secondary \
 monitor and upstream catalyst bank admission."""
+home = "1ek7a"
 block = "o2_catalyst/block"
 width = 8
 signed = false
@@ -38,6 +39,20 @@ at = "1ek7a:00107794"
 [[symbol.evidence]]
 kind = "l0"
 at = "1ek7a:000d96b6"
+
+[[symbol]]
+layout = "1me3b"
+address = "fffeb9a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000fcb58"
+note = """
+Intra-function aligned load (10-word block) inside homologous \
+edr_recorder_periodic_coordinator/fn (1me3b:000fca3c), matching \
+1ek7a:fffebd3d at 1ek7a:00110c4e."""
 
 [[link]]
 type = "reader"

@@ -15,6 +15,20 @@ points = 8
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00013a11"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000aeaf2"
+note = """
+Intra-function aligned literal (11-word block) inside homologous \
+request_difference_limit_builder/fn (1ek7a:000aeab4), matching \
+1me3b:00013551 at 1me3b:000aabc6."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00013551"
 

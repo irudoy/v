@@ -7,6 +7,19 @@ block = "evap/block"
 unit = "V"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffe814c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0004bda0"
+to = "1nd:000472d0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "1me3b"
 address = "fffe8128"
 level = "code"
